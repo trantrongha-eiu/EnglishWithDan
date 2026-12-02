@@ -87,3 +87,13 @@ describe('parseExternalFeedback — highlights', () => {
     expect(parseExternalFeedback('Good job', 'speaking', S).highlights).toEqual([]);
   });
 });
+
+describe('overallFromScores', () => {
+  it('needs every writing criterion; speaking without pronunciation averages the other three', async () => {
+    const { overallFromScores } = await import('./grading');
+    expect(overallFromScores({ taskAchievement: 6, coherence: 6, lexical: 6, grammar: '' }, W)).toBe(null);
+    expect(overallFromScores({ fluency: 6, vocabulary: 5.5, grammar: 5.5, pronunciation: '' }, S)).toBe(5.5);
+    expect(overallFromScores({ fluency: 6, vocabulary: 6, grammar: '', pronunciation: '' }, S)).toBe(null);
+    expect(overallFromScores({ fluency: 7, vocabulary: 7, grammar: 6, pronunciation: 6 }, S)).toBe(6.5);
+  });
+});

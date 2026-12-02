@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Modal from '../../components/ui/Modal';
 import { useApi } from '../../hooks/useApi';
 import { ErrorState, Skeleton } from '../../components/ui/States';
@@ -59,13 +59,13 @@ function answerTexts(d) {
   return (r.responses || []).map(x => String(x || ''));
 }
 
-async function copyText(text, toast, okMsg) {
+async function copyText(text, toast, okMsg, failMsg = 'Trình duyệt chặn copy tự động — bôi đen rồi Ctrl+C') {
   try {
     await navigator.clipboard.writeText(text);
     toast(okMsg);
     return true;
   } catch {
-    toast('Trình duyệt chặn copy tự động — bôi đen ô bên dưới rồi Ctrl+C', 'error');
+    toast(failMsg, 'error');
     return false;
   }
 }
@@ -83,7 +83,7 @@ function SpeakingAttemptView({ a, marks }) {
           : <div className="muted" style={{ fontSize: 13 }}>Không có bản ghi âm được lưu (học sinh gõ/nhận diện giọng nói, hoặc upload lỗi) — chấm theo transcript.</div>}
       </Sec>
       <Sec icon="🎙" title="Transcript học sinh nói" right={a.transcript && (
-        <button type="button" className="btn btn-ghost btn-xs" onClick={() => copyText(a.transcript, toast, 'Đã copy transcript')}>📋 Copy</button>
+        <button type="button" className="btn btn-ghost btn-xs" onClick={() => copyText(a.transcript, toast, 'Đã copy transcript', 'Trình duyệt chặn copy — bôi đen transcript rồi Ctrl+C')}>📋 Copy</button>
       )}>
         <MarkLegend highlights={marks} />
         {a.transcript ? <MarkedText text={a.transcript} highlights={marks} className="sm-text rv-transcript" /> : <div className="rv-transcript"><i>(trống)</i></div>}
@@ -144,22 +144,32 @@ function ExternalAiPanel({ d, onApply }) {
   const [info, setInfo] = useState(null); // { prompt, transcript, question }
   const [promptText, setPromptText] = useState('');
   const [reply, setReply] = useState('');
+  const [showPrompt, setShowPrompt] = useState(false);
   const isSpk = d.kind === 'speaking';
   const parsed = useMemo(() => (reply.trim() ? parseExternalFeedback(reply, d.kind, d.scoreKeys || []) : null), [reply, d.kind, d.scoreKeys]);
 
-  async function load() {
-    if (info) return info;
-    const res = await apiFetch(`/admin/submission-reviews/${d.source}/${d.id}/ai-prompt`);
-    setInfo(res);
-    setPromptText(res.prompt);
-    return res;
+  // Fetched up front (cheap — no AI call) so a click copies straight away:
+  // Safari refuses clipboard writes that wait on a network round-trip.
+  const infoReq = useRef(null);
+  function load() {
+    if (!infoReq.current) {
+      infoReq.current = apiFetch(`/admin/submission-reviews/${d.source}/${d.id}/ai-prompt`)
+        .then((res) => { setInfo(res); setPromptText(res.prompt); return res; })
+        .catch((e) => { infoReq.current = null; throw e; });
+    }
+    return infoReq.current;
   }
+  useEffect(() => { load().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function copy(what) {
     setBusy(what);
     try {
-      const res = await load();
-      if (what === 'prompt') await copyText(promptText || res.prompt, toast, `Đã copy prompt + đề + ${isSpk ? 'transcript' : 'bài làm'} — dán vào AI bên ngoài`);
+      const res = info || await load();
+      if (what === 'prompt') {
+        const ok = await copyText(promptText || res.prompt, toast, `Đã copy prompt + đề + ${isSpk ? 'transcript' : 'bài làm'} — dán vào AI bên ngoài`,
+          'Trình duyệt chặn copy — đã mở ô prompt bên dưới: bấm vào ô, Ctrl+A rồi Ctrl+C');
+        if (!ok) setShowPrompt(true);
+      }
       else {
         const t = (res.transcript || '').trim();
         if (!t) { toast(isSpk ? 'Bài này không có transcript' : 'Bài làm trống', 'error'); return; }
@@ -178,6 +188,8 @@ function ExternalAiPanel({ d, onApply }) {
   const hs = parsed?.highlights || [];
   const nErr = hs.filter(h => h.type !== 'unnatural').length;
   const crit = (d.scoreKeys || []).filter(k => parsed?.scores?.[k] !== '' && parsed?.scores?.[k] != null);
+  // the speaking prompt asks for criterion bands only — the overall is computed
+  const previewBand = parsed && (parsed.band !== '' ? parsed.band : (overallFromScores(parsed.scores || {}, d.scoreKeys || []) ?? ''));
 
   return (
     <section className="xai">
@@ -209,9 +221,9 @@ function ExternalAiPanel({ d, onApply }) {
             {isSpk && <span className="xai-chip unn">🟡 Cụm chưa tự nhiên</span>}
           </div>
           {info && (
-            <details className="xai-details">
+            <details className="xai-details" open={showPrompt} onToggle={e => setShowPrompt(e.currentTarget.open)}>
               <summary>Xem / sửa prompt trước khi copy</summary>
-              <textarea aria-label="Prompt gửi AI" className="form-input" rows={6} value={promptText} onChange={e => setPromptText(e.target.value)} />
+              <textarea aria-label="Prompt gửi AI" className="form-input" rows={6} value={promptText} onChange={e => setPromptText(e.target.value)} onFocus={e => e.target.select()} />
               <button type="button" className="btn btn-ghost btn-xs" onClick={() => copyText(promptText, toast, 'Đã copy prompt đã sửa')}>📋 Copy bản đã sửa</button>
             </details>
           )}
@@ -237,7 +249,7 @@ function ExternalAiPanel({ d, onApply }) {
               <div className="rv-pills">
                 {parsed.parsed ? (
                   <>
-                    <span className={`rv-pill rv-pill--main ${bandTone(parsed.band)}`}>Band <b>{num(parsed.band)}</b></span>
+                    <span className={`rv-pill rv-pill--main ${bandTone(previewBand)}`}>Band <b>{num(previewBand)}</b></span>
                     {crit.map(k => <span key={k} className="rv-pill">{SCORE_LABELS[k] || k} <b>{num(parsed.scores[k])}</b></span>)}
                     {isSpk && <span className="rv-pill err">🔴 {nErr} lỗi</span>}
                     {isSpk && <span className="rv-pill unn">🟡 {hs.length - nErr} chưa tự nhiên</span>}
@@ -334,6 +346,7 @@ function GradeForm({ d, onSaved, prefill, highlights, setHighlights }) {
         {showCriteria && keys.map(k => <BandSelect key={k} id={`sc-${k}`} label={SCORE_LABELS[k] || k} value={form.scores[k]} onChange={v => setScore(k, v)} />)}
         <BandSelect big id="sc-band" label={showCriteria ? 'Band tổng (tự tính)' : 'Band tổng'} value={form.band} onChange={v => setForm(f => ({ ...f, band: v }))} />
       </div>
+      {isSpk && <div className="rv-hint">Chưa nghe ghi âm thì để trống Pronunciation — band tổng tính từ 3 tiêu chí còn lại.</div>}
 
       <label htmlFor="sc-note" className="rv-label">💬 Nhận xét gửi học sinh</label>
       <textarea id="sc-note" className="form-input" rows={6} maxLength={4000} value={form.note}
