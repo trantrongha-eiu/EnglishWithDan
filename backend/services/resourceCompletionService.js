@@ -413,6 +413,9 @@ const REGISTRY = {
   reading_practice: {
     label: 'Bài lẻ Reading (Passage)',
     catalog: { model: Passage, filter: { isActive: true }, sort: { createdAt: -1 },
+      // only what shape reads — whole passages (text, questions, explanations)
+      // for ~620 rows made the homework picker hang ~110s.
+      select: 'title category',
       shape: (d) => ({ _id: d._id, label: d.title, meta: d.category }) },
     attempt: { model: ReadingPracticeAttempt, userField: 'userId', idField: 'passageId', filter: COUNTABLE_ATTEMPT },
     scoreGate: { fields: 'correctCount totalQuestions', passPercent: PRACTICE_PASS_PERCENT, percent: (d) => (d.totalQuestions ? (d.correctCount / d.totalQuestions) * 100 : 0) },
@@ -420,6 +423,9 @@ const REGISTRY = {
   listening_practice: {
     label: 'Bài lẻ Listening (Section)',
     catalog: { model: ListeningSection, filter: { isActive: true }, sort: { createdAt: -1 }, sectionSearch: true,
+      // only what shape reads — whole sections (questions, transcripts, word
+      // timings) for ~660 rows made the homework picker hang ~120s.
+      select: 'title partNumber',
       shape: (d) => ({ _id: d._id, label: d.title, meta: d.partNumber ? `Part ${d.partNumber}` : '' }) },
     attempt: { model: ListeningPracticeAttempt, userField: 'userId', idField: 'sectionId', filter: COUNTABLE_ATTEMPT },
     scoreGate: { fields: 'correctCount totalQuestions', passPercent: PRACTICE_PASS_PERCENT, percent: (d) => (d.totalQuestions ? (d.correctCount / d.totalQuestions) * 100 : 0) },
@@ -430,6 +436,7 @@ const REGISTRY = {
   listening_gapfill: {
     label: 'Bài lẻ Listening (Gap-fill)',
     catalog: { model: ListeningSection, filter: { isActive: true, gapFillPublished: true }, sort: { createdAt: -1 }, sectionSearch: true,
+      select: 'title partNumber gapFillAnswers', // only what shape reads (see listening_practice)
       shape: (d) => ({ _id: d._id, label: d.title,
         meta: [d.partNumber ? `Part ${d.partNumber}` : '', `${(d.gapFillAnswers || []).length} chỗ trống`].filter(Boolean).join(' · ') }) },
     attempt: { model: GapFillAttempt, userField: 'userId', idField: 'sectionId', filter: {} },
@@ -447,6 +454,8 @@ const REGISTRY = {
     label: 'Dictation (Section)',
     catalog: { model: ListeningSection, filter: { isActive: true, 'dictationSentences.0': { $exists: true }, courseRef: { $in: [null, ''] } },
       sort: { partNumber: 1, title: 1 }, sectionSearch: true,
+      // only what shape reads; one small field per sentence is enough to count them
+      select: 'title partNumber isActualTest dictationSentences.start',
       shape: (d) => ({ _id: d._id, label: d.title,
         meta: [d.partNumber ? `Part ${d.partNumber}` : '', d.isActualTest ? 'Actual Test' : '', (d.dictationSentences || []).length ? `${d.dictationSentences.length} câu` : ''].filter(Boolean).join(' · ') }) },
     attempt: { model: DictationAttempt, userField: 'userId', idField: 'sectionId', filter: {} },
@@ -504,7 +513,7 @@ const REGISTRY = {
   // requires actually meeting the task's real minimum, not just submitting.
   task1_practice: {
     label: 'Đề Task 1 (Đề lẻ)',
-    catalog: { model: WritingTask1, filter: { isActive: true }, sort: { createdAt: -1 },
+    catalog: { select: 'prompt chartType imageUrl', model: WritingTask1, filter: { isActive: true }, sort: { createdAt: -1 },
       // chartType / imageUrl: the "Tự ghép đề Writing" picker filters + previews by them.
       shape: (d) => ({ _id: d._id, label: String(d.prompt || '').replace(/\s+/g, ' ').trim().slice(0, 90),
         meta: T1_CHART_LABEL[d.chartType] || '', chartType: d.chartType || '', imageUrl: d.imageUrl || '' }) },
@@ -514,7 +523,7 @@ const REGISTRY = {
   },
   task2_practice: {
     label: 'Đề Task 2 (Đề lẻ)',
-    catalog: { model: WritingTask2, filter: { isActive: true }, sort: { createdAt: -1 },
+    catalog: { select: 'prompt essayType', model: WritingTask2, filter: { isActive: true }, sort: { createdAt: -1 },
       // t2Type (type01–07, not Task2Topic's essayType keys): "Tự ghép đề" filter.
       shape: (d) => ({ _id: d._id, label: String(d.prompt || '').replace(/\s+/g, ' ').trim().slice(0, 90),
         meta: T2_TYPE_LABEL[d.essayType] || '', t2Type: d.essayType || '' }) },
@@ -529,7 +538,7 @@ const REGISTRY = {
     // the week into resourceCode at assign time — same pattern as
     // advanced_sentences. Without this the homework "Bắt đầu" link had no
     // params and just dumped the student on the week picker.
-    catalog: { model: Task2Topic, filter: { isActive: true }, sort: { week: 1, orderIndex: 1 },
+    catalog: { select: 'topicName week essayType', model: Task2Topic, filter: { isActive: true }, sort: { week: 1, orderIndex: 1 },
       // essayType: shown as a badge + filter in the admin assign picker.
       shape: (d) => ({ _id: d._id, label: d.topicName, meta: d.week ? `Week ${d.week}` : '', essayType: d.essayType || '' }),
       deepLinkKey: (d) => String(d.week || '') },
@@ -590,7 +599,7 @@ const REGISTRY = {
     // whatever lesson that fallback chain landed on instead of the one assigned.
     // meta = the lesson's group (Tenses, Writing Foundation, …) — the admin
     // picker filters by it to assign a whole group / every lesson at once.
-    catalog: { model: EssentialGrammarLesson, filter: { isActive: true }, sort: { orderIndex: 1 },
+    catalog: { select: 'title category lessonKey', model: EssentialGrammarLesson, filter: { isActive: true }, sort: { orderIndex: 1 },
       shape: (d) => ({ _id: d._id, label: d.title, meta: d.category || '' }),
       deepLinkKey: (d) => d.lessonKey },
     attempt: { model: EssentialGrammarAttemptLog, userField: 'userId', idField: 'lessonId', filter: {} },
@@ -607,7 +616,7 @@ const REGISTRY = {
   },
   vocabulary_lesson: {
     label: 'Học Vocab Topics',
-    catalog: { model: VocabularyLesson, filter: {}, sort: { createdAt: -1 },
+    catalog: { select: 'title difficulty targetClass', model: VocabularyLesson, filter: {}, sort: { createdAt: -1 },
       shape: (d) => ({ _id: d._id, label: d.title, meta: [d.difficulty, d.targetClass && `Lớp ${d.targetClass}`].filter(Boolean).join(' · ') }) },
     attempt: { model: VocabularyLessonAttemptLog, userField: 'userId', idField: 'lessonId', filter: {} },
     scoreGate: { fields: 'correct total', percent: (d) => (d.total ? (d.correct / d.total) * 100 : 0) },
@@ -646,7 +655,7 @@ const REGISTRY = {
     // "Buổi 1" from Speaking would deep-link into writing-task1.html.
     // WT1Lesson has no courseCode of its own; it's only reachable through
     // WT1Module.courseCode, so the scope is resolved to a moduleCode $in.
-    catalog: { model: WT1Lesson, filter: { published: true }, courseScope: 'IELTS-W-T1',
+    catalog: { select: 'title isTest moduleCode code', model: WT1Lesson, filter: { published: true }, courseScope: 'IELTS-W-T1',
       sort: { moduleCode: 1, order: 1 },
       shape: (d) => ({ _id: d._id, label: d.title, meta: d.isTest ? 'Test' : (d.moduleCode || '') }),
       deepLinkKey: (d) => d.code },
@@ -664,7 +673,7 @@ const REGISTRY = {
   // is already course-agnostic so nothing there needs to change.
   task2_course_lesson: {
     label: 'Khóa Task 2 Writing (Buổi học)',
-    catalog: { model: WT1Lesson, filter: { published: true }, courseScope: 'IELTS-W-T2',
+    catalog: { select: 'title isTest moduleCode code', model: WT1Lesson, filter: { published: true }, courseScope: 'IELTS-W-T2',
       sort: { moduleCode: 1, order: 1 },
       shape: (d) => ({ _id: d._id, label: d.title, meta: d.isTest ? 'Test' : (d.moduleCode || '') }),
       deepLinkKey: (d) => d.code },
@@ -672,7 +681,7 @@ const REGISTRY = {
   },
   speaking_course_lesson: {
     label: 'Khóa học Speaking (Buổi học)',
-    catalog: { model: WT1Lesson, filter: { published: true }, courseScope: 'IELTS-SPEAKING',
+    catalog: { select: 'title isTest moduleCode code', model: WT1Lesson, filter: { published: true }, courseScope: 'IELTS-SPEAKING',
       sort: { moduleCode: 1, order: 1 },
       shape: (d) => ({ _id: d._id, label: d.title, meta: d.isTest ? 'Test' : (d.moduleCode || '') }),
       deepLinkKey: (d) => d.code },
@@ -721,7 +730,7 @@ const REGISTRY = {
   // ── "Mở xem là xong" — opened = done (VIEW_TYPES) ──
   shadowing: {
     label: 'Shadowing (Video)',
-    catalog: { model: ShadowingLesson, filter: { isPublished: true }, sort: { order: 1, createdAt: 1 },
+    catalog: { select: 'title category level slug', model: ShadowingLesson, filter: { isPublished: true }, sort: { order: 1, createdAt: 1 },
       shape: (d) => ({ _id: d._id, label: d.title, meta: [ShadowingLesson.CATEGORY_LABELS[d.category] || d.category, d.level].filter(Boolean).join(' · ') }),
       deepLinkKey: (d) => d.slug },
     attempt: viewAttempt('shadowing'),
@@ -733,7 +742,7 @@ const REGISTRY = {
   // Vocab Topics / Paraphrase units (dashboard.html?view=unit&unit=N).
   vocab_unit: {
     label: 'Học Paraphrase (Unit)',
-    catalog: { model: VocabUnit, filter: { isActive: true }, sort: { sortOrder: 1, unitNumber: 1 },
+    catalog: { select: 'title unitNumber type', model: VocabUnit, filter: { isActive: true }, sort: { sortOrder: 1, unitNumber: 1 },
       shape: (d) => ({ _id: d._id, label: `Unit ${d.unitNumber}: ${d.title}`, meta: d.type === 'paraphrase' ? 'Paraphrase' : 'Vocab' }),
       deepLinkKey: (d) => String(d.unitNumber) },
     attempt: viewAttempt('vocab_unit'),
