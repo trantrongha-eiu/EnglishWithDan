@@ -17,6 +17,20 @@ module.exports = {
   // pronunciation }; writing: { taskAchievement, coherence, lexical, grammar }.
   scores: { type: Schema.Types.Mixed, default: undefined },
   note: { type: String, default: '', maxlength: 4000 },
+  // Phrases marked on the student's transcript/answer (usually pasted back
+  // from an outside AI): type 'error' = wrong grammar/word, 'unnatural' =
+  // correct-ish but not how a fluent speaker says it. The student sees them
+  // highlighted in place (frontend/js/shared/speech-marks.js).
+  highlights: {
+    type: [{
+      _id: false,
+      quote: { type: String, maxlength: 300 },
+      type: { type: String, enum: ['error', 'unnatural'], default: 'error' },
+      fix: { type: String, default: '', maxlength: 300 },
+      note: { type: String, default: '', maxlength: 400 },
+    }],
+    default: undefined,
+  },
   reviewedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
   reviewerName: { type: String, default: '' },
   reviewedAt: { type: Date, default: null },

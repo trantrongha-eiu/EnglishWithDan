@@ -281,7 +281,7 @@ router.get('/speaking/history', auth, teacherOnly, async (req, res) => {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .select('userId part topic question status createdAt aiFeedback.overallBand aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation aiFeedback.criteria')
+        .select('userId part topic question status createdAt aiFeedback.overallBand aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation aiFeedback.criteria teacherReview.band teacherReview.reviewedAt')
         .lean(),
       SpeakingAttempt.countDocuments(filter)
     ]);

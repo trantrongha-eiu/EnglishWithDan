@@ -8,6 +8,9 @@ import SpeakingCriteriaTable from '../components/SpeakingCriteriaTable';
 import SpeakingRecordings from '../components/SpeakingRecordings';
 import { hasRecordings } from '../utils/speakingRecordings';
 import SearchMatch from '../utils/searchMatch';
+import ReviewGradeModal from './submissionReviews/ReviewGradeModal';
+import { TeacherBlock } from '../components/Wt1ReviewModal';
+import { MarkedText, MarkLegend } from '../components/SpeechMarks';
 
 const PARTS = [1, 2, 3];
 
@@ -29,8 +32,19 @@ function ScorePill({ label, value }) {
   );
 }
 
-function AttemptModal({ attempt, onClose }) {
+// `onGrade` opens the teacher grading modal (ReviewGradeModal — same one as
+// "Chấm bài khoá học & Speaking"): band + comment + 🔴/🟡 highlights, with
+// the copy-prompt / paste-reply flow for an outside AI.
+function AttemptModal({ attempt, onClose, onGrade }) {
+  const toast = useToast();
   if (!attempt) return null;
+  const tr = attempt.teacherReview?.reviewedAt ? attempt.teacherReview : null;
+  const marks = tr?.highlights || [];
+  const copyTranscript = () => navigator.clipboard.writeText(`Question: ${attempt.question || ''}
+
+Transcript:
+${attempt.transcript}`)
+    .then(() => toast('Đã copy câu hỏi + transcript'), () => toast('Trình duyệt chặn copy — bôi đen transcript rồi Ctrl+C', 'error'));
   const fb = attempt.aiFeedback || {};
   const user = attempt.userId || {};
   return (
@@ -47,9 +61,16 @@ function AttemptModal({ attempt, onClose }) {
             {attempt.topic && <span className="badge" style={{ background:'var(--surface2,#f1f5f9)', color:'var(--text,#111)' }}>{attempt.topic}</span>}
             <span style={{ marginLeft:'auto', color:'var(--text3,#888)', fontSize:12 }}>{formatDate(attempt.createdAt)}</span>
           </div>
-          <div style={{ fontWeight:600, fontSize:14, color:'var(--text,#111)' }}>
-            👤 {user.username || '—'} <span style={{ fontSize:12, fontWeight:400, color:'var(--text3,#888)' }}>{user.email}</span>
+          <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
+            <div style={{ fontWeight:600, fontSize:14, color:'var(--text,#111)' }}>
+              👤 {user.username || '—'} <span style={{ fontSize:12, fontWeight:400, color:'var(--text3,#888)' }}>{user.email}</span>
+            </div>
+            <div style={{ marginLeft:'auto', display:'flex', gap:8, flexWrap:'wrap' }}>
+              {attempt.transcript && <button type="button" className="btn btn-ghost btn-sm" onClick={copyTranscript}>📋 Copy transcript</button>}
+              <button type="button" className="btn btn-primary btn-sm" onClick={onGrade}>🧑‍🏫 {tr ? 'Sửa nhận xét GV' : 'Chấm & gửi nhận xét'}</button>
+            </div>
           </div>
+          {tr && <TeacherBlock t={tr} />}
           <div style={{ background:'var(--surface2,#f1f5f9)', borderRadius:10, padding:'12px 14px', fontSize:14, lineHeight:1.6 }}>
             <strong>Câu hỏi:</strong> {attempt.question || '—'}
           </div>
@@ -99,7 +120,8 @@ function AttemptModal({ attempt, onClose }) {
           {attempt.transcript && (
             <div style={{ background:'var(--surface2,#f1f5f9)', borderRadius:10, padding:'12px 14px', fontSize:13, lineHeight:1.7 }}>
               <div style={{ fontWeight:700, marginBottom:6, color:'var(--text2,#555)' }}>🎙 Transcript</div>
-              {attempt.transcript}
+              <MarkLegend highlights={marks} />
+              <MarkedText text={attempt.transcript} highlights={marks} className="sm-text" />
             </div>
           )}
 
@@ -383,6 +405,7 @@ export default function Speaking() {
   const [histSearch, setHistSearch] = useState('');
   const [histPartFilter, setHistPartFilter] = useState('');
   const [selectedAttempt, setSelectedAttempt] = useState(null);
+  const [gradingId, setGradingId] = useState(null); // SpeakingAttempt id open in ReviewGradeModal
   const histLoaded = useRef(false);
 
   const loadQ = () => apiFetch('/admin/speaking/questions').then(d => setQuestions(d.questions || [])).catch(e => toast(e.message, 'error'));
@@ -515,7 +538,12 @@ export default function Speaking() {
         <MaterialModal key={editMaterial?._id ?? 'new'} material={editMaterial} onClose={() => { setShowMModal(false); setEditMaterial(null); }} onSaved={loadM} />
       )}
       {selectedAttempt && (
-        <AttemptModal attempt={selectedAttempt} onClose={() => setSelectedAttempt(null)} />
+        <AttemptModal attempt={selectedAttempt} onClose={() => setSelectedAttempt(null)}
+          onGrade={() => { setGradingId(selectedAttempt._id); setSelectedAttempt(null); }} />
+      )}
+      {gradingId && (
+        <ReviewGradeModal source="speaking" id={gradingId} onClose={() => setGradingId(null)}
+          onSaved={() => { setGradingId(null); loadHistory(histPage); }} />
       )}
 
       <div className="section-header">
@@ -682,7 +710,15 @@ export default function Speaking() {
                           )}
                           <td style={{ fontSize:11, whiteSpace:'nowrap' }}>{formatDate(a.createdAt).split(' ')[0]}</td>
                           <td>
-                            <button className="btn btn-ghost btn-sm" onClick={e => { e.stopPropagation(); openAttempt(a._id); }}>Chi tiết</button>
+                            <div className="row-actions" style={{ justifyContent:'flex-end' }}>
+                              {a.teacherReview?.reviewedAt && (
+                                <span className="badge" title="Giáo viên đã chấm & gửi nhận xét" style={{ background:'var(--success-soft)', color:'var(--green)', whiteSpace:'nowrap' }}>
+                                  💬 GV{a.teacherReview.band != null ? ` ${a.teacherReview.band}` : ''}
+                                </span>
+                              )}
+                              <button className="btn btn-ghost btn-sm" onClick={e => { e.stopPropagation(); openAttempt(a._id); }}>Chi tiết</button>
+                              <button className="btn btn-ghost btn-sm" title="Chấm & gửi nhận xét cho học sinh" onClick={e => { e.stopPropagation(); setGradingId(a._id); }}>🧑‍🏫 Chấm</button>
+                            </div>
                           </td>
                         </tr>
                       );

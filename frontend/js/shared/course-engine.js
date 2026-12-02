@@ -2342,7 +2342,16 @@
     return '<div class="wh-teacher"><div class="wh-teacher-h">💬 Giáo viên chấm' + (t.band != null ? ' — <b>Band ' + num(t.band) + '</b>' : '') + '</div>' +
       (keys.length ? '<div class="wh-li">' + keys.map(function (k) { return esc(SCORE_LABELS[k] || k) + ': <b>' + num(sc[k]) + '</b>'; }).join(' · ') + '</div>' : '') +
       (t.note ? '<div class="wh-teacher-note">' + esc(t.note) + '</div>' : '') +
+      ((t.highlights || []).length && window.SpeechMarks
+        ? '<div class="wh-teacher-h" style="font-size:12.5px;margin-top:10px">🖍️ Lỗi & cụm chưa tự nhiên (' + t.highlights.length + ') — tô màu trong bài làm bên dưới</div>' + window.SpeechMarks.listHtml(t.highlights)
+        : '') +
       '<div class="wh-teacher-m">' + esc(t.reviewerName || '') + (t.reviewedAt ? ' · ' + fmtDate(t.reviewedAt) : '') + '</div></div>';
+  }
+
+  // The student's answer text, with the teacher's highlights painted on it.
+  function markedText(text, r) {
+    var hs = (r && r.teacher && r.teacher.highlights) || [];
+    return hs.length && window.SpeechMarks ? window.SpeechMarks.markHtml(text, hs) : esc(text);
   }
 
   function renderReview(r) {
@@ -2352,6 +2361,7 @@
       '<span>' + esc(r.lessonTitle) + '</span><span>Lượt <b>' + r.attempt + '</b></span><span>' + fmtDate(r.createdAt) + '</span></div>';
     if (r.exercise && r.exercise.instruction) h += '<div class="wh-instr">' + esc(r.exercise.instruction) + '</div>';
     h += teacherBlock(r.teacher);
+    if (r.teacher && (r.teacher.highlights || []).length && window.SpeechMarks) h += window.SpeechMarks.legendHtml(r.teacher.highlights);
     if (r.awaitingTeacher) h += '<div class="wh-wait">⏳ Bài này đang chờ giáo viên xác nhận điểm. Điểm + nhận xét sẽ hiện ở đây (và gửi vào Hộp thư) khi giáo viên chấm xong.</div>';
 
     if (r.kind === 'objective') {
@@ -2370,7 +2380,7 @@
     if (isSpk && (r.speakingItems || []).length) {
       h += r.speakingItems.map(function (s, i) {
         return '<div class="wh-sub"><div class="wh-q">Câu ' + (i + 1) + ': ' + esc(s.prompt) + '</div>' + audioEl(s.audioUrl) +
-          '<div class="wh-text">' + (s.transcript ? esc(s.transcript) : '<i>(không có lời thoại)</i>') + '</div>' +
+          '<div class="wh-text">' + (s.transcript ? markedText(s.transcript, r) : '<i>(không có lời thoại)</i>') + '</div>' +
           '<div class="wh-li" style="margin-top:6px"><b style="color:#0ea5e9">Band ' + num(s.band) + '</b>' + (s.feedbackVi ? ' — ' + esc(s.feedbackVi) : '') + '</div>' +
           corrections(s.corrections) +
           (s.sampleAnswer ? '<details class="wh-det" style="margin-top:6px"><summary>Xem bài mẫu câu này</summary>' +
@@ -2383,7 +2393,7 @@
       var resp = (r.responses || []).filter(function (x) { return String(x || '').trim(); });
       h += '<div class="wh-sec"><div class="wh-h">' + (isSpk ? 'Lời thoại của bạn' : 'Bài viết của bạn') + '</div>' + (isSpk ? audioEl(r.audioUrl) : '') +
         (resp.length ? resp.map(function (t, i) {
-          return (resp.length > 1 ? '<div class="wh-li" style="font-weight:700;margin-top:6px">Phần ' + (i + 1) + '</div>' : '') + '<div class="wh-text">' + esc(t) + '</div>';
+          return (resp.length > 1 ? '<div class="wh-li" style="font-weight:700;margin-top:6px">Phần ' + (i + 1) + '</div>' : '') + '<div class="wh-text">' + markedText(t, r) + '</div>';
         }).join('') : '<div class="wh-empty">(trống)</div>') + '</div>';
     }
 

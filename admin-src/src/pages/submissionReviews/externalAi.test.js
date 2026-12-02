@@ -52,3 +52,38 @@ describe('parseExternalFeedback', () => {
     expect(r).toMatchObject({ parsed: false, band: '', note: 'Bài viết tốt, cần thêm số liệu.' });
   });
 });
+
+describe('parseExternalFeedback — highlights', () => {
+  it('reads "highlights" (🔴 error / 🟡 unnatural), dedupes and drops empty quotes', () => {
+    const r = parseExternalFeedback('```json\n' + JSON.stringify({
+      overallFeedback: 'Ok',
+      highlights: [
+        { quote: 'I am agree', type: 'error', fix: 'I agree', note: 'agree là động từ' },
+        { quote: 'very very happy', type: 'unnatural', fix: 'thrilled' },
+        { quote: 'i am agree', type: 'error' },
+        { quote: '', fix: 'x' },
+      ],
+    }) + '\n```', 'speaking', S);
+    expect(r.highlights).toEqual([
+      { quote: 'I am agree', type: 'error', fix: 'I agree', note: 'agree là động từ' },
+      { quote: 'very very happy', type: 'unnatural', fix: 'thrilled', note: '' },
+    ]);
+  });
+
+  it('falls back to criteria limitations + natural:false lexical features', () => {
+    const r = parseExternalFeedback(JSON.stringify({
+      criteria: {
+        grammaticalRangeAccuracy: { band: 6, limitations: [{ studentQuote: 'he go', correction: 'he goes', explanation: 'chia động từ' }] },
+        lexicalResource: { band: 6, features: { collocations: [{ studentQuote: 'make a photo', natural: false, assessment: 'take a photo' }, { studentQuote: 'heavy rain', natural: true }] } },
+      },
+    }), 'speaking', S);
+    expect(r.highlights).toEqual([
+      { quote: 'he go', type: 'error', fix: 'he goes', note: 'chia động từ' },
+      { quote: 'make a photo', type: 'unnatural', fix: '', note: 'take a photo' },
+    ]);
+  });
+
+  it('plain-text replies have no highlights', () => {
+    expect(parseExternalFeedback('Good job', 'speaking', S).highlights).toEqual([]);
+  });
+});

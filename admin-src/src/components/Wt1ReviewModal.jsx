@@ -2,6 +2,7 @@ import Modal from './ui/Modal';
 import { useApi } from '../hooks/useApi';
 import { ErrorState, Skeleton } from './ui/States';
 import { formatDate } from '../utils/api';
+import { MarkedText, MarkLegend } from './SpeechMarks';
 
 // One student's saved attempt at a WT1-stack course exercise (Khoá học
 // Task 1 / Task 2 / Speaking) — GET /admin/wt1/submissions/:id, the same
@@ -98,7 +99,8 @@ export function TeacherBlock({ t }) {
   );
 }
 
-export function OpenResponse({ r }) {
+// `marks` = teacher highlights (teacherReview.highlights) painted on the answer.
+export function OpenResponse({ r, marks }) {
   const isSpk = r.kind === 'speaking';
   const perItem = isSpk && r.speakingItems?.length > 0;
   const responses = (r.responses || []).filter(x => String(x || '').trim());
@@ -108,7 +110,7 @@ export function OpenResponse({ r }) {
         <div key={i} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '10px 12px', marginTop: 8 }}>
           <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4 }}>Câu {i + 1}: {s.prompt}</div>
           <Audio src={s.audioUrl} />
-          <div style={{ ...box, marginTop: 6 }}>{s.transcript || <i>(không có lời thoại)</i>}</div>
+          {s.transcript ? <MarkedText text={s.transcript} highlights={marks} className="sm-text rv-transcript" /> : <div style={{ ...box, marginTop: 6 }}><i>(không có lời thoại)</i></div>}
           <div style={{ fontSize: 13, marginTop: 6 }}><b>Band {num(s.band)}</b>{s.feedbackVi && ` — ${s.feedbackVi}`}</div>
           <Corrections list={s.corrections} />
         </div>
@@ -120,7 +122,7 @@ export function OpenResponse({ r }) {
             {responses.length ? responses.map((t, i) => (
               <div key={i} style={{ marginTop: i ? 8 : 0 }}>
                 {responses.length > 1 && <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 2 }}>Phần {i + 1}</div>}
-                <div style={box}>{t}</div>
+                <MarkedText text={t} highlights={marks} className="sm-text rv-transcript" />
               </div>
             )) : <span className="muted">(trống)</span>}
           </Section>
@@ -176,7 +178,8 @@ export default function Wt1ReviewModal({ id, onClose }) {
           </div>
           {r.exercise.instruction && <div className="muted" style={{ fontSize: 12.5, marginTop: 10, whiteSpace: 'pre-wrap' }}>{r.exercise.instruction}</div>}
           <TeacherBlock t={r.teacher} />
-          {r.kind === 'objective' ? <ObjectiveItems items={r.items} /> : <OpenResponse r={r} />}
+          {r.teacher?.highlights?.length > 0 && <div style={{ marginTop: 10 }}><MarkLegend highlights={r.teacher.highlights} /></div>}
+          {r.kind === 'objective' ? <ObjectiveItems items={r.items} /> : <OpenResponse r={r} marks={r.teacher?.highlights} />}
         </div>
       )}
     </Modal>

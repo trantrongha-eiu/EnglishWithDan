@@ -690,8 +690,8 @@ function buildReview(sub, ex, lessonTitle, opts = {}) {
     // is given) — shown above the AI feedback in Lịch sử, student + admin.
     teacher: sub.teacherReview?.reviewedAt ? {
       band: sub.teacherReview.band ?? null, scores: sub.teacherReview.scores || null,
-      note: sub.teacherReview.note || '', reviewerName: sub.teacherReview.reviewerName || '',
-      reviewedAt: sub.teacherReview.reviewedAt,
+      note: sub.teacherReview.note || '', highlights: sub.teacherReview.highlights || [],
+      reviewerName: sub.teacherReview.reviewerName || '', reviewedAt: sub.teacherReview.reviewedAt,
     } : null,
   };
 

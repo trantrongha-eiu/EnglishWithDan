@@ -229,6 +229,39 @@ describe('speaking → recordings kept + manual grading', () => {
     expect(a.teacherReview).toMatchObject({ band: 6.5, note: 'Tốt' });
   });
 
+  test('highlights (🔴 lỗi / 🟡 chưa tự nhiên) are saved, listed in the inbox message and returned to the student', async () => {
+    await createAdmin();
+    const student = await createPremiumStudent();
+    const teacher = await createTeacher();
+    const own = await createSpeakingAttempt({ userId: student._id, extra: { transcript: 'I am agree with this. It make me very happy.', aiFeedback: { overallBand: 6 } } });
+    const highlights = [
+      { quote: 'I am agree', type: 'error', fix: 'I agree', note: 'agree là động từ' },
+      { quote: 'very happy', type: 'unnatural', fix: 'over the moon', note: '' },
+      { quote: '   ', type: 'error' },
+      { quote: 'It make', type: 'weird', fix: 'It makes' },
+    ];
+    // highlights alone (no band / note) are enough to send
+    const put = await request(app).put(`/api/admin/submission-reviews/speaking/${own._id}`).set(bearer(teacher)).send({ highlights });
+    expect(put.status).toBe(200);
+    const saved = (await SpeakingAttempt.findById(own._id).lean()).teacherReview.highlights;
+    expect(saved).toEqual([
+      { quote: 'I am agree', type: 'error', fix: 'I agree', note: 'agree là động từ' },
+      { quote: 'very happy', type: 'unnatural', fix: 'over the moon', note: '' },
+      { quote: 'It make', type: 'error', fix: 'It makes', note: '' },
+    ]);
+    const hist = await request(app).get('/api/speaking/history').set(bearer(student));
+    const a = (hist.body.attempts || hist.body.history || []).find((x) => String(x._id) === String(own._id));
+    expect(a.teacherReview.highlights).toHaveLength(3);
+    const msg = await Message.findOne({ toId: student._id }).sort({ createdAt: -1 }).lean();
+    expect(msg.body).toContain('2 lỗi sai và 1 cụm chưa tự nhiên');
+    expect(msg.body).toContain('"I am agree" → "I agree"');
+
+    const prompt = await request(app).get(`/api/admin/submission-reviews/speaking/${own._id}/ai-prompt`).set(bearer(teacher));
+    expect(prompt.body.transcript).toBe('I am agree with this. It make me very happy.');
+    expect(prompt.body.prompt).toContain('"highlights"');
+    expect(prompt.body.prompt).toMatch(/unnatural/);
+  });
+
   test('sidebar badge: course writing + only the speaking the AI could not grade', async () => {
     const student = await createPremiumStudent();
     const teacher = await createTeacher();
@@ -267,7 +300,7 @@ describe('teacherReviewService helpers', () => {
     expect(body).toContain('trang Luyện Speaking');
   });
   test('cleanReview drops unknown criteria and rejects out-of-range bands', () => {
-    expect(svc._cleanReview('speaking', { band: 7, scores: { fluency: 7, bogus: 3 } })).toEqual({ band: 7, scores: { fluency: 7 }, note: '' });
+    expect(svc._cleanReview('speaking', { band: 7, scores: { fluency: 7, bogus: 3 } })).toEqual({ band: 7, scores: { fluency: 7 }, note: '', highlights: [] });
     expect(() => svc._cleanReview('writing', { band: 9.5 })).toThrow(/0 đến 9/);
   });
 });

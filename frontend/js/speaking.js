@@ -3645,8 +3645,10 @@ async function openHistoryModal(attempt) {
 
     ${attempt.transcript ? `
     <div class="modal-transcript">
-      <div class="modal-transcript-label">📝 Transcript của bạn</div>
-      ${escHtml(attempt.transcript)}
+      <div class="modal-transcript-label">📝 Transcript của bạn${_teacherMarks(attempt).length ? ' <span style="font-weight:400;opacity:.75">— giáo viên đã tô màu chỗ cần sửa</span>' : ''}</div>
+      ${_teacherMarks(attempt).length && window.SpeechMarks
+        ? window.SpeechMarks.legendHtml(_teacherMarks(attempt)) + '<div style="white-space:pre-wrap;line-height:1.9">' + window.SpeechMarks.markHtml(attempt.transcript, _teacherMarks(attempt)) + '</div>'
+        : escHtml(attempt.transcript)}
     </div>` : ''}
 
     ${band ? `
@@ -3752,6 +3754,13 @@ async function openHistoryModal(attempt) {
   }
 }
 
+// Teacher highlights (🔴 lỗi / 🟡 chưa tự nhiên) — painted on the transcript
+// below and listed in the teacher card (js/shared/speech-marks.js).
+function _teacherMarks(attempt) {
+  const t = attempt && attempt.teacherReview;
+  return (t && t.reviewedAt && Array.isArray(t.highlights)) ? t.highlights : [];
+}
+
 // Teacher's grade + comment from the admin review queue
 // (services/teacherReviewService.js) — shown above the AI feedback.
 function _teacherReviewCard(t) {
@@ -3764,6 +3773,7 @@ function _teacherReviewCard(t) {
       <div class="fb-card-title" style="color:#059669">💬 Giáo viên chấm${t.band != null ? ` — Band ${Number(t.band).toFixed(1)}` : ''}</div>
       ${parts.length ? `<p class="fb-card-text" style="margin-bottom:6px">${parts.join(' · ')}</p>` : ''}
       ${t.note ? `<p class="fb-card-text" style="white-space:pre-wrap">${escHtml(t.note)}</p>` : ''}
+      ${(t.highlights || []).length && window.SpeechMarks ? `<div class="fb-card-text" style="font-weight:700;margin-top:10px">🖍️ Lỗi & cụm chưa tự nhiên (${t.highlights.length}) — xem tô màu trong transcript bên dưới</div>${window.SpeechMarks.listHtml(t.highlights)}` : ''}
       <p class="fb-card-text" style="font-size:12px;opacity:.7;margin-top:6px">${escHtml(t.reviewerName || '')}${t.reviewedAt ? ' · ' + formatDate(t.reviewedAt) : ''}</p>
     </div>`;
 }

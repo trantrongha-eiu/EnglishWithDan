@@ -288,8 +288,26 @@ function cleanReview(kind, body) {
   }
   const note = String(b.note == null ? '' : b.note).trim();
   if (note.length > NOTE_MAX) throw new ValidationError(`Nhận xét tối đa ${NOTE_MAX} ký tự`);
-  if (band == null && !note) throw new ValidationError('Hãy cho band hoặc viết nhận xét trước khi gửi');
-  return { band, scores, note };
+  const highlights = cleanHighlights(b.highlights);
+  if (band == null && !note && !highlights.length) throw new ValidationError('Hãy cho band hoặc viết nhận xét trước khi gửi');
+  return { band, scores, note, highlights };
+}
+
+const HIGHLIGHTS_MAX = 40;
+const clip = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+
+// [{ quote, type, fix, note }] — junk/empty rows dropped, capped.
+function cleanHighlights(arr) {
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  for (const h of arr) {
+    if (!h || typeof h !== 'object') continue;
+    const quote = clip(h.quote, 300);
+    if (!quote) continue;
+    out.push({ quote, type: h.type === 'unnatural' ? 'unnatural' : 'error', fix: clip(h.fix, 300), note: clip(h.note, 400) });
+    if (out.length >= HIGHLIGHTS_MAX) break;
+  }
+  return out;
 }
 
 const fmtBand = (n) => (n == null ? '–' : Number(n).toFixed(1));
@@ -307,6 +325,13 @@ function messageBody({ title, context, review, page, updated, released }) {
   const scoreLine = Object.keys(sc).map((k) => `${SCORE_LABELS[k] || k}: ${fmtBand(sc[k])}`).join(' · ');
   if (scoreLine) lines.push(`• ${scoreLine}`);
   if (review.note) lines.push('', 'Nhận xét của giáo viên:', review.note);
+  const hs = review.highlights || [];
+  if (hs.length) {
+    const nErr = hs.filter((h) => h.type !== 'unnatural').length;
+    lines.push('', `Giáo viên đã đánh dấu ${nErr} lỗi sai và ${hs.length - nErr} cụm chưa tự nhiên trong bài nói (tô màu ngay trong transcript):`);
+    hs.slice(0, 12).forEach((h, i) => lines.push(`${i + 1}. ${h.type === 'unnatural' ? '🟡' : '🔴'} "${h.quote}"${h.fix ? ` → "${h.fix}"` : ''}${h.note ? ` — ${h.note}` : ''}`));
+    if (hs.length > 12) lines.push(`… và ${hs.length - 12} chỗ nữa trong bài làm.`);
+  }
   if (released) lines.push('', 'Nhận xét chi tiết (lỗi cần sửa, cấu trúc đã dùng) cũng đã mở trong bài làm.');
   lines.push('', page
     ? `Xem lại bài làm: mở ${page} → nút "Lịch sử" của bài này.`
@@ -489,9 +514,31 @@ async function autoRegradePending({ limit = AUTO_BATCH, delayMs = AUTO_DELAY_MS 
 // The full grading prompt + question + the student's answer as one text the
 // teacher pastes into another AI; its reply is pasted back into the modal
 // (parsed client-side into the teacher's band/criteria/comment).
+// Extra block for the outside AI (the in-app grader doesn't use it): mark
+// every mistake AND every unnatural phrase so the student sees them
+// highlighted on their own transcript (teacherReview.highlights).
+const HIGHLIGHT_INSTRUCTIONS = `═══════════════════════════════════════════
+EXTRA KEY — "highlights" (REQUIRED; this overrides "these keys, no others")
+Add one more top-level key to the JSON:
+  "highlights": [
+    { "quote": "", "type": "error", "fix": "", "note": "" }
+  ]
+Go through the candidate's answer sentence by sentence and list:
+- type "error": every real mistake — grammar (tense, agreement, articles, prepositions, word form, plurals, word order), wrong word choice, wrong collocation, missing/extra words.
+- type "unnatural": phrases that are understandable but NOT what a fluent English speaker would say — literal translations from Vietnamese ("Vietglish"), awkward or stiff phrasing, over-formal/written language in speech, odd collocations, overused fillers or textbook clichés ("In my opinion I think", "very very", "nowadays, with the development of…").
+Rules for highlights:
+- quote: copied VERBATIM from the candidate's answer (never from a question line), the SHORTEST stretch that shows the problem (usually 1-8 words), so it can be found and highlighted in the transcript. One problem per item; do not repeat the same quote.
+- fix: the corrected / natural version of exactly that stretch (what a fluent speaker would say).
+- note: a short explanation in Vietnamese (1 sentence) of why it is wrong or unnatural.
+- Order the items as they appear in the answer. Up to 25 items; include every error that matters for the band, then the most noticeable unnatural phrases. Use [] only if the answer is genuinely error-free and natural.
+- Ignore speech-to-text artefacts that are clearly not the candidate's fault (missing punctuation, capitalisation).`;
+
 function speakingExternalPrompt(question, transcript, part, durationSec) {
   const body = geminiService.buildSpeakingGradingPrompt(question, transcript, part, false, durationSec, { compact: true }) || '';
-  return [geminiService.SPEAKING_SYSTEM || '', body, '\nWrite every feedback/comment string in Vietnamese.'].filter(Boolean).join('\n\n');
+  return [
+    geminiService.SPEAKING_SYSTEM || '', body, HIGHLIGHT_INSTRUCTIONS,
+    'Write every feedback/comment/note string in Vietnamese (quotes and fixes stay in English). Reply with the JSON only, inside one ```json code block.',
+  ].filter(Boolean).join('\n\n');
 }
 
 async function externalPrompt(source, id) {
@@ -502,7 +549,10 @@ async function externalPrompt(source, id) {
     const ex = await WT1Exercise.findOne({ code: sub.exerciseCode }).lean();
     if (!ex || grading.OBJECTIVE_TYPES.has(ex.type)) throw new ValidationError('Bài này chấm tự động, không cần AI ngoài');
     if (ex.type !== 'speaking_response') {
-      return { kind: 'writing', prompt: grading.buildExternalPrompt(ex, sub.responses || []) };
+      return {
+        kind: 'writing', prompt: grading.buildExternalPrompt(ex, sub.responses || []),
+        question: ex.instruction || '', transcript: (sub.responses || []).filter((r) => String(r || '').trim()).join('\n\n'),
+      };
     }
     const prompts = (ex.items || []).map((it) => it.prompt).filter(Boolean);
     const part = ex.speakingPart || 1;
@@ -515,14 +565,18 @@ async function externalPrompt(source, id) {
       question = [ex.instruction, ...prompts].filter(Boolean).join('\n');
       transcript = items.length ? items[0].transcript : (sub.responses || []).join('\n');
     }
-    return { kind: 'speaking', prompt: speakingExternalPrompt(question, transcript, part, sub.timeSpentSeconds || 0) };
+    return { kind: 'speaking', prompt: speakingExternalPrompt(question, transcript, part, sub.timeSpentSeconds || 0), question, transcript };
   }
   const a = await SpeakingAttempt.findById(id).select('question topic part transcript duration').lean();
   if (!a) throw new NotFoundError('Không tìm thấy bài làm (lịch sử chỉ lưu 3 tháng)');
-  return { kind: 'speaking', prompt: speakingExternalPrompt(a.question || a.topic || '', a.transcript || '', a.part || 1, a.duration || 0) };
+  const question = a.question || a.topic || '';
+  return {
+    kind: 'speaking', prompt: speakingExternalPrompt(question, a.transcript || '', a.part || 1, a.duration || 0),
+    question, transcript: a.transcript || '',
+  };
 }
 
 module.exports = {
   QUEUE_CUTOFF, WRITING_TYPES, AUTO_MAX_TRIES, list, counts, getDetail, submitReview, aiRegrade, autoRegradePending, externalPrompt,
-  _messageBody: messageBody, _cleanReview: cleanReview,
+  _messageBody: messageBody, _cleanReview: cleanReview, _speakingExternalPrompt: speakingExternalPrompt,
 };

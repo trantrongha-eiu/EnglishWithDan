@@ -36,7 +36,7 @@ function tryParse(block) {
   try { return JSON.parse(fixed); } catch { return null; }
 }
 
-const KNOWN_KEYS = ['scores', 'bandScores', 'overallBand', 'bandEstimate', 'criteria', 'feedbackVi', 'overallFeedback'];
+const KNOWN_KEYS = ['scores', 'bandScores', 'overallBand', 'bandEstimate', 'criteria', 'feedbackVi', 'overallFeedback', 'highlights'];
 
 function extractJson(text) {
   const s = String(text || '');
@@ -100,14 +100,57 @@ function speakingResult(j, keys) {
   return { band: half(j.overallBand), scores, note };
 }
 
-// → { band, scores, note, parsed } ; band/scores entries are '' when absent.
+// "highlights" the prompt asks for (teacherReviewService HIGHLIGHT_INSTRUCTIONS):
+// [{ quote, type: 'error'|'unnatural', fix, note }]. Replies that skipped it
+// fall back to the speaking criteria's limitations (errors) and lexical
+// features marked natural:false (unnatural).
+const HL_MAX = 40;
+const str = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+const UNNATURAL = /unnatural|awkward|tự nhiên|style|vietglish|phrasing/i;
+
+function toHighlight(h) {
+  if (!h || typeof h !== 'object') return null;
+  const quote = str(h.quote ?? h.studentQuote ?? h.original ?? h.text).slice(0, 300);
+  if (!quote) return null;
+  const type = UNNATURAL.test(String(h.type ?? h.kind ?? h.category ?? '')) ? 'unnatural' : 'error';
+  return {
+    quote, type,
+    fix: str(h.fix ?? h.correction ?? h.corrected ?? h.suggestion ?? h.better).slice(0, 300),
+    note: str(h.note ?? h.explanation ?? h.reason ?? h.assessment).slice(0, 400),
+  };
+}
+
+function highlightsOf(j) {
+  const raw = j.highlights ?? j.marks ?? j.mistakes ?? j.errors;
+  let list = Array.isArray(raw) ? raw.map(toHighlight).filter(Boolean) : [];
+  if (!list.length && j.criteria) {
+    const cr = j.criteria;
+    const errs = Object.values(cr).flatMap(c => (Array.isArray(c?.limitations) ? c.limitations : []))
+      .filter(l => l?.studentQuote && l?.correction)
+      .map(l => toHighlight({ quote: l.studentQuote, fix: l.correction, note: l.explanation, type: 'error' }));
+    const feats = cr.lexicalResource?.features || {};
+    const odd = Object.values(feats).flatMap(v => (Array.isArray(v) ? v : []))
+      .filter(f => f?.studentQuote && f.natural === false)
+      .map(f => toHighlight({ quote: f.studentQuote, note: f.assessment, type: 'unnatural' }));
+    list = [...errs, ...odd].filter(Boolean);
+  }
+  const seen = new Set();
+  return list.filter(h => {
+    const k = h.quote.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).slice(0, HL_MAX);
+}
+
+// → { band, scores, note, highlights, parsed } ; band/scores entries are '' when absent.
 export function parseExternalFeedback(text, kind, keys = []) {
   const j = extractJson(text);
   if (!j || typeof j !== 'object') {
     const scores = {};
     keys.forEach(k => { scores[k] = ''; });
-    return { band: '', scores, note: String(text || '').trim().slice(0, NOTE_MAX), parsed: false };
+    return { band: '', scores, note: String(text || '').trim().slice(0, NOTE_MAX), highlights: [], parsed: false };
   }
   const r = kind === 'speaking' ? speakingResult(j, keys) : writingResult(j, keys);
-  return { ...r, note: r.note.trim().slice(0, NOTE_MAX), parsed: true };
+  return { ...r, note: r.note.trim().slice(0, NOTE_MAX), highlights: highlightsOf(j), parsed: true };
 }
