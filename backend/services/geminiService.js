@@ -1,7 +1,15 @@
 const { GoogleGenAI } = require('@google/genai');
 const logger = require('../utils/logger');
 
-const MODEL      = 'gemini-2.5-flash'; // essay / speaking (low frequency, high quality)
+const MODEL      = 'gemini-2.5-flash'; // essay / sample answers (low frequency, high quality)
+// NOTE (2026-12-02): Google deprecated gemini-2.5-flash — since 2026-12-01
+// every call to it is auto-routed to gemini-3.5-flash-lite (billed at that
+// model's rates), so MODEL above is in practice a Flash-Lite now.
+// Speaking grading (checkSpeaking) is pinned to the current full Flash model
+// instead: it hears the recording, and Pronunciation/Fluency judgements are
+// where a Lite model is weakest. Its failures (quota / 503 overload) fall
+// through to checkSpeakingLite → Voxtral → Groq in speakingService._gradeOnce.
+const MODEL_SPEAKING = 'gemini-3.8-flash';
 // Was 'gemini-2.0-flash' (a dated, pinned version) — Google retired it
 // (confirmed 2026-08-19: every call started failing with a 404 "no longer
 // available" error, silently breaking gradeT2Question/Task 2 practice
@@ -622,7 +630,7 @@ ${session ? SESSION_RULES : ''}${opts.compact ? `- COMPACT OUTPUT (strict — th
 // `audio` may also be an ARRAY of { data, mimeType, label } — a multi-question
 // session's per-answer recordings, each sent after a "Recording of A<n>"
 // text label (opts.session, see sessionPromptBlock).
-async function checkSpeaking(question, transcript, part = 1, audio = null, durationSec = 0, _attempt = 0, _model = MODEL, opts = {}) {
+async function checkSpeaking(question, transcript, part = 1, audio = null, durationSec = 0, _attempt = 0, _model = MODEL_SPEAKING, opts = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY chưa được cấu hình');
 
@@ -689,8 +697,9 @@ async function checkSpeaking(question, transcript, part = 1, audio = null, durat
 }
 
 // Same grading call on MODEL_FAST (Flash-Lite) — speakingService's first
-// fallback when MODEL fails. MODEL's free tier is only ~20 requests/day, so
-// it runs out of quota on a normal school day; Flash-Lite has its own, much
+// fallback when MODEL_SPEAKING fails. A full Flash model's free tier is only
+// ~20 requests/day (and is the first to 503 under load), so it runs out on a
+// normal school day unless billing is enabled; Flash-Lite has its own, much
 // larger quota on the same API key and, unlike the non-Google fallbacks,
 // still hears the recording (webm included), so Pronunciation stays graded.
 function checkSpeakingLite(question, transcript, part = 1, audio = null, durationSec = 0, opts = {}) {

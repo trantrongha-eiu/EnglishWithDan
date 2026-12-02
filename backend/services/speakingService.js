@@ -237,7 +237,7 @@ async function _withGroqFallback(geminiFn, groqFn, label, args) {
 }
 
 // Grading fallback chain, tried in order after BOTH Gemini models fail
-// (gemini-2.5-flash, then Flash-Lite — see _gradeOnce):
+// (gemini-3.8-flash, then Flash-Lite — see _gradeOnce):
 //   1. Mistral / Voxtral — opt-in via MISTRAL_API_KEY (free "Experiment"
 //      tier). Audio-native, so on this tier Pronunciation can still be
 //      graded from the recording (unlike Groq). Skipped if the key is unset.
@@ -397,7 +397,7 @@ function applyMinimumBandFloor(feedback, partNum, transcript, durationSec) {
 }
 
 // `audio` (optional): { data: <base64>, mimeType } — the student's real
-// recording. Fed to the multimodal engines (Gemini 2.5 Flash / Flash-Lite,
+// recording. Fed to the multimodal engines (Gemini 3.8 Flash / Flash-Lite,
 // or Mistral/Voxtral on the fallback path) so Pronunciation is graded from
 // what's actually heard. Groq (last-resort fallback) is transcript-only.
 // `durationSec` (optional): real elapsed recording seconds from the client's
@@ -442,7 +442,7 @@ function _candidateWordCount(transcript) {
   return candidateText(transcript).split(/\s+/).filter(Boolean).length;
 }
 
-// Engine order: gemini-2.5-flash → Gemini Flash-Lite (separate, much larger
+// Engine order: gemini-3.8-flash (geminiService MODEL_SPEAKING) → Gemini Flash-Lite (separate, much larger
 // free quota; still hears the recording) → _gradeSpeakingFallback's
 // non-Google engines. Before those, an answer with no transcript gets one
 // from Whisper (_fallbackTranscript) so they have something to grade.

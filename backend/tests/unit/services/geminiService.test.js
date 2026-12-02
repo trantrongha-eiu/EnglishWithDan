@@ -13,7 +13,7 @@ jest.mock('@google/genai', () => ({
   })),
 }));
 
-const { checkEssay, checkSpeaking, gradeT2Question, gradeSentenceBatch, generateTask2Essay } = require('../../../services/geminiService');
+const { checkEssay, checkSpeaking, checkSpeakingLite, gradeT2Question, gradeSentenceBatch, generateTask2Essay } = require('../../../services/geminiService');
 
 beforeEach(() => {
   mockGenerateContent.mockReset();
@@ -117,6 +117,16 @@ describe('classifyGeminiError behavior (via checkEssay)', () => {
     expect(cfg.responseJsonSchema.properties.criteria.properties.lexicalResource.properties.features).toBeDefined();
     expect(JSON.stringify(cfg.responseJsonSchema)).not.toMatch(/maxItems|"enum"/);
     expect(cfg.temperature).toBeLessThanOrEqual(0.2);
+  });
+
+  test('checkSpeaking grades on the pinned full Flash model; checkSpeakingLite stays on Flash-Lite', async () => {
+    // gemini-2.5-flash is auto-routed to a Flash-Lite since 2026-12-01, so
+    // Speaking grading must not silently go back to it.
+    mockGenerateContent.mockResolvedValue({ text: '{"criteria":{}}' });
+    await checkSpeaking('question', 'transcript');
+    expect(mockGenerateContent.mock.calls[mockGenerateContent.mock.calls.length - 1][0].model).toBe('gemini-3.8-flash');
+    await checkSpeakingLite('question', 'transcript');
+    expect(mockGenerateContent.mock.calls[mockGenerateContent.mock.calls.length - 1][0].model).toBe('gemini-flash-lite-latest');
   });
 
   test('gradeT2Question uses its own overload message text', async () => {
