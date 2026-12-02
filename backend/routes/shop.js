@@ -12,6 +12,7 @@ router.put('/pet',   auth, shopCtrl.setPet);
 router.post('/buy',  auth, shopCtrl.buy);
 router.post('/use',  auth, shopCtrl.use);
 router.post('/equip', auth, shopCtrl.equip);
+router.post('/redeem', auth, shopCtrl.redeem);
 router.post('/sell', auth, shopCtrl.sell);
 router.post('/cake', auth, shopCtrl.throwCake);
 router.get('/gift-recipients', auth, shopCtrl.giftRecipients);

@@ -41,6 +41,11 @@ const MESSAGES = {
   duel_failed: [500, 'Không tạo được trận thách đấu — 🔥 đã được hoàn lại, thử lại sau nhé.'],
   already_owned_cosmetic: [400, 'Bạn đã có món trang trí này rồi — vào Kho đồ để đeo nhé.'],
   not_owned_cosmetic: [400, 'Bạn chưa có món trang trí này.'],
+  not_for_sale: [400, 'Món này hiện không bán (đã tắt hoặc chỉ bán trong sự kiện).'],
+  reward_off: [400, 'Phần quà này hiện chưa mở đổi.'],
+  reward_limit: [400, 'Bạn đã đổi phần quà này đủ số lần cho phép trong 30 ngày — tháng sau đổi tiếp nhé!'],
+  reward_sold_out: [400, 'Phần quà này đã hết.'],
+  reward_failed: [500, 'Không đổi được quà — 🔥 đã được hoàn lại, thử lại sau nhé.'],
 };
 
 function send(res, result) {
@@ -118,6 +123,12 @@ exports.buy = catchAsync(async (req, res) => {
   else if (kind === 'cosmetic') result = await shopService.buyCosmetic(req.user._id, String(key || ''));
   else result = await shopService.buyItem(req.user._id, String(key || ''), qty === undefined ? 1 : qty);
   send(res, result);
+});
+
+// ── POST /api/shop/redeem { key, note? } — 🎁 Đổi quà thật ──────
+exports.redeem = catchAsync(async (req, res) => {
+  const { key, note } = req.body || {};
+  send(res, await shopService.redeemReward(req.user._id, String(key || ''), typeof note === 'string' ? note : ''));
 });
 
 // ── POST /api/shop/equip { slot, key } ('' = tháo) — 🎨 Đồ trang trí ──

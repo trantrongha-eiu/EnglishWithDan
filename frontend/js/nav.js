@@ -481,7 +481,7 @@
   if (!document.getElementById('ews-pets-js')) {
     var petScript = document.createElement('script');
     petScript.id = 'ews-pets-js';
-    petScript.src = '/js/shared/pets.js?v=7a3d4bbc0d';
+    petScript.src = '/js/shared/pets.js?v=7741c393b9';
     document.body.appendChild(petScript);
   }
 

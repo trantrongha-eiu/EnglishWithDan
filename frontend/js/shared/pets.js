@@ -1018,6 +1018,10 @@
       + '<path d="M-6.6 -1.2 H6.6" stroke="#a16207" stroke-width=".5"/>'
       + '<circle cy="-2.4" r="1.25" fill="#ef4444"/><circle cx="-4" cy="-2" r=".9" fill="#3b82f6"/><circle cx="4" cy="-2" r=".9" fill="#22c55e"/>'
       + '<circle cx="-7.2" cy="-7.2" r=".7" fill="#fde68a"/><circle cy="-9" r=".7" fill="#fde68a"/><circle cx="7.2" cy="-7.2" r=".7" fill="#fde68a"/>',
+    // 🎄 event-only (constants/shop.js eventOnly)
+    ac_santa: '<path d="M-8.5 .4 C-7 -6 -1 -10.5 4.5 -9 C8 -8 9.5 -4.5 10.5 -1 C8.5 -4 6 -5.5 3.6 -5.2 C1 -4.8 -1 -2.4 -1 .4 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width=".6" stroke-linejoin="round"/>'
+      + '<rect x="-9.6" y="-1" width="13" height="3.2" rx="1.6" fill="#fff" stroke="#d1d5db" stroke-width=".4"/>'
+      + '<circle cx="10.6" cy="-.6" r="2.1" fill="#fff" stroke="#d1d5db" stroke-width=".4"/>',
   };
   var HEAD = {
     meo: [47.5, 20.6, 1, 6], shiba: [48, 17.8, 1, 6], cut: [33, 16.4, 1, 0], cao: [49.5, 20, 1, 8], rong: [48.5, 18.6, 1, 6],
@@ -1078,7 +1082,7 @@
   function ensureCss() {
     if (document.getElementById('ews-pets-css')) return;
     var l = document.createElement('link');
-    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=f2c1eaf794';
+    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=d0daac08fa';
     document.head.appendChild(l);
   }
   try { ensureCss(); } catch (e) {}

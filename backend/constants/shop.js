@@ -283,6 +283,13 @@ const COSMETICS = [
   { key: 'ac_tophat',  slot: 'petAcc', name: 'Mũ Ảo Thuật',      price: 60, description: 'Mũ chóp cao lịch lãm của nhà ảo thuật.' },
   { key: 'ac_halo',    slot: 'petAcc', name: 'Hào Quang',        price: 75, description: 'Vòng hào quang thiên thần lơ lửng trên đầu.' },
   { key: 'ac_crown',   slot: 'petAcc', name: 'Vương Miện Ngọc',  price: 90, description: 'Vương miện vàng nạm ngọc cho linh thú quý tộc.' },
+  // Chỉ bán trong sự kiện (eventOnly): buyable only while an active shop
+  // event lists the key in its `featured` (services/shopConfig.js). Owned
+  // ones keep working forever.
+  { key: 'ac_santa',  slot: 'petAcc', name: 'Mũ Noel',           price: 50, eventOnly: true, description: 'Mũ Noel đỏ chóp bông — chỉ bán mùa Giáng Sinh 🎄.' },
+  { key: 'tt_xmas',   slot: 'title',  name: 'Tuần Lộc Chăm Học', text: '🦌 Tuần Lộc Chăm Học', price: 40, eventOnly: true, description: 'Danh hiệu mùa Giáng Sinh — chỉ bán trong sự kiện.' },
+  { key: 'fr_tet',    slot: 'frame',  name: 'Khung Hoa Mai',     price: 80, eventOnly: true, description: 'Viền vàng hoa mai ngày Tết — chỉ bán dịp Tết 🧧.' },
+  { key: 'nm_tet',    slot: 'nameFx', name: 'Tên Lì Xì',         price: 80, eventOnly: true, description: 'Tên đỏ vàng may mắn như phong bao lì xì — chỉ bán dịp Tết.' },
 ];
 for (const c of COSMETICS) c.emoji = c.emoji || COSMETIC_SLOTS[c.slot].emoji;
 
@@ -295,6 +302,35 @@ const DUEL_MIN_STAKE = 5;
 const DUEL_MAX_STAKE = 100;
 const DUEL_PENDING_HOURS = 24;
 const DUEL_MAX_OPEN = 3;   // pending + running duels one player can be in
+
+// ── 🎁 Đổi quà thật (services/shopConfig.js) ───────────────────────
+// What 🔥 can buy outside the game. Shipped switched OFF: an admin turns
+// each one on and sets its price in Admin → Cửa hàng lửa → Đổi quà, since
+// they cost the centre real teaching time / money. A redemption takes the
+// 🔥 at once and waits in the admin queue (models/RewardRedemption.js);
+// "Từ chối" gives the 🔥 back. perMonth = per student per 30 days (0 = no
+// limit), stock = total ever (null = no limit).
+const REWARDS = [
+  { key: 'writing_review', name: 'Chữa 1 bài Writing cùng giáo viên', emoji: '✍️', price: 300, enabled: false, perMonth: 1, stock: null,
+    description: 'Giáo viên chữa chi tiết 1 bài Writing Task 1 hoặc Task 2 bạn nộp — ghi chú rõ đề / link bài khi đổi.' },
+  { key: 'speaking_1on1', name: 'Buổi Speaking 1-1 (15 phút)', emoji: '🎤', price: 400, enabled: false, perMonth: 1, stock: null,
+    description: 'Luyện nói 1-1 với giáo viên 15 phút — trung tâm sẽ nhắn hẹn lịch.' },
+  { key: 'tuition_50k', name: 'Voucher giảm 50.000đ học phí', emoji: '🎟️', price: 500, enabled: false, perMonth: 1, stock: null,
+    description: 'Trừ 50.000đ vào kỳ học phí tiếp theo của bạn.' },
+  { key: 'merch_sticker', name: 'Bộ sticker linh thú', emoji: '🧷', price: 150, enabled: false, perMonth: 2, stock: 50,
+    description: 'Bộ sticker linh thú — nhận tại lớp.' },
+];
+
+// Sự kiện: at most this discount (half price), so nothing bought on sale can
+// be sold back (sellPrice = half the current price) for more than it cost.
+const MAX_EVENT_DISCOUNT = 50;
+// Quick-fill templates for the admin "Sự kiện" form.
+const EVENT_TEMPLATES = [
+  { name: 'Giáng Sinh', emoji: '🎄', days: 7, discountPct: 20, scope: 'all', featured: ['ac_santa', 'tt_xmas'] },
+  { name: 'Tết Nguyên Đán', emoji: '🧧', days: 10, discountPct: 25, scope: 'all', featured: ['fr_tet', 'nm_tet'] },
+  { name: 'Mùa thi', emoji: '📚', days: 7, discountPct: 30, scope: 'items', featured: [] },
+  { name: 'Ngày hội linh thú', emoji: '🐾', days: 3, discountPct: 20, scope: 'pets', featured: [] },
+];
 
 // Most of one item a student can buy in a single purchase.
 const MAX_BUY_QTY = 99;
@@ -310,6 +346,6 @@ module.exports = {
   CAKE_HOURS, CLOAK_HOURS, CROWN_DAYS, MAX_BUY_QTY, FLAME_ROLES, isFlameRole,
   PET_POWERS, petPower, GIFT_DROPS,
   PET_LEVEL_XP, PET_MAX_LEVEL, PET_LEVEL_DROP, TREAT_XP, petLevel, levelGiftBonus,
-  COSMETICS, COSMETIC_SLOTS,
+  COSMETICS, COSMETIC_SLOTS, REWARDS, MAX_EVENT_DISCOUNT, EVENT_TEMPLATES,
   DUEL_MIN_STAKE, DUEL_MAX_STAKE, DUEL_PENDING_HOURS, DUEL_MAX_OPEN,
 };

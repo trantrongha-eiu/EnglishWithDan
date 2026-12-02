@@ -6,6 +6,11 @@ import { useState } from 'react';
 
 const html = (__html) => ({ __html });
 
+// "🔥 15" — with the pre-sale price struck through during a 🎉 event
+export function Price({ entry }) {
+  return <>{entry.basePrice ? <s className="cos-was">{entry.basePrice}</s> : null}🔥 {entry.price}</>;
+}
+
 export function LevelChip({ lv }) {
   if (!lv) return null;
   const cls = lv.level >= 10 ? ' is-max' : lv.level >= 5 ? ' is-evo' : '';
@@ -45,12 +50,12 @@ function CosmeticCard({ c, equipped, wallet, pets, petId, name, onBuy, onEquip }
   return (
     <article className={`cos-card${c.owned ? ' is-owned' : ''}${on ? ' is-on' : ''}`}>
       <CosmeticPreview c={c} pets={pets} petId={petId} name={name} />
-      <h3>{c.name}{on && <span className="shop-tag">Đang đeo</span>}</h3>
+      <h3>{c.name}{on && <span className="shop-tag">Đang đeo</span>}{c.eventOnly && <span className="cos-event-tag">🎉 Sự kiện</span>}</h3>
       <p>{c.description}</p>
       <div className="shop-card-actions">
         {!c.owned && (
           <button type="button" className="btn btn-primary btn-sm" data-buy-cos={c.key} disabled={wallet < c.price} onClick={() => onBuy(c)}>
-            Mua · 🔥 {c.price}
+            Mua · <Price entry={c} />
           </button>
         )}
         {c.owned && !on && <button type="button" className="btn btn-primary btn-sm" data-equip={c.key} onClick={() => onEquip(c.slot, c.key)}>Đeo</button>}
@@ -64,7 +69,7 @@ function CosmeticCard({ c, equipped, wallet, pets, petId, name, onBuy, onEquip }
 export function CosmeticsPanel({ data, pets, name, onBuy, onEquip, onlyOwned = false }) {
   const slots = Object.entries(data.cosmeticSlots || {});
   const [slot, setSlot] = useState(slots[0]?.[0] || 'frame');
-  const list = (data.cosmetics || []).filter((c) => c.slot === slot && (!onlyOwned || c.owned));
+  const list = (data.cosmetics || []).filter((c) => c.slot === slot && (onlyOwned ? c.owned : c.owned || c.listed !== false));
   const petId = data.activePet || (data.pets || []).find((p) => p.owned)?.id || 'meo';
   const count = (s) => (data.cosmetics || []).filter((c) => c.slot === s && c.owned).length;
   return (

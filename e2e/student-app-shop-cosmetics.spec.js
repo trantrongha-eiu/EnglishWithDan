@@ -64,7 +64,8 @@ function shopBody(s) {
     wallet: s.wallet,
     streak: 12,
     items: ITEMS.map((i) => ({ ...i, owned: i.key === 'petTreat' ? s.treats : 0, sellPrice: Math.floor(i.price / 2) })),
-    pets: PETS.map((p) => ({ ...p, owned: s.pets.has(p.id), sellPrice: Math.floor(p.price / 2), lv: petLevel(s.xp[p.id] || 0) })),
+    pets: PETS.map((p) => ({ ...p, owned: s.pets.has(p.id), sellPrice: Math.floor(p.price / 2), lv: petLevel(s.xp[p.id] || 0),
+      ...(s.sale ? { price: Math.round(p.price / 2), basePrice: p.price } : {}) })),
     danielHammer: { count: 0, canUse: false, previousStreak: 0 },
     activePet: s.activePet,
     pet: meta && {
@@ -72,7 +73,8 @@ function shopBody(s) {
       lv, giftRange: [2 + Math.floor((lv.level - 1) / 3), 4 + Math.floor((lv.level - 1) / 3)], giftBonus: Math.floor((lv.level - 1) / 3), drop: 0.14,
       acc: s.equipped.petAcc,
     },
-    cosmetics: COSMETICS.map((c) => ({ ...c, owned: s.cosmetics.has(c.key) })),
+    cosmetics: COSMETICS.map((c) => ({ ...c, owned: s.cosmetics.has(c.key), listed: !c.eventOnly || !!(s.events || []).some((e) => e.featured.includes(c.key)) })),
+    events: s.events || [], rewards: s.rewards || [], redemptions: s.redemptions || [],
     cosmeticSlots: COSMETIC_SLOTS,
     equipped: s.equipped,
     effects: {},
@@ -118,6 +120,12 @@ async function open(page, route, s) {
       s.cosmetics.add(c.key); s.wallet -= c.price;
       if (!s.equipped[c.slot]) s.equipped[c.slot] = c.key;
       return json({ success: true, wallet: s.wallet, equipped: s.equipped });
+    }
+    if (p === '/shop/redeem') {
+      const r = s.rewards.find((x) => x.key === b.key);
+      s.wallet -= r.price;
+      s.redemptions = [{ _id: 'q1', rewardName: r.name, emoji: r.emoji, price: r.price, status: 'pending' }, ...(s.redemptions || [])];
+      return json({ success: true, wallet: s.wallet });
     }
     if (p === '/shop/equip') { s.equipped[b.slot] = b.key; return json({ success: true, equipped: s.equipped }); }
     if (p === '/shop/use' && b.key === 'petTreat') {
@@ -181,6 +189,31 @@ test('shop: 🎨 Trang trí — buy, equip, switch slot; pets show their level; 
     'POST /shop/equip {"slot":"frame","key":""}',
     'POST /shop/use {"key":"petTreat"}',
   ]);
+});
+
+test('🎉 event banner, sale prices, event-only cosmetics; 🎁 redeem a reward with a note', async ({ page }) => {
+  const s = makeState();
+  s.wallet = 500;
+  s.sale = true;
+  s.events = [{ name: 'Giáng Sinh', emoji: '🎄', endAt: new Date(Date.now() + 3 * 86400000).toISOString(), discountPct: 50, scope: 'pets', featured: ['ac_santa'] }];
+  s.rewards = [{ key: 'writing_review', name: 'Chữa 1 bài Writing cùng giáo viên', emoji: '✍️', description: 'Giáo viên chữa chi tiết', price: 300, perMonth: 1, stock: null }];
+  s.redemptions = [{ _id: 'old', rewardName: 'Bộ sticker linh thú', emoji: '🧷', price: 150, status: 'rejected', adminNote: 'hết hàng' }];
+  await open(page, '/shop', s);
+  await expect(page.locator('#shop-event')).toContainText('Sự kiện Giáng Sinh — giảm 50% linh thú!');
+  await expect(page.locator('#shop-event')).toContainText('Mũ Noel');
+  await expect(page.locator('[data-buy-pet="shiba"]')).toHaveText('Mua · 30🔥 15');
+  await expect(page.locator('[data-buy-pet="shiba"] s')).toHaveText('30');
+  await page.locator('.cos-tab', { hasText: 'Phụ kiện' }).click();
+  await expect(page.locator('.cos-card', { hasText: 'Mũ Noel' })).toContainText('🎉 Sự kiện');
+  await page.locator('.cos-tab', { hasText: 'Danh hiệu' }).click();
+  await expect(page.locator('.cos-card', { hasText: 'Tuần Lộc' })).toHaveCount(0); // event-only, not featured
+  await expect(page.locator('#shop-rewards .shop-redeemed')).toContainText('↩️ Từ chối · đã hoàn 🔥');
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'shop-event.png'), fullPage: true });
+  await page.locator('[data-redeem="writing_review"]').click();
+  await page.getByLabel('Ghi chú').fill('Task 2 đề ngày 15/11');
+  await page.locator('[data-redeem-ok]').click();
+  await expect(page.locator('#shop-rewards .shop-redeemed li').first()).toContainText('⏳ Chờ duyệt');
+  expect(s.sent).toEqual(['POST /shop/redeem {"key":"writing_review","note":"Task 2 đề ngày 15/11"}']);
 });
 
 test('kho đồ: owned cosmetics can be equipped, pets show level + XP', async ({ page }) => {

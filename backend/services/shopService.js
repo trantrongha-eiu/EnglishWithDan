@@ -20,6 +20,8 @@ const {
   COSMETICS, COSMETIC_SLOTS,
 } = require('../constants/shop');
 const { creditPetXp, xpOf, levelOf } = require('../utils/petXp');
+const shopConfig = require('./shopConfig');
+const RewardRedemption = require('../models/RewardRedemption');
 
 const HOUR = 60 * 60 * 1000;
 const ITEM_BY_KEY = Object.fromEntries(ITEMS.map(i => [i.key, i]));
@@ -50,6 +52,13 @@ function displayName(u) {
 
 function isActive(until) {
   return !!(until && new Date(until).getTime() > Date.now());
+}
+
+// A catalog entry with its current price (services/shopConfig.js), whether
+// it is on sale, and the sell-back price (half of what it costs now).
+function withPrice(kind, entry, extra) {
+  const d = shopConfig.decorate(kind, entry);
+  return { ...entry, ...extra, ...d, sellPrice: sellPrice(d.price) };
 }
 
 // The equipped 🎨 keys, dropping any the student no longer owns / that no
@@ -127,6 +136,7 @@ async function settleAllHopeHammers() {
 }
 
 async function getState(userId) {
+  await shopConfig.refresh();
   await seedWallet(userId);
   await settleHopeHammer(userId);
   await coverMissedDaysWithShields(User, userId).catch(() => 0);
@@ -149,15 +159,20 @@ async function getState(userId) {
       canUse: User.hydrate(u).canUseHammer(),
       previousStreak: u.previousStreak || 0,
     },
-    items: ITEMS.map(i => ({ ...i, maxOwned: capFor(i, u.activePet) || undefined, owned: ownedOf(u, i), sellPrice: sellPrice(i.price) })),
-    pets: PETS.map(p => ({
-      ...p, owned: (u.pets || []).includes(p.id), sellPrice: sellPrice(p.price),
+    // price = what it costs now (admin price, 🎉 event discount); listed =
+    // on sale (admin can switch things off; eventOnly needs its event).
+    items: ITEMS.map(i => withPrice('item', i, { maxOwned: capFor(i, u.activePet) || undefined, owned: ownedOf(u, i) })),
+    pets: PETS.map(p => withPrice('pet', p, {
+      owned: (u.pets || []).includes(p.id),
       // Lên cấp: every pet keeps its XP, owned or not (sold pets resume).
       lv: petLevel(xpOf(u, p.id)),
     })),
     activePet: u.activePet || '',
     // 🎨 Đồ trang trí
-    cosmetics: COSMETICS.map(c => ({ ...c, owned: (u.cosmetics || []).includes(c.key) })),
+    cosmetics: COSMETICS.map(c => withPrice('cosmetic', c, { owned: (u.cosmetics || []).includes(c.key) })),
+    // 🎉 running events + 🎁 Đổi quà thật (enabled rewards) and my requests
+    ...shopConfig.publicState(),
+    redemptions: await myRedemptions(userId),
     cosmeticSlots: COSMETIC_SLOTS,
     equipped: equippedOf(u),
     // The pet out walking: its skill, today's 🎁 and cake blocks.
@@ -314,10 +329,13 @@ async function buyItem(userId, key, qty = 1) {
   if (!Number.isInteger(n) || n < 1 || n > MAX_BUY_QTY) return { status: 'invalid_qty', max: MAX_BUY_QTY };
   const pre = await User.findById(userId).select('role activePet').lean();
   if (!pre || !isFlameRole(pre.role)) return { status: 'forbidden' };
+  await shopConfig.refresh();
+  if (!shopConfig.isListed('item', item)) return { status: 'not_for_sale' };
+  const price = shopConfig.priceOf('item', item);
   await seedWallet(userId);
   if (key === 'iceShield') await finalizeLostStreak(userId);
   const field = itemField(item);
-  const total = item.price * n;
+  const total = price * n;
   const cap = capFor(item, pre.activePet);
   const filter = { _id: userId, flameWallet: { $gte: total } };
   if (cap) filter[field] = { $not: { $gt: cap - n } };
@@ -329,7 +347,7 @@ async function buyItem(userId, key, qty = 1) {
     if (cap && owned + n > cap) return { status: 'max_owned', max: cap, left: Math.max(0, cap - owned) };
     return { status: 'not_enough', wallet: cur.flameWallet || 0, price: total };
   }
-  await recordPurchase(userId, 'item', item, n);
+  await recordPurchase(userId, 'item', { ...item, price }, n);
   return { status: 'ok', wallet: u.flameWallet, owned: ownedOf(u, item), qty: n };
 }
 
@@ -340,13 +358,16 @@ async function buyPet(userId, petId) {
   // Already gifted to them and waiting in the Hộp thư — buying it would
   // leave that gift unclaimable (one of each pet).
   if (await hasPendingPet(userId, petId)) return { status: 'gift_pending' };
+  await shopConfig.refresh();
+  if (!shopConfig.isListed('pet', pet)) return { status: 'not_for_sale' };
+  const price = shopConfig.priceOf('pet', pet);
   await seedWallet(userId);
   // A first pet goes straight out for a walk.
   const u = await User.findOneAndUpdate(
-    { _id: userId, flameWallet: { $gte: pet.price }, pets: { $ne: petId } },
+    { _id: userId, flameWallet: { $gte: price }, pets: { $ne: petId } },
     [{
       $set: {
-        flameWallet: { $subtract: ['$flameWallet', pet.price] },
+        flameWallet: { $subtract: ['$flameWallet', price] },
         pets: { $concatArrays: [{ $ifNull: ['$pets', []] }, [petId]] },
         activePet: { $cond: [{ $gt: [{ $strLenCP: { $ifNull: ['$activePet', ''] } }, 0] }, '$activePet', petId] },
       },
@@ -356,9 +377,9 @@ async function buyPet(userId, petId) {
   if (!u) {
     const cur = await User.findById(userId).select('flameWallet pets').lean();
     if ((cur.pets || []).includes(petId)) return { status: 'already_owned' };
-    return { status: 'not_enough', wallet: cur.flameWallet || 0, price: pet.price };
+    return { status: 'not_enough', wallet: cur.flameWallet || 0, price };
   }
-  await recordPurchase(userId, 'pet', pet);
+  await recordPurchase(userId, 'pet', { ...pet, price });
   return { status: 'ok', wallet: u.flameWallet, activePet: u.activePet };
 }
 
@@ -555,13 +576,16 @@ async function buyCosmetic(userId, key) {
   const c = COSMETIC_BY_KEY[key];
   if (!c) return { status: 'not_found' };
   if (!(await assertPlayer(userId))) return { status: 'forbidden' };
+  await shopConfig.refresh();
+  if (!shopConfig.isListed('cosmetic', c)) return { status: 'not_for_sale' };
+  const price = shopConfig.priceOf('cosmetic', c);
   await seedWallet(userId);
   const slotPath = `equipped.${c.slot}`;
   const u = await User.findOneAndUpdate(
-    { _id: userId, flameWallet: { $gte: c.price }, cosmetics: { $ne: key } },
+    { _id: userId, flameWallet: { $gte: price }, cosmetics: { $ne: key } },
     [{
       $set: {
-        flameWallet: { $subtract: ['$flameWallet', c.price] },
+        flameWallet: { $subtract: ['$flameWallet', price] },
         cosmetics: { $concatArrays: [{ $ifNull: ['$cosmetics', []] }, [key]] },
         [slotPath]: { $cond: [{ $gt: [{ $strLenCP: { $ifNull: [`$${slotPath}`, ''] } }, 0] }, `$${slotPath}`, key] },
       },
@@ -571,9 +595,9 @@ async function buyCosmetic(userId, key) {
   if (!u) {
     const cur = await User.findById(userId).select('flameWallet cosmetics').lean();
     if ((cur.cosmetics || []).includes(key)) return { status: 'already_owned_cosmetic' };
-    return { status: 'not_enough', wallet: cur.flameWallet || 0, price: c.price };
+    return { status: 'not_enough', wallet: cur.flameWallet || 0, price };
   }
-  await recordPurchase(userId, 'cosmetic', c);
+  await recordPurchase(userId, 'cosmetic', { ...c, price });
   return { status: 'ok', wallet: u.flameWallet, equipped: equippedOf(u) };
 }
 
@@ -716,7 +740,8 @@ async function sellItem(userId, key) {
   const item = ITEM_BY_KEY[key];
   if (!item) return { status: 'not_found' };
   if (item.sellable === false) return { status: 'not_sellable' };
-  const refund = sellPrice(item.price);
+  await shopConfig.refresh();
+  const refund = sellPrice(shopConfig.priceOf('item', item));
   const u = await User.findOneAndUpdate(
     { _id: userId, [`shopItems.${key}`]: { $gte: 1 } },
     { $inc: { [`shopItems.${key}`]: -1, flameWallet: refund } },
@@ -729,7 +754,8 @@ async function sellItem(userId, key) {
 async function sellPet(userId, petId) {
   const pet = PET_BY_ID[petId];
   if (!pet) return { status: 'not_found' };
-  const refund = sellPrice(pet.price);
+  await shopConfig.refresh();
+  const refund = sellPrice(shopConfig.priceOf('pet', pet));
   const u = await User.findOneAndUpdate(
     { _id: userId, pets: petId },
     [{
@@ -743,6 +769,95 @@ async function sellPet(userId, petId) {
   ).select('flameWallet activePet').lean();
   if (!u) return { status: 'not_owned' };
   return { status: 'ok', wallet: u.flameWallet, activePet: u.activePet || '', refund };
+}
+
+// ── 🎁 Đổi quà thật ─────────────────────────────────────────────
+// A reward the admin switched on (services/shopConfig.js rewards): the 🔥
+// leave the wallet now, a RewardRedemption waits in the admin queue, and
+// every admin gets a note. Limits: perMonth per student (rolling 30 days)
+// and a total stock, both counting everything not rejected.
+const MONTH = 30 * 24 * HOUR;
+
+async function myRedemptions(userId, limit = 10) {
+  const rows = await RewardRedemption.find({ userId }).sort({ createdAt: -1 }).limit(limit)
+    .select('rewardName emoji price note status adminNote createdAt resolvedAt').lean();
+  return rows.map(r => ({ ...r, _id: String(r._id) }));
+}
+
+async function redeemReward(userId, key, note = '') {
+  await shopConfig.refresh();
+  const r = shopConfig.rewardByKey(String(key || ''));
+  if (!r || !r.enabled) return { status: 'reward_off' };
+  const u0 = await User.findById(userId).select('role firstName lastName username').lean();
+  if (!u0 || !isFlameRole(u0.role)) return { status: 'forbidden' };
+  const live = { rewardKey: r.key, status: { $ne: 'rejected' } };
+  if (r.perMonth > 0) {
+    const mine = await RewardRedemption.countDocuments({ ...live, userId, createdAt: { $gt: new Date(Date.now() - MONTH) } });
+    if (mine >= r.perMonth) return { status: 'reward_limit', max: r.perMonth };
+  }
+  if (r.stock !== null && r.stock !== undefined) {
+    if ((await RewardRedemption.countDocuments(live)) >= r.stock) return { status: 'reward_sold_out' };
+  }
+  await seedWallet(userId);
+  const paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: r.price } }, { $inc: { flameWallet: -r.price } }, { new: true })
+    .select('flameWallet').lean();
+  if (!paid) {
+    const cur = await User.findById(userId).select('flameWallet').lean();
+    return { status: 'not_enough', wallet: (cur && cur.flameWallet) || 0, price: r.price };
+  }
+  let row;
+  try {
+    row = await RewardRedemption.create({
+      userId, name: displayName(u0), rewardKey: r.key, rewardName: r.name, emoji: r.emoji, price: r.price,
+      note: String(note || '').trim().slice(0, 500),
+    });
+  } catch (err) {
+    await User.updateOne({ _id: userId }, { $inc: { flameWallet: r.price } });
+    console.error('[shop] redeem failed:', err.message);
+    return { status: 'reward_failed' };
+  }
+  try {
+    const admins = await User.find({ role: 'admin' }, '_id').lean();
+    const who = displayName(u0);
+    if (admins.length) {
+      await Message.insertMany(admins.map(a => ({
+        fromId: userId, fromName: who, toId: a._id,
+        subject: `[Đổi quà] ${who} đổi ${r.emoji} ${r.name}`,
+        body: `${who} vừa đổi ${r.price} 🔥 lấy ${r.emoji} ${r.name}.${row.note ? ` Ghi chú: "${row.note}".` : ''} Duyệt ở Admin → Cửa hàng lửa → Đổi quà.`,
+        type: 'personal',
+      })));
+    }
+  } catch (err) {
+    console.error('[shop] redeem notify failed:', err.message);
+  }
+  return { status: 'ok', wallet: paid.flameWallet, redemption: { _id: String(row._id), rewardName: r.name, emoji: r.emoji, price: r.price, status: 'pending' } };
+}
+
+// Admin: done (delivered) or rejected (🔥 back). Only a pending one moves.
+async function resolveRedemption(id, action, adminNote = '', by = '', byId = null) {
+  if (!mongoose.isValidObjectId(id)) return { status: 'not_found' };
+  if (!['done', 'rejected'].includes(action)) return { status: 'invalid' };
+  const row = await RewardRedemption.findOneAndUpdate(
+    { _id: id, status: 'pending' },
+    { $set: { status: action, adminNote: String(adminNote || '').slice(0, 500), resolvedAt: new Date(), resolvedBy: by } },
+    { new: true }
+  ).lean();
+  if (!row) return { status: 'already_resolved' };
+  if (action === 'rejected') await User.updateOne({ _id: row.userId }, { $inc: { flameWallet: row.price } });
+  try {
+    await Message.create({
+      fromId: byId || row.userId, fromName: by || 'Cửa hàng lửa', toId: row.userId,
+      subject: action === 'done' ? `✅ Quà ${row.emoji} ${row.rewardName} đã được duyệt` : `↩️ Yêu cầu đổi ${row.emoji} ${row.rewardName} bị từ chối`,
+      body: (action === 'done'
+        ? `Trung tâm đã duyệt yêu cầu đổi ${row.rewardName} của bạn.`
+        : `Yêu cầu đổi ${row.rewardName} chưa được duyệt — ${row.price} 🔥 đã được hoàn lại vào ví lửa.`)
+        + (row.adminNote ? ` Ghi chú: ${row.adminNote}` : ''),
+      type: 'personal',
+    });
+  } catch (err) {
+    console.error('[shop] resolve notify failed:', err.message);
+  }
+  return { status: 'ok', redemption: row };
 }
 
 // ── Tặng quà (Kho đồ → 🎁 Tặng) ─────────────────────────────────
@@ -965,6 +1080,6 @@ module.exports = {
   getState, getFeed, getAnnouncements, announceLogin, getCakeNotice, buyItem, buyPet, setActivePet, getActivePet, useItem, throwCake, sellItem, sellPet,
   getPetState, claimPetGift, useLens, displayName,
   settleHopeHammer, settleAllHopeHammers, seedWallet, boardDecor, DECOR_FIELDS, equippedOf,
-  buyCosmetic, equipCosmetic,
+  buyCosmetic, equipCosmetic, redeemReward, resolveRedemption, myRedemptions,
   giftItem, giftPet, searchGiftRecipients, landGift, describeGift, hasPendingPet,
 };

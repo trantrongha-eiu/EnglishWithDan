@@ -66,3 +66,37 @@
 .cos-pet-lv { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
 .cos-pet-lv-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cos-pet-lv-row small { font-size: 12px; color: var(--text2); }
+
+/* 🎉 Sự kiện + giá giảm */
+.cos-was { opacity: .7; margin-right: 4px; font-weight: 600; }
+.cos-event-tag {
+  display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; line-height: 1.7;
+  background: linear-gradient(135deg, #fee2e2, #fef3c7); color: #b91c1c; border: 1px solid #fca5a5;
+}
+[data-theme="dark"] .cos-event-tag { background: rgba(239, 68, 68, .16); color: #fca5a5; border-color: rgba(239, 68, 68, .4); }
+.shop-event {
+  display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 18px;
+  border-radius: var(--radius-lg, 14px); border: 1px solid #fca5a5;
+  background: linear-gradient(110deg, #fff1f2, #fef3c7 60%, #ecfccb);
+  animation: shop-event-in .5s ease-out;
+}
+[data-theme="dark"] .shop-event { background: linear-gradient(110deg, rgba(244, 63, 94, .14), rgba(250, 204, 21, .1)); border-color: rgba(244, 63, 94, .35); }
+.shop-event-emoji { font-size: 34px; flex-shrink: 0; animation: shop-event-bob 1.6s ease-in-out infinite alternate; }
+.shop-event-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.shop-event-body b { font-size: 15px; color: var(--text); }
+.shop-event-body small { font-size: 13px; color: var(--text2); line-height: 1.45; }
+@keyframes shop-event-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes shop-event-bob { from { transform: rotate(-8deg); } to { transform: rotate(8deg) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .shop-event, .shop-event-emoji { animation: none; } }
+
+/* 🎁 Đổi quà thật */
+.shop-reward { border-style: dashed; }
+.shop-redeemed { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+.shop-redeemed ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.shop-redeemed li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+.shop-redeemed li small { flex-basis: 100%; color: var(--text2); }
+.shop-redeem-st { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--surface2, #f3f4f6); }
+.shop-redeem-st.is-done { color: #15803d; }
+.shop-redeem-st.is-rejected { color: #b91c1c; }
+.shop-redeem-st.is-pending { color: #a16207; }
+.shop-redeem-note { width: 100%; margin-top: 10px; resize: vertical; font: inherit; }

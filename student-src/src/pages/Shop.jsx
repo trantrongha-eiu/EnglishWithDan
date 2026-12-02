@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { siteConfirm, siteToast, usePets } from '../utils/shell';
 import { canBuyItem, fmtUntil, maxQty, shopApi, takeHopeResult } from '../utils/shop';
 import { useAuth } from '../contexts/AuthContext';
-import { CosmeticsPanel, LevelChip, XpBar } from '../components/ShopCosmetics';
+import { CosmeticsPanel, LevelChip, Price, XpBar } from '../components/ShopCosmetics';
 
 // 🔥 Cửa hàng lửa — /app/shop (js/shop.js). GET /shop gives the wallet, the
 // active effects, items and linh thú; this page only sells. Using, walking a
@@ -147,7 +147,7 @@ function ItemCard({ item: i, wallet, onBuy }) {
       <p>{i.description}</p>
       <div className="shop-card-actions">
         <button type="button" className="btn btn-primary btn-sm" data-buy={i.key} disabled={!canBuyItem(i, wallet)} onClick={() => onBuy(i)}>
-          {full ? 'Đã đầy' : `Mua · 🔥 ${i.price}`}
+          {full ? 'Đã đầy' : <>Mua · <Price entry={i} /></>}
         </button>
         {i.owned > 0 && <a className="btn btn-ghost btn-sm" href={KHO}>🎒 Mở kho</a>}
       </div>
@@ -173,7 +173,7 @@ function PetCard({ pet: p, data, pets, onBuy }) {
       <Skill skill={p.skill} />
       <div className="shop-card-actions">
         {!p.owned && (
-          <button type="button" className="btn btn-primary btn-sm" data-buy-pet={p.id} disabled={data.wallet < p.price} onClick={() => onBuy(p)}>Mua · 🔥 {p.price}</button>
+          <button type="button" className="btn btn-primary btn-sm" data-buy-pet={p.id} disabled={data.wallet < p.price} onClick={() => onBuy(p)}>Mua · <Price entry={p} /></button>
         )}
         {p.owned && resting && <span className="shop-resting">💤 Đang nghỉ hôm nay</span>}
         {p.owned && active && !resting && <span className="shop-walking">✓ Đang đi dạo</span>}
@@ -189,7 +189,95 @@ function PetGrid({ id, list, data, pets, failed, onBuy }) {
     <div className="shop-grid shop-grid--pets" id={id} aria-busy={loading ? 'true' : undefined}>
       {failed && <LoadError />}
       {loading && <GridSkeleton />}
-      {!failed && data && list.map((p) => <PetCard key={p.id} pet={p} data={data} pets={pets} onBuy={onBuy} />)}
+      {!failed && data && list.filter((p) => p.owned || p.listed !== false).map((p) => <PetCard key={p.id} pet={p} data={data} pets={pets} onBuy={onBuy} />)}
+    </div>
+  );
+}
+
+// 🎉 The best running event: discount, what it covers, countdown, its event-only items
+const SCOPE_LABEL = { all: 'mọi món', items: 'vật phẩm', pets: 'linh thú', cosmetics: 'đồ trang trí' };
+function EventBanner({ events, cosmetics }) {
+  if (!events?.length) return null;
+  const e = events[0];
+  const featured = (cosmetics || []).filter((c) => e.featured?.includes(c.key));
+  return (
+    <div className="shop-event" id="shop-event">
+      <span className="shop-event-emoji" aria-hidden="true">{e.emoji}</span>
+      <div className="shop-event-body">
+        <b>Sự kiện {e.name}{e.discountPct ? ` — giảm ${e.discountPct}% ${SCOPE_LABEL[e.scope] || ''}` : ''}!</b>
+        <small>
+          Kết thúc {fmtUntil(e.endAt)}.
+          {featured.length > 0 && <> Hàng giới hạn chỉ bán dịp này: {featured.map((c) => c.name).join(', ')} — xem ở mục <a href="#shop-cosmetics">Trang trí</a>.</>}
+          {events.length > 1 && <> (+{events.length - 1} sự kiện khác đang chạy)</>}
+        </small>
+      </div>
+    </div>
+  );
+}
+
+const REDEEM_STATUS = { pending: ['⏳ Chờ duyệt', 'is-pending'], done: ['✅ Đã duyệt', 'is-done'], rejected: ['↩️ Từ chối · đã hoàn 🔥', 'is-rejected'] };
+function Rewards({ data, onRedeem }) {
+  const list = data.rewards || [];
+  const mine = data.redemptions || [];
+  if (!list.length && !mine.length) return null;
+  return (
+    <section className="shop-section" id="shop-rewards">
+      <h2 className="shop-h2"><span>🎁</span> Đổi quà thật</h2>
+      <p className="shop-sub">Dùng 🔥 trong ví đổi lấy quà thật từ trung tâm. Sau khi đổi, thầy cô sẽ duyệt và liên hệ bạn — nếu yêu cầu bị từ chối, 🔥 được hoàn lại đủ.</p>
+      {list.length > 0 && (
+        <div className="shop-grid">
+          {list.map((r) => (
+            <article className="shop-card shop-reward" key={r.key}>
+              <div className="shop-card-top"><span className="shop-emoji" aria-hidden="true">{r.emoji}</span>
+                <span className="shop-owned">{r.perMonth ? `Tối đa ${r.perMonth} lần / 30 ngày` : 'Không giới hạn'}</span></div>
+              <h3>{r.name}</h3>
+              <p>{r.description}</p>
+              <div className="shop-card-actions">
+                <button type="button" className="btn btn-primary btn-sm" data-redeem={r.key} disabled={data.wallet < r.price} onClick={() => onRedeem(r)}>Đổi · 🔥 {r.price}</button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      {mine.length > 0 && (
+        <div className="shop-redeemed">
+          <b>Yêu cầu của bạn</b>
+          <ul>
+            {mine.map((m) => {
+              const [label, cls] = REDEEM_STATUS[m.status] || [m.status, ''];
+              return (
+                <li key={m._id}>
+                  <span>{m.emoji} {m.rewardName} · 🔥 {m.price}</span>
+                  <span className={`shop-redeem-st ${cls}`}>{label}</span>
+                  {m.adminNote && <small>Ghi chú: {m.adminNote}</small>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// Redeem dialog: what it costs + a note for the teacher
+function RedeemDialog({ reward, wallet, onClose, onConfirm }) {
+  const [note, setNote] = useState('');
+  return (
+    <div className="modal-overlay shop-qty-modal" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
+      <div className="modal-box modal-sm" role="dialog" aria-modal="true" aria-labelledby="shop-redeem-title">
+        <div className="modal-body shop-qty-body">
+          <span className="shop-emoji" aria-hidden="true">{reward.emoji}</span>
+          <h3 id="shop-redeem-title">Đổi {reward.name}?</h3>
+          <p className="shop-qty-total">Trừ <b>🔥 {reward.price}</b><span>Ví còn lại: 🔥 {wallet - reward.price}</span></p>
+          <textarea className="form-input shop-redeem-note" rows={3} maxLength={500} placeholder="Ghi chú cho thầy cô (vd: đề / link bài Writing, thời gian rảnh…)"
+            value={note} onChange={(e) => setNote(e.target.value)} aria-label="Ghi chú" />
+        </div>
+        <div className="modal-footer" style={{ justifyContent: 'center' }}>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Hủy</button>
+          <button type="button" className="btn btn-primary" data-redeem-ok onClick={() => { onClose(); onConfirm(note); }}>Đổi quà</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -264,6 +352,7 @@ export default function Shop() {
   const myName = user ? (`${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username) : '';
   const [{ data, hopeResult, failed }, setState] = useState({ data: null, hopeResult: null, failed: false });
   const [buying, setBuying] = useState(null);
+  const [redeeming, setRedeeming] = useState(null);
   const [openingGift, setOpeningGift] = useState(false);
   const busy = useRef(false);
 
@@ -357,6 +446,12 @@ export default function Shop() {
     });
   }
 
+  function redeem(r, note) {
+    if (busy.current) return;
+    busy.current = true;
+    shopApi('POST', '/shop/redeem', { key: r.key, note }).then((d) => after(d, `🎁 Đã gửi yêu cầu đổi ${r.name} — thầy cô sẽ duyệt và liên hệ bạn sớm!`));
+  }
+
   function feed() {
     if (busy.current) return;
     busy.current = true;
@@ -392,6 +487,7 @@ export default function Shop() {
         </div>
       </div>
 
+      {data && <EventBanner events={data.events} cosmetics={data.cosmetics} />}
       {data && <Effects data={data} hopeResult={hopeResult} />}
       {data && <MyPet data={data} pets={pets} opening={openingGift} onGift={openGift} onFeed={feed} />}
 
@@ -407,7 +503,7 @@ export default function Shop() {
         <div className="shop-grid" id="shop-items" aria-busy={itemsLoading ? 'true' : undefined}>
           {failed && <LoadError />}
           {itemsLoading && <GridSkeleton />}
-          {!failed && data?.items.map((i) => <ItemCard key={i.key} item={i} wallet={data.wallet} onBuy={openBuyItem} />)}
+          {!failed && data?.items.filter((i) => i.listed !== false).map((i) => <ItemCard key={i.key} item={i} wallet={data.wallet} onBuy={openBuyItem} />)}
         </div>
       </section>
 
@@ -418,6 +514,8 @@ export default function Shop() {
         {itemsLoading && <div className="shop-grid"><GridSkeleton /></div>}
         {!failed && data && <CosmeticsPanel data={data} pets={pets} name={myName} onBuy={buyCosmetic} onEquip={equip} />}
       </section>
+
+      {data && <Rewards data={data} onRedeem={(r) => { if (!busy.current) setRedeeming(r); }} />}
 
       <section className="shop-section">
         <h2 className="shop-h2"><span>🐾</span> Linh thú</h2>
@@ -450,6 +548,9 @@ export default function Shop() {
         <PetGrid id="shop-susano" list={allPets.filter((p) => p.tier === 'susano')} {...gridProps} />
       </section>
 
+      {redeeming && data && (
+        <RedeemDialog reward={redeeming} wallet={data.wallet} onClose={() => setRedeeming(null)} onConfirm={(note) => redeem(redeeming, note)} />
+      )}
       {buying && data && (
         <QtyDialog item={buying} wallet={data.wallet} onClose={() => setBuying(null)} onConfirm={(qty) => buyItem(buying, qty)} />
       )}

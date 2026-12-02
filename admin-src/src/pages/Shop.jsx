@@ -6,6 +6,8 @@ import PageHeader from '../components/ui/PageHeader';
 import StatCard from '../components/ui/StatCard';
 import { ErrorState, EmptyState, TableBody } from '../components/ui/States';
 import SearchMatch from '../utils/searchMatch';
+import { EconomyTab, RedemptionsTab, SettingsTab } from './shop/ShopManage';
+import { useShopConfig } from './shop/useShopConfig';
 
 // BXH vocab + Cửa hàng lửa 🔥 — admin view of vocab-leaderboard.html and
 // shop.html (GET /api/admin/shop/overview). Read-only: 🔥 / items only move
@@ -14,6 +16,10 @@ import SearchMatch from '../utils/searchMatch';
 //                   ví lửa, linh thú
 //   /shop?tab=shop  Cửa hàng lửa — inventory per student, 30-day purchase
 //                   log, ⚔️ đấu lửa
+//   /shop?tab=shop-economy|shop-prices|shop-events|shop-rewards|shop-redeem
+//                   quản lý (pages/shop/ShopManage.jsx): 🔥 vào/ra, giá +
+//                   bật/tắt, 🎉 sự kiện, 🎁 quà thật + hàng chờ đổi quà.
+//                   "tab=shop…" keeps the Cửa hàng lửa sidebar item lit.
 // Quiz-average board + streak reset/restore stay in Theo dõi luyện tập ›
 // Hoạt động từ vựng.
 
@@ -137,19 +143,32 @@ function ShopTab({ data, loading }) {
   );
 }
 
+const MANAGE_TABS = [
+  ['shop-economy', '📈 Kinh tế'],
+  ['shop-prices', '🏷️ Giá'],
+  ['shop-events', '🎉 Sự kiện'],
+  ['shop-rewards', '🎁 Quà thật'],
+  ['shop-redeem', '📬 Đổi quà'],
+];
+const SETTINGS_OF = { 'shop-prices': 'prices', 'shop-events': 'events', 'shop-rewards': 'rewards' };
+
 export default function Shop() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'shop' ? 'shop' : 'board';
+  const raw = params.get('tab') || '';
+  const tab = raw === 'shop' || MANAGE_TABS.some(([k]) => k === raw) ? raw : 'board';
   const { data, error, loading, reload } = useApi('/admin/shop/overview');
+  const configStore = useShopConfig();
+  const redeemCounts = useApi('/admin/shop/redemptions?status=pending');
+  const pendingRedeem = redeemCounts.data?.pending || 0;
   const st = data?.stats;
   const duelsOpen = st ? (st.duelCounts.pending || 0) + (st.duelCounts.active || 0) : null;
 
   return (
     <>
       <PageHeader
-        title={tab === 'shop' ? 'Cửa hàng lửa 🔥' : 'Bảng xếp hạng'}
-        subtitle="Xem nhanh “nền kinh tế lửa” của học sinh: chuỗi 🔥, ví lửa, vật phẩm, linh thú và các trận đấu. Chỉ xem — lửa và đồ chỉ thay đổi qua cửa hàng của học sinh."
-        actions={<a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/${tab === 'shop' ? 'shop.html' : 'vocab-leaderboard.html'}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
+        title={tab === 'board' ? 'Bảng xếp hạng' : 'Cửa hàng lửa 🔥'}
+        subtitle="“Nền kinh tế lửa” của học sinh: chuỗi 🔥, ví lửa, vật phẩm, linh thú, trận đấu — và phần quản lý: giá, sự kiện giảm giá, quà thật đổi bằng 🔥."
+        actions={<a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/${tab === 'board' ? 'vocab-leaderboard.html' : 'shop.html'}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
       />
       <div className="kpi-grid" style={{ marginBottom: 16 }}>
         <StatCard label="Học sinh có lửa / linh thú" value={st?.players} icon="🔥" tone="red" loading={loading} />
@@ -160,9 +179,19 @@ export default function Shop() {
       <div className="inner-tabs-nav" role="tablist" style={{ marginBottom: 14 }}>
         <button type="button" role="tab" aria-selected={tab === 'board'} className={`inner-tab${tab === 'board' ? ' active' : ''}`} onClick={() => setParams({}, { replace: true })}>🏆 Bảng xếp hạng</button>
         <button type="button" role="tab" aria-selected={tab === 'shop'} className={`inner-tab${tab === 'shop' ? ' active' : ''}`} onClick={() => setParams({ tab: 'shop' }, { replace: true })}>🔥 Cửa hàng lửa</button>
+        {MANAGE_TABS.map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={`inner-tab${tab === k ? ' active' : ''}`} onClick={() => setParams({ tab: k }, { replace: true })}>
+            {label}{k === 'shop-redeem' && pendingRedeem ? <span className="badge badge-yellow" style={{ marginLeft: 6 }}>{pendingRedeem}</span> : null}
+            {SETTINGS_OF[k] && configStore.dirty ? ' •' : ''}
+          </button>
+        ))}
       </div>
-      {error && <ErrorState error={error} onRetry={reload} />}
-      {tab === 'board' ? <Board data={data} loading={loading} /> : <ShopTab data={data} loading={loading} />}
+      {error && (tab === 'board' || tab === 'shop') && <ErrorState error={error} onRetry={reload} />}
+      {tab === 'board' && <Board data={data} loading={loading} />}
+      {tab === 'shop' && <ShopTab data={data} loading={loading} />}
+      {tab === 'shop-economy' && <EconomyTab />}
+      {SETTINGS_OF[tab] && <SettingsTab section={SETTINGS_OF[tab]} store={configStore} />}
+      {tab === 'shop-redeem' && <RedemptionsTab onChange={redeemCounts.reload} />}
     </>
   );
 }
