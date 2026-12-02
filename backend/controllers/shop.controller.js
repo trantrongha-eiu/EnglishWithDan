@@ -39,6 +39,8 @@ const MESSAGES = {
   duel_exists: [400, 'Hai bạn đang có một trận thách đấu chưa xong rồi.'],
   duel_gone: [400, 'Trận thách đấu này không còn chờ nữa (đã được trả lời, hủy hoặc hết hạn).'],
   duel_failed: [500, 'Không tạo được trận thách đấu — 🔥 đã được hoàn lại, thử lại sau nhé.'],
+  already_owned_cosmetic: [400, 'Bạn đã có món trang trí này rồi — vào Kho đồ để đeo nhé.'],
+  not_owned_cosmetic: [400, 'Bạn chưa có món trang trí này.'],
 };
 
 function send(res, result) {
@@ -107,14 +109,21 @@ exports.cancelDuel = catchAsync(async (req, res) => {
   send(res, await duelService.cancel(req.user._id, String(req.params.id || '')));
 });
 
-// ── POST /api/shop/buy { kind: 'item'|'pet', key, qty? } ──────
-// qty (items only, default 1) — linh thú are one of each.
+// ── POST /api/shop/buy { kind: 'item'|'pet'|'cosmetic', key, qty? } ──
+// qty (items only, default 1) — linh thú and 🎨 are one of each.
 exports.buy = catchAsync(async (req, res) => {
   const { kind, key, qty } = req.body || {};
-  const result = kind === 'pet'
-    ? await shopService.buyPet(req.user._id, String(key || ''))
-    : await shopService.buyItem(req.user._id, String(key || ''), qty === undefined ? 1 : qty);
+  let result;
+  if (kind === 'pet') result = await shopService.buyPet(req.user._id, String(key || ''));
+  else if (kind === 'cosmetic') result = await shopService.buyCosmetic(req.user._id, String(key || ''));
+  else result = await shopService.buyItem(req.user._id, String(key || ''), qty === undefined ? 1 : qty);
   send(res, result);
+});
+
+// ── POST /api/shop/equip { slot, key } ('' = tháo) — 🎨 Đồ trang trí ──
+exports.equip = catchAsync(async (req, res) => {
+  const { slot, key } = req.body || {};
+  send(res, await shopService.equipCosmetic(req.user._id, String(slot || ''), String(key || '')));
 });
 
 // ── POST /api/shop/sell { kind: 'item'|'pet', key } — half price back ──

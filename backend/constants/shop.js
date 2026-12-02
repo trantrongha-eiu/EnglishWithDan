@@ -53,6 +53,12 @@ const ITEMS = [
     description: 'Ai đang mặc Áo Tàng Hình? Soi một cái là áo rách ngay — cả BXH lại thấy số 🔥 thật của bạn ấy.',
     usage: 'target',
   },
+  {
+    // Linh thú lên cấp (PET_LEVEL_XP): feeds the pet out walking.
+    key: 'petTreat', name: 'Bánh Thưởng Linh Thú', emoji: '🍪', price: 15,
+    description: 'Cho linh thú đang đi dạo ăn một chiếc bánh: +10 điểm kinh nghiệm (XP) để bé lên cấp nhanh hơn.',
+    usage: 'manual',
+  },
 ];
 
 // Búa Hi Vọng tuning.
@@ -100,6 +106,20 @@ const PETS = [
     ['su4', 'Susano Thiên Dực',  345, 'Susano hoàn thiện xanh lam với đôi cánh và thanh kiếm trời — bay thẳng lên band cao.'],
     ['su5', 'Susano Huyết Nguyệt', 360, 'Susano hồng tím trỗi dậy dưới trăng máu, sét đen bao quanh — mạnh nhất cửa hàng.'],
   ].map(([id, name, price, description]) => ({ id, name, price, description, tier: 'susano', legendary: true })),
+  // Thú hot trend — original chibi takes on the animals students love online.
+  ...[
+    ['capy', 'Capybara Chill',    45, 'Capybara đội quả quýt trên đầu, chill nhất quả đất — nhưng học thì không chill đâu nha.'],
+    ['axo',  'Kỳ Giông Hồng',     45, 'Bé axolotl hồng lúc nào cũng cười, mang mang cá xù như vương miện.'],
+    ['panda', 'Gấu Trúc Đỏ',      50, 'Gấu trúc đỏ đuôi khoang tay nhanh như chớp — nhặt quà giỏi nhất bầy.'],
+    ['duck', 'Vịt Vàng May Mắn',  40, 'Vịt cao su vàng ươm lắc lư theo bạn, thỉnh thoảng mang về lộc to.'],
+  ].map(([id, name, price, description]) => ({ id, name, price, description, tier: 'trend' })),
+  // Thần thú Việt — Vietnamese folklore. Huyền thoại (site-wide announcement).
+  ...[
+    ['kimquy', 'Rùa Thần Kim Quy',  220, 'Rùa vàng cõng thanh gươm thần nơi hồ Gươm — giữ chuỗi lửa vững như thành Cổ Loa.'],
+    ['giong',  'Ngựa Sắt Gióng',    240, 'Ngựa sắt phun lửa của Thánh Gióng — vươn vai một cái là phi thẳng lên band cao.'],
+    ['phuong', 'Phượng Hoàng Lửa',  260, 'Phượng hoàng tái sinh từ tro lửa — lông vũ của nó che chở chuỗi cho chủ nhân.'],
+    ['kylan',  'Kỳ Lân Sư Tử',      280, 'Lân sư rồng múa giữa trống hội — mắt thần nhìn thấu, sừng ngọc đánh bật mọi bánh kem.'],
+  ].map(([id, name, price, description]) => ({ id, name, price, description, tier: 'than', legendary: true })),
 ];
 
 // Ids of the legendary linh thú (see ShopAnnouncement).
@@ -131,6 +151,16 @@ const PET_POWERS = {
   su3:   { ...LEGEND_GIFT, guard: 1, reflect: true },
   su4:   { ...LEGEND_GIFT, guard: 1, reflect: true },
   su5:   { ...LEGEND_GIFT, guard: 2, reflect: true },
+  // Thú hot trend
+  capy:  { xpBoost: 1.5 },
+  axo:   { cakeHours: 3 },
+  panda: { drop: 0.3 },
+  duck:  { gift: [1, 6] },
+  // Thần thú Việt
+  kimquy: { ...LEGEND_GIFT, shieldMax: 4, guard: 1 },
+  giong:  { ...LEGEND_GIFT, hopeQuota: 2, guard: 1 },
+  phuong: { ...LEGEND_GIFT, drop: 0.4, dropKey: 'iceShield', guard: 1 },
+  kylan:  { ...LEGEND_GIFT, seeHidden: true, guard: 2, reflect: true },
 };
 // Vĩ thú: the more tails, the bigger the gift; Hồ Ly Cửu Vĩ also has Mắt Cáo.
 for (let n = 1; n <= 9; n++) {
@@ -138,10 +168,42 @@ for (let n = 1; n <= 9; n++) {
 }
 PET_POWERS.vi9.seeHidden = true;
 
-// A pet's full powers (gift defaults filled in), or null for no/unknown pet.
-function petPower(id) {
+// ── Linh thú lên cấp ─────────────────────────────────────────────────
+// Every pet keeps its own XP (User.petXp[id]). The pet out walking earns
+// 1 XP per base 🔥 its owner earns from studying (utils/petXp.js, ×xpBoost
+// for Capybara), plus 🍪 Bánh Thưởng. PET_LEVEL_XP[i] = total XP for level
+// i + 1. Every 3 levels the daily gift grows by 1 🔥 at both ends, and
+// each level adds PET_LEVEL_DROP to the drop chance. Lv 5 "Tiến hóa" and
+// Lv 10 "Thức tỉnh" change how the pet looks (pets.js .pt-lv5 / .pt-lv10).
+const PET_LEVEL_XP = [0, 15, 35, 60, 100, 150, 210, 280, 360, 450];
+const PET_MAX_LEVEL = PET_LEVEL_XP.length;
+const PET_LEVEL_DROP = 0.015;
+const TREAT_XP = 10;
+
+function petLevel(xp) {
+  const x = Math.max(0, Math.floor(Number(xp) || 0));
+  let level = 1;
+  while (level < PET_MAX_LEVEL && x >= PET_LEVEL_XP[level]) level++;
+  return {
+    level, xp: x,
+    from: PET_LEVEL_XP[level - 1],
+    next: level < PET_MAX_LEVEL ? PET_LEVEL_XP[level] : null,
+  };
+}
+function levelGiftBonus(level) { return Math.floor((Math.max(1, level) - 1) / 3); }
+
+// A pet's full powers (gift defaults filled in, level perks added), or
+// null for no/unknown pet. `level` defaults to 1 (no perks).
+function petPower(id, level = 1) {
   if (!id || !PETS.some(p => p.id === id)) return null;
-  return { ...BASIC_GIFT, ...(PET_POWERS[id] || {}) };
+  const p = { ...BASIC_GIFT, ...(PET_POWERS[id] || {}) };
+  const lv = Math.min(PET_MAX_LEVEL, Math.max(1, level || 1));
+  if (lv > 1) {
+    const g = levelGiftBonus(lv);
+    p.gift = [p.gift[0] + g, p.gift[1] + g];
+    p.drop = Math.min(0.9, p.drop + PET_LEVEL_DROP * (lv - 1));
+  }
+  return p;
 }
 
 // The skill line shown on the shop / Kho đồ cards, built from the powers so
@@ -150,6 +212,8 @@ const SKILL_HEAD = {
   meo: ['🍀', 'Thần Tài'], shiba: ['📣', 'Cổ Vũ'], cut: ['🧊', 'Băng Giá'], cao: ['👁️', 'Mắt Cáo'], rong: ['🔥', 'Lửa Rồng'],
   vi9: ['👁️', 'Vĩ Lực ×9 + Mắt Cáo'], vi10: ['🌑', 'Hấp Thụ'],
   su1: ['🛡️', 'Hộ Thể'], su2: ['🛡️', 'Hộ Thể'], su3: ['⚡', 'Phản Đòn'], su4: ['⚡', 'Phản Đòn'], su5: ['🌕', 'Huyết Nguyệt'],
+  capy: ['🍊', 'Chill Mà Chăm'], axo: ['💗', 'Tái Tạo'], panda: ['🐾', 'Tay Nhanh'], duck: ['🍀', 'Vịt May Mắn'],
+  kimquy: ['🗡️', 'Gươm Thần'], giong: ['🔥', 'Vươn Vai'], phuong: ['🪶', 'Lông Phượng'], kylan: ['🦁', 'Lân Thần'],
 };
 function petSkill(pet) {
   const p = petPower(pet.id);
@@ -160,7 +224,9 @@ function petSkill(pet) {
   if (p.seeHidden) parts.push('nhìn xuyên Áo Tàng Hình trên BXH');
   if (p.cakeHours) parts.push(`bánh kem úp lên bạn tan sau ${p.cakeHours} giờ thay vì ${CAKE_HOURS} giờ`);
   if (p.guard) parts.push(`tự chặn ${p.guard} bánh kem ném vào bạn mỗi ngày${p.reflect ? ' và úp ngược vào mặt người ném' : ''}`);
-  parts.push(`quà mỗi ngày ${p.gift[0]}–${p.gift[1]} 🔥, ${Math.round(p.drop * 100)}% rơi thêm vật phẩm`);
+  if (p.xpBoost) parts.push(`lên cấp nhanh gấp ${String(p.xpBoost).replace('.', ',')} lần`);
+  const dropWhat = p.dropKey === 'iceShield' ? 'rơi thêm 🛡️ Khiên Băng' : 'rơi thêm vật phẩm';
+  parts.push(`quà mỗi ngày ${p.gift[0]}–${p.gift[1]} 🔥, ${Math.round(p.drop * 100)}% ${dropWhat}`);
   const text = parts.join(' · ');
   return { icon: head[0], name: head[1], text: text.charAt(0).toUpperCase() + text.slice(1) + '.' };
 }
@@ -168,7 +234,57 @@ for (const pet of PETS) pet.skill = petSkill(pet);
 
 // What a 🎁 Quà linh thú can drop on top of its 🔥 ([key, weight]). A Khiên
 // Băng already at the cap turns into a cake.
-const GIFT_DROPS = [['cake', 3], ['towel', 2], ['cloak', 2], ['lens', 2], ['hopeHammer', 1], ['iceShield', 1]];
+const GIFT_DROPS = [['cake', 3], ['towel', 2], ['cloak', 2], ['lens', 2], ['petTreat', 2], ['hopeHammer', 1], ['iceShield', 1]];
+
+// ── 🎨 Đồ trang trí ──────────────────────────────────────────────────
+// Bought once, kept forever, one equipped per slot (User.cosmetics,
+// User.equipped). Purely cosmetic — shown on the BXH rows, the peer
+// profile and (petAcc) on the walking linh thú. The look lives in
+// frontend/css/pets.css (.cos-frame--<key>, .cos-name--<key>, .cos-title)
+// and pets.js ACC (petAcc art), keyed by the same keys. Not sellable.
+const COSMETIC_SLOTS = {
+  frame:  { name: 'Khung avatar',      emoji: '🖼️' },
+  nameFx: { name: 'Hiệu ứng tên',      emoji: '✨' },
+  title:  { name: 'Danh hiệu',         emoji: '🏷️' },
+  petAcc: { name: 'Phụ kiện linh thú', emoji: '🎀' },
+};
+const COSMETICS = [
+  // Khung avatar
+  { key: 'fr_leaf',    slot: 'frame', name: 'Khung Lá Tre',      price: 30,  description: 'Vòng lá tre xanh mát quanh ảnh đại diện.' },
+  { key: 'fr_ice',     slot: 'frame', name: 'Khung Băng Giá',    price: 45,  description: 'Viền băng xanh lấp lánh, lạnh như cái đầu khi làm Reading.' },
+  { key: 'fr_sakura',  slot: 'frame', name: 'Khung Hoa Anh Đào', price: 55,  description: 'Viền hồng phấn với những cánh hoa anh đào.' },
+  { key: 'fr_fire',    slot: 'frame', name: 'Khung Lửa Rực',     price: 70,  description: 'Vòng lửa cam đỏ bập bùng — đúng chất chiến thần 🔥.' },
+  { key: 'fr_thunder', slot: 'frame', name: 'Khung Sấm Sét',     price: 85,  description: 'Tia sét tím chạy quanh avatar, ai nhìn cũng sợ.' },
+  { key: 'fr_gold',    slot: 'frame', name: 'Khung Hoàng Kim',   price: 100, description: 'Hai vòng vàng ròng lấp lánh của bậc học bá.' },
+  { key: 'fr_rainbow', slot: 'frame', name: 'Khung Cầu Vồng',    price: 120, description: 'Vòng cầu vồng xoay tròn không ngừng.' },
+  { key: 'fr_galaxy',  slot: 'frame', name: 'Khung Ngân Hà',     price: 150, description: 'Cả dải ngân hà tím xanh với những ngôi sao lấp lánh quanh bạn.' },
+  // Hiệu ứng tên
+  { key: 'nm_ocean',   slot: 'nameFx', name: 'Tên Đại Dương',    price: 40,  description: 'Tên chuyển màu xanh biển dịu dàng.' },
+  { key: 'nm_sakura',  slot: 'nameFx', name: 'Tên Anh Đào',      price: 50,  description: 'Tên hồng phấn ngọt ngào.' },
+  { key: 'nm_fire',    slot: 'nameFx', name: 'Tên Rực Lửa',      price: 70,  description: 'Tên cháy rực cam đỏ, lửa chạy dọc từng chữ.' },
+  { key: 'nm_neon',    slot: 'nameFx', name: 'Tên Neon',         price: 90,  description: 'Tên phát sáng neon xanh lá giữa BXH.' },
+  { key: 'nm_galaxy',  slot: 'nameFx', name: 'Tên Ngân Hà',      price: 110, description: 'Tên lung linh tím xanh như bầu trời sao.' },
+  { key: 'nm_rainbow', slot: 'nameFx', name: 'Tên Cầu Vồng',     price: 140, description: 'Tên chạy bảy sắc cầu vồng — không lẫn vào đâu được.' },
+  // Danh hiệu (text = the tag shown next to the name)
+  { key: 'tt_bee',     slot: 'title', name: 'Chăm Như Ong',       text: '🐝 Chăm Như Ong',       price: 25, description: 'Danh hiệu cho người ngày nào cũng học.' },
+  { key: 'tt_owl',     slot: 'title', name: 'Cú Đêm',             text: '🦉 Cú Đêm',             price: 25, description: 'Học khuya nhất lớp là bạn chứ ai.' },
+  { key: 'tt_book',    slot: 'title', name: 'Mọt Sách',           text: '📚 Mọt Sách',           price: 30, description: 'Đọc hết Cambridge từ Quýt 10 tới Quýt 21.' },
+  { key: 'tt_para',    slot: 'title', name: 'Thánh Paraphrase',   text: '🔁 Thánh Paraphrase',   price: 40, description: 'Một ý nói được mười kiểu.' },
+  { key: 'tt_vocab',   slot: 'title', name: 'Chiến Thần Từ Vựng', text: '⚔️ Chiến Thần Từ Vựng', price: 50, description: 'Đấu trường từ vựng là nhà của bạn.' },
+  { key: 'tt_speak',   slot: 'title', name: 'Nói Như Gió',        text: '🎤 Nói Như Gió',        price: 50, description: 'Speaking Part 2 hai phút là chuyện nhỏ.' },
+  { key: 'tt_band9',   slot: 'title', name: 'Band 9 Tương Lai',   text: '🎯 Band 9 Tương Lai',   price: 60, description: 'Tuyên bố mục tiêu cho cả BXH cùng biết.' },
+  { key: 'tt_master',  slot: 'title', name: 'Học Bá',             text: '👑 Học Bá',             price: 80, description: 'Danh hiệu cao quý nhất cửa hàng.' },
+  // Phụ kiện linh thú (drawn on the pet's head — pets.js ACC)
+  { key: 'ac_bow',     slot: 'petAcc', name: 'Nơ Hồng',          price: 30, description: 'Chiếc nơ hồng xinh xắn cài trên đầu bé.' },
+  { key: 'ac_flower',  slot: 'petAcc', name: 'Vòng Hoa',         price: 35, description: 'Vòng hoa cúc nhỏ đội đầu — bé thành hoàng tử đồng cỏ.' },
+  { key: 'ac_nonla',   slot: 'petAcc', name: 'Nón Lá',           price: 40, description: 'Nón lá Việt Nam che nắng cho bé đi dạo.' },
+  { key: 'ac_horns',   slot: 'petAcc', name: 'Sừng Quỷ Nhỏ',     price: 45, description: 'Hai chiếc sừng đỏ tinh nghịch 😈.' },
+  { key: 'ac_grad',    slot: 'petAcc', name: 'Mũ Tốt Nghiệp',    price: 55, description: 'Mũ cử nhân — bé đã sẵn sàng nhận bằng IELTS cùng bạn 🎓.' },
+  { key: 'ac_tophat',  slot: 'petAcc', name: 'Mũ Ảo Thuật',      price: 60, description: 'Mũ chóp cao lịch lãm của nhà ảo thuật.' },
+  { key: 'ac_halo',    slot: 'petAcc', name: 'Hào Quang',        price: 75, description: 'Vòng hào quang thiên thần lơ lửng trên đầu.' },
+  { key: 'ac_crown',   slot: 'petAcc', name: 'Vương Miện Ngọc',  price: 90, description: 'Vương miện vàng nạm ngọc cho linh thú quý tộc.' },
+];
+for (const c of COSMETICS) c.emoji = c.emoji || COSMETIC_SLOTS[c.slot].emoji;
 
 // ⚔️ Thách đấu: two players stake the same 🔥 from their ví lửa; from the
 // moment it's accepted until the end of the next VN day, whoever earns more
@@ -193,5 +309,7 @@ module.exports = {
   ITEMS, PETS, LEGEND_PETS, HOPE_MULTIPLIER, HOPE_QUOTA, HOPE_PENALTY,
   CAKE_HOURS, CLOAK_HOURS, CROWN_DAYS, MAX_BUY_QTY, FLAME_ROLES, isFlameRole,
   PET_POWERS, petPower, GIFT_DROPS,
+  PET_LEVEL_XP, PET_MAX_LEVEL, PET_LEVEL_DROP, TREAT_XP, petLevel, levelGiftBonus,
+  COSMETICS, COSMETIC_SLOTS,
   DUEL_MIN_STAKE, DUEL_MAX_STAKE, DUEL_PENDING_HOURS, DUEL_MAX_OPEN,
 };

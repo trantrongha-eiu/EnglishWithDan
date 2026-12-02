@@ -101,7 +101,7 @@ async function applyStreakActivity(User, userId, bonus = 1, { allowSameDayStack 
       day: { $dayOfMonth: { date: dateExpr, timezone: '+07:00' } },
     },
   });
-  return User.findOneAndUpdate(
+  const doc = await User.findOneAndUpdate(
     { _id: userId },
     [
       {
@@ -155,12 +155,17 @@ async function applyStreakActivity(User, userId, bonus = 1, { allowSameDayStack 
           hopeHammerBase: {
             $cond: ['$_hopeOn', { $add: [{ $ifNull: ['$hopeHammerBase', 0] }, '$_base'] }, { $ifNull: ['$hopeHammerBase', 0] }],
           },
+          // Read back below: the walking linh thú earns this much XP.
+          lastFlameGain: '$_base',
         },
       },
       { $unset: ['_diffDays', '_hopeOn', '_base', '_gain'] },
     ],
     { new: true, updatePipeline: true },
   );
+  // Linh thú lên cấp — best-effort, never fails the credit above.
+  await require('./petXp').creditStudyXp(User, doc);
+  return doc;
 }
 
 // Practice that earns no 🔥 of its own (most practice now earns some via

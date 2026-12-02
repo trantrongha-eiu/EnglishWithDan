@@ -73,15 +73,19 @@
     var avatar = p.avatar
       ? '<img class="peer-profile-avatar" src="' + escHtml(p.avatar) + '" alt="">'
       : '<span class="peer-profile-avatar-placeholder">' + escHtml((p.name || '?')[0].toUpperCase()) + '</span>';
+    // 🎨 Đồ trang trí (Cửa hàng lửa): frame round the avatar, name effect, title.
+    if (p.frame) avatar = '<span class="peer-profile-av">' + avatar + '<span class="cos-frame cos-frame--' + escHtml(p.frame) + '" aria-hidden="true"></span></span>';
+    var nameCls = p.nameFx ? ' cos-name cos-name--' + escHtml(p.nameFx) : '';
 
     body.innerHTML =
       '<div class="peer-profile-header">' +
         avatar +
-        '<div class="peer-profile-name">' + escHtml(p.name) + '</div>' +
+        '<div class="peer-profile-name"><span class="' + nameCls.trim() + '">' + escHtml(p.name) + '</span>'
+          + (p.title ? '<span class="cos-title">' + escHtml(p.title) + '</span>' : '') + '</div>' +
         (p.streak == null
           ? '<div class="peer-profile-streak">👻 Đang mặc Áo Tàng Hình — 🔥 ???</div>'
           : '<div class="peer-profile-streak"><i class="fas fa-fire"></i> ' + p.streak + ' ngày streak</div>') +
-        (p.pet && window.Pets ? '<div class="peer-profile-pet">' + window.Pets.badge(p.pet) + '</div>' : '') +
+        (p.pet && window.Pets ? '<div class="peer-profile-pet">' + window.Pets.badge(p.pet, { acc: p.petAcc, lv: p.petLv }) + '</div>' : '') +
       '</div>' +
       '<div class="peer-band-grid">' +
         _bandRow('Reading', p.reading.avgBand, p.reading.total) +

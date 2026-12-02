@@ -52,10 +52,14 @@
         var avWrap = '<span class="vlb-av' + (decor.cakedBy ? ' is-caked' : '') + '"'
             + (decor.cakedBy ? ' title="Bị ' + escHtml(decor.cakedBy) + ' úp bánh kem 🎂"' : '') + '>'
             + avatar
+            + (decor.frame ? '<span class="cos-frame cos-frame--' + escHtml(decor.frame) + '" aria-hidden="true"></span>' : '')
             + (decor.crown ? '<span class="vlb-crown" aria-hidden="true">👑</span>' : '')
             + (decor.cakedBy ? '<span class="vlb-cake" aria-hidden="true">🎂</span>' : '')
             + '</span>';
-        var pet = decor.pet && window.Pets ? window.Pets.badge(decor.pet) : '';
+        var pet = decor.pet && window.Pets ? window.Pets.badge(decor.pet, { acc: decor.petAcc, lv: decor.petLv }) : '';
+        // 🏷️ Danh hiệu on a second line under the name (never squeezes it)
+        var nameHtml = '<span class="dan-lb-name' + (decor.crown ? ' vlb-name-crown' : decor.nameFx ? ' cos-name cos-name--' + escHtml(decor.nameFx) : '') + '">' + escHtml(name) + (isMe ? ' (Bạn)' : '') + '</span>';
+        if (decor.title) nameHtml = '<span class="cos-namebox">' + nameHtml + '<span class="cos-title">' + escHtml(decor.title) + '</span></span>';
         var cakeBtn = !isMe && myCakes > 0 && !decor.cakedBy
             ? '<button type="button" class="vlb-cake-btn" title="Ném bánh kem vào ' + escHtml(name) + '" aria-label="Ném bánh kem vào ' + escHtml(name) + '"'
               + ' data-cake="' + escHtml(String(userId)) + '" data-name="' + escHtml(name) + '">🎂</button>'
@@ -74,7 +78,7 @@
             + (isMe ? '' : ' onclick="window.openPeerProfile(\'' + escHtml(String(userId)) + '\')"') + '>'
             + '<span class="dan-lb-rank' + (medal ? ' top' + rank : '') + '">' + (medal || rank) + '</span>'
             + avWrap
-            + '<span class="dan-lb-name' + (decor.crown ? ' vlb-name-crown' : '') + '">' + escHtml(name) + (isMe ? ' (Bạn)' : '') + '</span>'
+            + nameHtml
             + pet
             + (rank === 1 && window.Mascot ? '<span class="vlb-top-lulu" title="Lulu cổ vũ người dẫn đầu">' + window.Mascot.svg('cheer', { label: 'Lulu' }) + '</span>' : '')
             + '<span class="vlb-spacer"></span>'

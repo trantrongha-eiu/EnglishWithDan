@@ -16,12 +16,15 @@ const { DAILY_STREAK_BONUS_CAP, streakBonusEarnedToday } = require('./streakBonu
 const {
   ITEMS, PETS, LEGEND_PETS, HOPE_QUOTA, HOPE_PENALTY,
   CAKE_HOURS, CLOAK_HOURS, CROWN_DAYS, MAX_BUY_QTY, FLAME_ROLES, isFlameRole,
-  petPower, GIFT_DROPS,
+  petPower, GIFT_DROPS, TREAT_XP, petLevel, levelGiftBonus,
+  COSMETICS, COSMETIC_SLOTS,
 } = require('../constants/shop');
+const { creditPetXp, xpOf, levelOf } = require('../utils/petXp');
 
 const HOUR = 60 * 60 * 1000;
 const ITEM_BY_KEY = Object.fromEntries(ITEMS.map(i => [i.key, i]));
 const PET_BY_ID = Object.fromEntries(PETS.map(p => [p.id, p]));
+const COSMETIC_BY_KEY = Object.fromEntries(COSMETICS.map(c => [c.key, c]));
 
 // Where an item's count lives on the User doc.
 function itemField(item) { return item.field || `shopItems.${item.key}`; }
@@ -47,6 +50,19 @@ function displayName(u) {
 
 function isActive(until) {
   return !!(until && new Date(until).getTime() > Date.now());
+}
+
+// The equipped 🎨 keys, dropping any the student no longer owns / that no
+// longer exist in the catalog.
+function equippedOf(u) {
+  const e = (u && u.equipped) || {};
+  const owned = new Set((u && u.cosmetics) || []);
+  const out = {};
+  for (const slot of Object.keys(COSMETIC_SLOTS)) {
+    const key = e[slot] || '';
+    out[slot] = key && owned.has(key) && COSMETIC_BY_KEY[key] && COSMETIC_BY_KEY[key].slot === slot ? key : '';
+  }
+  return out;
 }
 
 
@@ -115,7 +131,7 @@ async function getState(userId) {
   await settleHopeHammer(userId);
   await coverMissedDaysWithShields(User, userId).catch(() => 0);
   const u = await User.findById(userId)
-    .select('flameWallet shopItems hopeHammerDay hopeHammerBase hopeHammerQuota hopeHammerLast crownUntil invisibleUntil cakedUntil cakedBy pets activePet petGiftDay petGuardDay petGuardUsed learningStreak lastActivityDate streakHammers previousStreak streakLostAt')
+    .select('flameWallet shopItems hopeHammerDay hopeHammerBase hopeHammerQuota hopeHammerLast crownUntil invisibleUntil cakedUntil cakedBy pets activePet petGiftDay petGuardDay petGuardUsed petXp cosmetics equipped learningStreak lastActivityDate streakHammers previousStreak streakLostAt')
     .lean();
   if (!u) return null;
   const pet = await activePetView(u);
@@ -134,8 +150,16 @@ async function getState(userId) {
       previousStreak: u.previousStreak || 0,
     },
     items: ITEMS.map(i => ({ ...i, maxOwned: capFor(i, u.activePet) || undefined, owned: ownedOf(u, i), sellPrice: sellPrice(i.price) })),
-    pets: PETS.map(p => ({ ...p, owned: (u.pets || []).includes(p.id), sellPrice: sellPrice(p.price) })),
+    pets: PETS.map(p => ({
+      ...p, owned: (u.pets || []).includes(p.id), sellPrice: sellPrice(p.price),
+      // Lên cấp: every pet keeps its XP, owned or not (sold pets resume).
+      lv: petLevel(xpOf(u, p.id)),
+    })),
     activePet: u.activePet || '',
+    // 🎨 Đồ trang trí
+    cosmetics: COSMETICS.map(c => ({ ...c, owned: (u.cosmetics || []).includes(c.key) })),
+    cosmeticSlots: COSMETIC_SLOTS,
+    equipped: equippedOf(u),
     // The pet out walking: its skill, today's 🎁 and cake blocks.
     pet,
     effects: {
@@ -367,12 +391,16 @@ async function petGiftStatus(u) {
 }
 
 async function activePetView(u) {
-  const power = petPower(u.activePet);
+  const lv = petLevel(xpOf(u, u.activePet));
+  const power = petPower(u.activePet, lv.level);
   if (!power) return null;
   const meta = PET_BY_ID[u.activePet];
   const today = getVNDay(new Date());
   return {
     id: meta.id, name: meta.name, skill: meta.skill,
+    // Lên cấp: XP bar + what the level adds to the daily gift.
+    lv, giftRange: power.gift, giftBonus: levelGiftBonus(lv.level), drop: power.drop,
+    acc: equippedOf(u).petAcc,
     gift: await petGiftStatus(u),
     guard: power.guard
       ? { max: power.guard, used: sameDay(u.petGuardDay, today) ? (u.petGuardUsed || 0) : 0, reflect: !!power.reflect }
@@ -382,19 +410,25 @@ async function activePetView(u) {
 
 // GET /api/shop/pet (pets.js): which pet walks, and whether it carries a 🎁.
 async function getPetState(userId) {
-  const u = await User.findById(userId).select('activePet petGiftDay').lean();
-  if (!u) return { activePet: '', gift: 'none' };
-  return { activePet: u.activePet || '', gift: await petGiftStatus(u) };
+  const u = await User.findById(userId).select('activePet petGiftDay petXp cosmetics equipped').lean();
+  if (!u) return { activePet: '', gift: 'none', acc: '', lv: 1 };
+  return {
+    activePet: u.activePet || '', gift: await petGiftStatus(u),
+    // pets.js draws the 🎀 phụ kiện and the level look on the walker.
+    acc: equippedOf(u).petAcc, lv: u.activePet ? levelOf(u, u.activePet) : 1,
+  };
 }
 
 function randInt([lo, hi]) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
 
 // A weighted GIFT_DROPS pick; a Khiên Băng with no room left becomes a cake.
-function pickDrop(u) {
+// A pet with dropKey (Phượng Hoàng: Khiên Băng) always drops that item.
+function pickDrop(u, power) {
   const total = GIFT_DROPS.reduce((sum, [, w]) => sum + w, 0);
   let r = Math.random() * total;
   let key = GIFT_DROPS[GIFT_DROPS.length - 1][0];
   for (const [k, w] of GIFT_DROPS) { r -= w; if (r < 0) { key = k; break; } }
+  if (power && power.dropKey && ITEM_BY_KEY[power.dropKey]) key = power.dropKey;
   if (key === 'iceShield') {
     const item = ITEM_BY_KEY.iceShield;
     if (ownedOf(u, item) >= capFor(item, u.activePet)) key = 'cake';
@@ -403,15 +437,15 @@ function pickDrop(u) {
 }
 
 async function claimPetGift(userId) {
-  const u = await User.findById(userId).select('role activePet petGiftDay shopItems').lean();
+  const u = await User.findById(userId).select('role activePet petGiftDay shopItems petXp').lean();
   if (!u || !isFlameRole(u.role)) return { status: 'forbidden' };
-  const power = petPower(u.activePet);
+  const power = petPower(u.activePet, levelOf(u, u.activePet));
   if (!power) return { status: 'no_pet' };
   const today = getVNDay(new Date());
   if (sameDay(u.petGiftDay, today)) return { status: 'gift_claimed' };
   if ((await streakBonusEarnedToday(userId)) < 1) return { status: 'gift_study' };
   const flames = randInt(power.gift);
-  const drop = Math.random() < power.drop ? pickDrop(u) : null;
+  const drop = Math.random() < power.drop ? pickDrop(u, power) : null;
   const inc = { flameWallet: flames };
   if (drop) inc[itemField(ITEM_BY_KEY[drop])] = 1;
   // Guarded on the pet read above and "not opened today", so two tabs (or
@@ -466,6 +500,24 @@ async function useItem(userId, key) {
     return { status: 'ok', owned: u.shopItems.hopeHammer, hope: { base: 0, quota, penalty: HOPE_PENALTY } };
   }
 
+  // 🍪 Bánh Thưởng: +TREAT_XP to the pet out walking.
+  if (key === 'petTreat') {
+    const pre = await User.findById(userId).select('activePet pets').lean();
+    const petId = pre && pre.activePet;
+    if (!petId || !PET_BY_ID[petId] || !(pre.pets || []).includes(petId)) return { status: 'no_pet' };
+    const u = await spendOne(userId, 'petTreat', { activePet: petId }, {});
+    if (!u) return { status: 'none_left' };
+    const xp = await creditPetXp(User, userId, petId, TREAT_XP);
+    if (!xp) {
+      await User.updateOne({ _id: userId }, { $inc: { 'shopItems.petTreat': 1 } });
+      return { status: 'no_pet' };
+    }
+    return {
+      status: 'ok', owned: u.shopItems.petTreat, petId, petName: PET_BY_ID[petId].name,
+      xpGain: xp.gain, lv: petLevel(xp.xp), leveledUp: xp.leveledUp,
+    };
+  }
+
   // Khăn Lau Diệu Kì: wipes the cake off the student's own avatar now.
   if (key === 'towel') {
     const u = await spendOne(userId, 'towel', { cakedUntil: { $gt: new Date() } },
@@ -494,6 +546,49 @@ async function useItem(userId, key) {
   ).select(`${slot} ${field}`).lean();
   if (!u) return { status: 'none_left' };
   return { status: 'ok', owned: u.shopItems[key], until: u[field] };
+}
+
+// ── 🎨 Đồ trang trí ────────────────────────────────────────────────
+// Bought once (kept forever, not sellable), then equipped one per slot.
+// A first item in an empty slot is equipped straight away.
+async function buyCosmetic(userId, key) {
+  const c = COSMETIC_BY_KEY[key];
+  if (!c) return { status: 'not_found' };
+  if (!(await assertPlayer(userId))) return { status: 'forbidden' };
+  await seedWallet(userId);
+  const slotPath = `equipped.${c.slot}`;
+  const u = await User.findOneAndUpdate(
+    { _id: userId, flameWallet: { $gte: c.price }, cosmetics: { $ne: key } },
+    [{
+      $set: {
+        flameWallet: { $subtract: ['$flameWallet', c.price] },
+        cosmetics: { $concatArrays: [{ $ifNull: ['$cosmetics', []] }, [key]] },
+        [slotPath]: { $cond: [{ $gt: [{ $strLenCP: { $ifNull: [`$${slotPath}`, ''] } }, 0] }, `$${slotPath}`, key] },
+      },
+    }],
+    { new: true, updatePipeline: true }
+  ).select('flameWallet cosmetics equipped').lean();
+  if (!u) {
+    const cur = await User.findById(userId).select('flameWallet cosmetics').lean();
+    if ((cur.cosmetics || []).includes(key)) return { status: 'already_owned_cosmetic' };
+    return { status: 'not_enough', wallet: cur.flameWallet || 0, price: c.price };
+  }
+  await recordPurchase(userId, 'cosmetic', c);
+  return { status: 'ok', wallet: u.flameWallet, equipped: equippedOf(u) };
+}
+
+// key '' takes the slot off.
+async function equipCosmetic(userId, slot, key) {
+  if (!COSMETIC_SLOTS[slot]) return { status: 'not_found' };
+  if (key) {
+    const c = COSMETIC_BY_KEY[key];
+    if (!c || c.slot !== slot) return { status: 'not_found' };
+  }
+  const filter = key ? { _id: userId, cosmetics: key } : { _id: userId };
+  const u = await User.findOneAndUpdate(filter, { $set: { [`equipped.${slot}`]: key || '' } }, { new: true })
+    .select('cosmetics equipped').lean();
+  if (!u) return { status: 'not_owned_cosmetic' };
+  return { status: 'ok', equipped: equippedOf(u) };
 }
 
 // How long a cake stays on someone — Rồng Con's Lửa Rồng melts it sooner.
@@ -850,17 +945,26 @@ function describeGift(m) {
 // Decorations for the BXH rows (userService.rankedStreaks): which linh
 // thú sits next to the name, crown, cloak, cake.
 function boardDecor(u) {
+  const eq = equippedOf(u);
+  const title = eq.title && COSMETIC_BY_KEY[eq.title];
   return {
     pet: u.activePet || '',
     crown: isActive(u.crownUntil),
     hidden: isActive(u.invisibleUntil),
     cakedBy: isActive(u.cakedUntil) ? (u.cakedBy || 'Ai đó') : '',
+    // 🎨 + the pet's level (pets.js draws petAcc and the Lv 5/10 look)
+    frame: eq.frame, nameFx: eq.nameFx, title: title ? title.text : '', petAcc: eq.petAcc,
+    petLv: u.activePet ? levelOf(u, u.activePet) : 1,
   };
 }
+
+// The User fields boardDecor() reads — select these on every BXH query.
+const DECOR_FIELDS = 'activePet crownUntil invisibleUntil cakedUntil cakedBy cosmetics equipped petXp';
 
 module.exports = {
   getState, getFeed, getAnnouncements, announceLogin, getCakeNotice, buyItem, buyPet, setActivePet, getActivePet, useItem, throwCake, sellItem, sellPet,
   getPetState, claimPetGift, useLens, displayName,
-  settleHopeHammer, settleAllHopeHammers, seedWallet, boardDecor,
+  settleHopeHammer, settleAllHopeHammers, seedWallet, boardDecor, DECOR_FIELDS, equippedOf,
+  buyCosmetic, equipCosmetic,
   giftItem, giftPet, searchGiftRecipients, landGift, describeGift, hasPendingPet,
 };

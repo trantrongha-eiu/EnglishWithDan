@@ -281,7 +281,7 @@ describe('Thập Vĩ — huyền thoại announcements', () => {
   test('costs 300 🔥 and has ten tails', () => {
     const { PETS, LEGEND_PETS } = require('../../../constants/shop');
     expect(PETS.find(p => p.id === 'vi10')).toMatchObject({ name: 'Thập Vĩ', price: 300, tails: 10, legendary: true });
-    expect(LEGEND_PETS).toEqual(['vi10', 'su1', 'su2', 'su3', 'su4', 'su5']);
+    expect(LEGEND_PETS).toEqual(['vi10', 'su1', 'su2', 'su3', 'su4', 'su5', 'kimquy', 'giong', 'phuong', 'kylan']);
   });
 
   test('five huyền thoại Susano cost 310 → 360 🔥', () => {

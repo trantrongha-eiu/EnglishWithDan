@@ -201,6 +201,7 @@ const UserSchema = new mongoose.Schema({
     cloak:      { type: Number, default: 0 },
     crown:      { type: Number, default: 0 },
     lens:       { type: Number, default: 0 },
+    petTreat:   { type: Number, default: 0 },
   },
   // Búa Hi Vọng in play: the VN day it was used on (null = none pending),
   // and how many base 🔥 (before ×2) have been earned since. Settled the
@@ -229,6 +230,22 @@ const UserSchema = new mongoose.Schema({
   petGiftDay:           { type: Date, default: null },
   petGuardDay:          { type: Date, default: null },
   petGuardUsed:         { type: Number, default: 0 },
+  // Linh thú lên cấp (constants/shop.js PET_LEVEL_XP): XP per pet id —
+  // kept when a pet is sold or given away, so buying it back resumes. The
+  // walking pet earns it from studying (utils/petXp.js) and 🍪 Bánh Thưởng.
+  // lastFlameGain: the base 🔥 the latest applyStreakActivity() call added
+  // (before the Búa Hi Vọng ×2) — read back right after to credit that XP.
+  petXp:                { type: Map, of: Number, default: undefined },
+  lastFlameGain:        { type: Number, default: 0 },
+  // 🎨 Đồ trang trí (constants/shop.js COSMETICS): owned keys, and the one
+  // equipped per slot ('' = none).
+  cosmetics:            [{ type: String }],
+  equipped: {
+    frame:  { type: String, default: '' },
+    nameFx: { type: String, default: '' },
+    title:  { type: String, default: '' },
+    petAcc: { type: String, default: '' },
+  },
   totalStudyMinutes:    { type: Number, default: 0 },
   // Password reset OTP
   resetOTP:           { type: String, default: '' },

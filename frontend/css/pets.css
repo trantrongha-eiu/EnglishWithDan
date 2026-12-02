@@ -500,3 +500,110 @@
   .pt-bomb-core, .pt-bomb.is-hold .pt-bomb-core { animation: none !important; transform: scale(1); }
   .pt-bomb-bit, .pt-bomb--max .pt-bomb-core::after { animation: none !important; }
 }
+
+/* ── Linh thú lên cấp (pets.js lvBack/lvFront): Lv 5+ twinkling stars,
+   Lv 10 a golden halo + glow. Vĩ thú / Susano keep their own aura glow. */
+.pt-svg .pt-lv-star { transform-box: fill-box; transform-origin: 50% 50%; animation: pt-lv-twinkle 1.6s ease-in-out infinite; }
+@keyframes pt-lv-twinkle {
+  0%, 100% { opacity: .25; transform: scale(.6) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+}
+.pt-svg .pt-lv-halo { animation: pt-lv-halo 1.8s ease-in-out infinite alternate; }
+@keyframes pt-lv-halo { from { opacity: .55; } to { opacity: 1; } }
+.pt-svg.pt-lv5:not(.pt-vi):not(.pt-su) { filter: drop-shadow(0 0 2px rgba(103, 232, 249, .75)); }
+.pt-svg.pt-lv10:not(.pt-vi):not(.pt-su) { filter: drop-shadow(0 0 2px rgba(250, 204, 21, .95)) drop-shadow(0 0 6px rgba(250, 204, 21, .55)); }
+/* 🎀 Phụ kiện: the halo floats */
+.pt-svg .pt-acc-halo { animation: pt-acc-halo 1.6s ease-in-out infinite alternate; }
+@keyframes pt-acc-halo { from { transform: translateY(0); } to { transform: translateY(-1.2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pt-svg .pt-lv-star, .pt-svg .pt-lv-halo, .pt-svg .pt-acc-halo { animation: none !important; }
+}
+
+/* ── 🎨 Đồ trang trí (constants/shop.js COSMETICS) ──────────────────
+   Khung avatar: <span class="cos-frame cos-frame--KEY"> inside a
+   position:relative avatar wrapper — a ring cut out with a mask, so the
+   cake splat (::after on .vlb-av) still works on top. */
+.cos-frame {
+  position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  padding: 3px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.cos-frame--fr_leaf { background: repeating-conic-gradient(#16a34a 0 15deg, #86efac 15deg 30deg); }
+.cos-frame--fr_ice {
+  background: conic-gradient(#e0f2fe, #38bdf8, #f0f9ff, #7dd3fc, #e0f2fe, #0ea5e9, #e0f2fe);
+  filter: drop-shadow(0 0 3px rgba(56, 189, 248, .75));
+}
+.cos-frame--fr_sakura {
+  background: repeating-conic-gradient(#fbcfe8 0 18deg, #f472b6 18deg 30deg, #fdf2f8 30deg 36deg);
+  filter: drop-shadow(0 0 2px rgba(244, 114, 182, .6));
+}
+.cos-frame--fr_fire {
+  background: conic-gradient(#f97316, #ef4444, #facc15, #f97316, #ef4444, #facc15, #f97316);
+  filter: drop-shadow(0 0 4px rgba(249, 115, 22, .8));
+  animation: cos-spin 2.4s linear infinite;
+}
+.cos-frame--fr_thunder {
+  background: conic-gradient(#6d28d9, #ddd6fe, #7c3aed, #a78bfa, #f5f3ff, #6d28d9);
+  animation: cos-spin 3s linear infinite, cos-zap 1.3s steps(2) infinite;
+}
+.cos-frame--fr_gold {
+  inset: -5px; padding: 4px;
+  background: linear-gradient(135deg, #fef3c7, #b45309 30%, #fde68a 50%, #a16207 70%, #fef3c7);
+  filter: drop-shadow(0 0 3px rgba(234, 179, 8, .8));
+}
+.cos-frame--fr_rainbow {
+  background: conic-gradient(#ef4444, #f97316, #facc15, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444);
+  animation: cos-spin 3s linear infinite;
+}
+.cos-frame--fr_galaxy {
+  inset: -5px; padding: 4px;
+  background: conic-gradient(#1e1b4b, #7c3aed, #0ea5e9, #1e1b4b, #db2777, #312e81, #1e1b4b);
+  filter: drop-shadow(0 0 4px rgba(124, 58, 237, .8));
+  animation: cos-spin 6s linear infinite;
+}
+@keyframes cos-spin { to { transform: rotate(360deg); } }
+@keyframes cos-zap {
+  0% { filter: drop-shadow(0 0 2px rgba(167, 139, 250, .6)); }
+  100% { filter: drop-shadow(0 0 6px rgba(196, 181, 253, 1)); }
+}
+
+/* Hiệu ứng tên: gradient text (an active Vương Miện Lửa wins over it). */
+.cos-name {
+  background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+  color: transparent !important; -webkit-text-fill-color: transparent; font-weight: 800 !important;
+  animation: cos-name-pan 4s linear infinite;
+}
+.cos-name--nm_ocean { background-image: linear-gradient(90deg, #0ea5e9, #2563eb, #06b6d4, #0ea5e9); }
+.cos-name--nm_sakura { background-image: linear-gradient(90deg, #ec4899, #f9a8d4, #db2777, #ec4899); }
+.cos-name--nm_fire { background-image: linear-gradient(90deg, #ef4444, #f97316, #facc15, #f97316, #ef4444); animation-duration: 2s; }
+.cos-name--nm_galaxy { background-image: linear-gradient(90deg, #7c3aed, #0ea5e9, #db2777, #7c3aed); }
+.cos-name--nm_rainbow { background-image: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444); animation-duration: 3s; }
+.cos-name--nm_neon {
+  background: none; color: #16a34a !important; -webkit-text-fill-color: currentColor;
+  text-shadow: 0 0 4px rgba(74, 222, 128, .9), 0 0 10px rgba(34, 197, 94, .6);
+  animation: none;
+}
+[data-theme="dark"] .cos-name--nm_neon { color: #4ade80 !important; }
+@keyframes cos-name-pan { to { background-position: 200% center; } }
+
+/* Danh hiệu */
+.cos-title {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; line-height: 1.5; white-space: nowrap; vertical-align: middle;
+  max-width: 11em; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(135deg, #fff7ed, #ffedd5); color: #c2410c; border: 1px solid #fdba74;
+  -webkit-text-fill-color: currentColor;
+}
+[data-theme="dark"] .cos-title { background: rgba(251, 146, 60, .15); color: #fdba74; border-color: rgba(251, 146, 60, .4); }
+@media (max-width: 480px) { .cos-title { max-width: 7em; font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) {
+  .cos-frame, .cos-name { animation: none !important; }
+}
+/* Peer profile: the 72px avatar with its frame */
+.peer-profile-av { position: relative; display: inline-flex; border-radius: 50%; }
+.peer-profile-av .cos-frame { inset: -6px; padding: 5px; }
+/* BXH row: name with its danh hiệu underneath */
+.cos-namebox { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; flex: 0 1 auto; }
+.cos-namebox > .dan-lb-name { max-width: 100%; }
+.cos-namebox > .cos-title { margin-left: 0; font-size: 10px; padding: 0 6px; }

@@ -30,9 +30,14 @@ async function isBlockedEitherWay(idA, idB) {
 // status, class, or per-attempt history — see the privacy audit that shaped
 // this (admin's own student-detail view returns far more and is teacher-only
 // for exactly that reason).
+function cosmeticDecor(u) {
+  const { frame, nameFx, title, petAcc, petLv } = require('./shopService').boardDecor(u);
+  return { frame, nameFx, title, petAcc, petLv };
+}
+
 async function getPeerProfile(viewerId, targetId) {
   if (!mongoose.isValidObjectId(targetId)) return { status: 'not_found' };
-  const target = await User.findById(targetId).select('firstName lastName username avatar role invisibleUntil activePet').lean();
+  const target = await User.findById(targetId).select('firstName lastName username avatar role invisibleUntil activePet cosmetics equipped petXp').lean();
   if (!target || !isFlameRole(target.role)) return { status: 'not_found' };  // teachers are on the BXH too
 
   const stats = await getStats(targetId);
@@ -49,6 +54,8 @@ async function getPeerProfile(viewerId, targetId) {
       // Áo Tàng Hình (Cửa hàng lửa) hides the number from peers, same as on the BXH.
       streak: (String(viewerId) !== String(targetId) && target.invisibleUntil && new Date(target.invisibleUntil) > new Date()) ? null : stats.streak,
       pet: target.activePet || '',
+      // 🎨 Đồ trang trí + the pet's level (Cửa hàng lửa)
+      ...cosmeticDecor(target),
       reading: { avgBand: stats.reading.avgBand, total: stats.reading.total },
       listening: { avgBand: stats.listening.avgBand, total: stats.listening.total },
       writing: { avgBand: stats.writing.avgBand, total: stats.writing.total },

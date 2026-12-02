@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { siteConfirm, siteToast, usePets } from '../../utils/shell';
 import { shopApi } from '../../utils/shop';
+import { CosmeticsPanel, LevelChip, XpBar } from '../../components/ShopCosmetics';
+import { useAuth } from '../../contexts/AuthContext';
 
 // Hồ sơ → Kho đồ (js/inventory.js): everything bought in the Cửa hàng lửa, with
 // Dùng / Bán / 🎁 Tặng, and the linh thú with Dắt đi dạo / Cất về.
@@ -11,12 +13,13 @@ const USE_MSG = {
   cloak: 'Giấu số 🔥 của bạn trên BXH trong 24 giờ.',
   crown: 'Đội vương miện, tên bạn phát sáng trên BXH trong 7 ngày.',
   towel: 'Lau sạch bánh kem trên ảnh đại diện của bạn ngay bây giờ.',
+  petTreat: 'Cho linh thú đang đi dạo ăn 1 chiếc bánh: +10 XP để bé lên cấp.',
 };
 const html = (__html) => ({ __html });
 const initialOf = (name) => ((name || '?').trim()[0] || '?').toUpperCase();
 
-function PetArt({ pets, id, fallback = '', className = 'inv-pet-art' }) {
-  const art = pets ? pets.svg(id) : fallback;
+function PetArt({ pets, id, look, fallback = '', className = 'inv-pet-art' }) {
+  const art = pets ? pets.svg(id, '', look) : fallback;
   return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={html(art)} />;
 }
 
@@ -70,19 +73,20 @@ function DanielCard({ hammer, items, act }) {
   );
 }
 
-function PetCard({ pet: p, activePet, pets, act }) {
+function PetCard({ pet: p, activePet, acc, pets, act }) {
   const active = activePet === p.id;
   // "💤 Cho nghỉ hôm nay" hides it on this browser until midnight
   const resting = active && pets?.isResting?.();
   return (
     <div className={`inv-card inv-pet${active ? ' is-active' : ''}`}>
-      <PetArt pets={pets} id={p.id} />
+      <PetArt pets={pets} id={p.id} look={{ acc: active ? acc : '', lv: p.lv?.level }} />
       <div className="inv-info">
-        <b>{p.name}</b>
+        <b>{p.name} <LevelChip lv={p.lv} /></b>
         {resting && <span className="inv-resting">💤 Đang nghỉ hôm nay</span>}
         {!resting && active && <span className="inv-walking">✓ Đang đi dạo</span>}
         {!resting && !active && p.tails > 0 && <span className="inv-qty">{p.tails} đuôi</span>}
       </div>
+      <div className="cos-pet-lv"><XpBar lv={p.lv} /></div>
       {p.skill && (
         <div className="inv-skill">
           <b>{p.skill.icon} {p.skill.name}</b> {p.skill.text}
@@ -207,6 +211,8 @@ function GiftDialog({ kind, entry, pets, onClose, onSend }) {
 
 export default function InventoryTab({ active, canPlay }) {
   const pets = usePets();
+  const { user } = useAuth() || {};
+  const myName = user ? (`${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username) : '';
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
   const [gifting, setGifting] = useState(null); // { kind, entry }
@@ -243,9 +249,25 @@ export default function InventoryTab({ active, canPlay }) {
   function applyItem(i) {
     if (busy.current) return;
     siteConfirm(`Dùng ${i.name}?`, USE_MSG[i.key] || '', i.key === 'hopeHammer' ? 'Đập búa! 🔨' : 'Dùng', () => {
-      run('POST', '/shop/use', { key: i.key }, (d) => after(d, i.key === 'hopeHammer' ? '🔨 Búa đã đập — hôm nay lửa ×2, học ngay thôi!'
-        : i.key === 'towel' ? '🧽 Lau sạch bong! Ảnh đại diện đã hết kem ✨'
-          : `${i.emoji} Đã dùng ${i.name}!`));
+      run('POST', '/shop/use', { key: i.key }, (d) => {
+        // 🍪 Bánh Thưởng: the walker redraws at its new level
+        if (i.key === 'petTreat' && d?.success) window.Pets?.setLook?.({ acc: data.equipped?.petAcc, lv: d.lv?.level });
+        after(d, i.key === 'hopeHammer' ? '🔨 Búa đã đập — hôm nay lửa ×2, học ngay thôi!'
+          : i.key === 'towel' ? '🧽 Lau sạch bong! Ảnh đại diện đã hết kem ✨'
+            : i.key === 'petTreat' ? (d?.leveledUp ? `🎉 ${d.petName} lên cấp ${d.lv?.level}!` : `🍪 ${d?.petName} +${d?.xpGain} XP!`)
+              : `${i.emoji} Đã dùng ${i.name}!`);
+      });
+    });
+  }
+
+  function equip(slot, key) {
+    if (busy.current) return;
+    run('POST', '/shop/equip', { slot, key }, (d) => {
+      if (d?.success && slot === 'petAcc') {
+        const lv = data.pets.find((x) => x.id === data.activePet)?.lv?.level;
+        window.Pets?.setLook?.({ acc: d.equipped?.petAcc, lv });
+      }
+      after(d, key ? '✨ Đã đeo!' : 'Đã tháo.');
     });
   }
 
@@ -277,7 +299,10 @@ export default function InventoryTab({ active, canPlay }) {
     if (busy.current) return;
     const p = data.pets.find((x) => x.id === id);
     run('PUT', '/shop/pet', { petId: id }, (d) => {
-      if (d?.success) window.Pets?.setActive?.(d.activePet);
+      if (d?.success) {
+        window.Pets?.setActive?.(d.activePet);
+        window.Pets?.setLook?.({ acc: data.equipped?.petAcc, lv: p?.lv?.level });
+      }
       after(d, id ? `🐾 ${p?.name} ra ngoài đi dạo rồi!` : 'Linh thú đã về nghỉ.');
     });
   }
@@ -337,10 +362,12 @@ export default function InventoryTab({ active, canPlay }) {
           ? (
             <>
               <h4 className="inv-h">🐾 Linh thú</h4>
-              <div className="inv-grid">{owned.map((p) => <PetCard key={p.id} pet={p} activePet={data.activePet} pets={pets} act={act} />)}</div>
+              <div className="inv-grid">{owned.map((p) => <PetCard key={p.id} pet={p} activePet={data.activePet} acc={data.equipped?.petAcc} pets={pets} act={act} />)}</div>
             </>
           )
           : <div className="inv-empty">🐾 Chưa có linh thú — ghé <a href="/app/shop">Cửa hàng lửa</a> rước một bé về nhé!</div>}
+        <h4 className="inv-h">🎨 Đồ trang trí</h4>
+        <CosmeticsPanel data={data} pets={pets} name={myName} onlyOwned onBuy={() => {}} onEquip={equip} />
       </>
     );
   }

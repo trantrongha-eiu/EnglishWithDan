@@ -1089,6 +1089,10 @@ async function compare(browser, name, label, { viewport = { width: 1280, height:
     await (ready || cfg.ready)(page);
     // Tabs only the new Hồ sơ has
     await page.locator('.tab-btn[data-tab="goal"]').evaluateAll((els) => els.forEach((e) => e.remove()));
+    // Cửa hàng lửa / Kho đồ parts only the React app has (2026-11-27: 🎨 Trang trí,
+    // linh thú lên cấp, the hot-trend and thần thú tiers)
+    await page.locator('#shop-cosmetics, .shop-section--trend, .shop-section--than, .shop-sub--lv, .cos-pet-lv, .cos-lv, .cos-panel, h4.inv-h:has-text("Đồ trang trí")')
+      .evaluateAll((els) => els.forEach((e) => e.remove()));
     await page.mouse.move(0, 0); // the layout moved: nothing should stay hovered by accident
     const print = await fingerprint(page, cfg.root);
     const words = await text(page, cfg.root);

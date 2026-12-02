@@ -2,6 +2,8 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { siteConfirm, siteToast, usePets } from '../utils/shell';
 import { canBuyItem, fmtUntil, maxQty, shopApi, takeHopeResult } from '../utils/shop';
+import { useAuth } from '../contexts/AuthContext';
+import { CosmeticsPanel, LevelChip, XpBar } from '../components/ShopCosmetics';
 
 // 🔥 Cửa hàng lửa — /app/shop (js/shop.js). GET /shop gives the wallet, the
 // active effects, items and linh thú; this page only sells. Using, walking a
@@ -35,8 +37,8 @@ function Skill({ skill }) {
   return <div className="shop-skill"><b>{skill.icon} {skill.name}</b><span>{skill.text}</span></div>;
 }
 
-function PetArt({ pets, id }) {
-  return <span style={{ display: 'contents' }} dangerouslySetInnerHTML={html(pets ? pets.svg(id) : '')} />;
+function PetArt({ pets, id, look }) {
+  return <span style={{ display: 'contents' }} dangerouslySetInnerHTML={html(pets ? pets.svg(id, '', look) : '')} />;
 }
 
 function Effect({ emoji, tone, title, children }) {
@@ -84,7 +86,7 @@ function Effects({ data, hopeResult }) {
 }
 
 // The pet out walking: its skill, today's 🎁, Hộ Thể blocks left
-function MyPet({ data, pets, opening, onGift }) {
+function MyPet({ data, pets, opening, onGift, onFeed }) {
   const p = data.pet;
   if (!p) {
     const ownsAny = data.pets.some((x) => x.owned);
@@ -99,12 +101,25 @@ function MyPet({ data, pets, opening, onGift }) {
       </div>
     );
   }
+  const treats = data.items.find((i) => i.key === 'petTreat')?.owned || 0;
   return (
     <div className="shop-mypet" id="shop-mypet">
-      <span className="shop-mypet-art" aria-hidden="true"><span className="ews-pet is-walking shop-pet-preview"><PetArt pets={pets} id={p.id} /></span></span>
+      <span className="shop-mypet-art" aria-hidden="true"><span className="ews-pet is-walking shop-pet-preview"><PetArt pets={pets} id={p.id} look={{ acc: p.acc, lv: p.lv?.level }} /></span></span>
       <div className="shop-mypet-body">
-        <b>🐾 {p.name} đang đi dạo cùng bạn</b>
+        <b>🐾 {p.name} đang đi dạo cùng bạn <LevelChip lv={p.lv} /></b>
         <Skill skill={p.skill} />
+        <div className="cos-pet-lv">
+          <XpBar lv={p.lv} />
+          <div className="cos-pet-lv-row">
+            <small>
+              Bé nhận 1 XP cho mỗi 🔥 bạn học được. Quà mỗi ngày hiện là <b>{p.giftRange?.[0]}–{p.giftRange?.[1]} 🔥</b>
+              {p.giftBonus ? ` (+${p.giftBonus} nhờ cấp)` : ''} · {Math.round((p.drop || 0) * 100)}% rơi vật phẩm.
+            </small>
+            {treats > 0
+              ? <button type="button" className="btn btn-ghost btn-sm" data-feed onClick={onFeed}>🍪 Cho ăn (còn {treats})</button>
+              : <a className="btn btn-ghost btn-sm" href="#shop-items">🍪 Mua Bánh Thưởng</a>}
+          </div>
+        </div>
         <div className="shop-mypet-status">
           {p.gift === 'ready' && <button type="button" className="btn btn-primary btn-sm shop-gift-btn" data-pet-gift disabled={opening} onClick={onGift}>🎁 Mở quà hôm nay</button>}
           {p.gift === 'claimed' && <span className="shop-gift-done">✓ Đã mở quà hôm nay — mai lại có nhé</span>}
@@ -152,6 +167,7 @@ function PetCard({ pet: p, data, pets, onBuy }) {
         {p.name}
         {p.legendary && <> <span className="shop-legend-tag">Huyền thoại</span></>}
         {p.owned && <> <span className="shop-tag">Của bạn</span></>}
+        {p.owned && p.lv?.level > 1 && <> <LevelChip lv={p.lv} /></>}
       </h3>
       <p>{p.description}</p>
       <Skill skill={p.skill} />
@@ -244,6 +260,8 @@ const DuelBoard = memo(function DuelBoard({ wallet, onChange }) {
 
 export default function Shop() {
   const pets = usePets();
+  const { user } = useAuth() || {};
+  const myName = user ? (`${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username) : '';
   const [{ data, hopeResult, failed }, setState] = useState({ data: null, hopeResult: null, failed: false });
   const [buying, setBuying] = useState(null);
   const [openingGift, setOpeningGift] = useState(false);
@@ -319,6 +337,37 @@ export default function Shop() {
     }).finally(() => setOpeningGift(false));
   }
 
+  function buyCosmetic(c) {
+    if (busy.current) return;
+    siteConfirm(`Mua ${c.name}?`, `Trừ ${c.price} 🔥 trong ví lửa. Đồ trang trí là của bạn mãi mãi (không bán lại được).`, 'Mua', () => {
+      busy.current = true;
+      shopApi('POST', '/shop/buy', { kind: 'cosmetic', key: c.key }).then((d) => {
+        if (d?.success && c.slot === 'petAcc') window.Pets?.setLook?.({ acc: d.equipped?.petAcc, lv: data?.pet?.lv?.level });
+        after(d, `${c.emoji} Đã mua ${c.name}!${d?.equipped?.[c.slot] === c.key ? ' Đang đeo luôn rồi nè.' : ' Bấm "Đeo" để dùng.'}`);
+      });
+    });
+  }
+
+  function equip(slot, key) {
+    if (busy.current) return;
+    busy.current = true;
+    shopApi('POST', '/shop/equip', { slot, key }).then((d) => {
+      if (d?.success && slot === 'petAcc') window.Pets?.setLook?.({ acc: d.equipped?.petAcc, lv: data?.pet?.lv?.level });
+      after(d, key ? '✨ Đã đeo — ra BXH xem thử nhé!' : 'Đã tháo.');
+    });
+  }
+
+  function feed() {
+    if (busy.current) return;
+    busy.current = true;
+    shopApi('POST', '/shop/use', { key: 'petTreat' }).then((d) => {
+      if (d?.success) window.Pets?.setLook?.({ acc: data?.pet?.acc, lv: d.lv?.level });
+      after(d, d?.success
+        ? (d.leveledUp ? `🎉 ${d.petName} ăn bánh xong lên cấp ${d.lv.level} luôn!` : `🍪 ${d.petName} ăn ngon lành — +${d.xpGain} XP!`)
+        : '');
+    });
+  }
+
   const allPets = data?.pets || [];
   const gridProps = { data, pets, failed, onBuy: buyPet };
   const itemsLoading = !data && !failed;
@@ -344,7 +393,7 @@ export default function Shop() {
       </div>
 
       {data && <Effects data={data} hopeResult={hopeResult} />}
-      {data && <MyPet data={data} pets={pets} opening={openingGift} onGift={openGift} />}
+      {data && <MyPet data={data} pets={pets} opening={openingGift} onGift={openGift} onFeed={feed} />}
 
       <section className="shop-section shop-section--duel">
         <h2 className="shop-h2"><span>⚔️</span> Thách đấu 🔥</h2>
@@ -362,10 +411,31 @@ export default function Shop() {
         </div>
       </section>
 
+      <section className="shop-section" id="shop-cosmetics">
+        <h2 className="shop-h2"><span>🎨</span> Trang trí</h2>
+        <p className="shop-sub">Khung avatar, hiệu ứng tên, danh hiệu hiện trên BXH và phụ kiện đội cho linh thú. Mua một lần là <b>của bạn mãi mãi</b>, mỗi loại đeo một món — đổi lúc nào cũng được.</p>
+        {failed && <LoadError />}
+        {itemsLoading && <div className="shop-grid"><GridSkeleton /></div>}
+        {!failed && data && <CosmeticsPanel data={data} pets={pets} name={myName} onBuy={buyCosmetic} onEquip={equip} />}
+      </section>
+
       <section className="shop-section">
         <h2 className="shop-h2"><span>🐾</span> Linh thú</h2>
         <p className="shop-sub">Linh thú sẽ đi dạo quanh các trang học (tự trốn đi khi bạn làm bài thi) và ngồi cạnh tên bạn trên BXH. Mỗi bé có một <b>kỹ năng riêng</b> — chỉ bé đang đi dạo mới dùng kỹ năng — và mỗi ngày mang 🎁 quà về ngay khi bạn kiếm được 🔥 đầu tiên: bấm vào bé để mở!</p>
         <PetGrid id="shop-pets" list={allPets.filter((p) => !p.tier)} {...gridProps} />
+        <p className="shop-sub shop-sub--lv">⭐ <b>Lên cấp:</b> bé đang đi dạo nhận 1 XP cho mỗi 🔥 bạn học được (🍪 Bánh Thưởng: +10 XP). Cứ 3 cấp quà mỗi ngày được cộng thêm 1 🔥. Cấp 5 bé <b>tiến hóa</b> lấp lánh, cấp 10 <b>thức tỉnh</b> với hào quang vàng.</p>
+      </section>
+
+      <section className="shop-section shop-section--trend">
+        <h2 className="shop-h2"><span>🍊</span> Thú cưng hot trend</h2>
+        <p className="shop-sub">Capybara chill, kỳ giông hồng, gấu trúc đỏ và vịt vàng may mắn — mỗi bé một kỹ năng mới toanh.</p>
+        <PetGrid id="shop-trend" list={allPets.filter((p) => p.tier === 'trend')} {...gridProps} />
+      </section>
+
+      <section className="shop-section shop-section--than">
+        <h2 className="shop-h2"><span>🐉</span> Thần thú Việt — huyền thoại</h2>
+        <p className="shop-sub">Rùa Thần Kim Quy, Ngựa Sắt Gióng, Phượng Hoàng Lửa và Kỳ Lân Sư Tử bước ra từ truyền thuyết. Tất cả đều <b>hộ thể</b> chặn bánh kem, và cả hệ thống được báo khi bạn rước một con về.</p>
+        <PetGrid id="shop-than" list={allPets.filter((p) => p.tier === 'than')} {...gridProps} />
       </section>
 
       <section className="shop-section shop-section--vi">

@@ -1,0 +1,68 @@
+/* 🎨 Đồ trang trí + linh thú lên cấp — student-src components/ShopCosmetics.jsx
+   (Cửa hàng lửa + Hồ sơ → Kho đồ). The frame / name / title looks
+   themselves live in pets.css (loaded on every page for the BXH too). */
+
+/* Level chip + XP bar */
+.cos-lv {
+  display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; line-height: 1.6; white-space: nowrap;
+  background: var(--surface2, #f3f4f6); color: var(--text2); border: 1px solid var(--border);
+}
+.cos-lv.is-evo { background: linear-gradient(135deg, #ecfeff, #f5d0fe); color: #7e22ce; border-color: #e9d5ff; }
+.cos-lv.is-max { background: linear-gradient(135deg, #fef9c3, #fde68a); color: #a16207; border-color: #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, .45); }
+[data-theme="dark"] .cos-lv.is-evo { background: rgba(168, 85, 247, .18); color: #e9d5ff; border-color: rgba(168, 85, 247, .4); }
+[data-theme="dark"] .cos-lv.is-max { background: rgba(250, 204, 21, .18); color: #fde68a; border-color: rgba(250, 204, 21, .5); }
+
+.cos-xp { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cos-xp > span {
+  display: block; height: 7px; border-radius: 99px;
+  background: linear-gradient(90deg, #a855f7, #ec4899); transition: width .4s;
+}
+.cos-xp::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; border-radius: 99px;
+  background: var(--surface2, #f3f4f6); z-index: -1;
+}
+.cos-xp { isolation: isolate; }
+.cos-xp.is-max > span { background: linear-gradient(90deg, #facc15, #f59e0b); }
+.cos-xp small { font-size: 11px; color: var(--text2); }
+
+/* Slot tabs */
+.cos-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.cos-tab {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text2);
+  padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.cos-tab.is-on { background: #fff7ed; color: #c2410c; border-color: #fdba74; }
+[data-theme="dark"] .cos-tab.is-on { background: rgba(249, 115, 22, .16); color: #fdba74; border-color: rgba(249, 115, 22, .45); }
+
+/* Cards */
+.cos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.cos-card {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px;
+  border-radius: var(--radius-lg, 14px); background: var(--surface); border: 1px solid var(--border);
+}
+.cos-card.is-on { border-color: #fb923c; box-shadow: 0 0 0 3px rgba(251, 146, 60, .15); }
+.cos-card h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 15px; }
+.cos-card p { margin: 0; font-size: 12.5px; color: var(--text2); line-height: 1.45; flex: 1; }
+.cos-empty { padding: 16px; text-align: center; color: var(--text2); font-size: 14px; }
+
+/* Previews */
+.cos-prev {
+  display: flex; align-items: center; justify-content: center; height: 84px; border-radius: 12px;
+  background: var(--surface2, #f8fafc); overflow: hidden;
+}
+.cos-prev-av {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #fed7aa, #fb923c); color: #fff; font-weight: 900; font-size: 22px;
+}
+.cos-prev-av .cos-frame { inset: -6px; padding: 5px; }
+.cos-prev--name { font-size: 18px; }
+.cos-prev--title .cos-title { font-size: 13px; max-width: none; }
+.cos-prev--pet .pt-svg { width: 84px; height: 84px; }
+@media (max-width: 480px) { .cos-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+
+/* The pet out walking (shop "MyPet" + Kho đồ pet cards) */
+.cos-pet-lv { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
+.cos-pet-lv-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cos-pet-lv-row small { font-size: 12px; color: var(--text2); }

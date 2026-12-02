@@ -365,7 +365,7 @@ async function rankedStreaks(viewerId) {
     // Banned accounts stay off the board (and so out of 🎂 / 🔍 / ⚔️ reach),
     // same as the gift / duel recipient search.
     User.find({ role: { $in: FLAME_ROLES }, learningStreak: { $gt: 0 }, isBanned: { $ne: true } })
-      .select('firstName lastName username avatar learningStreak lastActivityDate shopItems activePet crownUntil invisibleUntil cakedUntil cakedBy')
+      .select(`firstName lastName username avatar learningStreak lastActivityDate shopItems ${shopService.DECOR_FIELDS}`)
       .lean(),
     viewerId ? User.findById(viewerId).select('activePet').lean() : null,
   ]);
@@ -401,7 +401,7 @@ async function getStreakStanding(userId, limit = 10) {
   const all = await rankedStreaks(userId);
   const leaderboard = all.slice(0, limit);
   const total = all.length; // whole board size — drives the page's "Xem thêm"
-  const user = await User.findById(userId).select('role activePet crownUntil invisibleUntil cakedUntil cakedBy').lean();
+  const user = await User.findById(userId).select(`role ${shopService.DECOR_FIELDS}`).lean();
   if (!user || !isFlameRole(user.role)) return { leaderboard, total, me: null };
   const decor = shopService.boardDecor(user);
   const idx = all.findIndex(u => String(u._id) === String(userId));

@@ -113,6 +113,10 @@
   function suTheme(id) {
     try { return (window.Pets && window.Pets.theme && window.Pets.theme[id]) || null; } catch (e) { return null; }
   }
+  // Thần thú Việt (Pets.than): same banner colours, their own words.
+  function thanTheme(id) {
+    try { return (window.Pets && window.Pets.than && window.Pets.than[id]) || null; } catch (e) { return null; }
+  }
   // A spectral flame blade in the Susano's colour, trailing behind as it laps.
   function suTail(th) {
     return '<svg viewBox="0 0 60 30" aria-hidden="true"><path d="M60 15 C46 3 30 1 13 7 C19 9 21 11.5 19 13.5 C10 12.5 4 14 0 15'
@@ -122,6 +126,18 @@
   }
 
   function legendText(a) {
+    var tv = thanTheme(a.petId);
+    if (tv) {
+      var god = '<b>' + esc(tv.name) + '</b>';
+      if (a.type === 'login') {
+        return a.self
+          ? { title: 'Chào mừng chủ nhân ' + god + ' trở lại!', sub: 'Thần thú truyền thuyết đang che chở bạn 🐉' }
+          : { title: 'Chủ nhân ' + god + ' <b>' + esc(a.name) + '</b> vừa đăng nhập!', sub: 'Thần thú đất Việt đang tuần du toàn hệ thống 🐉' };
+      }
+      return a.self
+        ? { title: god + ' đã bước ra từ truyền thuyết cùng bạn!', sub: 'Cả hệ thống vừa nhận được thông báo 🐉' }
+        : { title: '<b>' + esc(a.name) + '</b> vừa rước ' + god + ' về!', sub: 'Một thần thú đất Việt đã xuất hiện trên toàn hệ thống 🐉' };
+    }
     var th = suTheme(a.petId);
     var pet = '<b>' + esc(th ? th.name : (PET_NAMES[a.petId] || 'Thập Vĩ')) + '</b>';
     if (th) {
@@ -193,7 +209,7 @@
     legendBusy = true;
     ensureEl();
     var txt = legendText(a);
-    var th = suTheme(a.petId);
+    var th = suTheme(a.petId) || thanTheme(a.petId);
     var fx = document.createElement('div');
     fx.className = 'ews-legend' + (th ? ' is-su' : '');
     fx.setAttribute('aria-hidden', 'true');

@@ -481,7 +481,7 @@
   if (!document.getElementById('ews-pets-js')) {
     var petScript = document.createElement('script');
     petScript.id = 'ews-pets-js';
-    petScript.src = '/js/shared/pets.js?v=61345e97c5';
+    petScript.src = '/js/shared/pets.js?v=7a3d4bbc0d';
     document.body.appendChild(petScript);
   }
 
@@ -489,7 +489,7 @@
   if (!document.getElementById('ews-shopfeed-js')) {
     var feedScript = document.createElement('script');
     feedScript.id = 'ews-shopfeed-js';
-    feedScript.src = '/js/shared/shop-feed.js?v=be6e847485';
+    feedScript.src = '/js/shared/shop-feed.js?v=483c9dc193';
     document.body.appendChild(feedScript);
   }
 

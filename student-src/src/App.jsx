@@ -35,9 +35,9 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Each list is the page's stylesheets in the old static page's order
 const LEADERBOARD_CSS = ['entrance-test', 'vocab-leaderboard', 'duel', 'pf-pages'];
-const SHOP_CSS = ['entrance-test', 'shop', 'duel', 'pf-pages'];
+const SHOP_CSS = ['entrance-test', 'shop', 'duel', 'pf-pages', 'cosmetics'];
 const INBOX_CSS = ['inbox', 'pf-pages'];
-const PROFILE_CSS = ['profile', 'pf-profile', 'inventory', 'goal'];
+const PROFILE_CSS = ['profile', 'pf-profile', 'inventory', 'goal', 'cosmetics'];
 const TUITION_CSS = ['tuition', 'pf-pages'];
 const REVIEW_HISTORY_CSS = ['review-history', 'pf-pages'];
 const DICTATION_CSS = ['dictation', 'pf-pages'];

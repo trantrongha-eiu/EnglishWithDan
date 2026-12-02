@@ -659,6 +659,193 @@
   };
   Object.keys(SU).forEach(function (id) { ART[id] = function () { return susanoArt(SU[id]); }; });
 
+  /* ── Thú hot trend + Thần thú Việt (original chibi art, same inked
+     style as the vĩ thú). The four thần thú are huyền thoại: drawn
+     bigger (BIG) and wrapped in their own aura (THAN_AURA below). */
+  ART.capy = function () { // Capybara Chill — barrel body, blocky head, sleepy eye, a quả quýt on its head
+    var c = '#b5805a', d = '#8c5d3b', ln = '#5e3b22', snout = '#9c6a45';
+    return legs2('pt-leg-b', [19, 35], 47, 10, d, ln)
+      + '<g class="pt-body">'
+      + '<ellipse cx="29" cy="42" rx="18" ry="11.5" fill="' + c + '"' + ink(ln) + '/>'
+      + '<path d="M16 38 q6 -3 12 -1 M18 44 q5 -2 10 0" stroke="' + d + '" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".7"/>'
+      + '<ellipse cx="42.5" cy="22.6" rx="2.6" ry="2.2" fill="' + d + '"' + ink(ln) + '/>'
+      + '<path d="M38 28 C38 22 44 20 52 20.5 C60 21 64 25 64 31 C64 37 60 40 52 40 C44 40 38 37 38 31 Z" fill="' + c + '"' + ink(ln) + '/>'
+      + '<path d="M55 21.4 C61 22.5 64 26 64 31 C64 36 61 39.5 56 40 C58.5 35 58.5 27 55 21.4 Z" fill="' + snout + '"/>'
+      + '<ellipse cx="62" cy="28.5" rx="1" ry=".7" fill="' + ln + '"/>'
+      + '<path d="M59 35 q1.5 1 3 0" stroke="' + ln + '" stroke-width=".8" fill="none" stroke-linecap="round"/>'
+      + '<g class="pt-eye"><path d="M47 28.5 q2.2 1.6 4.4 0" stroke="' + ln + '" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>'
+      + '<ellipse cx="49.5" cy="33" rx="2.4" ry="1.4" fill="#ff8a8a" opacity=".5"/>'
+      + '<circle cx="49" cy="16.2" r="4.6" fill="#fb923c"' + ink('#c2410c') + '/>'
+      + '<circle cx="47.6" cy="14.8" r="1.2" fill="#fed7aa" opacity=".85"/>'
+      + '<path d="M49 11.8 q2.5 -2.6 5 -1 q-2 2.4 -5 1 Z" fill="#22c55e" stroke="#15803d" stroke-width=".5"/>'
+      + '</g>'
+      + legs2('pt-leg-a', [23, 40], 47, 11, c, ln);
+  };
+  ART.axo = function () { // Kỳ Giông Hồng — pink axolotl, frilly gills, wide smile, finned tail
+    var c = '#ffb8cc', d = '#f48fb1', ln = '#c2185b', gill = '#ff5c8a', belly = '#ffe4ec';
+    function gills(x, y, a) {
+      return '<g transform="rotate(' + a + ' ' + x + ' ' + y + ')">'
+        + '<path d="M' + x + ' ' + y + ' h-8" stroke="' + gill + '" stroke-width="2.6" stroke-linecap="round"/>'
+        + '<path d="M' + (x - 2.6) + ' ' + y + ' l-1.6 -2.2 M' + (x - 5.2) + ' ' + y + ' l-1.6 -2.2 M' + (x - 2.6) + ' ' + y + ' l-1.6 2.2 M' + (x - 5.2) + ' ' + y + ' l-1.6 2.2'
+        + '" stroke="' + gill + '" stroke-width="1.2" stroke-linecap="round"/></g>';
+    }
+    return legs2('pt-leg-b', [22, 34], 48, 8, d, ln)
+      + '<g class="pt-tail"><path d="M18 44 C10 44 3 41 -1 36 C4 37 8 38 12 38 C8 35 6 32 6 29 C11 33 15 38 20 40 Z" fill="' + c + '"' + ink(ln) + '/></g>'
+      + '<g class="pt-body">'
+      + '<ellipse cx="29" cy="44" rx="14" ry="7.5" fill="' + c + '"' + ink(ln) + '/>'
+      + '<ellipse cx="31" cy="47.5" rx="9" ry="2.8" fill="' + belly + '"/>'
+      + '<path d="M19 38 q4 -3 8 -.5 q4 -3 8 -.3" stroke="' + d + '" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+      + gills(41, 25, 35) + gills(39.5, 30.5, 0) + gills(41, 36, -35)
+      + '<ellipse cx="50" cy="31" rx="13" ry="10.5" fill="' + c + '"' + ink(ln) + '/>'
+      + shinyEyes([46.5, 56], 29, '#2b1020', 1.8, 2.1, null)
+      + '<path d="M45.5 34.5 Q51.5 39.5 59.5 34" stroke="' + ln + '" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+      + chibiCheeks(43.5, 59.5, 33.5)
+      + '</g>'
+      + legs2('pt-leg-a', [26, 38], 48, 9, c, ln);
+  };
+  ART.panda = function () { // Gấu Trúc Đỏ — rust-red coat, white face marks, dark legs, ringed bushy tail
+    var c = '#c9562b', d = '#9a3412', ln = '#5c2410', w = '#fff6ec', blk = '#2b1810';
+    var rings = '';
+    [[13, 38.5, 10, 35], [8.5, 35, 5, 32.5], [5, 30.5, 2, 29.5]].forEach(function (r) {
+      rings += '<path d="M' + r[0] + ' ' + r[1] + ' L' + r[2] + ' ' + r[3] + '" stroke="' + d + '" stroke-width="2.4" stroke-linecap="round"/>';
+    });
+    return legs2('pt-leg-b', [20, 36], 47, 10, blk, ln)
+      + '<g class="pt-tail"><path d="M18 43 C10 43 2 37 1 28 C0.5 24 4 22.5 6 25 C8 32 13 36 20 37.5 Z" fill="' + c + '"' + ink(ln) + '/>' + rings + '</g>'
+      + '<g class="pt-body">'
+      + '<ellipse cx="30" cy="42" rx="15" ry="9.5" fill="' + c + '"' + ink(ln) + '/>'
+      + '<ellipse cx="32" cy="47.5" rx="9" ry="3" fill="' + blk + '" opacity=".8"/>'
+      + '<path d="M38.5 22 L39 12.5 L46.5 18.5 Z" fill="' + c + '"' + ink(ln) + '/><path d="M40.3 19.4 L40.6 15 L44.2 18 Z" fill="' + w + '"/>'
+      + '<path d="M50 18.5 L57.5 12.5 L58 22 Z" fill="' + c + '"' + ink(ln) + '/><path d="M52.2 18 L56.2 15 L56.4 19.5 Z" fill="' + w + '"/>'
+      + '<circle cx="48" cy="29.5" r="12" fill="' + c + '"' + ink(ln) + '/>'
+      + '<ellipse cx="53.5" cy="34" rx="7.5" ry="5" fill="' + w + '"/>'
+      + '<ellipse cx="43.5" cy="24.2" rx="2.4" ry="1.4" fill="' + w + '"/><ellipse cx="52.5" cy="24.2" rx="2.4" ry="1.4" fill="' + w + '"/>'
+      + '<path d="M43.3 31 q-.6 3.6 1.2 6.2" stroke="' + d + '" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+      + shinyEyes([44, 52.5], 28.5, '#2b1810', 1.9, 2.3, null)
+      + '<ellipse cx="59.5" cy="32.4" rx="1.9" ry="1.3" fill="' + blk + '"/>'
+      + '<path d="M56 35.6 q1.6 1.4 3.2 0" stroke="' + blk + '" stroke-width=".9" fill="none" stroke-linecap="round"/>'
+      + '</g>'
+      + legs2('pt-leg-a', [24, 40], 47, 11, blk, ln);
+  };
+  ART.duck = function () { // Vịt Vàng May Mắn — rubber duck afloat, orange beak, little wing
+    var c = '#ffd43b', d = '#f5b700', ln = '#b7791f', beak = '#ff8c1a';
+    return '<ellipse cx="31" cy="57" rx="19" ry="2.4" fill="#7dd3fc" opacity=".5"/>'
+      + '<g class="pt-tail"><path d="M14 41 C9.5 38 8.5 31.5 11 29.5 C13.5 33.5 16.5 35.5 19.5 36.5 Z" fill="' + c + '"' + ink(ln) + '/></g>'
+      + '<g class="pt-body">'
+      + '<path d="M12 43 C12 35 20 31 32 31.5 C40 32 44 34.5 46.5 38.5 C49.5 45 46 55.5 32 56 C18 56.5 12 51 12 43 Z" fill="' + c + '"' + ink(ln) + '/>'
+      + '<path class="pt-wing" d="M20 41 C23 37 32 37.5 33 42.5 C30 46.5 23 47.5 20 41 Z" fill="' + d + '"' + ink(ln) + '/>'
+      + '<circle cx="46" cy="25" r="11" fill="' + c + '"' + ink(ln) + '/>'
+      + '<path d="M54.6 25.6 C59 24 64 24.6 65 27.2 C62 29.4 58 30 54.6 29.4 Z" fill="' + beak + '"' + ink('#c2410c') + '/>'
+      + '<path d="M55.4 29.4 C58.4 30.1 61.4 29.9 63.8 28.8" stroke="#c2410c" stroke-width=".6" fill="none"/>'
+      + shinyEyes([50], 22.4, '#1f2937', 2, 2.4, null)
+      + '<path d="M44 13.6 q1.5 -3 3.5 -1.4 q.5 -2.6 2.8 -1.4" stroke="' + ln + '" stroke-width="1" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="45" cy="28" rx="2.3" ry="1.3" fill="#ff8a8a" opacity=".55"/>'
+      + '</g>';
+  };
+  ART.kimquy = function () { // Rùa Thần Kim Quy — golden shell, jade head, the gươm thần on its back
+    var c = '#8fd19e', d = '#4f9a6a', ln = '#2f5d3f', sh = '#f4c64e', shd = '#c98a1c', shl = '#7a4a0c';
+    var hex = '';
+    [[22, 35], [30.5, 32], [39, 35], [26.3, 40.5], [34.7, 40.5]].forEach(function (h) {
+      hex += '<path d="M' + (h[0] - 3.4) + ' ' + h[1] + ' l1.7 -2.9 h3.4 l1.7 2.9 l-1.7 2.9 h-3.4 Z" fill="' + shd + '" opacity=".6"/>';
+    });
+    return legs2('pt-leg-b', [17, 38], 46, 9, d, ln)
+      + '<g class="pt-tail"><path d="M13 43 L4 45.5 L12.5 47.5 Z" fill="' + c + '"' + ink(ln) + '/></g>'
+      + '<g class="pt-body">'
+      + '<g transform="rotate(-36 31 30)">'
+      + '<rect x="29.6" y="5.5" width="2.8" height="24" rx="1" fill="#eef2f7" stroke="#64748b" stroke-width=".6"/>'
+      + '<path d="M29.6 5.6 L31 1.8 L32.4 5.6 Z" fill="#eef2f7" stroke="#64748b" stroke-width=".6"/>'
+      + '<path d="M31 7 V28" stroke="#cbd5e1" stroke-width=".6"/>'
+      + '<rect x="25.5" y="28.6" width="11" height="2.6" rx="1.2" fill="' + sh + '" stroke="' + shl + '" stroke-width=".6"/>'
+      + '<rect x="29.7" y="31" width="2.6" height="6" rx="1" fill="#7c2d12"/>'
+      + '<circle cx="31" cy="38" r="1.7" fill="' + sh + '" stroke="' + shl + '" stroke-width=".5"/>'
+      + '</g>'
+      + '<path d="M10.5 44.5 C10.5 30 21 24.5 30.5 24.5 C40.5 24.5 50.5 30.5 50.5 44.5 Z" fill="' + sh + '"' + ink(shl) + '/>'
+      + hex
+      + '<path d="M17 30 q6 -4 13 -4" stroke="#fff7d6" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".8"/>'
+      + '<rect x="9" y="43.2" width="43" height="3.8" rx="1.9" fill="' + shd + '"' + ink(shl) + '/>'
+      + '<path d="M47 41 C46 34 50 27.5 56.5 27.5 C62.5 27.5 66 31.5 66 35.5 C66 39.5 62 42.5 55.5 42.5 Z" fill="' + c + '"' + ink(ln) + '/>'
+      + shinyEyes([58.5], 33.2, '#14532d', 1.9, 2.3, null)
+      + '<path d="M60.5 38.6 q2 1 3.6 -.6" stroke="' + ln + '" stroke-width=".9" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="55.5" cy="37.4" rx="1.8" ry="1.1" fill="#ff8a8a" opacity=".55"/>'
+      + '</g>'
+      + legs2('pt-leg-a', [21, 42], 46, 10, c, ln);
+  };
+  ART.giong = function () { // Ngựa Sắt Gióng — riveted iron horse, flame mane and tail, breathes fire
+    var c = '#7b8494', d = '#525a68', ln = '#1f2937', hi = '#b6bfcc', hoof = '#111827';
+    var rivets = '';
+    [[19, 42], [25, 44.5], [31, 45], [37, 43]].forEach(function (r) {
+      rivets += '<circle cx="' + r[0] + '" cy="' + r[1] + '" r=".85" fill="' + hi + '" stroke="' + ln + '" stroke-width=".3"/>';
+    });
+    return legs2('pt-leg-b', [19, 35], 45, 12, d, ln, hoof)
+      + '<g class="pt-tail"><g transform="rotate(-62 15 38)">' + flame(15, 38, 7, '#ef4444', '#fde047') + flame(13.5, 40, 5, '#f97316', '#fef08a') + '</g></g>'
+      + '<g class="pt-body">'
+      + '<ellipse cx="29" cy="40" rx="15" ry="9.5" fill="' + c + '"' + ink(ln) + '/>'
+      + '<path d="M17.5 36.5 q11 -5 23 0" stroke="' + hi + '" stroke-width="1.2" fill="none" opacity=".75"/>'
+      + rivets
+      + '<path d="M23.5 31.6 q6 -2 12 0 l-1 4.2 q-5 1.6 -10 0 Z" fill="#b91c1c"' + ink(ln) + '/>'
+      + '<path d="M37 37 C38 30 41 25 46 21.5 L52 24.5 C49 28.5 46 33.5 44 39.5 Z" fill="' + c + '"' + ink(ln) + '/>'
+      + '<g transform="rotate(-28 41 25)">' + flame(43, 21, 4.6, '#f97316', '#fde047') + flame(39.6, 25.4, 4.2, '#ef4444', '#fdba74') + flame(37, 30, 3.8, '#f97316', '#fde047') + '</g>'
+      + '<path d="M44 21 C46 16 52 15 56 18 C60 21 64 25 65 29 C65.5 32 63 33.5 60 32.5 C57 31.5 53 29 49 28 C45 27 43 24 44 21 Z" fill="' + c + '"' + ink(ln) + '/>'
+      + '<path d="M47.5 17.5 L48.5 11.5 L51.5 16.5 Z" fill="' + d + '"' + ink(ln) + '/>'
+      + '<path d="M50 24.6 q5 1.4 9 4.6" stroke="' + hi + '" stroke-width=".9" fill="none" opacity=".7"/>'
+      + shinyEyes([53], 21.6, '#f97316', 1.6, 1.9, '#7c2d12')
+      + '<circle cx="62.6" cy="29.6" r=".8" fill="' + ln + '"/>'
+      + '<g class="pt-fire"><path d="M64.5 31 C68.5 29 70.5 32 67.5 33 C71.5 33 71.5 37 66.5 36 C67.5 34 65.5 33 64.5 33 Z" fill="#ffb534"/>'
+      + '<path d="M65.5 32.3 C67.5 31.6 68.5 33 67 33.6 Z" fill="#ff6a3d"/></g>'
+      + '</g>'
+      + legs2('pt-leg-a', [23, 39], 45, 13, c, ln, hoof);
+  };
+  ART.phuong = function () { // Phượng Hoàng Lửa — crimson phoenix, golden crest, flame-tipped tail plumes
+    var c = '#ef4444', d = '#b91c1c', ln = '#7f1d1d', g = '#fbbf24', gl = '#fef3c7';
+    function leg(cls, x) {
+      return '<g class="pt-leg ' + cls + '"><rect x="' + x + '" y="47" width="2" height="9.5" rx="1" fill="' + g + '" stroke="#b45309" stroke-width=".4"/>'
+        + '<path d="M' + (x - 1.4) + ' 56.6 h4.8" stroke="' + g + '" stroke-width="1.6" stroke-linecap="round"/></g>';
+    }
+    return leg('pt-leg-b', 27)
+      + tails(3, 21, 41, 25, 2.7, c, g, ln)
+      + '<g class="pt-body">'
+      + '<ellipse cx="30" cy="40" rx="12.5" ry="9" fill="' + c + '"' + ink(ln) + '/>'
+      + '<ellipse cx="34" cy="44.3" rx="7" ry="3.6" fill="' + g + '" opacity=".9"/>'
+      + '<path class="pt-wing" d="M21.5 36 C25.5 28 36 28 38 34 C35 40 27 42 21.5 36 Z" fill="' + d + '"' + ink(ln) + '/>'
+      + '<path d="M25.5 35.6 q4 -2 8 0 M26.5 38.2 q3.5 -1.5 7 0" stroke="' + g + '" stroke-width=".7" fill="none"/>'
+      + '<path d="M38 36.5 C40 31 42 28 44 27 L48 31 C45 33 43 37 41 41 Z" fill="' + c + '"' + ink(ln) + '/>'
+      + '<g transform="rotate(-18 44 19)">' + flame(44.5, 19.5, 4.6, g, gl) + flame(41.2, 20.8, 3.6, '#f97316', gl) + '</g>'
+      + '<circle cx="46.5" cy="25" r="8" fill="' + c + '"' + ink(ln) + '/>'
+      + '<path d="M53.6 23.6 L60 25.8 L53.6 28 Z" fill="' + g + '"' + ink('#b45309') + '/>'
+      + '<ellipse cx="49.6" cy="23.6" rx="2.7" ry="2" fill="' + g + '"/>'
+      + shinyEyes([49.9], 23.7, '#1f1300', 1.4, 1.6, null)
+      + '<ellipse cx="46" cy="28.4" rx="1.8" ry="1.1" fill="#fda4af" opacity=".7"/>'
+      + '</g>'
+      + leg('pt-leg-a', 32);
+  };
+  ART.kylan = function () { // Kỳ Lân Sư Tử — lion-dance head (gold rim, mirror, one horn, fur), fringed cloth body
+    var c = '#dc2626', d = '#991b1b', ln = '#5b0f0f', g = '#facc15', gd = '#b45309', fur = '#fff7ed';
+    var fringe = '', scales = '';
+    for (var i = 0; i < 9; i++) fringe += '<path d="M' + (14.5 + i * 3.4) + ' 47.2 l1.2 3.6" stroke="' + g + '" stroke-width="1.2" stroke-linecap="round"/>';
+    [[19, 37], [25, 35], [31, 35], [37, 37], [22, 42], [28, 41], [34, 42]].forEach(function (s) {
+      scales += '<path d="M' + (s[0] - 2.4) + ' ' + s[1] + ' q2.4 2.8 4.8 0" stroke="' + g + '" stroke-width=".8" fill="none"/>';
+    });
+    return legs2('pt-leg-b', [19, 35], 49, 8, g, gd)
+      + '<g class="pt-tail"><path d="M14 38 C8 36 4 30 6 25 C9 30 12 32 16 33 Z" fill="' + c + '"' + ink(ln) + '/>'
+      + '<path d="M6 25 C3.5 22 5.5 18.5 9 19.6 C8 21.6 8 23.6 9.2 25.8 Z" fill="' + fur + '"' + ink('#d6c7b8') + '/></g>'
+      + '<g class="pt-body">'
+      + '<path d="M13 41 C13 33 22 29.5 32 30.5 C40 31.5 44 35 44 41 L44 47.5 L13 47.5 Z" fill="' + c + '"' + ink(ln) + '/>'
+      + scales + fringe
+      + '<path d="M13 47 h31" stroke="' + g + '" stroke-width="1.8"/>'
+      + '<path d="M36 27 C36 17 44 12 52 12 C61 12 66.5 18 66.5 27 C66.5 35 61 40 52 40 C44 40 36 36 36 27 Z" fill="' + c + '"' + ink(ln) + '/>'
+      + '<path d="M37.6 23 C40 15.5 46 13 52 13 C58 13 63 16 65 21" stroke="' + g + '" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+      + '<path d="M50 12.6 L52.2 4.8 L54.6 12.6 Z" fill="' + g + '"' + ink(gd) + '/>'
+      + '<circle cx="52.2" cy="16.6" r="2.3" fill="#bae6fd" stroke="' + g + '" stroke-width="1.1"/>'
+      + '<path d="M42.5 20.5 q2.5 -3 5.5 -1.4 M56 19.2 q3 -1.6 5.6 1.4" stroke="' + fur + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="46.5" cy="24.6" rx="3.8" ry="3.3" fill="#fff"' + ink(ln) + '/><ellipse cx="57.5" cy="24.6" rx="3.8" ry="3.3" fill="#fff"' + ink(ln) + '/>'
+      + shinyEyes([47.4, 58.4], 24.9, '#111827', 1.8, 2, null)
+      + '<ellipse cx="62.6" cy="29.6" rx="2.7" ry="2" fill="' + g + '"' + ink(gd) + '/>'
+      + '<path d="M44 32 Q54 39.5 64.5 32 Q60.5 37.5 54 38 Q47.5 37.5 44 32 Z" fill="' + d + '"' + ink(ln) + '/>'
+      + '<path d="M48 33.8 l1 1.6 l1 -1.6 M57.6 33.8 l1 1.6 l1 -1.6" fill="#fff"/>'
+      + '<path d="M40.5 33 q3.5 7 11 6.5 q7.5 .6 12 -5.5" stroke="' + fur + '" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+      + '</g>'
+      + legs2('pt-leg-a', [23, 39], 49, 9, g, gd);
+  };
+
   /* ── Vĩ thú chakra aura: each beast glows in its own colour, and the
      more tails the stronger it gets — Nhất Vĩ a faint single flame shell,
      4+ tails a second shell, more embers every tail. Always a step below
@@ -693,12 +880,34 @@
     ART[id] = function () { return viAura(id) + draw(); };
   });
 
+  /* ── Thần thú Việt aura: two flame shells + rising embers in each
+     beast's colour (no bolts — those stay Thập Vĩ's / Susano's).
+     [glow "r,g,b", main, dark, light] */
+  var THAN_AURA = {
+    kimquy: ['250,204,21', '#facc15', '#a16207', '#fef9c3'],
+    giong:  ['249,115,22', '#f97316', '#9a3412', '#ffedd5'],
+    phuong: ['239,68,68', '#f87171', '#991b1b', '#fee2e2'],
+    kylan:  ['245,158,11', '#f59e0b', '#b91c1c', '#fef3c7'],
+  };
+  Object.keys(THAN_AURA).forEach(function (id) {
+    var a = THAN_AURA[id], draw = ART[id];
+    ART[id] = function () {
+      return aura({
+        cx: 34, cy: 38, stroke: a[3], core: a[3],
+        shells: [['pt-aura-a', 33, 26, 12, 6, a[1], '.2'], ['pt-aura-b', 27, 21, 15, 4, a[2], '.2']],
+        embers: [[8, 50, 0.8, 0], [14, 40, 0.6, 0.5], [56, 48, 0.7, 0.9], [60, 38, 0.6, 1.3], [30, 20, 0.7, 0.3], [44, 16, 0.6, 1.1], [20, 26, 0.5, 1.6]],
+        glow: '<ellipse cx="34" cy="38" rx="30" ry="28" fill="' + a[1] + '" fill-opacity=".14"/>',
+      }) + draw();
+    };
+  });
+
   /* ── Bom vĩ thú: a dark chakra sphere gathered in front of the mouth,
      then fired. Its size grows with the tails (Nhất Vĩ a marble, Cửu Vĩ
      a boulder, Thập Vĩ the biggest, crackling). Every other linh thú
      fires a plain cầu lửa in its own colour instead (⚔️ duels need a shot
      from everyone). mouth = where it forms, in viewBox units. */
-  var MOUTH = { vi3: [63, 42], vi5: [62, 37], vi6: [64, 44], vi10: [54, 46], cut: [50, 32], rong: [64, 34], cao: [64, 33] };
+  var MOUTH = { vi3: [63, 42], vi5: [62, 37], vi6: [64, 44], vi10: [54, 46], cut: [50, 32], rong: [64, 34], cao: [64, 33],
+    capy: [64, 33], axo: [61, 35], panda: [61, 33], duck: [65, 27], kimquy: [66, 37], giong: [66, 31], phuong: [60, 26], kylan: [65, 34] };
   function tailsOf(id) { var m = /^vi(\d+)$/.exec(id || ''); return m ? +m[1] : 0; }
   // px = diameter on a 58px pet; bits = the chakra specks streaming in.
   function bombSpec(id) {
@@ -709,7 +918,8 @@
       return { kind: n >= 10 ? 'max' : 'bijuu', tails: n, px: n >= 10 ? 42 : 9 + n * 3.2, mouth: pos,
         bits: ['#ef4444', '#3b82f6', a ? a[1] : '#c084fc'] };
     }
-    var su = SU[id];
+    var su = SU[id], th = THAN_AURA[id];
+    if (th) return { kind: 'fire', tails: 0, px: 22, mouth: pos, glow: th[0], bits: [th[1], th[3], '#fff'] };
     return { kind: 'fire', tails: 0, px: su ? 26 : 12, mouth: pos, glow: su ? su.rgb : '249,115,22',
       bits: su ? [su.c, su.l, '#fff'] : ['#f97316', '#facc15', '#fff7ed'] };
   }
@@ -727,7 +937,9 @@
 
   var NAMES = { meo: 'Mèo Quýt', shiba: 'Shiba Lì Xì', cut: 'Cánh Cụt Bông', cao: 'Cáo Lửa', rong: 'Rồng Con',
     vi1: 'Lửng Cát Nhất Vĩ', vi2: 'Mèo Lửa Nhị Vĩ', vi3: 'Rùa Tam Vĩ', vi4: 'Khỉ Tứ Vĩ', vi5: 'Ngựa Ngũ Vĩ',
-    vi6: 'Sên Lục Vĩ', vi7: 'Bọ Thất Vĩ', vi8: 'Bò Bát Vĩ', vi9: 'Hồ Ly Cửu Vĩ', vi10: 'Thập Vĩ' };
+    vi6: 'Sên Lục Vĩ', vi7: 'Bọ Thất Vĩ', vi8: 'Bò Bát Vĩ', vi9: 'Hồ Ly Cửu Vĩ', vi10: 'Thập Vĩ',
+    capy: 'Capybara Chill', axo: 'Kỳ Giông Hồng', panda: 'Gấu Trúc Đỏ', duck: 'Vịt Vàng May Mắn',
+    kimquy: 'Rùa Thần Kim Quy', giong: 'Ngựa Sắt Gióng', phuong: 'Phượng Hoàng Lửa', kylan: 'Kỳ Lân Sư Tử' };
   Object.keys(SU).forEach(function (id) { NAMES[id] = SU[id].name; });
   var LINES = {
     meo: ['Meo~ học xong bài này rồi ngủ trưa nha 😽', 'Sổ từ vựng ấm ghê, cho mèo nằm xíu…', 'Meo! Hôm nay giữ chuỗi chưa đó?'],
@@ -750,22 +962,114 @@
     su3: ['Một mũi tên sét — trúng ngay đáp án ⚡', 'Sét tím đang nạp năng lượng cho band 8!', 'Ngắm kỹ câu hỏi rồi hẵng bắn nha!'],
     su4: ['Đôi cánh này đưa cậu bay thẳng lên band cao 🪽', 'Susano hoàn thiện — học cũng phải hoàn thiện!', 'Kiếm trời đã sẵn sàng, cậu sẵn sàng chưa?'],
     su5: ['Trăng máu đã lên — giờ học bắt đầu 🌕', 'Sét đen chỉ đánh những ai bỏ học thôi 😈', 'Susano mạnh nhất cửa hàng đứng sau lưng cậu!'],
+    capy: ['Chill thôi… nhưng làm xong bài này đã nha 🍊', 'Quả quýt trên đầu là bùa may mắn đó!', 'Capy không vội, nhưng ngày nào cũng học~'],
+    axo: ['Hihi, cười lên nào — sai thì làm lại thôi 💗', 'Mang cá xù lên là đang tập trung đó!', 'Kỳ giông tái tạo được, chuỗi lửa của cậu cũng vậy!'],
+    panda: ['Tay nhanh nhặt quà, mắt nhanh đọc đề 🐾', 'Đuôi khoang này đếm số bài cậu làm đó!', 'Gấu trúc đỏ cổ vũ cậu nè, thêm 1 bài nha!'],
+    duck: ['Quạc quạc~ hôm nay nhiều lộc lắm nha 🍀', 'Vịt vàng nổi lềnh bềnh, band điểm nổi lên cao!', 'Bóp tớ một cái là có may mắn đó 🦆'],
+    kimquy: ['Gươm thần đã sẵn — đề khó nào cũng chém được 🗡️', 'Chậm mà chắc, vững như thành Cổ Loa!', 'Kim Quy canh chuỗi lửa cho cậu ngủ ngon~'],
+    giong: ['Vươn vai một cái — phi thẳng lên band 8! 🐎', 'Ngựa sắt phun lửa, cậu phun từ vựng!', 'Ăn bảy nong cơm thì học bảy bài nha 🔥'],
+    phuong: ['Ngã ở đâu, tái sinh ở đó 🪶', 'Lông phượng che chở chuỗi lửa của cậu!', 'Lửa phượng hoàng không bao giờ tắt — như cậu vậy!'],
+    kylan: ['Tùng tùng cắc! Lân về mang lộc học hành 🦁', 'Mắt lân nhìn thấu mọi Áo Tàng Hình!', 'Múa một vòng rồi học tiếp nhé!'],
   };
 
   // Huyền thoại pets are drawn bigger (badge: pets.css .pet-legend; walker: px).
-  var BIG = { vi10: 80, su1: 86, su2: 86, su3: 86, su4: 88, su5: 90 };
+  var BIG = { vi10: 80, su1: 86, su2: 86, su3: 86, su4: 88, su5: 90, kimquy: 72, giong: 74, phuong: 74, kylan: 76 };
   // Vĩ thú walk a little bigger with every tail (Nhất Vĩ 60px → Cửu Vĩ 76px).
   function walkSize(id) { var n = tailsOf(id); return BIG[id] || (n ? 58 + n * 2 : 58); }
 
-  function svg(id, cls) {
-    if (!ART[id]) return '';
-    var su = SU[id] ? ' pt-su" style="--su:' + SU[id].rgb + ';--sul:' + SU[id].lrgb
-      : VI_AURA[id] ? ' pt-vi" style="--vg:' + VI_AURA[id][0] + ';--vk:' + (0.25 + tailsOf(id) * 0.07).toFixed(2) : '';
-    return '<svg class="pt-svg pt-' + id + (cls ? ' ' + cls : '') + su + '" viewBox="-2 0 70 64" aria-hidden="true" focusable="false">' + ART[id]() + '</svg>';
+  /* ── 🎀 Phụ kiện linh thú (constants/shop.js COSMETICS slot petAcc) ──
+     Drawn round (0, 0) = the top of the pet's head, upward = negative y.
+     HEAD[id] = [x, y, scale, tilt°] puts it on each pet. */
+  var ACC = {
+    ac_bow: '<g transform="translate(4.5 .6) rotate(18)">'
+      + '<path d="M0 0 L-6 -4.2 Q-7 0 -6 4.2 Z" fill="#ff6fa8" stroke="#be185d" stroke-width=".6" stroke-linejoin="round"/>'
+      + '<path d="M0 0 L6 -4.2 Q7 0 6 4.2 Z" fill="#ff6fa8" stroke="#be185d" stroke-width=".6" stroke-linejoin="round"/>'
+      + '<circle r="1.9" fill="#f43f5e" stroke="#be185d" stroke-width=".5"/></g>',
+    ac_flower: (function () {
+      var out = '';
+      [-7.5, -3.8, 0, 3.8, 7.5].forEach(function (x, i) {
+        var y = x * x / 20 - 0.6, petal = i % 2 ? '#fef08a' : '#fff';
+        out += '<g transform="translate(' + x + ' ' + y.toFixed(2) + ')">';
+        for (var k = 0; k < 5; k++) {
+          var a = k * 72 * Math.PI / 180;
+          out += '<circle cx="' + (1.5 * Math.cos(a)).toFixed(2) + '" cy="' + (1.5 * Math.sin(a)).toFixed(2) + '" r="1.25" fill="' + petal + '" stroke="#d4a017" stroke-width=".25"/>';
+        }
+        out += '<circle r=".95" fill="' + (i % 2 ? '#f97316' : '#facc15') + '"/></g>';
+      });
+      return '<path d="M-8 .9 Q0 -2.2 8 .9" stroke="#4d7c0f" stroke-width=".9" fill="none"/>' + out;
+    })(),
+    ac_nonla: '<path d="M-12 1 L0 -9.5 L12 1 Q0 3.4 -12 1 Z" fill="#ecd08a" stroke="#a16207" stroke-width=".6" stroke-linejoin="round"/>'
+      + '<path d="M-5.6 -4.6 Q0 -3.6 5.6 -4.6 M-9 -1.4 Q0 .2 9 -1.4" stroke="#c99a3c" stroke-width=".5" fill="none"/>'
+      + '<path d="M-6 1.8 Q-3 6 0 6.4" stroke="#dc2626" stroke-width=".6" fill="none"/>',
+    ac_horns: '<path d="M-5.5 .4 C-8 -3 -7.5 -7.5 -4.6 -9.6 C-5 -6.2 -3.6 -3.2 -2.4 -.4 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width=".6" stroke-linejoin="round"/>'
+      + '<path d="M5.5 .4 C8 -3 7.5 -7.5 4.6 -9.6 C5 -6.2 3.6 -3.2 2.4 -.4 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width=".6" stroke-linejoin="round"/>',
+    ac_grad: '<path d="M-5.5 .2 L-5.5 -3.6 Q0 -2 5.5 -3.6 L5.5 .2 Q0 1.4 -5.5 .2 Z" fill="#1f2937"/>'
+      + '<path d="M-10.5 -4.6 L0 -8.8 L10.5 -4.6 L0 -.8 Z" fill="#111827" stroke="#4b5563" stroke-width=".5" stroke-linejoin="round"/>'
+      + '<circle cy="-4.8" r=".8" fill="#facc15"/>'
+      + '<path d="M0 -4.8 L7.2 -3.2 L7.6 2" stroke="#facc15" stroke-width=".8" fill="none"/>'
+      + '<path d="M7.6 1.4 l-1.1 3.4 h2.2 Z" fill="#facc15"/>',
+    ac_tophat: '<rect x="-8.6" y="-1.8" width="17.2" height="2.6" rx="1.3" fill="#111827"/>'
+      + '<rect x="-5.6" y="-12.4" width="11.2" height="11.2" rx="1.2" fill="#1f2937" stroke="#000" stroke-width=".4"/>'
+      + '<rect x="-5.6" y="-4.8" width="11.2" height="2.3" fill="#dc2626"/>'
+      + '<path d="M-3.8 -11 v5" stroke="#4b5563" stroke-width=".8" stroke-linecap="round"/>',
+    ac_halo: '<g class="pt-acc-halo"><ellipse cy="-7" rx="8.2" ry="2.5" fill="none" stroke="#fde047" stroke-width="2"/>'
+      + '<ellipse cy="-7" rx="8.2" ry="2.5" fill="none" stroke="#fffbe6" stroke-width=".6"/></g>',
+    ac_crown: '<path d="M-6.6 .2 L-7.2 -7 L-3.6 -3.6 L0 -8.8 L3.6 -3.6 L7.2 -7 L6.6 .2 Z" fill="#facc15" stroke="#a16207" stroke-width=".6" stroke-linejoin="round"/>'
+      + '<path d="M-6.6 -1.2 H6.6" stroke="#a16207" stroke-width=".5"/>'
+      + '<circle cy="-2.4" r="1.25" fill="#ef4444"/><circle cx="-4" cy="-2" r=".9" fill="#3b82f6"/><circle cx="4" cy="-2" r=".9" fill="#22c55e"/>'
+      + '<circle cx="-7.2" cy="-7.2" r=".7" fill="#fde68a"/><circle cy="-9" r=".7" fill="#fde68a"/><circle cx="7.2" cy="-7.2" r=".7" fill="#fde68a"/>',
+  };
+  var HEAD = {
+    meo: [47.5, 20.6, 1, 6], shiba: [48, 17.8, 1, 6], cut: [33, 16.4, 1, 0], cao: [49.5, 20, 1, 8], rong: [48.5, 18.6, 1, 6],
+    vi1: [47, 17, 1.05, 6], vi2: [47, 17.5, 1.05, 6], vi3: [57, 26, 1, 8], vi4: [48, 16, 1.05, 6], vi5: [52, 16, 1, 6],
+    vi6: [55, 22, 1, 8], vi7: [51, 18, 1, 6], vi8: [50, 17, 1.05, 6], vi9: [47, 17.2, 1.05, 6], vi10: [33, 13, 1.25, 0],
+    su1: [32, 9, 1.15, 0], su2: [32, 9, 1.15, 0], su3: [32, 9, 1.15, 0], su4: [32, 9, 1.15, 0], su5: [32, 9, 1.15, 0],
+    capy: [49, 11.8, 0.9, 4], axo: [50.5, 20.8, 1, 6], panda: [48, 17.8, 1, 6], duck: [46, 14.2, 1, 4],
+    kimquy: [56.5, 27.6, 0.9, 8], giong: [51, 16, 0.9, 14], phuong: [46.5, 17.4, 0.9, 6], kylan: [45, 14.4, 1, -10],
+  };
+  function accSvg(id, acc) {
+    var art = acc && ACC[acc], h = HEAD[id] || [48, 18, 1, 6];
+    if (!art) return '';
+    return '<g class="pt-body pt-acc pt-acc-' + acc + '"><g transform="translate(' + h[0] + ' ' + h[1] + ') rotate(' + h[3] + ') scale(' + h[2] + ')">'
+      + art + '</g></g>';
   }
-  function badge(id) {
+
+  /* ── Linh thú lên cấp: Lv 5+ "Tiến hóa" — twinkling stars; Lv 10
+     "Thức tỉnh" — a golden halo at the feet, more (gold) stars, and the
+     .pt-lv10 glow (pets.css). */
+  function sparkle(x, y, r, fill, delay) {
+    return '<path class="pt-lv-star" style="animation-delay:' + delay + 's" d="M' + x + ' ' + (y - r) + ' Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y
+      + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + ' Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + ' Z" fill="' + fill + '"/>';
+  }
+  function lvBack(lv) {
+    if (lv < 10) return '';
+    return '<g class="pt-lv-halo"><ellipse cx="32" cy="58.5" rx="24" ry="4" fill="#fde047" fill-opacity=".28"/>'
+      + '<ellipse cx="32" cy="58.5" rx="24" ry="4" fill="none" stroke="#facc15" stroke-width="1.1" stroke-opacity=".8"/></g>';
+  }
+  function lvFront(lv) {
+    if (lv < 5) return '';
+    var gold = lv >= 10, c1 = gold ? '#facc15' : '#a5f3fc', c2 = gold ? '#fff7cc' : '#f0abfc';
+    var stars = [[4, 18, 2.4, c1, 0], [62, 10, 2, c2, 0.6], [8, 46, 1.6, c2, 1.1]];
+    if (gold) stars.push([60, 46, 2.2, c1, 0.3], [30, 6, 1.8, c2, 0.9]);
+    return '<g class="pt-lvfx">' + stars.map(function (st) { return sparkle(st[0], st[1], st[2], st[3], st[4]); }).join('') + '</g>';
+  }
+
+  // o: { acc: phụ kiện key, lv: level } — both optional.
+  function svg(id, cls, o) {
     if (!ART[id]) return '';
-    return '<span class="pet-badge' + (BIG[id] ? ' pet-legend' : '') + '" title="Linh thú: ' + NAMES[id] + '">' + svg(id, 'pt-static') + '</span>';
+    o = o || {};
+    var lv = +o.lv || 1;
+    var lvCls = lv >= 10 ? ' pt-lv10' : lv >= 5 ? ' pt-lv5' : '';
+    var glow = VI_AURA[id] || THAN_AURA[id];
+    var su = SU[id] ? ' pt-su" style="--su:' + SU[id].rgb + ';--sul:' + SU[id].lrgb
+      : glow ? ' pt-vi" style="--vg:' + glow[0] + ';--vk:' + (THAN_AURA[id] ? 0.9 : 0.25 + tailsOf(id) * 0.07).toFixed(2) : '';
+    return '<svg class="pt-svg pt-' + id + (cls ? ' ' + cls : '') + lvCls + su + '" viewBox="-2 0 70 64" aria-hidden="true" focusable="false">'
+      + lvBack(lv) + ART[id]() + accSvg(id, o.acc) + lvFront(lv) + '</svg>';
+  }
+  function badge(id, o) {
+    if (!ART[id]) return '';
+    var lv = o && +o.lv > 1 ? ' · Lv ' + (+o.lv) : '';
+    return '<span class="pet-badge' + (BIG[id] ? ' pet-legend' : '') + '" title="Linh thú: ' + NAMES[id] + lv + '">' + svg(id, 'pt-static', o) + '</span>';
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -774,7 +1078,7 @@
   function ensureCss() {
     if (document.getElementById('ews-pets-css')) return;
     var l = document.createElement('link');
-    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=aa12ca9baa';
+    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=f2c1eaf794';
     document.head.appendChild(l);
   }
   try { ensureCss(); } catch (e) {}
@@ -791,13 +1095,16 @@
   var STUDY_CACHE_MS = 90 * 1000;
   // GET /api/shop/pet's gift status: none | study | ready | claimed.
   var giftState = 'none';
+  // The walking pet's 🎀 phụ kiện + level (GET /api/shop/pet: acc, lv).
+  var look = { acc: '', lv: 1 };
   var EXAM_PAGES = /^(mock-test|entrance-test|test-dau-vao|login|register|verify-email|auth-callback)(\.html)?$/;
   // Reading / Listening (incl. Dictation) practice: no pet at all on these
   // pages — matched on the whole path so clean URLs (/reading/test/<id>)
   // count too.
   var NO_PET_PATHS = /(^|\/)(reading|listening|dictation)(\.html)?(\/|$)/;
   var SPEED = { meo: 42, shiba: 55, cut: 28, cao: 62, rong: 50,
-    vi1: 40, vi2: 48, vi3: 24, vi4: 58, vi5: 64, vi6: 18, vi7: 52, vi8: 44, vi9: 66, vi10: 38, su1: 34, su2: 34, su3: 36, su4: 40, su5: 32 };
+    vi1: 40, vi2: 48, vi3: 24, vi4: 58, vi5: 64, vi6: 18, vi7: 52, vi8: 44, vi9: 66, vi10: 38, su1: 34, su2: 34, su3: 36, su4: 40, su5: 32,
+    capy: 28, axo: 26, panda: 58, duck: 34, kimquy: 22, giong: 70, phuong: 60, kylan: 44 };
 
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -862,7 +1169,7 @@
     layer.className = 'ews-pet-layer';
     layer.innerHTML = '<div class="ews-pet-bubble" hidden></div>'
       + '<div class="ews-pet" role="button" tabindex="0" aria-label="Linh thú ' + NAMES[this.id] + ' — bấm để chơi">'
-      + '<div class="ews-pet-rot"><div class="ews-pet-flip">' + svg(this.id) + '</div>' + ZZZ
+      + '<div class="ews-pet-rot"><div class="ews-pet-flip">' + svg(this.id, '', look) + '</div>' + ZZZ
       + '<span class="ews-pet-gift" aria-hidden="true">🎁</span></div>'
       + '</div>';
     document.body.appendChild(layer);
@@ -1241,6 +1548,22 @@
       { c: 'splat', m: 'splat', n: 10, s: [44, 110], col: '#5b4a86' }, { c: 'bubble', m: 'rise', n: 10, s: [8, 20] }] },
     vi9: { glow: '247,197,72', p: [
       { c: 'orb', m: 'rise', n: 14, s: [10, 22], col: '#fbbf24' }, { t: '✨', m: 'twinkle', n: 14, s: [14, 26] }] },
+    capy: { glow: '181,128,90', p: [
+      { c: 'quyt', m: 'land', n: 12, s: [22, 36] }, { t: '💤', m: 'drift', n: 6, s: [16, 24] }, { t: '♨️', m: 'rise', n: 6, s: [18, 26] }] },
+    axo: { glow: '255,150,180', p: [
+      { c: 'bubble', m: 'rise', n: 18, s: [10, 28] }, { t: '💗', m: 'drift', n: 10, s: [14, 24] }] },
+    panda: { glow: '201,86,43', p: [
+      { t: '🍁', m: 'fall', n: 14, s: [18, 30] }, { t: '🎋', m: 'fall', n: 5, s: [18, 26] }] },
+    duck: { glow: '255,212,59', p: [
+      { c: 'bubble', m: 'rise', n: 14, s: [10, 24] }, { t: '🍀', m: 'fall', n: 10, s: [16, 26] }, { t: '🪙', m: 'fall', n: 6, s: [16, 22] }] },
+    kimquy: { glow: '250,204,21', p: [
+      { t: '🪙', m: 'fall', n: 14, s: [18, 28] }, { c: 'ember', m: 'rise', n: 16, s: [4, 8], col: '#fde047' }, { t: '✨', m: 'twinkle', n: 8, s: [14, 24] }] },
+    giong: { glow: '249,115,22', p: [
+      { t: '🔥', m: 'sweep', n: 14, s: [26, 46], y: [55, 92], r: 12 }, { c: 'ember', m: 'sweep', n: 16, s: [4, 8], col: '#fb923c', y: [50, 95] }] },
+    phuong: { glow: '239,68,68', p: [
+      { t: '🪶', m: 'drift', n: 12, s: [18, 30] }, { t: '🔥', m: 'rise', n: 12, s: [18, 32] }, { c: 'ember', m: 'rise', n: 14, s: [4, 8], col: '#fbbf24' }] },
+    kylan: { glow: '245,158,11', p: [
+      { t: '🧧', m: 'fall', n: 12, s: [24, 36] }, { t: '🎉', m: 'twinkle', n: 8, s: [16, 26] }, { t: '🪙', m: 'fall', n: 8, s: [16, 24] }] },
   };
   // Seconds each motion lasts [min, max]; particles start within 0–1.3s.
   var FX_DUR = { toss: [1.9, 2.6], land: [1.6, 2.2], fall: [1.3, 2], drift: [2.2, 3], rain: [0.55, 0.85], rise: [1.6, 2.4],
@@ -1326,7 +1649,7 @@
     });
   }
   var cachedId = '';
-  function saveCache() { lsSet(CACHE_KEY, { id: cachedId, u: uid(), t: Date.now(), gift: giftState, day: todayStr() }); }
+  function saveCache() { lsSet(CACHE_KEY, { id: cachedId, u: uid(), t: Date.now(), gift: giftState, day: todayStr(), acc: look.acc, lv: look.lv }); }
 
   // Fresh enough to skip GET /api/shop/pet? The gift status is per day, and
   // a "not studied yet" pet rechecks after STUDY_CACHE_MS.
@@ -1344,6 +1667,7 @@
         if (!d || !d.success) return;
         cachedId = d.activePet || '';
         giftState = d.gift || 'none';
+        look = { acc: d.acc || '', lv: +d.lv || 1 };
         saveCache();
         then(cachedId);
       })
@@ -1360,7 +1684,7 @@
       var inApp = /^\/app(\/|$)/.test(location.pathname);
       if (EXAM_PAGES.test(location.pathname.split('/').pop()) || (!inApp && NO_PET_PATHS.test(location.pathname))) return;
       var cached = lsGet(CACHE_KEY);
-      if (cacheFresh(cached)) { cachedId = cached.id; giftState = cached.gift; show(cached.id); return; }
+      if (cacheFresh(cached)) { cachedId = cached.id; giftState = cached.gift; look = { acc: cached.acc || '', lv: +cached.lv || 1 }; show(cached.id); return; }
       fetchPet(show);
     } catch (e) {}
   }
@@ -1371,6 +1695,15 @@
     names: NAMES,
     // Susano colours ("r,g,b") for shop-feed.js's huyền thoại banner.
     theme: SU,
+    // Thần thú Việt: { name, rgb, lrgb } for the same banner.
+    than: (function () {
+      var out = {};
+      Object.keys(THAN_AURA).forEach(function (id) {
+        var a = THAN_AURA[id], h = a[3].replace('#', '');
+        out[id] = { name: NAMES[id], rgb: a[0], lrgb: [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }).join(',') };
+      });
+      return out;
+    })(),
     // ⚔️ duels (duel.js): what a pet fires, and the sphere's markup.
     // bombHtml(id, px, cls) — px = diameter; null id = a plain cầu lửa.
     tails: tailsOf,
@@ -1383,6 +1716,13 @@
       show(id);
       // The 🎁 status comes with the pet — refresh it for the new one.
       try { fetchPet(function () { if (walker) walker.syncGift(); }); } catch (e) {}
+    },
+    // Kho đồ / shop changed the 🎀 phụ kiện or fed the pet up a level:
+    // redraw the walker in place (no new entrance).
+    setLook: function (o) {
+      look = { acc: (o && o.acc) || '', lv: (o && +o.lv) || 1 };
+      saveCache();
+      if (walker && walker.flip) walker.flip.innerHTML = svg(walker.id, '', look);
     },
     // The shop / Kho đồ opened today's gift with their own button.
     giftOpened: function () {

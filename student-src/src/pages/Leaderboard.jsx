@@ -54,11 +54,16 @@ function Row({ rank, userId, name, avatar, value, decor = {}, ctx }) {
         {avatar
           ? <img className="dan-lb-avatar" src={avatar} alt="" />
           : <span className="dan-lb-avatar-placeholder">{(name || '?')[0].toUpperCase()}</span>}
+        {decor.frame && <span className={`cos-frame cos-frame--${decor.frame}`} aria-hidden="true" />}
         {decor.crown && <span className="vlb-crown" aria-hidden="true">👑</span>}
         {decor.cakedBy && <span className="vlb-cake" aria-hidden="true">🎂</span>}
       </span>
-      <span className={`dan-lb-name${decor.crown ? ' vlb-name-crown' : ''}`}>{name}{isMe ? ' (Bạn)' : ''}</span>
-      {decor.pet && pets && <span style={{ display: 'contents' }} dangerouslySetInnerHTML={html(pets.badge(decor.pet))} />}
+      {(() => {
+        const nameEl = <span className={`dan-lb-name${decor.crown ? ' vlb-name-crown' : decor.nameFx ? ` cos-name cos-name--${decor.nameFx}` : ''}`}>{name}{isMe ? ' (Bạn)' : ''}</span>;
+        // 🏷️ Danh hiệu on a second line, so it never squeezes the name
+        return decor.title ? <span className="cos-namebox">{nameEl}<span className="cos-title">{decor.title}</span></span> : nameEl;
+      })()}
+      {decor.pet && pets && <span style={{ display: 'contents' }} dangerouslySetInnerHTML={html(pets.badge(decor.pet, { acc: decor.petAcc, lv: decor.petLv }))} />}
       {rank === 1 && topLulu && <span className="vlb-top-lulu" title="Lulu cổ vũ người dẫn đầu" dangerouslySetInnerHTML={html(topLulu)} />}
       <span className="vlb-spacer" />
       {!isMe && shop?.cakes > 0 && !decor.cakedBy && (

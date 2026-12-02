@@ -175,15 +175,22 @@ async function rankedQuizAverages(limit) {
         name: { $trim: { input: { $concat: [{ $ifNull: ['$_user.firstName', ''] }, ' ', { $ifNull: ['$_user.lastName', ''] }] } } },
         username: '$_user.username',
         avatar: '$_user.avatar',
-        // Cửa hàng lửa decorations — same fields as the streak board's
-        // shopService.boardDecor() (the cloak only hides 🔥, not quiz scores).
-        pet: { $ifNull: ['$_user.activePet', ''] },
-        crown: { $gt: ['$_user.crownUntil', '$$NOW'] },
-        cakedBy: { $cond: [{ $gt: ['$_user.cakedUntil', '$$NOW'] }, { $ifNull: ['$_user.cakedBy', 'Ai đó'] }, ''] },
+        // Cửa hàng lửa decorations, turned into the streak board's
+        // shopService.boardDecor() fields below.
+        _dec: {
+          activePet: '$_user.activePet', crownUntil: '$_user.crownUntil', cakedUntil: '$_user.cakedUntil',
+          cakedBy: '$_user.cakedBy', cosmetics: '$_user.cosmetics', equipped: '$_user.equipped', petXp: '$_user.petXp',
+        },
       },
     },
   ]);
-  return rows.map(r => ({ ...r, name: r.name || r.username }));
+  return rows.map(({ _dec, ...r }) => ({ ...r, ...quizDecor(_dec), name: r.name || r.username }));
+}
+
+// boardDecor() minus `hidden` — the cloak only hides 🔥, not quiz scores.
+function quizDecor(u) {
+  const { hidden, ...decor } = shopService.boardDecor(u || {}); // eslint-disable-line no-unused-vars
+  return decor;
 }
 
 async function getQuizLeaderboard(limit = 10) {
@@ -197,11 +204,11 @@ async function getQuizStanding(userId, limit = 10) {
   const all = await rankedQuizAverages(0);
   const leaderboard = all.slice(0, limit);
   const total = all.length; // whole board size — drives the page's "Xem thêm"
-  const user = await User.findById(userId).select('role activePet crownUntil invisibleUntil cakedUntil cakedBy').lean();
+  const user = await User.findById(userId).select(`role ${shopService.DECOR_FIELDS}`).lean();
   if (!user || !isFlameRole(user.role)) return { leaderboard, total, me: null };
-  const { pet, crown, cakedBy } = shopService.boardDecor(user);
+  const decor = quizDecor(user);
   const idx = all.findIndex(r => String(r.userId) === String(userId));
-  if (idx === -1) return { leaderboard, total, me: { rank: null, total, pet, crown, cakedBy } };
+  if (idx === -1) return { leaderboard, total, me: { rank: null, total, ...decor } };
   const mine = all[idx];
   const above = idx > 0 ? all[idx - 1] : null;
   return {
@@ -210,7 +217,7 @@ async function getQuizStanding(userId, limit = 10) {
     me: {
       rank: idx + 1, score: mine.score, timeSpent: mine.timeSpent, attempts: mine.attempts, total,
       nextScore: above ? above.score : null,
-      pet, crown, cakedBy,
+      ...decor,
     },
   };
 }
