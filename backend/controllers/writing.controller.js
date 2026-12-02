@@ -192,6 +192,15 @@ exports.getPendingRewrites = guard(async (req, res) => {
   });
 });
 
+// GET /api/writing/attempt/:id/samples — "Bài mẫu từ Daniel" in the rewrite modal.
+exports.getRewriteSamples = guard(async (req, res) => {
+  const r = await writingService.getRewriteSamples(req.params.id, req.user);
+  if (r.status === 'not_found')     return res.status(404).json({ success: false, message: 'Không tìm thấy bài' });
+  if (r.status === 'forbidden')     return res.status(403).json({ success: false, message: 'Không có quyền' });
+  if (r.status === 'not_confirmed') return res.status(409).json({ success: false, message: 'Bài chưa được chấm xong.' });
+  res.json({ success: true, samples: r.samples });
+});
+
 exports.submitRewrite = guard(async (req, res) => {
   const { task1 = '', task2 = '' } = req.body || {};
   const r = await writingService.submitRewrite(req.user._id, req.params.id, { task1, task2 });

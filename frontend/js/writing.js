@@ -1356,6 +1356,7 @@ async function openRewrite(attemptId) {
         ${prompt ? `<div class="rw-prompt">${escHtml(prompt)}</div>` : ''}
         ${img ? `<img class="rw-chart-img" src="${escHtml(img)}" alt="Biểu đồ / hình Task ${n}" loading="lazy">` : ''}
         ${_rwChecklistHtml(n)}
+        <div class="rw-sample-slot" id="rw-sample-${n}" style="display:none"></div>
         <textarea class="rw-ta" id="rw-ta-${n}" placeholder="Gõ bài viết lại của bạn ở đây... (không dán được)">${escHtml(pre)}</textarea>
         <div class="rw-wc short" id="rw-wc-${n}">0 / ${RW_MIN[n]} từ tối thiểu</div>
         <div class="rw-repeat" id="rw-rep-${n}" style="display:none"></div>
@@ -1391,6 +1392,7 @@ async function openRewrite(attemptId) {
     gradedTasks.forEach(n => _rwPasteBlock(document.getElementById('rw-ta-' + n)));
     try { setupDictionaryDouble('rewrite-modal-body', 'writing-rewrite'); } catch (_) {}
     _rwUpdateCounts();
+    _rwLoadSamples(attemptId);
   } catch (e) {
     const aborted = e && (e.name === 'AbortError' || /abort/i.test(e.message || ''));
     const cold = aborted || e?.coldStart || e?.status === 502 || e?.status === 503;
@@ -1399,6 +1401,53 @@ async function openRewrite(attemptId) {
       <button class="btn-primary" onclick="openRewrite('${attemptId}')">Thử lại</button>
       <button class="btn-secondary" style="margin-left:8px" onclick="location.reload()">Tải lại trang</button>
     </div>`;
+  }
+}
+
+// "Bài mẫu từ Daniel" — the task's model answer, behind a button above the
+// rewrite box so the student can study it before rewriting. Loaded after the
+// modal renders (never blocks it); tasks without a sample show no button.
+async function _rwLoadSamples(attemptId) {
+  let samples = null;
+  try {
+    const d = await apiFetch(`/api/writing/attempt/${attemptId}/samples`);
+    samples = d && d.success ? d.samples : null;
+  } catch (_) { return; }
+  if (!samples || !_rwState || String(_rwState.attemptId) !== String(attemptId)) return;
+  _rwState.gradedTasks.forEach(n => {
+    const slot = document.getElementById('rw-sample-' + n);
+    const s = samples['task' + n];
+    if (!slot || !s || !Array.isArray(s.sections) || !s.sections.length) return;
+    const hl = window.T2Highlight && T2Highlight.hasAny(s.sections);
+    slot.innerHTML = `
+      <button type="button" class="rw-sample-btn" id="rw-sample-btn-${n}" onclick="toggleRewriteSample(${n})">
+        <i class="fas fa-book-open"></i> Bài mẫu từ Daniel <span class="rw-sample-caret">▸</span>
+      </button>
+      <div class="rw-sample-panel${hl ? ' t2hl-root' : ''}" id="rw-sample-panel-${n}" style="display:none">
+        <div class="rw-sample-tip">Đọc bài mẫu để học cách triển khai ý, từ vựng và cấu trúc — rồi <b>tự viết lại bằng lời của em</b>, đừng chép.</div>
+        ${hl ? T2Highlight.legend(s.sections) : ''}
+        ${s.sections.map(sec => `
+          <div class="pw-sample-section">
+            <div class="pw-sample-section-title"><span>${escHtml(sec.title || '')}</span></div>
+            <div class="pw-sample-section-body">${hl ? T2Highlight.html(sec.content, sec.highlights) : escHtml(sec.content)}</div>
+          </div>`).join('')}
+        ${renderBandExplanation(s.bandExplanation)}
+      </div>`;
+    slot.style.display = '';
+    if (hl) { try { T2Highlight.applyPref(document.getElementById('rw-sample-panel-' + n)); } catch (_) {} }
+  });
+}
+
+function toggleRewriteSample(n) {
+  const panel = document.getElementById('rw-sample-panel-' + n);
+  const btn = document.getElementById('rw-sample-btn-' + n);
+  if (!panel) return;
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? '' : 'none';
+  if (btn) {
+    btn.classList.toggle('open', open);
+    const caret = btn.querySelector('.rw-sample-caret');
+    if (caret) caret.textContent = open ? '▾' : '▸';
   }
 }
 
@@ -1488,6 +1537,7 @@ async function _refreshRewriteBanner() {
 }
 window.openRewrite = openRewrite;
 window.closeRewriteModal = closeRewriteModal;
+window.toggleRewriteSample = toggleRewriteSample;
 window.submitRewrite = submitRewrite;
 
 // ── Detailed error feedback (errors[] / upgrades[] / logicFeedback / draft2Plan,

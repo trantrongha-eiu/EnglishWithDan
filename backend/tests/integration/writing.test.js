@@ -381,3 +381,54 @@ describe('rewrite gate — requireRewriteComplete + POST /attempt/:id/rewrite', 
     expect(pending.body.blocked).toBe(false);
   });
 });
+
+describe('GET /api/writing/attempt/:id/samples — "Bài mẫu từ Daniel" in the rewrite modal', () => {
+  const WritingTask1 = require('../../models/WritingTask1');
+  const WritingTask2 = require('../../models/WritingTask2');
+  const sample = (t) => [{ title: 'Introduction', content: t + ' intro.' }, { title: 'Body 1', content: '' }];
+
+  test('returns each graded task\'s model answer (by id, else by prompt) only to the owner once confirmed', async () => {
+    const student = await createStudent();
+    const token = signTokenFor(student);
+    const t1 = await createWritingTask1();
+    await WritingTask1.updateOne({ _id: t1._id }, { sampleSections: sample('T1'), bandExplanation: [{ title: 'TA', content: 'why' }] });
+    // Task 2 has no id on the attempt — found through its prompt text.
+    const t2 = await createWritingTask2({ prompt: 'Some people think cities are better.' });
+    await WritingTask2.updateOne({ _id: t2._id }, { sampleSections: sample('T2') });
+
+    const a = await createWritingAttempt({
+      userId: student._id,
+      extra: {
+        gradingStatus: 'confirmed', task1Id: t1._id,
+        task1Snapshot: { prompt: t1.prompt }, task2Snapshot: { prompt: 'Some people think cities are better.' },
+        grading: { overallBand: 6, confirmedAt: new Date(), task1: { bandScore: 6 }, task2: { bandScore: 6 } },
+      },
+    });
+    const res = await request(app).get(`/api/writing/attempt/${a._id}/samples`).set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.samples.task1.sections).toEqual([{ title: 'Introduction', content: 'T1 intro.' }]);
+    expect(res.body.samples.task1.bandExplanation).toEqual([{ title: 'TA', content: 'why' }]);
+    expect(res.body.samples.task2.sections[0].content).toBe('T2 intro.');
+
+    const other = await createStudent();
+    const forbidden = await request(app).get(`/api/writing/attempt/${a._id}/samples`).set('Authorization', `Bearer ${signTokenFor(other)}`);
+    expect(forbidden.status).toBe(403);
+
+    const pending = await createWritingAttempt({ userId: student._id, extra: { gradingStatus: 'pending', task1Id: t1._id } });
+    const notYet = await request(app).get(`/api/writing/attempt/${pending._id}/samples`).set('Authorization', `Bearer ${token}`);
+    expect(notYet.status).toBe(409);
+  });
+
+  test('a graded task with no model answer comes back null', async () => {
+    const student = await createStudent();
+    const t1 = await createWritingTask1();
+    const a = await createWritingAttempt({
+      userId: student._id,
+      extra: { gradingStatus: 'confirmed', task1Id: t1._id, task1Snapshot: { prompt: t1.prompt },
+        grading: { overallBand: 6, confirmedAt: new Date(), task1: { bandScore: 6 } } },
+    });
+    const res = await request(app).get(`/api/writing/attempt/${a._id}/samples`).set('Authorization', `Bearer ${signTokenFor(student)}`);
+    expect(res.status).toBe(200);
+    expect(res.body.samples).toEqual({ task1: null, task2: null });
+  });
+});

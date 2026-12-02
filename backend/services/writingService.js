@@ -438,6 +438,45 @@ async function getAttempt(attemptId, requestingUser) {
   return { status: 'ok', attempt };
 }
 
+// "Bài mẫu từ Daniel" in the rewrite modal: the model answer
+// (sampleSections + bandExplanation) of each graded task of this attempt,
+// so the student can study it before rewriting. Only once the essay is
+// graded (confirmed) — never while it can still be written/regraded.
+// The task is found by task1Id/task2Id, falling back to the prompt text
+// (older/custom attempts without the id).
+async function getRewriteSamples(attemptId, requestingUser) {
+  const attempt = await WritingAttempt.findById(attemptId)
+    .select('userId gradingStatus grading task1Id task2Id task1Snapshot.prompt task2Snapshot.prompt').lean();
+  if (!attempt) return { status: 'not_found' };
+  const isOwner = String(attempt.userId) === String(requestingUser._id);
+  const isAdmin = ['teacher', 'admin'].includes(requestingUser.role);
+  if (!isOwner && !isAdmin) return { status: 'forbidden' };
+  if (attempt.gradingStatus !== 'confirmed') return { status: 'not_confirmed' };
+
+  const graded = gradedTasksOf(attempt);
+  const pick = async (n) => {
+    if (!graded['t' + n]) return null;
+    const Model = n === 1 ? WritingTask1 : WritingTask2;
+    const fields = 'sampleSections bandExplanation';
+    let task = attempt['task' + n + 'Id'] ? await Model.findById(attempt['task' + n + 'Id']).select(fields).lean() : null;
+    const prompt = (attempt['task' + n + 'Snapshot'] || {}).prompt;
+    if (!(task && hasSample(task)) && prompt && prompt.trim()) {
+      const byPrompt = await Model.find({ prompt: prompt.trim() }).select(fields).limit(5).lean();
+      task = byPrompt.find(hasSample) || task;
+    }
+    if (!task || !hasSample(task)) return null;
+    return {
+      sections: task.sampleSections.filter(s => s && (s.content || '').trim()),
+      bandExplanation: (task.bandExplanation || []).filter(s => s && (s.content || '').trim()),
+    };
+  };
+  const [task1, task2] = await Promise.all([pick(1), pick(2)]);
+  return { status: 'ok', samples: { task1, task2 } };
+}
+function hasSample(t) {
+  return Array.isArray(t.sampleSections) && t.sampleSections.some(s => s && (s.content || '').trim());
+}
+
 // ── "Viết lại" (rewrite) ─────────────────────────────────────────────
 const MAX_PENDING_REWRITES = 2;        // gate: 2+ un-rewritten confirmed essays => can't start/submit a new one
 const REWRITE_MIN_WORDS = { 1: 150, 2: 250 }; // same minimums as the original task
@@ -534,5 +573,5 @@ module.exports = {
   startExam, submitExam, listPracticeTasks, getPracticeTask, submitPractice, startPracticeSimulation, cancelSimulationAttempt,
   getPracticeHistory, getDrafts, saveDraft, deleteDraft, getUnreadFeedbackCount, getPracticeNavCounts, markFeedbackRead,
   getMyHistory, getAttempt, listSamples, getSampleFilters,
-  getPendingRewrites, submitRewrite, MAX_PENDING_REWRITES, REWRITE_MIN_WORDS, REWRITE_CUTOFF,
+  getPendingRewrites, submitRewrite, getRewriteSamples, MAX_PENDING_REWRITES, REWRITE_MIN_WORDS, REWRITE_CUTOFF,
 };

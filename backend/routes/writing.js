@@ -127,6 +127,8 @@ router.get('/attempt/:id', auth, writingController.getAttempt);
 // ══════════════════════════════════════════════════
 router.get('/pending-rewrites', auth, writingController.getPendingRewrites);
 router.post('/attempt/:id/rewrite', auth, fullAccess, writingController.submitRewrite);
+// GET /api/writing/attempt/:id/samples → the model answer of each graded task
+router.get('/attempt/:id/samples', auth, fullAccess, writingController.getRewriteSamples);
 
 // ══════════════════════════════════════════════════
 // GET /api/writing/samples
