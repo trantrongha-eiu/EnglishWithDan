@@ -2579,6 +2579,7 @@ function beginSeqRun(queue, headerTitle) {
   state.seqTotalElapsed  = 0;
   state.seqClipJobs      = []; // per-question recording uploads (_seqUploadClip)
   state._seqAudioOnly    = false;
+  state._seqStartPending = false; // (_seqStopping is kept: a previous run's session may still be ending)
   _primeAudioMeter(); // started from a click — see _primeAudioMeter
 
   const headerTitleEl = document.getElementById('seq-header-title');
@@ -2869,8 +2870,8 @@ function _seqRecordingStartedUI() {
 function _seqSwitchToAudioOnly() {
   _rememberMicConflict();
   state._seqAudioOnly = true;
-  state._seqUserStoppedRecording = true;
-  try { state.seqRecognition.stop(); } catch (_) {} // stop, not abort: abort reports an "aborted" error
+  state._seqStartPending = false;
+  _seqStopRecognition(); // stop, not abort: abort reports an "aborted" error
   state.seqFinalTranscript = '';
   state.seqInterimTranscript = '';
   _stopAudioCapture(); // the silent part — discarded
@@ -2934,6 +2935,70 @@ async function _seqUploadClip(ansIdx) {
   }
 }
 
+// ── Stopping one answer's speech-to-text before the next starts ──
+// recognition.stop() ends asynchronously: onend (and late results/errors) can
+// land after the next question has already started. Before 2026-12-02 that
+// late onend either blocked the next start (seqIsRecording still true) or
+// reset the new question to "Chưa ghi âm" — Toni's 2026-11-30 runs saved every
+// other question with no recording and "(không trả lời)", so the homework never
+// ticked. A stop in flight is now marked _seqStopping: its events are ignored,
+// and a start requested meanwhile records at once and starts speech-to-text
+// as soon as the old session has ended.
+function _seqStopRecognition() {
+  state._seqUserStoppedRecording = true;
+  if (!state.seqRecognition || !state._seqRecRunning) return;
+  state._seqStopping = true;
+  _seqArmStopFallback();
+  try { state.seqRecognition.stop(); } catch (_) {}
+}
+
+// Some browsers never fire onend for a stopped session — don't wait forever.
+function _seqArmStopFallback() {
+  clearTimeout(state._seqStopFallbackTimer);
+  state._seqStopFallbackTimer = setTimeout(() => {
+    if (!state._seqStopping) return;
+    state._seqStopping = false;
+    state._seqRecRunning = false;
+    _seqRunPendingStart();
+  }, 3000);
+}
+
+function _seqRunPendingStart() {
+  if (!state._seqStartPending) return;
+  state._seqStartPending = false;
+  if (state.seqActive && state.seqIsRecording && !state._seqAudioOnly && !state._seqUserStoppedRecording) {
+    _seqStartRecognition();
+  }
+}
+
+function _seqStartRecognition() {
+  if (state._seqStopping || state._seqRecRunning) {
+    // The previous answer's session hasn't ended yet — record now (the clip
+    // starts with _startAudioCapture), speech-to-text follows on its onend.
+    _seqRecordingStartedUI();
+    state._seqStartPending = true;
+    if (!state._seqStopping) _seqStopRecognitionForRestart();
+    return;
+  }
+  try {
+    state.seqRecognition.start();
+    state._seqRecRunning = true;
+  } catch (e) {
+    // "Already started": a session we didn't track is still live — treat it
+    // as stale and start again once it has ended.
+    _seqRecordingStartedUI();
+    state._seqRecRunning = true;
+    state._seqStartPending = true;
+    _seqStopRecognitionForRestart();
+  }
+}
+
+function _seqStopRecognitionForRestart() {
+  state._seqStopping = true;
+  _seqArmStopFallback();
+  try { state.seqRecognition.stop(); } catch (_) {}
+}
+
 function setupSeqRecognition() {
   if (state.seqRecognition) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2949,6 +3014,7 @@ function setupSeqRecognition() {
     // See setupRecognition()'s onresult — resets the restart-attempt streak
     // on real speech so routine Chrome auto-restarts during a long, healthy
     // answer don't exhaust the dead-mic cap and cut the recording off early.
+    if (state._seqStopping) return; // late results of a session being stopped (_seqStopRecognition)
     state._seqRestartAttempts = 0;
     if (state._seqAudioOnly) return; // late results of the take dropped by _seqSwitchToAudioOnly
     // Late results of an answer already recorded — not part of the next one.
@@ -2971,6 +3037,15 @@ function setupSeqRecognition() {
   };
 
   state.seqRecognition.onend = () => {
+    state._seqRecRunning = false;
+    // The end of a session stopped on purpose (the previous answer, or a stale
+    // one) — it says nothing about the question on screen now.
+    if (state._seqStopping) {
+      state._seqStopping = false;
+      clearTimeout(state._seqStopFallbackTimer);
+      _seqRunPendingStart();
+      return;
+    }
     // A session that ended on unfinalised words will never finalise them, and
     // the restarted one begins with an empty result list — keep them now.
     if (!state._seqUserStoppedRecording && state.seqInterimTranscript.trim()) {
@@ -2988,6 +3063,7 @@ function setupSeqRecognition() {
         if (!state.seqIsRecording || state._seqUserStoppedRecording) return;
         try {
           state.seqRecognition.start();
+          state._seqRecRunning = true;
         } catch (e) {
           _finishSeqRecordingUI();
         }
@@ -2999,6 +3075,7 @@ function setupSeqRecognition() {
 
   state.seqRecognition.onerror = (e) => {
     console.error('Seq speech error:', e.error);
+    if (state._seqStopping) return; // a session being stopped — its onend cleans up
     // See setupRecognition()'s onerror — "no-speech" is a normal pause, not
     // a failure; let onend's restart-or-stop logic handle it.
     if (e.error === 'no-speech') return;
@@ -3043,11 +3120,7 @@ function startSeqRecording() {
     capture.then(_seqWatchVoice);
     return;
   }
-  try {
-    state.seqRecognition.start();
-  } catch (e) {
-    // Already starting/started — safe to ignore, user can still confirm manually.
-  }
+  _seqStartRecognition();
 }
 
 // autoSkipped: the "haven't said anything yet" timer ran out (speaking-timer.js).
@@ -3068,10 +3141,11 @@ function confirmSeqAnswer({ autoSkipped = false } = {}) {
     // Includes the words not finalised yet: stopping recognition delivers them
     // too late for this answer, and they can be the whole answer.
     const transcript = (state.seqFinalTranscript + state.seqInterimTranscript).trim();
-    if (state.seqIsRecording && state.seqRecognition) {
-      state._seqUserStoppedRecording = true; // moving to the next question — don't auto-restart this session
-      try { state.seqRecognition.stop(); } catch (e) {}
-    }
+    // Moving to the next question — don't auto-restart this session, and don't
+    // wait for its async onend to say recording is over (see _seqStopRecognition).
+    state._seqStartPending = false;
+    _seqStopRecognition();
+    state.seqIsRecording = false;
     state.seqTotalElapsed += getSeqElapsedSeconds();
     stopSeqElapsedTimer();
 
@@ -3118,10 +3192,8 @@ function exitSequentialSession() {
   hideSeqPrepTimer();
   hideSeqSpeakCountdown();
   stopSeqElapsedTimer();
-  if (state.seqRecognition && state.seqIsRecording) {
-    state._seqUserStoppedRecording = true; // exiting the session — don't auto-restart
-    try { state.seqRecognition.stop(); } catch (e) {}
-  }
+  state._seqStartPending = false;
+  _seqStopRecognition(); // exiting the session — don't auto-restart
   // Set synchronously rather than left for the async onend -> _finishSeqRecordingUI()
   // to clear later — otherwise starting a new sequential session before that
   // onend fires hits startSeqRecording()'s `if (state.seqIsRecording) return;`

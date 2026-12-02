@@ -53,6 +53,7 @@ beforeEach(() => {
     seqActive: true, seqQueue: [{ _id: 'q1', question: 'Q?', part: 3 }, { _id: 'q2', question: 'Q2?', part: 3 }],
     seqIndex: 0, seqAnswers: [], seqClipJobs: [], seqIsRecording: true, seqFinalTranscript: '', seqInterimTranscript: '',
     _seqUserStoppedRecording: false, _seqAudioOnly: false, _seqConfirming: false, _seqRestartAttempts: 0,
+    _seqRecRunning: false, _seqStopping: false, _seqStartPending: false,
   });
 });
 
@@ -129,4 +130,46 @@ test('the silence timer marks the answer as skipped', () => {
   jest.advanceTimersByTime(6000);
   jest.useRealTimers();
   expect(state.seqAnswers[0].autoSkipped).toBe(true);
+});
+
+// Toni 2026-11-30: the previous answer's speech-to-text ended (onend) only
+// after the next question had started — every other question then showed
+// "Chưa ghi âm", recorded nothing and was saved as "(không trả lời)".
+describe('the previous answer\'s session ending late', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    window._startAudioCapture = jest.fn(() => Promise.resolve());
+    window._stopAudioCapture = jest.fn().mockResolvedValue(null);
+    state._seqRecRunning = true; // question 1's session is live
+  });
+  afterEach(() => jest.useRealTimers());
+
+  test('the next question still records, and speech-to-text starts once the old session ends', () => {
+    window.confirmSeqAnswer();
+    expect(recognition.stop).toHaveBeenCalled();
+    expect(state.seqIsRecording).toBe(false); // not left waiting for onend
+
+    window.startSeqRecording(); // question 2, before question 1's onend
+    expect(window._startAudioCapture).toHaveBeenCalled();
+    expect(state.seqIsRecording).toBe(true);
+    expect(recognition.start).not.toHaveBeenCalled(); // would throw "already started"
+
+    recognition.onresult(speechEvent([['late words from question one', true]]));
+    expect(state.seqFinalTranscript).toBe('');
+
+    recognition.onend(); // question 1's session finally ends
+    expect(state.seqIsRecording).toBe(true);
+    expect(recognition.start).toHaveBeenCalledTimes(1);
+
+    recognition.onresult(speechEvent([['my answer to question two', true]]));
+    expect(state.seqFinalTranscript.trim()).toBe('my answer to question two');
+  });
+
+  test('no onend at all — speech-to-text starts after the fallback wait', () => {
+    window.confirmSeqAnswer();
+    window.startSeqRecording();
+    jest.advanceTimersByTime(3000);
+    expect(recognition.start).toHaveBeenCalledTimes(1);
+    expect(state.seqIsRecording).toBe(true);
+  });
 });
