@@ -194,6 +194,48 @@ function PetGrid({ id, list, data, pets, failed, onBuy }) {
   );
 }
 
+// 🏫 Đấu lớp: my classes' duels (GET /shop/class-duels) — live score per member, countdown, result
+const vnDate = (d) => new Date(d).toISOString().slice(0, 10).split('-').reverse().slice(0, 2).join('/');
+function ClassDuels({ duels }) {
+  if (!duels?.length) return null;
+  return (
+    <div className="shop-classduels" id="shop-classduels">
+      {duels.map((d) => {
+        const me = d[d.mySide] || {};
+        const them = d[d.mySide === 'a' ? 'b' : 'a'] || {};
+        const scored = d.phase === 'live' || d.phase === 'done';
+        const lead = scored && me.avg !== them.avg ? (me.avg > them.avg ? 'win' : 'lose') : 'tie';
+        // the last VN day ends at 17:00 UTC of endDay
+        const endsAt = new Date(new Date(d.endDay).getTime() + 17 * 3600000).toISOString();
+        return (
+          <article key={d._id} className={`shop-classduel is-${d.phase} is-${lead}`}>
+            <div className="shop-classduel-head">
+              <b>🏫 {me.name} <span>vs</span> {them.name}</b>
+              <small>
+                {d.phase === 'upcoming' && `Bắt đầu ${vnDate(d.startDay)} · `}
+                {d.phase === 'live' && `⏳ ${fmtUntil(endsAt)} · `}
+                {vnDate(d.startDay)}–{vnDate(d.endDay)} · thưởng {d.reward} 🔥/người lớp thắng
+              </small>
+            </div>
+            {scored && (
+              <div className="shop-classduel-score" aria-label="Tỉ số (🔥 trung bình mỗi người)">
+                <span className="mine">{me.avg}</span>
+                <span className="bar"><i style={{ width: `${(me.avg / Math.max(0.1, me.avg + them.avg)) * 100}%` }} /></span>
+                <span>{them.avg}</span>
+              </div>
+            )}
+            <small className="shop-classduel-note">
+              {d.phase === 'upcoming' && 'Tỉ số = 🔥 học được trung bình mỗi người — lớp ít người cũng thắng được!'}
+              {d.phase === 'live' && (lead === 'win' ? '🔥 Lớp bạn đang dẫn — giữ vững nhé!' : lead === 'lose' ? '💪 Lớp bạn đang bị dẫn — học thêm 1 bài là lật kèo!' : '🤝 Đang hòa — ai học bài tiếp theo sẽ kéo lớp lên!')}
+              {d.phase === 'done' && (d.winner === 'tie' ? '🤝 Hòa — mỗi bạn nhận nửa phần thưởng.' : d.winner === d.mySide ? `🏆 Lớp bạn thắng! +${d.reward} 🔥 đã vào ví.` : 'Lớp bạn thua — lần sau phục thù nhé!')}
+            </small>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
 // 🎉 The best running event: discount, what it covers, countdown, its event-only items
 const SCOPE_LABEL = { all: 'mọi món', items: 'vật phẩm', pets: 'linh thú', cosmetics: 'đồ trang trí' };
 function EventBanner({ events, cosmetics }) {
@@ -353,6 +395,8 @@ export default function Shop() {
   const [{ data, hopeResult, failed }, setState] = useState({ data: null, hopeResult: null, failed: false });
   const [buying, setBuying] = useState(null);
   const [redeeming, setRedeeming] = useState(null);
+  const [classDuels, setClassDuels] = useState(null);
+  useEffect(() => { shopApi('GET', '/shop/class-duels').then((d) => { if (d?.success) setClassDuels(d.duels); }); }, []);
   const [openingGift, setOpeningGift] = useState(false);
   const busy = useRef(false);
 
@@ -493,6 +537,7 @@ export default function Shop() {
 
       <section className="shop-section shop-section--duel">
         <h2 className="shop-h2"><span>⚔️</span> Thách đấu 🔥</h2>
+        <ClassDuels duels={classDuels} />
         {failed && <div id="shop-duels"><LoadError /></div>}
         {!failed && data && <DuelBoard wallet={data.wallet} onChange={load} />}
         {itemsLoading && <div id="shop-duels" aria-busy="true"><div className="shop-card shop-skel" /></div>}

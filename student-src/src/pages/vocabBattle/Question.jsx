@@ -4,8 +4,9 @@ import { speakWord } from '../../utils/vocab';
 // One battle question. `feedback` (after the reply) = the server's grading:
 // { frac, right (MCQ index / match columns), correct (text) }.
 // onDraft(value) = the answer as it stands, sent if the time runs out.
-export default function Question({ q, attempt = 0, feedback, onSubmit, onDraft = () => {} }) {
-  if (q.options) return <Choice q={q} attempt={attempt} feedback={feedback} onSubmit={onSubmit} onDraft={onDraft} />;
+// hide = option indexes a 🪄 Bùa 50/50 took away.
+export default function Question({ q, attempt = 0, feedback, onSubmit, onDraft = () => {}, hide = [] }) {
+  if (q.options) return <Choice q={q} attempt={attempt} feedback={feedback} onSubmit={onSubmit} onDraft={onDraft} hide={hide} />;
   if (q.type === 'match') return <Match q={q} feedback={feedback} onSubmit={onSubmit} onDraft={onDraft} />;
   if (q.type === 'order') return <Order q={q} feedback={feedback} onSubmit={onSubmit} onDraft={onDraft} />;
   return <Typed q={q} feedback={feedback} onSubmit={onSubmit} onDraft={onDraft} />;
@@ -21,7 +22,7 @@ const ASK = {
 
 // A pick locks the buttons while it's sent; if the send failed the question
 // is read again (`attempt` changes) and they unlock.
-function Choice({ q, attempt, feedback, onSubmit, onDraft }) {
+function Choice({ q, attempt, feedback, onSubmit, onDraft, hide }) {
   const [pickedAt, setPickedAt] = useState({ attempt, i: null });
   const chosen = pickedAt.attempt === attempt ? pickedAt.i : null;
   const pick = (i) => { setPickedAt({ attempt, i }); onDraft(i); onSubmit(i); };
@@ -32,7 +33,7 @@ function Choice({ q, attempt, feedback, onSubmit, onDraft }) {
     if (feedback || chosen !== null) return undefined;
     const onKey = (e) => {
       const n = Number(e.key);
-      if (n >= 1 && n <= q.options.length && e.target.tagName !== 'INPUT') pick(n - 1);
+      if (n >= 1 && n <= q.options.length && !hide.includes(n - 1) && e.target.tagName !== 'INPUT') pick(n - 1);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -56,8 +57,10 @@ function Choice({ q, attempt, feedback, onSubmit, onDraft }) {
             else if (i === chosen) cls += ' wrong';
             else cls += ' dim';
           } else if (i === chosen) cls += ' picked';
+          const gone = hide.includes(i) && !(feedback && i === feedback.right);
+          if (gone) cls += ' gone';
           return (
-            <button key={i} className={cls} disabled={!!feedback || chosen !== null}
+            <button key={i} className={cls} disabled={!!feedback || chosen !== null || gone} aria-hidden={gone || undefined}
               onClick={() => pick(i)}>
               <span className="vb-opt-key">{i + 1}</span>{o}
             </button>

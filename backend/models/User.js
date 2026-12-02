@@ -202,6 +202,9 @@ const UserSchema = new mongoose.Schema({
     crown:      { type: Number, default: 0 },
     lens:       { type: Number, default: 0 },
     petTreat:   { type: Number, default: 0 },
+    bTime:      { type: Number, default: 0 },
+    bFifty:     { type: Number, default: 0 },
+    bLife:      { type: Number, default: 0 },
   },
   // Búa Hi Vọng in play: the VN day it was used on (null = none pending),
   // and how many base 🔥 (before ×2) have been earned since. Settled the

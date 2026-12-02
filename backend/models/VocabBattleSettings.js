@@ -22,6 +22,10 @@ const VocabBattleSettingsSchema = new mongoose.Schema({
   chainSurvivorBonus: { type: Number },
   botFailBase:      { type: Number },                            // Lulu 🤖 miss chance, %
   botFailPerWord:   { type: Number },                            // + % per word played
+  itemBoostSec:     { type: Number },                            // 🎒 ⏳ seconds added
+  itemMaxTime:      { type: Number },                            // 🎒 uses per player per room (0 = off)
+  itemMaxFifty:     { type: Number },
+  itemMaxLife:      { type: Number },
   blockedWords:     { type: [String], default: undefined },      // Nối chữ
 }, { timestamps: true, minimize: false });
 

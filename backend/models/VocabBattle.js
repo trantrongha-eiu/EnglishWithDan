@@ -45,6 +45,14 @@ const PlayerSchema = new mongoose.Schema({
   // settlement
   rank:       { type: Number, default: 0 },
   reward:     { type: Number, default: 0 },     // 🔥 credited at the end (pot share / friendly win / refund)
+  // 🎒 Vật phẩm đấu trường (constants/vocabBattle.js BATTLE_ITEMS):
+  // ⏳ extra time on question boostIdx, 🪄 options hidden on fiftyIdx,
+  // itemUse = how many of each key this player used in the room.
+  boostIdx:   { type: Number, default: -1 },
+  boostMs:    { type: Number, default: 0 },
+  fiftyIdx:   { type: Number, default: -1 },
+  fiftyHide:  { type: [Number], default: [] },
+  itemUse:    { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
 }, { _id: false });
 
 const VocabBattleSchema = new mongoose.Schema({
@@ -62,6 +70,7 @@ const VocabBattleSchema = new mongoose.Schema({
     lessonTitle: { type: String, default: '' },
     turnSeconds: { type: Number, default: 15 },
     lives:       { type: Number, default: 2 },
+    items:       { type: Boolean, default: true },   // 🎒 battle items allowed (host's choice)
   },
   players:   { type: [PlayerSchema], default: [] },
   memberIds: [{ type: mongoose.Schema.Types.ObjectId }],   // every player's userId (index)

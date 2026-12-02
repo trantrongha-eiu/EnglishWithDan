@@ -25,6 +25,7 @@ const GapFillAttempt = require('../../models/GapFillAttempt');
 const AdvSentenceAttempt = require('../../models/AdvSentenceAttempt');
 const WT1Submission    = require('../../models/WT1Submission');
 const WT1Exercise      = require('../../models/WT1Exercise');
+const vocabBattleHistory = require('../../services/vocabBattleHistory');
 const User            = require('../../models/User');
 const Passage         = require('../../models/Passage');
 const VocabUnit        = require('../../models/VocabUnit');
@@ -335,6 +336,8 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
       count('wt1', () => WT1Submission.countDocuments(wt1Match).catch(() => 0)),
       count('listening-gapfill', () => GapFillAttempt.countDocuments({ ...(uid && { userId: uid }) }).catch(() => 0)),
       count('adv-sentence', () => AdvSentenceAttempt.countDocuments({ ...(uid && { userId: uid }) }).catch(() => 0)),
+      // ⚔️ Đấu trường từ vựng: one row per student per room played (services/vocabBattleHistory.js)
+      count('vocab-battle', () => vocabBattleHistory.count(uid).catch(() => 0)),
     ]);
     const total = counts.reduce((a, b) => a + b, 0);
     function normUser(u) {
@@ -347,7 +350,7 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
     const [reading, listening, writing, listeningPractice, readingPractice,
            wpAttempts, task1Attempts, task2Attempts, speakingAttempts,
            task2TemplateAttempts, grammarAttempts, vocabLessonAttempts, dictationAttempts,
-           wt1Submissions, gapFillAttempts, advSentenceAttempts, shadowingAttempts] = await Promise.all([
+           wt1Submissions, gapFillAttempts, advSentenceAttempts, shadowingAttempts, battleRows] = await Promise.all([
       rowsOf('reading', () => TestAttempt.find({ status: { $in: READING_LISTENING_VISIBLE_STATUSES }, ...(uid && { userId: uid }) })
         .populate('userId', 'username firstName lastName')
         .populate('testId', 'name testNumber')
@@ -450,6 +453,7 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
         .sort({ submittedAt: -1 }).limit(LIMIT)
         .select('userId lessonTitle mode accuracy totalSegments submittedAt createdAt answers.segmentIndex').lean()
         .catch(() => [])),
+      rowsOf('vocab-battle', () => vocabBattleHistory.rows({ uid, limit: LIMIT }).catch(() => [])),
     ]);
 
     const wt1ExerciseTitles = {};
@@ -732,6 +736,7 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
         totalQuestions: h.totalSegments ?? null,
         duration: null
       })),
+      ...battleRows.map(h => ({ ...h, userId: normUser(h.userId) })),
     ].filter(r => !skill || r.skill === skill);
 
     rows.sort((a, b) => new Date(b.date) - new Date(a.date));

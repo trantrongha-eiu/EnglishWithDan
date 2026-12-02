@@ -6,6 +6,7 @@
 // when they need it) follow a save at once, and every other process within
 // REFRESH_MS (routes/vocabBattle.js calls refresh() before each request).
 const R = require('../constants/vocabBattle');
+const { ITEMS: SHOP_ITEMS } = require('../constants/shop');
 const VocabBattleSettings = require('../models/VocabBattleSettings');
 
 const REFRESH_MS = 30 * 1000;
@@ -28,6 +29,10 @@ const DEFAULTS = {
   chainSurvivorBonus: R.CHAIN_SURVIVOR_BONUS,
   botFailBase: Math.round(R.BOT_FAIL[0] * 100),
   botFailPerWord: Math.round(R.BOT_FAIL[1] * 100),
+  itemBoostSec: R.BOOST_MS / 1000,
+  itemMaxTime: R.BATTLE_ITEMS.bTime.max,
+  itemMaxFifty: R.BATTLE_ITEMS.bFifty.max,
+  itemMaxLife: R.BATTLE_ITEMS.bLife.max,
 };
 
 // field → [min, max] (whole numbers)
@@ -44,6 +49,10 @@ const RANGES = {
   chainSurvivorBonus: [0, 500],
   botFailBase: [0, 50],
   botFailPerWord: [0, 20],
+  itemBoostSec: [3, 30],
+  itemMaxTime: [0, 5],
+  itemMaxFifty: [0, 5],
+  itemMaxLife: [0, 3],
 };
 const LIMIT_RANGE = [5, 120];
 
@@ -80,8 +89,24 @@ function apply(doc) {
   R.DISABLED_TYPES = e.disabledTypes;
   R.DISABLED_SOURCES = e.disabledSources;
   R.BLOCKED_WORDS = new Set(e.blockedWords);
+  R.BOOST_MS = e.itemBoostSec * 1000;
+  R.BATTLE_ITEMS.bTime.max = e.itemMaxTime;
+  R.BATTLE_ITEMS.bFifty.max = e.itemMaxFifty;
+  R.BATTLE_ITEMS.bLife.max = e.itemMaxLife;
+  describeItems();
   loadedAt = Date.now();
   return e;
+}
+
+// 🎒 The Cửa hàng lửa descriptions quote these rules — keep them true
+function describeItems() {
+  const limit = (n) => (n > 0 ? `tối đa ${n} lần mỗi trận` : 'đang tạm khoá trong trận');
+  const text = {
+    bTime: `Dùng trong Đấu trường từ vựng: thêm ${R.BOOST_MS / 1000} giây cho câu đang làm (${limit(R.BATTLE_ITEMS.bTime.max)}).`,
+    bFifty: `Dùng trong Đấu trường từ vựng: xoá 2 đáp án sai của câu trắc nghiệm (${limit(R.BATTLE_ITEMS.bFifty.max)}).`,
+    bLife: `Dùng trong Nối chữ: thêm 1 mạng giữa trận (${limit(R.BATTLE_ITEMS.bLife.max)}).`,
+  };
+  for (const it of SHOP_ITEMS) if (text[it.key]) it.description = text[it.key];
 }
 
 // Re-read the saved settings when they're older than REFRESH_MS. Never throws

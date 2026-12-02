@@ -35,6 +35,8 @@ function ItemAction({ item: i, effects, onUse }) {
   if (i.usage === 'target') {
     return <a className="btn btn-primary btn-sm" href="/app/leaderboard">{i.key === 'lens' ? '🔍 Soi ở BXH' : 'Ném ở BXH'}</a>;
   }
+  // 🎒 Vật phẩm đấu trường: used from inside a room
+  if (i.usage === 'battle') return <a className="btn btn-primary btn-sm" href="/app/vocab-battle">⚔️ Dùng trong Đấu trường</a>;
   return <span className="inv-passive">🛡️ Tự động bật khi lỡ 1 ngày</span>;
 }
 

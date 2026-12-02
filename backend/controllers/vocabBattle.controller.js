@@ -42,6 +42,12 @@ const MESSAGES = {
   not_finished: [400, 'Làm xong lượt của bạn rồi mới xem đáp án nhé.'],
   busy: [409, 'Máy chủ đang bận, thử lại nhé.'],
   opponent_busy: [409, 'Có bạn đang làm đề luyện tập — xác nhận trước khi mời nhé.'],
+  bad_item: [400, 'Vật phẩm không hợp lệ.'],
+  no_item: [400, 'Bạn không còn vật phẩm này — mua thêm ở Cửa hàng lửa nhé.'],
+  items_off: [400, 'Phòng này không cho dùng vật phẩm.'],
+  item_limit: [400, (r) => `Mỗi trận chỉ dùng tối đa ${r.max} lần vật phẩm này.`],
+  item_twice: [400, 'Câu này bạn đã dùng vật phẩm đó rồi.'],
+  item_not_here: [400, 'Bùa 50/50 chỉ dùng cho câu trắc nghiệm.'],
 };
 
 function send(res, result) {
@@ -106,4 +112,9 @@ exports.start = catchAsync(async (req, res) => send(res, await svc.start(req.use
 exports.word = catchAsync(async (req, res) => {
   send(res, await svc.playWord(req.user._id, id(req), String((req.body && req.body.word) || '').slice(0, 40)));
 });
+exports.useItem = catchAsync(async (req, res) => {
+  const { key, idx } = req.body || {};
+  send(res, await svc.useItem(req.user._id, id(req), String(key || ''), Number.isInteger(idx) ? idx : undefined));
+});
+exports.myItems = catchAsync(async (req, res) => send(res, await svc.myItems(req.user._id, id(req))));
 exports.review = catchAsync(async (req, res) => send(res, await svc.review(req.user._id, id(req))));

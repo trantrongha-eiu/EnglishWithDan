@@ -30,6 +30,7 @@ const WritingPracticeAttempt = require('../../models/WritingPracticeAttempt');
 const ListeningSection = require('../../models/ListeningSection');
 const advSentenceService = require('../../services/advSentenceService');
 const task2PracticeService = require('../../services/task2PracticeService');
+const vocabBattleHistory = require('../../services/vocabBattleHistory');
 
 const router = express.Router();
 
@@ -211,6 +212,9 @@ const BUILDERS = {
     };
   },
 
+  // ⚔️ Đấu trường: id = "<battleId>.<userId>" (one student's run in a room)
+  'vocab-battle': (id) => vocabBattleHistory.detail(id),
+
   async 'writing-practice'(id) {
     const a = await WritingPracticeAttempt.findById(id).lean();
     if (!a) return null;
@@ -228,7 +232,10 @@ router.get('/attempt-detail/:skill/:id', auth, teacherOnly, async (req, res) => 
   try {
     const build = Object.prototype.hasOwnProperty.call(BUILDERS, req.params.skill) && BUILDERS[req.params.skill];
     if (!build) return res.status(400).json({ success: false, message: 'Kỹ năng này không có trang xem chi tiết' });
-    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: 'ID không hợp lệ' });
+    const idOk = req.params.skill === 'vocab-battle'
+      ? /^[0-9a-f]{24}\.[0-9a-f]{24}$/i.test(req.params.id)
+      : mongoose.isValidObjectId(req.params.id);
+    if (!idOk) return res.status(400).json({ success: false, message: 'ID không hợp lệ' });
     const detail = await build(req.params.id);
     if (!detail) return res.status(404).json({ success: false, message: 'Không tìm thấy bài làm (có thể đã quá 3 tháng)' });
     res.json({ success: true, detail });

@@ -100,3 +100,21 @@
 .shop-redeem-st.is-rejected { color: #b91c1c; }
 .shop-redeem-st.is-pending { color: #a16207; }
 .shop-redeem-note { width: 100%; margin-top: 10px; resize: vertical; font: inherit; }
+
+/* 🏫 Đấu lớp */
+.shop-classduels { display: grid; gap: 10px; margin-bottom: 14px; }
+.shop-classduel {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--radius-lg, 14px);
+  border: 1px solid var(--border); background: linear-gradient(110deg, #eff6ff, #faf5ff);
+}
+[data-theme="dark"] .shop-classduel { background: linear-gradient(110deg, rgba(59, 130, 246, .12), rgba(168, 85, 247, .1)); }
+.shop-classduel.is-live.is-win { border-color: #86efac; }
+.shop-classduel.is-live.is-lose { border-color: #fca5a5; }
+.shop-classduel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.shop-classduel-head b { font-size: 15px; color: var(--text); }
+.shop-classduel-head b span { color: var(--text2); font-weight: 600; margin: 0 4px; }
+.shop-classduel-head small, .shop-classduel-note { font-size: 12.5px; color: var(--text2); }
+.shop-classduel-score { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; color: var(--text); }
+.shop-classduel-score .mine { color: #2563eb; }
+.shop-classduel-score .bar { flex: 1; height: 10px; border-radius: 99px; background: #fecaca; overflow: hidden; }
+.shop-classduel-score .bar i { display: block; height: 100%; background: linear-gradient(90deg, #3b82f6, #6366f1); transition: width .5s; }

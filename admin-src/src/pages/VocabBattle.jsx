@@ -541,6 +541,12 @@ const NUM_FIELDS = [
     ['botFailBase', 'Lulu 🤖 bí từ — tỉ lệ ban đầu (%)', 'Càng cao Lulu càng dễ thua.'],
     ['botFailPerWord', 'Lulu 🤖 bí từ — cộng thêm mỗi từ đã nối (%)', 'Ván càng dài Lulu càng dễ bí.'],
   ]],
+  ['🎒 Vật phẩm trong trận', [
+    ['itemBoostSec', '⏳ Đồng Hồ Cát cộng thêm (giây)', 'Cộng vào câu đang làm, mỗi câu 1 lần.'],
+    ['itemMaxTime', '⏳ Đồng Hồ Cát — số lần / trận', '0 = không cho dùng trong trận.'],
+    ['itemMaxFifty', '🪄 Bùa 50/50 — số lần / trận', '0 = không cho dùng trong trận.'],
+    ['itemMaxLife', '❤️ Tim Dự Phòng (Nối chữ) — số lần / trận', '0 = không cho dùng trong trận.'],
+  ], 'Giá bán, bật/tắt bán ở Cửa hàng lửa → 🏷️ Giá. Mô tả món trong cửa hàng tự đổi theo số ở đây. Không dùng được khi chơi một mình.'],
 ];
 
 function Settings() {
@@ -620,16 +626,17 @@ function Settings() {
         </div>
       </div>
 
-      {NUM_FIELDS.map(([title, fields]) => (
+      {NUM_FIELDS.map(([title, fields, note]) => (
         <div key={title} className="panel">
           <div className="panel-head"><div className="panel-title">{title}</div></div>
+          {note && <p className="muted" style={{ fontSize: 12, margin: '0 0 10px' }}>{note}</p>}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
             {fields.map(([k, label, hint]) => (
               <label key={k} className="form-group">
                 <span className="form-label">{label}</span>
                 <input type="number" className="form-input" min={data.ranges[k]?.[0]} max={data.ranges[k]?.[1]} value={form[k]}
                   onChange={e => set(k, Number(e.target.value))} />
-                <span className="muted" style={{ fontSize: 11 }}>{hint ? `${hint} ` : ''}Mặc định {d[k]} · {data.ranges[k][0]}–{data.ranges[k][1]}</span>
+                <span className="muted" style={{ fontSize: 11 }}>{hint ? `${hint} ` : ''}Mặc định {d[k]}{data.ranges[k] ? ` · ${data.ranges[k][0]}–${data.ranges[k][1]}` : ''}</span>
               </label>
             ))}
           </div>

@@ -98,6 +98,7 @@ function ChainGame({ b, id, offset, players, onBattle }) {
   const [box, setBox] = useState({ key: '', text: '', err: '' });
   const [sending, setSending] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [life, setLife] = useState(null); // 🎒 ❤️ Tim Dự Phòng { owned, used, max } (null = room without items)
   const input = useRef(null);
   const list = useRef(null);
   const c = b.chain;
@@ -121,6 +122,22 @@ function ChainGame({ b, id, offset, players, onBattle }) {
   const setErr = (m) => setBox((cur) => ({ key: turnKey, text: cur.key === turnKey ? cur.text : '', err: m }));
   const playing = b.status === 'playing';
   useEffect(() => (playing ? battleFocus(() => true) : undefined), [playing]);
+  useEffect(() => {
+    if (!playing || b.solo) return;
+    battleApi('GET', `/${id}/items`).then((d) => { if (d.success && d.items?.on) setLife(d.items.bLife || null); });
+  }, [playing, b.solo, id]);
+  const meP = b.players.find((p) => p.me);
+
+  async function addLife() {
+    if (sending) return;
+    setSending(true);
+    const d = await battleApi('POST', `/${id}/item`, { key: 'bLife' });
+    setSending(false);
+    if (!d.success) { siteToast(d.message || 'Không dùng được Tim Dự Phòng', 'error'); return; }
+    setLife(d.items?.bLife || null);
+    onBattle(d.battle);
+    siteToast('❤️ +1 mạng!', 'success');
+  }
   useEffect(() => { list.current?.scrollTo?.({ left: 99999, behavior: 'smooth' }); }, [words.length]);
 
   async function send(e) {
@@ -194,6 +211,14 @@ function ChainGame({ b, id, offset, players, onBattle }) {
             </form>
           )}
           {err && <div className="vb-form-err">{err}</div>}
+          {life && meP && !meP.out && (
+            <div className="vb-items">
+              <button type="button" className="vb-item" data-item="bLife" disabled={sending || life.owned < 1 || life.used >= life.max} onClick={addLife}
+                title={life.owned < 1 ? 'Hết Tim Dự Phòng — mua ở Cửa hàng lửa' : `Tim Dự Phòng (còn ${life.owned}, dùng ${life.used}/${life.max} trận này)`}>
+                ❤️ <span>+1 mạng</span> <small>×{life.owned}</small>
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

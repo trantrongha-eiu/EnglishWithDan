@@ -125,6 +125,11 @@ exports.buy = catchAsync(async (req, res) => {
   send(res, result);
 });
 
+// ── GET /api/shop/class-duels — 🏫 Đấu lớp of my classes ─────────
+exports.classDuels = catchAsync(async (req, res) => {
+  res.json({ success: true, duels: await require('../services/classDuelService').mine(req.user._id) });
+});
+
 // ── POST /api/shop/redeem { key, note? } — 🎁 Đổi quà thật ──────
 exports.redeem = catchAsync(async (req, res) => {
   const { key, note } = req.body || {};

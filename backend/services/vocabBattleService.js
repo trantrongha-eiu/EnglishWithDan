@@ -99,6 +99,10 @@ function endsAt(b) {
 
 const me = (b, userId) => b.players.find((p) => sid(p.userId) === sid(userId));
 const joined = (b) => b.players.filter((p) => p.state === 'joined');
+// ⏳ Đồng Hồ Cát on the player's current question
+const boostOf = (p) => (p.boostIdx === p.idx ? p.boostMs || 0 : 0);
+// Items used on the player's current question (kept with the answer, shown in Xem lại)
+const usedHere = (p) => [p.boostIdx === p.idx && 'bTime', p.fiftyIdx === p.idx && 'bFifty'].filter(Boolean);
 
 // ── settling ───────────────────────────────────────────────────────
 function refundAll(b, effects, why, skipId = null) {
@@ -205,7 +209,7 @@ function tick(b, now, effects, wins) {
       for (const p of joined(b)) {
         if (p.finishedAt || !p.qAt) continue;
         const q = b.questions[p.idx];
-        if (q && now - new Date(p.qAt) > q.limit * 1000 + R.GRACE_MS * 3) {
+        if (q && now - new Date(p.qAt) > q.limit * 1000 + boostOf(p) + R.GRACE_MS * 3) {
           p.answers.push({ frac: 0, pts: 0, ms: q.limit * 1000, given: '', timeout: true });
           p.idx += 1; p.qAt = null; changed = true;
           if (p.idx >= b.questions.length) p.finishedAt = now;
@@ -403,7 +407,7 @@ async function create(userId, body = {}) {
     if (busy.length) return { status: 'opponent_busy', busy };
   }
 
-  const config = { types: [], count, source, lessonId: '', lessonTitle: '', turnSeconds: 15, lives: 2 };
+  const config = { types: [], count, source, lessonId: '', lessonTitle: '', turnSeconds: 15, lives: 2, items: !solo && body.items !== false };
   let questions = [];
   if (kind === 'quiz') {
     const types = bank.usableTypes((Array.isArray(body.types) ? body.types : []).filter((t) => R.TYPE_KEYS.includes(t)), source);
@@ -668,12 +672,15 @@ async function next(userId, id) {
   if (res.status !== 'ok') return res;
   if (res.deny) return { status: res.deny };
   const q = res.battle.questions[res.idx];
+  const p = me(res.battle, userId);
   const elapsed = Date.now() - new Date(res.qAt).getTime();
   return {
     status: 'ok',
     question: bank.publicQuestion(q, res.idx),
     total: res.battle.questions.length,
-    remainingMs: Math.max(0, q.limit * 1000 - elapsed),
+    remainingMs: Math.max(0, q.limit * 1000 + boostOf(p) - elapsed),
+    hide: p.fiftyIdx === res.idx ? p.fiftyHide || [] : [],
+    items: await itemState(userId, res.battle, p),
   };
 }
 
@@ -691,12 +698,14 @@ async function answer(userId, id, given, idx) {
     if (Number.isInteger(idx) && idx !== p.idx) return { status: 'stale' };
     const q = b.questions[p.idx];
     const ms = now - new Date(p.qAt);
-    const late = ms > q.limit * 1000 + R.GRACE_MS;
+    const late = ms > q.limit * 1000 + boostOf(p) + R.GRACE_MS;
     const g = bank.grade(q, given);
     const frac = late ? 0 : g.frac;
+    // speed is measured on the base limit: ⏳ extra time saves the answer, not the bonus
     const speed = Math.max(0, 1 - ms / (q.limit * 1000));
     const pts = frac > 0 ? Math.round(frac * (100 + R.SPEED_BONUS * speed)) : 0;
-    p.answers.push({ frac, pts, ms, given: g.given, timeout: late });
+    const used = usedHere(p);
+    p.answers.push({ frac, pts, ms, given: g.given, timeout: late, ...(used.length ? { items: used } : {}) });
     p.score += pts;
     if (frac === 1) p.correct += 1;
     p.idx += 1;
@@ -788,6 +797,90 @@ async function playWord(userId, id, raw) {
   return { status: 'ok', pts: res.pts, bank: info.bank, battle: view(res.battle, userId) };
 }
 
+// ── 🎒 Vật phẩm đấu trường ────────────────────────────────────────
+// What the viewer can use in this room: owned counts + used counts.
+async function itemState(userId, b, p) {
+  const on = !b.solo && b.config.items !== false;
+  if (!on) return { on: false };
+  const u = await User.findById(userId).select('shopItems').lean();
+  const owned = (u && u.shopItems) || {};
+  const out = { on: true, ...(b.kind === 'quiz' ? { boostSec: R.BOOST_MS / 1000 } : {}) };
+  for (const [key, spec] of Object.entries(R.BATTLE_ITEMS)) {
+    if (spec.kind !== b.kind || spec.max < 1) continue; // admin set 0 = not in rooms
+    out[key] = { owned: owned[key] || 0, used: (p && p.itemUse && p.itemUse[key]) || 0, max: spec.max };
+  }
+  return out;
+}
+
+// GET /:id/items — the viewer's 🎒 for this room (Nối chữ asks on load).
+async function myItems(userId, id) {
+  if (!mongoose.isValidObjectId(id)) return { status: 'gone' };
+  const b = await VocabBattle.findById(id).select('solo kind config players').lean();
+  const p = b && me(b, userId);
+  if (!p) return { status: 'gone' };
+  return { status: 'ok', items: await itemState(userId, b, p) };
+}
+
+// One item: taken from the Kho đồ first (atomic), given back if the room
+// refuses it. ⏳ / 🪄 act on the question the player is on (idx guards a
+// stale click); ❤️ adds a life while the Nối chữ game runs.
+async function useItem(userId, id, key, idx) {
+  const spec = R.BATTLE_ITEMS[key];
+  if (!spec) return { status: 'bad_item' };
+  const slot = `shopItems.${key}`;
+  const spent = await User.findOneAndUpdate({ _id: userId, [slot]: { $gte: 1 } }, { $inc: { [slot]: -1 } }, { new: true })
+    .select('shopItems').lean();
+  if (!spent) return { status: 'no_item' };
+  let hide = [];
+  const res = await mutate(id, (b, now) => {
+    if (b.kind !== spec.kind) return { status: 'bad_kind' };
+    if (b.solo || b.config.items === false) return { status: 'items_off' };
+    const p = me(b, userId);
+    if (!p || p.state !== 'joined') return { status: 'not_joined' };
+    const use = p.itemUse || {};
+    if ((use[key] || 0) >= spec.max) return { status: 'item_limit', max: spec.max };
+    if (spec.kind === 'quiz') {
+      if (b.status !== 'open' || p.finishedAt || !p.qAt) return { status: 'no_question' };
+      if (Number.isInteger(idx) && idx !== p.idx) return { status: 'stale' };
+      const q = b.questions[p.idx];
+      if (now - new Date(p.qAt) > q.limit * 1000 + boostOf(p)) return { status: 'no_question' };
+      if (key === 'bTime') {
+        if (p.boostIdx === p.idx) return { status: 'item_twice' };
+        p.boostIdx = p.idx;
+        p.boostMs = R.BOOST_MS;
+      } else {
+        if (!q.options || q.options.length < 3) return { status: 'item_not_here' };
+        if (p.fiftyIdx === p.idx) return { status: 'item_twice' };
+        const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer);
+        for (let i = wrong.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [wrong[i], wrong[j]] = [wrong[j], wrong[i]]; }
+        hide = wrong.slice(0, Math.min(2, q.options.length - 2)).sort((a, z) => a - z);
+        p.fiftyIdx = p.idx;
+        p.fiftyHide = hide;
+      }
+    } else {
+      if (b.status !== 'playing' || p.out) return { status: 'not_playing' };
+      p.lives += 1;
+    }
+    p.itemUse = { ...use, [key]: (use[key] || 0) + 1 };
+    p.seenAt = now;
+    return { status: 'ok' };
+  });
+  if (res.status !== 'ok') {
+    await User.updateOne({ _id: userId }, { $inc: { [slot]: 1 } });
+    return res.battle && res.status !== 'gone' ? { status: res.status, max: res.max } : res;
+  }
+  const p = me(res.battle, userId);
+  const q = spec.kind === 'quiz' ? res.battle.questions[p.idx] : null;
+  return {
+    status: 'ok',
+    key,
+    hide,
+    remainingMs: q ? Math.max(0, q.limit * 1000 + boostOf(p) - (Date.now() - new Date(p.qAt).getTime())) : undefined,
+    items: await itemState(userId, res.battle, p),
+    battle: view(res.battle, userId),
+  };
+}
+
 // Questions + the player's answers, once their own run is over
 async function review(userId, id) {
   if (!mongoose.isValidObjectId(id)) return { status: 'gone' };
@@ -805,6 +898,7 @@ async function review(userId, id) {
       i, type: q.type, label: R.QUESTION_TYPES[q.type]?.label || q.type,
       prompt: q.type === 'image' ? '' : q.prompt, image: q.image || '',
       correct: bank.answerText(q), given: a ? a.given : '', frac: a ? a.frac : 0, pts: a ? a.pts : 0, timeout: !!(a && a.timeout),
+      items: (a && a.items) || [],
       words: q.type === 'match' ? q.pairs : [{ word: q.word, meaning: q.meaning, example: q.example || '' }],
     };
   });
@@ -944,6 +1038,7 @@ function rules() {
 }
 
 module.exports = {
+  useItem, myItems,
   create, respond, cancel, leave, get, next, answer, start, playWord, review, list, players, rules, sweepDue, pendingInvites, adminCancel, gameText,
   _internal: { tick, finish, view, mutate, endsAt, movedOn },
 };

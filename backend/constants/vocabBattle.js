@@ -73,6 +73,19 @@ const BOT_FAIL = [0.04, 0.02];               // chance it misses: base + per wor
 const FRIENDLY_WIN_FLAMES = 3;
 const FRIENDLY_DAILY_WINS = 3;
 
+// 🎒 Vật phẩm đấu trường — bought in the Cửa hàng lửa (constants/shop.js
+// ITEMS, same keys), used in a room that allows them (config.items, never
+// in a solo room: those feed personal bests). max = per player per room.
+//   bTime  ⏳ +BOOST_MS on the current quiz question (once per question)
+//   bFifty 🪄 hides 2 wrong options of a multiple-choice question
+//   bLife  ❤️ +1 life in Nối chữ
+const BATTLE_ITEMS = {
+  bTime:  { kind: 'quiz',  max: 2 },
+  bFifty: { kind: 'quiz',  max: 2 },
+  bLife:  { kind: 'chain', max: 1 },
+};
+const BOOST_MS = 10000;
+
 // Admin "⚔️ Đấu trường" → Cài đặt (services/vocabBattleSettings.js) changes
 // the values above in place (this object), so every rule is read as R.X at
 // the time it's used. These two exist only as settings:
@@ -86,5 +99,5 @@ module.exports = {
   MIN_STAKE, MAX_STAKE, INVITE_HOURS, LOBBY_MINUTES, GRACE_MS, SPEED_BONUS,
   TURN_SECONDS, LIVES, CHAIN_MIN_LEN, CHAIN_BANK_BONUS, CHAIN_SURVIVOR_BONUS,
   FRIENDLY_WIN_FLAMES, FRIENDLY_DAILY_WINS, SOLO_HOURS, BOT, BOT_MS, BOT_FAIL,
-  ENABLED, DISABLED_TYPES, DISABLED_SOURCES, BLOCKED_WORDS,
+  ENABLED, DISABLED_TYPES, DISABLED_SOURCES, BLOCKED_WORDS, BATTLE_ITEMS, BOOST_MS,
 };

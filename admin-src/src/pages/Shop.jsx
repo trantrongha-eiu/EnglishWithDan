@@ -8,6 +8,7 @@ import { ErrorState, EmptyState, TableBody } from '../components/ui/States';
 import SearchMatch from '../utils/searchMatch';
 import { EconomyTab, RedemptionsTab, SettingsTab } from './shop/ShopManage';
 import { useShopConfig } from './shop/useShopConfig';
+import ClassDuelsTab from './shop/ClassDuelsTab';
 
 // BXH vocab + Cửa hàng lửa 🔥 — admin view of vocab-leaderboard.html and
 // shop.html (GET /api/admin/shop/overview). Read-only: 🔥 / items only move
@@ -149,6 +150,7 @@ const MANAGE_TABS = [
   ['shop-events', '🎉 Sự kiện'],
   ['shop-rewards', '🎁 Quà thật'],
   ['shop-redeem', '📬 Đổi quà'],
+  ['shop-classduel', '🏫 Đấu lớp'],
 ];
 const SETTINGS_OF = { 'shop-prices': 'prices', 'shop-events': 'events', 'shop-rewards': 'rewards' };
 
@@ -192,6 +194,7 @@ export default function Shop() {
       {tab === 'shop-economy' && <EconomyTab />}
       {SETTINGS_OF[tab] && <SettingsTab section={SETTINGS_OF[tab]} store={configStore} />}
       {tab === 'shop-redeem' && <RedemptionsTab onChange={redeemCounts.reload} />}
+      {tab === 'shop-classduel' && <ClassDuelsTab />}
     </>
   );
 }

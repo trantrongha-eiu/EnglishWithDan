@@ -41,5 +41,7 @@ router.post('/:id/next', auth, playLimiter, ctrl.next);
 router.post('/:id/answer', auth, playLimiter, ctrl.answer);
 router.post('/:id/start', auth, ctrl.start);
 router.post('/:id/word', auth, playLimiter, ctrl.word);
+router.post('/:id/item', auth, playLimiter, ctrl.useItem);
+router.get('/:id/items', auth, pollLimiter, ctrl.myItems);
 
 module.exports = router;

@@ -27,7 +27,7 @@ const ADMIN_ROUTE = {
 // Keys served by GET /admin/attempt-detail/:skill/:id (backend/routes/admin/attemptDetail.js).
 const DETAIL_SKILLS = new Set([
   'dictation', 'listening-gapfill', 'adv-sentence', 'task2-practice', 'task1-practice',
-  'essential-grammar', 'vocabulary-lesson', 'task2-template', 'writing-practice',
+  'essential-grammar', 'vocabulary-lesson', 'task2-template', 'writing-practice', 'vocab-battle',
 ]);
 
 export default function AttemptTitle({ h, studentName }) {

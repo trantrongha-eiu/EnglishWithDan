@@ -50,6 +50,8 @@
                 + (hopeOn ? 'Đang dùng hôm nay' : 'Dùng') + '</button>';
         } else if (i.usage === 'target') {
             use = '<a class="btn btn-primary btn-sm" href="/app/leaderboard">' + (i.key === 'lens' ? '🔍 Soi ở BXH' : 'Ném ở BXH') + '</a>';
+        } else if (i.usage === 'battle') {
+            use = '<a class="btn btn-primary btn-sm" href="/app/vocab-battle">⚔️ Dùng trong Đấu trường</a>';
         } else {
             use = '<span class="inv-passive">🛡️ Tự động bật khi lỡ 1 ngày</span>';
         }

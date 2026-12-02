@@ -331,6 +331,36 @@ test('chơi một mình: a quiz starts straight away and sets a record; Nối ch
   await A.page.close();
 });
 
+test('🎒 vật phẩm: ⏳ adds 10 s, 🪄 takes two wrong options away, both leave the Kho đồ and show in Xem lại', async ({ browser }) => {
+  test.setTimeout(120 * 1000);
+  await model('User').updateOne({ _id: an._id }, { $set: { 'shopItems.bTime': 1, 'shopItems.bFifty': 1 } });
+  const svc = require(path.join(BACKEND, 'services', 'vocabBattleService'));
+  const made = await svc.create(an._id, { kind: 'quiz', opponents: [String(binh._id)], stake: 0, count: 5, source: 'all', types: ['meaning'], confirmBusy: true });
+  expect(made.status).toBe('ok');
+  const id = made.battle.id;
+  const A = await open(browser, an);
+  await A.page.goto(`${BASE}/app/vocab-battle/${id}`);
+  await A.page.getByRole('button', { name: /Bắt đầu|Làm tiếp/ }).click();
+  await expect(A.page.locator('.vb-run-count')).toHaveText('Câu 1/5');
+  const secs = async () => Number((await A.page.locator('.vb-secs').innerText()).replace(/\D/g, ''));
+  await expect(A.page.locator('.vb-secs')).toHaveText(/^\d+s$/);
+  const before = await secs();
+  await A.page.locator('[data-item="bTime"]').click();
+  await expect.poll(secs).toBeGreaterThan(before + 5);
+  await expect(A.page.locator('[data-item="bTime"]')).toBeDisabled();
+  await A.page.locator('[data-item="bFifty"]').click();
+  await expect(A.page.locator('.vb-opt.gone')).toHaveCount(2);
+  await shot(A.page, 'items-used');
+  await answerCurrent(A.page, id, true);
+  const u = await model('User').findById(an._id).lean();
+  expect(u.shopItems.bTime).toBe(0);
+  expect(u.shopItems.bFifty).toBe(0);
+  const b = await model('VocabBattle').findById(id).lean();
+  expect(b.players[0].answers[0].items.sort()).toEqual(['bFifty', 'bTime']);
+  expect(A.errors).toEqual([]);
+  await A.page.close();
+});
+
 test('🏆 BXH Đấu trường: hero stats, both boards, ⚔️ from a row pre-picks the rival', async ({ browser }) => {
   test.setTimeout(90 * 1000);
   const A = await open(browser, an, { width: 390, height: 844 });

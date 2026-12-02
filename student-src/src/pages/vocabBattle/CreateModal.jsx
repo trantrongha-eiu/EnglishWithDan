@@ -32,6 +32,7 @@ export default function CreateModal({ game, solo, rules, wallet, initialPicked =
   const [turnSeconds, setTurnSeconds] = useState(15);
   const [lives, setLives] = useState(2);
   const [stake, setStake] = useState(0);
+  const [items, setItems] = useState(true); // 🎒 vật phẩm đấu trường allowed in the room
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   // Picked opponents who are mid Listening/Reading test (the server said so
@@ -104,7 +105,7 @@ export default function CreateModal({ game, solo, rules, wallet, initialPicked =
     setBusy(true);
     const d = await battleApi('POST', '', {
       kind, solo, opponents: solo ? [] : picked.map((p) => p.id), stake: solo ? 0 : stake, count,
-      types: usable, source, lessonId: lessonId || undefined, turnSeconds, lives, confirmBusy,
+      types: usable, source, lessonId: lessonId || undefined, turnSeconds, lives, items, confirmBusy,
     });
     setBusy(false);
     if (d.code === 'opponent_busy' && Array.isArray(d.busy)) { setBusyWarn(d.busy); return; }
@@ -251,6 +252,21 @@ export default function CreateModal({ game, solo, rules, wallet, initialPicked =
               <div className="vb-seg">
                 {rules.lives.map((n) => <button key={n} className={lives === n ? 'on' : ''} onClick={() => setLives(n)}>{'❤️'.repeat(n)}</button>)}
               </div>
+            </div>
+          </div>
+        )}
+
+        {!solo && (
+          <div className="vb-field">
+            <div className="vb-label">🎒 Vật phẩm</div>
+            <div className="vb-seg">
+              <button className={items ? 'on' : ''} onClick={() => setItems(true)}>Cho dùng</button>
+              <button className={!items ? 'on' : ''} onClick={() => setItems(false)}>Đấu tay không</button>
+            </div>
+            <div className="vb-muted">
+              {kind === 'quiz'
+                ? '⏳ Đồng Hồ Cát (+10s) và 🪄 Bùa 50/50 — mỗi loại tối đa 2 lần/trận, mua ở Cửa hàng lửa.'
+                : '❤️ Tim Dự Phòng (+1 mạng) — 1 lần/trận, mua ở Cửa hàng lửa.'}
             </div>
           </div>
         )}

@@ -12,6 +12,7 @@ const shopConfig = require('../../services/shopConfig');
 const shopService = require('../../services/shopService');
 const RewardRedemption = require('../../models/RewardRedemption');
 const VocabActivity = require('../../models/VocabActivity');
+const classDuelService = require('../../services/classDuelService');
 const User = require('../../models/User');
 const ShopPurchase = require('../../models/ShopPurchase');
 const Duel = require('../../models/Duel');
@@ -163,6 +164,35 @@ router.post('/shop/redemptions/:id/resolve', auth, teacherOnly, async (req, res)
     if (r.status === 'ok') return res.json({ success: true, redemption: r.redemption });
     const msg = { not_found: 'Không tìm thấy yêu cầu.', invalid: 'Thao tác không hợp lệ.', already_resolved: 'Yêu cầu này đã được xử lý rồi.' }[r.status];
     res.status(r.status === 'not_found' ? 404 : 400).json({ success: false, message: msg || 'Không thực hiện được.' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ── 🏫 Đấu lớp ───────────────────────────────────────────────────
+// GET (teachers see), POST { classA, classB, startDay, endDay, reward, note } and cancel (admins)
+router.get('/shop/class-duels', auth, teacherOnly, async (req, res) => {
+  try {
+    res.json({ success: true, duels: await classDuelService.list() });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+router.post('/shop/class-duels', auth, adminOnly, async (req, res) => {
+  try {
+    const by = (`${req.user.firstName || ''} ${req.user.lastName || ''}`.trim()) || req.user.username || '';
+    const r = await classDuelService.create(req.body || {}, by);
+    if (r.status !== 'ok') return res.status(400).json({ success: false, message: r.message });
+    res.json({ success: true, duel: r.duel });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+router.post('/shop/class-duels/:id/cancel', auth, adminOnly, async (req, res) => {
+  try {
+    const r = await classDuelService.cancel(req.params.id);
+    if (r.status !== 'ok') return res.status(404).json({ success: false, message: 'Không tìm thấy trận đang chờ / đang đấu.' });
+    res.json({ success: true });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

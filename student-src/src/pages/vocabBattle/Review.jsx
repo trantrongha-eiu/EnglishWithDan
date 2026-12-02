@@ -79,7 +79,7 @@ export default function Review({ id }) {
         {items.map((it) => (
           <div key={it.i} className={`vb-ri ${it.frac === 1 ? 'ok' : it.frac > 0 ? 'part' : 'bad'}`}>
             <div className="vb-ri-head">
-              <span>{TYPE_EMOJI[it.type]} {it.label}</span>
+              <span>{TYPE_EMOJI[it.type]} {it.label}{it.items?.length ? <small className="vb-ri-items" title="Vật phẩm đã dùng ở câu này">{it.items.map((k) => ({ bTime: ' ⏳', bFifty: ' 🪄' }[k] || '')).join('')}</small> : null}</span>
               <span className="vb-ri-pts">{it.timeout ? '⏰' : it.frac === 1 ? '✅' : it.frac > 0 ? '🟡' : '❌'} +{it.pts}</span>
             </div>
             {it.image && <img className="vb-ri-img" src={it.image} alt="" loading="lazy" />}

@@ -59,6 +59,23 @@ const ITEMS = [
     description: 'Cho linh thú đang đi dạo ăn một chiếc bánh: +10 điểm kinh nghiệm (XP) để bé lên cấp nhanh hơn.',
     usage: 'manual',
   },
+  // 🎒 Vật phẩm đấu trường — used inside an Đấu trường từ vựng room
+  // (services/vocabBattleService.js useItem; rules: constants/vocabBattle.js).
+  {
+    key: 'bTime', name: 'Đồng Hồ Cát', emoji: '⏳', price: 12,
+    description: 'Dùng trong Đấu trường từ vựng: thêm 10 giây cho câu đang làm (tối đa 2 lần mỗi trận).',
+    usage: 'battle',
+  },
+  {
+    key: 'bFifty', name: 'Bùa 50/50', emoji: '🪄', price: 15,
+    description: 'Dùng trong Đấu trường từ vựng: xoá 2 đáp án sai của câu trắc nghiệm (tối đa 2 lần mỗi trận).',
+    usage: 'battle',
+  },
+  {
+    key: 'bLife', name: 'Tim Dự Phòng', emoji: '❤️', price: 20,
+    description: 'Dùng trong Nối chữ: thêm 1 mạng giữa trận (1 lần mỗi trận).',
+    usage: 'battle',
+  },
 ];
 
 // Búa Hi Vọng tuning.
@@ -234,7 +251,7 @@ for (const pet of PETS) pet.skill = petSkill(pet);
 
 // What a 🎁 Quà linh thú can drop on top of its 🔥 ([key, weight]). A Khiên
 // Băng already at the cap turns into a cake.
-const GIFT_DROPS = [['cake', 3], ['towel', 2], ['cloak', 2], ['lens', 2], ['petTreat', 2], ['hopeHammer', 1], ['iceShield', 1]];
+const GIFT_DROPS = [['cake', 3], ['towel', 2], ['cloak', 2], ['lens', 2], ['petTreat', 2], ['bTime', 1], ['bFifty', 1], ['hopeHammer', 1], ['iceShield', 1]];
 
 // ── 🎨 Đồ trang trí ──────────────────────────────────────────────────
 // Bought once, kept forever, one equipped per slot (User.cosmetics,

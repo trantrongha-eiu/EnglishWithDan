@@ -527,3 +527,17 @@
 @media (prefers-reduced-motion: reduce) {
   .vb-secs.low, .vb-chain-p.turn { animation: none; }
 }
+
+/* 🎒 Vật phẩm đấu trường (QuizRun / Chain) */
+.vb-items { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+.vb-item {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px;
+  border: 2px solid var(--vb-ink, #1f2937); background: var(--surface, #fff); color: var(--text);
+  font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  box-shadow: 2px 2px 0 var(--vb-ink, #1f2937); transition: transform .12s;
+}
+.vb-item small { font-weight: 700; opacity: .7; }
+.vb-item:hover:not(:disabled) { transform: translate(-1px, -1px); }
+.vb-item:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.vb-opt.gone { opacity: .18; text-decoration: line-through; filter: grayscale(1); }
+.vb-ri-items { margin-left: 4px; }
