@@ -35,6 +35,9 @@ const { normalizeParts, partsFilter, scaledCorrect } = require('../utils/partSel
 const warmUpUtil = require('../utils/listeningWarmUp');
 const transcriptTiming = require('./transcriptTimingService');
 const { questionTypesOf } = require('../utils/questionTypes');
+const { createTtlCache } = require('../utils/ttlCache');
+
+const practiceListCache = createTtlCache(60 * 1000);
 const { isFlameRole } = require('../constants/shop');
 const { toStudentWarmUp } = warmUpUtil;
 
@@ -436,29 +439,48 @@ async function getAdminAttemptsStats(testId) {
 // ── Practice sections (student-facing list + admin CRUD) ────────────────
 async function listPracticeSections(query, userId) {
   const isActualTest = query.actualTest === 'true';
-  let filter;
-  if (isActualTest) {
-    filter = { isActualTest: true, isActive: true, ...NOT_COURSE };
-  } else if (query.part === 'all') {
-    // Bài lẻ default view: every section from all 4 parts mixed.
-    filter = { partNumber: { $in: [1, 2, 3, 4] }, isActive: true, ...NOT_COURSE };
-  } else {
+  let key;
+  if (isActualTest) key = 'actual';
+  else if (query.part === 'all') key = 'all';
+  else {
     const part = parseInt(query.part);
     if (![1, 2, 3, 4].includes(part)) {
       const err = new Error('Part không hợp lệ (1–4)');
       err.status = 400;
       throw err;
     }
-    filter = { partNumber: part, isActive: true, ...NOT_COURSE };
+    key = String(part);
   }
+  // The card list is the same for every student (only doneMap is theirs).
+  const safe = await practiceListCache.get(key, () => loadPracticeSectionCards(key));
+  const sectionIds = safe.map(s => s._id);
+  const attemptStats = await ListeningPracticeAttempt.aggregate([
+    { $match: { userId, sectionId: { $in: sectionIds }, ...COUNTABLE_ATTEMPT } },
+    { $sort: { submittedAt: 1 } },
+    { $group: { _id: '$sectionId', count: { $sum: 1 }, lastScore: { $last: '$correctCount' }, lastTotal: { $last: '$totalQuestions' } } }
+  ]);
+  const doneMap = {};
+  attemptStats.forEach(a => { doneMap[a._id.toString()] = { count: a.count, lastScore: a.lastScore, lastTotal: a.lastTotal }; });
+  return { sections: safe, doneMap };
+}
+
+async function loadPracticeSectionCards(key) {
+  const filter = key === 'actual' ? { isActualTest: true, isActive: true, ...NOT_COURSE }
+    // Bài lẻ default view: every section from all 4 parts mixed.
+    : key === 'all' ? { partNumber: { $in: [1, 2, 3, 4] }, isActive: true, ...NOT_COURSE }
+    : { partNumber: Number(key), isActive: true, ...NOT_COURSE };
   // Title A–Z, case-insensitive, numbers in numeric order ("Test 2" before
   // "Test 10") — same collation as listStudentTests.
   const sections = await ListeningSection.find(filter)
-    .select('_id partNumber title description audioDuration isActualTest questionRange questionGroups gapFillPublished warmUpPublished thumbnailUrl')
+    // Only what a card + the "Dạng câu hỏi" filter read. Whole questionGroups
+    // dragged every option + explanation along (~4 MB for 'all', most of a
+    // minute before the Bài lẻ list showed).
+    .select('_id partNumber title description audioDuration isActualTest questionRange gapFillPublished warmUpPublished thumbnailUrl '
+      + 'questionGroups.groupType questionGroups.groupTitle questionGroups.instruction questionGroups.questions.questionNumber questionGroups.questions.type')
     .sort({ title: 1 })
     .collation({ locale: 'en', numericOrdering: true })
     .lean();
-  const safe = sections.map(s => ({
+  return sections.map(s => ({
     _id: s._id,
     partNumber: s.partNumber,
     isActualTest: s.isActualTest === true,
@@ -477,15 +499,6 @@ async function listPracticeSections(query, userId) {
     hasWarmUp: s.warmUpPublished === true,
     thumbnail: toCardThumbnail(s.thumbnailUrl),
   }));
-  const sectionIds = sections.map(s => s._id);
-  const attemptStats = await ListeningPracticeAttempt.aggregate([
-    { $match: { userId, sectionId: { $in: sectionIds }, ...COUNTABLE_ATTEMPT } },
-    { $sort: { submittedAt: 1 } },
-    { $group: { _id: '$sectionId', count: { $sum: 1 }, lastScore: { $last: '$correctCount' }, lastTotal: { $last: '$totalQuestions' } } }
-  ]);
-  const doneMap = {};
-  attemptStats.forEach(a => { doneMap[a._id.toString()] = { count: a.count, lastScore: a.lastScore, lastTotal: a.lastTotal }; });
-  return { sections: safe, doneMap };
 }
 
 async function getPracticeSectionById(id) {

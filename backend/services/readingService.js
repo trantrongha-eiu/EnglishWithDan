@@ -23,6 +23,9 @@ const { disqualifiedAnswerFilter } = require('./proctorPolicy');
 const { toCardThumbnail } = require('../utils/cardThumbnail');
 const { normalizeParts, partsFilter, scaledCorrect } = require('../utils/partSelection');
 const { questionTypesOf } = require('../utils/questionTypes');
+const { createTtlCache } = require('../utils/ttlCache');
+
+const practiceListCache = createTtlCache(60 * 1000);
 const { isFlameRole } = require('../constants/shop');
 
 // Mongoose `.select()` string that strips a passage's answer key
@@ -487,7 +490,9 @@ async function getHistory(userId, limit = 50) {
   return { history, total };
 }
 
-async function listPracticePassages(category, userId) {
+// The card list itself is the same for every student (only doneMap is
+// theirs), so it is cached for a minute per category.
+async function loadPracticePassageCards(category) {
   // 'all' = Bài lẻ default view: every passage from Passage 1–3, newest first.
   const filter = category === 'actual-test' ? { isActualTest: true, isActive: true, ...NOT_COURSE }
     : category === 'all' ? { category: { $in: ['passage1', 'passage2', 'passage3'] }, isActive: true, ...NOT_COURSE }
@@ -497,12 +502,18 @@ async function listPracticePassages(category, userId) {
   const passages = await Passage.aggregate([
     { $match: filter },
     { $project: {
-      title: 1, category: 1, isActualTest: 1, source: 1, questionRange: 1, questionGroups: 1, questions: 1, thumbnailUrl: 1,
+      // Only what a card + the "Dạng câu hỏi" filter read. Whole
+      // questionGroups dragged every option + explanation along (~6.5 MB for
+      // 'all', over a minute before the Bài lẻ list showed).
+      title: 1, category: 1, isActualTest: 1, source: 1, questionRange: 1, thumbnailUrl: 1,
+      'questionGroups.groupType': 1, 'questionGroups.groupTitle': 1, 'questionGroups.instruction': 1,
+      'questionGroups.questions.questionNumber': 1, 'questionGroups.questions.type': 1,
+      'questions.questionNumber': 1,
       firstImg: { $regexFind: { input: { $ifNull: ['$content', ''] }, regex: '<img[^>]*\\ssrc="([^"]+)"' } },
     } },
     ...(category === 'all' ? [{ $sort: { _id: -1 } }] : []),
   ]);
-  const safePassages = passages.map(p => ({
+  return passages.map(p => ({
     _id: p._id, title: p.title, category: p.category, questionRange: p.questionRange,
     isActualTest: p.isActualTest === true,
     source: p.source || '',
@@ -516,7 +527,10 @@ async function listPracticePassages(category, userId) {
       questions: (g.questions || []).map(q => ({ questionNumber: q.questionNumber, type: q.type }))
     }))
   }));
+}
 
+async function listPracticePassages(category, userId) {
+  const safePassages = await practiceListCache.get(category, () => loadPracticePassageCards(category));
   const passageIds = safePassages.map(p => p._id);
   const attemptStats = await ReadingPracticeAttempt.aggregate([
     { $match: { userId, passageId: { $in: passageIds }, ...COUNTABLE_ATTEMPT } },
