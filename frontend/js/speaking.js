@@ -239,7 +239,7 @@ function showScreen(id) {
   if (window.MockTest && window.MockTest.active() && window.MockTest.params().skill === 'speaking') {
     // Mandatory screen share first — no exam clock runs behind its prompt.
     if (window.MockTest.ready) await window.MockTest.ready();
-    await startSpeakingMockQuestion();
+    await startSpeakingMockSession();
     return;
   }
 
@@ -490,6 +490,11 @@ function renderTopicIndex(questions, emptyMessage) {
   } else {
     order.forEach(t => { html += row(t); });
   }
+  // The same order the student sees — what "Câu sau / Topic sau" walk.
+  const shownTopics = showGroups
+    ? state.groups.flatMap(g => g.topics.filter(t => byTopic.has(t)))
+    : order;
+  state.navTopics = shownTopics.map(t => ({ topic: t, questions: byTopic.get(t) || [] }));
   list.innerHTML = html;
   list.querySelectorAll('.topic-row').forEach(el => {
     el.addEventListener('click', () => scrollToTopicCard(el.dataset.topic));
@@ -627,6 +632,24 @@ async function openQuestionById(qid) {
   }
 }
 
+// From a review's "Luyện lại câu yếu nhất": open the practice screen on that
+// question's own Part + topic list (so "Câu sau / Topic sau" work there too).
+async function openPracticeForQuestion(qid) {
+  showScreen('screen-practice');
+  try {
+    const data = await apiFetch(`/api/speaking/questions?questionId=${encodeURIComponent(qid)}`);
+    const q = data.question || (data.questions && data.questions[0]);
+    if (!q) throw new Error('question not found');
+    if (!state.practiceInited) await initPractice({ part: String(q.part), topic: q.topic });
+    else if (String(state.partFilter) !== String(q.part)) await setPartFilter(String(q.part), document.getElementById('ptab-' + q.part));
+    const fresh = (state.navTopics || []).flatMap(t => t.questions).find(x => String(x._id) === String(q._id));
+    selectQuestion(fresh || q);
+  } catch (e) {
+    console.error('openPracticeForQuestion:', e);
+    showToast('Không mở được câu hỏi này — có thể đã bị xoá.', 'error');
+  }
+}
+
 // Homework "Speaking (Theo topic)" — the server returns the whole set (a
 // Part 1 topic's questions, or a Part 2 card + its topic's Part 3), shown in
 // the same preview as "Luyện topic này" and then run in one go. The run's
@@ -662,6 +685,7 @@ function selectQuestion(q, itemEl) {
 
   setQuestion(q);
   resetPractice();
+  renderQuestionNav(q);
 
   // Show practice content
   document.getElementById('topic-feed').style.display       = 'none';
@@ -673,7 +697,106 @@ function selectQuestion(q, itemEl) {
   }
 }
 
-// Full mock test — Speaking step. Loads the one assigned Part 2 cue card
+// ── "Câu trước / Câu sau · Topic trước / Topic sau" on a single question ──
+// Walks the list the student opened the question from (state.navTopics, in
+// the order shown in the sidebar — search / "Ẩn câu đã trả lời" respected).
+// "Câu sau" on a topic's last question carries on into the next topic.
+function _navPosition(q) {
+  const topics = state.navTopics || [];
+  const ti = topics.findIndex(t => t.topic === (q && q.topic));
+  if (ti === -1) return null;
+  const qi = topics[ti].questions.findIndex(x => String(x._id) === String(q._id));
+  return qi === -1 ? null : { ti, qi, topics };
+}
+
+function renderQuestionNav(q) {
+  const nav = document.getElementById('sp-qnav');
+  if (!nav) return;
+  const pos = _mockMode ? null : _navPosition(q);
+  nav.hidden = !pos;
+  if (!pos) return;
+  const { ti, qi, topics } = pos;
+  const n = topics[ti].questions.length;
+  const lastTopic = ti === topics.length - 1;
+  document.getElementById('sp-qnav-pos').textContent = `Câu ${qi + 1}/${n} · ${topics[ti].topic}`;
+  document.getElementById('sp-qnav-prev').disabled = ti === 0 && qi === 0;
+  document.getElementById('sp-qnav-next').disabled = lastTopic && qi === n - 1;
+  document.getElementById('sp-qnav-prev-topic').disabled = ti === 0;
+  document.getElementById('sp-qnav-next-topic').disabled = lastTopic;
+}
+
+function _navGo(target) {
+  if (!target) return;
+  if (state.isRecording || _audioOnlyRecording || state._recordBusy || _audioOnlyBusy) {
+    showToast('Hãy bấm "Dừng" để kết thúc ghi âm trước khi chuyển câu.', 'warn');
+    return;
+  }
+  const box = Array.from(document.querySelectorAll('.tc-qbox')).find(el => el.dataset.id === String(target._id));
+  selectQuestion(target, box || undefined);
+  document.getElementById('question-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function gotoAdjacentQuestion(delta) {
+  const pos = _navPosition(state.currentQuestion);
+  if (!pos) return;
+  const flat = pos.topics.flatMap(t => t.questions);
+  const at = flat.findIndex(x => String(x._id) === String(state.currentQuestion._id));
+  _navGo(flat[at + delta]);
+}
+
+function gotoAdjacentTopic(delta) {
+  const pos = _navPosition(state.currentQuestion);
+  if (!pos) return;
+  const t = pos.topics[pos.ti + delta];
+  _navGo(t && t.questions[0]);
+}
+window.gotoAdjacentQuestion = gotoAdjacentQuestion;
+window.gotoAdjacentTopic = gotoAdjacentTopic;
+
+// Full mock test — Speaking step (since 2026-12-02): a full 3-part test like
+// the Speaking page's "Thi thử full" — Part 1 (3 topics) → the run's Part 2
+// cue card → Part 3 on its topic, fixed server-side on first open
+// (GET /api/mock-test/current/speaking-queue), run on the same multi-question
+// engine and graded as a session. The examiner starts after one tap (the
+// browser only lets audio/mic start from a click). Falls back to the old
+// single cue card if the queue can't be loaded.
+async function startSpeakingMockSession() {
+  _mockMode = true;
+  state.practiceInited = true; // keep initPractice()/loadTopics() from running
+  if (window.MockTest) window.MockTest.showBanner('speaking');
+  let queue = [];
+  try {
+    const d = await apiFetch('/api/mock-test/current/speaking-queue');
+    queue = (d.questions || []).filter(q => q && q.question);
+  } catch (e) {
+    console.error('startSpeakingMockSession:', e);
+  }
+  if (!queue.length) { await startSpeakingMockQuestion(); return; }
+
+  const counts = [1, 2, 3].map(p => queue.filter(q => q.part === p).length);
+  showScreen('screen-sequential');
+  document.getElementById('seq-body')?.style.setProperty('display', 'none');
+  const gate = document.createElement('div');
+  gate.className = 'ssr';
+  gate.id = 'mock-speaking-gate';
+  gate.innerHTML = `<section class="ssr-card ssr-wait" style="max-width:620px;margin:40px auto">
+      <div style="font-size:40px">🎙️</div>
+      <h2 class="ssr-wait-title">Phần thi Speaking — đủ 3 Part như thi thật</h2>
+      <p class="ssr-wait-text">Part 1: ${counts[0]} câu · Part 2: ${counts[1]} cue card (1 phút chuẩn bị, nói tối đa 2 phút) · Part 3: ${counts[2]} câu.<br>
+      Giám khảo đọc từng câu hỏi, bạn trả lời ngay sau khi nghe. Mỗi câu được ghi âm để AI chấm từng câu và giáo viên nghe lại.</p>
+      <button type="button" class="ssr-next-btn" id="mock-speaking-start" style="margin-top:18px">Bắt đầu phần Speaking</button>
+    </section>`;
+  document.getElementById('screen-sequential')?.prepend(gate);
+  document.getElementById('mock-speaking-start')?.addEventListener('click', () => {
+    gate.remove();
+    state.seqIsFullMock = true;
+    state.seqFromHomework = false;
+    state._seqMockStep = true;
+    beginSeqRun(queue, 'Bài thi thử — Speaking (Part 1 · 2 · 3)');
+  }, { once: true });
+}
+
+// Full mock test — Speaking step (fallback). Loads the one assigned Part 2 cue card
 // and drops the student straight into the recording UI, with the question
 // browser/filters hidden so they can't swap questions mid-exam.
 async function startSpeakingMockQuestion() {
@@ -2906,6 +3029,22 @@ function seqClipNeedsTranscript(ans, blob) {
   return blob._voicedMs == null ? blob.size >= SEQ_MIN_UNMEASURED_BYTES : blob._voicedMs >= SEQ_MIN_VOICED_MS;
 }
 
+// The server's verbatim Whisper transcript of this answer, with per-word
+// timings: it is what the session is graded on (the browser's live
+// speech-to-text drops "uh"/"um"/repeats, which made Fluency look better than
+// it was) and what the review's karaoke follows. Kept only when it plausibly
+// covers the answer — a Whisper text far shorter than the live one means
+// Whisper missed most of it, so the live text stays (no timings then).
+function _seqAdoptWhisper(ans, whisper) {
+  if (!ans || !whisper || !whisper.text || !Array.isArray(whisper.words) || !whisper.words.length) return;
+  const live = _wordCount(ans.transcript);
+  const heard = _wordCount(whisper.text);
+  if (live >= 6 && heard < live * 0.5) return;
+  if (ans.transcript && ans.transcript !== whisper.text) ans.liveTranscript = ans.transcript;
+  ans.transcript = whisper.text;
+  ans.words = whisper.words;
+}
+
 // Stop this question's recording and upload it (POST /api/speaking/clip) in
 // the background while the student goes on; finishSequentialSession waits
 // for these before grading. Answers with no usable live transcript come back
@@ -2928,6 +3067,7 @@ async function _seqUploadClip(ansIdx) {
       const d = await apiFetch('/api/speaking/clip', { method: 'POST', body: fd });
       if (d && d.url) ans.audioUrl = d.url;
       if (transcribe && d && d.transcript) ans.transcript = d.transcript;
+      _seqAdoptWhisper(ans, d && d.whisper);
       return;
     } catch (e) {
       console.warn('_seqUploadClip:', e && e.message);
@@ -3177,6 +3317,20 @@ function confirmSeqAnswer({ autoSkipped = false } = {}) {
 // already finished (results screen showing, seqActive is false), there's
 // nothing left to lose, so exit immediately without nagging.
 function confirmExitSequential() {
+  // Mock test: leaving is not an option — offer to hand in what's answered.
+  if (state._seqMockStep && window.MockTest && window.MockTest.active()) {
+    if (!state.seqActive) return;
+    confirmDialog(
+      'Nộp phần Speaking ngay?',
+      'Câu đang trả lời sẽ được ghi nhận; các câu còn lại bị bỏ qua và AI chấm phần đã nói.',
+      () => {
+        state.seqQueue = state.seqQueue.slice(0, state.seqIndex + 1);
+        confirmSeqAnswer();
+      },
+      { confirmLabel: 'Nộp bài', confirmClass: 'btn-danger' }
+    );
+    return;
+  }
   if (!state.seqActive) { exitSequentialSession(); return; }
   confirmDialog(
     'Thoát bài thi thử?',
@@ -3284,6 +3438,14 @@ async function finishSequentialSession() {
   // a false "AI failed" error) before the server's own fallback finished.
   const _ctrl = new AbortController();
   const _killer = setTimeout(() => _ctrl.abort(), 90000);
+  // Every answer (said or skipped), with its verbatim text + word timings —
+  // the server grades the run as a session (per-answer review) in the
+  // background and answers 202 at once; the review is polled below.
+  const answers = state.seqAnswers.map((a, i) => ({
+    index: i, part: a.part, questionId: a.questionId || '', question: a.question || '',
+    transcript: a.transcript || '', words: Array.isArray(a.words) ? a.words : [],
+  }));
+  const isMockStep = !!(state._seqMockStep && window.MockTest && window.MockTest.active());
 
   try {
     const data = await apiFetch('/api/speaking/analyze', {
@@ -3298,9 +3460,25 @@ async function finishSequentialSession() {
         sessionQuestionIds,
         answeredQuestionIds,
         audioClips,
+        answers,
+        ...(isMockStep ? { mock: true } : {}),
       }),
     });
     clearTimeout(_killer);
+    if (data.grading && data.attemptId) {
+      if (isMockStep) {
+        state._mockSpeakingAttemptId = data.attemptId;
+        _ensureSpeakingMockFinish();
+      }
+      const graded = await _awaitSessionGrade(data.attemptId);
+      _stopFeedbackLoadingMessages();
+      if (loadingEl)    loadingEl.style.display    = 'none';
+      if (feedbackBody) feedbackBody.style.display = 'block';
+      // The mock's own "Hoàn tất bài thi thử" pill is the only way on.
+      if (actionsEl)    actionsEl.style.display    = isMockStep ? 'none' : 'flex';
+      _showSessionOutcome(graded, data.attemptId, questionLabel, homeworkNote);
+      return;
+    }
     _stopFeedbackLoadingMessages();
     if (loadingEl)    loadingEl.style.display    = 'none';
     if (feedbackBody) feedbackBody.style.display = 'block';
@@ -3336,6 +3514,9 @@ async function finishSequentialSession() {
   } catch (e) {
     clearTimeout(_killer);
     console.error('finishSequentialSession:', e);
+    // A mock must never trap the student: the finish pill submits without
+    // an AI grade (/mock-submit) — the teacher can still grade by ear.
+    if (isMockStep) _ensureSpeakingMockFinish();
     _stopFeedbackLoadingMessages();
     if (loadingEl) loadingEl.style.display = 'none';
     const aborted = e && (e.name === 'AbortError' || /abort/i.test(e.message || ''));
@@ -3350,6 +3531,70 @@ async function finishSequentialSession() {
     if (actionsEl) actionsEl.style.display = 'flex';
     showToast(msg, 'error');
   }
+}
+
+// ── Session grade polling (POST /analyze answered 202 { grading }) ──────
+// Returns { status: 'analyzed'|'error'|'queued'|'gone'|'timeout', attempt }.
+const SESSION_POLL_MS = 4000;
+const SESSION_POLL_MAX_MS = 6 * 60 * 1000;
+async function _awaitSessionGrade(attemptId) {
+  const started = Date.now();
+  const textEl = document.getElementById('seq-feedback-loading-text');
+  for (;;) {
+    await new Promise(r => setTimeout(r, SESSION_POLL_MS));
+    const secs = Math.round((Date.now() - started) / 1000);
+    if (textEl && secs > 20) textEl.textContent = `AI đang nghe lại từng câu và chấm cả bài… (${secs}s — bài dài có thể mất 1–2 phút)`;
+    let attempt;
+    try {
+      attempt = (await apiFetch(`/api/speaking/attempts/${encodeURIComponent(attemptId)}`)).attempt;
+    } catch (e) {
+      if (e && e.status === 404) return { status: 'gone' };
+      if (Date.now() - started > SESSION_POLL_MAX_MS) return { status: 'timeout' };
+      continue; // a network blip — keep waiting
+    }
+    if (attempt.status === 'analyzed') return { status: 'analyzed', attempt };
+    if (attempt.status === 'error') return { status: 'error', attempt };
+    if (attempt.gradingQueued) return { status: 'queued', attempt };
+    if (Date.now() - started > SESSION_POLL_MAX_MS) return { status: 'timeout', attempt };
+  }
+}
+
+function _showSessionOutcome(graded, attemptId, questionLabel, homeworkNote) {
+  const body = document.getElementById('seq-feedback-body');
+  if (!body) return;
+  const note = (html) => { body.innerHTML = (homeworkNote || '') + html; };
+  if (graded.status === 'analyzed' && window.SpeakingSessionReview) {
+    body.innerHTML = (homeworkNote || '') + '<div id="seq-session-review"></div>';
+    window.SpeakingSessionReview.render(document.getElementById('seq-session-review'), graded.attempt, {
+      apiFetch,
+      onPractice: _mockMode ? null : (qid) => { exitSequentialSession(); openPracticeForQuestion(qid); },
+      hidePractice: _mockMode,
+    });
+    setupDictionaryDouble('seq-feedback-body', 'speaking-seq-feedback');
+    if (window.EWSLearning && window.EWSLearning.consumeStart('speaking')) {
+      window.EWSLearning.showReviewPopup('speaking', {
+        emoji: '🗣️', scoreLabel: 'Hoàn thành buổi luyện',
+        nextAction: 'Xem lại nhận xét AI ở trên, rồi tiếp tục lộ trình.',
+      });
+    }
+    if (_mockMode && window.MockTest && window.MockTest.active()) toast('Đã chấm xong Speaking — bấm "Hoàn tất bài thi thử" để xem kết quả.', 'success', 7000);
+    return;
+  }
+  if (graded.status === 'gone') {
+    note(`<div class="fb-card"><p class="fb-card-text">Không phát hiện được câu trả lời nào trong bản ghi — hãy kiểm tra micro rồi luyện lại nhé.</p></div>`);
+    return;
+  }
+  if (graded.status === 'error') {
+    note(`<div class="fb-card"><p class="fb-card-text">AI chưa chấm được buổi này. Bài nói đã được lưu — vào <b>Lịch sử</b> và bấm "Thử chấm lại" khi rảnh.</p></div>`);
+    return;
+  }
+  // queued / still running: the band arrives in History + the inbox.
+  note(`<div class="feedback-queued" role="status">
+    <div class="feedback-queued-icon"><i class="fas fa-hourglass-half"></i></div>
+    <div><div class="feedback-queued-title">AI đang xử lý — điểm sẽ được gửi sau</div>
+    <div class="feedback-queued-text">Bài nói của bạn đã được lưu; khi chấm xong, điểm và phần nhận xét từng câu sẽ có trong mục Lịch sử và hộp thư.</div></div>
+  </div>`);
+  _watchQueuedAttempt(attemptId, questionLabel);
 }
 
 // Re-run the whole-session grading after a failed/aborted finishSequentialSession()
@@ -3617,6 +3862,23 @@ async function openHistoryModal(attempt) {
 
   const isFullMock = attempt.topic === 'Full Mock Test';
   if (title) title.textContent = isFullMock ? 'Bài thi thử Speaking đầy đủ' : `Part ${attempt.part} · ${attempt.topic || 'Speaking'}`;
+
+  // A multi-question session graded as a session: the per-answer review
+  // (bands, struck-through mistakes, karaoke audio). The history list leaves
+  // out the word timings, so the full attempt is loaded first.
+  if (attempt.status === 'analyzed' && window.SpeakingSessionReview && window.SpeakingSessionReview.hasSessionReview(attempt)
+      && (attempt.aiFeedback?.answerReviews || []).length) {
+    body.innerHTML = '<div class="ssr-wait"><span class="ssr-dots"><i></i><i></i><i></i></span><p class="ssr-wait-text">Đang mở bài…</p></div>';
+    if (modal) modal.classList.add('open');
+    let full = attempt;
+    try { full = (await apiFetch(`/api/speaking/attempts/${encodeURIComponent(attempt._id)}`)).attempt || attempt; } catch (_) {}
+    body.innerHTML = `${_teacherReviewCard(full.teacherReview)}<div id="history-session-review"></div>`;
+    window.SpeakingSessionReview.render(document.getElementById('history-session-review'), full, {
+      apiFetch,
+      onPractice: (qid) => { closeHistoryModal(); openPracticeForQuestion(qid); },
+    });
+    return;
+  }
 
   const fb   = attempt.aiFeedback || {};
   const band = fb.overallBand || 0;

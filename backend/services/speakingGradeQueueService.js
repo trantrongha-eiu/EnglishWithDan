@@ -50,7 +50,7 @@ async function notify(userId, subject, body) {
  * Queue a pending attempt for a later grade. `audio` is the multer file
  * ({ buffer, mimetype }) or null. Never throws — returns true when queued.
  */
-async function enqueue(attemptId, { userId, questionText, transcript, part, durationSec, audio }) {
+async function enqueue(attemptId, { userId, questionText, transcript, part, durationSec, audio, session = false }) {
   try {
     await SpeakingGradeJob.create({
       attemptId, userId,
@@ -60,6 +60,7 @@ async function enqueue(attemptId, { userId, questionText, transcript, part, dura
       durationSec: Number(durationSec) || 0,
       audio: audio && audio.buffer && audio.buffer.length ? audio.buffer : undefined,
       audioMimeType: (audio && audio.mimetype) || '',
+      session: !!session,
       nextRunAt: new Date(Date.now() + BACKOFF_MIN[0] * 60 * 1000),
     });
     // Keeps attemptTimeoutSweep from flipping it to 'error' while it waits.
@@ -76,7 +77,12 @@ function shortQuestion(q) {
   return s.length > 90 ? s.slice(0, 89) + '…' : s;
 }
 
-async function runJob(job) {
+async function gradeJob(job) {
+  if (job.session) {
+    const attempt = await SpeakingAttempt.findById(job.attemptId).select('question part duration sessionAnswers').lean();
+    const answers = (attempt && attempt.sessionAnswers) || [];
+    return speakingService.gradeSpeakingSession(job.questionText || attempt?.question, answers, job.part, job.durationSec);
+  }
   const audio = job.audio && job.audio.length
     ? speakingService.normalizeAudioForGemini(job.audio, job.audioMimeType)
     : null;
@@ -89,10 +95,22 @@ async function runJob(job) {
     if (!audio || !String(job.transcript || '').trim() || err.isOverloaded) throw err;
     feedback = await speakingService.gradeSpeaking(job.questionText, job.transcript, job.part, null, job.durationSec);
   }
+  return feedback;
+}
+
+async function runJob(job) {
+  const feedback = await gradeJob(job);
 
   const q = shortQuestion(job.questionText);
   if (feedback.noGenuineAnswer) {
-    await speakingService.discardPendingAttempt(job.attemptId);
+    // A session (possibly a mock test step) keeps its row + recordings for
+    // the teacher; a single answer is dropped as before.
+    if (job.session) {
+      await speakingService.markAttemptError(job.attemptId);
+      await SpeakingAttempt.updateOne({ _id: job.attemptId }, { $set: { gradingQueued: false } });
+    } else {
+      await speakingService.discardPendingAttempt(job.attemptId);
+    }
     await notify(job.userId, 'Speaking: không phát hiện câu trả lời',
       `AI đã nghe lại bài nói cho câu "${q}" nhưng không phát hiện được nội dung trả lời (có thể micro không thu được tiếng). Hãy kiểm tra micro và luyện lại câu này nhé.`);
     return;

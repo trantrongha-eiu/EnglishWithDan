@@ -109,6 +109,7 @@ router.post('/sample-answer',   auth, premiumOnly, sampleAnswerLimiter, speakCtr
 router.post('/hints',           auth, premiumOnly, hintsLimiter, speakCtrl.hints);
 router.post('/improve',         auth, premiumOnly, improveLimiter, speakCtrl.improveAnswer);
 router.get('/history',          auth,              speakCtrl.getHistory);   // free users vẫn xem được lịch sử cũ
+router.get('/attempts/:attemptId', auth,            speakCtrl.getAttempt);
 router.get('/materials',        auth, premiumOnly, speakCtrl.getMaterials);
 router.get('/material-filters', auth, premiumOnly, speakCtrl.getMaterialFilters);
 

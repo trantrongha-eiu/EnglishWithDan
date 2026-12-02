@@ -386,7 +386,83 @@ const CRITERION_SCHEMA = `{
 // produces a constraint that has too many states for serving"). Item counts
 // and level values are enforced afterwards by speakingScoringV2 instead.
 // Groq/Mistral fallbacks get the text schema only.
-function speakingResponseSchema(hasAudio) {
+// ── Multi-question session review (speaking-session-v1) ─────────────────
+// A Part 1 topic run / Part 2+3 / full mock is graded in ONE call: the usual
+// whole-performance analysis PLUS a short per-answer review (4 bands, a
+// one-line comment, the exact stretches to strike through + their fix) and
+// a concise per-criterion summary with sub-scores — what the student's
+// review screen shows. `opts.session` = [{ n, part, hasAudio, metrics }],
+// metrics measured from Whisper's word timings (services/speechWordTiming.js).
+// Sanitised in services/speakingSessionReview.js. No enum/maxItems in the
+// schema (Gemini rejects over-constrained schemas — see the 400 test).
+function sessionReviewSchema(obj, str) {
+  const band = { type: 'number' };
+  const nband = { type: ['number', 'null'] };
+  const sub = (props) => obj({ comment: str, ...props });
+  return {
+    answers: {
+      type: 'array',
+      items: obj({
+        n: { type: 'integer' },
+        bands: obj({ fluency: band, lexical: band, grammar: band, pronunciation: nband }),
+        comment: str,
+        edits: { type: 'array', items: obj({ quote: str, fix: str, type: str, note: str }) },
+      }),
+    },
+    criteriaSummary: obj({
+      fluencyCoherence: sub({ pauses: band, linkers: band, topicDevelopment: nband }),
+      lexicalResource: sub({ range: band, collocation: band, precision: band }),
+      grammaticalRangeAccuracy: sub({ range: band, accuracy: band }),
+      pronunciation: sub({ clarity: nband, wordEndings: nband, stressIntonation: nband }),
+    }),
+  };
+}
+
+function describeMetrics(m) {
+  if (!m) return 'no timing data';
+  return `${m.words} words in ${m.speechSec}s of speech (${m.wpm} wpm), ${m.longPauses} long pauses (≥1s, longest ${m.longestPause}s), `
+    + `${m.microPauses} micro-pauses (0.4–1s), ${m.fillers} fillers (uh/um/er), ${m.repeats} immediate word repeats`;
+}
+
+function sessionPromptBlock(session, hasAudio) {
+  const withAudio = session.filter(a => a.hasAudio).map(a => `A${a.n}`);
+  return `
+═══════════════════════════════════════════
+PER-ANSWER DATA (multi-question session)
+The transcripts below are VERBATIM machine transcriptions (Whisper) — hesitations like "uh", "um" and repeated words are really what the candidate said.
+${hasAudio && withAudio.length
+    ? `The candidate's recordings are attached in answer order, each preceded by a text label "Recording of A<n>". Recordings attached for: ${withAudio.join(', ')}. Grade Pronunciation of each answer from ITS recording; an answer without a recording gets pronunciation null.`
+    : 'No recordings are attached — every per-answer pronunciation is null.'}
+Measured from the word timings (facts — use them for Fluency instead of guessing):
+${session.map(a => `- A${a.n} (Part ${a.part}): ${describeMetrics(a.metrics)}`).join('\n')}
+Reference points: natural conversational pace is roughly 110–160 wpm; a Band 7+ speaker has few long pauses (well under 1 per 20s) and fillers that do not disrupt; frequent long pauses (several per answer) or many fillers point to Band 5–6 Fluency. Judge pauses that are clearly for searching language more harshly than pauses for ideas.`;
+}
+
+const SESSION_JSON_KEYS = `,
+  "answers": [
+    { "n": 1, "bands": { "fluency": 6.5, "lexical": 6.5, "grammar": 6.5, "pronunciation": 6.5 }, "comment": "",
+      "edits": [ { "quote": "", "fix": "", "type": "error", "note": "" } ] }
+  ],
+  "criteriaSummary": {
+    "fluencyCoherence":         { "comment": "", "pauses": 6.5, "linkers": 6.5, "topicDevelopment": 6.5 },
+    "lexicalResource":          { "comment": "", "range": 6.5, "collocation": 6.5, "precision": 6.5 },
+    "grammaticalRangeAccuracy": { "comment": "", "range": 6.5, "accuracy": 6.5 },
+    "pronunciation":            { "comment": "", "clarity": 6.5, "wordEndings": 6.5, "stressIntonation": 6.5 }
+  }`;
+
+const SESSION_RULES = `- answers: one item for EVERY answer An in the transcript (n = its number), in order. Skip only answers marked "(không trả lời)".
+  - bands: that single answer's own band for each criterion (whole/half bands). pronunciation: from that answer's recording, null when it has none.
+  - comment: ONE short Vietnamese sentence (max ~20 words) — the single most useful observation about this answer. Concise, concrete, no generic praise.
+  - edits: the candidate's real mistakes in THIS answer, max 6, ordered as they appear. Check EVERY clause for: verb form/tense ("I am currently live"), subject-verb agreement, articles, singular/plural ("my computers" for one), pronoun agreement ("play games … play it" → them), prepositions, word form, wrong word or collocation, unnatural phrasing ("I say that" → "I'd say"). A correct answer may have none — never invent one. quote = the SHORTEST verbatim stretch from this answer that CONTAINS the wrong word(s) (1-6 words, copied exactly, never from a question line); fix = the ONE corrected version of exactly that stretch, so replacing quote by fix gives a correct sentence — never alternatives with "/" or "or" ("" only when the words should simply be deleted); type "error" (grammar / wrong word / wrong form) or "unnatural" (understandable but not what a fluent speaker says); note = max ~12 Vietnamese words why. NEVER list hesitations (uh/um/er), repeated words or self-corrections as edits — those are Fluency, not edits. Ignore missing punctuation/capitals.
+- criteriaSummary: for each criterion a ONE-sentence Vietnamese comment (max ~25 words) summarising the whole session, plus sub-scores (whole/half bands):
+  - fluencyCoherence.pauses: from the measured long/micro pauses and fillers; linkers: range and natural use of discourse markers/linking; topicDevelopment: how well answers are extended and developed — null if the session has no Part 2 or Part 3 answer.
+  - lexicalResource.range / collocation / precision (right word for the meaning).
+  - grammaticalRangeAccuracy.range / accuracy.
+  - pronunciation.clarity / wordEndings (final consonants, -s/-ed endings) / stressIntonation — all null when no recording is attached.
+  The criterion bands in "criteria" stay the authoritative whole-performance bands; sub-scores and per-answer bands must be consistent with them (roughly averaging to them).
+`;
+
+function speakingResponseSchema(hasAudio, opts = {}) {
   const str = { type: 'string' };
   const strArr = () => ({ type: 'array', items: str });
   const lvl = str;
@@ -411,7 +487,7 @@ function speakingResponseSchema(hasAudio) {
   });
   const root = {
     noGenuineAnswer: { type: 'boolean' },
-    ...(hasAudio ? { transcript: str } : {}),
+    ...(hasAudio && !opts.session ? { transcript: str } : {}),
     criteria: obj({
       fluencyCoherence: base('number'),
       lexicalResource: base('number', {
@@ -434,6 +510,7 @@ function speakingResponseSchema(hasAudio) {
     partAnalysis: { type: 'array', items: obj({ part: { type: 'integer' }, comment: str }) },
     overallFeedback: str,
     priorityImprovements: strArr(),
+    ...(opts.session ? sessionReviewSchema(obj, str) : {}),
   };
   return obj(root);
 }
@@ -453,6 +530,7 @@ function buildSpeakingGradingPrompt(question, transcript, part, hasAudio = false
   // The Speaking page's topic / full-mock sessions send several answers in
   // one transcript as "Q1 (Part 1): …\nA1: …" blocks.
   const multiAnswer = /^Q\d+\s*\(Part\s*\d\)/im.test(String(transcript || ''));
+  const session = Array.isArray(opts.session) && opts.session.length ? opts.session : null;
   return `${SPEAKING_BAND_DESCRIPTORS}
 ${hasAudio ? PRONUNCIATION_AUDIO_RUBRIC : ''}
 
@@ -465,6 +543,7 @@ ${question}
 IELTS Part
 ${part}${multiAnswer ? '\n(The transcript contains SEVERAL questions and answers — "Qn (Part n)" is the examiner question, "An" the candidate\'s answer. Grade the whole performance, judge each answer against its own Part\'s expectations, never quote a question line as candidate language, and fill "partAnalysis".)' : ''}
 ${durationSec ? `\nCandidate speaking duration (from a live recording timer, NOT a word count): ${durationSec} seconds` : ''}
+${session ? sessionPromptBlock(session, hasAudio) : ''}
 
 Candidate Transcript${needTranscribe
     ? ' — NONE PROVIDED. Transcribe the attached audio recording yourself (verbatim, standard spelling, light punctuation, no timestamps or speaker labels) and grade from your own transcription.'
@@ -475,7 +554,7 @@ ${transcript}
 
 Return EXACTLY this JSON (these keys, no others):
 {
-  "noGenuineAnswer": false,${hasAudio ? '\n  "transcript": "",' : ''}
+  "noGenuineAnswer": false,${hasAudio && !session ? '\n  "transcript": "",' : ''}
   "criteria": {
     "fluencyCoherence": ${CRITERION_SCHEMA},
     "lexicalResource": ${CRITERION_SCHEMA.replace(/\n {4}}$/, `,
@@ -499,10 +578,10 @@ Return EXACTLY this JSON (these keys, no others):
   "memorisedLanguage": [{ "studentQuote": "", "note": "" }],
   "partAnalysis": [{ "part": 1, "comment": "" }],
   "overallFeedback": "",
-  "priorityImprovements": ["", "", ""]
+  "priorityImprovements": ["", "", ""]${session ? SESSION_JSON_KEYS : ''}
 }
 
-Rules:${hasAudio
+Rules:${hasAudio && !session
     ? `\n- transcript: ${needTranscribe
         ? 'your verbatim transcription of the attached audio (this is what grading is based on). If the audio is silent / unintelligible / has no real answer, set it to "".'
         : 'a lightly cleaned version of the candidate transcript above, corrected only where the attached audio makes the intended words unambiguous (fix mis-transcriptions, keep the candidate\'s own grammar/vocabulary). Never blank unless there is genuinely no speech.'}`
@@ -525,7 +604,7 @@ ${hasAudio
 - rangeLevel/accuracyLevel/flexibilityLevel/appropriacyLevel: one of "low", "moderate", "high" ("" when not applicable, e.g. accuracyLevel for fluency).
 - priorityImprovements: exactly the TOP 3 changes that would most help the candidate reach the next overall band, ordered by impact, concrete and tied to this answer (quote an example where useful).
 - overallFeedback: 2-3 sentences summarising the performance.
-${opts.compact ? `- COMPACT OUTPUT (strict — the response must stay short enough to finish): descriptorMatch 1 item, strengths 1, weaknesses 1, evidence 2, limitations at most 2, each lexical feature list at most 1 item, structures at most 3, feedback 2 short sentences, nextStep 1 sentence, overallFeedback 1-2 sentences. Keep every string brief.
+${session ? SESSION_RULES : ''}${opts.compact ? `- COMPACT OUTPUT (strict — the response must stay short enough to finish): descriptorMatch 1 item, strengths 1, weaknesses 1, evidence 2, limitations at most 2, each lexical feature list at most 1 item, structures at most 3, feedback 2 short sentences, nextStep 1 sentence, overallFeedback 1-2 sentences. Keep every string brief.
 ` : ''}${partNum === 2 && durationSec >= PART2_FULL_DURATION_SEC ? `- MINIMUM BAND FLOOR (Part 2): the candidate sustained speech for essentially the full 2-minute long turn (${durationSec}s). That alone already clears the Band 5-6 "able to keep going" fluency threshold, so the assessable criterion bands must average at least 5.5 (none below 5) even if other weaknesses are present — UNLESS the answer is not a genuine attempt (see below).\n` : ''}${(partNum === 1 || partNum === 3) ? `- MINIMUM BAND FLOOR (Part ${partNum}): if the answer has at least 3 complete sentences that genuinely address the question, the assessable criterion bands must average at least 5.5 (none below 5) even if other weaknesses are present — same "no genuine answer" exception.\n` : ''}- noGenuineAnswer: true ONLY when there is no real answer to grade (empty, just repeats the question, an explicit "no answer" placeholder, silence). Then set every band to 0 (pronunciation stays null without audio), leave every list empty, explain only in overallFeedback, and set priorityImprovements to ["Hãy trả lời câu hỏi để nhận đánh giá."].`;
 }
 
@@ -540,17 +619,27 @@ ${opts.compact ? `- COMPACT OUTPUT (strict — the response must stay short enou
  * buildSpeakingGradingPrompt (Part 2 full-length long turn / Part 1 answers
  * with 3+ on-topic sentences).
  */
-async function checkSpeaking(question, transcript, part = 1, audio = null, durationSec = 0, _attempt = 0, _model = MODEL) {
+// `audio` may also be an ARRAY of { data, mimeType, label } — a multi-question
+// session's per-answer recordings, each sent after a "Recording of A<n>"
+// text label (opts.session, see sessionPromptBlock).
+async function checkSpeaking(question, transcript, part = 1, audio = null, durationSec = 0, _attempt = 0, _model = MODEL, opts = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY chưa được cấu hình');
 
   const ai = new GoogleGenAI({ apiKey });
 
-  const hasAudio = !!(audio && audio.data);
-  const promptText = buildSpeakingGradingPrompt(question, transcript, part, hasAudio, durationSec);
-  const content = hasAudio
-    ? [{ text: promptText }, { inlineData: { mimeType: audio.mimeType || 'audio/webm', data: audio.data } }]
-    : promptText;
+  const clips = Array.isArray(audio) ? audio.filter(c => c && c.data) : (audio && audio.data ? [audio] : []);
+  const hasAudio = clips.length > 0;
+  const isSession = Array.isArray(opts.session) && opts.session.length > 0;
+  const promptText = buildSpeakingGradingPrompt(question, transcript, part, hasAudio, durationSec, { session: opts.session });
+  const content = !hasAudio
+    ? promptText
+    : Array.isArray(audio)
+      ? [{ text: promptText }, ...clips.flatMap(c => [
+        { text: `Recording of ${c.label || 'the answer'}:` },
+        { inlineData: { mimeType: c.mimeType || 'audio/webm', data: c.data } },
+      ])]
+      : [{ text: promptText }, { inlineData: { mimeType: audio.mimeType || 'audio/webm', data: audio.data } }];
 
   let rawText;
   try {
@@ -561,7 +650,7 @@ async function checkSpeaking(question, transcript, part = 1, audio = null, durat
         config: {
           systemInstruction: speakingSystemInstruction(hasAudio),
           responseMimeType: 'application/json',
-          responseJsonSchema: speakingResponseSchema(hasAudio),
+          responseJsonSchema: speakingResponseSchema(hasAudio, { session: isSession }),
           // Low temperature + a fixed prompt/schema: the same answer should
           // get a reasonably similar grade on a re-analysis (speaking-v2).
           temperature: 0.2,
@@ -571,14 +660,15 @@ async function checkSpeaking(question, transcript, part = 1, audio = null, durat
           // A truncated response fails JSON parsing and costs a full retry
           // round trip (the old 1024/2048 caps already hit that on long
           // Part 2/3 answers), so leave generous headroom.
-          maxOutputTokens: 12288,
+          // A session adds a short review of every answer (up to ~15).
+          maxOutputTokens: isSession ? 20480 : 12288,
           // A bounded reasoning pass on both paths — the criterion-by-
           // criterion evidence check is worth a few seconds of latency;
           // audio gets more for the phonetic listening.
           thinkingConfig: { thinkingBudget: hasAudio ? 1536 : 1024 }
         }
       }),
-      hasAudio ? 90000 : 70000, // speaking-v2's detailed output takes longer to generate; audio longer still
+      isSession ? 150000 : hasAudio ? 90000 : 70000, // session = many answers + recordings; speaking-v2's detailed output takes longer to generate; audio longer still
       'AI phản hồi quá lâu, vui lòng thử lại sau ít phút.'
     );
     rawText = result.text ?? result.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -592,7 +682,7 @@ async function checkSpeaking(question, transcript, part = 1, audio = null, durat
   } catch (parseErr) {
     if (_attempt < 1) {
       logger.ai('checkSpeaking: JSON parse failed, retrying', { errorMessage: parseErr.message });
-      return checkSpeaking(question, transcript, part, audio, durationSec, _attempt + 1, _model);
+      return checkSpeaking(question, transcript, part, audio, durationSec, _attempt + 1, _model, opts);
     }
     throw new Error('Gemini không trả về JSON hợp lệ sau 2 lần thử', { cause: parseErr });
   }
@@ -603,8 +693,8 @@ async function checkSpeaking(question, transcript, part = 1, audio = null, durat
 // it runs out of quota on a normal school day; Flash-Lite has its own, much
 // larger quota on the same API key and, unlike the non-Google fallbacks,
 // still hears the recording (webm included), so Pronunciation stays graded.
-function checkSpeakingLite(question, transcript, part = 1, audio = null, durationSec = 0) {
-  return checkSpeaking(question, transcript, part, audio, durationSec, 0, MODEL_FAST);
+function checkSpeakingLite(question, transcript, part = 1, audio = null, durationSec = 0, opts = {}) {
+  return checkSpeaking(question, transcript, part, audio, durationSec, 0, MODEL_FAST, opts);
 }
 
 // ── Improved Answer (Stage 2 — opt-in only, never called automatically) ──

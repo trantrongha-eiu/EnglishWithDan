@@ -58,6 +58,16 @@ exports.analyze = catchAsync(async (req, res) => {
   // Multi-question run: the per-question recordings already uploaded via
   // POST /clip — only this student's own speaking-recordings files survive.
   const audioClips = speakingRecording.cleanClips(req.user._id, req.body.audioClips);
+
+  // Multi-question session WITH its per-answer list → graded as a session
+  // (one AI call: per-answer review + every recording). Answered right away
+  // (202, grading: true) and graded in the background — up to ~15 answers +
+  // recordings can take well over a minute, longer than a request should be
+  // held open. The client polls GET /api/speaking/attempts/:id.
+  if (Array.isArray(req.body.answers) && req.body.answers.length) {
+    return analyzeSession(req, res, audioClips);
+  }
+
   const clientTranscript = typeof transcript === 'string' ? transcript.trim() : '';
   // A recording with NO client speech-to-text (mobile Safari/iOS, in-app
   // webviews, a blocked recognition service) is valid — Gemini transcribes
@@ -186,6 +196,58 @@ exports.analyze = catchAsync(async (req, res) => {
   res.json({ success: true, feedback, attemptId, newlyUnlocked, transcript: resolvedTranscript, audioUrl });
 });
 
+async function analyzeSession(req, res, audioClips) {
+  const { question, topic, part, duration, sessionQuestionIds, answeredQuestionIds } = req.body;
+  const partNum = [1, 2, 3].includes(Number(part)) ? Number(part) : 1;
+  const questionText = question || 'Speaking session';
+  const durationSec = Number(duration) || 0;
+  // Mock test step: the attempt must survive even when nothing was said
+  // (the mock advances with its id; the teacher can still grade by ear).
+  const isMock = req.body.mock === true || req.body.mock === '1';
+  const answers = speakingService.buildSessionAnswers(req.body.answers, audioClips);
+  if (!answers.length) {
+    return res.status(400).json({ success: false, message: 'Chưa có câu trả lời nào để chấm.' });
+  }
+  const combined = speakingService.sessionTranscript(answers);
+
+  const attemptId = await speakingService.createPendingAttempt(req.user._id, {
+    topic, part: partNum, questionText, transcript: combined, duration: durationSec,
+    sessionQuestionIds, answeredQuestionIds, audioClips, sessionAnswers: answers,
+  });
+  if (!attemptId) {
+    return res.status(500).json({ success: false, message: 'Không lưu được bài nói. Vui lòng thử lại.' });
+  }
+  res.status(202).json({ success: true, grading: true, attemptId });
+
+  const user = req.user;
+  try {
+    const fb = await speakingService.gradeSpeakingSession(questionText, answers, partNum, durationSec);
+    if (fb.noGenuineAnswer) {
+      if (isMock) return void await speakingService.markAttemptError(attemptId);
+      await speakingService.discardPendingAttempt(attemptId);
+      for (const c of audioClips) await speakingRecording.remove(c.url);
+      return;
+    }
+    await speakingService.finalizeAttempt(attemptId, fb, user, combined);
+  } catch (err) {
+    console.error('[Speaking] session grade failed, queueing:', err.message);
+    const queued = await speakingGradeQueue.enqueue(attemptId, {
+      userId: user._id, questionText, transcript: combined, part: partNum, durationSec, session: true,
+    });
+    if (!queued) await speakingService.markAttemptError(attemptId);
+  }
+}
+
+// ── GET /api/speaking/attempts/:attemptId ─────────────────────
+// One of the student's own attempts, in full (per-word timings included) —
+// the session review screen polls it while grading runs, and opens it from
+// History. 404 also covers a session discarded as "no genuine answer".
+exports.getAttempt = catchAsync(async (req, res) => {
+  const attempt = await speakingService.getAttempt(req.params.attemptId, req.user._id);
+  if (!attempt) return res.status(404).json({ success: false, message: 'Không tìm thấy bài nói.' });
+  res.json({ success: true, attempt });
+});
+
 // ── POST /api/speaking/clip ──────────────────────────────────
 // One question's recording from a multi-question run (Part 1 topic, Part 2
 // + 3, the full mock), uploaded as soon as the student moves on so the
@@ -194,21 +256,23 @@ exports.analyze = catchAsync(async (req, res) => {
 // text for this answer (the device can't run it alongside the recorder, or it
 // came back empty), so the text comes from Whisper here — '' when that fails;
 // the recording is still kept.
+//
+// Every clip is also transcribed verbatim WITH per-word timings (Whisper via
+// Groq, run in parallel with the upload) — `words` drives the karaoke
+// transcript and the measured pause/filler metrics of the review screen, and
+// that verbatim text is what the session is graded on (the browser's own
+// speech-to-text drops "uh"/"um"/repeats, which inflated Fluency).
+// `transcript` keeps its old meaning (only filled for transcribe=1).
 exports.clip = catchAsync(async (req, res) => {
   if (!req.file || !req.file.buffer || !req.file.buffer.length) {
     return res.status(400).json({ success: false, message: 'Không có bản ghi âm.' });
   }
-  const url = await speakingRecording.upload(req.file, speakingRecording.clipTag(req.user._id, req.body.index));
-  let transcript = '';
-  if (String(req.body.transcribe) === '1') {
-    try {
-      const audio = speakingService.normalizeAudioForGemini(req.file.buffer, req.file.mimetype);
-      transcript = await require('../services/groqService').transcribeSpeechGroq(audio);
-    } catch (e) {
-      console.warn('[Speaking] clip transcription failed:', e.message);
-    }
-  }
-  res.json({ success: true, url, transcript });
+  const [url, timed] = await Promise.all([
+    speakingRecording.upload(req.file, speakingRecording.clipTag(req.user._id, req.body.index)),
+    speakingService.transcribeClipTimed(req.file),
+  ]);
+  const transcript = String(req.body.transcribe) === '1' && timed ? timed.text : '';
+  res.json({ success: true, url, transcript, whisper: timed || null });
 });
 
 // ── POST /api/speaking/mock-submit ───────────────────────────

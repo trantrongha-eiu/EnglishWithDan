@@ -159,8 +159,16 @@ describe('per-question recordings (POST /api/speaking/clip + audioClips)', () =>
     expect(res.body.transcript).toBe('');
   });
 
+  const WORDS = [
+    { word: 'I', start: 0.1, end: 0.2 }, { word: 'usually', start: 0.2, end: 0.6 },
+    { word: 'read', start: 0.6, end: 0.9 }, { word: 'in', start: 2.1, end: 2.2 },
+    { word: 'the', start: 2.2, end: 2.3 }, { word: 'evening.', start: 2.3, end: 2.8 },
+  ];
+  const withGroqKey = () => { process.env.GROQ_API_KEY = process.env.GROQ_API_KEY || 'test-groq'; };
+
   test('transcribe=1 (audio-only device) returns the Whisper text', async () => {
-    const spy = jest.spyOn(groqService, 'transcribeSpeechGroq').mockResolvedValue('I usually read in the evening.');
+    withGroqKey();
+    const spy = jest.spyOn(groqService, 'transcribeSpeechGroqTimed').mockResolvedValue({ text: 'I usually read in the evening.', words: WORDS });
     const user = await createPremiumStudent();
     const res = await uploadClip(signTokenFor(user), { index: '0', transcribe: '1' });
     expect(res.status).toBe(200);
@@ -169,8 +177,33 @@ describe('per-question recordings (POST /api/speaking/clip + audioClips)', () =>
     spy.mockRestore();
   });
 
+  test('every clip comes back with verbatim per-word timings (karaoke + pause metrics)', async () => {
+    withGroqKey();
+    const spy = jest.spyOn(groqService, 'transcribeSpeechGroqTimed').mockResolvedValue({ text: 'I usually read in the evening.', words: WORDS });
+    const user = await createPremiumStudent();
+    const res = await uploadClip(signTokenFor(user), { index: '1' });
+    expect(res.status).toBe(200);
+    expect(res.body.transcript).toBe(''); // only filled for transcribe=1
+    expect(res.body.whisper.text).toBe('I usually read in the evening.');
+    expect(res.body.whisper.words[1]).toEqual({ w: 'usually', s: 0.2, e: 0.6 });
+    spy.mockRestore();
+  });
+
+  test('Whisper "hearing" only a stock phrase on silence is dropped', async () => {
+    withGroqKey();
+    const spy = jest.spyOn(groqService, 'transcribeSpeechGroqTimed').mockResolvedValue({
+      text: 'Thank you.', words: [{ word: 'Thank', start: 0, end: 0.3 }, { word: 'you.', start: 0.3, end: 0.5 }],
+    });
+    const user = await createPremiumStudent();
+    const res = await uploadClip(signTokenFor(user), { index: '0', transcribe: '1' });
+    expect(res.body.whisper).toBeNull();
+    expect(res.body.transcript).toBe('');
+    spy.mockRestore();
+  });
+
   test('a failed transcription still keeps the recording', async () => {
-    const spy = jest.spyOn(groqService, 'transcribeSpeechGroq').mockRejectedValue(new Error('groq down'));
+    withGroqKey();
+    const spy = jest.spyOn(groqService, 'transcribeSpeechGroqTimed').mockRejectedValue(new Error('groq down'));
     const user = await createPremiumStudent();
     const res = await uploadClip(signTokenFor(user), { index: '0', transcribe: '1' });
     expect(res.status).toBe(200);

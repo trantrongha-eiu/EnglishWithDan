@@ -59,6 +59,13 @@ const SpeakingAttemptSchema = new mongoose.Schema({
     provisional:      { type: Boolean, default: false },
     pronunciationAssessable: { type: Boolean, default: null },
     qualityCheck:     { type: mongoose.Schema.Types.Mixed, default: null }, // { verifiedQuotes, droppedQuotes }
+    // Multi-question session review (services/speakingSessionReview.js):
+    // [{ index, n, bands{fluency,vocabulary,grammar,pronunciation}, overall, comment, edits[{quote,fix,type,note}] }]
+    answerReviews:    { type: mongoose.Schema.Types.Mixed, default: [] },
+    // { fluencyCoherence|lexicalResource|grammaticalRangeAccuracy|pronunciation: { comment, sub{…bands} } }
+    criteriaSummary:  { type: mongoose.Schema.Types.Mixed, default: null },
+    // Session totals measured from Whisper word timings (services/speechWordTiming.js).
+    fluencyMetrics:   { type: mongoose.Schema.Types.Mixed, default: null },
     analyzedAt:       { type: Date },
   },
   duration:     { type: Number, default: 0 }, // seconds
@@ -78,6 +85,12 @@ const SpeakingAttemptSchema = new mongoose.Schema({
     }, { _id: false })],
     default: [],
   },
+  // Multi-question run, one entry per question asked (answered or not):
+  // { index, part, questionId, question, transcript (verbatim Whisper text
+  // when available — what was graded), words [{w,s,e}] (karaoke timings),
+  // metrics (pause/filler counts), audioUrl }. Built by
+  // speakingService.buildSessionAnswers; the review screen reads it.
+  sessionAnswers: { type: mongoose.Schema.Types.Mixed, default: undefined },
   // 'course' = mirrored from a course speaking_response (wt1.controller
   // submitSpeaking) — the WT1Submission is the copy the teacher reviews, so
   // the admin review queue skips these. '' = standalone Speaking practice.

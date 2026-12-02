@@ -23,6 +23,9 @@ const SpeakingGradeJobSchema = new mongoose.Schema({
   durationSec:   { type: Number, default: 0 },
   audio:         { type: Buffer },
   audioMimeType: { type: String, default: '' },
+  // Multi-question session: re-graded from the attempt's own sessionAnswers
+  // (recordings fetched back from R2) — nothing else needs storing here.
+  session:       { type: Boolean, default: false },
   tries:         { type: Number, default: 0 },
   nextRunAt:     { type: Date, default: Date.now },
   lastError:     { type: String, default: '' },

@@ -366,6 +366,93 @@ async function startMockTest(userId, { assigned = null } = {}) {
   return { resumed: false, attempt: publicShape(doc) };
 }
 
+// ── Speaking step = a full 3-part test (2026-12-02) ──────────────────────
+// Was a single Part 2 cue card. Now, like the Speaking page's "Thi thử full":
+// Part 1 = 3 topics × 3-4 questions, Part 2 = the bundle's cue card (a class
+// mock keeps the teacher's pick), Part 3 = 4-5 of that topic's questions.
+// Composed the first time the student opens the Speaking step and stored on
+// the run, so a reload asks the same questions. The draw is seeded by the
+// homework item (or the run), so a whole class sitting the same assigned mock
+// gets the same Part 1 topics.
+function seededRandom(seedStr) {
+  let h = 2166136261;
+  for (const ch of String(seedStr)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return () => {
+    h += 0x6D2B79F5;
+    let t = h;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleWith(rand, arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// n items from `arr`, keeping their original order (follow-on questions).
+function pickInOrder(rand, arr, n) {
+  const idx = shuffleWith(rand, arr.map((_, i) => i)).slice(0, Math.min(n, arr.length)).sort((a, b) => a - b);
+  return idx.map(i => arr[i]);
+}
+
+const SPEAKING_Q_FIELDS = '_id part topic question cueCard';
+
+async function composeSpeakingParts(cue, seed) {
+  const rand = seededRandom(seed);
+  const [p1, p3] = await Promise.all([
+    SpeakingQuestion.find({ isActive: true, part: 1 }).select(SPEAKING_Q_FIELDS).sort({ topic: 1, _id: 1 }).lean(),
+    cue ? SpeakingQuestion.find({ isActive: true, part: 3, topic: cue.topic }).select(SPEAKING_Q_FIELDS).sort({ _id: 1 }).lean() : [],
+  ]);
+  const byTopic = new Map();
+  p1.forEach(q => { if (!byTopic.has(q.topic)) byTopic.set(q.topic, []); byTopic.get(q.topic).push(q); });
+  const topics = shuffleWith(rand, [...byTopic.keys()]).slice(0, 3);
+  const part1 = topics.flatMap(t => pickInOrder(rand, byTopic.get(t), rand() < 0.5 ? 3 : 4));
+  const part3 = pickInOrder(rand, p3, rand() < 0.5 ? 4 : 5);
+  return { part1, part3 };
+}
+
+/**
+ * The ordered Speaking questions of the student's current run (Part 1 →
+ * Part 2 → Part 3), composing + storing Part 1/3 on first call.
+ * Only while the run is on its Speaking step.
+ */
+async function speakingQueue(userId) {
+  const doc = await getCurrentDoc(userId);
+  if (!doc || doc.progress !== 'speaking') throw new NotFoundError('Không có bài thi thử nào đang ở phần Speaking');
+  const b = doc.bundle || {};
+  const cue = b.speakingQuestionId
+    ? await SpeakingQuestion.findById(b.speakingQuestionId).select(SPEAKING_Q_FIELDS).lean()
+    : null;
+
+  let part1, part3;
+  if (Array.isArray(b.speakingPart1Ids) && b.speakingPart1Ids.length) {
+    const ids = [...b.speakingPart1Ids, ...(b.speakingPart3Ids || [])];
+    const found = await SpeakingQuestion.find({ _id: { $in: ids } }).select(SPEAKING_Q_FIELDS).lean();
+    const byId = new Map(found.map(q => [String(q._id), q]));
+    part1 = b.speakingPart1Ids.map(id => byId.get(String(id))).filter(Boolean);
+    part3 = (b.speakingPart3Ids || []).map(id => byId.get(String(id))).filter(Boolean);
+  } else {
+    ({ part1, part3 } = await composeSpeakingParts(cue, String(doc.assignmentItemId || doc._id)));
+    await MockTestAttempt.updateOne({ _id: doc._id }, { $set: {
+      'bundle.speakingPart1Ids': part1.map(q => q._id),
+      'bundle.speakingPart3Ids': part3.map(q => q._id),
+    } });
+  }
+  // A cue card deleted since the run started: the snapshot text still works.
+  const cueItem = cue || (b.speakingCueCard
+    ? { _id: b.speakingQuestionId || null, part: 2, topic: b.speakingTopic || '', question: b.speakingCueCard, cueCard: b.speakingCueCard }
+    : null);
+  const questions = [...part1, ...(cueItem ? [cueItem] : []), ...part3];
+  if (!questions.length) throw new ValidationError('Chưa có câu hỏi Speaking cho bài thi thử. Vui lòng liên hệ giáo viên.');
+  return { mockId: String(doc._id), questions };
+}
+
 async function getCurrent(userId) {
   const doc = await getCurrentDoc(userId);
   return doc ? publicShape(doc) : null;
@@ -820,7 +907,7 @@ async function getAdminHistoryDetail(id) {
 }
 
 module.exports = {
-  startMockTest, resolveMockBundle, getCurrent, abandonCurrent, recordViolation,
+  startMockTest, resolveMockBundle, getCurrent, speakingQueue, abandonCurrent, recordViolation,
   advance, attachDisqualifiedStep, getHistory, getHistoryDetail, hasActiveMockStep,
   getAdminHistory, getAdminHistoryDetail, setManualScores, deleteRun,
   // exported for tests

@@ -237,8 +237,54 @@ async function transcribeSpeechGroq(audio, { timeoutMs = 30000 } = {}) {
   return String(data.text || '').trim();
 }
 
+// Verbatim speech-to-text WITH per-word timings, for the multi-question
+// Speaking review (karaoke transcript + pause metrics). The prompt is the
+// documented trick that keeps Whisper from cleaning up hesitations — "uh",
+// "um", repeats stay in, so Fluency is graded on what was really said.
+// Returns { text, words: [{ word, start, end }] } (seconds) — callers align
+// it with services/speechWordTiming.js.
+const VERBATIM_PROMPT = 'Umm, let me think, like, hmm... Okay, uh, here is what I, I mean, what I think.';
+async function transcribeSpeechGroqTimed(audio, { timeoutMs = 30000 } = {}) {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) throw new Error('GROQ_API_KEY chưa được cấu hình');
+  if (!audio || !audio.data) throw new Error('Không có bản ghi âm để chuyển thành chữ');
+
+  const sub = String(audio.mimeType || '').split(';')[0].split('/')[1] || '';
+  const ext = _WHISPER_EXT[sub] || 'webm';
+  const form = new FormData();
+  form.append('file', new Blob([Buffer.from(audio.data, 'base64')]), `answer.${ext}`);
+  form.append('model', WHISPER_MODEL);
+  form.append('language', 'en');
+  form.append('response_format', 'verbose_json');
+  form.append('timestamp_granularities[]', 'word');
+  form.append('prompt', VERBATIM_PROMPT);
+
+  let res;
+  try {
+    res = await fetch(GROQ_TRANSCRIBE_URL, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${apiKey}` },
+      body: form,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (err) {
+    logger.ai('transcribeSpeechGroqTimed: network/timeout error', { errorMessage: err.message });
+    throw new Error('Groq không phản hồi kịp thời khi chuyển giọng nói thành chữ.', { cause: err });
+  }
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    logger.ai('transcribeSpeechGroqTimed: Groq API error', { status: res.status, errorMessage: errText.slice(0, 500) });
+    throw new Error(`Groq transcription lỗi (${res.status})`);
+  }
+  const data = await res.json();
+  return {
+    text: String(data.text || '').trim(),
+    words: Array.isArray(data.words) ? data.words : [],
+  };
+}
+
 module.exports = {
-  transcribeSpeechGroq,
+  transcribeSpeechGroq, transcribeSpeechGroqTimed, VERBATIM_PROMPT,
   checkSpeakingGroq, generateSampleAnswerGroq, generateImprovedAnswerGroq,
   generateTask2EssayGroq, gradeTask2BandGroq,
 };

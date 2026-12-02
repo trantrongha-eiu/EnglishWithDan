@@ -7,8 +7,11 @@ const SpeakingMaterial = require('../models/SpeakingMaterial');
 const SpeakingAttempt = require('../models/SpeakingAttempt');
 const { checkSpeaking, checkSpeakingLite, generateSampleAnswer, generateImprovedAnswer, PART2_FULL_DURATION_SEC } = require('./geminiService');
 const {
-  checkSpeakingGroq, generateSampleAnswerGroq, generateImprovedAnswerGroq, transcribeSpeechGroq
+  checkSpeakingGroq, generateSampleAnswerGroq, generateImprovedAnswerGroq, transcribeSpeechGroq,
+  VERBATIM_PROMPT,
 } = require('./groqService');
+const speechWordTiming = require('./speechWordTiming');
+const { sanitizeAnswerReviews, sanitizeCriteriaSummary } = require('./speakingSessionReview');
 const { checkSpeakingMistral, _voxtralFormat } = require('./mistralService');
 const { isV2, normalizeSpeakingV2, candidateText } = require('./speakingScoringV2');
 const badgeService = require('./badgeService');
@@ -250,13 +253,18 @@ async function _withGroqFallback(geminiFn, groqFn, label, args) {
 // Gemini was busy, because webm audio reaches neither Voxtral nor Groq).
 // Re-throwing Gemini's error instead lets the caller queue a re-grade or
 // tell the student the AI is busy.
-async function _gradeSpeakingFallback(question, transcript, part, audio, primaryErr, durationSec = 0) {
+async function _gradeSpeakingFallback(question, transcript, part, audioIn, primaryErr, durationSec = 0) {
+  // A multi-question session's clip list is Gemini-only — the fallbacks
+  // grade its transcript alone (Pronunciation then not assessed).
+  const audio = Array.isArray(audioIn) ? null : audioIn;
   const hasTranscript = !!String(transcript || '').trim();
   const mistralHearsAudio = !!(audio && audio.data && _voxtralFormat(audio.mimeType));
   if (process.env.MISTRAL_API_KEY && (hasTranscript || mistralHearsAudio)) {
     try {
       console.warn(`[Speaking] Gemini failed (${primaryErr.message}) — trying Mistral/Voxtral`);
-      return await checkSpeakingMistral(question, transcript, part, audio, durationSec);
+      const out = await checkSpeakingMistral(question, transcript, part, audio, durationSec);
+      if (out && typeof out === 'object' && Array.isArray(audioIn)) out._heardAudio = false;
+      return out;
     } catch (mistralErr) {
       console.warn('[Speaking] Mistral fallback failed:', mistralErr.message);
     }
@@ -401,8 +409,8 @@ function applyMinimumBandFloor(feedback, partNum, transcript, durationSec) {
 // speakingScoringV2 (quotes checked, Pronunciation only when heard, overall
 // computed here); an unusable v2 analysis from Gemini falls through to the
 // next engine exactly like an API failure would.
-async function gradeSpeaking(questionText, transcript, partNum, audio = null, durationSec = 0) {
-  const fb = await _gradeOnce(questionText, transcript, partNum, audio, durationSec);
+async function gradeSpeaking(questionText, transcript, partNum, audio = null, durationSec = 0, opts = {}) {
+  const fb = await _gradeOnce(questionText, transcript, partNum, audio, durationSec, opts);
   // Silent recording + a real speech-to-text transcript: on Android Chrome
   // the page runs MediaRecorder and SpeechRecognition on the mic at the same
   // time, and the OS hands the mic to only one of them — the uploaded audio
@@ -411,11 +419,11 @@ async function gradeSpeaking(questionText, transcript, partNum, audio = null, du
   // "no genuine answer" on every submission from those devices (confirmed
   // 2026-10-07: some accounts could never get a Speaking grade). Re-grade
   // from the transcript alone; Pronunciation is then simply not assessed.
-  if (fb.noGenuineAnswer && audio && audio.data && _candidateWordCount(transcript) >= MIN_TRANSCRIPT_WORDS) {
+  if (fb.noGenuineAnswer && _hasAudio(audio) && _candidateWordCount(transcript) >= MIN_TRANSCRIPT_WORDS) {
     // A failed re-grade throws (caller queues it / says the AI is busy)
     // rather than falling back to the false "no answer" result.
     console.warn('[Speaking] audio judged empty but transcript has content — re-grading transcript-only');
-    const retry = await _gradeOnce(questionText, transcript, partNum, null, durationSec);
+    const retry = await _gradeOnce(questionText, transcript, partNum, null, durationSec, opts);
     if (!retry.noGenuineAnswer) {
       retry.audioUnusable = true;
       if (retry.criteria && retry.criteria.pronunciation) retry.criteria.pronunciation.reason = SILENT_AUDIO_REASON;
@@ -438,14 +446,18 @@ function _candidateWordCount(transcript) {
 // free quota; still hears the recording) → _gradeSpeakingFallback's
 // non-Google engines. Before those, an answer with no transcript gets one
 // from Whisper (_fallbackTranscript) so they have something to grade.
-async function _gradeOnce(questionText, transcript, partNum, audio, durationSec) {
-  const ctx = { transcript, partNum, audio, durationSec };
+async function _gradeOnce(questionText, transcript, partNum, audio, durationSec, opts = {}) {
+  const ctx = { transcript, partNum, audio, durationSec, session: opts.session || null };
+  // Only a session carries the extra options — the single-answer call keeps
+  // its original (positional) shape.
+  const extra = opts.session ? [0, undefined, { session: opts.session }] : [];
+  const liteExtra = opts.session ? [{ session: opts.session }] : [];
   try {
-    return _finalizeGrade(await checkSpeaking(questionText, transcript, partNum, audio, durationSec), ctx);
+    return _finalizeGrade(await checkSpeaking(questionText, transcript, partNum, audio, durationSec, ...extra), ctx);
   } catch (primaryErr) {
     try {
       console.warn(`[Speaking] Gemini failed (${primaryErr.message}) — trying Gemini Flash-Lite`);
-      const raw = await checkSpeakingLite(questionText, transcript, partNum, audio, durationSec);
+      const raw = await checkSpeakingLite(questionText, transcript, partNum, audio, durationSec, ...liteExtra);
       if (!raw || typeof raw !== 'object') throw new Error('Flash-Lite returned no result', { cause: primaryErr });
       // Finalized here (not after the chain) so an unusable v2 analysis from
       // Flash-Lite falls through to the next engine like an API failure.
@@ -469,7 +481,7 @@ async function _gradeOnce(questionText, transcript, partNum, audio, durationSec)
 // graded as a real answer.
 async function _fallbackTranscript(transcript, audio) {
   if (_candidateWordCount(transcript) >= MIN_TRANSCRIPT_WORDS) return transcript;
-  if (!process.env.GROQ_API_KEY || !audio || !audio.data) return transcript;
+  if (!process.env.GROQ_API_KEY || !audio || Array.isArray(audio) || !audio.data) return transcript;
   try {
     const heard = await transcribeSpeechGroq(audio);
     if (heard.split(/\s+/).filter(Boolean).length >= MIN_TRANSCRIPT_WORDS) {
@@ -482,15 +494,23 @@ async function _fallbackTranscript(transcript, audio) {
   return transcript;
 }
 
-function _finalizeGrade(raw, { transcript, partNum, audio, durationSec }) {
+function _finalizeGrade(raw, { transcript, partNum, audio, durationSec, session = null }) {
   const feedback = raw && typeof raw === 'object' ? raw : {};
   // Whether Pronunciation was actually heard: audio was provided AND the
   // engine that graded it took the recording (Gemini always; Mistral only
   // for non-webm; never Groq). Each engine reports this as `_heardAudio`;
   // fall back to "audio present" when a mocked/older result omits it.
-  const hasAudio = !!(audio && audio.data);
+  const hasAudio = _hasAudio(audio);
   const heard = hasAudio && (feedback._heardAudio === undefined ? true : feedback._heardAudio !== false);
   delete feedback._heardAudio; // internal signal — don't leak it in the API response
+  // Multi-question session: the per-answer review + criterion summary are
+  // taken off the raw result before the v2 normaliser (which keeps only its
+  // own keys) and re-attached, validated, to the final feedback.
+  const rawAnswers = feedback.answers;
+  const rawSummary = feedback.criteriaSummary;
+  delete feedback.answers;
+  delete feedback.criteriaSummary;
+  const withSession = (fb) => (session ? _attachSessionReview(fb, session, rawAnswers, rawSummary, heard) : fb);
 
   if (isV2(feedback)) {
     const floorTranscript = String(transcript || '').trim() || String(feedback.transcript || '');
@@ -500,7 +520,7 @@ function _finalizeGrade(raw, { transcript, partNum, audio, durationSec }) {
       applyFloor: bands => floorBands(bands, partNum, floorTranscript, durationSec),
     });
     fb.pronunciationFromAudio = fb.pronunciationAssessable;
-    return fb;
+    return withSession(fb);
   }
 
   // Legacy flat shape ("speaking-v1") — kept for any engine/mocked result
@@ -521,7 +541,25 @@ function _finalizeGrade(raw, { transcript, partNum, audio, durationSec }) {
   feedback.overallBand = roundToHalfBand((feedback.fluency + feedback.vocabulary + feedback.grammar + feedback.pronunciation) / 4);
   feedback.pronunciationFromAudio = heard;
   feedback.scoringVersion = 'speaking-v1';
-  return feedback;
+  return withSession(feedback);
+}
+
+function _hasAudio(audio) {
+  return Array.isArray(audio) ? audio.some(c => c && c.data) : !!(audio && audio.data);
+}
+
+// See _finalizeGrade. session = [{ n, index, part, transcript, hasAudio, metrics }].
+function _attachSessionReview(fb, session, rawAnswers, rawSummary, heard) {
+  const graded = session.map(a => ({ ...a, hasAudio: !!(heard && a.hasAudio) }));
+  const { reviews, droppedEdits } = sanitizeAnswerReviews(rawAnswers, graded);
+  fb.answerReviews = reviews;
+  fb.criteriaSummary = sanitizeCriteriaSummary(rawSummary, {
+    heardAudio: heard,
+    hasLongTurn: session.some(a => Number(a.part) === 2 || Number(a.part) === 3),
+  });
+  fb.fluencyMetrics = speechWordTiming.combineMetrics(session.map(a => a.metrics));
+  if (fb.qualityCheck && typeof fb.qualityCheck === 'object') fb.qualityCheck.droppedEdits = droppedEdits;
+  return fb;
 }
 
 // Cache-aside against SpeakingQuestion.sampleAnswer: serves a pre-generated
@@ -653,6 +691,10 @@ function mapFeedbackToAiFeedback(feedback) {
     provisional: !!feedback.provisional,
     pronunciationAssessable: typeof feedback.pronunciationAssessable === 'boolean' ? feedback.pronunciationAssessable : null,
     qualityCheck: feedback.qualityCheck || null,
+    // Multi-question session review (speaking-session-v1).
+    answerReviews: Array.isArray(feedback.answerReviews) ? feedback.answerReviews : [],
+    criteriaSummary: feedback.criteriaSummary || null,
+    fluencyMetrics: feedback.fluencyMetrics || null,
     analyzedAt: feedback.analyzedAt || new Date(),
   };
 }
@@ -702,6 +744,103 @@ async function _creditStreakForAnalyzedAttempt(user, attempt) {
   return newlyUnlocked;
 }
 
+// ── Multi-question sessions (Part 1 topic run, Part 2+3, full mock) ─────
+
+// POST /clip: one answer's recording → verbatim Whisper text + word timings
+// ({ text, words: [{ w, s, e }] }), or null (no Groq key, Groq down / rate
+// limited, or Whisper only "heard" silence). Never throws.
+async function transcribeClipTimed(file) {
+  if (!process.env.GROQ_API_KEY || !file || !file.buffer || !file.buffer.length) return null;
+  try {
+    const audio = normalizeAudioForGemini(file.buffer, file.mimetype);
+    // via the module object (not the destructured import) so tests can spy on it
+    const r = await require('./groqService').transcribeSpeechGroqTimed(audio);
+    const words = speechWordTiming.toTokens(r.words);
+    const text = words.length ? speechWordTiming.textOf(words) : r.text;
+    if (speechWordTiming.looksHallucinated(text, VERBATIM_PROMPT)) return null;
+    return { text, words };
+  } catch (err) {
+    console.warn('[Speaking] clip timed transcription failed:', err.message);
+    return null;
+  }
+}
+
+const MAX_SESSION_ANSWERS = 40;
+const MAX_SESSION_AUDIO_BYTES = 13 * 1024 * 1024; // inline request cap is 20MB after base64
+
+// The client's per-answer list → what is stored on the attempt
+// (SpeakingAttempt.sessionAnswers). `clips` = the already-verified
+// audioClips (speakingRecordingService.cleanClips) — an answer only keeps a
+// recording URL that is one of this student's own uploads.
+function buildSessionAnswers(raw, clips = []) {
+  let list = raw;
+  if (typeof list === 'string') { try { list = JSON.parse(list); } catch { return []; } }
+  if (!Array.isArray(list)) return [];
+  const urlByIndex = new Map((clips || []).map(c => [Number(c.index), c.url]));
+  const seen = new Set();
+  const out = [];
+  for (const a of list.slice(0, MAX_SESSION_ANSWERS)) {
+    if (!a || typeof a !== 'object') continue;
+    const index = Math.max(0, Math.min(MAX_SESSION_ANSWERS, Number(a.index) || 0));
+    if (seen.has(index)) continue;
+    seen.add(index);
+    const words = speechWordTiming.toTokens(a.words);
+    const part = [1, 2, 3].includes(Number(a.part)) ? Number(a.part) : 1;
+    out.push({
+      index,
+      part,
+      questionId: mongoose.isValidObjectId(a.questionId) ? String(a.questionId) : '',
+      question: String(a.question || '').slice(0, 1000),
+      transcript: String(a.transcript || '').replace(/\s+/g, ' ').trim().slice(0, 6000),
+      words,
+      metrics: speechWordTiming.fluencyMetrics(words),
+      audioUrl: urlByIndex.get(index) || '',
+    });
+  }
+  return out.sort((x, y) => x.index - y.index);
+}
+
+function sessionTranscript(answers) {
+  return answers.map(a =>
+    `Q${a.index + 1} (Part ${a.part}): ${a.question}\nA${a.index + 1}: ${a.transcript || '(không trả lời)'}`
+  ).join('\n\n');
+}
+
+async function _fetchSessionAudio(graded) {
+  const fetchForGrading = require('./speakingRecordingService').fetchForGrading;
+  const files = await Promise.all(graded.map(a => (a.audioUrl ? fetchForGrading(a.audioUrl) : null)));
+  const clips = [];
+  let total = 0;
+  graded.forEach((a, i) => {
+    const f = files[i];
+    if (!f || total + f.buffer.length > MAX_SESSION_AUDIO_BYTES) return;
+    total += f.buffer.length;
+    const norm = normalizeAudioForGemini(f.buffer, f.mimetype);
+    if (norm) clips.push({ ...norm, label: `A${a.index + 1}`, index: a.index });
+  });
+  return clips;
+}
+
+/**
+ * Grade a whole session in ONE AI call: the whole-performance analysis
+ * (speaking-v2) + a short review of every answer (bands, comment,
+ * strike-through edits) + criterion summary, from the verbatim transcripts,
+ * the measured fluency metrics and every answer's recording.
+ */
+async function gradeSpeakingSession(questionText, answers, partNum, durationSec = 0) {
+  const all = Array.isArray(answers) ? answers : [];
+  const graded = all.filter(a => _candidateWordCount(a.transcript) > 0);
+  const transcript = sessionTranscript(all);
+  const clips = await _fetchSessionAudio(graded);
+  const heardIdx = new Set(clips.map(c => c.index));
+  const session = graded.map(a => ({
+    n: a.index + 1, index: a.index, part: a.part, transcript: a.transcript,
+    hasAudio: heardIdx.has(a.index), metrics: a.metrics || speechWordTiming.fluencyMetrics(a.words),
+  }));
+  const audio = clips.length ? clips.map(({ data, mimeType, label }) => ({ data, mimeType, label })) : null;
+  return gradeSpeaking(questionText, transcript, partNum, audio, durationSec, { session });
+}
+
 // Persisted BEFORE calling Gemini so the submission is visible to the
 // student and admin immediately (status: 'pending') instead of only
 // appearing once grading finishes — Part 2/3's longer transcripts are the
@@ -709,13 +848,14 @@ async function _creditStreakForAnalyzedAttempt(user, attempt) {
 // or fail outright, and previously nothing was saved until grading
 // succeeded, so a slow/failed grade meant the attempt was invisible or
 // silently lost. Same never-throw contract as saveAttempt.
-async function createPendingAttempt(userId, { questionId, topic, part, questionText, transcript, duration, sessionQuestionIds, answeredQuestionIds, audioClips }) {
+async function createPendingAttempt(userId, { questionId, topic, part, questionText, transcript, duration, sessionQuestionIds, answeredQuestionIds, audioClips, sessionAnswers }) {
   try {
     const attempt = new SpeakingAttempt({
       userId,
       questionId: questionId || null,
       ...cleanSessionIds(sessionQuestionIds, answeredQuestionIds),
       ...(audioClips && audioClips.length ? { audioClips } : {}),
+      ...(sessionAnswers && sessionAnswers.length ? { sessionAnswers } : {}),
       topic: topic || '',
       part,
       question: questionText,
@@ -804,6 +944,28 @@ async function retryGrading(attemptId, user) {
   if (!attempt) return { status: 'not_found' };
   if (attempt.status === 'analyzed') return { status: 'already_analyzed' };
 
+  // A multi-question session is re-graded as a session (per-answer review
+  // + every answer's recording), from the answers stored on the attempt.
+  if (Array.isArray(attempt.sessionAnswers) && attempt.sessionAnswers.length) {
+    const answers = attempt.sessionAnswers.map(a => (a && a.toObject ? a.toObject() : a));
+    if (!answers.some(a => _candidateWordCount(a.transcript) > 0)) {
+      await markAttemptError(attempt._id);
+      return { status: 'no_content' };
+    }
+    try {
+      const feedback = await gradeSpeakingSession(attempt.question, answers, attempt.part, attempt.duration);
+      if (feedback.noGenuineAnswer) {
+        await markAttemptError(attempt._id);
+        return { status: 'no_answer' };
+      }
+      await finalizeAttempt(attempt._id, feedback, user, sessionTranscript(answers));
+      return { status: 'ok', feedback, attemptId: attempt._id };
+    } catch (aiErr) {
+      await markAttemptError(attempt._id);
+      throw aiErr;
+    }
+  }
+
   const stored = String(attempt.transcript || '').trim();
   const file = attempt.audioUrl ? await require('./speakingRecordingService').fetchForGrading(attempt.audioUrl) : null;
   const audio = file ? normalizeAudioForGemini(file.buffer, file.mimetype) : null;
@@ -840,10 +1002,19 @@ async function retryGrading(attemptId, user) {
 async function getHistory(userId, limit = 30) {
   const filter = { userId };
   const [attempts, total] = await Promise.all([
-    SpeakingAttempt.find(filter).sort({ createdAt: -1 }).limit(limit).lean(),
+    // Per-word timings are only needed once an attempt is opened
+    // (getAttempt) — they would make the list many times heavier.
+    SpeakingAttempt.find(filter).sort({ createdAt: -1 }).limit(limit).select('-sessionAnswers.words').lean(),
     SpeakingAttempt.countDocuments(filter),
   ]);
   return { attempts, total };
+}
+
+// One attempt, owner-only, with everything the review screen needs (word
+// timings included) — the session review polls this while grading runs.
+async function getAttempt(attemptId, userId) {
+  if (!mongoose.isValidObjectId(attemptId)) return null;
+  return SpeakingAttempt.findOne({ _id: attemptId, userId }).lean();
 }
 
 async function listMaterials({ quarter, topic }) {
@@ -867,4 +1038,5 @@ module.exports = {
   createPendingAttempt, finalizeAttempt, markAttemptError, discardPendingAttempt, retryGrading,
   getHistory, listMaterials, getMaterialFilters, getSampleAnswer, getImprovedAnswer,
   getSpeakingHints, normalizeAudioForGemini,
+  transcribeClipTimed, buildSessionAnswers, gradeSpeakingSession, sessionTranscript, getAttempt,
 };

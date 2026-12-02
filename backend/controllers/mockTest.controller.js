@@ -69,6 +69,12 @@ exports.current = catchAsync(async (req, res) => {
 
 // DELETE /api/mock-test/current — discard the still-open run so the student
 // can start a fresh mock test from the dashboard.
+// The run's Speaking step: Part 1 → Part 2 → Part 3 questions, in order.
+exports.speakingQueue = catchAsync(async (req, res) => {
+  const data = await mockTestService.speakingQueue(req.user._id);
+  res.json({ success: true, ...data });
+});
+
 exports.abandon = catchAsync(async (req, res) => {
   const result = await mockTestService.abandonCurrent(req.user._id);
   res.json({ success: true, ...result });

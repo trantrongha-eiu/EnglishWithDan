@@ -60,6 +60,11 @@ const MockTestAttemptSchema = new mongoose.Schema({
     speakingQuestionId: { type: mongoose.Schema.Types.ObjectId, ref: 'SpeakingQuestion' },
     speakingTopic:      { type: String, default: '' },   // snapshot
     speakingCueCard:    { type: String, default: '' },   // snapshot
+    // The full 3-part Speaking step (2026-12-02): Part 1 questions (3 topics)
+    // + the Part 2 card above + its topic's Part 3 — fixed the first time the
+    // student opens the Speaking step (mockTestService.speakingQueue).
+    speakingPart1Ids:   { type: [mongoose.Schema.Types.ObjectId], default: undefined },
+    speakingPart3Ids:   { type: [mongoose.Schema.Types.ObjectId], default: undefined },
     listeningTestName:  { type: String, default: '' },   // snapshot
     readingTestName:    { type: String, default: '' },   // snapshot
     writingExamName:    { type: String, default: '' },    // snapshot

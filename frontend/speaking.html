@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/css/dictionary-popup.css?v=dd9cf65aa3" />
   <link rel="stylesheet" href="/css/speaking-extra.css?v=f4afff5b46" />
   <link rel="stylesheet" href="/css/speaking-criteria.css?v=df84f55e36" />
+  <link rel="stylesheet" href="/css/speaking-session-review.css?v=966d8c84a2" />
   <script src="/js/theme.js?v=5269b2b242"></script>
   <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>
   <script src="/js/shared/visit-tracker.js?v=4b5e3beead" defer></script>
@@ -256,6 +257,20 @@
         <button class="mob-change-q-btn" onclick="document.querySelector('.practice-sidebar')?.scrollIntoView({behavior:'smooth',block:'start'})">
           <i class="fas fa-arrow-up"></i> Đổi câu hỏi khác
         </button>
+
+        <!-- Previous / next question and topic (the list the student opened
+             this question from) — speaking.js renderQuestionNav() -->
+        <nav class="sp-qnav" id="sp-qnav" aria-label="Chuyển câu hỏi" hidden>
+          <div class="sp-qnav-group">
+            <button type="button" class="sp-qnav-btn" id="sp-qnav-prev-topic" onclick="gotoAdjacentTopic(-1)" title="Topic trước"><i class="fas fa-angles-left"></i><span>Topic trước</span></button>
+            <button type="button" class="sp-qnav-btn" id="sp-qnav-prev" onclick="gotoAdjacentQuestion(-1)" title="Câu trước"><i class="fas fa-angle-left"></i><span>Câu trước</span></button>
+          </div>
+          <span class="sp-qnav-pos" id="sp-qnav-pos"></span>
+          <div class="sp-qnav-group">
+            <button type="button" class="sp-qnav-btn" id="sp-qnav-next" onclick="gotoAdjacentQuestion(1)" title="Câu sau"><span>Câu sau</span><i class="fas fa-angle-right"></i></button>
+            <button type="button" class="sp-qnav-btn" id="sp-qnav-next-topic" onclick="gotoAdjacentTopic(1)" title="Topic sau"><span>Topic sau</span><i class="fas fa-angles-right"></i></button>
+          </div>
+        </nav>
 
         <!-- Question card -->
         <div class="question-card" id="question-card">
@@ -796,9 +811,10 @@
 <script src="/js/speaking-timer.js?v=a0f5c295aa"></script>
 <script src="/js/speaking-audio-store.js?v=fe39318dc2"></script>
 <script src="/js/speaking-criteria.js?v=f7a3742640"></script>
+<script src="/js/speaking-session-review.js?v=4339a4fdff"></script>
 <script src="/js/shared/route-params.js?v=cb2d4fee78"></script>
 <script src="/js/speaking-tips.js?v=6c3882fdde"></script>
 <script src="/js/shared/speech-marks.js?v=598629283f"></script>
-<script src="/js/speaking.js?v=5178b38605"></script>
+<script src="/js/speaking.js?v=0119ad52f3"></script>
 </body>
 </html>
