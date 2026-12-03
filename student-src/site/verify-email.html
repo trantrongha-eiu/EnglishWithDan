@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, follow">
+  <title>Xác minh email - EnglishWithDan</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <script src="/js/theme.js"></script>
+  <script src="/js/shared/site-guard.js" defer></script>
+  <style>
+    body { background: #f4f5fb; font-family: 'Inter', system-ui, sans-serif; }
+    [data-theme="dark"] body { background: #0b0b0f; }
+    .ve-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .ve-card {
+      width: 100%; max-width: 440px; background: #fff; border-radius: 16px;
+      padding: 34px 30px; box-shadow: 0 12px 40px rgba(30, 27, 75, .12); text-align: center;
+    }
+    [data-theme="dark"] .ve-card { background: #16161c; box-shadow: none; border: 1px solid #2a2a33; }
+    .ve-icon { font-size: 46px; margin-bottom: 14px; }
+    .ve-spin { color: #6366f1; }
+    .ve-ok { color: #16a34a; }
+    .ve-bad { color: #dc2626; }
+    .ve-title { font-size: 20px; font-weight: 800; margin: 0 0 8px; color: #1e1b4b; }
+    [data-theme="dark"] .ve-title { color: #e2e8f0; }
+    .ve-msg { font-size: 14px; line-height: 1.6; color: #4b5563; margin: 0 0 20px; }
+    [data-theme="dark"] .ve-msg { color: #9ca3af; }
+    .ve-form { display: none; margin-top: 8px; }
+    .ve-form.show { display: block; }
+    .ve-form input {
+      width: 100%; padding: 11px 13px; border: 1.5px solid #e5e7eb; border-radius: 9px;
+      font-size: 14px; font-family: inherit; outline: none; box-sizing: border-box; margin-bottom: 10px;
+      background: #fff; color: #111827;
+    }
+    [data-theme="dark"] .ve-form input { background: #0b0b0f; border-color: #2a2a33; color: #e2e8f0; }
+    .ve-form input:focus { border-color: #6366f1; }
+    .ve-btn {
+      width: 100%; padding: 11px 16px; border: none; border-radius: 9px; cursor: pointer;
+      font-size: 14px; font-weight: 700; font-family: inherit;
+      background: linear-gradient(135deg, #667eea, #764ba2); color: #fff;
+    }
+    .ve-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .ve-links { margin-top: 18px; font-size: 13px; }
+    .ve-links a { color: #6366f1; text-decoration: none; font-weight: 600; }
+  </style>
+  <style>#root{display:contents}</style>
+</head>
+<body>
+  <script src="/js/shared/toast.js"></script>
+  <script src="/js/shared/auth-service.js"></script>
+<!-- The build prints the loading state (student-src/src/site/pages); React draws the real one from the URL (boot.jsx mount). -->
+<div id="root"><!--ssr--></div>
+<script type="module" src="/src/site/entries/verify-email.jsx"></script>
+</body>
+</html>

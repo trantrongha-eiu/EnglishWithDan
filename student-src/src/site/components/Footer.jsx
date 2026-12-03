@@ -8,7 +8,7 @@ import { openConsult } from '../lib/shell';
 
 // Filled in after load, as before (the prerendered page is built once)
 const noSubscribe = () => () => {};
-function Year() {
+export function Year() {
   const year = useSyncExternalStore(noSubscribe, () => String(new Date().getFullYear()), () => '');
   return <span id="footer-year">{year}</span>;
 }

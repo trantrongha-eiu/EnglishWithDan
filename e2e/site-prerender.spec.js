@@ -16,6 +16,7 @@ const fs = require('fs');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { startStatic, fingerprint, diffPrints, firstTextDiff, QUIET_CSS } = require('./helpers/parity');
+const { openSite } = require('./helpers/site');
 
 const ROOT = path.join(__dirname, '..');
 const FRONTEND = path.join(ROOT, 'frontend');
@@ -110,6 +111,12 @@ const PAGES = {
       await expect(page.locator('#aff-home-share')).toHaveText('Chia sẻ trang này ngay', { timeout: 4000 });
     },
   },
+  // the auth pages (no top bar, no consult form: their flows are site-auth.spec.js)
+  login: { url: '/login.html', ready: '.login-card', textSel: '.page-center', noMenu: true },
+  register: { url: '/register.html', ready: '.register-card', textSel: '.page-center', noMenu: true },
+  // no token / no sign-in data: the resend view and the error card
+  'verify-email': { url: '/verify-email.html', ready: '.ve-form.show', seo: '.ve-card', textSel: '.ve-card', minText: 30, noMenu: true },
+  'auth-callback': { url: '/auth-callback.html', ready: '.card.error-state', seo: '.card', textSel: '.card', minText: 20, noMenu: true },
 };
 const ONLY = (process.env.SITE_ONLY || '').split(',').filter(Boolean);
 const LIST = Object.entries(PAGES).filter(([k]) => !ONLY.length || ONLY.includes(k));
@@ -130,33 +137,10 @@ test.afterAll(async () => {
   fs.rmSync(OLD_DIR, { recursive: true, force: true });
 });
 
-async function open(page, base, url, { theme = '', user = null, mock = {} } = {}) {
-  const log = [];
-  await page.addInitScript(([t, u]) => {
-    if (t) localStorage.setItem('theme', t);
-    if (u) {
-      localStorage.setItem('token', 'test-token');
-      localStorage.setItem('user', JSON.stringify(u));
-      localStorage.setItem('lastLoginAt', String(Date.now()));
-    }
-  }, [theme, user]);
-  await page.route(/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com|media\.ieltsthayha\.com/, (r) => r.abort());
-  await page.route('https://englishwithdan.onrender.com/**', (route) => {
-    const req = route.request();
-    const p = new URL(req.url()).pathname.replace(/^\/api/, '');
-    const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
-    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
-    if (p !== '/visits' && !p.startsWith('/track')) log.push(`${req.method()} ${p} ${req.postData() || ''}`.trim());
-    if (p === '/contact') return json({ success: true, message: 'Đã nhận thông tin!' });
-    if (mock[p]) return json(mock[p]);
-    return json({ success: true });
-  });
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED|net::/.test(m.text())) errors.push(m.text()); });
-  await page.goto(`http://localhost:${base}${url}`);
+async function open(page, base, url, opts) {
+  const r = await openSite(page, base, url, opts);
   await page.addStyleTag({ content: QUIET_CSS });
-  return { log, errors };
+  return r;
 }
 
 async function snap(browser, port, key, cfg, { viewport, theme, isNew }) {
@@ -199,7 +183,7 @@ for (const [key, cfg] of LIST) {
       await page.route(/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/, (r) => r.abort());
       await page.goto(`http://localhost:${port}${cfg.url}`);
       await expect(page.locator(cfg.seo || cfg.ready).first()).toBeVisible();
-      const words = (await page.locator('main, section, .page-hero, .legal-wrap').allInnerTexts()).join(' ');
+      const words = (await page.locator(cfg.textSel || 'main, section, .page-hero, .legal-wrap').allInnerTexts()).join(' ');
       const head = await page.evaluate(() => ({
         title: document.title,
         meta: [...document.querySelectorAll('meta[name], meta[property]')].map((m) => `${m.getAttribute('name') || m.getAttribute('property')}=${m.content}`).sort(),
@@ -214,7 +198,7 @@ for (const [key, cfg] of LIST) {
     expect(now.head).toEqual((await read(OLD_PORT)).head);
   });
 
-  test(`${key}: menu, dark mode and the consult form work`, async ({ page }) => {
+  if (!cfg.noMenu) test(`${key}: menu, dark mode and the consult form work`, async ({ page }) => {
     const { log, errors } = await open(page, NEW_PORT, cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'course=IELTS%205.0%20%E2%86%92%206.0', { mock: cfg.mock });
     await page.locator('html[data-hydrated="1"]').waitFor();
     // phone menu

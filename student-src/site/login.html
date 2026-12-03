@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="manifest" href="/manifest.json">
+  <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - IELTS Practice by Daniel Hà</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/login.css">
+    <script src="/js/theme.js"></script>
+    <script src="/js/shared/site-guard.js" defer></script>
+    <!-- body is the flex column (css/login.css); React's root must not be a box in it -->
+    <style>#root{display:contents}</style>
+    <!-- the Zalo button (components/Footer.jsx ZaloFloat); these pages have no main.css -->
+    <style>.zalo-float{position:fixed;bottom:28px;right:28px;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}.zalo-float img{width:56px;height:56px;border-radius:50%;box-shadow:0 4px 16px rgba(0,104,255,.45);animation:zalo-pulse 2.2s infinite;transition:transform .2s}.zalo-float:hover img{transform:scale(1.1);animation:none}.zalo-float-label{background:#0068FF;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;white-space:nowrap}.zalo-float:hover .zalo-float-label{opacity:1;transform:translateY(0)}@keyframes zalo-pulse{0%,100%{box-shadow:0 4px 16px rgba(0,104,255,.45)}50%{box-shadow:0 4px 28px rgba(0,104,255,.8),0 0 0 8px rgba(0,104,255,.12)}}@media(max-width:480px){.zalo-float{bottom:16px;right:16px}.zalo-float img{width:46px;height:46px}}</style>
+</head>
+
+<body>
+  <script src="/js/shared/visit-tracker.js" defer></script>
+  <script src="/js/shared/pwa-register.js" defer></script>
+  <script src="/js/shared/toast.js"></script>
+  <script src="/js/shared/auth-service.js"></script>
+  <script src="/js/shared/api-client.js"></script>
+  <!-- already signed in: straight to the app, before anything is drawn -->
+  <script>window.AuthService && window.AuthService.redirectIfAuthenticated();</script>
+<!-- Rendered at build time from student-src/src/site/pages (scripts/prerender-site.mjs); React hydrates it. -->
+<div id="root"><!--ssr--></div>
+<!-- i18n rewrites the page text (EN): it starts once React has taken the page over (components/Hydrated.jsx) -->
+<script type="text/x-after-hydrate" src="/js/shared/i18n.js"></script>
+<script type="module" src="/src/site/entries/login.jsx"></script>
+</body>
+
+</html>

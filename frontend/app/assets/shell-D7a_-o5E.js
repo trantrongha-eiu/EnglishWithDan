@@ -1,0 +1,1 @@
+var e=()=>window.toggleDark?.(),t=new Set;function n(e){return t.add(e),()=>t.delete(e)}function r(e){t.forEach(t=>t(e))}var i=()=>window.AuthService?.API||`https://englishwithdan.onrender.com/api`;function a(e){e.currentTarget.style.background=`linear-gradient(135deg,#dbeafe,#fce4e4)`,e.currentTarget.removeAttribute(`src`)}export{e as a,r as i,a as n,n as r,i as t};
