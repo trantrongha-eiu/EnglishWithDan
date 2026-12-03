@@ -31,7 +31,7 @@ router.param('userId', (req, res, next, id) => {
 router.get('/vocab-books/:userId', auth, teacherOnly, async (req, res) => {
   try {
     const books = await VocabBook.find({ userId: req.params.userId })
-      .select('name emoji color isDefault words')
+      .select('name emoji color isDefault levelBook words.status words.lastPracticedAt')
       .sort({ createdAt: 1 })
       .lean();
 
@@ -41,6 +41,9 @@ router.get('/vocab-books/:userId', auth, teacherOnly, async (req, res) => {
       emoji:         b.emoji,
       color:         b.color,
       isDefault:     b.isDefault,
+      levelBook:     b.levelBook || null,
+      // IELTS 6+ / 7+: how many of the site's words the student has started
+      startedCount:  b.levelBook ? b.words.filter(w => w.lastPracticedAt).length : null,
       totalWords:    b.words.length,
       daThucCount:   b.words.filter(w => w.status === 'da-thuoc').length,
       nhoSoSoCount:  b.words.filter(w => w.status === 'nho-so-so').length,
@@ -83,6 +86,12 @@ router.get('/vocab-students', auth, teacherOnly, async (req, res) => {
     // Tổng hợp VocabBook: số sổ + số từ + phân loại trạng thái
     VocabBook.aggregate([
       { $match: { userId: { $in: userIds } } },
+      // IELTS 6+ / 7+: only the words the student has practised count
+      { $project: { userId: 1, words: { $cond: [
+        { $eq: [{ $type: '$levelBook' }, 'string'] },
+        { $filter: { input: '$words', as: 'w', cond: { $gt: ['$w.lastPracticedAt', null] } } },
+        '$words',
+      ] } } },
       {
         $group: {
           _id:          '$userId',

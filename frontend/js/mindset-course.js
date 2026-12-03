@@ -273,6 +273,11 @@
     return html;
   }
 
+  // The 5 default books by slot (backend utils/defaultVocabBooks.js) — the
+  // printed books say "Sổ N", the site names them by skill since 2026-12-03
+  var SLOT_NAMES = { 1: 'Sổ Reading', 2: 'Sổ Listening', 3: 'Sổ Writing', 4: 'Sổ Speaking', 5: 'Sổ Tổng hợp' };
+  function slotName(n) { return SLOT_NAMES[n] ? SLOT_NAMES[n] + ' (Sổ ' + n + ')' : 'Sổ ' + n; }
+
   function vocabLines(v) {
     return (v.words || []).map(function (w) { return w.word + ': ' + (w.meaning || ''); }).join('\n');
   }
@@ -281,16 +286,17 @@
     var v = l.vocabSave;
     if (!v || !v.words || !v.words.length) return '';
     var n = v.slot;
+    var name = slotName(n);
     return '<div class="ms-vocab" data-slot="' + n + '">' +
-      '<h3>📒 Lưu vào Sổ ' + n + ' trên web</h3>' +
+      '<h3>📒 Lưu vào ' + name + ' trên web</h3>' +
       (v.title ? '<div class="ms-vocab-sub">' + esc(v.title) + '</div>' : '') +
       '<ol>' +
-        '<li>Bấm <b>“Lưu ' + v.words.length + ' từ vào Sổ ' + n + '”</b> bên dưới — hoặc vào <a href="/dashboard.html">Dashboard → Sổ từ vựng</a>, mở Sổ ' + n + ', chọn “Nhập hàng loạt” và dán danh sách (mỗi dòng “từ: nghĩa”). Hệ thống tự thêm ví dụ và phát âm.</li>' +
+        '<li>Bấm <b>“Lưu ' + v.words.length + ' từ vào ' + SLOT_NAMES[n] + '”</b> bên dưới — hoặc vào <a href="/dashboard.html">Dashboard → Sổ từ vựng</a>, mở ' + name + ', chọn “Nhập hàng loạt” và dán danh sách (mỗi dòng “từ: nghĩa”). Hệ thống tự thêm ví dụ và phát âm.</li>' +
         '<li>Luyện chế độ <b>Mixed</b> đến khi đúng từ <b>70%</b> trở lên.</li>' +
         '<li>Những ngày sau mở ô <b>“Cần ôn lại”</b> ở trang chủ để ôn đúng lúc sắp quên.</li>' +
       '</ol>' +
       '<div class="ms-vocab-actions">' +
-        '<button class="t1-btn is-primary ms-vocab-save" data-slot="' + n + '"><i class="fas fa-bookmark"></i> Lưu ' + v.words.length + ' từ vào Sổ ' + n + '</button>' +
+        '<button class="t1-btn is-primary ms-vocab-save" data-slot="' + n + '"><i class="fas fa-bookmark"></i> Lưu ' + v.words.length + ' từ vào ' + (SLOT_NAMES[n] || 'Sổ ' + n) + '</button>' +
         '<button class="t1-btn ms-vocab-copy"><i class="fas fa-copy"></i> Sao chép danh sách</button>' +
         '<span class="ms-vocab-msg" aria-live="polite"></span>' +
       '</div>' +
@@ -323,13 +329,13 @@
       var books = await api('/vocabbook');
       var list = Array.isArray(books) ? books : (books && (books.books || books.data)) || [];
       var book = list.find(function (b) { return b.defaultSlot === v.slot; }) ||
-        list.find(function (b) { return String(b.name || '').trim() === 'Sổ ' + v.slot; });
-      if (!book) throw new Error('Không tìm thấy Sổ ' + v.slot);
+        list.find(function (b) { return String(b.name || '').trim() === 'Sổ ' + v.slot || String(b.name || '').trim() === SLOT_NAMES[v.slot]; });
+      if (!book) throw new Error('Không tìm thấy ' + slotName(v.slot));
       var words = (v.words || []).map(function (w) { return { word: w.word, meaning: w.meaning || '', example: w.example || '' }; });
       var r = await api('/vocabbook/' + book._id + '/words/bulk', { method: 'POST', body: JSON.stringify({ words: words }) });
       var text = (r && r.message) || 'Đã lưu';
-      if (msg) msg.innerHTML = '✅ ' + esc(text) + ' · <a href="/dashboard.html?view=book&bookId=' + esc(book._id) + '">Mở Sổ ' + v.slot + ' để luyện Mixed →</a>';
-      toast(text + ' vào Sổ ' + v.slot, 'success');
+      if (msg) msg.innerHTML = '✅ ' + esc(text) + ' · <a href="/dashboard.html?view=book&bookId=' + esc(book._id) + '">Mở ' + esc(book.name) + ' để luyện Mixed →</a>';
+      toast(text + ' vào ' + book.name, 'success');
     } catch (e) {
       var m = (e && e.body && e.body.message) || (e && e.message) || 'Lỗi lưu từ';
       if (msg) msg.textContent = '⚠️ ' + m;
@@ -343,7 +349,7 @@
     var text = vocabLines(l.vocabSave);
     var box = btn.closest('.ms-vocab');
     var msg = box && box.querySelector('.ms-vocab-msg');
-    function done() { if (msg) msg.textContent = '📋 Đã sao chép ' + l.vocabSave.words.length + ' dòng — dán vào “Nhập hàng loạt” của Sổ ' + l.vocabSave.slot; }
+    function done() { if (msg) msg.textContent = '📋 Đã sao chép ' + l.vocabSave.words.length + ' dòng — dán vào “Nhập hàng loạt” của ' + slotName(l.vocabSave.slot); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
     } else { fallbackCopy(text); done(); }

@@ -15,6 +15,12 @@ function guard(handler) {
   };
 }
 
+// IELTS 6+ / 7+ (utils/levelVocabBooks.js): the word list is the site's
+const LEVEL_LOCK_MSG = 'Sổ IELTS 6+ / 7+ là sổ cố định của hệ thống — không thêm, sửa, xoá hay chuyển từ được. Bạn chỉ cần luyện tập mỗi ngày, hệ thống tự đánh giá mức độ nhớ của từng từ.';
+const isLevelLocked = (r) => !!r && (r.status === 'level_book' || r.status2 === 'level_book');
+const levelLocked = (res) => res.status(403).json({ success: false, levelBook: true, message: LEVEL_LOCK_MSG });
+const RESERVED_NAME_MSG = 'Tên này dành cho các sổ mặc định (Sổ Reading, Listening, Writing, Speaking, Tổng hợp, IELTS 6+ / 7+) — hãy đặt tên khác';
+
 exports.listBooks = guard(async (req, res) => {
   const books = await vocabBookService.listBooks(req.user);
   res.json({ success: true, books });
@@ -139,7 +145,7 @@ exports.createBook = guard(async (req, res) => {
     return res.status(400).json({ success: false, message: 'Tên sổ không được để trống' });
   }
   if (result.status === 'reserved_name') {
-    return res.status(400).json({ success: false, message: 'Tên "Sổ 1" – "Sổ 5" dành cho 5 sổ mặc định, hãy đặt tên khác' });
+    return res.status(400).json({ success: false, message: RESERVED_NAME_MSG });
   }
   if (result.status === 'limit_reached') {
     return res.status(400).json({ success: false, message: `Bạn đã có đủ ${result.max} sổ (tối đa ${result.max}). Hãy gộp hoặc xoá bớt một sổ tự tạo trước.` });
@@ -153,6 +159,7 @@ exports.moveAllWords = guard(async (req, res) => {
     return res.status(400).json({ success: false, message: 'Chưa chọn sổ đích' });
   }
   const result = await vocabBookService.moveAllWords(req.params.id, destId, req.user._id);
+  if (isLevelLocked(result)) return levelLocked(res);
   if (result.status === 'same_book') return res.status(400).json({ success: false, message: 'Sổ đích phải khác sổ hiện tại' });
   if (result.status === 'source_not_found' || result.status === 'dest_not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy sổ' });
   if (result.status === 'empty') return res.status(400).json({ success: false, message: 'Sổ này chưa có từ nào để chuyển' });
@@ -166,8 +173,9 @@ exports.moveAllWords = guard(async (req, res) => {
 exports.updateBook = guard(async (req, res) => {
   const book = await vocabBookService.updateBook(req.params.id, req.user._id, req.body);
   if (!book) return res.status(404).json({ success: false, message: 'Không tìm thấy sổ' });
+  if (isLevelLocked(book)) return res.status(403).json({ success: false, levelBook: true, message: 'Sổ IELTS 6+ / 7+ là sổ cố định — không đổi tên hay biểu tượng được.' });
   if (book.status === 'default_rename') return res.status(400).json({ success: false, message: 'Không thể đổi tên sổ mặc định' });
-  if (book.status === 'reserved_name') return res.status(400).json({ success: false, message: 'Tên "Sổ 1" – "Sổ 5" dành cho 5 sổ mặc định, hãy đặt tên khác' });
+  if (book.status === 'reserved_name') return res.status(400).json({ success: false, message: RESERVED_NAME_MSG });
   res.json({ success: true, book });
 });
 
@@ -177,6 +185,7 @@ exports.mergeBooks = guard(async (req, res) => {
     return res.status(400).json({ success: false, message: 'Chưa chọn sổ nào để gộp' });
   }
   const result = await vocabBookService.mergeBooks(req.params.id, req.user._id, sourceIds);
+  if (isLevelLocked(result)) return levelLocked(res);
   if (result.status === 'dest_not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy sổ đích' });
   if (result.status === 'no_valid_sources') return res.status(400).json({ success: false, message: 'Không có sổ hợp lệ để gộp' });
   res.json({ success: true, addedCount: result.addedCount, mergedCount: result.mergedCount, book: result.book });
@@ -195,6 +204,7 @@ exports.addWord = guard(async (req, res) => {
     return res.status(400).json({ success: false, message: 'Thiếu từ vựng' });
   }
   const result = await vocabBookService.addWord(req.params.id, req.user, req.body);
+  if (isLevelLocked(result)) return levelLocked(res);
   if (result.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy sổ' });
   if (result.status === 'limit_reached') {
     return res.status(400).json({ success: false, message: `Sổ "${result.bookName}" đã đạt giới hạn ${vocabBookService.MAX_WORDS_PER_BOOK} từ. Hãy chuyển sang sổ khác hoặc xóa bớt từ cũ.` });
@@ -205,6 +215,7 @@ exports.addWord = guard(async (req, res) => {
 
 exports.updateWord = guard(async (req, res) => {
   const result = await vocabBookService.updateWord(req.params.id, req.params.wordId, req.user._id, req.user, req.body);
+  if (isLevelLocked(result)) return levelLocked(res);
   if (result.status2 === 'book_not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy' });
   if (result.status2 === 'word_not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy từ' });
   if (result.status2 === 'duplicate') return res.status(409).json({ success: false, message: 'Từ này đã có trong sổ' });
@@ -213,6 +224,7 @@ exports.updateWord = guard(async (req, res) => {
 
 exports.deleteWord = guard(async (req, res) => {
   const result = await vocabBookService.deleteWord(req.params.id, req.params.wordId, req.user._id);
+  if (isLevelLocked(result)) return levelLocked(res);
   if (result.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy' });
   res.json({ success: true });
 });
@@ -223,6 +235,7 @@ exports.bulkAddWords = guard(async (req, res) => {
     return res.status(400).json({ success: false, message: 'Danh sách từ không hợp lệ' });
   }
   const result = await vocabBookService.bulkAddWords(req.params.id, req.user, words);
+  if (isLevelLocked(result)) return levelLocked(res);
   if (result.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy sổ' });
 
   const parts = [`Đã thêm ${result.addedCount} từ`];
@@ -242,6 +255,7 @@ exports.bulkUpdateStatus = guard(async (req, res) => {
     return res.status(400).json({ success: false, message: 'wordIds phải là một mảng chuỗi ID' });
   }
   const result = await vocabBookService.bulkUpdateStatus(req.params.id, req.user._id, wordIds, status);
+  if (isLevelLocked(result)) return levelLocked(res);
   if (result.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy' });
   res.json({ success: true, updated: result.updated, newlyUnlocked: result.newlyUnlocked });
 });
@@ -260,6 +274,7 @@ exports.deleteWords = guard(async (req, res) => {
   }
   const safeWordIds = wordIds || [];
   const result = await vocabBookService.deleteWords(req.params.id, req.user._id, safeWordIds);
+  if (isLevelLocked(result)) return levelLocked(res);
   if (result.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy' });
   res.json({ success: true, message: `Đã xoá ${safeWordIds.length} từ` });
 });

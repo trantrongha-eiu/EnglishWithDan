@@ -37,9 +37,10 @@ export default function GuideModal({ onClose }) {
           <div className="guide-section">
             <div className="guide-section-title"><span className="guide-num">1</span> Tạo &amp; quản lý sổ</div>
             <ul className="guide-list">
-              <li><strong>5 sổ mặc định:</strong> Mỗi bạn dùng 5 sổ cố định <strong>Sổ 1 – Sổ 5</strong> (giáo viên giao bài theo số sổ) — không đổi tên hay xoá được.</li>
+              <li><strong>2 sổ IELTS 6+ / IELTS 7+:</strong> Mỗi sổ ~2000 từ có sẵn (6+: từ vựng Mindset 0–2 + chủ đề cơ bản · 7+: từ vựng Writing theo tuần + idioms). Không thêm, sửa hay xoá từ được — chỉ cần bấm <strong>Học hôm nay</strong> mỗi ngày (từ đến hạn ôn + 20 từ mới), hệ thống tự chấm mức độ nhớ của từng từ.</li>
+              <li><strong>5 sổ mặc định:</strong> <strong>Sổ Reading / Listening / Writing / Speaking / Tổng hợp</strong> (giáo viên giao bài theo sổ) — không đổi tên hay xoá được.</li>
               <li><strong>📚 Từ của lớp:</strong> Sổ tự có khi bạn bấm <code>Bắt đầu</code> một bộ từ giáo viên giao — chứa các từ của bộ đó (không tính vào giới hạn sổ, không xoá được).</li>
-              <li><strong>Tạo sổ mới:</strong> Nhấn <code>+</code> cạnh “My Notebooks”. Tối đa <strong>10 sổ</strong> (tính cả Sổ 1 – Sổ 5).</li>
+              <li><strong>Tạo sổ mới:</strong> Nhấn <code>+</code> cạnh “My Notebooks”. Tối đa <strong>10 sổ</strong> (tính cả 5 sổ mặc định).</li>
               <li><strong>Chuyển từ sang sổ khác:</strong> Nhấn <code>Chuyển sang sổ khác</code> trên thanh công cụ của sổ (hoặc <code>⋯</code> ở topbar → <em>Chuyển toàn bộ từ sang sổ khác</em>).</li>
               <li><strong>Sổ tự tạo</strong> có thể đổi tên, gộp hoặc xóa qua nút <code>⋯</code>.</li>
               <li>Mỗi sổ chứa tối đa <strong>1000 từ</strong>.</li>

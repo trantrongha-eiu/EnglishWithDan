@@ -12,7 +12,8 @@ const badgeService = require('./badgeService');
 const User = require('../models/User');
 const { applyStreakActivity } = require('../utils/streak');
 const { isFlameRole } = require('../constants/shop');
-const { DEFAULT_BOOKS, canonicalName, slotFromName, assignDefaultSlots } = require('../utils/defaultVocabBooks');
+const { DEFAULT_BOOKS, canonicalName, slotFromName, defaultEmoji, assignDefaultSlots } = require('../utils/defaultVocabBooks');
+const { LEVEL_BOOKS, levelWords, levelBookDef, isLevelBookName, wordKey: levelWordKey } = require('../utils/levelVocabBooks');
 
 // A dashboard.js practice session reports in batches of 5 answers (see
 // _reportSessionStreak()) so the 35-word/day engagement threshold stays
@@ -100,7 +101,7 @@ function logActivity(userId, inc) {
 async function ensureDefaultBooks(userId) {
   const books = await VocabBook.aggregate([
     { $match: { userId: new mongoose.Types.ObjectId(String(userId)) } },
-    { $project: { name: 1, isDefault: 1, defaultSlot: 1, wordCount: { $size: { $ifNull: ['$words', []] } } } },
+    { $project: { name: 1, emoji: 1, isDefault: 1, defaultSlot: 1, wordCount: { $size: { $ifNull: ['$words', []] } } } },
     { $sort: { _id: 1 } },
   ]);
   const { bySlot, extra, discard, missing } = assignDefaultSlots(books);
@@ -119,8 +120,11 @@ async function ensureDefaultBooks(userId) {
   for (const [slot, b] of bySlot) {
     if (blocked.has(slot)) continue;
     const name = canonicalName(slot);
-    if (!b.isDefault || b.defaultSlot !== slot || b.name !== name) {
-      ops.push(VocabBook.updateOne({ _id: b._id, userId }, { $set: { isDefault: true, defaultSlot: slot, name } }).catch(ignoreDup));
+    // "Sổ 1".."Sổ 5" → "Sổ Reading".."Sổ Tổng hợp" (2026-12-03): renamed
+    // here, old default emoji swapped for the skill's
+    const emoji = defaultEmoji(slot, b.emoji);
+    if (!b.isDefault || b.defaultSlot !== slot || b.name !== name || b.emoji !== emoji) {
+      ops.push(VocabBook.updateOne({ _id: b._id, userId }, { $set: { isDefault: true, defaultSlot: slot, name, emoji } }).catch(ignoreDup));
     }
   }
   for (const b of extra) {
@@ -140,22 +144,101 @@ async function ensureDefaultBooks(userId) {
   }
 }
 
+// Level-book words as stored: only the fields that carry content (+ status),
+// written with the raw driver so the ~2000 words don't each store a dozen
+// default nulls/zeros — Mongoose fills the schema defaults in on read.
+function levelWordDocs(list) {
+  const now = new Date();
+  return list.map((w) => {
+    const d = { _id: new mongoose.Types.ObjectId(), word: w.word, meaning: w.meaning || '', status: 'chua-thuoc', source: 'level', savedAt: now };
+    if (w.example) d.example = w.example;
+    if (w.phonetic) d.phonetic = w.phonetic;
+    if (w.partOfSpeech) d.partOfSpeech = w.partOfSpeech;
+    return d;
+  });
+}
+
+// Guarantees the student has "IELTS 6+" and "IELTS 7+"
+// (utils/levelVocabBooks.js) — created on the first list for new and old
+// accounts alike; a book on an older list version gets the words it lacks
+// appended (progress on the words it has is kept). Steady state: one small
+// indexed find, zero writes.
+async function ensureLevelBooks(userId) {
+  const uid = new mongoose.Types.ObjectId(String(userId));
+  const have = await VocabBook.find({ userId: uid, levelBook: { $in: LEVEL_BOOKS.map((d) => d.key) } })
+    .select('levelBook levelVersion').lean();
+  for (const def of LEVEL_BOOKS) {
+    const b = have.find((x) => x.levelBook === def.key);
+    if (!b) {
+      const now = new Date();
+      try {
+        await VocabBook.collection.insertOne({
+          userId: uid, name: def.name, emoji: def.emoji, color: def.color, isDefault: false, defaultSlot: null,
+          classBook: false, levelBook: def.key, levelVersion: def.version, sortOrder: def.sortOrder,
+          words: levelWordDocs(levelWords(def.key)), createdAt: now, updatedAt: now, __v: 0,
+        });
+      } catch (err) {
+        if (err.code !== 11000) throw err; // a concurrent list already created it
+      }
+    } else if ((b.levelVersion || 0) < def.version) {
+      const doc = await VocabBook.findOne({ _id: b._id }).select('words.word').lean();
+      const inBook = new Set((doc?.words || []).map((w) => levelWordKey(w.word)));
+      const add = levelWords(def.key).filter((w) => !inBook.has(levelWordKey(w.word)));
+      // filter on the old version: a concurrent call appends once
+      await VocabBook.updateOne(
+        { _id: b._id, levelVersion: b.levelVersion },
+        { $push: { words: { $each: levelWordDocs(add) } }, $set: { levelVersion: def.version } },
+      );
+    }
+  }
+}
+
 async function listBooks(user) {
   await ensureDefaultBooks(user._id);
+  await ensureLevelBooks(user._id);
   if (user.role === 'student') logActivity(user._id, { viewCount: 1 });
 
-  const books = await VocabBook.find({ userId: user._id })
-    .select('name color emoji isDefault defaultSlot classBook createdAt sortOrder words')
-    .sort({ sortOrder: 1, createdAt: 1 })
-    .lean();
+  // Counts computed in the database: the 2 level books hold ~2000 words
+  // each, too much to ship into JS just to count them.
+  const countStatus = (s) => ({ $size: { $filter: { input: { $ifNull: ['$words', []] }, as: 'w', cond: { $eq: ['$$w.status', s] } } } });
+  const countWords = (cond) => ({ $size: { $filter: { input: { $ifNull: ['$words', []] }, as: 'w', cond } } });
+  const now = new Date();
+  // start of today, Vietnam time (UTC+7) — the daily reminder's "today"
+  const dayStart = new Date(Math.floor((now.getTime() + 7 * 3600e3) / 864e5) * 864e5 - 7 * 3600e3);
+  const books = await VocabBook.aggregate([
+    { $match: { userId: new mongoose.Types.ObjectId(String(user._id)) } },
+    { $project: {
+      name: 1, color: 1, emoji: 1, isDefault: 1, defaultSlot: 1, classBook: 1, levelBook: 1, createdAt: 1, sortOrder: 1,
+      totalWords: { $size: { $ifNull: ['$words', []] } },
+      daThucCount: countStatus('da-thuoc'),
+      nhoSoSoCount: countStatus('nho-so-so'),
+      // started = practised at least once (level books: the rest are "new")
+      startedCount: countWords({ $gt: ['$$w.lastPracticedAt', null] }),
+      // IELTS 6+ / 7+ daily reminder: started words due again / practised today
+      levelDue: { $cond: [{ $eq: [{ $type: '$levelBook' }, 'string'] }, countWords({ $and: [
+        { $gt: ['$$w.lastPracticedAt', null] },
+        { $or: [{ $lte: ['$$w.nextReviewAt', now] }, { $eq: ['$$w.lastPracticeCorrect', false] }] },
+      ] }), 0] },
+      levelToday: { $cond: [{ $eq: [{ $type: '$levelBook' }, 'string'] }, countWords({ $gte: ['$$w.lastPracticedAt', dayStart] }), 0] },
+    } },
+    { $sort: { sortOrder: 1, createdAt: 1 } },
+  ]);
+
+  // IELTS 6+ / 7+ first, then the student's own order
+  const levelRank = (b) => (b.levelBook ? LEVEL_BOOKS.findIndex((d) => d.key === b.levelBook) : LEVEL_BOOKS.length);
+  books.sort((a, b) => levelRank(a) - levelRank(b));
 
   return books.map(b => ({
-    _id: b._id, name: b.name, color: b.color, emoji: b.emoji, isDefault: b.isDefault, defaultSlot: b.defaultSlot ?? null,
+    _id: b._id, name: b.name, color: b.color, emoji: b.emoji, isDefault: !!b.isDefault, defaultSlot: b.defaultSlot ?? null,
     classBook: !!b.classBook,
-    totalWords: b.words.length,
-    daThucCount: b.words.filter(w => w.status === 'da-thuoc').length,
-    nhoSoSoCount: b.words.filter(w => w.status === 'nho-so-so').length,
-    chuaThuocCount: b.words.filter(w => w.status === 'chua-thuoc').length,
+    levelBook: b.levelBook || null,
+    levelBadge: b.levelBook ? levelBookDef(b.levelBook)?.badge || null : null,
+    totalWords: b.totalWords,
+    daThucCount: b.daThucCount,
+    nhoSoSoCount: b.nhoSoSoCount,
+    chuaThuocCount: b.totalWords - b.daThucCount - b.nhoSoSoCount,
+    startedCount: b.startedCount,
+    ...(b.levelBook && { dueCount: b.levelDue, practicedToday: b.levelToday }),
   }));
 }
 
@@ -305,11 +388,16 @@ function srsForManualStatus(prevBox, status) {
 
 // "Due for review" as a $match on unwound `words` — nextReviewAt passed or
 // never set, minus the legacy manual-Mastered words above (short
-// nextReviewAt) within 7 days of being marked.
+// nextReviewAt) within 7 days of being marked, and minus the IELTS 6+ / 7+
+// words never practised yet: those are "new words", served a few per
+// session by the book's own practice, not ~4000 reviews due at once.
 function dueWordMatch(now) {
   return {
     $or: [{ 'words.nextReviewAt': { $lte: now } }, { 'words.nextReviewAt': null }],
-    $nor: [{ 'words.status': 'da-thuoc', 'words.lastReviewedAt': { $gt: new Date(now.getTime() - SRS_INTERVAL_DAYS[MASTERED_BOX] * DAY_MS) } }],
+    $nor: [
+      { 'words.status': 'da-thuoc', 'words.lastReviewedAt': { $gt: new Date(now.getTime() - SRS_INTERVAL_DAYS[MASTERED_BOX] * DAY_MS) } },
+      { levelBook: { $type: 'string' }, 'words.lastPracticedAt': null },
+    ],
   };
 }
 
@@ -460,10 +548,10 @@ async function createBook(userId, { name, emoji = '📘', color = '#3d8bff' }) {
   if (!clean) return { status: 'empty_name' };
   // "Sổ 1".."Sổ 5" are the fixed default books — an ordinary book with that
   // name would be promoted into the slot by ensureDefaultBooks.
-  if (slotFromName(clean)) return { status: 'reserved_name' };
+  if (slotFromName(clean) || isLevelBookName(clean)) return { status: 'reserved_name' };
   await ensureDefaultBooks(userId);
-  const books = await VocabBook.find({ userId }).select('sortOrder classBook').lean();
-  if (books.filter((b) => !b.classBook).length >= MAX_BOOKS_PER_USER) return { status: 'limit_reached', max: MAX_BOOKS_PER_USER };
+  const books = await VocabBook.find({ userId }).select('sortOrder classBook levelBook').lean();
+  if (books.filter((b) => !b.classBook && !b.levelBook).length >= MAX_BOOKS_PER_USER) return { status: 'limit_reached', max: MAX_BOOKS_PER_USER };
 
   const sortOrder = books.reduce((m, b) => Math.max(m, Number(b.sortOrder) || 0), 0) + 1;
   const book = new VocabBook({
@@ -543,13 +631,14 @@ async function startClassList(userId, listWords) {
 }
 
 async function updateBook(id, userId, { name, emoji, color }) {
-  if (name) {
-    // Default books keep their fixed "Sổ N" name — teachers assign homework
-    // by it. Emoji/colour stay editable.
-    const current = await VocabBook.findOne({ _id: id, userId }).select('isDefault classBook name').lean();
+  if (name || emoji || color) {
+    // Default books keep their fixed name — teachers assign homework by it.
+    // Emoji/colour stay editable, except on IELTS 6+ / 7+ (fixed look).
+    const current = await VocabBook.findOne({ _id: id, userId }).select('isDefault classBook levelBook name').lean();
     if (!current) return null;
-    if ((current.isDefault || current.classBook) && name.trim() !== current.name) return { status: 'default_rename' };
-    if (!current.isDefault && slotFromName(name)) return { status: 'reserved_name' };
+    if (current.levelBook) return { status: 'level_book' };
+    if (name && (current.isDefault || current.classBook) && name.trim() !== current.name) return { status: 'default_rename' };
+    if (name && !current.isDefault && (slotFromName(name) || isLevelBookName(name))) return { status: 'reserved_name' };
   }
   const update = {};
   if (name) update.name = name.trim();
@@ -561,6 +650,7 @@ async function updateBook(id, userId, { name, emoji, color }) {
 async function mergeBooks(destId, userId, sourceIds) {
   const dest = await VocabBook.findOne({ _id: destId, userId });
   if (!dest) return { status: 'dest_not_found' };
+  if (dest.levelBook) return { status: 'level_book' };
 
   // The frontend's own merge picker already excludes the destination book
   // from the source checklist, but that's client-side UX only — without
@@ -571,7 +661,7 @@ async function mergeBooks(destId, userId, sourceIds) {
   // end, deleting the very book it was just merged into.
   const destIdStr = destId.toString();
   const filteredSourceIds = sourceIds.filter(id => id.toString() !== destIdStr);
-  const sources = await VocabBook.find({ _id: { $in: filteredSourceIds }, userId, isDefault: false, classBook: { $ne: true } }).lean();
+  const sources = await VocabBook.find({ _id: { $in: filteredSourceIds }, userId, isDefault: false, classBook: { $ne: true }, levelBook: null }).lean();
   if (!sources.length) return { status: 'no_valid_sources' };
 
   const existingWords = new Set(dest.words.map(w => w.word.toLowerCase().trim()));
@@ -597,7 +687,7 @@ async function mergeBooks(destId, userId, sourceIds) {
 
   await dest.save();
 
-  await VocabBook.deleteMany({ _id: { $in: sources.map(s => s._id) }, userId, isDefault: false, classBook: { $ne: true } });
+  await VocabBook.deleteMany({ _id: { $in: sources.map(s => s._id) }, userId, isDefault: false, classBook: { $ne: true }, levelBook: null });
 
   return { status: 'ok', addedCount, mergedCount: sources.length, book: dest };
 }
@@ -621,6 +711,7 @@ async function moveAllWords(sourceId, destId, userId) {
   ]);
   if (!source) return { status: 'source_not_found' };
   if (!dest) return { status: 'dest_not_found' };
+  if (source.levelBook || dest.levelBook) return { status: 'level_book' };
   if (!source.words.length) return { status: 'empty' };
 
   const destByKey = new Map(dest.words.map(w => [w.word.toLowerCase().trim(), w]));
@@ -657,7 +748,7 @@ async function moveAllWords(sourceId, destId, userId) {
 async function deleteBook(id, userId) {
   const book = await VocabBook.findOne({ _id: id, userId });
   if (!book) return { status: 'not_found' };
-  if (book.isDefault || book.classBook) return { status: 'is_default' };
+  if (book.isDefault || book.classBook || book.levelBook) return { status: 'is_default' };
   await book.deleteOne();
   return { status: 'ok' };
 }
@@ -681,8 +772,9 @@ async function addWord(bookId, user, { word, meaning, example, phonetic, partOfS
   // cap specifically is unchanged from before and out of scope here — the
   // fix below targets the duplicate race, which is what actually happened
   // in production, see incident: "tolerant" saved twice 165ms apart).
-  const book = await VocabBook.findOne({ _id: bookId, userId: user._id }).select('name words');
+  const book = await VocabBook.findOne({ _id: bookId, userId: user._id }).select('name words levelBook');
   if (!book) return { status: 'not_found' };
+  if (book.levelBook) return { status: 'level_book' };
   if (book.words.length >= MAX_WORDS_PER_BOOK) return { status: 'limit_reached', bookName: book.name };
 
   // Atomic check-and-insert: the "no case-insensitive match already exists"
@@ -695,7 +787,7 @@ async function addWord(bookId, user, { word, meaning, example, phonetic, partOfS
   const dupPattern = new RegExp(`^${escapeRegex(trimmed)}$`, 'i');
   const newWord = { word: trimmed, meaning, example, phonetic, partOfSpeech, source, note, collocations: sanitizeCollocations(collocations) || [] };
   const updated = await VocabBook.findOneAndUpdate(
-    { _id: bookId, userId: user._id, words: { $not: { $elemMatch: { word: dupPattern } } } },
+    { _id: bookId, userId: user._id, levelBook: null, words: { $not: { $elemMatch: { word: dupPattern } } } },
     { $push: { words: newWord } },
     { new: true }
   ).select('name words');
@@ -738,6 +830,11 @@ async function updateWord(bookId, wordId, userId, user, { status, note, word, me
 
   const wordDoc = book.words.id(wordId);
   if (!wordDoc) return { status2: 'word_not_found' };
+  // IELTS 6+ / 7+: the word and its status belong to the site — only the
+  // student's own note can change (status moves with graded practice only)
+  if (book.levelBook && [status, word, meaning, example, phonetic, partOfSpeech, wrongCount, collocations].some((v) => v !== undefined)) {
+    return { status2: 'level_book' };
+  }
 
   const hadStatusChange = status !== undefined && status !== wordDoc.status;
   if (status !== undefined) {
@@ -799,6 +896,7 @@ async function updateWord(bookId, wordId, userId, user, { status, note, word, me
 async function bulkUpdateStatus(bookId, userId, wordIds, status) {
   const book = await VocabBook.findOne({ _id: bookId, userId });
   if (!book) return { status: 'not_found' };
+  if (book.levelBook) return { status: 'level_book' };
 
   const ids = new Set(wordIds);
   let updated = 0;
@@ -824,6 +922,7 @@ async function bulkUpdateStatus(bookId, userId, wordIds, status) {
 async function deleteWord(bookId, wordId, userId) {
   const book = await VocabBook.findOne({ _id: bookId, userId });
   if (!book) return { status: 'not_found' };
+  if (book.levelBook) return { status: 'level_book' };
   book.words = book.words.filter(w => w._id.toString() !== wordId);
   await book.save();
   return { status: 'ok' };
@@ -832,6 +931,7 @@ async function deleteWord(bookId, wordId, userId) {
 async function bulkAddWords(bookId, user, words) {
   const book = await VocabBook.findOne({ _id: bookId, userId: user._id });
   if (!book) return { status: 'not_found' };
+  if (book.levelBook) return { status: 'level_book' };
 
   const existingWords = new Set(book.words.map(w => w.word.toLowerCase().trim()));
   let addedCount = 0;
@@ -877,6 +977,7 @@ async function bulkAddWords(bookId, user, words) {
 async function deleteWords(bookId, userId, wordIds) {
   const book = await VocabBook.findOne({ _id: bookId, userId });
   if (!book) return { status: 'not_found' };
+  if (book.levelBook) return { status: 'level_book' };
   book.words = book.words.filter(w => !wordIds.includes(w._id.toString()));
   await book.save();
   return { status: 'ok' };
@@ -932,6 +1033,8 @@ async function getVocabStats(userId) {
   const [result] = await VocabBook.aggregate([
     { $match: { userId: new mongoose.Types.ObjectId(userId) } },
     { $unwind: '$words' },
+    // IELTS 6+ / 7+ words count once the student has practised them
+    { $match: { $nor: [{ levelBook: { $type: 'string' }, 'words.lastPracticedAt': null }] } },
     { $group: {
         _id: null,
         totalWords: { $sum: 1 },

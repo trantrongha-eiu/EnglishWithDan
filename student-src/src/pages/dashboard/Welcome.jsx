@@ -9,6 +9,7 @@ import HomeworkCard from './HomeworkCard';
 import WeaknessCard from './WeaknessCard';
 import TodaysLesson from './TodaysLesson';
 import ArenaCard from './ArenaCard';
+import LevelBooksCard from './LevelBooksCard';
 import { hasPremiumAccess } from '../../utils/plan';
 import { bindDict, openUpgrade } from '../../utils/shell';
 import { useStreakFace } from '../../utils/streak';
@@ -96,7 +97,11 @@ function StreakCard({ stats, weekDays, onUseHammer, hammerBusy, onFlameRules }) 
 }
 
 export default function Welcome() {
-  const { stats, loadStats, weekDays, loadWeek, homework, loadHomework, openGuide, lessons } = useOutletContext();
+  const { stats, loadStats, weekDays, loadWeek, homework, loadHomework, openGuide, lessons, books, loadBooks } = useOutletContext();
+  // the IELTS 6+ / 7+ reminder shows today's counts — refresh them on coming back home
+  // (first visit: Dashboard is loading them already)
+  const booksLoaded = !!books;
+  useEffect(() => { if (booksLoaded) loadBooks(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const toast = useToast();
   const [infoKey, setInfoKey] = useState(null);
   const [hammerBusy, setHammerBusy] = useState(false);
@@ -140,6 +145,7 @@ export default function Welcome() {
         {/* 🏫 class + 📚 homework cards — render nothing for a student in no class */}
         <ClassInfoCard />
         <HomeworkCard homework={homework} reload={loadHomework} />
+        <LevelBooksCard books={books} />
 
         <section className="dash-vocab-hero" style={{ marginBottom: 24 }}>
           <div className="dash-vocab-hero-head">

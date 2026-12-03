@@ -5,8 +5,14 @@ import SearchMatch from './searchMatch';
 import { isGoalFresh } from './vocabGoal';
 
 export const VOCAB_BOOK_MAX_WORDS = 1000;
-// Books per student in total, Sổ 1–5 included (backend MAX_BOOKS_PER_USER)
+// Books per student in total, the 5 default books included (backend
+// MAX_BOOKS_PER_USER); IELTS 6+ / 7+ and "Từ của lớp" are not counted
 export const VOCAB_MAX_BOOKS = 10;
+
+// The 5 default books by slot (backend utils/defaultVocabBooks.js) —
+// "Sổ 1".."Sổ 5" until 2026-12-03. Homework targets them by slot.
+export const BOOK_SLOT_NAMES = { 1: 'Sổ Reading', 2: 'Sổ Listening', 3: 'Sổ Writing', 4: 'Sổ Speaking', 5: 'Sổ Tổng hợp' };
+export const slotName = (n) => BOOK_SLOT_NAMES[n] || `Sổ ${n}`;
 
 export const STATUSES = [
   { key: 'chua-thuoc', label: 'Not yet', dot: 'dot-gray' },
@@ -130,6 +136,73 @@ export function buildSmartSession(words, goals = []) {
     weakCount: weakSet.size,
     masteredSample: allMastered ? 0 : sample.length,
     masteredHidden: restMastered.length - sample.length,
+  };
+}
+
+/* ── IELTS 6+ / 7+ daily session ──
+   The 2 level books hold ~2000 site words each (backend
+   utils/levelVocabBooks.js). A session is "today's lesson": the words
+   already started that are due again (Leitner nextReviewAt passed, or
+   missed last time), then the next LEVEL_NEW_PER_SESSION words never
+   practised, in the book's order (easy → harder). Graded answers move
+   each word's box server-side — status is never set by hand there. */
+export const LEVEL_NEW_PER_SESSION = 20;
+const LEVEL_REVIEW_MAX = 60;
+const isStarted = w => !!w.lastPracticedAt;
+
+export function levelToday(words, now = Date.now()) {
+  const due = [], fresh = [];
+  let started = 0;
+  for (const w of words) {
+    if (!isStarted(w)) { fresh.push(w); continue; }
+    started++;
+    if (dueAt(w) <= now || w.lastPracticeCorrect === false) due.push(w);
+  }
+  due.sort((a, b) => dueAt(a) - dueAt(b));
+  return { due, fresh, started, newToday: Math.min(fresh.length, LEVEL_NEW_PER_SESSION) };
+}
+
+// The words of today's session, in study order (reviews, then new words)
+export function levelSessionWords(words, goals = []) {
+  const { due, fresh } = levelToday(words);
+  const reviews = due.slice(0, LEVEL_REVIEW_MAX);
+  // an open homework quota counting this book gets enough new words to be
+  // reachable in one go (at most 100)
+  let newN = LEVEL_NEW_PER_SESSION;
+  for (const g of goals.filter(x => !x.completed)) {
+    const counted = words.filter(w => !isGoalFresh(g, w)).length;
+    const need = g.target - counted - reviews.filter(w => isGoalFresh(g, w)).length;
+    if (need > newN) newN = Math.min(need, 100);
+  }
+  return { reviews, fresh: fresh.slice(0, newN) };
+}
+
+export function buildLevelSession(words, goals = []) {
+  const { reviews, fresh } = levelSessionWords(words, goals);
+  let list = [...shuffle([...reviews]), ...fresh];
+  let allMastered = false;
+  if (!list.length) {
+    // everything started and nothing due — quick review of the oldest ones
+    allMastered = true;
+    list = [...words].sort((a, b) => dueAt(a) - dueAt(b)).slice(0, 20);
+  }
+  // "hay sai" words get a 2nd rep 5–9 questions later (same as the smart session)
+  const weakSet = new Set(list.filter(isWeak).slice(0, 15));
+  const out = [];
+  const pending = [];
+  for (const w of list) {
+    out.push(w);
+    if (weakSet.has(w)) {
+      pending.push([out.length + 4 + Math.floor(Math.random() * 5), w]);
+      pending.sort((a, b) => a[0] - b[0]);
+    }
+    while (pending.length && pending[0][0] <= out.length) out.push(pending.shift()[1]);
+  }
+  for (const [, w] of pending) out.push(w);
+  return {
+    list: out, level: true, allMastered,
+    reviewCount: reviews.length, newCount: fresh.length,
+    dueCount: list.length, weakCount: weakSet.size, masteredSample: 0, masteredHidden: 0,
   };
 }
 

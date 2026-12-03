@@ -10,7 +10,7 @@ import { hasPremiumAccess } from '../../utils/plan';
 import { letterHint, buildLetterHint } from '../../utils/lessonQuiz';
 import { clozeFor } from '../../utils/cloze';
 import {
-  buildSmartSession, shuffle, speakWord, prefetchAudio, playSound, normAnswer,
+  buildSmartSession, buildLevelSession, levelSessionWords, slotName, shuffle, speakWord, prefetchAudio, playSound, normAnswer,
 } from '../../utils/vocab';
 import {
   queueAnswer, flushEvidence, startStreakSession, countStreakAnswer, endStreakSession,
@@ -472,9 +472,10 @@ function Results({ s, hammer, backLabel, onRetryWrong, onRestart, onBack }) {
 }
 
 /* ── Session ── */
-function newSession(mode, words, { smart: useSmart, pool, streakUnit, goals }) {
+function newSession(mode, words, { smart: useSmart, level = false, pool, streakUnit, goals }) {
   const usable = words.filter(w => w.word && w.meaning);
-  const smart = useSmart ? buildSmartSession(usable, goals) : null;
+  // IELTS 6+ / 7+: today's reviews + the next new words, never the whole ~2000
+  const smart = useSmart ? (level ? buildLevelSession(usable, goals) : buildSmartSession(usable, goals)) : null;
   let list = smart ? [...smart.list] : shuffle([...usable]);
   const before = new Set(list).size;
   if (mode === 'cloze') list = list.filter(w => clozeFor(w));
@@ -489,6 +490,7 @@ function newSession(mode, words, { smart: useSmart, pool, streakUnit, goals }) {
   });
   return {
     mode,
+    level, // IELTS 6+ / 7+ book session
     words: usable,
     smart,
     pool,
@@ -519,7 +521,7 @@ function GoalReachedModal({ g, p, onContinue, onStop }) {
           <div className="quit-mascot">🎉</div>
           <p className="quit-title">Bạn đã học đạt số từ yêu cầu trong ngày hôm nay!</p>
           <p className="quit-sub">
-            Chỉ tiêu: học <b>{g.target} từ</b> trong {g.requiredSlot ? `Sổ ${g.requiredSlot}` : 'sổ này'} — bạn đã luyện{' '}
+            Chỉ tiêu: học <b>{g.target} từ</b> trong {g.requiredSlot ? slotName(g.requiredSlot) : 'sổ này'} — bạn đã luyện{' '}
             <b>{Math.min(p.practiced, g.target)}/{g.target}</b> từ, đúng <b>{p.correct}</b> (cần ≥{g.needCorrect}).
             <br />Bạn muốn tiếp tục học hay dừng lại?
           </p>
@@ -684,11 +686,18 @@ export default function Practice() {
   const mode = studying ? 'study' : MODE_KEYS.has(rawMode) ? rawMode : 'mixed';
   const set = params.get('set'); // 'hard' | null
   const bookName = book?.name;
+  const levelBook = !!book?.levelBook;
   const studyUnit = useMemo(() => {
     if (unit) return unit;
     if (!words0) return null;
-    return { title: bookName || '', words: set === 'hard' ? words0.filter(w => (w.wrongCount || 0) >= 3) : words0 };
-  }, [unit, words0, set, bookName]);
+    if (set === 'hard') return { title: bookName || '', words: words0.filter(w => (w.wrongCount || 0) >= 3) };
+    if (levelBook) {
+      // IELTS 6+ / 7+: the Study tab previews today's words only
+      const t = levelSessionWords(words0, goals);
+      return { title: `${bookName} · Từ của hôm nay`, words: [...t.reviews, ...t.fresh] };
+    }
+    return { title: bookName || '', words: words0 };
+  }, [unit, words0, set, bookName, levelBook, goals]);
   const [session, setS] = useState(null);
   const s = studying ? null : session; // the Study tab has no session
   const [startKey, setStartKey] = useState(0); // bump = restart
@@ -721,11 +730,12 @@ export default function Practice() {
     }
     retryWords.current = null;
     // smart session (due words first, mastered ones hidden) only for a whole book
-    const useSmart = !!book && !isRetry && set !== 'hard' && !practiceAll.current;
+    // IELTS 6+ / 7+ always run the daily session ("Luyện tất cả" isn't offered)
+    const useSmart = !!book && !isRetry && set !== 'hard' && (levelBook || !practiceAll.current);
     practiceAll.current = false;
     // Búa Daniel counts per Paraphrase Unit
     const streakUnit = unit?._id && unit.words.some(w => w.type === 'paraphrase') ? { unitId: unit._id, unitType: 'paraphrase' } : null;
-    const next = newSession(mode, words, { smart: useSmart, pool: words0, streakUnit, goals });
+    const next = newSession(mode, words, { smart: useSmart, level: levelBook, pool: words0, streakUnit, goals });
     if (!next.queue.length && mode === 'cloze' && next.words.length) {
       // nothing has an example sentence containing the word → empty state
       sRef.current = null;
@@ -805,7 +815,9 @@ export default function Practice() {
     // cross-book words carry their own book (_reviewBookId); "Từ hay sai"
     // items aren't notebook words, so they have none and aren't saved
     const wordBook = w._reviewBookId || bookId;
-    queueAnswer({ bookId: wordBook, word: w, correct: !wrongSet.has(w._id), sid: prev.streak.sid });
+    // IELTS 6+ / 7+: the word counts as started right away, so "Luyện lại"
+    // serves the NEXT new words even before the server's answer is merged in
+    queueAnswer({ bookId: wordBook, word: w, correct: !wrongSet.has(w._id), sid: prev.streak.sid, markStarted: prev.level && wordBook === bookId });
     countStreakAnswer(prev.streak, correct);
     // homework "học N từ" bar — same right/wrong rule as the server
     if (wordBook) noteGoalAnswer(w._id, !wrongSet.has(w._id));
@@ -938,10 +950,11 @@ export default function Practice() {
 
   const title = unit ? `Unit ${unit.unitNumber}: ${unit.title || ''}`
     : src ? `${srcData?.title || CROSS_SOURCES[src].title} – ${s?.words.length ?? 0} ${CROSS_SOURCES[src].unit || 'từ'}`
-    : set === 'hard' ? `🔥 Ôn lại từ hay sai – ${s?.words.length ?? 0} từ` : `📘 ${book.name}`;
+    : set === 'hard' ? `🔥 Ôn lại từ hay sai – ${s?.words.length ?? 0} từ`
+    : levelBook ? `${book.levelBadge || ''} ${book.name} · Học hôm nay` : `📘 ${book.name}`;
   const total = s?.queue.length || 0;
   const smart = s?.smart;
-  const showSmartBar = smart && (smart.masteredHidden > 0 || smart.weakCount || smart.allMastered);
+  const showSmartBar = smart && (smart.level || smart.masteredHidden > 0 || smart.weakCount || smart.allMastered);
 
   return (
     <div id="view-unit" className="practice-shell" style={{ display: 'flex' }}>
@@ -1008,14 +1021,16 @@ export default function Practice() {
         {showSmartBar && !s.done && !s.clozeEmpty && (
           <div className="smart-session-bar" style={{ display: 'flex' }}>
             <span>
-              {smart.allMastered
+              {smart.level && !smart.allMastered
+                ? <>📅 Học hôm nay: <b>{smart.reviewCount}</b> từ đến hạn ôn · <b>{smart.newCount}</b> từ mới — hệ thống tự chấm mức độ nhớ sau mỗi câu</>
+                : smart.allMastered
                 ? <>🎉 Tất cả từ đều đã thuộc và chưa tới hạn ôn — ôn nhanh <b>{smart.list.length}</b> từ lâu chưa gặp nhất</>
                 : <>🧠 Phiên thông minh: <b>{smart.dueCount}</b> từ cần học</>}
               {smart.weakCount > 0 && <> · <b>{smart.weakCount}</b> từ hay sai được lặp lại</>}
               {smart.masteredSample > 0 && <> · <b>{smart.masteredSample}</b> từ đã thuộc (ôn nhẹ)</>}
               {smart.masteredHidden > 0 && !smart.allMastered && <> · <b>{smart.masteredHidden}</b> từ đã thuộc tạm ẩn tới hạn ôn</>}
             </span>
-            <button type="button" className="ssb-all" onClick={playAll}>Luyện tất cả {s.words.length} từ</button>
+            {!smart.level && <button type="button" className="ssb-all" onClick={playAll}>Luyện tất cả {s.words.length} từ</button>}
           </div>
         )}
 

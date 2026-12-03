@@ -723,7 +723,8 @@
     try {
       var res = await _vocabFetch('/vocabbook/');
       if (requestId !== _pickerRequestSeq) return;
-      var books = res.books || [];
+      // IELTS 6+ / 7+ hold the site's own word list — nothing can be saved there
+      var books = (res.books || []).filter(function (b) { return !b.levelBook; });
       // "📚 Từ của lớp" (homework word lists) isn't counted in the cap
       var ownCount = books.filter(function (b) { return !b.classBook; }).length;
       if (newSection) newSection.style.display = ownCount < VOCAB_MAX_BOOKS ? '' : 'none';

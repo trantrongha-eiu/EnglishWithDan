@@ -73,7 +73,12 @@ const VocabBookSchema = new mongoose.Schema({
   // "📚 Từ của lớp": the one book per student that homework word lists
   // (Assignment vocab_list) are copied into. Created on demand, never
   // counted in the 10-book cap, can't be renamed/deleted/merged away.
-  classBook:{ type: Boolean, default: false }
+  classBook:{ type: Boolean, default: false },
+  // "IELTS 6+" / "IELTS 7+" (utils/levelVocabBooks.js): 'ielts6' | 'ielts7',
+  // null for every other book. Site-owned word list — no add/edit/delete/
+  // move/rename, status only from graded practice. Not counted in the cap.
+  levelBook:    { type: String, default: null },
+  levelVersion: { type: Number, default: 0 }
 }, { timestamps: true });
 
 // Every book/word CRUD op filters by userId (see services/vocabBookService.js) —
@@ -91,6 +96,12 @@ VocabBookSchema.index(
 VocabBookSchema.index(
   { userId: 1, classBook: 1 },
   { unique: true, partialFilterExpression: { classBook: true } }
+);
+
+// One "IELTS 6+" and one "IELTS 7+" per student (concurrent first lists).
+VocabBookSchema.index(
+  { userId: 1, levelBook: 1 },
+  { unique: true, partialFilterExpression: { levelBook: { $type: 'string' } } }
 );
 
 VocabBookSchema.plugin(guardAgainstMassDelete);

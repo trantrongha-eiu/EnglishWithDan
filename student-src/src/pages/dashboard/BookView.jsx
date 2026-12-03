@@ -10,8 +10,12 @@ import BulkImportModal from './BulkImportModal';
 import VocabGoalCards from './VocabGoalCards';
 import { goalsForBook } from '../../utils/vocabGoal';
 import {
-  STATUSES, VOCAB_BOOK_MAX_WORDS, countByStatus, sortWords, filterWords, speakWord, prefetchAudio,
+  STATUSES, VOCAB_BOOK_MAX_WORDS, countByStatus, sortWords, filterWords, speakWord, prefetchAudio, levelToday,
 } from '../../utils/vocab';
+import LevelBadge from '../../components/LevelBadge';
+
+// rows rendered at a time — IELTS 6+ / 7+ hold ~2000 words
+const PAGE_ROWS = 150;
 
 function copyText(text) {
   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
@@ -57,18 +61,25 @@ function CountUp({ value }) {
   return <span ref={ref} onAnimationEnd={(e) => e.currentTarget.classList.remove('stat-pop')}>0</span>;
 }
 
-function WordRow({ w, index, selected, flash, onSelect, onStatus, onEdit, onDelete }) {
+function WordRow({ w, index, selected, flash, locked, onSelect, onStatus, onEdit, onDelete }) {
   const wc = w.wrongCount || 0;
   return (
     <tr className={`word-row-anim${selected ? ' selected' : ''}${flash ? ' word-mastered-flash' : ''}`}
       style={{ animationDelay: `${Math.min(index * 22, 380)}ms` }}>
-      <td className="cb-wrap">
-        <input type="checkbox" checked={selected} onChange={(e) => onSelect(w._id, e.target.checked)} aria-label={`Chọn ${w.word}`} />
-      </td>
+      {!locked && (
+        <td className="cb-wrap">
+          <input type="checkbox" checked={selected} onChange={(e) => onSelect(w._id, e.target.checked)} aria-label={`Chọn ${w.word}`} />
+        </td>
+      )}
       <td>
-        <select className={`status-select ${w.status}`} value={w.status} onChange={(e) => onStatus(w, e.target.value)}>
-          {STATUSES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
-        </select>
+        {locked
+          // IELTS 6+ / 7+: status comes from graded practice only
+          ? <span className={`status-select status-pill ${w.status}`}>{w.lastPracticedAt ? STATUSES.find(s => s.key === w.status)?.label : 'New'}</span>
+          : (
+            <select className={`status-select ${w.status}`} value={w.status} onChange={(e) => onStatus(w, e.target.value)}>
+              {STATUSES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
+            </select>
+          )}
       </td>
       <td>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
@@ -90,13 +101,15 @@ function WordRow({ w, index, selected, flash, onSelect, onStatus, onEdit, onDele
           </div>
         )}
       </td>
-      <td style={{ color: 'var(--text3)', fontSize: 12 }}>{w.note || ''}</td>
-      <td>
-        <div className="word-actions">
-          <button className="btn btn-ghost btn-sm" onClick={() => onEdit(w)} title="Sửa từ">✏️</button>
-          <button className="btn btn-ghost btn-sm" onClick={() => onDelete(w)} title="Xoá từ">🗑</button>
-        </div>
-      </td>
+      {!locked && <td style={{ color: 'var(--text3)', fontSize: 12 }}>{w.note || ''}</td>}
+      {!locked && (
+        <td>
+          <div className="word-actions">
+            <button className="btn btn-ghost btn-sm" onClick={() => onEdit(w)} title="Sửa từ">✏️</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => onDelete(w)} title="Xoá từ">🗑</button>
+          </div>
+        </td>
+      )}
     </tr>
   );
 }
@@ -202,8 +215,17 @@ function BookView({ bookId }) {
   }, [bookLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const words = book?.words || [];
+  // IELTS 6+ / 7+: the site's word list — read-only, kept in its own
+  // order (easy → harder), studied through "Học hôm nay"
+  const level = !!book?.levelBook;
   const counts = countByStatus(words);
-  const visible = sortWords(filterWords(words, query, statusFilter));
+  const filtered = filterWords(words, query, statusFilter);
+  const visible = level ? filtered : sortWords(filtered);
+  // rows shown: back to one page whenever the search / filter changes
+  const rowsKey = `${query}|${statusFilter || ''}`;
+  const [shown, setShown] = useState({ key: '', n: PAGE_ROWS });
+  const rows = shown.key === rowsKey ? shown.n : PAGE_ROWS;
+  const levelDay = level ? levelToday(words) : null;
   const hardCount = words.filter(w => (w.wrongCount || 0) >= 3).length;
   const pct = words.length ? Math.round((counts['da-thuoc'] / words.length) * 100) : 0;
   const isFiltered = !!(query.trim() || statusFilter);
@@ -232,7 +254,7 @@ function BookView({ bookId }) {
   const [classify, setClassify] = useState(null); // book id it is showing for
   const hasWords = words.length > 0;
   useEffect(() => {
-    if (!bookLoaded || !hasWords) return undefined;
+    if (!bookLoaded || !hasWords || level) return undefined; // IELTS books: no self-rating
     const seen = readClassifySeen();
     const today = localDay();
     if (seen[bookId] === today) return undefined;
@@ -241,7 +263,7 @@ function BookView({ bookId }) {
       setClassify(bookId);
     }, 900);
     return () => clearTimeout(t);
-  }, [bookLoaded, hasWords, bookId]);
+  }, [bookLoaded, hasWords, bookId, level]);
   const classifyNow = () => {
     setClassify(null);
     document.querySelector('.words-table-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -434,19 +456,19 @@ function BookView({ bookId }) {
       )}
       <div className="book-topbar">
         <div className="book-top-title">
-          <span className="book-top-emoji">{book.emoji || '📘'}</span>
+          {level ? <LevelBadge book={book} size="lg" /> : <span className="book-top-emoji">{book.emoji || '📘'}</span>}
           <input
             ref={nameRef}
             className="book-editable-name"
             value={nameDraft ?? book.name}
-            readOnly={!!(book.isDefault || book.classBook)}
-            title={book.classBook ? 'Sổ bộ từ giáo viên giao — không đổi tên được' : book.isDefault ? 'Sổ mặc định — không đổi tên được' : 'Click để đổi tên'}
+            readOnly={!!(book.isDefault || book.classBook || level)}
+            title={level ? 'Sổ IELTS cố định của hệ thống' : book.classBook ? 'Sổ bộ từ giáo viên giao — không đổi tên được' : book.isDefault ? 'Sổ mặc định — không đổi tên được' : 'Click để đổi tên'}
             onChange={(e) => setNameDraft(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
             onBlur={rename}
             aria-label="Tên sổ"
           />
-          {!book.isDefault && !book.classBook && (
+          {!book.isDefault && !book.classBook && !level && (
             <button className="btn-rename" onClick={() => nameRef.current?.focus()} title="Đổi tên" aria-label="Đổi tên sổ"><i className="fas fa-pen" /></button>
           )}
           <button className="btn-book-options" onClick={() => openBookMenu(bookId)} title="Tùy chọn sổ" aria-label="Tùy chọn sổ">⋯</button>
@@ -465,8 +487,10 @@ function BookView({ bookId }) {
           ))}
           <span style={{ color: 'var(--text3)', fontSize: 12 }}>·</span>
           <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text2)' }}>
-            <CountUp value={isFiltered ? visible.length : words.length} />
-            {isFiltered ? ` / ${words.length} từ` : ` / ${VOCAB_BOOK_MAX_WORDS} từ`}
+            {level
+              ? <><CountUp value={levelDay.started} /> / {words.length} từ đã học</>
+              : <><CountUp value={isFiltered ? visible.length : words.length} />
+                {isFiltered ? ` / ${words.length} từ` : ` / ${VOCAB_BOOK_MAX_WORDS} từ`}</>}
           </span>
         </div>
       </div>
@@ -475,25 +499,50 @@ function BookView({ bookId }) {
 
       {/* homework "học N từ trong sổ" this book counts for */}
       <VocabGoalCards goals={goalsForBook(vocabGoals, book)} words={words} onStart={() => practice('mixed')} />
-      <AddTip />
+      {level ? (
+        <div className={`level-today lvl-${book.levelBook}`}>
+          <LevelBadge book={book} size="lg" />
+          <div className="level-today-body">
+            <div className="level-today-title">📅 Học hôm nay</div>
+            <div className="level-today-text">
+              {levelDay.due.length > 0 && <><b>{levelDay.due.length}</b> từ đến hạn ôn · </>}
+              {levelDay.newToday > 0
+                ? <><b>{levelDay.newToday}</b> từ mới mỗi lượt</>
+                : <>Bạn đã học hết {words.length} từ 🎉</>}
+              <span className="level-today-sub">
+                Chỉ cần luyện đều mỗi ngày — hệ thống tự chấm mức độ nhớ của từng từ sau mỗi câu trả lời và tự nhắc ôn đúng lúc sắp quên. Học xong một lượt có thể bấm “Luyện lại” để học thêm từ mới.
+              </span>
+            </div>
+          </div>
+          <button className="btn btn-primary level-today-btn" onClick={() => practice('mixed')}>
+            <i className="fas fa-play" /> Học hôm nay
+          </button>
+        </div>
+      ) : <AddTip />}
 
       <div className="book-action-bar">
-        <button className="btn btn-primary btn-sm" onClick={() => practice('mixed')}
-          title="Trộn ngẫu nhiên Quiz / Điền từ / Nghe / Dịch — có thể đổi sang từng dạng riêng ở thanh tab">
-          <i className="fas fa-random" /> Luyện tập (Mixed)
-        </button>
+        {!level && (
+          <button className="btn btn-primary btn-sm" onClick={() => practice('mixed')}
+            title="Trộn ngẫu nhiên Quiz / Điền từ / Nghe / Dịch — có thể đổi sang từng dạng riêng ở thanh tab">
+            <i className="fas fa-random" /> Luyện tập (Mixed)
+          </button>
+        )}
         <button className="btn btn-ghost btn-sm" onClick={() => practice('flashcard')}>
           <i className="fas fa-sync-alt" /> Flashcard
         </button>
         <button className="btn btn-ghost btn-sm" onClick={() => practice('study')}>
-          <i className="fas fa-eye" /> Preview
+          <i className="fas fa-eye" /> {level ? 'Xem trước từ hôm nay' : 'Preview'}
         </button>
-        <button className="btn btn-ghost btn-sm" onClick={addWord}>
-          <i className="fas fa-plus" /> Add word
-        </button>
-        <button className="btn btn-ghost btn-sm" onClick={() => setBulkOpen(true)} title="Nhập nhiều từ một lúc từ danh sách">
-          <i className="fas fa-file-import" /> Nhập hàng loạt
-        </button>
+        {!level && (
+          <>
+            <button className="btn btn-ghost btn-sm" onClick={addWord}>
+              <i className="fas fa-plus" /> Add word
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setBulkOpen(true)} title="Nhập nhiều từ một lúc từ danh sách">
+              <i className="fas fa-file-import" /> Nhập hàng loạt
+            </button>
+          </>
+        )}
         <button className="btn btn-ghost btn-sm" onClick={copyList}
           title="Copy danh sách dạng “word: nghĩa”. Đang tick chọn từ thì chỉ copy các từ đã chọn; đang lọc/tìm thì copy các từ đang hiện.">
           <i className="fas fa-copy" /> Copy danh sách
@@ -501,13 +550,13 @@ function BookView({ bookId }) {
         <button className={`btn btn-sm btn-hard-words${hardCount ? ' has-hard-words' : ''}`} onClick={() => practice('mixed', 'hard')}>
           <i className="fas fa-fire" /> Ôn lại từ hay sai{hardCount ? ` (${hardCount})` : ''}
         </button>
-        {words.length > 0 && (books?.length || 0) > 1 && (
+        {!level && words.length > 0 && (books?.length || 0) > 1 && (
           <button className="btn btn-ghost btn-sm" onClick={() => openBookMenu(bookId, 'move')} title="Chuyển toàn bộ từ của sổ này sang sổ khác">
             <i className="fas fa-share-square" style={{ color: '#0891b2' }} /> Chuyển sang sổ khác
           </button>
         )}
 
-        <div className={`bulk-bar${selected.size ? ' show' : ''}`}>
+        <div className={`bulk-bar${selected.size && !level ? ' show' : ''}`}>
           <span>Đã chọn <span className="bulk-count">{selected.size}</span> từ · chuyển sang:</span>
           {STATUSES.map(s => (
             <button key={s.key} type="button" className={`bulk-status-btn ${s.key}`} onClick={() => bulkStatus(s.key)}>{s.label}</button>
@@ -528,15 +577,17 @@ function BookView({ bookId }) {
         <table className="words-table">
           <thead>
             <tr>
-              <th style={{ width: 36 }}>
-                <input ref={checkAllRef} type="checkbox" checked={everyVisibleSelected} onChange={(e) => toggleAll(e.target.checked)} aria-label="Chọn tất cả" />
-              </th>
+              {!level && (
+                <th style={{ width: 36 }}>
+                  <input ref={checkAllRef} type="checkbox" checked={everyVisibleSelected} onChange={(e) => toggleAll(e.target.checked)} aria-label="Chọn tất cả" />
+                </th>
+              )}
               <th>Status</th>
               <th>Word</th>
               <th>Meaning</th>
               <th>Example / Insight</th>
-              <th>Notes</th>
-              <th style={{ width: 60 }} />
+              {!level && <th>Notes</th>}
+              {!level && <th style={{ width: 60 }} />}
             </tr>
           </thead>
           <tbody id="words-tbody">
@@ -553,12 +604,19 @@ function BookView({ bookId }) {
                 <div>Không tìm thấy từ phù hợp</div>
               </td></tr>
             )}
-            {visible.map((w, i) => (
+            {visible.slice(0, rows).map((w, i) => (
               <WordRow key={w._id} w={w} index={i} flash={flashId === w._id} selected={selected.has(w._id)} onSelect={toggleSelect}
-                onStatus={changeStatus} onEdit={setEditing} onDelete={askDelete} />
+                locked={level} onStatus={changeStatus} onEdit={setEditing} onDelete={askDelete} />
             ))}
           </tbody>
         </table>
+        {visible.length > rows && (
+          <div style={{ textAlign: 'center', padding: '12px 0 18px' }}>
+            <button className="btn btn-ghost btn-sm" onClick={() => setShown({ key: rowsKey, n: rows + PAGE_ROWS })}>
+              Hiện thêm {Math.min(PAGE_ROWS, visible.length - rows)} từ ({rows}/{visible.length})
+            </button>
+          </div>
+        )}
       </div>
 
       {editing !== undefined && (

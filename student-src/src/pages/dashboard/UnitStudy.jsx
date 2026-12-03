@@ -45,7 +45,9 @@ export function SaveWordModal({ word, onClose }) {
   const { books, loadBooks, book: openBook, loadBook } = useOutletContext();
   const fits = (b) => (b.totalWords || 0) < VOCAB_BOOK_MAX_WORDS;
   const openId = openBook?._id;
-  const [picked, setPicked] = useState(() => (books || []).find(b => b._id === openId && fits(b))?._id || null);
+  // IELTS 6+ / 7+ hold the site's own word list — nothing is saved there
+  const targets = (books || []).filter(b => !b.levelBook);
+  const [picked, setPicked] = useState(() => targets.find(b => b._id === openId && fits(b))?._id || null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -81,7 +83,7 @@ export function SaveWordModal({ word, onClose }) {
       <div className="form-group">
         <label>Chọn một sổ</label>
         <div className="book-list-select">
-          {(books || []).map((b) => {
+          {targets.map((b) => {
             const total = b.totalWords || 0;
             const full = total >= VOCAB_BOOK_MAX_WORDS;
             const near = !full && total >= VOCAB_BOOK_MAX_WORDS - 50;

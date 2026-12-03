@@ -51,8 +51,17 @@ function schedule(ms) {
   timer = setTimeout(() => { timer = null; flushEvidence(); }, ms);
 }
 
-export function queueAnswer({ bookId, word, correct, sid }) {
+// markStarted (IELTS 6+ / 7+ sessions): stamp the word as practised on the
+// spot — the level session picks "new" words by lastPracticedAt, and the
+// server's copy only lands with the next flush.
+export function queueAnswer({ bookId, word, correct, sid, markStarted = false }) {
   if (!bookId || !word?._id) return;
+  if (markStarted && !word.lastPracticedAt) {
+    Object.assign(word, {
+      lastPracticedAt: new Date().toISOString(), lastPracticeCorrect: !!correct,
+      nextReviewAt: new Date(Date.now() + (correct ? 86400000 : 0)).toISOString(),
+    });
+  }
   const k = `${sid}:${word._id}`;
   const prev = outcome.get(k);
   if (prev === false || prev === correct) return; // a miss already recorded wins

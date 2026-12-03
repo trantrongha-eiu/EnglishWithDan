@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { goalProgress } from '../../utils/vocabGoal';
+import { slotName } from '../../utils/vocab';
 import { getSaveState, onSaveState } from '../../utils/practiceSync';
 
 // Homework "học N từ trong sổ" bars — above the word table (BookView) and
@@ -25,7 +26,7 @@ const pctOf = (n, t) => Math.round((Math.min(n, t) / t) * 1000) / 10;
 
 function GoalCard({ g, p, inSession, onStart }) {
   const t = g.target;
-  const where = g.requiredSlot ? `Sổ ${g.requiredSlot}` : 'một sổ (Sổ 1–5)';
+  const where = g.requiredSlot ? slotName(g.requiredSlot) : 'một sổ bất kỳ';
   const head = (
     <>
       <span className="vgoal-tag">📌 Bài tập{g.title ? ` · ${g.title}` : ''}</span>

@@ -22,8 +22,12 @@ async function listBooks(student) {
 
 // Default book `slot` of `student`, filled with `n` words (after listBooks
 // has created the 5 defaults).
+// The IELTS 6+ / 7+ level books (~2000 words, created by the same list) are
+// removed: these tests are about the 5 default books, and a 2000-word book
+// would always win an "any book" goal.
 async function fillSlot(student, slot, n) {
   await listBooks(student);
+  await VocabBook.deleteMany({ userId: student._id, levelBook: { $type: 'string' } });
   await VocabBook.updateOne(
     { userId: student._id, defaultSlot: slot },
     { $push: { words: { $each: Array.from({ length: n }, (_, i) => ({ word: `s${slot}w${i}` })) } } },
@@ -73,7 +77,7 @@ describe('default books (Sổ 1..5)', () => {
     const student = await createStudent();
     await listBooks(student);
     const books = await VocabBook.find({ userId: student._id, isDefault: true }).sort({ defaultSlot: 1 }).lean();
-    expect(books.map((b) => [b.defaultSlot, b.name])).toEqual([[1, 'Sổ 1'], [2, 'Sổ 2'], [3, 'Sổ 3'], [4, 'Sổ 4'], [5, 'Sổ 5']]);
+    expect(books.map((b) => [b.defaultSlot, b.name])).toEqual([[1, 'Sổ Reading'], [2, 'Sổ Listening'], [3, 'Sổ Writing'], [4, 'Sổ Speaking'], [5, 'Sổ Tổng hợp']]);
 
     const b2 = books[1];
     const rename = await request(app).put(`/api/vocabbook/${b2._id}`).set(authH(student)).send({ name: 'My topic' });
@@ -82,7 +86,7 @@ describe('default books (Sổ 1..5)', () => {
     expect(del.status).toBe(400);
     const emoji = await request(app).put(`/api/vocabbook/${b2._id}`).set(authH(student)).send({ emoji: '🔥' });
     expect(emoji.status).toBe(200);
-    expect((await VocabBook.findById(b2._id).lean())).toMatchObject({ name: 'Sổ 2', emoji: '🔥' });
+    expect((await VocabBook.findById(b2._id).lean())).toMatchObject({ name: 'Sổ Listening', emoji: '🔥' });
   });
 
   test('custom books can still be renamed', async () => {
@@ -97,7 +101,8 @@ describe('default books (Sổ 1..5)', () => {
     await createVocabBook({ userId: student._id, name: 'Own book', words: [{ word: 'keep' }] });
     await listBooks(student);
     const all = await VocabBook.find({ userId: student._id }).lean();
-    expect(all).toHaveLength(6);
+    expect(all).toHaveLength(8); // own + 5 defaults + IELTS 6+ / 7+
+    expect(all.filter((b) => b.levelBook).map((b) => b.levelBook).sort()).toEqual(['ielts6', 'ielts7']);
     expect(all.filter((b) => b.isDefault).map((b) => b.defaultSlot).sort()).toEqual([1, 2, 3, 4, 5]);
     expect(all.find((b) => b.name === 'Own book').words).toHaveLength(1);
   });
@@ -111,7 +116,7 @@ describe('default books (Sổ 1..5)', () => {
     await listBooks(student);
     await listBooks(student); // idempotent
     const books = await VocabBook.find({ userId: student._id, isDefault: true }).sort({ defaultSlot: 1 }).lean();
-    expect(books.map((b) => [b.defaultSlot, b.name])).toEqual([[1, 'Sổ 1'], [2, 'Sổ 2'], [3, 'Sổ 3'], [4, 'Sổ 4'], [5, 'Sổ 5']]);
+    expect(books.map((b) => [b.defaultSlot, b.name])).toEqual([[1, 'Sổ Reading'], [2, 'Sổ Listening'], [3, 'Sổ Writing'], [4, 'Sổ Speaking'], [5, 'Sổ Tổng hợp']]);
     expect(books[1].words[0].word).toBe('w-UNIT 8: Plans');
     expect(books[2].words).toHaveLength(0);
   });
@@ -124,9 +129,9 @@ describe('default books (Sổ 1..5)', () => {
     await listBooks(student);
     await listBooks(student); // idempotent
     const all = await VocabBook.find({ userId: student._id }).lean();
-    expect(all).toHaveLength(6); // 3 own + Sổ 3..5 restored empty
+    expect(all.filter((b) => !b.levelBook)).toHaveLength(6); // 3 own + Sổ 3..5 restored empty
     const defaults = all.filter((b) => b.isDefault).sort((a, b) => a.defaultSlot - b.defaultSlot);
-    expect(defaults.map((b) => [b.defaultSlot, b.name, b.words.length])).toEqual([[1, 'Sổ 1', 2], [2, 'Sổ 2', 1], [3, 'Sổ 3', 0], [4, 'Sổ 4', 0], [5, 'Sổ 5', 0]]);
+    expect(defaults.map((b) => [b.defaultSlot, b.name, b.words.length])).toEqual([[1, 'Sổ Reading', 2], [2, 'Sổ Listening', 1], [3, 'Sổ Writing', 0], [4, 'Sổ Speaking', 0], [5, 'Sổ Tổng hợp', 0]]);
     expect(String(defaults[0]._id)).toBe(String(s1._id));
     expect(String(defaults[1]._id)).toBe(String(s2._id));
     expect(all.find((b) => b.name === 'speaking').isDefault).toBe(false);
@@ -139,7 +144,7 @@ describe('default books (Sổ 1..5)', () => {
     const real = await createVocabBook({ userId: student._id, name: 'Sổ 1', words: [{ word: 'a' }] });
     const empty = await createVocabBook({ userId: student._id, name: 'Sổ 1', isDefault: true, defaultSlot: 1, words: [] });
     await listBooks(student);
-    const books = await VocabBook.find({ userId: student._id, name: 'Sổ 1' }).lean();
+    const books = await VocabBook.find({ userId: student._id, name: 'Sổ Reading' }).lean();
     expect(books).toHaveLength(1);
     expect(String(books[0]._id)).toBe(String(real._id));
     expect(books[0]).toMatchObject({ isDefault: true, defaultSlot: 1 });
@@ -153,13 +158,17 @@ describe('default books (Sổ 1..5)', () => {
     await listBooks(student);
     const slotted = await VocabBook.findOne({ userId: student._id, defaultSlot: 1 }).lean();
     expect(String(slotted._id)).toBe(String(def._id));
-    expect(await VocabBook.countDocuments({ userId: student._id, name: 'Sổ 1' })).toBe(2);
+    expect(slotted.name).toBe('Sổ Reading');
+    expect(await VocabBook.countDocuments({ userId: student._id, name: 'Sổ 1' })).toBe(1);
   });
 
   test('"Sổ 1".."Sổ 5" are reserved for the default books (create + rename)', async () => {
     const student = await createStudent();
     const reserved = await request(app).post('/api/vocabbook').set(authH(student)).send({ name: 'Sổ 2' });
     expect(reserved.status).toBe(400);
+    for (const name of ['sổ  listening', 'IELTS 7+', 'ielts 6 +']) {
+      expect((await request(app).post('/api/vocabbook').set(authH(student)).send({ name })).status).toBe(400);
+    }
     const create = await request(app).post('/api/vocabbook').set(authH(student)).send({ name: 'Sổ 6' });
     expect(create.status).toBe(201);
     const own = await createVocabBook({ userId: student._id, name: 'Mine' });
@@ -184,13 +193,13 @@ describe('teacher validation', () => {
     expect((await post([{ kind: 'vocab_goal', wordCount: 10 }, { kind: 'vocab_goal', wordCount: 20, bookSlot: 2 }])).status).toBe(400);
     const multi = await post([{ kind: 'vocab_goal', wordCount: 50, bookSlot: 1 }, { kind: 'vocab_goal', wordCount: 50, bookSlot: 2 }]);
     expect(multi.status).toBe(201);
-    expect(multi.body.assignment.resources.map((r) => r.label)).toEqual(['Học 50 từ trong Sổ 1', 'Học 50 từ trong Sổ 2']);
+    expect(multi.body.assignment.resources.map((r) => r.label)).toEqual(['Học 50 từ trong Sổ Reading', 'Học 50 từ trong Sổ Listening']);
     const any = await post([{ kind: 'vocab_goal', wordCount: '100' }]);
     expect(any.status).toBe(201);
     expect(any.body.assignment.resources[0]).toMatchObject({ kind: 'vocab_goal', wordCount: 100, bookSlot: null, label: 'Học 100 từ trong 1 sổ bất kỳ' });
     const slot = await post([{ kind: 'vocab_goal', wordCount: 100, bookSlot: '3' }]);
     expect(slot.status).toBe(201);
-    expect(slot.body.assignment.resources[0]).toMatchObject({ bookSlot: 3, label: 'Học 100 từ trong Sổ 3' });
+    expect(slot.body.assignment.resources[0]).toMatchObject({ bookSlot: 3, label: 'Học 100 từ trong Sổ Writing' });
   });
 });
 
@@ -204,7 +213,7 @@ describe('student progress', () => {
     await practise(student, book, 4, false);
     let { assignment, item } = await myVocabItem(student);
     expect(item.completed).toBe(false);
-    expect(item.vocabGoal).toMatchObject({ mode: 'quota', practiced: 5, correct: 3, target: 5, needCorrect: 4, bookName: 'Sổ 1', bookSlot: 1 });
+    expect(item.vocabGoal).toMatchObject({ mode: 'quota', practiced: 5, correct: 3, target: 5, needCorrect: 4, bookName: 'Sổ Reading', bookSlot: 1 });
     expect(assignment.status).toBe('in_progress');
 
     await practise(student, book, 3, true); // re-practise a missed word
@@ -387,7 +396,7 @@ describe('teacher progress table', () => {
     let res = await request(app).get(`/api/classes/${cls._id}/assignments/${assignment._id}`).set(authH(teacher));
     expect(res.status).toBe(200);
     let row = res.body.rows[0];
-    expect(row.items[0].vocabGoal).toMatchObject({ practiced: 2, correct: 2, target: 5, bookName: 'Sổ 1' });
+    expect(row.items[0].vocabGoal).toMatchObject({ practiced: 2, correct: 2, target: 5, bookName: 'Sổ Reading' });
     expect(row.status).toBe('in_progress');
 
     for (let i = 2; i < 5; i++) await practise(student, book, i, true);

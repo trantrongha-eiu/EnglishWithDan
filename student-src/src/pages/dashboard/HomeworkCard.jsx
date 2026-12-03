@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../../utils/api';
 import { useToast } from '../../contexts/ToastContext';
 import { ConfirmDialog } from '../../components/Modal';
+import { slotName } from '../../utils/vocab';
 import {
   HW_STATUS, PRACTICE_PASS, GAPFILL_MIN_CORRECT, MIN_WORDS_T1, MIN_WORDS_T2,
   ruleTag, examChip, partsChip, resourceHref, mockPageUrl, countdown, fmtDeadline,
@@ -78,10 +79,10 @@ function VocabGoalProgress({ r }) {
     );
   }
   if (v.mode === 'no_book') {
-    return <span className="hw-res-desc">Mở trang Sổ từ vựng để hệ thống tạo lại Sổ 1–5, rồi lưu từ và luyện tập trong sổ.</span>;
+    return <span className="hw-res-desc">Mở trang Sổ từ vựng để hệ thống tạo lại các sổ mặc định, rồi lưu từ và luyện tập trong sổ.</span>;
   }
   if (v.mode === 'too_small') {
-    const where = v.requiredSlot ? (v.bookName || `Sổ ${v.requiredSlot}`) : (v.bookName || 'một trong Sổ 1–5');
+    const where = v.requiredSlot ? (v.bookName || slotName(v.requiredSlot)) : (v.bookName || 'một sổ bất kỳ');
     const missing = Math.max(0, (v.minSize || v.wordCount || 0) - (v.bookSize || 0));
     return (
       <span className="hw-res-desc hw-res-desc--warn">
@@ -205,7 +206,7 @@ function ResourceRow({ a, r, onChanged }) {
     const bookId = r.vocabGoal?.bookId;
     name = (
       <>
-        {r.label || `Học ${r.wordCount} từ trong ${r.bookSlot ? `Sổ ${r.bookSlot}` : '1 sổ bất kỳ'}`}
+        {r.label || `Học ${r.wordCount} từ trong ${r.bookSlot ? slotName(r.bookSlot) : '1 sổ bất kỳ'}`}
         <span className="hw-res-tag hw-res-tag--quiz" title="Sổ phải có đủ số từ được giao; luyện đủ số từ đó, đúng từ 70% trở lên.">≥70% đúng</span>
         <VocabGoalProgress r={r} />
       </>
@@ -382,7 +383,7 @@ function Rules({ policy }) {
         <li><span className="hw-res-tag hw-res-tag--quiz">≥70%</span> Bài có chấm điểm (grammar, vocabulary, viết câu, template, buổi học khóa Writing/Speaking…): cần đạt <b>từ 70% số điểm trở lên</b> mới tính hoàn thành. Buổi học <b>Mindset</b>: thêm điều kiện mỗi bài Reading/Listening của buổi cũng phải đạt <b>từ 70%</b>.</li>
         <li><span className="hw-res-tag hw-res-tag--quiz">≥{PRACTICE_PASS}%</span> Reading / Listening (đề full, bài đọc lẻ, bài nghe lẻ, dictation): cần đạt <b>từ {PRACTICE_PASS}% số điểm trở lên</b> là tự động tính hoàn thành.</li>
         <li><span className="hw-res-tag hw-res-tag--quiz">≥{GAPFILL_MIN_CORRECT} câu đúng</span> Bài nghe Gap-fill: cần điền <b>đúng ít nhất {GAPFILL_MIN_CORRECT} chỗ trống</b> trên tổng số chỗ trống của bài.</li>
-        <li><span className="hw-res-tag hw-res-tag--quiz">≥70% đúng</span> Học từ trong sổ từ vựng: chỉ tính <b>Sổ 1–5</b> (sổ mặc định; nếu giáo viên chỉ định sổ thì phải học đúng sổ đó). Sổ phải có <b>đủ số từ giáo viên giao</b> (thiếu thì tự lưu thêm từ vào sổ), rồi luyện tập (quiz/flashcard) <b>đủ số từ đó</b> và trả lời đúng <b>từ 70%</b> trở lên. Kết quả được lưu <b>ngay sau mỗi câu</b> — dừng giữa chừng vẫn được tính; từ <b>chưa có nghĩa</b> không xuất hiện khi luyện nên không được tính. Đổi trạng thái "đã thuộc" bằng tay không được tính.</li>
+        <li><span className="hw-res-tag hw-res-tag--quiz">≥70% đúng</span> Học từ trong sổ từ vựng: tính mọi sổ của bạn, kể cả <b>IELTS 6+ / 7+</b> (nếu giáo viên chỉ định sổ thì phải học đúng sổ đó). Sổ phải có <b>đủ số từ giáo viên giao</b> (thiếu thì tự lưu thêm từ vào sổ), rồi luyện tập (quiz/flashcard) <b>đủ số từ đó</b> và trả lời đúng <b>từ 70%</b> trở lên. Kết quả được lưu <b>ngay sau mỗi câu</b> — dừng giữa chừng vẫn được tính; từ <b>chưa có nghĩa</b> không xuất hiện khi luyện nên không được tính. Đổi trạng thái "đã thuộc" bằng tay không được tính.</li>
         <li><span className="hw-res-tag hw-res-tag--writing">≥{MIN_WORDS_T1}/{MIN_WORDS_T2} từ</span> Bài viết (Writing): chỉ cần <b>nộp bài và viết đủ số từ tối thiểu</b> (Task 1 ≥{MIN_WORDS_T1} từ, Task 2 ≥{MIN_WORDS_T2} từ) là tính hoàn thành, không yêu cầu điểm.</li>
         <li><span className="hw-res-tag">Mở xem là xong</span> Video Shadowing, bài giảng Tips, Unit Vocab/Paraphrase: chỉ cần <b>bấm vào mở xem</b> là tự động tính hoàn thành.</li>
         <li>🔒 {lockThr > 0 ? <>Còn <b>hơn {lockThr} bài tập cũ</b> chưa hoàn thành</> : <>Còn <b>bài tập cũ</b> nào chưa hoàn thành</>} (kể cả bài đã quá hạn) thì các bài tập mới hơn sẽ bị <b>khoá</b> — làm bù bài cũ để mở khoá. <b>Bài thi</b> (Writing exam, Full Mock Test) không bao giờ bị khoá.</li>

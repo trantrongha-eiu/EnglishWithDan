@@ -9,6 +9,7 @@ import BookMenu from './dashboard/BookMenu';
 import DifficultWordsModal from './dashboard/DifficultWordsModal';
 import GuideModal from './dashboard/GuideModal';
 import AddBookModal from './dashboard/AddBookModal';
+import LevelBadge from '../components/LevelBadge';
 import { VOCAB_MAX_BOOKS } from '../utils/vocab';
 import { hasPremiumAccess } from '../utils/plan';
 import { autoShowLearningPopup, isActivePractice, openUpgrade } from '../utils/shell';
@@ -32,6 +33,27 @@ function BookItem({ book, isActive, onClick, onMenu, drag }) {
       <span className="book-emoji">{book.emoji || '📘'}</span>
       <span className="book-name">{book.name}</span>
       <span className="book-count">{book.totalWords ?? 0}</span>
+      <button className="book-menu-btn" title="Tùy chọn" aria-label={`Tùy chọn ${book.name}`}
+        onClick={(e) => { e.stopPropagation(); onMenu(book); }}>⋯</button>
+    </div>
+  );
+}
+
+// IELTS 6+ / 7+ — the 2 site word lists every student has, pinned above
+// the other notebooks with their level badge and how far the student got.
+function LevelBookItem({ book, isActive, onClick, onMenu }) {
+  const total = book.totalWords || 0;
+  const started = book.startedCount || 0;
+  const pct = total ? Math.round((started / total) * 100) : 0;
+  return (
+    <div className={`level-book-item lvl-${book.levelBook}${isActive ? ' active' : ''}`} onClick={() => onClick(book)} role="button" tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter') onClick(book); }} title={`${book.name}: đã học ${started}/${total} từ — luyện mỗi ngày`}>
+      <LevelBadge book={book} />
+      <span className="level-book-body">
+        <span className="level-book-name">{book.name}</span>
+        <span className="level-book-meta">{started}/{total} từ · {book.daThucCount || 0} đã thuộc</span>
+        <span className="level-book-bar"><span style={{ width: `${Math.max(pct, started ? 2 : 0)}%` }} /></span>
+      </span>
       <button className="book-menu-btn" title="Tùy chọn" aria-label={`Tùy chọn ${book.name}`}
         onClick={(e) => { e.stopPropagation(); onMenu(book); }}>⋯</button>
     </div>
@@ -188,8 +210,10 @@ export default function Dashboard() {
   }
 
   // "+" in the sidebar head: own books, at most VOCAB_MAX_BOOKS in total
-  // "📚 Từ của lớp" (homework word lists) is not counted
-  const ownCount = books ? books.filter(b => !b.classBook).length : 0;
+  // "📚 Từ của lớp" (homework word lists) and IELTS 6+ / 7+ are not counted
+  const ownCount = books ? books.filter(b => !b.classBook && !b.levelBook).length : 0;
+  const levelBooks = useMemo(() => (books || []).filter(b => b.levelBook), [books]);
+  const listBooks = useMemo(() => (books ? books.filter(b => !b.levelBook) : null), [books]);
   const canAddBook = !!books && ownCount < VOCAB_MAX_BOOKS;
   function openAddBook() {
     setSidebarOpen(false);
@@ -228,15 +252,16 @@ export default function Dashboard() {
   }
 
   // Drag & drop reorder (PUT /vocabbook/reorder, saved 600ms after the last drop)
+  // — only the notebooks under the 2 pinned IELTS books
   function dropOn(targetIdx) {
     const from = drag.from;
     setDrag({ from: null, over: null });
-    if (from === null || from === targetIdx || !books) return;
+    if (from === null || from === targetIdx || !listBooks) return;
     if (!hasPremiumAccess()) { openUpgrade(); return; } // reordering is Premium-only on the server
-    const next = [...books];
+    const next = [...listBooks];
     const [moved] = next.splice(from, 1);
     next.splice(targetIdx, 0, moved);
-    setBooks(next);
+    setBooks([...levelBooks, ...next]);
     clearTimeout(saveOrderTimer.current);
     saveOrderTimer.current = setTimeout(() => {
       apiFetch('/vocabbook/reorder', { method: 'PUT', body: JSON.stringify({ order: next.map((b, i) => ({ _id: b._id, sortOrder: i })) }) })
@@ -295,7 +320,15 @@ export default function Dashboard() {
           {books?.length === 0 && (
             <div style={{ padding: '12px 16px', color: 'var(--text3)', fontSize: 13 }}>Chưa có sổ nào.</div>
           )}
-          {books?.map((b, i) => (
+          {levelBooks.length > 0 && (
+            <div className="level-books">
+              <div className="level-books-head"><i className="fas fa-star" /> Sổ IELTS · học mỗi ngày</div>
+              {levelBooks.map(b => (
+                <LevelBookItem key={b._id} book={b} isActive={b._id === activeBookId} onClick={openBook} onMenu={(x) => openBookMenu(x._id)} />
+              ))}
+            </div>
+          )}
+          {listBooks?.map((b, i) => (
             <BookItem key={b._id} book={b} isActive={b._id === activeBookId} onClick={openBook}
               onMenu={(x) => openBookMenu(x._id)} drag={dragProps(i)} />
           ))}

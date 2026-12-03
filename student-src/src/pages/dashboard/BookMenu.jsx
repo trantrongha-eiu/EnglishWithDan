@@ -5,8 +5,10 @@ import { useToast } from '../../contexts/ToastContext';
 import { VOCAB_BOOK_MAX_WORDS } from '../../utils/vocab';
 
 // Notebook "⋯" menu — port of dashboard.js openBookMenu & co.
-// Sổ 1–5 (isDefault) are fixed: no rename / merge / delete. Own books
-// (created from the sidebar "+", ≤ 10 in total) can be all of those.
+// The 5 default books (Sổ Reading … Sổ Tổng hợp, isDefault) are fixed: no
+// rename / merge / delete. IELTS 6+ / 7+ (levelBook) are the site's word
+// lists: nothing at all — no move in or out either. Own books (created from
+// the sidebar "+", ≤ 10 in total) can be all of those.
 //   view: 'menu' | 'move' | 'merge' | 'delete'
 export default function BookMenu({ book, books, initialView = 'menu', onClose, onRename, onChanged }) {
   const toast = useToast();
@@ -14,11 +16,12 @@ export default function BookMenu({ book, books, initialView = 'menu', onClose, o
   const [dest, setDest] = useState(null);
   const [mergeIds, setMergeIds] = useState(() => new Set());
   const [busy, setBusy] = useState(false);
-  const others = (books || []).filter(b => b._id !== book._id);
-  const canMove = (book.totalWords ?? book.words?.length ?? 0) > 0 && others.length > 0;
+  const others = (books || []).filter(b => b._id !== book._id && !b.levelBook);
+  const level = !!book.levelBook;
+  const canMove = !level && (book.totalWords ?? book.words?.length ?? 0) > 0 && others.length > 0;
   const total = book.totalWords ?? book.words?.length ?? 0;
-  // Sổ 1–5 and "📚 Từ của lớp" (homework word lists) are fixed
-  const fixed = !!(book.isDefault || book.classBook);
+  // the 5 default books, IELTS 6+ / 7+ and "📚 Từ của lớp" are fixed
+  const fixed = !!(book.isDefault || book.classBook || level);
 
   async function move() {
     if (!dest) return;
@@ -115,7 +118,7 @@ export default function BookMenu({ book, books, initialView = 'menu', onClose, o
           {!candidates.length && (
             <div style={{ textAlign: 'center', padding: 20, color: 'var(--text3)', fontSize: 13 }}>
               Không có sổ nào khác để gộp.<br />
-              <span style={{ fontSize: 12 }}>(Chỉ có thể gộp sổ do bạn tự tạo, không phải 5 sổ mặc định hay sổ Từ của lớp.)</span>
+              <span style={{ fontSize: 12 }}>(Chỉ có thể gộp sổ do bạn tự tạo, không phải các sổ mặc định hay sổ Từ của lớp.)</span>
             </div>
           )}
           {candidates.map(b => (
@@ -137,7 +140,7 @@ export default function BookMenu({ book, books, initialView = 'menu', onClose, o
   }
 
   return (
-    <Modal title={`${book.emoji || '📘'} ${book.name}`} onClose={onClose}>
+    <Modal title={level ? book.name : `${book.emoji || '📘'} ${book.name}`} onClose={onClose}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {!fixed && (
           <button className="book-action-btn" onClick={() => { onClose(); onRename(); }}>
@@ -162,7 +165,8 @@ export default function BookMenu({ book, books, initialView = 'menu', onClose, o
         )}
         {fixed && !canMove && (
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: 0 }}>
-            {book.classBook ? 'Sổ chứa các bộ từ giáo viên giao — không đổi tên, gộp hay xoá được.' : 'Sổ mặc định (Sổ 1–5) không đổi tên, gộp hay xoá được.'}
+            {level ? 'Sổ từ vựng cố định của hệ thống (~2000 từ) — không thêm, xoá hay chuyển từ được. Chỉ cần luyện "Học hôm nay" mỗi ngày, hệ thống tự đánh giá mức độ nhớ của từng từ.'
+              : book.classBook ? 'Sổ chứa các bộ từ giáo viên giao — không đổi tên, gộp hay xoá được.' : 'Sổ mặc định (Reading, Listening, Writing, Speaking, Tổng hợp) không đổi tên, gộp hay xoá được.'}
           </p>
         )}
       </div>

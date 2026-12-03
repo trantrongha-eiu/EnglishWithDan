@@ -181,6 +181,11 @@ function ExamModeChips({ value, onChange }) {
 // Sổ 3 + 4 + 5, then back to Sổ 1 + 2, and so on — decided from the newest
 // earlier assignment of the class that had per-book vocab goals.
 const VOCAB_ROTATION = [[1, 2], [3, 4, 5]];
+// The 5 default books by slot (backend utils/defaultVocabBooks.js) —
+// "Sổ 1".."Sổ 5" until 2026-12-03
+const BOOK_SLOT_NAMES = { 1: 'Reading', 2: 'Listening', 3: 'Writing', 4: 'Speaking', 5: 'Tổng hợp' };
+const slotName = (n) => (BOOK_SLOT_NAMES[n] ? `Sổ ${BOOK_SLOT_NAMES[n]}` : `Sổ ${n}`);
+const slotList = (slots) => slots.map((n) => BOOK_SLOT_NAMES[n] || n).join(', ');
 const VOCAB_ROTATION_WORDS = 50;
 function nextVocabRotation(assignments) {
   const sorted = [...(assignments || [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -1219,7 +1224,7 @@ function resourceShortName(r) {
   }
   if (r.kind === 'external') return r.title || r.url || 'Link ngoài';
   if (r.kind === 'image') return r.title || 'Bài tập ảnh';
-  if (r.kind === 'vocab_goal') return r.bookSlot ? `Sổ từ vựng (Sổ ${r.bookSlot})` : 'Sổ từ vựng';
+  if (r.kind === 'vocab_goal') return r.bookSlot ? `Sổ từ vựng (${slotName(r.bookSlot)})` : 'Sổ từ vựng';
   if (r.kind === 'vocab_list') return `Bộ từ: ${r.title || ''} (${(r.words || []).length} từ)`;
   return r.label || r.title || 'Phần bài tập';
 }
@@ -1275,7 +1280,7 @@ function AssignmentProgressPanel({ cls, assignmentId }) {
                 <td style={{ fontSize: 13 }}>
                   {r.items.filter((it) => isVocab(it.kind)).map((it) => (
                     <div key={it.itemId} style={{ marginBottom: 4 }}>
-                      {it.bookSlot && <span style={{ color: 'var(--text3)' }}>Sổ {it.bookSlot}: </span>}
+                      {it.bookSlot && <span style={{ color: 'var(--text3)' }}>{slotName(it.bookSlot)}: </span>}
                       {it.kind === 'vocab_list' && <span style={{ color: 'var(--text3)' }}>📚 {it.label}: </span>}
                       <VocabGoalCell item={it} />
                     </div>
@@ -1370,7 +1375,7 @@ function AssignmentResourceLine({ r }) {
     );
   }
   if (r.kind === 'vocab_goal') {
-    return <>{tag('Sổ từ vựng')}Học {r.wordCount} từ {r.bookSlot ? `trong Sổ ${r.bookSlot}` : 'trong 1 sổ bất kỳ'}</>;
+    return <>{tag('Sổ từ vựng')}Học {r.wordCount} từ {r.bookSlot ? `trong ${slotName(r.bookSlot)}` : 'trong 1 sổ bất kỳ'}</>;
   }
   if (r.kind === 'vocab_list') {
     const words = r.words || [];
@@ -2149,9 +2154,9 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
             <legend style={{ fontSize: 12, fontWeight: 700, color: 'var(--text2)', padding: '0 6px' }}>Sổ từ vựng cá nhân</legend>
             {rotation && (
               <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 8, lineHeight: 1.5 }}>
-                🔁 Tự động giao theo vòng: lần này <b>{VOCAB_ROTATION_WORDS} từ mỗi sổ — Sổ {VOCAB_ROTATION[rotation.round].join(', ')}</b>
-                {rotation.lastSlots ? <> (bài trước của lớp: Sổ {rotation.lastSlots.join(', ')})</> : <> (lần đầu)</>}.
-                {' '}Lần sau sẽ là Sổ {VOCAB_ROTATION[1 - rotation.round].join(', ')}. Có thể sửa hoặc bỏ trước khi giao.
+                🔁 Tự động giao theo vòng: lần này <b>{VOCAB_ROTATION_WORDS} từ mỗi sổ — Sổ {slotList(VOCAB_ROTATION[rotation.round])}</b>
+                {rotation.lastSlots ? <> (bài trước của lớp: Sổ {slotList(rotation.lastSlots)})</> : <> (lần đầu)</>}.
+                {' '}Lần sau sẽ là Sổ {slotList(VOCAB_ROTATION[1 - rotation.round])}. Có thể sửa hoặc bỏ trước khi giao.
               </div>
             )}
             {vocabGoals.map((g, i) => {
@@ -2164,9 +2169,9 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
                     value={g.count} onChange={(e) => setGoal({ count: e.target.value })} />
                   từ trong
                   <select className="form-input" style={{ width: 210 }} value={g.slot} onChange={(e) => setGoal({ slot: e.target.value })}>
-                    {vocabGoals.length === 1 && <option value="">1 sổ bất kỳ (kể cả sổ tự tạo)</option>}
+                    {vocabGoals.length === 1 && <option value="">1 sổ bất kỳ (kể cả sổ tự tạo, IELTS 6+ / 7+)</option>}
                     {[1, 2, 3, 4, 5].map((s) => (
-                      <option key={s} value={String(s)} disabled={usedSlots.includes(String(s))}>Sổ {s}</option>
+                      <option key={s} value={String(s)} disabled={usedSlots.includes(String(s))}>{slotName(s)}</option>
                     ))}
                   </select>
                   <button className="btn btn-ghost btn-sm" onClick={() => setVocabGoals((a) => a.filter((_, j) => j !== i))}>✕</button>
@@ -2187,10 +2192,10 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
             {vocabGoals.length > 0 && (
               <>
                 <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 6, lineHeight: 1.5 }}>
-                  Chọn Sổ N: chỉ tính sổ đó. Chọn "1 sổ bất kỳ": tính sổ tốt nhất của học sinh, kể cả sổ tự tạo. Tự động chấm theo kết quả luyện tập (quiz/flashcard)
+                  Chọn một sổ: chỉ tính sổ đó. Chọn "1 sổ bất kỳ": tính sổ tốt nhất của học sinh, kể cả sổ tự tạo và IELTS 6+ / 7+. Tự động chấm theo kết quả luyện tập (quiz/flashcard)
                   trong sổ, tính từ lúc giao bài: đạt khi luyện đủ số từ trong sổ và đúng ≥70%. Sổ phải có đủ số từ được giao — sổ
                   còn thiếu từ thì chưa được tính (học sinh được nhắc lưu thêm từ). Học sinh tự bấm "đã thuộc" không được tính.
-                  Giao nhiều sổ (vd 50 từ Sổ 1 + 50 từ Sổ 2) thì mỗi sổ được chấm riêng, đạt hết mới xong.
+                  Giao nhiều sổ (vd 50 từ Sổ Reading + 50 từ Sổ Listening) thì mỗi sổ được chấm riêng, đạt hết mới xong.
                 </div>
               </>
             )}

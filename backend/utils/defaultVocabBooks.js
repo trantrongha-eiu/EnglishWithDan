@@ -1,16 +1,18 @@
 'use strict';
 
-// The 5 fixed per-student vocab books ("Sổ 1".."Sổ 5"). Teachers assign
-// homework against them by slot (Assignment.resources[].bookSlot), so they
-// can't be renamed or deleted, and are recreated if missing
-// (vocabBookService.ensureDefaultBooks).
+// The 5 fixed per-student vocab books. Teachers assign homework against
+// them by slot (Assignment.resources[].bookSlot), so they can't be renamed
+// or deleted, and are recreated if missing (vocabBookService.ensureDefaultBooks).
+// Named "Sổ 1".."Sổ 5" until 2026-12-03, now one per skill + "Tổng hợp":
+// ensureDefaultBooks renames old books on the next list, and swaps the
+// emoji too while it is still the slot's old default (legacyEmoji).
 
 const DEFAULT_BOOKS = [
-  { slot: 1, name: 'Sổ 1', emoji: '📘', color: '#3d8bff' },
-  { slot: 2, name: 'Sổ 2', emoji: '📗', color: '#34d399' },
-  { slot: 3, name: 'Sổ 3', emoji: '📙', color: '#f59e0b' },
-  { slot: 4, name: 'Sổ 4', emoji: '📕', color: '#e53935' },
-  { slot: 5, name: 'Sổ 5', emoji: '📓', color: '#a78bfa' },
+  { slot: 1, name: 'Sổ Reading',   emoji: '📖', color: '#3d8bff', legacyEmoji: '📘' },
+  { slot: 2, name: 'Sổ Listening', emoji: '🎧', color: '#34d399', legacyEmoji: '📗' },
+  { slot: 3, name: 'Sổ Writing',   emoji: '✍️', color: '#f59e0b', legacyEmoji: '📙' },
+  { slot: 4, name: 'Sổ Speaking',  emoji: '🗣️', color: '#e53935', legacyEmoji: '📕' },
+  { slot: 5, name: 'Sổ Tổng hợp',  emoji: '📓', color: '#a78bfa', legacyEmoji: '📓' },
 ];
 const SLOTS = DEFAULT_BOOKS.map((d) => d.slot);
 
@@ -19,13 +21,26 @@ function canonicalName(slot) {
   return d ? d.name : '';
 }
 
-// "Sổ 3", "sổ 3", " SỔ  3 ", "Sổ3" -> 3; anything else -> null.
+// "Sổ 3", "sổ 3", " SỔ  3 ", "Sổ3" (old names), "Sổ Writing", "sổ  writing"
+// -> 3; anything else -> null.
+const normName = (s) => String(s || '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
 function slotFromName(name) {
-  const m = /^sổ ?([1-5])$/.exec(String(name || '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' '));
-  return m ? Number(m[1]) : null;
+  const n = normName(name);
+  const m = /^sổ ?([1-5])$/.exec(n);
+  if (m) return Number(m[1]);
+  const d = DEFAULT_BOOKS.find((x) => normName(x.name) === n);
+  return d ? d.slot : null;
 }
 
-// Pure: decide which of a student's books ARE Sổ 1..5. `books` = ALL the
+// Emoji for a default book: the new one while the student still has the
+// slot's old default — a hand-picked emoji is kept.
+function defaultEmoji(slot, current) {
+  const d = DEFAULT_BOOKS.find((x) => x.slot === slot);
+  if (!d) return current;
+  return !current || current === d.legacyEmoji ? d.emoji : current;
+}
+
+// Pure: decide which of a student's books ARE the 5 default books. `books` = ALL the
 // student's books, sorted by _id ascending, each { _id, name, isDefault,
 // defaultSlot, wordCount }. Priority per slot:
 //   1. an isDefault book already tagged with that defaultSlot
@@ -79,4 +94,4 @@ function assignDefaultSlots(books) {
   return { bySlot, extra, discard, missing: SLOTS.filter((s) => !bySlot.has(s)) };
 }
 
-module.exports = { DEFAULT_BOOKS, SLOTS, canonicalName, slotFromName, assignDefaultSlots };
+module.exports = { DEFAULT_BOOKS, SLOTS, canonicalName, slotFromName, defaultEmoji, assignDefaultSlots };

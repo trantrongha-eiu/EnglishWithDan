@@ -148,6 +148,9 @@ async function getUserStats(userId) {
     VocabBook.aggregate([
       { $match: { userId: oid } },
       { $unwind: '$words' },
+      // IELTS 6+ / 7+ words count once practised — the ~4000 words every
+      // account starts with are not words the student saved
+      { $match: { $nor: [{ levelBook: { $type: 'string' }, 'words.lastPracticedAt': null }] } },
       { $group: {
         _id: null,
         saved: { $sum: 1 },
