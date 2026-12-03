@@ -16,7 +16,10 @@ const {
 } = require('../factories/userFactory');
 
 const bearer = (u) => `Bearer ${signTokenFor(u)}`;
-const CONTENT = '/api/reading/practice/list?category=passage1'; // auth + contentLimiter(60), no premium gate
+// auth + contentLimiter(60), then the premium / review gates (the limiter counts first)
+const CONTENT = '/api/reading/practice/by-id/000000000000000000000000';
+// auth + listLimiter(300) — the Bài lẻ card lists have their own bucket
+const LIST = '/api/reading/practice/list?category=passage1';
 const ANSWER_KEY = '/api/reading/practice/answer-key/000000000000000000000000'; // auth + answerKeyLimiter(30) + requirePremium
 const START = '/api/reading/start'; // auth + startLimiter(10) + requirePremium + requireReviewComplete
 
@@ -33,7 +36,6 @@ describe('content limiter — reading /practice/* (60 / 15 min / user)', () => {
     const token = bearer(await createStudent());
     const codes = await hammer(CONTENT, token, 15);
     expect(codes.every((c) => c !== 429)).toBe(true);
-    expect(codes.every((c) => c === 200)).toBe(true);
   });
 
   test('2. a rapid burst past the cap gets 429 with the frontend-shaped body', async () => {
@@ -62,6 +64,23 @@ describe('content limiter — reading /practice/* (60 / 15 min / user)', () => {
 
     const admin = bearer(await createAdmin());
     expect((await hammer(CONTENT, admin, 70)).every((c) => c !== 429)).toBe(true);
+  });
+});
+
+describe('list limiter — the Bài lẻ card lists (300 / 15 min / user)', () => {
+  test('5b. lists (page 1 + whole tab + other tabs warmed) go past 60 and never touch the content bucket', async () => {
+    const token = bearer(await createStudent());
+    const codes = await hammer(LIST, token, 61);
+    expect(codes.every((c) => c === 200)).toBe(true);
+    expect((await request(app).get(CONTENT).set('Authorization', token)).status).not.toBe(429);
+  });
+
+  test('5c. ?limit= returns the first cards only, with the total of the whole tab', async () => {
+    const token = bearer(await createStudent());
+    const res = await request(app).get(`${LIST}&limit=15`).set('Authorization', token);
+    expect(res.status).toBe(200);
+    expect(res.body.passages.length).toBeLessThanOrEqual(15);
+    expect(typeof res.body.total).toBe('number');
   });
 });
 
@@ -103,14 +122,21 @@ describe('start limiter — unchanged behavior (10 / 15 min / user, admin-only b
 });
 
 describe('listening mirrors reading', () => {
-  test('10. listening /practice/list burst past 60 → 429; a fresh user is unaffected', async () => {
+  test('10. listening /practice/by-id burst past 60 → 429; a fresh user is unaffected', async () => {
+    const path = '/api/listening/practice/by-id/000000000000000000000000';
     const token = bearer(await createStudent());
-    const codes = await hammer('/api/listening/practice/list', token, 61);
+    const codes = await hammer(path, token, 61);
     expect(codes.filter((c) => c === 429).length).toBeGreaterThan(0);
     expect(codes.slice(0, 60).every((c) => c !== 429)).toBe(true);
 
     const fresh = bearer(await createStudent());
-    expect((await request(app).get('/api/listening/practice/list').set('Authorization', fresh)).status).not.toBe(429);
+    expect((await request(app).get(path).set('Authorization', fresh)).status).not.toBe(429);
+  });
+
+  test('10b. listening /practice/list has its own bucket (61 in a row are fine)', async () => {
+    const token = bearer(await createStudent());
+    const codes = await hammer('/api/listening/practice/list?part=1', token, 61);
+    expect(codes.every((c) => c === 200)).toBe(true);
   });
 
   test('11. listening /tests/:id/start is now capped at 10 / 15 min (was uncapped)', async () => {

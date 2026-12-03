@@ -27,6 +27,14 @@ const contentLimiter = userRateLimiter({
   message: 'Bạn đang tải nội dung quá nhanh, vui lòng chậm lại và thử lại sau ít phút.',
   name: 'listening:content',
 });
+// Bài lẻ card lists (cached catalogue, no transcript/answers): the list
+// screen asks for a tab's first page (?limit=) next to the whole list and
+// warms the other tabs' first pages — own budget, not the content one.
+const listLimiter = userRateLimiter({
+  max: 300,
+  message: 'Bạn đang tải nội dung quá nhanh, vui lòng chậm lại và thử lại sau ít phút.',
+  name: 'listening:list',
+});
 const answerKeyLimiter = userRateLimiter({
   max: 30,
   message: 'Bạn đang tải nội dung quá nhanh, vui lòng chậm lại và thử lại sau ít phút.',
@@ -43,7 +51,7 @@ const startLimiter = userRateLimiter({
 // STUDENT – Danh sách đề (kèm lịch sử làm bài của user)
 // STUDENT – Bài lẻ practice
 // ══════════════════════════════════════════════════════════════════════════════
-router.get('/practice/list', auth, contentLimiter, listeningController.listPracticeSections);
+router.get('/practice/list', auth, listLimiter,listeningController.listPracticeSections);
 router.get('/practice/by-id/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('listening'), listeningController.getPracticeSectionById);
 router.get('/practice/answer-key/:id', auth, answerKeyLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), listeningController.getSectionAnswerKey);
 

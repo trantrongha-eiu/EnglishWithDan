@@ -3,9 +3,10 @@
 // classes as listening.html). Starting a test, section, Gap-fill or
 // Warm-up hands over to engine.js (Warm-up: js/listening-warmup.js).
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { apiFetch } from '../../utils/api';
+import { coverPriority, previewUsable } from '../../utils/cardLists';
 import * as E from './engine';
 import { useListeningStore } from './store';
+import { listeningLists, LT_PRACTICE_PAGE_SIZE, LT_PRACTICE_PARTS } from './boot';
 import Pagination from '../reading/Pagination';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -124,8 +125,6 @@ function TestGroups({ groups }) {
 }
 
 /* ═══ Bài lẻ ════════════════════════════════════════════════════════ */
-const LT_PRACTICE_PAGE_SIZE = 15;
-const LT_PRACTICE_PARTS = [1, 2, 3, 4, 'actual'];
 const TYPE_LABEL = {
   'multiple-choice': 'Multiple Choice', 'fill-blank': 'Gap Filling',
   'sentence-completion': 'Sentence Completion', matching: 'Matching',
@@ -137,9 +136,8 @@ const TYPE_LABEL = {
   'sentence-endings': 'Sentence Endings',
 };
 const PART_CLS = { 1: 'p1', 2: 'p2', 3: 'p3', 4: 'p4' };
-const listUrl = (part) => (part === 'actual' ? '/listening/practice/list?actualTest=true' : `/listening/practice/list?part=${part}`);
 
-function SectionCard({ s, partNum, doneInfo, loadingId, gapfillId }) {
+function SectionCard({ s, partNum, doneInfo, loadingId, gapfillId, index }) {
   const isActual = partNum === 'actual';
   const cls = isActual ? 'at' : (PART_CLS[partNum] || 'p1');
   const partCls = PART_CLS[s.partNumber] || 'p1';
@@ -162,7 +160,7 @@ function SectionCard({ s, partNum, doneInfo, loadingId, gapfillId }) {
       style={loadingId ? { opacity: loading ? undefined : 0.5, pointerEvents: 'none' } : undefined}>
       <div className={`practice-card-cover${s.thumbnail && imgOk ? ' has-img' : ''}`}>
         <div className="practice-cover-logo"><span>D</span>aniel</div>
-        {s.thumbnail && imgOk && <img className="practice-cover-img" src={s.thumbnail} alt="" loading="lazy" onError={() => setImgOk(false)} />}
+        {s.thumbnail && imgOk && <img className="practice-cover-img" src={s.thumbnail} alt="" {...coverPriority(index)} onError={() => setImgOk(false)} />}
         {isActual ? (
           <div style={{ position: 'absolute', bottom: 8, left: 8, display: 'flex', gap: 4, alignItems: 'center' }}>
             <span className="practice-card-cat-badge at" style={{ position: 'static' }}>Đề thật</span>
@@ -230,44 +228,6 @@ const emptyBox = (icon, msg) => (
   </div>
 );
 
-// Fetch state of the Bài lẻ list, keyed by visit so a new tab/visit starts clean
-function useSectionList(part, visit) {
-  const cache = useRef({});     // part → { sections, doneMap } (also used by search)
-  const loading = useRef({});   // part → in-flight request (search)
-  const [res, setRes] = useState({ visit: -1, status: 'loading' });
-
-  useEffect(() => {
-    if (visit === 0) return undefined;
-    let alive = true;
-    apiFetch(listUrl(part))
-      .then((r) => {
-        if (!alive) return;
-        if (!r.success) throw new Error(r.message);
-        const data = { sections: r.sections || [], doneMap: r.doneMap || {} };
-        if (data.sections.length) cache.current[part] = data;
-        setRes({ visit, status: 'ok', part, ...data });
-      })
-      .catch((e) => { if (alive) setRes({ visit, status: 'error', part, message: e?.message || '' }); });
-    return () => { alive = false; };
-  }, [part, visit]);
-
-  // Every part, for a search across all of them (one request each, even
-  // while the student keeps typing)
-  const fetchAll = () => Promise.all(LT_PRACTICE_PARTS.filter((p) => !cache.current[p]).map((p) => {
-    if (!loading.current[p]) {
-      loading.current[p] = apiFetch(listUrl(p))
-        .then((r) => { cache.current[p] = { sections: r.sections || [], doneMap: r.doneMap || {} }; })
-        // Not cached on failure: an empty list stored here made every later search come back empty.
-        .catch((e) => console.warn('[listening search] list failed', p, e))
-        .finally(() => { delete loading.current[p]; });
-    }
-    return loading.current[p];
-  }));
-
-  const current = res.visit === visit ? res : { status: 'loading' };
-  return { current, cache, fetchAll };
-}
-
 // "Dạng câu hỏi" checkboxes (js/shared/qtype-filter.js): one per mounted
 // #lt-qtype-filter, kept across Bài lẻ tabs. Lives outside React (it owns
 // its own DOM); onChange calls whichever picker rendered last.
@@ -276,7 +236,9 @@ let _qtfOnChange = null;
 const qtf = () => (_qtf && _qtf.el.isConnected ? _qtf.f : null);
 
 function SectionPicker({ part, visit, search, status, page, setPage, loadingId, gapfillId, onDoneCount }) {
-  const { current, cache, fetchAll } = useSectionList(part, visit);
+  // Kept per tab for the session; page 1 may come first ('preview')
+  const current = listeningLists.useList(part, visit);
+  const cache = listeningLists.full;
   const q = search.trim().toLowerCase();
   const [global, setGlobal] = useState({ q: '', ready: false });
   const [, bump] = useState(0);
@@ -285,13 +247,13 @@ function SectionPicker({ part, visit, search, status, page, setPage, loadingId, 
   useEffect(() => {
     if (!q) return undefined;
     let alive = true;
-    fetchAll().then(() => { if (alive) setGlobal({ q, ready: true }); });
+    listeningLists.loadAll(LT_PRACTICE_PARTS).then(() => { if (alive) setGlobal({ q, ready: true }); });
     return () => { alive = false; };
-  }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [q]);
 
   // Done count label (the whole tab, not the search)
-  const doneCount = current.status === 'ok' && current.sections.length
-    ? `${current.sections.filter((s) => current.doneMap[s._id?.toString()]).length}/${current.sections.length} đã làm` : '';
+  const doneCount = current.status === 'ok' && current.items.length
+    ? `${current.items.filter((s) => current.doneMap[s._id?.toString()]).length}/${current.items.length} đã làm` : '';
   useEffect(() => { onDoneCount(doneCount); }, [doneCount, onDoneCount]);
 
   useEffect(() => {
@@ -304,21 +266,24 @@ function SectionPicker({ part, visit, search, status, page, setPage, loadingId, 
 
   const searching = !!q;
   // Every tab already fetched: results show at once (no spinner per keystroke)
-  const searchReady = searching && (LT_PRACTICE_PARTS.every((p) => cache.current[p]) || (global.ready && global.q === q));
+  const searchReady = searching && (LT_PRACTICE_PARTS.every((p) => cache[p]) || (global.ready && global.q === q));
+  // Only the tab's first cards so far: they stand in on page 1 when nothing filters them
+  const preview = previewUsable(current, { page, status, search: q, typeFiltered: !!qtf()?.hasSelection() });
+  const waiting = current.status === 'loading' || (current.status === 'preview' && !preview);
   let all = []; let doneMap = {}; let mixed = part === 'all';
   if (searchReady) {
     const merged = new Map();
-    LT_PRACTICE_PARTS.forEach((p) => (cache.current[p]?.sections || []).forEach((s) => {
+    LT_PRACTICE_PARTS.forEach((p) => (cache[p]?.items || []).forEach((s) => {
       const id = s._id?.toString();
       const ex = merged.get(id);
       if (!ex || (p === 'actual' && !ex.__isActual)) merged.set(id, { ...s, __isActual: p === 'actual' });
     }));
     // Results come from several tabs — re-sort A–Z like each tab's own list.
     all = [...merged.values()].sort((a, b) => (a.title || '').localeCompare(b.title || '', 'en', { numeric: true, sensitivity: 'base' }));
-    doneMap = Object.assign({}, ...LT_PRACTICE_PARTS.map((p) => cache.current[p]?.doneMap || {}));
+    doneMap = Object.assign({}, ...LT_PRACTICE_PARTS.map((p) => cache[p]?.doneMap || {}));
     mixed = true;
-  } else if (current.status === 'ok') {
-    all = current.sections; doneMap = current.doneMap;
+  } else if (current.status === 'ok' || preview) {
+    all = current.items; doneMap = current.doneMap;
   }
 
   const byStatus = all.filter((s) => {
@@ -334,12 +299,13 @@ function SectionPicker({ part, visit, search, status, page, setPage, loadingId, 
   const beforeType = searchList(byStatus);
   const filtered = searchList(byStatus.filter((s) => !qtf() || qtf().matches(s)));
 
-  useEffect(() => { qtf()?.setCounts(beforeType); });
+  // (not from page 1 alone: the counts are the whole tab's)
+  useEffect(() => { if (!preview) qtf()?.setCounts(beforeType); });
 
   let body;
   if (searching && !searchReady) {
     body = <div style={{ textAlign: 'center', padding: '40px 16px', color: '#9ca3af' }}><i className="fas fa-spinner fa-spin" style={{ fontSize: 24 }} /><div style={{ fontSize: 14, marginTop: 10 }}>Đang tìm trong toàn bộ đề...</div></div>;
-  } else if (current.status === 'loading' && !searching) {
+  } else if (waiting && !searching) {
     body = practiceSkeleton;
   } else if (current.status === 'error' && !searching) {
     body = (
@@ -367,18 +333,20 @@ function SectionPicker({ part, visit, search, status, page, setPage, loadingId, 
     const start = (page - 1) * LT_PRACTICE_PAGE_SIZE;
     body = (
       <div className="practice-card-grid">
-        {filtered.slice(start, start + LT_PRACTICE_PAGE_SIZE).map((s) => {
+        {filtered.slice(start, start + LT_PRACTICE_PAGE_SIZE).map((s, i) => {
           // Mixed lists (search, 'all' tab) label each card with its own section
           const p = mixed ? ((s.__isActual || s.isActualTest) ? 'actual' : s.partNumber) : part;
-          return <SectionCard key={s._id} s={s} partNum={p} doneInfo={doneMap[s._id?.toString()]} loadingId={loadingId} gapfillId={gapfillId} />;
+          return <SectionCard key={s._id} s={s} partNum={p} doneInfo={doneMap[s._id?.toString()]} loadingId={loadingId} gapfillId={gapfillId} index={i} />;
         })}
       </div>
     );
   }
-  const showPager = filtered.length > 0 && !(current.status === 'loading' && !searching);
+  const showPager = filtered.length > 0 && !(waiting && !searching);
+  // Page 1 alone still counts the whole tab's pages
+  const total = preview ? current.total : filtered.length;
 
   const goPage = (n) => {
-    const pages = Math.ceil(filtered.length / LT_PRACTICE_PAGE_SIZE) || 1;
+    const pages = Math.ceil(total / LT_PRACTICE_PAGE_SIZE) || 1;
     if (n < 1 || n > pages) return;
     setPage(n);
     document.getElementById('lt-section-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -405,7 +373,7 @@ function SectionPicker({ part, visit, search, status, page, setPage, loadingId, 
       <div className="plele-content">
         <div id="lt-section-list">{body}</div>
         <div id="lt-practice-pagination">
-          {showPager && <Pagination total={filtered.length} page={page} pageSize={LT_PRACTICE_PAGE_SIZE} unit="bài" onGo={goPage} />}
+          {showPager && <Pagination total={total} page={page} pageSize={LT_PRACTICE_PAGE_SIZE} unit="bài" onGo={goPage} />}
         </div>
       </div>
     </div>

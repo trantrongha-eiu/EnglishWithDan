@@ -11,16 +11,9 @@ import { createPortal } from 'react-dom';
 import { useBlocker, useLocation, useNavigationType } from 'react-router-dom';
 import { loadScripts } from '../utils/legacyScripts';
 import * as E from './reading/engine';
+import { SCRIPTS } from './reading/boot';
 import ListScreen from './reading/ListScreen';
 import Screens from './reading/Screens';
-
-// The old page's script tags (order kept: later ones read earlier globals)
-const SCRIPTS = [
-  'shared/route-params', 'shared/course-return', 'shared/highlight-store', 'shared/question-notes',
-  'shared/attempt-history', 'shared/review-inline', 'shared/proctor-capture', 'shared/proctor-engine',
-  'shared/mock-test', 'shared/exam-mode-select', 'shared/synonym-prompt', 'shared/series-nav',
-  'shared/cd-footer', 'shared/qtype-filter', 'reading-tips', 'shared/tips-practice-shell', 'reading-tips-practice',
-];
 
 export default function Reading() {
   const [ready, setReady] = useState(false);

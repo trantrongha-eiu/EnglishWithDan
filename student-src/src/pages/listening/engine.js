@@ -14,6 +14,8 @@
    ExamProctor, MockTest, ExamModeSelect, RouteParams, TranscriptSync, …
 ══════════════════════════════════════════════════════════════════════ */
 import { store } from './store';
+import { TESTS_PATH } from './boot';
+import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
 
 /* ── History: entries carry React Router's own shape ({usr,key,idx}) so
    the app router keeps counting them right (Back, blockers). ─────────── */
@@ -563,9 +565,16 @@ async function init() {
     // section's Gap-fill screen (homework listening_gapfill).
     const gapfillParam = params.get('gapfillId');
 
-    await loadTestList();
-    if (!_alive) return;
-    checkResumeExam();
+    // The Bài lẻ / Tips list shows without waiting for the Full đề one
+    // (that keeps loading behind it, for the Full đề tab).
+    const testsLoad = loadTestList();
+    const listOnly = !gapfillParam && !sectionIdParam && ['single', 'lele', 'tips'].includes(modeParam);
+    if (listOnly) testsLoad.then(() => { if (_alive) checkResumeExam(); });
+    else {
+        await testsLoad;
+        if (!_alive) return;
+        checkResumeExam();
+    }
 
     if (gapfillParam) {
         hReplace({ screen: 'list', mode: 'single', part: 'all' }, '', '?mode=single');
@@ -677,15 +686,25 @@ async function loadTestList() {
     // a fresh round-trip. Submit handler invalidates this cache so a just-
     // completed test's "done" status is never shown stale.
     if (_testListCache && (Date.now() - _testListCacheAt) < TEST_LIST_CACHE_TTL_MS) {
+        dropPrefetched(TESTS_PATH); // not needed — and would be stale after a submit
         state.tests = _testListCache.tests;
         _userPlan = _testListCache.userPlan;
         store.set(s => ({ tests: state.tests, testsError: '', testsNonce: s.testsNonce + 1 }));
         _checkPendingReviewBanner();
         return;
     }
+    // An older list (past the minute) shows at once, replaced when the fresh
+    // one is in (a submit drops it, so a just-done test never shows stale).
+    const staleShown = !!_testListCache;
+    if (staleShown) {
+        state.tests = _testListCache.tests;
+        _userPlan = _testListCache.userPlan;
+        store.set(s => ({ tests: state.tests, testsError: '', testsNonce: s.testsNonce + 1 }));
+    }
     try {
-        const res = await fetch(`${API}/listening/tests`, { headers: authH() });
-        const data = await safeJson(res);
+        // Started when the route opened (./boot.js), alongside the page's scripts
+        const data = await takePrefetched(TESTS_PATH,
+            () => fetch(`${API}/listening/tests`, { headers: authH() }).then(res => safeJson(res)));
         if (!data.success) throw new Error(data.message);
         state.tests = data.tests;
         _userPlan = data.userPlan || 'free';
@@ -699,9 +718,12 @@ async function loadTestList() {
             window.AuthService.setUser(_lu);
         } catch(e) {}
         if (!_alive) return;
-        store.set(s => ({ tests: state.tests, testsError: '', testsNonce: s.testsNonce + 1 }));
+        // Same nonce while a stale list was showing: the page they are on stays
+        store.set(s => ({ tests: state.tests, testsError: '', testsNonce: s.testsNonce + (staleShown ? 0 : 1) }));
         _checkPendingReviewBanner();
     } catch (err) {
+        // A stale list stays on screen; the next visit retries
+        if (staleShown) { if (_alive) _checkPendingReviewBanner(); return; }
         // Fallback to cached plan so premium users aren't locked out on transient network failures
         try { _userPlan = (window.AuthService.getUser() || {}).plan || 'free'; } catch(e) {}
         if (_alive) store.set({ testsError: `Error loading tests: ${err.message}` });
@@ -2920,7 +2942,7 @@ function _renderExamResult(r, answerKeyWithheld) {
     // refresh test list để cập nhật trạng thái đã làm — bỏ qua ở
     // mock mode vì sắp điều hướng sang trang kỹ năng kế tiếp ngay.
     if (!_mockMode) {
-        _testListCache = null; // force a fresh fetch so the new "done" status isn't stale
+        _testListCache = null; dropPrefetched(TESTS_PATH); // force a fresh fetch so the new "done" status isn't stale
         loadTestList();
     }
     document.getElementById('result-band').textContent = r.bandScore.toFixed(1);

@@ -26,6 +26,8 @@ const { questionTypesOf } = require('../utils/questionTypes');
 const { createTtlCache } = require('../utils/ttlCache');
 
 const practiceListCache = createTtlCache(60 * 1000);
+// Full đề cards: the same for every student (lastAttempt is added per user)
+const testListCache = createTtlCache(60 * 1000);
 const { isFlameRole } = require('../constants/shop');
 
 // Mongoose `.select()` string that strips a passage's answer key
@@ -204,7 +206,7 @@ async function listTestsForUser(userId) {
     // meaningful within a fixed-size series like "Cam 20" and is otherwise
     // an arbitrary/default value) so "Test 2" sorts before "Test 10" instead
     // of lexicographically, matching what students expect to see.
-    ReadingTest.find({ isActive: true }).collation({ locale: 'en', numericOrdering: true }).sort({ name: 1 }).lean(),
+    testListCache.get('all', () => ReadingTest.find({ isActive: true }).collation({ locale: 'en', numericOrdering: true }).sort({ name: 1 }).lean()),
     // Only whole-test attempts mark a card done — a P1-only run isn't the test.
     TestAttempt.find({ userId, status: 'completed', parts: { $exists: false } })
       .select('testId bandScore correctCount wrongCount skippedCount totalQuestions endTime duration').lean()
@@ -529,8 +531,11 @@ async function loadPracticePassageCards(category) {
   }));
 }
 
-async function listPracticePassages(category, userId) {
-  const safePassages = await practiceListCache.get(category, () => loadPracticePassageCards(category));
+// limit > 0: only the first `limit` cards — the list's page 1, asked for
+// before the whole tab; doneMap then covers those only. total = whole tab.
+async function listPracticePassages(category, userId, limit = 0) {
+  const allPassages = await practiceListCache.get(category, () => loadPracticePassageCards(category));
+  const safePassages = limit > 0 ? allPassages.slice(0, limit) : allPassages;
   const passageIds = safePassages.map(p => p._id);
   const attemptStats = await ReadingPracticeAttempt.aggregate([
     { $match: { userId, passageId: { $in: passageIds }, ...COUNTABLE_ATTEMPT } },
@@ -540,7 +545,7 @@ async function listPracticePassages(category, userId) {
   const doneMap = {};
   attemptStats.forEach(a => { doneMap[a._id.toString()] = { count: a.count, lastScore: a.lastScore, lastTotal: a.lastTotal }; });
 
-  return { passages: safePassages, doneMap };
+  return { passages: safePassages, doneMap, total: allPassages.length };
 }
 
 async function getPracticePassageById(id) {

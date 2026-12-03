@@ -2,9 +2,10 @@
 // list half of reading-v2.js (same markup + CSS classes as reading.html).
 // Starting a test or passage hands over to engine.js.
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { apiFetch } from '../../utils/api';
+import { coverPriority, previewUsable } from '../../utils/cardLists';
 import * as E from './engine';
 import { useReadingStore } from './store';
+import { readingLists, RD_PRACTICE_CATEGORIES, RD_PRACTICE_PAGE_SIZE } from './boot';
 import Pagination from './Pagination';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -114,8 +115,6 @@ const skCard = (i) => (
 );
 
 /* ═══ Bài lẻ ════════════════════════════════════════════════════════ */
-const RD_PRACTICE_PAGE_SIZE = 15;
-const RD_PRACTICE_CATEGORIES = ['passage1', 'passage2', 'passage3', 'actual-test'];
 const TYPE_LABEL = {
   'true-false-ng': 'True / False / Not Given', 'yes-no-ng': 'Yes / No / Not Given',
   'multiple-choice': 'Multiple Choice', 'fill-blank': 'Gap Filling',
@@ -129,7 +128,7 @@ const CAT_CLS = { passage1: 'p1', passage2: 'p2', passage3: 'p3' };
 const CAT_NUM = { passage1: '1', passage2: '2', passage3: '3' };
 const CAT_NAME = { passage1: 'P1', passage2: 'P2', passage3: 'P3' };
 
-function PassageCard({ p, category, doneInfo, loadingId }) {
+function PassageCard({ p, category, doneInfo, loadingId, index }) {
   const isActual = category === 'actual-test';
   const cls = isActual ? 'at' : (CAT_CLS[category] || 'p1');
   const pNum = isActual ? null : (CAT_NUM[category] || '1');
@@ -155,7 +154,7 @@ function PassageCard({ p, category, doneInfo, loadingId }) {
       style={loadingId ? { opacity: dim ? 0.5 : 1, pointerEvents: 'none' } : undefined}>
       <div className={`practice-card-cover${p.thumbnail && imgOk ? ' has-img' : ''}`}>
         <div className="practice-cover-logo"><span>D</span>aniel</div>
-        {p.thumbnail && imgOk && <img className="practice-cover-img" src={p.thumbnail} alt="" loading="lazy" onError={() => setImgOk(false)} />}
+        {p.thumbnail && imgOk && <img className="practice-cover-img" src={p.thumbnail} alt="" {...coverPriority(index)} onError={() => setImgOk(false)} />}
         {isActual ? (
           <div style={{ position: 'absolute', bottom: 8, left: 8, display: 'flex', gap: 4, alignItems: 'center' }}>
             <span className="practice-card-cat-badge at" style={{ position: 'static' }}>{camBook || 'Actual'}</span>
@@ -204,42 +203,6 @@ const emptyBox = (icon, msg) => (
   </div>
 );
 
-// Fetch state of the Bài lẻ list, keyed by visit so a new tab/visit starts clean
-function usePracticeList(category, visit) {
-  const cache = useRef({});     // category → { passages, doneMap } (also used by search)
-  const loading = useRef({});   // category → in-flight request (search)
-  const [res, setRes] = useState({ visit: -1, status: 'loading' });
-
-  useEffect(() => {
-    if (visit === 0) return undefined;
-    let alive = true;
-    apiFetch(`/reading/practice/list?category=${category}`)
-      .then((r) => {
-        if (!alive) return;
-        const data = { passages: r.passages || [], doneMap: r.doneMap || {} };
-        if (data.passages.length) cache.current[category] = data;
-        setRes({ visit, status: 'ok', category, ...data });
-      })
-      .catch(() => { if (alive) setRes({ visit, status: 'error', category }); });
-    return () => { alive = false; };
-  }, [category, visit]);
-
-  // Every category, for a search across all of them (one request each)
-  const fetchAll = () => Promise.all(RD_PRACTICE_CATEGORIES.filter((c) => !cache.current[c]).map((c) => {
-    if (!loading.current[c]) {
-      loading.current[c] = apiFetch(`/reading/practice/list?category=${c}`)
-        .then((r) => { cache.current[c] = { passages: r.passages || [], doneMap: r.doneMap || {} }; })
-        // Not cached on failure: the next keystroke retries.
-        .catch((e) => console.warn('[reading search] list failed', c, e))
-        .finally(() => { delete loading.current[c]; });
-    }
-    return loading.current[c];
-  }));
-
-  const current = res.visit === visit ? res : { status: 'loading' };
-  return { current, cache, fetchAll };
-}
-
 // "Dạng câu hỏi" checkboxes (js/shared/qtype-filter.js): one per mounted
 // #rd-qtype-filter, kept across Bài lẻ tabs. Lives outside React (it owns
 // its own DOM); onChange calls whichever picker rendered last.
@@ -248,7 +211,9 @@ let _qtfOnChange = null;
 const qtf = () => (_qtf && _qtf.el.isConnected ? _qtf.f : null);
 
 function PracticePicker({ category, visit, search, status, page, setPage, loadingId, resume, onDoneCount }) {
-  const { current, cache, fetchAll } = usePracticeList(category, visit);
+  // Kept per tab for the session; page 1 may come first ('preview')
+  const current = readingLists.useList(category, visit);
+  const cache = readingLists.full;
   const q = search.trim();
   const [global, setGlobal] = useState({ q: '', ready: false });
   const [, bump] = useState(0);
@@ -257,13 +222,13 @@ function PracticePicker({ category, visit, search, status, page, setPage, loadin
   useEffect(() => {
     if (!q) return undefined;
     let alive = true;
-    fetchAll().then(() => { if (alive) setGlobal({ q, ready: true }); });
+    readingLists.loadAll(RD_PRACTICE_CATEGORIES).then(() => { if (alive) setGlobal({ q, ready: true }); });
     return () => { alive = false; };
-  }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [q]);
 
   // Done count label (whole tab, not the search)
-  const doneCount = current.status === 'ok' && current.passages.length
-    ? `${current.passages.filter((p) => current.doneMap[p._id?.toString()]).length}/${current.passages.length} đã làm` : '';
+  const doneCount = current.status === 'ok' && current.items.length
+    ? `${current.items.filter((p) => current.doneMap[p._id?.toString()]).length}/${current.items.length} đã làm` : '';
   useEffect(() => { onDoneCount(doneCount); }, [doneCount, onDoneCount]);
 
   useEffect(() => {
@@ -275,19 +240,22 @@ function PracticePicker({ category, visit, search, status, page, setPage, loadin
   });
 
   const searching = !!q;
+  // Only the tab's first cards so far: they stand in on page 1 when nothing filters them
+  const preview = previewUsable(current, { page, status, search: q, typeFiltered: !!qtf()?.hasSelection() });
+  const waiting = current.status === 'loading' || (current.status === 'preview' && !preview);
   let all = []; let doneMap = {}; let mixed = category === 'all';
   if (searching && global.ready && global.q === q) {
     const merged = new Map();
-    RD_PRACTICE_CATEGORIES.forEach((c) => (cache.current[c]?.passages || []).forEach((p) => {
+    RD_PRACTICE_CATEGORIES.forEach((c) => (cache[c]?.items || []).forEach((p) => {
       const id = p._id?.toString();
       const ex = merged.get(id);
       if (!ex || (c === 'actual-test' && !ex.__isActual)) merged.set(id, { ...p, __isActual: c === 'actual-test' });
     }));
     all = [...merged.values()];
-    doneMap = Object.assign({}, ...RD_PRACTICE_CATEGORIES.map((c) => cache.current[c]?.doneMap || {}));
+    doneMap = Object.assign({}, ...RD_PRACTICE_CATEGORIES.map((c) => cache[c]?.doneMap || {}));
     mixed = true;
-  } else if (current.status === 'ok') {
-    all = current.passages; doneMap = current.doneMap;
+  } else if (current.status === 'ok' || preview) {
+    all = current.items; doneMap = current.doneMap;
   }
 
   const byStatus = all.filter((p) => {
@@ -303,12 +271,13 @@ function PracticePicker({ category, visit, search, status, page, setPage, loadin
   const beforeType = search_(byStatus);
   const filtered = search_(byStatus.filter((p) => !qtf() || qtf().matches(p)));
 
-  useEffect(() => { qtf()?.setCounts(beforeType); });
+  // (not from page 1 alone: the counts are the whole tab's)
+  useEffect(() => { if (!preview) qtf()?.setCounts(beforeType); });
 
   let body;
   if (searching && !(global.ready && global.q === q) && current.status !== 'ok') {
     body = <div style={{ textAlign: 'center', padding: '40px 16px', color: '#9ca3af' }}><i className="fas fa-spinner fa-spin" style={{ fontSize: 24 }} /><div style={{ fontSize: 14, marginTop: 10 }}>Đang tìm trong toàn bộ đề...</div></div>;
-  } else if (current.status === 'loading' && !searching) {
+  } else if (waiting && !searching) {
     body = practiceSkeleton;
   } else if (current.status === 'error' && !searching) {
     body = (
@@ -335,18 +304,20 @@ function PracticePicker({ category, visit, search, status, page, setPage, loadin
     const start = (page - 1) * RD_PRACTICE_PAGE_SIZE;
     body = (
       <div className="practice-card-grid">
-        {filtered.slice(start, start + RD_PRACTICE_PAGE_SIZE).map((p) => {
+        {filtered.slice(start, start + RD_PRACTICE_PAGE_SIZE).map((p, i) => {
           // Mixed lists (search, 'all' tab) label each card with its own passage
           const cat = mixed ? ((p.__isActual || p.isActualTest) ? 'actual-test' : p.category) : category;
-          return <PassageCard key={p._id} p={p} category={cat} doneInfo={doneMap[p._id?.toString()]} loadingId={loadingId} />;
+          return <PassageCard key={p._id} p={p} category={cat} doneInfo={doneMap[p._id?.toString()]} loadingId={loadingId} index={i} />;
         })}
       </div>
     );
   }
-  const showPager = filtered.length > 0 && !(current.status === 'loading' && !searching);
+  const showPager = filtered.length > 0 && !(waiting && !searching);
+  // Page 1 alone still counts the whole tab's pages
+  const total = preview ? current.total : filtered.length;
 
   const goPage = (n) => {
-    const pages = Math.ceil(filtered.length / RD_PRACTICE_PAGE_SIZE) || 1;
+    const pages = Math.ceil(total / RD_PRACTICE_PAGE_SIZE) || 1;
     if (n < 1 || n > pages) return;
     setPage(n);
     document.getElementById('practice-passage-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -374,7 +345,7 @@ function PracticePicker({ category, visit, search, status, page, setPage, loadin
         <div className="plele-content">
           <div id="practice-passage-list">{body}</div>
           <div id="rd-practice-pagination">
-            {showPager && <Pagination total={filtered.length} page={page} pageSize={RD_PRACTICE_PAGE_SIZE} unit="bài" onGo={goPage} />}
+            {showPager && <Pagination total={total} page={page} pageSize={RD_PRACTICE_PAGE_SIZE} unit="bài" onGo={goPage} />}
           </div>
         </div>
       </div>

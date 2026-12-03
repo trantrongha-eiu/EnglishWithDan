@@ -35,9 +35,15 @@ function release(href) {
   links.delete(href);
 }
 
-export default function PageCss({ names, children }) {
+// preload: started next to the stylesheets (the page's chunk, scripts and
+// first API reads), so none of it waits for the CSS.
+export default function PageCss({ names, preload, children }) {
   const key = names.join(',');
   const [readyKey, setReadyKey] = useState(null);
+
+  useEffect(() => {
+    preload?.();
+  }, [preload]);
 
   useEffect(() => {
     let alive = true;

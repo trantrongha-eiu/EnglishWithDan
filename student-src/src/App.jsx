@@ -5,6 +5,8 @@ import { ToastProvider } from './contexts/ToastProvider';
 import ProtectedRoute from './routes/ProtectedRoute';
 import StudentLayout from './layouts/StudentLayout';
 import PageCss from './components/PageCss';
+import { bootReading } from './pages/reading/boot';
+import { bootListening } from './pages/listening/boot';
 
 import Dashboard from './pages/Dashboard';
 import Welcome from './pages/dashboard/Welcome';
@@ -103,8 +105,8 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="vocab-battle" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="vocab-battle/:id" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="reading-listening-strategy" element={<PageCss names={STRATEGY_CSS}><ReadingListeningStrategy /></PageCss>} />
-      <Route path="reading" element={<PageCss names={READING_CSS}><Reading /></PageCss>} />
-      <Route path="listening" element={<PageCss names={LISTENING_CSS}><Listening /></PageCss>} />
+      <Route path="reading" element={<PageCss names={READING_CSS} preload={bootReading}><Reading /></PageCss>} />
+      <Route path="listening" element={<PageCss names={LISTENING_CSS} preload={bootListening}><Listening /></PageCss>} />
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route path="*" element={<Navigate to="/dashboard" replace />} />

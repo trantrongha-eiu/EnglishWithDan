@@ -99,8 +99,10 @@ exports.listPracticePassages = guard(null, async (req, res) => {
   if (!['all', 'passage1', 'passage2', 'passage3', 'actual-test'].includes(category)) {
     return res.status(400).json({ success: false, message: 'Category không hợp lệ' });
   }
-  const { passages, doneMap } = await readingService.listPracticePassages(category, req.user._id);
-  res.json({ success: true, passages, doneMap });
+  // ?limit=N — the first page only (shown before the whole tab is in)
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 0, 0), 100);
+  const { passages, doneMap, total } = await readingService.listPracticePassages(category, req.user._id, limit);
+  res.json({ success: true, passages, doneMap, total });
 });
 
 exports.getPracticePassageById = guard(null, async (req, res) => {

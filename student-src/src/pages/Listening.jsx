@@ -11,17 +11,9 @@ import { createPortal } from 'react-dom';
 import { useBlocker, useLocation, useNavigationType } from 'react-router-dom';
 import { loadScripts } from '../utils/legacyScripts';
 import * as E from './listening/engine';
+import { SCRIPTS } from './listening/boot';
 import ListScreen from './listening/ListScreen';
 import Screens from './listening/Screens';
-
-// The old page's script tags (order kept: later ones read earlier globals)
-const SCRIPTS = [
-  'shared/route-params', 'shared/course-return', 'shared/highlight-store', 'shared/question-notes',
-  'shared/transcript-sync', 'shared/attempt-history', 'shared/review-inline', 'shared/proctor-capture',
-  'shared/proctor-engine', 'shared/mock-test', 'shared/cd-footer', 'shared/exam-mode-select',
-  'shared/synonym-prompt', 'shared/series-nav', 'shared/qtype-filter', 'listening-warmup',
-  'listening-tips', 'shared/tips-practice-shell', 'listening-tips-practice',
-];
 
 export default function Listening() {
   const [ready, setReady] = useState(false);

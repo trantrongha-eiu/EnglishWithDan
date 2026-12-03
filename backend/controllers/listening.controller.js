@@ -136,8 +136,8 @@ exports.getAdminAttemptsStats = async (req, res) => {
 // ── Student – practice sections ──────────────────────────────────────────
 exports.listPracticeSections = async (req, res) => {
   try {
-    const { sections, doneMap } = await listeningService.listPracticeSections(req.query, req.user._id);
-    res.json({ success: true, sections, doneMap });
+    const { sections, doneMap, total } = await listeningService.listPracticeSections(req.query, req.user._id);
+    res.json({ success: true, sections, doneMap, total });
   } catch (err) { console.error('[Listening]', err); res.status(err.status || 500).json({ success: false, message: 'Lỗi server' }); }
 };
 

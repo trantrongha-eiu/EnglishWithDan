@@ -38,6 +38,8 @@ const { questionTypesOf } = require('../utils/questionTypes');
 const { createTtlCache } = require('../utils/ttlCache');
 
 const practiceListCache = createTtlCache(60 * 1000);
+// Full đề cards: the same for every student (lastAttempt is added per user)
+const testListCache = createTtlCache(60 * 1000);
 const { isFlameRole } = require('../constants/shop');
 const { toStudentWarmUp } = warmUpUtil;
 
@@ -452,7 +454,11 @@ async function listPracticeSections(query, userId) {
     key = String(part);
   }
   // The card list is the same for every student (only doneMap is theirs).
-  const safe = await practiceListCache.get(key, () => loadPracticeSectionCards(key));
+  const all = await practiceListCache.get(key, () => loadPracticeSectionCards(key));
+  // ?limit=N: only the first N cards — the list's page 1, asked for before
+  // the whole tab; doneMap then covers those only. total = whole tab.
+  const limit = Math.min(Math.max(parseInt(query.limit, 10) || 0, 0), 100);
+  const safe = limit > 0 ? all.slice(0, limit) : all;
   const sectionIds = safe.map(s => s._id);
   const attemptStats = await ListeningPracticeAttempt.aggregate([
     { $match: { userId, sectionId: { $in: sectionIds }, ...COUNTABLE_ATTEMPT } },
@@ -461,7 +467,7 @@ async function listPracticeSections(query, userId) {
   ]);
   const doneMap = {};
   attemptStats.forEach(a => { doneMap[a._id.toString()] = { count: a.count, lastScore: a.lastScore, lastTotal: a.lastTotal }; });
-  return { sections: safe, doneMap };
+  return { sections: safe, doneMap, total: all.length };
 }
 
 async function loadPracticeSectionCards(key) {
@@ -1120,8 +1126,10 @@ async function assembleTest({ name, seriesName, testNumber, sectionIds }) {
 }
 
 // ── Student – test list / start / submit ─────────────────────────────────
-async function listStudentTests(userId) {
-  const [tests, attempts] = await Promise.all([
+// The Full đề cards — the same for every student, so cached for a minute
+// (the aggregate walks every test's sections; this ran on each list open).
+async function loadTestCards() {
+  const [tests, withAudio] = await Promise.all([
     // Sort by name with numeric collation (not testNumber, which is only
     // meaningful within a fixed-size series like "Cam 20" and is otherwise
     // an arbitrary/default value) so "Test 2" sorts before "Test 10" instead
@@ -1139,6 +1147,20 @@ async function listStudentTests(userId) {
       } },
       { $project: { name: 1, testNumber: 1, seriesName: 1, audioDuration: 1, totalParts: 1, totalQuestions: 1, 'sections.title': 1, 'sections.partNumber': 1 } }
     ]).collation({ locale: 'en', numericOrdering: true }),
+    // partsPickable: every part has its own đề lẻ audio (findPartAudios), so
+    // the student may pick just some sections. One query for all tests.
+    sectionAudioKeys(),
+  ]);
+  return tests.map(t => ({
+    _id: t._id, name: t.name, testNumber: t.testNumber, seriesName: t.seriesName,
+    audioDuration: t.audioDuration, totalParts: t.totalParts, totalQuestions: t.totalQuestions,
+    partsPickable: testPartsPickable(t, withAudio),
+  }));
+}
+
+async function listStudentTests(userId) {
+  const [tests, attempts] = await Promise.all([
+    testListCache.get('all', loadTestCards),
     // Only whole-test attempts mark a card done — a Part-1-only run isn't the test.
     ListeningAttempt.find({ userId, status: 'completed', parts: { $exists: false } })
       .select('testId bandScore correctCount wrongCount skippedCount submittedAt timeTaken').lean()
@@ -1149,9 +1171,6 @@ async function listStudentTests(userId) {
     const key = a.testId.toString();
     if (!attemptMap[key] || attemptMap[key].submittedAt < a.submittedAt) attemptMap[key] = a;
   });
-  // partsPickable: every part has its own đề lẻ audio (findPartAudios), so
-  // the student may pick just some sections. One query for all tests.
-  const withAudio = await sectionAudioKeys();
   // Per-test review-status badge — see readingService.listTestsForUser's
   // identical use of this same shared helper.
   const reviewMap = await reviewService.getReviewStatusMap(userId, 'listening', Object.values(attemptMap).map(a => a._id));
@@ -1161,12 +1180,7 @@ async function listStudentTests(userId) {
     a.reviewMistakeCount = rv ? rv.mistakeCount : 0;
   });
 
-  return tests.map(t => ({
-    _id: t._id, name: t.name, testNumber: t.testNumber, seriesName: t.seriesName,
-    audioDuration: t.audioDuration, totalParts: t.totalParts, totalQuestions: t.totalQuestions,
-    partsPickable: testPartsPickable(t, withAudio),
-    lastAttempt: attemptMap[t._id.toString()] || null
-  }));
+  return tests.map(t => ({ ...t, lastAttempt: attemptMap[t._id.toString()] || null }));
 }
 
 // rawParts: section numbers (1–4) to do — "Chọn phần làm". Absent/all =

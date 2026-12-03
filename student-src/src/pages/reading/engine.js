@@ -14,6 +14,8 @@
    CDFooter, ExamProctor, MockTest, ExamModeSelect, RouteParams, …
 ═══════════════════════════════════════════════════════════════════════ */
 import { store } from './store';
+import { TESTS_PATH } from './boot';
+import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
 
 const DURATION = 3600;  // 60 min in seconds
 
@@ -497,7 +499,11 @@ async function init() {
     return;
   }
 
-  await loadTests();
+  // The Bài lẻ / Tips list shows without waiting for the Full đề one
+  // (that keeps loading behind it, for the Full đề tab).
+  const testsLoad = loadTests();
+  const listOnly = !testIdParam && !passageIdParam && ['single', 'lele', 'tips', 'reading-tips'].includes(modeParam);
+  if (!listOnly) await testsLoad;
 
   if (testIdParam) {
     const test = allTests.find(t => t._id === testIdParam);
@@ -599,6 +605,7 @@ async function loadTests(fromNav = false) {
   // submitExam() invalidates this cache on successful submit so a just-
   // completed test's lastAttempt badge is never shown stale.
   if (_testsCache && (Date.now() - _testsCacheAt) < TESTS_CACHE_TTL_MS) {
+    dropPrefetched(TESTS_PATH); // not needed — and would be stale after a submit
     allTests = _testsCache.tests;
     store.set(s => ({ tests: allTests, testsError: false, testsNonce: s.testsNonce + 1, startingTestId: null }));
     checkResumeExam();
@@ -606,10 +613,15 @@ async function loadTests(fromNav = false) {
     return;
   }
 
-  // Skeleton cards while loading
-  store.set(s => ({ tests: null, testsError: false, testsNonce: s.testsNonce + 1, startingTestId: null }));
+  // An older list (past the minute) shows at once and is replaced when the
+  // fresh one is in; skeleton cards only when there is none (first visit,
+  // or a submit dropped it so a just-done test never shows stale).
+  const staleShown = !!_testsCache;
+  if (staleShown) allTests = _testsCache.tests;
+  store.set(s => ({ tests: staleShown ? allTests : null, testsError: false, testsNonce: s.testsNonce + 1, startingTestId: null }));
   try {
-    const res = await apiFetch('/api/reading/tests');
+    // Started when the route opened (./boot.js), alongside the page's scripts
+    const res = await takePrefetched(TESTS_PATH, () => apiFetch('/api/reading/tests'));
     if (!_alive) return;
     allTests = res.tests || [];
     _testsCache = { tests: allTests, userPlan: res.userPlan || 'free' };
@@ -621,11 +633,13 @@ async function loadTests(fromNav = false) {
       if (res.planExpiresAt !== undefined) _ru.planExpiresAt = res.planExpiresAt;
       window.AuthService.setUser(_ru);
     } catch(e) {}
-    store.set(s => ({ tests: allTests, testsNonce: s.testsNonce + 1 }));
+    // Same nonce while a stale list was showing: the page they are on stays
+    store.set(s => ({ tests: allTests, testsNonce: s.testsNonce + (staleShown ? 0 : 1) }));
     checkResumeExam();
     _checkPendingReviewBanner();
   } catch (e) {
     if (!_alive) return;
+    if (staleShown) { checkResumeExam(); _checkPendingReviewBanner(); return; } // keep the list on screen; the next visit retries
     store.set({ tests: [], testsError: true });
   }
 }
@@ -2732,7 +2746,7 @@ async function submitExam() {
     if (!res.success) { showVocabToast('Lỗi nộp bài: ' + res.message); return; }
     if (state.mode === 'simulation' && window.ExamProctor) window.ExamProctor.stop();
     clearExamStorage();
-    _testsCache = null; // force a fresh /api/reading/tests fetch next time so the new lastAttempt badge isn't stale
+    _testsCache = null; dropPrefetched(TESTS_PATH); // force a fresh /api/reading/tests fetch next time so the new lastAttempt badge isn't stale
     if (window.showBadgeUnlocked && res.result?.newlyUnlocked?.length) window.showBadgeUnlocked(res.result.newlyUnlocked);
     showResult(res.result);
   } catch (e) {
@@ -2748,7 +2762,7 @@ async function submitExam() {
         const rec = await apiFetch(`/api/reading/attempt/${state.attemptId}/review`, { skipAuthRedirect: true });
         if (rec.success && rec.attempt && rec.attempt.bandScore != null) {
           clearExamStorage();
-          _testsCache = null;
+          _testsCache = null; dropPrefetched(TESTS_PATH);
           showResult({
             attemptId:     state.attemptId,
             bandScore:     rec.attempt.bandScore,

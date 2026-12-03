@@ -27,6 +27,16 @@ const contentLimiter = userRateLimiter({
   name: 'reading:content',
 });
 
+// Bài lẻ card lists: a cached catalogue (no passage text, no answers). The
+// list screen asks for a tab's first page (?limit=) next to the whole list
+// and warms the other tabs' first pages, so the lists get their own, wider
+// budget instead of eating the one that guards opening passages.
+const listLimiter = userRateLimiter({
+  max: 300,
+  message: 'Bạn đang tải nội dung quá nhanh, vui lòng chậm lại và thử lại sau ít phút.',
+  name: 'reading:list',
+});
+
 // Answer key: highest-value payload, fetched once per practice completed
 // (at submit time). No human finishes 30 reading passages in 15 min, so
 // this can't pinch a real student — it just halves a scraper's harvest
@@ -64,8 +74,8 @@ router.get('/history', auth, readingController.getHistory);
 // newest-first list, each row with a clear name + its review status.
 router.get('/history/combined', auth, readingController.getCombinedHistory);
 
-// GET /api/reading/practice/list?category=passage1
-router.get('/practice/list', auth, contentLimiter, readingController.listPracticePassages);
+// GET /api/reading/practice/list?category=passage1[&limit=15]
+router.get('/practice/list', auth, listLimiter,readingController.listPracticePassages);
 
 // GET /api/reading/practice/by-id/:id
 router.get('/practice/by-id/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('reading'), readingController.getPracticePassageById);
