@@ -11,29 +11,33 @@ const MIME = {
 };
 
 // /app/<file that exists> is served as is (entrance-test.html, parent.html),
-// any other /app/… route gets /app/index.html.
-function startStatic(root, port) {
+// any other /app/… route gets /app/index.html. overlay: a folder whose
+// files are served instead of root's (an older copy of some pages).
+function startStatic(root, port, overlay = '') {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
-    const exists = (x) => { const f = path.join(root, x); return f.startsWith(root) && fs.existsSync(f) && !fs.statSync(f).isDirectory(); };
+    const at = (dir, x) => { const f = path.join(dir, x); return f.startsWith(dir) && fs.existsSync(f) && !fs.statSync(f).isDirectory() ? f : null; };
+    const exists = (x) => (overlay && at(overlay, x)) || at(root, x);
     if (p.startsWith('/app/') && !exists(p)) p = '/app/index.html';
     else if (!exists(p) && exists(p + '.html')) p += '.html';
     if (!exists(p)) { res.writeHead(404); res.end('not found'); return; }
-    const file = path.join(root, p);
+    const file = exists(p);
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((r) => server.listen(port, () => r(server)));
 }
 
-function fingerprint(page, sel) {
-  return page.evaluate((q) => {
+// skip: elements that are only wrappers in one of the two pages (#root)
+function fingerprint(page, sel, skip = '') {
+  return page.evaluate(([q, skipSel]) => {
     const root = document.querySelector(q);
     const base = root.getBoundingClientRect();
     const out = [{ k: 'ROOT', box: [base.width, base.x].map(Math.round) }];
     const PROPS = ['color', 'backgroundColor', 'fontSize', 'fontWeight', 'fontFamily', 'lineHeight', 'borderTopWidth', 'borderTopLeftRadius', 'display', 'textAlign', 'paddingLeft', 'paddingTop', 'marginTop'];
     for (const el of root.querySelectorAll('*')) {
+      if (skipSel && el.matches(skipSel)) continue;
       if (el.closest('.lh-mascot') && !el.matches('.lh-mascot')) continue;
       if (el.closest('svg')) continue;
       const cs = getComputedStyle(el);
@@ -43,7 +47,7 @@ function fingerprint(page, sel) {
       out.push({ k: `${el.tagName.toLowerCase()}.${[...el.classList].sort().join('.')}`, box: [r.x - base.x, r.y - base.y, r.width, r.height].map(Math.round), css: PROPS.map((p) => cs[p]).join('|') });
     }
     return out;
-  }, sel);
+  }, [sel, skip]);
 }
 
 function diffPrints(a, b) {

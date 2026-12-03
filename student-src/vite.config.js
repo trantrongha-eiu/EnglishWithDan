@@ -71,7 +71,10 @@ function stampSharedAssets() {
   }
 }
 
-export default defineConfig({
+// Public pages rendered at build time (src/site/ssr.jsx → scripts/prerender-site.mjs)
+const SITE_PAGES = fs.readdirSync(path.resolve(import.meta.dirname, 'site')).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5))
+
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), serveFrontendInDev(), stampSharedAssets()],
   base: '/app/',
   define: {
@@ -93,7 +96,11 @@ export default defineConfig({
         entrance: path.resolve(import.meta.dirname, 'entrance-test.html'),
         // Phụ huynh (/parent.html): parents get only this page, no student shell
         parent: path.resolve(import.meta.dirname, 'parent.html'),
+        ...Object.fromEntries(SITE_PAGES.map((n) => ['site-' + n, path.resolve(import.meta.dirname, 'site', n + '.html')])),
       },
     },
+    // the SSR build (only src/site/ssr.jsx) goes next to the sources, for
+    // scripts/prerender-site.mjs, which deletes it
+    ...(isSsrBuild ? { outDir: 'ssr-dist', emptyOutDir: true, rollupOptions: {} } : {}),
   },
-})
+}))

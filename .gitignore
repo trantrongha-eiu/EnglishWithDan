@@ -11,6 +11,7 @@ node_modules/
 dist/
 build/
 admin-src/dist/
+student-src/ssr-dist/
 
 # Logs
 *.log

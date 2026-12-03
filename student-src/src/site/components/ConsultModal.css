@@ -1,0 +1,34 @@
+/* The consult form (same rules as js/consult-modal.js, which injected them) */
+#_cmOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px;}
+#_cmOverlay.open{display:flex;}
+#_cmCard{background:#fff;border-radius:16px;width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:_cmSlide .3s ease-out;max-height:90vh;overflow-y:auto;}
+@keyframes _cmSlide{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+._cm-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid #f3f4f6;}
+._cm-header h3{font-size:17px;font-weight:700;color:#1f2937;margin:0;}
+._cm-close{background:none;border:none;font-size:20px;cursor:pointer;color:#9ca3af;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+._cm-close:hover{background:#f3f4f6;color:#374151;}
+._cm-body{padding:18px 24px;display:flex;flex-direction:column;gap:12px;}
+._cm-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+._cm-group{display:flex;flex-direction:column;gap:5px;}
+._cm-group label{font-size:13px;font-weight:600;color:#374151;}
+._cm-group input,._cm-group select,._cm-group textarea{padding:10px 13px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:14px;font-family:inherit;outline:none;transition:border .2s;width:100%;box-sizing:border-box;}
+._cm-group input:focus,._cm-group select:focus,._cm-group textarea:focus{border-color:#3b82f6;}
+._cm-group textarea{resize:vertical;min-height:75px;}
+._cm-submit{width:100%;padding:12px;border:none;border-radius:10px;cursor:pointer;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;font-size:15px;font-weight:700;font-family:inherit;transition:opacity .2s;}
+._cm-submit:hover{opacity:.9;}
+._cm-submit:disabled{opacity:.6;cursor:default;}
+._cm-msg{padding:10px 13px;border-radius:8px;font-size:14px;margin-top:4px;display:none;}
+._cm-msg.success{background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;display:block;}
+._cm-msg.error{background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;display:block;}
+@media(max-width:520px){._cm-row{grid-template-columns:1fr;}}
+[data-theme="dark"] #_cmCard{background:#1f2937;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+[data-theme="dark"] ._cm-header{border-bottom-color:#374151;}
+[data-theme="dark"] ._cm-header h3{color:#f9fafb;}
+[data-theme="dark"] ._cm-close{color:#9ca3af;}
+[data-theme="dark"] ._cm-close:hover{background:#374151;color:#e5e7eb;}
+[data-theme="dark"] ._cm-body>p{color:#9ca3af;}
+[data-theme="dark"] ._cm-group label{color:#d1d5db;}
+[data-theme="dark"] ._cm-group input,[data-theme="dark"] ._cm-group select,[data-theme="dark"] ._cm-group textarea{background:#111827;border-color:#374151;color:#f9fafb;}
+[data-theme="dark"] ._cm-group input:focus,[data-theme="dark"] ._cm-group select:focus,[data-theme="dark"] ._cm-group textarea:focus{border-color:#60a5fa;}
+[data-theme="dark"] ._cm-msg.success{background:#052e16;color:#86efac;border-color:#166534;}
+[data-theme="dark"] ._cm-msg.error{background:#2d1515;color:#fca5a5;border-color:#991b1b;}

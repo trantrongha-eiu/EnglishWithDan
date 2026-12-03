@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <!-- Clean-URL router: Render ignores _redirects, so known clean paths
+       (/reading/test/:id, /listening/tips/:tip, /writing/task2/:id/simulation,
+       …) arrive here — send them to the real page before anything paints.
+       See js/shared/clean-url-router.js. -->
+  <script src="/js/shared/clean-url-router.js"></script>
+  <script>
+    (function () {
+      var to = window.CleanUrlRouter && window.CleanUrlRouter.resolve(location.pathname, location.search, location.hash);
+      if (to) { document.documentElement.style.visibility = 'hidden'; location.replace(to); }
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Không tìm thấy trang – EnglishWithDan</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/css/tokens.css"/>
+  <link rel="stylesheet" href="/css/components.css"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <script src="/js/theme.js"></script>
+  <script src="/js/shared/site-guard.js" defer></script>
+  <script src="/js/shared/visit-tracker.js" defer></script>
+  <style>
+    .notfound-wrap{
+      min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; padding:80px 24px; gap:6px;
+    }
+    .notfound-code{ font-size:15px; font-weight:700; letter-spacing:.08em; color:var(--brand); text-transform:uppercase; }
+    .notfound-title{ font-size:clamp(26px,4vw,36px); font-weight:800; color:var(--text); margin:6px 0 10px; }
+    /* --gray is a plain :root value from main.css, never redefined for dark
+       mode (unlike tokens.css's --text2/--text3) — stayed a fixed mid-gray
+       and looked dim against the dark background (student UI audit, Nhóm 4,
+       2026-07-26). --text2 is nearly the same shade in light mode too. */
+    .notfound-msg{ color:var(--text2); font-size:15.5px; max-width:52ch; line-height:1.6; margin-bottom:28px; }
+    .notfound-actions{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  </style>
+</head>
+<body>
+<!-- Rendered at build time from student-src/src/site/pages (scripts/prerender-site.mjs); React hydrates it. -->
+<div id="root"><!--ssr--></div>
+<script type="module" src="/src/site/entries/404.jsx"></script>
+</body>
+</html>

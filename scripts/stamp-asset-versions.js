@@ -69,6 +69,9 @@ function stamp({ write }) {
       const before = contents.get(file);
       const after = before.replace(REF_RE, (m, q, slash, rel, ver) => {
         if (SKIP.has(path.basename(rel))) return m;
+        // Vite builds (the prerendered public pages load /app/assets/…) put
+        // the content hash in the file name already
+        if (/^(app|admin)\/assets\//.test(rel)) return m;
         if (!fs.existsSync(path.join(ROOT, rel))) return m;
         const want = '?v=' + hashOf(rel, contents, cache);
         if (ver === want) return m;
