@@ -2,7 +2,9 @@ import { useEffect } from 'react';
 
 // Same markup/classes as the static pages' modals (.modal-overlay/.modal-box
 // in components.css), so it looks identical.
-export default function Modal({ title, onClose, children, footer, size = 'modal-sm' }) {
+// className / boxClassName: extra classes on the overlay / box; headTag: the
+// title's element (the parent page's modals had <strong>, not <h3>).
+export default function Modal({ title, onClose, children, footer, size = 'modal-sm', className = '', boxClassName = '', headTag: Head = 'h3' }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
@@ -15,11 +17,11 @@ export default function Modal({ title, onClose, children, footer, size = 'modal-
   }, [onClose]);
 
   return (
-    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={`modal-box ${size}`} role="dialog" aria-modal="true">
+    <div className={`modal-overlay ${className}`.trim()} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={`modal-box ${size} ${boxClassName}`.trim()} role="dialog" aria-modal="true">
         {title && (
           <div className="modal-header">
-            <h3>{title}</h3>
+            <Head>{title}</Head>
             <button className="modal-close" aria-label="Đóng" onClick={onClose}>×</button>
           </div>
         )}

@@ -1824,7 +1824,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=a7c6cad49d';
+      s.src = '/js/shared/page-help.js?v=768a629029';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -2925,7 +2925,7 @@
     if (/^\/app\/(dictation|shadowing|reading-listening-strategy|listening)(\/|$)/.test(location.pathname)) return 'listening';
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading';
     if (/^\/app\/(speaking-part2|speaking-course|speaking)(\/|$)/.test(location.pathname)) return 'speaking';
-    if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-template|task2-practice|writing-task1|writing-task2-course|writing)(\/|$)/.test(location.pathname)) return 'writing';
+    if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-foundations|task2-template|task2-practice|writing-task1|writing-task2-course|writing)(\/|$)/.test(location.pathname)) return 'writing';
     if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|mindset-[012]|mock-test)(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
     var pg = (location.pathname.split('/').pop() || '').replace('.html', '');
     return /listening|dictation|shadowing/.test(pg) ? 'listening'
@@ -5862,7 +5862,7 @@
   // admin "Trang đã mở" list and usage counts stay comparable.
   function currentPage() {
     if (!/^\/app(\/|$)/.test(location.pathname)) return location.pathname;
-    var m = location.pathname.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012]|mock-test)(?=\/|$)/);
+    var m = location.pathname.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012]|mock-test)(?=\/|$)/);
     if (!m) return '/app/'; // the vocab home, whatever is open inside it
     return m[1] === 'leaderboard' ? '/vocab-leaderboard.html' : '/' + m[1] + '.html';
   }

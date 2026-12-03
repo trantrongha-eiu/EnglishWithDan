@@ -18,6 +18,7 @@ const TITLES = {
   '/task1-practice': 'Task 1 Grammar',
   '/speaking-part2': 'Speaking Part 2 · 7 câu chuyện gốc',
   '/reading-listening-strategy': 'Chiến lược luyện đề',
+  '/task2-foundations': 'Task 2 – Nền tảng & Ngữ pháp nâng band',
   '/reading': 'Reading',
   '/listening': 'Listening',
 };

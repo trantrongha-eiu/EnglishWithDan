@@ -18,7 +18,7 @@ const assetHash = (rel) => {
 }
 
 // Stylesheets a route loads only while it is open (components/PageCss.jsx)
-const PAGE_CSS = ['entrance-test', 'vocab-leaderboard', 'shop', 'duel', 'inbox', 'pf-pages', 'profile', 'pf-profile', 'inventory', 'tuition', 'review-history', 'dictation', 'shadowing', 'goal', 'writing-practice', 'essential-grammar', 'playful', 'advanced-sentences', 'writing-practice-page', 'task1-practice', 'task2-practice', 'speaking-part2', 'task2-highlight', 'task2-generic-tpl', 'task2-template', 'vocab-battle', 'reading-listening-strategy', 'cosmetics', 'style', 'reading', 'mobile', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam', 'listening', 'listening-extra', 'listening-tips-practice', 'listening-warmup', 'vocab-daily', 'writing', 'pdf-viewer', 'phrase-lookup', 'writing-extra', 'pf-writing', 'speaking', 'speaking-extra', 'speaking-criteria', 'speaking-session-review', 'pf-speaking', 'speaking-history', 'writing-task1', 'writing-task2-course', 'speaking-course', 'course-theory', 'speaking-response', 'mindset-course', 'course-ui']
+const PAGE_CSS = ['entrance-test', 'vocab-leaderboard', 'shop', 'duel', 'inbox', 'pf-pages', 'profile', 'pf-profile', 'inventory', 'tuition', 'review-history', 'dictation', 'shadowing', 'goal', 'writing-practice', 'essential-grammar', 'playful', 'advanced-sentences', 'writing-practice-page', 'task1-practice', 'task2-practice', 'speaking-part2', 'task2-highlight', 'task2-generic-tpl', 'task2-template', 'vocab-battle', 'reading-listening-strategy', 'task2-foundations', 'cosmetics', 'style', 'reading', 'mobile', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam', 'listening', 'listening-extra', 'listening-tips-practice', 'listening-warmup', 'vocab-daily', 'writing', 'pdf-viewer', 'phrase-lookup', 'writing-extra', 'pf-writing', 'speaking', 'speaking-extra', 'speaking-criteria', 'speaking-session-review', 'pf-speaking', 'speaking-history', 'writing-task1', 'writing-task2-course', 'speaking-course', 'course-theory', 'speaking-response', 'mindset-course', 'course-ui']
 
 // Classic scripts of the old static pages a route still runs, loaded only
 // when that route opens (utils/legacyScripts.js). Never unloaded.
@@ -91,6 +91,8 @@ export default defineConfig({
         // Test đầu vào (/test-dau-vao): its own page: guests take it without
         // an account, and the proctored test runs without the student shell
         entrance: path.resolve(import.meta.dirname, 'entrance-test.html'),
+        // Phụ huynh (/parent.html): parents get only this page, no student shell
+        parent: path.resolve(import.meta.dirname, 'parent.html'),
       },
     },
   },

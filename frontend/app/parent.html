@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <script>
+    /* The address parents know is /parent.html (that static page forwards
+       here). Put it back before auth.js reads the path: a parent may stay
+       on parent.html, everyone else is sent away from it. */
+    try { history.replaceState(history.state, '', '/parent.html' + location.search + location.hash); } catch (e) {}
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phụ huynh – EnglishWithDan</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/tokens.css?v=307c2602bb">
+  <link rel="stylesheet" href="/css/components.css?v=bb5d514434">
+  <link rel="stylesheet" href="/css/parent.css?v=7d389f4221">
+  <script src="/js/theme.js?v=5269b2b242"></script>
+  <!-- Not the student app-shell bundle: its nav polls student-only APIs a
+       parent token can't call. Just the session plumbing + toasts. -->
+  <script src="/js/shared/toast.js?v=08d12e7571"></script>
+  <script src="/js/shared/utils.js?v=77876c774d"></script>
+  <script src="/js/shared/auth-service.js?v=2d37935963"></script>
+  <script src="/js/auth.js?v=dbf83081a3"></script>
+  <script src="/js/shared/api-client.js?v=5bb9a26ee8"></script>
+  <script type="module" crossorigin src="/app/assets/parent-DATNgcm1.js"></script>
+  <link rel="modulepreload" crossorigin href="/app/assets/jsx-runtime-DyZJNswf.js">
+  <link rel="modulepreload" crossorigin href="/app/assets/client-BXyFkiFO.js">
+  <link rel="modulepreload" crossorigin href="/app/assets/Modal-n2Qf_thk.js">
+</head>
+<body class="ph-body">
+  <div id="root"></div>
+</body>
+</html>

@@ -34,6 +34,7 @@ const Task2Practice = lazy(() => import('./pages/Task2Practice'));
 const Affiliate = lazy(() => import('./pages/Affiliate'));
 const VocabBattle = lazy(() => import('./pages/VocabBattle'));
 const ReadingListeningStrategy = lazy(() => import('./pages/ReadingListeningStrategy'));
+const Task2Foundations = lazy(() => import('./pages/Task2Foundations'));
 const Reading = lazy(() => import('./pages/Reading'));
 const Listening = lazy(() => import('./pages/Listening'));
 const Writing = lazy(() => import('./pages/Writing'));
@@ -66,6 +67,7 @@ const MOCK_TEST_CSS = ['entrance-test', 'playful', 'pf-pages'];
 const VOCAB_DAILY_CSS = ['vocab-daily'];
 const VOCAB_BATTLE_CSS = ['playful', 'vocab-battle'];
 const STRATEGY_CSS = ['reading-listening-strategy', 'playful', 'pf-pages'];
+const F2_CSS = ['task2-foundations', 'playful', 'pf-pages'];
 // reading.html's sheets in its order (playful again after mobile, as there)
 const READING_CSS = ['style', 'reading', 'mobile', 'playful', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam'];
 // listening.html's sheets in its order (exam-embed.css is the Entrance Test iframe's only)
@@ -132,6 +134,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="vocab-battle" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="vocab-battle/:id" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="reading-listening-strategy" element={<PageCss names={STRATEGY_CSS}><ReadingListeningStrategy /></PageCss>} />
+      <Route path="task2-foundations" element={<PageCss names={F2_CSS}><Task2Foundations /></PageCss>} />
       <Route path="reading" element={<PageCss names={READING_CSS} preload={bootReading}><VocabGate what="Reading"><Reading /></VocabGate></PageCss>} />
       <Route path="listening" element={<PageCss names={LISTENING_CSS} preload={bootListening}><VocabGate what="Listening"><Listening /></VocabGate></PageCss>} />
       <Route path="writing" element={<PageCss names={WRITING_CSS}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />

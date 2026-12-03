@@ -1,0 +1,47 @@
+/* Task 2 — Nền tảng & Ngữ pháp nâng band (/app/task2-foundations). Was the inline <style> of task2-foundations.html. */
+#f2-app { max-width: 900px; margin: 0 auto; padding: 20px 18px 60px; }
+.f2-h1 { font-size: 21px; font-weight: 800; margin: 0; }
+.f2-sub { font-size: 13.5px; color: var(--text2,#6b7280); margin: 4px 0 0; line-height:1.6; }
+.f2-part { margin-top: 26px; }
+.f2-part-hd { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #6366f1; }
+.f2-part-hd .en { color: var(--text3,#9ca3af); font-weight: 600; }
+.f2-acc { border: 1px solid var(--border,#e5e7eb); border-radius: 12px; background: var(--surface,#fff); margin-top: 10px; overflow: hidden; }
+[data-theme="dark"] .f2-acc { background: var(--surface,#0d0d0d); border-color:#27272a; }
+.f2-acc > summary { list-style: none; cursor: pointer; padding: 13px 16px; font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; gap: 9px; color: var(--text,#111827); }
+.f2-acc > summary::-webkit-details-marker { display: none; }
+.f2-acc > summary::after { content: '▸'; margin-left: auto; font-weight: 900; color: #9ca3af; transition: transform .15s; }
+.f2-acc[open] > summary::after { transform: rotate(90deg); }
+.f2-acc[open] > summary { border-bottom: 1px solid var(--border,#eef2f7); }
+.f2-body { padding: 12px 16px 16px; font-size: 13px; line-height: 1.75; color: var(--text2,#4b5563); }
+[data-theme="dark"] .f2-body { color: #a1a1aa; }
+.f2-body h4 { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6366f1; }
+.f2-body h4:first-child { margin-top: 0; }
+.f2-body ul { margin: 4px 0; padding-left: 20px; }
+.f2-body li { margin: 3px 0; }
+.f2-body p { margin: 6px 0; }
+table.f2-t { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+table.f2-t th, table.f2-t td { border: 1px solid var(--border,#e5e7eb); padding: 7px 9px; text-align: left; vertical-align: top; line-height: 1.6; }
+[data-theme="dark"] table.f2-t th, [data-theme="dark"] table.f2-t td { border-color:#27272a; }
+table.f2-t th { background: var(--surface2,#f8fafc); font-size: 10.5px; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; }
+[data-theme="dark"] table.f2-t th { background:#18181b; }
+table.f2-t td:last-child { background: rgba(99,102,241,.04); }
+[data-theme="dark"] table.f2-t td:last-child { background: rgba(99,102,241,.1); }
+.f2-eg { border-left: 3px solid #d1d5db; padding: 4px 0 4px 12px; margin: 6px 0; }
+.f2-eg.b6 { border-color: #f59e0b; }
+.f2-eg.b7 { border-color: #22c55e; }
+.f2-eg .lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.f2-eg.b6 .lbl { color: #b45309; }
+.f2-eg.b7 .lbl { color: #15803d; }
+.f2-eg .en { color: var(--text,#111827); }
+[data-theme="dark"] .f2-eg .en { color: #e4e4e7; }
+.f2-eg .vi { color: var(--text3,#9ca3af); font-size: 12px; }
+.f2-note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 9px 12px; margin: 8px 0; color: #92400e; font-size: 12px; }
+[data-theme="dark"] .f2-note { background:#2a1f06; border-color:#4d3a0a; color:#fcd34d; }
+.f2-formula { background: var(--surface2,#f8fafc); border-radius: 8px; padding: 8px 11px; font-size: 12px; margin: 6px 0; color: var(--text,#111827); }
+[data-theme="dark"] .f2-formula { background:#18181b; color:#e4e4e7; }
+.f2-cta { display:flex; align-items:center; gap:12px; background: linear-gradient(135deg, rgba(99,102,241,.09), rgba(139,92,246,.05));
+  border: 1px solid rgba(99,102,241,.25); border-radius: 14px; padding: 14px 16px; margin-top: 24px; flex-wrap: wrap; }
+.f2-cta .t { flex:1; min-width: 200px; font-size: 13px; }
+.f2-cta .t b { display:block; color: #4338ca; margin-bottom: 2px; }
+.f2-cta a { background: #6366f1; color: #fff; text-decoration: none; border-radius: 9px; padding: 9px 16px; font-size: 13px; font-weight: 700; white-space: nowrap; }

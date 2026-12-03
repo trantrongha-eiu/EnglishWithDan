@@ -83,6 +83,9 @@ body > :is(#t2-hist-overlay, #t2-preview-overlay, .t2-tg-overlay) { line-height:
    Poppins, so students saw Inter; the app does load Poppins. */
 body.rd-app { line-height: normal; font-family: 'Inter', sans-serif; }
 #root > .rd-page { width: 100%; }
+/* Task 2 – Nền tảng: task2-foundations.html had Inter (mobile.css stack) and no body line-height */
+body.f2-app { line-height: normal; font-family: 'Inter', sans-serif; }
+#root > .f2-wrap { width: 100%; padding: 8px; } /* = the old page's UA body margin */
 /* Listening: the same for listening.html (Inter only, no body line-height) */
 body.ls-app { line-height: normal; font-family: 'Inter', sans-serif; }
 #root > .ls-page { width: 100%; }
