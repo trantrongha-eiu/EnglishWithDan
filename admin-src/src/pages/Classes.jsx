@@ -7,6 +7,7 @@ import { ProgressRing, ProgressChips, WeekTrack } from './classes/ClassProgress'
 import { phaseText, keyLabel, relDay, sessionName } from './classes/classProgressUtils';
 import ClassKpiModal from './classes/ClassKpiModal';
 import SearchMatch from '../utils/searchMatch';
+import { LEVEL_BOOK_OPTIONS } from '../utils/levelBooks';
 
 const POLICY_BLANK = {
   maxAbsencesAllowed: 3,
@@ -19,7 +20,7 @@ const POLICY_BLANK = {
 
 const BLANK = {
   name: '', courseName: '', startDate: '', endDate: '',
-  durationMonths: '', totalSessions: '', sessionsPerWeek: '', sessionsPerMonth: '', startTime: '',
+  durationMonths: '', totalSessions: '', sessionsPerWeek: '', sessionsPerMonth: '', startTime: '', vocabLevelKey: '',
   policy: { ...POLICY_BLANK },
 };
 
@@ -83,6 +84,18 @@ function ClassModal({ onClose, onSaved }) {
             <div className="cp-time-hint">
               Tới giờ này mà chưa điểm danh, hệ thống <b>tự điểm danh tất cả học viên có mặt</b> — bạn vẫn sửa lại được.
               Để trống = tự điểm danh vào cuối ngày học.
+            </div>
+          </div>
+          <div className="cp-time-box">
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label">📘 Sổ từ vựng bắt buộc</label>
+              <select className="form-input" value={form.vocabLevelKey} onChange={set('vocabLevelKey')} style={{ width: 200 }}>
+                {LEVEL_BOOK_OPTIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+              </select>
+            </div>
+            <div className="cp-time-hint">
+              Học sinh của lớp phải học <b>2 phiên từ vựng mỗi ngày</b> trên sổ này trước khi làm Reading / Listening / Writing / Speaking / Mock Test.
+              Hết bắt buộc khi lớp được lưu trữ hoặc qua ngày kết thúc.
             </div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>

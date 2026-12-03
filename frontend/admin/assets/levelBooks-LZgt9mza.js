@@ -1,0 +1,1 @@
+var e=[{key:``,label:`Không bắt buộc`,name:``},{key:`ielts4`,label:`🌱 IELTS 0–4.0`,name:`IELTS 0–4.0`},{key:`ielts6`,label:`🎯 IELTS 4–6+`,name:`IELTS 4–6+`},{key:`ielts7`,label:`🏆 IELTS 6–7+`,name:`IELTS 6–7+`}],t=t=>e.find(e=>e.key===(t||``)),n=e=>t(e)?.label||e,r=e=>t(e)?.name||e;export{n,r,e as t};

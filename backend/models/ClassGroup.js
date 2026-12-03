@@ -68,6 +68,12 @@ const ClassGroupSchema = new mongoose.Schema({
 
   policy: { type: attendancePolicySchema, default: () => ({}) },
 
+  // 📅 Học từ vựng bắt buộc: the level book (utils/levelVocabBooks.js) this
+  // class's students must study in the daily session. '' = none, the class's
+  // students aren't required (nor locked). Applies only while the class is
+  // active and its endDate hasn't passed (vocabDailyService.classRequirement).
+  vocabLevelKey: { type: String, enum: ['', 'ielts4', 'ielts6', 'ielts7'], default: '' },
+
   status: { type: String, enum: ['active', 'archived'], default: 'active' },
 }, { timestamps: true });
 

@@ -13,6 +13,7 @@ import { studentUrlFor, mockBundleUrls } from './classes/assignmentLinks';
 import VocabListsField from './classes/VocabListsField';
 import CustomWritingExamBuilder from './classes/CustomWritingExamBuilder';
 import { LIST_MIN_WORDS, LIST_MAX_WORDS } from './classes/vocabListUtils';
+import { LEVEL_BOOK_OPTIONS, levelBookName } from '../utils/levelBooks';
 
 const MARK_OPTS = [
   { v: 'present', label: 'Có mặt', cls: 'badge-green' },
@@ -295,9 +296,9 @@ export default function ClassDetail() {
             <Link to="/classes" style={{ color: 'var(--text3)', textDecoration: 'none' }}>Lớp</Link> › {cls.name}
             {cls.status === 'archived' && <span className="badge badge-gray" style={{ marginLeft: 8 }}>Lưu trữ</span>}
           </h2>
-          {(cls.courseName || dateRange || cls.startTime) && (
+          {(cls.courseName || dateRange || cls.startTime || cls.vocabLevelKey) && (
             <div style={{ fontSize: 13, color: 'var(--text3)', marginTop: 4 }}>
-              {[cls.courseName, dateRange, cls.startTime ? `🕒 ${cls.startTime}` : ''].filter(Boolean).join(' · ')}
+              {[cls.courseName, dateRange, cls.startTime ? `🕒 ${cls.startTime}` : '', cls.vocabLevelKey ? `📘 ${levelBookName(cls.vocabLevelKey)}` : ''].filter(Boolean).join(' · ')}
             </div>
           )}
         </div>
@@ -346,6 +347,7 @@ function OverviewTab({ cls, onSaved }) {
     durationMonths: cls.durationMonths ?? '', totalSessions: cls.totalSessions ?? '',
     sessionsPerWeek: cls.sessionsPerWeek ?? '', sessionsPerMonth: cls.sessionsPerMonth ?? '',
     startTime: cls.startTime || '',
+    vocabLevelKey: cls.vocabLevelKey || '',
     policy: { ...cls.policy },
   }));
   const [saving, setSaving] = useState(false);
@@ -407,6 +409,18 @@ function OverviewTab({ cls, onSaved }) {
           <b>Tự động điểm danh:</b> tới giờ này mà buổi học hôm đó chưa được điểm danh, hệ thống sẽ tự đánh dấu
           <b> tất cả học viên có mặt</b>. Bạn vẫn sửa lại được bất cứ lúc nào ở tab Điểm danh.
           {!form.startTime && <> Chưa đặt giờ → hệ thống tự điểm danh vào <b>cuối ngày học (23:59)</b>.</>}
+        </div>
+      </div>
+      <div className="cp-time-box">
+        <div className="form-group" style={{ marginBottom: 0 }}>
+          <label className="form-label">📘 Sổ từ vựng bắt buộc</label>
+          <select className="form-input" value={form.vocabLevelKey} onChange={set('vocabLevelKey')} style={{ width: 200 }}>
+            {LEVEL_BOOK_OPTIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+          </select>
+        </div>
+        <div className="cp-time-hint">
+          Học sinh của lớp phải học <b>2 phiên từ vựng mỗi ngày</b> trên sổ này, xong mới mở được Reading / Listening / Writing / Speaking / Mock Test.
+          Lưu trữ lớp hoặc qua ngày kết thúc thì không bắt buộc nữa. Chọn "Không bắt buộc" thì lớp không bị khóa.
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12 }}>

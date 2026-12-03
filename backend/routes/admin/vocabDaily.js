@@ -2,7 +2,9 @@
 
 // 📅 Học từ vựng bắt buộc (services/vocabDailyService.js) — admin side:
 //   GET /vocab-daily/settings   PUT /vocab-daily/settings (admin)
-//   GET /vocab-daily/classes    active classes for the picker
+//   GET /vocab-daily/classes    active classes for the picker (+ their book)
+//   PUT /vocab-daily/classes/:id { vocabLevelKey }  the book the class must
+//       study ('' = none); the class's teacher or an admin
 //   GET /vocab-daily/students?classId=…  each student's day: band book,
 //       sessions done today, locked or not, 5-level distribution, last session
 
@@ -17,7 +19,7 @@ const ClassGroup = require('../../models/ClassGroup');
 const ClassEnrollment = require('../../models/ClassEnrollment');
 const User = require('../../models/User');
 const svc = require('../../services/vocabDailyService');
-const { levelBookDef } = require('../../utils/levelVocabBooks');
+const { levelBookDef, LEVEL_KEYS } = require('../../utils/levelVocabBooks');
 
 const router = express.Router();
 
@@ -59,14 +61,34 @@ router.put('/vocab-daily/settings', auth, adminOnly, wrap(async (req) => {
 router.get('/vocab-daily/classes', auth, teacherOnly, wrap(async (req) => {
   const q = { status: 'active' };
   if (req.user.role !== 'admin') q.teacherId = req.user._id;
-  const classes = await ClassGroup.find(q).select('name').sort({ name: 1 }).lean();
+  const today = svc.vnDate();
+  const classes = (await ClassGroup.find(q).select('name vocabLevelKey endDate').sort({ name: 1 }).lean())
+    .map((c) => ({ ...c, ended: !!c.endDate && svc.vnDate(new Date(c.endDate).getTime()) < today }));
   return { classes };
 }));
+
+router.put('/vocab-daily/classes/:id', auth, teacherOnly, async (req, res) => {
+  try {
+    const key = (req.body || {}).vocabLevelKey ?? '';
+    if (!['', ...LEVEL_KEYS].includes(key)) return res.status(400).json({ success: false, message: 'Sổ từ vựng không hợp lệ' });
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Không tìm thấy lớp' });
+    const cls = await ClassGroup.findById(req.params.id);
+    if (!cls || (req.user.role !== 'admin' && String(cls.teacherId) !== String(req.user._id))) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy lớp' });
+    }
+    cls.vocabLevelKey = key;
+    await cls.save();
+    res.json({ success: true, class: { _id: cls._id, name: cls.name, vocabLevelKey: cls.vocabLevelKey } });
+  } catch (err) {
+    console.error('[admin vocab-daily]', err);
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+});
 
 router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req, res) => {
   const { classId } = req.query;
   if (!mongoose.isValidObjectId(classId)) return { students: [] };
-  const cls = await ClassGroup.findById(classId).select('teacherId name').lean();
+  const cls = await ClassGroup.findById(classId).select('teacherId name vocabLevelKey').lean();
   if (!cls) return { students: [] };
   if (req.user.role !== 'admin' && String(cls.teacherId) !== String(req.user._id)) return { students: [] };
   const ens = await ClassEnrollment.find({ classId, removedAt: null }).select('studentId status').lean();
@@ -89,8 +111,8 @@ router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req, res) => 
     ]);
     out.push({
       _id: u._id, name: u.name || u.username || u.email, targetBand: u.targetBand || null,
-      book: { key: state.key, name: levelBookDef(state.key)?.name || state.key },
-      today: { completed: state.completed, need: state.need, locked: state.locked, nextSessionAt: state.nextSessionAt },
+      book: { key: state.key, name: levelBookDef(state.key)?.name || state.key, fromClass: state.fromClass, className: state.className },
+      today: { completed: state.completed, need: state.need, locked: state.locked, required: state.required, nextSessionAt: state.nextSessionAt },
       stats,
       last: last && {
         studyDate: last.studyDate, status: last.status, sessionNumber: last.sessionNumber, counted: last.counted,
@@ -101,7 +123,7 @@ router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req, res) => 
     });
   }
   out.sort((a, b) => a.today.completed - b.today.completed || String(a.name).localeCompare(String(b.name)));
-  return { today, className: cls.name, settings, students: out };
+  return { today, className: cls.name, vocabLevelKey: cls.vocabLevelKey || '', settings, students: out };
 }));
 
 module.exports = router;

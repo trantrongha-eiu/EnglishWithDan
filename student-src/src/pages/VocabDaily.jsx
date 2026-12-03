@@ -7,7 +7,8 @@ import { resultImage, siteToast, spawnConfetti, useLeaveWarning, showBadges } fr
 import { LEVELS, STEPS, dailyApi, levelName, whenText } from '../utils/vocabDaily';
 
 // 📅 Học từ vựng bắt buộc — /app/vocab-daily (backend services/vocabDailyService.js).
-// Home: today's 2 sessions on the student's band book, the "giờ vàng" (words
+// Home: today's 2 sessions on the book the student's class assigned (or, with
+// no such class, the one their band suggests — self-study), the "giờ vàng" (words
 // due by memory level), the 5-level distribution, other books, history.
 // Session: ① review last session's mistakes + due words → ② learn the new
 // words → ③ test them → ④ redo every miss. All grading is on the server.
@@ -129,7 +130,9 @@ function DailyHome({ status, busy, notice, onStart }) {
             <h1>📅 Học từ vựng mỗi ngày</h1>
             <div className="vd-hero-sub">
               Sổ <b>{assigned.name}</b> · dành cho band {assigned.band}
-              {assigned.targetBand ? <> · mục tiêu của bạn: <b>{assigned.targetBand}</b></> : <> · <Link to="/profile">đặt band mục tiêu</Link> để chọn đúng sổ</>}
+              {assigned.fromClass
+                ? <> · lớp <b>{assigned.className}</b> giao</>
+                : assigned.targetBand ? <> · gợi ý theo mục tiêu <b>{assigned.targetBand}</b></> : <> · <Link to="/profile">đặt band mục tiêu</Link> để được gợi ý đúng sổ</>}
             </div>
           </div>
         </div>
@@ -151,6 +154,9 @@ function DailyHome({ status, busy, notice, onStart }) {
         )}
         {today.required && !today.locked && !done && today.completed > 0 && (
           <div className="vd-lock is-soft"><i className="fas fa-unlock" /> Đã mở các bài khác. Phiên {today.completed + 1} sẽ khóa lại các bài lúc {whenText(today.nextSessionAt)} cho tới khi bạn học xong.</div>
+        )}
+        {!today.required && !assigned.fromClass && (
+          <div className="vd-lock is-soft"><i className="fas fa-book-open" /> Không bắt buộc: bạn chưa ở lớp nào được giao sổ từ vựng. Bạn vẫn tự học được bất cứ lúc nào, các bài khác không bị khóa.</div>
         )}
         {notice?.status === 'wait' && <div className="vd-note">Phiên tiếp theo mở lúc {whenText(notice.nextSessionAt)} (cách phiên trước ít nhất {settings.minGapHours} tiếng).</div>}
         <div className="vd-actions">{action}</div>

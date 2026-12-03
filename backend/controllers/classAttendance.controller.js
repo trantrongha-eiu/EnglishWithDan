@@ -21,6 +21,7 @@ const logger = require('../utils/logger');
 const { computeClassProgress, classSchedule, vnTodayKey } = require('../utils/classProgress');
 const { autoMarkDueSessions } = require('../services/classAutoAttendanceService');
 const ParentLink = require('../models/ParentLink');
+const { LEVEL_KEYS } = require('../utils/levelVocabBooks');
 const parentNotifyService = require('../services/parentNotifyService');
 
 // Lazy "tới giờ học → tự điểm danh có mặt" on reads, on top of the 5-minute
@@ -127,6 +128,9 @@ function validateClassBody(body, { partial = false } = {}) {
   }
   if (body.startDate && body.endDate && new Date(body.endDate) < new Date(body.startDate)) {
     errs.push('Ngày kết thúc phải sau ngày bắt đầu');
+  }
+  if (body.vocabLevelKey !== undefined && body.vocabLevelKey !== null && !['', ...LEVEL_KEYS].includes(body.vocabLevelKey)) {
+    errs.push('Sổ từ vựng không hợp lệ');
   }
   return errs;
 }
@@ -264,6 +268,7 @@ exports.createClass = async (req, res) => {
       sessionsPerWeek: req.body.sessionsPerWeek || undefined,
       sessionsPerMonth: req.body.sessionsPerMonth || undefined,
       startTime: cleanTime(req.body.startTime),
+      vocabLevelKey: req.body.vocabLevelKey || '',
       policy: sanitizePolicy(req.body.policy || {}),
     });
     logger.security('Class created', { actorId: String(req.user._id), classId: String(cls._id), teacherId: String(teacherId) });
@@ -352,6 +357,7 @@ exports.updateClass = async (req, res) => {
     if (req.body.courseId !== undefined) cls.courseId = mongoose.isValidObjectId(req.body.courseId) ? req.body.courseId : null;
     if (req.body.name !== undefined) cls.name = String(req.body.name).trim();
     if (req.body.startTime !== undefined) cls.startTime = cleanTime(req.body.startTime);
+    if (req.body.vocabLevelKey !== undefined) cls.vocabLevelKey = req.body.vocabLevelKey || '';
 
     let policyChanged = false;
     if (req.body.policy && typeof req.body.policy === 'object') {

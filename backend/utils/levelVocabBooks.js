@@ -11,8 +11,9 @@
 // (services/vocabDailyService.js), graded on the server, and each answer
 // moves the word through 5 memory levels (vocabBookService.applyLevelAnswer).
 //
-// The student's target band picks the book their MANDATORY daily session
-// uses (bookKeyForBand) — the other two can still be studied as extra.
+// Each class picks the book its students MUST study daily (ClassGroup.
+// vocabLevelKey); students with no such class study by choice, the book
+// their target band suggests (bookKeyForBand) first; any can be studied.
 //
 // version: bump after editing a JSON file — books on an older version are
 // re-laid in the new list's order: words still in the list keep their

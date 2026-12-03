@@ -4,7 +4,8 @@
 // (utils/levelVocabBooks.js), Mochi-style 5 memory levels + "giờ vàng".
 //
 // Every day a student does `sessionsPerDay` (2) sessions of the book their
-// target band picks (bookKeyForBand), at least `minGapHours` (4) apart.
+// class assigned (ClassGroup.vocabLevelKey; without one: the book their
+// target band suggests, self-study only), at least `minGapHours` (4) apart.
 // One session:
 //   ① review   — every word missed in the last session (carried until
 //                answered right in a later one) + golden-time words due now
@@ -16,7 +17,8 @@
 // moves the word's level (vocabBookService.applyLevelAnswer). Steps are
 // enforced in order (no test before learning, no learning before ①).
 //
-// Gate (middleware/requireDailyVocab.js): for students in an active class,
+// Gate (middleware/requireDailyVocab.js): for students of a running class
+// (active, endDate not passed) that assigned a book,
 // Reading / Listening / Writing / Speaking / Mock Test refuse to START new
 // work until session 1 of today is done; `minGapHours` after it the lock
 // comes back until session 2 is done. Anything already under way (a running
@@ -57,25 +59,49 @@ async function getSettings() {
 }
 
 // ── Who must do it ──
-async function isInActiveClass(userId) {
+// The book a class the student is in has assigned (ClassGroup.vocabLevelKey),
+// or null. Only classes still running count: archived ("Lưu trữ") classes and
+// those whose endDate has passed (VN day) ask nothing any more, and neither
+// do enrollments that ended (completed / dropped / removed). Several classes
+// with a book → the most recently started one wins.
+async function classRequirement(userId, now = Date.now()) {
   const ens = await ClassEnrollment.find({
     studentId: userId, removedAt: null, status: { $nin: ['completed', 'dropped'] },
   }).select('classId').lean();
-  if (!ens.length) return false;
-  return !!(await ClassGroup.exists({ _id: { $in: ens.map((e) => e.classId) }, status: 'active' }));
+  if (!ens.length) return null;
+  const today = vnDate(now);
+  const classes = await ClassGroup.find({
+    _id: { $in: ens.map((e) => e.classId) }, status: 'active', vocabLevelKey: { $in: LEVEL_KEYS },
+  }).select('name vocabLevelKey startDate endDate createdAt').lean();
+  const open = classes
+    .filter((c) => !c.endDate || vnDate(new Date(c.endDate).getTime()) >= today)
+    .sort((a, b) => new Date(b.startDate || b.createdAt) - new Date(a.startDate || a.createdAt));
+  const c = open[0];
+  return c ? { key: c.vocabLevelKey, classId: c._id, className: c.name } : null;
 }
 
-const assignedKey = (user) => bookKeyForBand(user && user.targetBand);
+async function isInActiveClass(userId) {
+  return !!(await classRequirement(userId));
+}
 
-// Today's requirement on the student's band book. `locked` is only ever
-// true when the gate applies to them (class student, gate on).
+// The book the student's daily session uses: their class's book when a class
+// assigned one, otherwise the one their target band suggests (self-study —
+// never required).
+async function assignedFor(user, now = Date.now()) {
+  const cls = user && user.role === 'student' ? await classRequirement(user._id, now) : null;
+  return cls ? { ...cls, fromClass: true } : { key: bookKeyForBand(user && user.targetBand), fromClass: false };
+}
+
+// Today's requirement on the student's book. `locked` is only ever true when
+// the gate applies to them (a running class assigned a book, gate on).
 async function dailyState(user, settings, now = Date.now()) {
-  const key = assignedKey(user);
+  const assigned = await assignedFor(user, now);
+  const { key } = assigned;
   const studyDate = vnDate(now);
   const done = await VocabDailySession.find({
     userId: user._id, levelKey: key, studyDate, counted: true, status: 'completed',
   }).select('sessionNumber completedAt').sort({ sessionNumber: 1 }).lean();
-  const required = user.role === 'student' && settings.gateEnabled && await isInActiveClass(user._id);
+  const required = user.role === 'student' && settings.gateEnabled && assigned.fromClass;
   const completed = done.length;
   const need = settings.sessionsPerDay;
   let available = true;
@@ -89,6 +115,7 @@ async function dailyState(user, settings, now = Date.now()) {
   const owed = completed < need && available;
   return {
     key, studyDate, required, completed, need, available, nextSessionAt,
+    fromClass: assigned.fromClass, className: assigned.className || null, classId: assigned.classId || null,
     locked: required && owed,
     sessions: done.map((d) => ({ sessionNumber: d.sessionNumber, completedAt: d.completedAt })),
   };
@@ -325,7 +352,7 @@ async function getLevelBookDoc(userId, key) {
 
 async function start(user, { book: wantKey, extra = false } = {}, now = Date.now()) {
   const settings = await getSettings();
-  const mine = assignedKey(user);
+  const mine = (await assignedFor(user, now)).key;
   const key = LEVEL_KEYS.includes(wantKey) ? wantKey : mine;
   const studyDate = vnDate(now);
 
@@ -545,7 +572,7 @@ async function status(user, now = Date.now()) {
   const last = history.find((h) => h.levelKey === state.key && h.status !== 'active');
   return {
     settings: { newPerSession: settings.newPerSession, sessionsPerDay: settings.sessionsPerDay, minGapHours: settings.minGapHours, gateEnabled: settings.gateEnabled },
-    assigned: { key: state.key, ...(levelBookDef(state.key) || {}), targetBand: user.targetBand || null },
+    assigned: { key: state.key, ...(levelBookDef(state.key) || {}), targetBand: user.targetBand || null, fromClass: state.fromClass, className: state.className },
     today: {
       studyDate: state.studyDate, required: state.required, locked: state.locked,
       completed: state.completed, need: state.need, available: state.available,
@@ -591,5 +618,5 @@ async function wordHistory(user, bookId, wordId) {
 
 module.exports = {
   getSettings, isInActiveClass, dailyState, gateFor, bookStats, carryOf, start, getSession, markSeen, answer, status,
-  wordHistory, vnDate, normType, typable, assignedKey,
+  wordHistory, vnDate, normType, typable, assignedFor, classRequirement,
 };

@@ -1,9 +1,9 @@
 'use strict';
 
 // 📅 Học từ vựng bắt buộc (services/vocabDailyService.js): 5 memory levels,
-// golden-time reviews, 2 server-graded sessions a day on the band's level
-// book, and the gate on Reading/Listening/Writing/Speaking/Mock Test for
-// class students.
+// golden-time reviews, 2 server-graded sessions a day on the level book the
+// student's class assigned, and the gate on Reading/Listening/Writing/
+// Speaking/Mock Test for students of such a class.
 
 const request = require('supertest');
 const app = require('../../app');
@@ -22,10 +22,14 @@ const H = (u) => ({ Authorization: `Bearer ${signTokenFor(u)}` });
 const MIN = 60e3;
 const DAY = 864e5;
 
-async function classStudent(extra = {}) {
+// A student in a class that assigned a book — by default the one matching
+// the student's target band, so the band tests below read naturally.
+async function classStudent(extra = {}, clsExtra = {}) {
   const teacher = await createTeacher();
   const student = await createPremiumStudent({ extra });
-  const cls = await ClassGroup.create({ name: `Lớp ${Date.now()}`, teacherId: teacher._id });
+  const cls = await ClassGroup.create({
+    name: `Lớp ${Date.now()}`, teacherId: teacher._id, vocabLevelKey: bookKeyForBand(extra.targetBand), ...clsExtra,
+  });
   await ClassEnrollment.create({ classId: cls._id, studentId: student._id });
   return { student, teacher, cls };
 }
@@ -283,6 +287,70 @@ describe('gate', () => {
     expect((await svc.gateFor(student)).locked).toBe(true);
     await ClassEnrollment.updateOne({ classId: cls._id, studentId: student._id }, { $set: { removedAt: new Date() } });
     expect((await svc.gateFor(student)).locked).toBe(false);
+  });
+
+  test('the class picks the book, not the band; no book / archived / ended class → not required', async () => {
+    const { student, cls } = await classStudent({ targetBand: 7 }, { vocabLevelKey: 'ielts4' });
+    let g = await svc.gateFor(student);
+    expect(g).toMatchObject({ locked: true, required: true, key: 'ielts4', fromClass: true, className: cls.name });
+    const st = await request(app).get('/api/vocabbook/daily/status').set(H(student));
+    expect(st.body.assigned).toMatchObject({ key: 'ielts4', fromClass: true, className: cls.name });
+    const s = (await request(app).post('/api/vocabbook/daily/start').set(H(student)).send({})).body.session;
+    expect(s).toMatchObject({ levelKey: 'ielts4', counted: true, sessionNumber: 1 });
+
+    await ClassGroup.updateOne({ _id: cls._id }, { $set: { vocabLevelKey: '' } });
+    g = await svc.gateFor(student);
+    expect(g).toMatchObject({ locked: false, required: false, key: 'ielts7', fromClass: false });
+
+    await ClassGroup.updateOne({ _id: cls._id }, { $set: { vocabLevelKey: 'ielts6', status: 'archived' } });
+    expect((await svc.gateFor(student)).locked).toBe(false);
+
+    await ClassGroup.updateOne({ _id: cls._id }, { $set: { status: 'active', endDate: new Date(Date.now() - 2 * DAY) } });
+    expect((await svc.gateFor(student)).locked).toBe(false);
+    await ClassGroup.updateOne({ _id: cls._id }, { $set: { endDate: new Date(Date.now() + 2 * DAY) } });
+    expect((await svc.gateFor(student))).toMatchObject({ locked: true, key: 'ielts6' });
+
+    await ClassEnrollment.updateOne({ classId: cls._id, studentId: student._id }, { $set: { status: 'completed' } });
+    expect((await svc.gateFor(student)).locked).toBe(false);
+  });
+
+  test('student without a class: not required, can still study the band book', async () => {
+    const solo = await createPremiumStudent({ extra: { targetBand: 4 } });
+    const st = await request(app).get('/api/vocabbook/daily/status').set(H(solo));
+    expect(st.body.assigned).toMatchObject({ key: 'ielts4', fromClass: false });
+    expect(st.body.today).toMatchObject({ required: false, locked: false, available: true });
+    const s = (await request(app).post('/api/vocabbook/daily/start').set(H(solo)).send({})).body.session;
+    expect(s.levelKey).toBe('ielts4');
+  });
+
+  test('two classes with a book → the most recently started one', async () => {
+    const { student, teacher } = await classStudent({}, { vocabLevelKey: 'ielts4', startDate: new Date(Date.now() - 60 * DAY) });
+    const newer = await ClassGroup.create({ name: 'Lớp mới', teacherId: teacher._id, vocabLevelKey: 'ielts7', startDate: new Date(Date.now() - 5 * DAY) });
+    await ClassEnrollment.create({ classId: newer._id, studentId: student._id });
+    expect((await svc.gateFor(student))).toMatchObject({ key: 'ielts7', className: 'Lớp mới' });
+  });
+
+  test('teacher sets the class book (vocab-daily page and class form); others can\'t', async () => {
+    const { cls, teacher } = await classStudent({}, { vocabLevelKey: '' });
+    const list = await request(app).get('/api/admin/vocab-daily/classes').set(H(teacher));
+    expect(list.body.classes[0]).toMatchObject({ vocabLevelKey: '' });
+    const bad = await request(app).put(`/api/admin/vocab-daily/classes/${cls._id}`).set(H(teacher)).send({ vocabLevelKey: 'ielts9' });
+    expect(bad.status).toBe(400);
+    const other = await createTeacher();
+    const no = await request(app).put(`/api/admin/vocab-daily/classes/${cls._id}`).set(H(other)).send({ vocabLevelKey: 'ielts6' });
+    expect(no.status).toBe(404);
+    const ok = await request(app).put(`/api/admin/vocab-daily/classes/${cls._id}`).set(H(teacher)).send({ vocabLevelKey: 'ielts6' });
+    expect(ok.status).toBe(200);
+    expect((await ClassGroup.findById(cls._id).lean()).vocabLevelKey).toBe('ielts6');
+
+    const put = await request(app).put(`/api/classes/${cls._id}`).set(H(teacher)).send({ vocabLevelKey: 'ielts7' });
+    expect(put.status).toBe(200);
+    expect((await ClassGroup.findById(cls._id).lean()).vocabLevelKey).toBe('ielts7');
+    const putBad = await request(app).put(`/api/classes/${cls._id}`).set(H(teacher)).send({ vocabLevelKey: 'x' });
+    expect(putBad.status).toBe(400);
+    const created = await request(app).post('/api/classes').set(H(teacher)).send({ name: 'Lớp có sổ', vocabLevelKey: 'ielts4' });
+    expect(created.status).toBe(201);
+    expect(created.body.class.vocabLevelKey).toBe('ielts4');
   });
 
   test('teacher sees the class students\' day', async () => {
