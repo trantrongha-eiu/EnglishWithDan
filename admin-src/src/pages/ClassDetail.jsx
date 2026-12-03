@@ -177,26 +177,14 @@ function ExamModeChips({ value, onChange }) {
   );
 }
 
-// Vocab-book rotation for new homework: 50 words in Sổ 1 + Sổ 2, next time
-// Sổ 3 + 4 + 5, then back to Sổ 1 + 2, and so on — decided from the newest
-// earlier assignment of the class that had per-book vocab goals.
-const VOCAB_ROTATION = [[1, 2], [3, 4, 5]];
 // The 5 default books by slot (backend utils/defaultVocabBooks.js) —
-// "Sổ 1".."Sổ 5" until 2026-12-03
+// "Sổ 1".."Sổ 5" until 2026-12-03. Since 2026-12-03 new homework no longer
+// gets an automatic vocab round (50 từ Sổ 1 + 2, then Sổ 3 + 4 + 5): every
+// student in a class already has the mandatory daily vocab session
+// (📅 Học từ vựng mỗi ngày, 30 new words a session). Per-book goals can
+// still be added by hand.
 const BOOK_SLOT_NAMES = { 1: 'Reading', 2: 'Listening', 3: 'Writing', 4: 'Speaking', 5: 'Tổng hợp' };
 const slotName = (n) => (BOOK_SLOT_NAMES[n] ? `Sổ ${BOOK_SLOT_NAMES[n]}` : `Sổ ${n}`);
-const slotList = (slots) => slots.map((n) => BOOK_SLOT_NAMES[n] || n).join(', ');
-const VOCAB_ROTATION_WORDS = 50;
-function nextVocabRotation(assignments) {
-  const sorted = [...(assignments || [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  for (const a of sorted) {
-    const slots = (a.resources || []).filter((r) => r.kind === 'vocab_goal' && r.bookSlot).map((r) => Number(r.bookSlot));
-    if (!slots.length) continue;
-    const round = slots.some((n) => n >= 3) ? 0 : 1;
-    return { round, lastSlots: [...new Set(slots)].sort((x, y) => x - y) };
-  }
-  return { round: 0, lastSlots: null };
-}
 // Task 2 weekly topics: essay-type badge in the assign picker (labels match
 // pages/Task2Topics.jsx).
 const ESSAY_TYPES = {
@@ -1682,16 +1670,13 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
     .map((r) => ({ kind: 'image', images: r.images, title: r.title || '', instruction: r.instruction || '' })));
   // "Học N từ trong Sổ X" quotas, one per book (e.g. 50 từ Sổ 1 + 50 từ Sổ 2).
   // slot '' = any of Sổ 1–5 (only allowed as the single goal), else '1'..'5'.
-  // A NEW assignment starts with the class's next vocab round already in
-  // (nextVocabRotation) — 50 từ Sổ 1 + Sổ 2, then Sổ 3 + 4 + 5, alternating.
-  // A class mock is its own assignment — no vocab round added to it.
-  const rotation = useMemo(() => (isEdit || isMockPreset ? null : nextVocabRotation(allAssignments)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Added by hand only — a new assignment starts with none (the daily vocab
+  // session already makes every class student learn 30 words a session).
   const [vocabGoals, setVocabGoals] = useState(() => (isEdit
     ? (assignment?.resources || [])
       .filter((r) => r.kind === 'vocab_goal')
       .map((r) => ({ count: String(r.wordCount), slot: r.bookSlot ? String(r.bookSlot) : '' }))
-    : !rotation ? []
-      : VOCAB_ROTATION[rotation.round].map((n) => ({ count: String(VOCAB_ROTATION_WORDS), slot: String(n) }))));
+    : []));
   // "📚 Bộ từ của lớp" — the teacher's own word lists (VocabListsField)
   const [vocabLists, setVocabLists] = useState(() => (assignment?.resources || [])
     .filter((r) => r.kind === 'vocab_list')
@@ -2152,13 +2137,10 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
 
           <fieldset style={{ border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px' }}>
             <legend style={{ fontSize: 12, fontWeight: 700, color: 'var(--text2)', padding: '0 6px' }}>Sổ từ vựng cá nhân</legend>
-            {rotation && (
-              <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 8, lineHeight: 1.5 }}>
-                🔁 Tự động giao theo vòng: lần này <b>{VOCAB_ROTATION_WORDS} từ mỗi sổ — Sổ {slotList(VOCAB_ROTATION[rotation.round])}</b>
-                {rotation.lastSlots ? <> (bài trước của lớp: Sổ {slotList(rotation.lastSlots)})</> : <> (lần đầu)</>}.
-                {' '}Lần sau sẽ là Sổ {slotList(VOCAB_ROTATION[1 - rotation.round])}. Có thể sửa hoặc bỏ trước khi giao.
-              </div>
-            )}
+            <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 8, lineHeight: 1.5 }}>
+              Không cần giao thêm: học sinh trong lớp đã phải học <b>📅 từ vựng mỗi ngày</b> (30 từ mới mỗi phiên, sổ IELTS theo band mục tiêu).
+              Chỉ thêm ở đây khi muốn giao riêng một sổ.
+            </div>
             {vocabGoals.map((g, i) => {
               const usedSlots = vocabGoals.filter((_, j) => j !== i).map((x) => x.slot);
               const setGoal = (patch) => setVocabGoals((a) => a.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -2169,7 +2151,7 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
                     value={g.count} onChange={(e) => setGoal({ count: e.target.value })} />
                   từ trong
                   <select className="form-input" style={{ width: 210 }} value={g.slot} onChange={(e) => setGoal({ slot: e.target.value })}>
-                    {vocabGoals.length === 1 && <option value="">1 sổ bất kỳ (kể cả sổ tự tạo, IELTS 6+ / 7+)</option>}
+                    {vocabGoals.length === 1 && <option value="">1 sổ bất kỳ (kể cả sổ tự tạo, sổ IELTS)</option>}
                     {[1, 2, 3, 4, 5].map((s) => (
                       <option key={s} value={String(s)} disabled={usedSlots.includes(String(s))}>{slotName(s)}</option>
                     ))}
@@ -2192,7 +2174,7 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
             {vocabGoals.length > 0 && (
               <>
                 <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 6, lineHeight: 1.5 }}>
-                  Chọn một sổ: chỉ tính sổ đó. Chọn "1 sổ bất kỳ": tính sổ tốt nhất của học sinh, kể cả sổ tự tạo và IELTS 6+ / 7+. Tự động chấm theo kết quả luyện tập (quiz/flashcard)
+                  Chọn một sổ: chỉ tính sổ đó. Chọn "1 sổ bất kỳ": tính sổ tốt nhất của học sinh, kể cả sổ tự tạo và sổ IELTS 0–4.0 / 4–6+ / 6–7+. Tự động chấm theo kết quả luyện tập
                   trong sổ, tính từ lúc giao bài: đạt khi luyện đủ số từ trong sổ và đúng ≥70%. Sổ phải có đủ số từ được giao — sổ
                   còn thiếu từ thì chưa được tính (học sinh được nhắc lưu thêm từ). Học sinh tự bấm "đã thuộc" không được tính.
                   Giao nhiều sổ (vd 50 từ Sổ Reading + 50 từ Sổ Listening) thì mỗi sổ được chấm riêng, đạt hết mới xong.

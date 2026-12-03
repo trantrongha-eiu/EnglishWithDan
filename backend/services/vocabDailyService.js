@@ -1,0 +1,595 @@
+'use strict';
+
+// 📅 Học từ vựng bắt buộc — the daily vocab sessions on the 3 level books
+// (utils/levelVocabBooks.js), Mochi-style 5 memory levels + "giờ vàng".
+//
+// Every day a student does `sessionsPerDay` (2) sessions of the book their
+// target band picks (bookKeyForBand), at least `minGapHours` (4) apart.
+// One session:
+//   ① review   — every word missed in the last session (carried until
+//                answered right in a later one) + golden-time words due now
+//   ② learn    — `newPerSession` (30) new words, in the book's order
+//   ③ test     — one question per new word
+//   ④ retry    — every miss of ①/③ is asked again until right
+// Questions are built here and kept server-side with their key; the client
+// sends only the option it picked / the text it typed, and each answer
+// moves the word's level (vocabBookService.applyLevelAnswer). Steps are
+// enforced in order (no test before learning, no learning before ①).
+//
+// Gate (middleware/requireDailyVocab.js): for students in an active class,
+// Reading / Listening / Writing / Speaking / Mock Test refuse to START new
+// work until session 1 of today is done; `minGapHours` after it the lock
+// comes back until session 2 is done. Anything already under way (a running
+// mock test, submitting an answer) is never blocked.
+
+const mongoose = require('mongoose');
+const VocabBook = require('../models/VocabBook');
+const VocabDailySession = require('../models/VocabDailySession');
+const VocabDailySettings = require('../models/VocabDailySettings');
+const ClassEnrollment = require('../models/ClassEnrollment');
+const ClassGroup = require('../models/ClassGroup');
+const MockTestAttempt = require('../models/MockTestAttempt');
+const vocabBookService = require('./vocabBookService');
+const badgeService = require('./badgeService');
+const { LEVEL_KEYS, levelBookDef, bookKeyForBand } = require('../utils/levelVocabBooks');
+const { isStaff } = require('../utils/roles');
+
+const { applyLevelAnswer, memLevel, ensureLevelBooks, LEVEL_NAMES } = vocabBookService;
+const HOUR = 3600e3;
+const VN_OFFSET = 7 * HOUR;
+const DUE_AHEAD_MS = 2 * HOUR; // golden time: due now or within 2 h
+const NO_WORK_SESSION = 20;    // book finished & nothing due: quick review size
+
+const vnDate = (t = Date.now()) => new Date(t + VN_OFFSET).toISOString().slice(0, 10);
+const vnDayStart = (t = Date.now()) => Math.floor((t + VN_OFFSET) / 864e5) * 864e5 - VN_OFFSET;
+const idStr = (x) => String(x);
+
+// ── Settings ──
+async function getSettings() {
+  const s = await VocabDailySettings.getCached();
+  return {
+    gateEnabled: s.gateEnabled !== false,
+    newPerSession: s.newPerSession || 30,
+    sessionsPerDay: s.sessionsPerDay || 2,
+    minGapHours: s.minGapHours ?? 4,
+    maxReviewPerSession: s.maxReviewPerSession ?? 40,
+  };
+}
+
+// ── Who must do it ──
+async function isInActiveClass(userId) {
+  const ens = await ClassEnrollment.find({
+    studentId: userId, removedAt: null, status: { $nin: ['completed', 'dropped'] },
+  }).select('classId').lean();
+  if (!ens.length) return false;
+  return !!(await ClassGroup.exists({ _id: { $in: ens.map((e) => e.classId) }, status: 'active' }));
+}
+
+const assignedKey = (user) => bookKeyForBand(user && user.targetBand);
+
+// Today's requirement on the student's band book. `locked` is only ever
+// true when the gate applies to them (class student, gate on).
+async function dailyState(user, settings, now = Date.now()) {
+  const key = assignedKey(user);
+  const studyDate = vnDate(now);
+  const done = await VocabDailySession.find({
+    userId: user._id, levelKey: key, studyDate, counted: true, status: 'completed',
+  }).select('sessionNumber completedAt').sort({ sessionNumber: 1 }).lean();
+  const required = user.role === 'student' && settings.gateEnabled && await isInActiveClass(user._id);
+  const completed = done.length;
+  const need = settings.sessionsPerDay;
+  let available = true;
+  let nextSessionAt = null;
+  if (completed >= need) available = false;
+  else if (completed > 0) {
+    const dueAt = new Date(done[completed - 1].completedAt).getTime() + settings.minGapHours * HOUR;
+    if (now < dueAt) { available = false; nextSessionAt = new Date(dueAt); }
+  }
+  // locked: a session is owed right now (session 1, or session 2 once due)
+  const owed = completed < need && available;
+  return {
+    key, studyDate, required, completed, need, available, nextSessionAt,
+    locked: required && owed,
+    sessions: done.map((d) => ({ sessionNumber: d.sessionNumber, completedAt: d.completedAt })),
+  };
+}
+
+// The lock as the gated APIs and the pages' guards see it. A mock test
+// already under way is never interrupted (its steps open Reading/Listening/
+// Writing/Speaking pages one after another).
+async function gateFor(user) {
+  if (!user || isStaff(user) || user.role !== 'student') return { locked: false };
+  const settings = await getSettings();
+  if (!settings.gateEnabled) return { locked: false };
+  const state = await dailyState(user, settings);
+  if (state.locked && await MockTestAttempt.exists({ userId: user._id, status: 'in-progress', progress: { $ne: 'done' } })) {
+    return { ...state, locked: false, inMockTest: true };
+  }
+  return state;
+}
+
+// ── Golden time numbers for one level book ──
+async function bookStats(bookId, now = Date.now()) {
+  const endOfDay = new Date(vnDayStart(now) + 864e5);
+  const [r] = await VocabBook.aggregate([
+    { $match: { _id: new mongoose.Types.ObjectId(idStr(bookId)) } },
+    { $unwind: '$words' },
+    { $project: {
+      started: { $gt: ['$words.lastPracticedAt', null] },
+      level: { $min: [5, { $max: [1, { $ifNull: ['$words.srsBox', 1] }] }] },
+      next: '$words.nextReviewAt',
+    } },
+    { $group: {
+      _id: null,
+      total: { $sum: 1 },
+      fresh: { $sum: { $cond: ['$started', 0, 1] } },
+      l1: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 1] }] }, 1, 0] } },
+      l2: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 2] }] }, 1, 0] } },
+      l3: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 3] }] }, 1, 0] } },
+      l4: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 4] }] }, 1, 0] } },
+      l5: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 5] }] }, 1, 0] } },
+      dueNow: { $sum: { $cond: [{ $and: ['$started', { $lte: ['$next', new Date(now)] }] }, 1, 0] } },
+      dueToday: { $sum: { $cond: [{ $and: ['$started', { $lte: ['$next', endOfDay] }] }, 1, 0] } },
+      overdue: { $sum: { $cond: [{ $and: ['$started', { $lte: ['$next', new Date(now - 864e5)] }] }, 1, 0] } },
+      d1: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 1] }, { $lte: ['$next', endOfDay] }] }, 1, 0] } },
+      d2: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 2] }, { $lte: ['$next', endOfDay] }] }, 1, 0] } },
+      d3: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 3] }, { $lte: ['$next', endOfDay] }] }, 1, 0] } },
+      d4: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 4] }, { $lte: ['$next', endOfDay] }] }, 1, 0] } },
+      d5: { $sum: { $cond: [{ $and: ['$started', { $eq: ['$level', 5] }, { $lte: ['$next', endOfDay] }] }, 1, 0] } },
+      nextAt: { $min: { $cond: [{ $and: ['$started', { $gt: ['$next', new Date(now)] }] }, '$next', null] } },
+    } },
+  ]);
+  const z = r || {};
+  return {
+    total: z.total || 0,
+    fresh: z.fresh || 0,
+    started: (z.total || 0) - (z.fresh || 0),
+    byLevel: [z.l1 || 0, z.l2 || 0, z.l3 || 0, z.l4 || 0, z.l5 || 0],
+    dueByLevel: [z.d1 || 0, z.d2 || 0, z.d3 || 0, z.d4 || 0, z.d5 || 0],
+    dueNow: z.dueNow || 0,
+    dueToday: z.dueToday || 0,
+    overdue: z.overdue || 0,
+    nextReviewAt: z.nextAt || null,
+  };
+}
+
+// Words the next session must review first, from a (possibly unfinished)
+// session: every word answered wrong at least once + carried words not yet
+// answered right. Never shrinks a word's history — only who's asked next.
+function carryOf(session) {
+  if (session.status === 'completed') return (session.carryWordIds || []).map(idStr);
+  const wrong = new Set();
+  const rightOnFirst = new Set();
+  for (const q of session.questions || []) {
+    if (q.correct === false) wrong.add(idStr(q.wordId));
+    else if (q.correct === true && q.phase !== 'retry') rightOnFirst.add(idStr(q.wordId));
+  }
+  const out = new Set(wrong);
+  for (const id of session.reviewWordIds || []) {
+    const k = idStr(id);
+    if (!rightOnFirst.has(k)) out.add(k);
+  }
+  return [...out];
+}
+
+// ── Questions ──
+const normType = (s) => String(s || '').normalize('NFC').toLowerCase()
+  .replace(/[’‘`]/g, "'").replace(/[-‐–—_/]/g, ' ').replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+// Typing is asked only of plain words / short phrases (no "sb/sth", no
+// brackets) — a 6-word idiom is tested by picking instead.
+function typable(word) {
+  const w = String(word || '').trim();
+  if (!w || w.length > 24 || /[()/\\….,;:!?]|\bsb\b|\bsth\b|\bsomebody\b|\bsomething\b/i.test(w)) return false;
+  return w.split(/\s+/).length <= 3 && /^[a-zA-Z' -]+$/.test(w);
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 3 distractors near the word in the book's list (same difficulty band),
+// distinct from the right answer and from each other.
+function makeOptions(words, idx, field) {
+  const right = String(words[idx][field] || '').trim();
+  const seen = new Set([right.toLowerCase()]);
+  const picks = [];
+  const lo = Math.max(0, idx - 150);
+  const hi = Math.min(words.length, idx + 150);
+  for (let tries = 0; tries < 60 && picks.length < 3; tries++) {
+    const j = lo + Math.floor(Math.random() * (hi - lo));
+    const v = String(words[j][field] || '').trim();
+    if (j === idx || !v || seen.has(v.toLowerCase())) continue;
+    seen.add(v.toLowerCase());
+    picks.push(v);
+  }
+  for (let j = 0; j < words.length && picks.length < 3; j++) {
+    const v = String(words[j][field] || '').trim();
+    if (!v || seen.has(v.toLowerCase())) continue;
+    seen.add(v.toLowerCase());
+    picks.push(v);
+  }
+  const options = shuffle([right, ...picks]);
+  return { options, answerIdx: options.indexOf(right) };
+}
+
+function buildQuestion(words, idx, phase, kind) {
+  const w = words[idx];
+  if (kind === 'type' && !typable(w.word)) kind = 'word';
+  const q = { wordId: w._id, phase, kind, options: [], answerIdx: null };
+  if (kind === 'type') return q;
+  const field = kind === 'word' ? 'word' : 'meaning';
+  return { ...q, ...makeOptions(words, idx, field) };
+}
+
+// review/due: harder formats as the word climbs; test: recognition first.
+function kindFor(phase, level, i) {
+  if (phase === 'test') return i % 3 === 2 ? 'listen' : 'meaning';
+  if (phase === 'review') return ['word', 'type', 'meaning'][i % 3];
+  if (level <= 2) return i % 2 ? 'listen' : 'meaning';
+  return i % 2 ? 'type' : 'word';
+}
+
+const retryKind = (prev) => (prev === 'meaning' || prev === 'listen' ? 'word' : 'meaning');
+
+// ── Public shapes (never the key) ──
+function hint(word) {
+  return String(word || '').split(/(\s+)/).map((p) => (/\s/.test(p) ? p : p.length > 1 ? p[0] + '_'.repeat(p.length - 1) : p)).join('');
+}
+
+function publicQuestion(q, w) {
+  const out = { qid: q._id, wordId: q.wordId, phase: q.phase, kind: q.kind, options: q.options || [] };
+  if (q.kind === 'meaning') Object.assign(out, { word: w.word, phonetic: w.phonetic || '', partOfSpeech: w.partOfSpeech || '' });
+  if (q.kind === 'listen') Object.assign(out, { audio: w.word });
+  if (q.kind === 'word') Object.assign(out, { meaning: w.meaning });
+  if (q.kind === 'type') Object.assign(out, { meaning: w.meaning, hint: hint(w.word), partOfSpeech: w.partOfSpeech || '' });
+  if (q.correct !== null && q.correct !== undefined) {
+    Object.assign(out, { answered: true, correct: q.correct, given: q.given, answer: answerText(q, w), word: w.word });
+  }
+  return out;
+}
+
+function answerText(q, w) {
+  if (q.kind === 'type') return w.word;
+  return q.options[q.answerIdx];
+}
+
+const learnCard = (w) => ({
+  wordId: w._id, word: w.word, meaning: w.meaning, example: w.example || '', phonetic: w.phonetic || '',
+  partOfSpeech: w.partOfSpeech || '',
+});
+
+function stepOf(s) {
+  const qs = s.questions || [];
+  if (s.status === 'completed') return 'done';
+  if (qs.some((q) => (q.phase === 'review' || q.phase === 'due') && q.correct == null)) return 'review';
+  if ((s.seenIds || []).length < (s.newWordIds || []).length) return 'learn';
+  if (qs.some((q) => q.phase === 'test' && q.correct == null)) return 'test';
+  return 'retry';
+}
+
+async function loadBookWords(bookId) {
+  const book = await VocabBook.collection.findOne({ _id: new mongoose.Types.ObjectId(idStr(bookId)) }, { projection: { words: 1, levelBook: 1, name: 1 } });
+  return book;
+}
+
+function publicSession(s, book) {
+  const words = book ? book.words : [];
+  const byId = new Map(words.map((w) => [idStr(w._id), w]));
+  const qs = (s.questions || []).map((q) => publicQuestion(q, byId.get(idStr(q.wordId)) || { word: '?', meaning: '?' }));
+  const firstAnswered = (s.questions || []).filter((q) => q.phase !== 'retry' && q.correct != null);
+  const def = levelBookDef(s.levelKey) || {};
+  return {
+    _id: s._id,
+    levelKey: s.levelKey,
+    bookId: s.bookId,
+    bookName: def.name || book?.name || '',
+    badge: def.badge || '',
+    studyDate: s.studyDate,
+    counted: !!s.counted,
+    sessionNumber: s.sessionNumber || 0,
+    status: s.status,
+    step: stepOf(s),
+    review: qs.filter((q) => q.phase === 'review' || q.phase === 'due'),
+    learn: (s.newWordIds || []).map((id) => byId.get(idStr(id))).filter(Boolean).map(learnCard),
+    seenIds: (s.seenIds || []).map(idStr),
+    test: qs.filter((q) => q.phase === 'test'),
+    retry: qs.filter((q) => q.phase === 'retry'),
+    counts: {
+      review: (s.reviewWordIds || []).length,
+      due: (s.dueWordIds || []).length,
+      fresh: (s.newWordIds || []).length,
+      correct: s.correctCount || 0,
+      wrong: s.wrongCount || 0,
+      answered: firstAnswered.length,
+    },
+    carryCount: s.status === 'completed' ? (s.carryWordIds || []).length : null,
+    startedAt: s.startedAt,
+    completedAt: s.completedAt,
+  };
+}
+
+// ── Start / resume ──
+async function getLevelBookDoc(userId, key) {
+  let book = await VocabBook.findOne({ userId, levelBook: key }).select('_id').lean();
+  if (!book) {
+    await ensureLevelBooks(userId);
+    book = await VocabBook.findOne({ userId, levelBook: key }).select('_id').lean();
+  }
+  return book;
+}
+
+async function start(user, { book: wantKey, extra = false } = {}, now = Date.now()) {
+  const settings = await getSettings();
+  const mine = assignedKey(user);
+  const key = LEVEL_KEYS.includes(wantKey) ? wantKey : mine;
+  const studyDate = vnDate(now);
+
+  // resume today's open session of this book; older open ones are closed
+  const open = await VocabDailySession.find({ userId: user._id, levelKey: key, status: 'active' }).sort({ createdAt: -1 });
+  for (const s of open) {
+    if (s.studyDate === studyDate) {
+      const book = await loadBookWords(s.bookId);
+      return { status: 'ok', session: publicSession(s, book) };
+    }
+    s.status = 'abandoned';
+    await s.save();
+  }
+
+  let counted = false;
+  let sessionNumber = 0;
+  if (key === mine) {
+    const st = await dailyState(user, settings, now);
+    if (st.available) { counted = true; sessionNumber = st.completed + 1; }
+    else if (!extra) {
+      return { status: st.completed >= st.need ? 'done_today' : 'wait', nextSessionAt: st.nextSessionAt, completed: st.completed, need: st.need };
+    }
+  }
+
+  const ref = await getLevelBookDoc(user._id, key);
+  if (!ref) return { status: 'no_book' };
+  const book = await loadBookWords(ref._id);
+  const words = book.words || [];
+  const idx = new Map(words.map((w, i) => [idStr(w._id), i]));
+
+  // ① last session's mistakes
+  const last = await VocabDailySession.findOne({ userId: user._id, levelKey: key, status: { $ne: 'active' } })
+    .sort({ createdAt: -1 }).lean();
+  const carry = (last ? carryOf(last) : []).filter((id) => idx.has(id));
+  const carrySet = new Set(carry);
+
+  // ① golden time: due now / within 2 h — lowest level first, then most overdue
+  const dueCands = [];
+  words.forEach((w, i) => {
+    if (!w.lastPracticedAt || carrySet.has(idStr(w._id))) return;
+    const t = w.nextReviewAt ? new Date(w.nextReviewAt).getTime() : 0;
+    if (t <= now + DUE_AHEAD_MS) dueCands.push({ i, t, level: memLevel(w) });
+  });
+  dueCands.sort((a, b) => a.level - b.level || a.t - b.t);
+  let due = dueCands.slice(0, settings.maxReviewPerSession).map((d) => d.i);
+
+  // ② new words, in the book's order
+  const fresh = [];
+  for (let i = 0; i < words.length && fresh.length < settings.newPerSession; i++) {
+    if (!words[i].lastPracticedAt) fresh.push(i);
+  }
+
+  if (!carry.length && !due.length && !fresh.length) {
+    // whole book learnt and nothing due — a short review of the soonest ones
+    due = words.map((w, i) => ({ i, t: new Date(w.nextReviewAt || 0).getTime() }))
+      .sort((a, b) => a.t - b.t).slice(0, NO_WORK_SESSION).map((d) => d.i);
+  }
+
+  const questions = [];
+  carry.forEach((id, n) => questions.push(buildQuestion(words, idx.get(id), 'review', kindFor('review', 0, n))));
+  due.forEach((i, n) => questions.push(buildQuestion(words, i, 'due', kindFor('due', memLevel(words[i]), n))));
+  fresh.forEach((i, n) => questions.push(buildQuestion(words, i, 'test', kindFor('test', 0, n))));
+
+  const doc = {
+    userId: user._id, bookId: ref._id, levelKey: key, studyDate, counted, sessionNumber,
+    reviewWordIds: carry.map((id) => words[idx.get(id)]._id),
+    dueWordIds: due.map((i) => words[i]._id),
+    newWordIds: fresh.map((i) => words[i]._id),
+    questions, startedAt: new Date(now),
+  };
+  let s;
+  try {
+    s = await VocabDailySession.create(doc);
+  } catch (err) {
+    if (err.code !== 11000) throw err;
+    // another tab created today's session N first — resume that one
+    s = await VocabDailySession.findOne({ userId: user._id, levelKey: key, studyDate, counted: true, sessionNumber });
+    if (!s || s.status !== 'active') return start(user, { book: wantKey, extra: true }, now);
+  }
+  return { status: 'ok', session: publicSession(s, book) };
+}
+
+async function getSession(user, id) {
+  if (!mongoose.isValidObjectId(id)) return null;
+  const s = await VocabDailySession.findOne({ _id: id, userId: user._id });
+  if (!s) return null;
+  const book = await loadBookWords(s.bookId);
+  return publicSession(s, book);
+}
+
+// ── Step ②: the new words the student opened ──
+async function markSeen(user, id, wordIds) {
+  const s = await VocabDailySession.findOne({ _id: id, userId: user._id });
+  if (!s) return { status: 'not_found' };
+  if (s.status !== 'active') return { status: 'closed' };
+  if (stepOf(s) === 'review') return { status: 'review_first' };
+  const allowed = new Set(s.newWordIds.map(idStr));
+  const have = new Set(s.seenIds.map(idStr));
+  let added = 0;
+  for (const w of Array.isArray(wordIds) ? wordIds.slice(0, 100) : []) {
+    const k = idStr(w);
+    if (allowed.has(k) && !have.has(k)) { s.seenIds.push(k); have.add(k); added++; }
+  }
+  if (added) await s.save();
+  return { status: 'ok', seen: s.seenIds.length, total: s.newWordIds.length, step: stepOf(s) };
+}
+
+// ── Answer (graded here) ──
+async function answer(user, id, { qid, choice, text } = {}, now = Date.now()) {
+  if (!mongoose.isValidObjectId(id) || !mongoose.isValidObjectId(qid)) return { status: 'not_found' };
+  const s = await VocabDailySession.findOne({ _id: id, userId: user._id });
+  if (!s) return { status: 'not_found' };
+  const q = s.questions.id(qid);
+  if (!q) return { status: 'not_found' };
+
+  const book = await loadBookWords(s.bookId);
+  const word = (book?.words || []).find((w) => idStr(w._id) === idStr(q.wordId));
+  if (!word) return { status: 'not_found' };
+
+  // already answered: same result again (double click / replay)
+  if (q.correct != null) {
+    return { status: 'ok', correct: q.correct, answer: answerText(q, word), question: publicQuestion(q, word), session: publicSession(s, book), repeat: true };
+  }
+  if (s.status !== 'active') return { status: 'closed' };
+  if (s.studyDate !== vnDate(now)) {
+    s.status = 'abandoned';
+    await s.save();
+    return { status: 'expired' };
+  }
+  const step = stepOf(s);
+  if (q.phase === 'test' && step === 'review') return { status: 'review_first' };
+  if (q.phase === 'test' && !s.seenIds.some((x) => idStr(x) === idStr(q.wordId))) return { status: 'learn_first' };
+  if (q.phase === 'retry' && (step === 'review' || step === 'learn' || step === 'test')) {
+    // retries come after the main steps; a review-step retry is fine
+    const fromReview = s.questions.some((x) => idStr(x.wordId) === idStr(q.wordId) && (x.phase === 'review' || x.phase === 'due'));
+    if (!fromReview) return { status: 'test_first' };
+  }
+
+  let correct;
+  if (q.kind === 'type') {
+    const given = String(text || '').slice(0, 120);
+    correct = !!given && normType(given) === normType(word.word);
+    q.given = given;
+  } else {
+    const c = Number(choice);
+    if (!Number.isInteger(c) || c < 0 || c >= q.options.length) return { status: 'bad_choice' };
+    correct = c === q.answerIdx;
+    q.given = q.options[c];
+  }
+  q.correct = correct;
+  q.answeredAt = new Date(now);
+
+  // the word's level (one move per word per session — applyLevelAnswer)
+  const wasMastered = word.status === 'da-thuoc';
+  const mv = applyLevelAnswer(word, correct, idStr(s._id), now);
+  q.levelFrom = mv.from;
+  q.levelTo = mv.to;
+  if (mv.changed) {
+    const set = {};
+    for (const f of ['srsBox', 'nextReviewAt', 'lastReviewedAt', 'lastPracticedAt', 'lastPracticeCorrect', 'status',
+      'practiceSid', 'practicePrevBox', 'correctCount', 'wrongCount']) set[`words.$.${f}`] = word[f] ?? null;
+    await VocabBook.collection.updateOne({ _id: book._id, 'words._id': word._id }, { $set: set });
+  }
+
+  if (q.phase !== 'retry') {
+    if (correct) s.correctCount += 1;
+    else s.wrongCount += 1;
+  }
+  let retry = null;
+  if (!correct) {
+    const wIdx = book.words.findIndex((w) => idStr(w._id) === idStr(word._id));
+    s.questions.push(buildQuestion(book.words, wIdx, 'retry', retryKind(q.kind)));
+    retry = s.questions[s.questions.length - 1];
+  }
+
+  let completed = false;
+  if (s.questions.every((x) => x.correct != null) && s.seenIds.length >= s.newWordIds.length) {
+    s.status = 'completed';
+    s.completedAt = new Date(now);
+    s.carryWordIds = carryOf({ ...s.toObject(), status: 'active' });
+    completed = true;
+  }
+  await s.save();
+
+  let newlyUnlocked = [];
+  if (!wasMastered && word.status === 'da-thuoc') {
+    newlyUnlocked = (await badgeService.checkAndAwardNewBadges(user._id).catch(() => ({ newlyUnlocked: [] }))).newlyUnlocked || [];
+  }
+  return {
+    status: 'ok',
+    correct,
+    answer: answerText(q, word),
+    word: learnCard(word),
+    levelFrom: mv.from,
+    levelTo: mv.to,
+    question: publicQuestion(q, word),
+    retry: retry ? publicQuestion(retry, word) : null,
+    completed,
+    session: publicSession(s, book),
+    newlyUnlocked,
+  };
+}
+
+// ── Status page ──
+async function status(user, now = Date.now()) {
+  const settings = await getSettings();
+  await ensureLevelBooks(user._id);
+  const state = await dailyState(user, settings, now);
+  const books = await VocabBook.find({ userId: user._id, levelBook: { $in: LEVEL_KEYS } }).select('_id levelBook').lean();
+  const statsByKey = {};
+  for (const b of books) statsByKey[b.levelBook] = { bookId: b._id, ...(await bookStats(b._id, now)) };
+  const active = await VocabDailySession.find({ userId: user._id, status: 'active', studyDate: vnDate(now) })
+    .select('levelKey counted sessionNumber').lean();
+  const history = await VocabDailySession.find({ userId: user._id })
+    .select('levelKey studyDate counted sessionNumber status correctCount wrongCount newWordIds reviewWordIds dueWordIds carryWordIds startedAt completedAt')
+    .sort({ createdAt: -1 }).limit(20).lean();
+  const last = history.find((h) => h.levelKey === state.key && h.status !== 'active');
+  return {
+    settings: { newPerSession: settings.newPerSession, sessionsPerDay: settings.sessionsPerDay, minGapHours: settings.minGapHours, gateEnabled: settings.gateEnabled },
+    assigned: { key: state.key, ...(levelBookDef(state.key) || {}), targetBand: user.targetBand || null },
+    today: {
+      studyDate: state.studyDate, required: state.required, locked: state.locked,
+      completed: state.completed, need: state.need, available: state.available,
+      nextSessionAt: state.nextSessionAt, sessions: state.sessions,
+    },
+    carryCount: last ? carryOf(last).length : 0,
+    books: LEVEL_KEYS.map((k) => ({ key: k, ...(levelBookDef(k) || {}), ...(statsByKey[k] || {}) })),
+    levelNames: LEVEL_NAMES,
+    active: active.map((a) => ({ _id: a._id, levelKey: a.levelKey, counted: a.counted, sessionNumber: a.sessionNumber })),
+    history: history.map((h) => ({
+      _id: h._id, levelKey: h.levelKey, studyDate: h.studyDate, counted: h.counted, sessionNumber: h.sessionNumber,
+      status: h.status, correct: h.correctCount, wrong: h.wrongCount,
+      fresh: (h.newWordIds || []).length, reviewed: (h.reviewWordIds || []).length + (h.dueWordIds || []).length,
+      carry: (h.carryWordIds || []).length, startedAt: h.startedAt, completedAt: h.completedAt,
+    })),
+  };
+}
+
+// Word list of a level book with each word's level + its review history
+// (the answers kept in the last 3 months of sessions).
+async function wordHistory(user, bookId, wordId) {
+  if (!mongoose.isValidObjectId(bookId) || !mongoose.isValidObjectId(wordId)) return null;
+  const book = await VocabBook.findOne({ _id: bookId, userId: user._id, levelBook: { $type: 'string' } }, { words: { $elemMatch: { _id: wordId } } }).lean();
+  const w = book?.words?.[0];
+  if (!w) return null;
+  const sessions = await VocabDailySession.find({ userId: user._id, bookId, 'questions.wordId': w._id })
+    .select('studyDate questions').sort({ createdAt: -1 }).limit(30).lean();
+  const events = [];
+  for (const s of sessions) {
+    for (const q of s.questions) {
+      if (idStr(q.wordId) !== idStr(w._id) || q.correct == null) continue;
+      events.push({ at: q.answeredAt, phase: q.phase, kind: q.kind, correct: q.correct, levelFrom: q.levelFrom, levelTo: q.levelTo });
+    }
+  }
+  events.sort((a, b) => new Date(b.at) - new Date(a.at));
+  return {
+    word: w.word, meaning: w.meaning, level: memLevel(w), levelName: LEVEL_NAMES[memLevel(w)],
+    correctCount: w.correctCount || 0, wrongCount: w.wrongCount || 0,
+    lastReviewedAt: w.lastReviewedAt || null, nextReviewAt: w.lastPracticedAt ? w.nextReviewAt : null,
+    events,
+  };
+}
+
+module.exports = {
+  getSettings, isInActiveClass, dailyState, gateFor, bookStats, carryOf, start, getSession, markSeen, answer, status,
+  wordHistory, vnDate, normType, typable, assignedKey,
+};

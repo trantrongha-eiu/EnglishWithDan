@@ -1,0 +1,107 @@
+'use strict';
+
+// 📅 Học từ vựng bắt buộc (services/vocabDailyService.js) — admin side:
+//   GET /vocab-daily/settings   PUT /vocab-daily/settings (admin)
+//   GET /vocab-daily/classes    active classes for the picker
+//   GET /vocab-daily/students?classId=…  each student's day: band book,
+//       sessions done today, locked or not, 5-level distribution, last session
+
+const express = require('express');
+const mongoose = require('mongoose');
+const auth = require('../../middleware/auth');
+const { teacherOnly, adminOnly } = require('./_shared');
+const VocabDailySettings = require('../../models/VocabDailySettings');
+const VocabDailySession = require('../../models/VocabDailySession');
+const VocabBook = require('../../models/VocabBook');
+const ClassGroup = require('../../models/ClassGroup');
+const ClassEnrollment = require('../../models/ClassEnrollment');
+const User = require('../../models/User');
+const svc = require('../../services/vocabDailyService');
+const { levelBookDef } = require('../../utils/levelVocabBooks');
+
+const router = express.Router();
+
+const wrap = (fn) => async (req, res) => {
+  try {
+    res.json({ success: true, ...(await fn(req, res)) });
+  } catch (err) {
+    console.error('[admin vocab-daily]', err);
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
+const FIELDS = {
+  gateEnabled: (v) => v === true || v === false ? v : undefined,
+  newPerSession: (v) => (Number.isFinite(+v) ? Math.min(50, Math.max(5, Math.round(+v))) : undefined),
+  sessionsPerDay: (v) => (Number.isFinite(+v) ? Math.min(3, Math.max(1, Math.round(+v))) : undefined),
+  minGapHours: (v) => (Number.isFinite(+v) ? Math.min(12, Math.max(0, Math.round(+v * 2) / 2)) : undefined),
+  maxReviewPerSession: (v) => (Number.isFinite(+v) ? Math.min(100, Math.max(0, Math.round(+v))) : undefined),
+};
+
+const pick = (d) => ({
+  gateEnabled: d.gateEnabled !== false, newPerSession: d.newPerSession, sessionsPerDay: d.sessionsPerDay,
+  minGapHours: d.minGapHours, maxReviewPerSession: d.maxReviewPerSession,
+});
+
+router.get('/vocab-daily/settings', auth, teacherOnly, wrap(async () => ({ settings: pick(await VocabDailySettings.getSingleton()) })));
+
+router.put('/vocab-daily/settings', auth, adminOnly, wrap(async (req) => {
+  const doc = await VocabDailySettings.getSingleton();
+  for (const [k, clean] of Object.entries(FIELDS)) {
+    const v = clean((req.body || {})[k]);
+    if (v !== undefined) doc[k] = v;
+  }
+  await doc.save();
+  VocabDailySettings.clearCache();
+  return { settings: pick(doc) };
+}));
+
+router.get('/vocab-daily/classes', auth, teacherOnly, wrap(async (req) => {
+  const q = { status: 'active' };
+  if (req.user.role !== 'admin') q.teacherId = req.user._id;
+  const classes = await ClassGroup.find(q).select('name').sort({ name: 1 }).lean();
+  return { classes };
+}));
+
+router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req, res) => {
+  const { classId } = req.query;
+  if (!mongoose.isValidObjectId(classId)) return { students: [] };
+  const cls = await ClassGroup.findById(classId).select('teacherId name').lean();
+  if (!cls) return { students: [] };
+  if (req.user.role !== 'admin' && String(cls.teacherId) !== String(req.user._id)) return { students: [] };
+  const ens = await ClassEnrollment.find({ classId, removedAt: null }).select('studentId status').lean();
+  const users = await User.find({ _id: { $in: ens.map((e) => e.studentId) } })
+    .select('name email username role targetBand avatar').lean();
+  const settings = await svc.getSettings();
+  const today = svc.vnDate();
+  const out = [];
+  for (const u of users) {
+    const state = await svc.dailyState(u, settings);
+    const book = await VocabBook.findOne({ userId: u._id, levelBook: state.key }).select('_id').lean();
+    const stats = book ? await svc.bookStats(book._id) : null;
+    const last = await VocabDailySession.findOne({ userId: u._id, levelKey: state.key })
+      .select('studyDate status counted sessionNumber correctCount wrongCount newWordIds completedAt startedAt')
+      .sort({ createdAt: -1 }).lean();
+    const days = await VocabDailySession.aggregate([
+      { $match: { userId: u._id, counted: true, status: 'completed' } },
+      { $group: { _id: '$studyDate', n: { $sum: 1 } } },
+      { $sort: { _id: -1 } }, { $limit: 7 },
+    ]);
+    out.push({
+      _id: u._id, name: u.name || u.username || u.email, targetBand: u.targetBand || null,
+      book: { key: state.key, name: levelBookDef(state.key)?.name || state.key },
+      today: { completed: state.completed, need: state.need, locked: state.locked, nextSessionAt: state.nextSessionAt },
+      stats,
+      last: last && {
+        studyDate: last.studyDate, status: last.status, sessionNumber: last.sessionNumber, counted: last.counted,
+        correct: last.correctCount, wrong: last.wrongCount, fresh: (last.newWordIds || []).length,
+        at: last.completedAt || last.startedAt,
+      },
+      week: days.map((d) => ({ date: d._id, sessions: d.n })),
+    });
+  }
+  out.sort((a, b) => a.today.completed - b.today.completed || String(a.name).localeCompare(String(b.name)));
+  return { today, className: cls.name, settings, students: out };
+}));
+
+module.exports = router;

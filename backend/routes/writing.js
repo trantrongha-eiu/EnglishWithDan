@@ -3,6 +3,8 @@ const router  = express.Router();
 const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
 const auth    = require('../middleware/auth');
+// 📅 Học từ vựng bắt buộc: lớp học phải xong phiên từ vựng hôm nay mới mở bài mới
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const requirePremium = require('../middleware/requirePremium');
 const requireRewriteComplete = require('../middleware/requireRewriteComplete');
 const writingController = require('../controllers/writing.controller');
@@ -48,7 +50,7 @@ const practiceSubmitLimiter = submitLimiter(20); // 1 Gemini grade/request — m
 // requireRewriteComplete also gates /start (and practice start-simulation
 // below) so a student over the rewrite limit can't sit a 60-min essay only
 // to be refused at submit.
-router.post('/start', auth, fullAccess, requireRewriteComplete, writingController.startExam);
+router.post('/start', auth, fullAccess, requireRewriteComplete, dailyVocab, writingController.startExam);
 
 // ══════════════════════════════════════════════════
 // POST /api/writing/submit
@@ -66,13 +68,13 @@ router.post('/submit', auth, fullAccess, requireRewriteComplete, examSubmitLimit
 // PRACTICE MODE – luyện Task 1 / Task 2 lẻ
 // ══════════════════════════════════════════════════
 router.get('/practice/tasks', auth, fullAccess, writingController.listPracticeTasks);
-router.get('/practice/task', auth, fullAccess, writingController.getPracticeTask);
+router.get('/practice/task', auth, fullAccess, dailyVocab, writingController.getPracticeTask);
 router.post('/practice/submit', auth, fullAccess, requireRewriteComplete, practiceSubmitLimiter, writingController.submitPractice);
 
 // POST /api/writing/practice/start-simulation — Test Simulation mode only,
 // see writingService.startPracticeSimulation. Same gates as the full exam's
 // own /start.
-router.post('/practice/start-simulation', auth, fullAccess, requireRewriteComplete, writingController.startPracticeSimulation);
+router.post('/practice/start-simulation', auth, fullAccess, requireRewriteComplete, dailyVocab, writingController.startPracticeSimulation);
 router.get('/practice/history', auth, writingController.getPracticeHistory);
 
 // POST /api/writing/cancel-simulation — student exited a live Simulation

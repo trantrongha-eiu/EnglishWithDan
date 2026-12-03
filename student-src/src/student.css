@@ -319,3 +319,15 @@ a.pb-card, a.pb-suggest-chip { color: inherit; }
 .aff-qr-empty { color: var(--text-light, #6b7280); font-size: 36px; background: var(--bg, #f7f8fc); }
 .aff-qr-body { min-width: 0; flex: 1; }
 .aff-qr-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+/* 📅 Học từ vựng bắt buộc: lock card shown instead of a locked page
+   (components/VocabGate.jsx) — on any route, so it lives here */
+.vgate { display:flex; justify-content:center; padding:48px 16px; }
+.vgate-card { max-width:520px; width:100%; text-align:center; background:var(--surface,#fff); border:1.5px solid var(--border,#e5e7eb);
+  border-radius:18px; padding:32px 28px; box-shadow:0 8px 30px rgba(0,0,0,.06); }
+.vgate-card h1 { font-size:22px; margin:8px 0 10px; color:var(--text,#111827); }
+.vgate-card p { color:var(--text2,#4b5563); line-height:1.55; margin:0 0 10px; }
+.vgate-icon { font-size:46px; }
+.vgate-muted { font-size:13px; color:var(--text3,#6b7280) !important; }
+.vgate-go { margin-top:8px; display:inline-flex; gap:8px; align-items:center; text-decoration:none; }
+.vgate-peek { margin-top:10px; background:none; border:none; color:var(--text3,#6b7280); font:inherit; font-size:13px; text-decoration:underline; cursor:pointer; }

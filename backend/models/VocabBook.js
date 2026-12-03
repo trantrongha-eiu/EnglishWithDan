@@ -98,7 +98,7 @@ VocabBookSchema.index(
   { unique: true, partialFilterExpression: { classBook: true } }
 );
 
-// One "IELTS 6+" and one "IELTS 7+" per student (concurrent first lists).
+// One book per level key (ielts4 / ielts6 / ielts7) per student (concurrent first lists).
 VocabBookSchema.index(
   { userId: 1, levelBook: 1 },
   { unique: true, partialFilterExpression: { levelBook: { $type: 'string' } } }

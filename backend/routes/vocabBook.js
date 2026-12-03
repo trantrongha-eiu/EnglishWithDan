@@ -44,6 +44,18 @@ router.get('/weak', auth, fullAccess, vocabBookController.getWeakWords);
 // truy cập. Above /:id.
 router.get('/daily-goal', auth, vocabBookController.getDailyGoal);
 
+// 📅 Học từ vựng bắt buộc — phiên học mỗi ngày trên sổ IELTS theo band
+// mục tiêu (services/vocabDailyService.js). Câu hỏi được tạo + chấm trên
+// server. /daily/gate mở cho mọi tài khoản (trang khóa / menu cần biết).
+// Above /:id.
+router.get('/daily/gate', auth, vocabBookController.dailyGate);
+router.get('/daily/status', auth, fullAccess, vocabBookController.dailyStatus);
+router.post('/daily/start', auth, fullAccess, vocabBookController.dailyStart);
+router.get('/daily/session/:id', auth, fullAccess, vocabBookController.dailySession);
+router.post('/daily/session/:id/seen', auth, fullAccess, vocabBookController.dailySeen);
+router.post('/daily/session/:id/answer', auth, fullAccess, vocabBookController.dailyAnswer);
+router.get('/daily/word/:bookId/:wordId', auth, fullAccess, vocabBookController.dailyWord);
+
 // GET /api/vocabbook/:id  – lấy chi tiết 1 sổ (có words)
 router.get('/:id', auth, fullAccess, vocabBookController.getBook);
 

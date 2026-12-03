@@ -9,6 +9,8 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
+// 📅 Học từ vựng bắt buộc: lớp học phải xong phiên từ vựng hôm nay mới mở bài mới
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const requirePremium = require('../middleware/requirePremium');
 const requireReviewComplete = require('../middleware/requireReviewComplete');
 const { userRateLimiter } = require('../middleware/rateLimit');
@@ -52,7 +54,7 @@ const startLimiter = userRateLimiter({
 // STUDENT – Bài lẻ practice
 // ══════════════════════════════════════════════════════════════════════════════
 router.get('/practice/list', auth, listLimiter,listeningController.listPracticeSections);
-router.get('/practice/by-id/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('listening'), listeningController.getPracticeSectionById);
+router.get('/practice/by-id/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('listening'), dailyVocab, listeningController.getPracticeSectionById);
 router.get('/practice/answer-key/:id', auth, answerKeyLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), listeningController.getSectionAnswerKey);
 
 // STUDENT – Dictation practice (chép chính tả từng câu) — lists whichever
@@ -68,11 +70,11 @@ router.get('/dictation/my-mistakes', auth, contentLimiter, listeningController.g
 // /practice/by-id/:id?purpose=dictation, i.e. a client-supplied query param
 // switching off the gate — replaced so nothing turns the gate off from the
 // request side (audit finding BUG-A01).
-router.get('/dictation/section/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), listeningController.getPracticeSectionById);
+router.get('/dictation/section/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), dailyVocab, listeningController.getPracticeSectionById);
 // Vietnamese meaning per sentence (shown once a sentence is typed correctly);
 // generated + cached on first request — listeningService.getDictationTranslations.
 // One "Đánh vần tên & số dài" lesson (DictationDrill) — same gate as a section.
-router.get('/dictation/drill/:slug', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), listeningController.getDictationDrill);
+router.get('/dictation/drill/:slug', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), dailyVocab, listeningController.getDictationDrill);
 router.get('/dictation/section/:id/translations', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), listeningController.getDictationTranslations);
 // requirePremium added (audit finding BUG-A11) — this creates a real
 // DictationAttempt (feeds admin's "Lịch sử làm bài" + dictation stats), yet
@@ -112,7 +114,7 @@ router.post('/dictation/report', auth, reportLimiter, async (req, res) => {
 // (gapFillPublished), không có requireReviewComplete vì đây là bài luyện bổ
 // trợ không tạo pending review.
 router.get('/gapfill/list', auth, contentLimiter, listeningController.listGapFillSections);
-router.get('/gapfill/section/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), listeningController.getGapFillSectionById);
+router.get('/gapfill/section/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), dailyVocab, listeningController.getGapFillSectionById);
 // Nghĩa tiếng Việt cho word bank bên trái bài làm — Gemini sinh 1 lần/section
 // rồi cache trong gapFillGlossary, lần sau chỉ là 1 lần đọc DB.
 router.get('/gapfill/section/:id/glossary', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), listeningController.getGapFillGlossary);
@@ -121,7 +123,7 @@ router.post('/gapfill/save-attempt', auth, requirePremium('Bạn cần nâng c�
 // STUDENT – Warm-up trước khi nghe (Synonym Hunt + Paraphrase Detectives) —
 // optional, ungraded drill opened from the section card like gap-fill, so
 // the same review-exempt shape. Only published warm-ups; no answers.
-router.get('/warmup/section/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), listeningController.getWarmUpSectionById);
+router.get('/warmup/section/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), dailyVocab, listeningController.getWarmUpSectionById);
 
 // ══════════════════════════════════════════════════════════════════════════════
 router.get('/tests', auth, listeningController.listStudentTests);
@@ -129,7 +131,7 @@ router.get('/tests', auth, listeningController.listStudentTests);
 // ══════════════════════════════════════════════════════════════════════════════
 // STUDENT – Lấy full đề để làm bài (yêu cầu Premium)
 // ══════════════════════════════════════════════════════════════════════════════
-router.post('/tests/:id/start', auth, startLimiter, requirePremium('Bạn cần nâng cấp lên Premium để làm bài thi này'), requireReviewComplete('listening'), listeningController.startTest);
+router.post('/tests/:id/start', auth, startLimiter, requirePremium('Bạn cần nâng cấp lên Premium để làm bài thi này'), requireReviewComplete('listening'), dailyVocab, listeningController.startTest);
 
 // ══════════════════════════════════════════════════════════════════════════════
 // STUDENT – Nộp bài, chấm điểm & lưu attempt
@@ -160,7 +162,7 @@ router.post('/practice/save', auth, requirePremium('Bạn cần nâng cấp lên
 
 // POST /api/listening/practice/start-simulation — Test Simulation mode
 // only, see listeningService.startPracticeSimulation.
-router.post('/practice/start-simulation', auth, startLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('listening'), listeningController.startPracticeSimulation);
+router.post('/practice/start-simulation', auth, startLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('listening'), dailyVocab, listeningController.startPracticeSimulation);
 
 router.get('/practice/history', auth, listeningController.getPracticeHistory);
 router.get('/practice/history/:attemptId', auth, listeningController.getPracticeHistoryDetail);

@@ -101,8 +101,8 @@ describe('default books (Sổ 1..5)', () => {
     await createVocabBook({ userId: student._id, name: 'Own book', words: [{ word: 'keep' }] });
     await listBooks(student);
     const all = await VocabBook.find({ userId: student._id }).lean();
-    expect(all).toHaveLength(8); // own + 5 defaults + IELTS 6+ / 7+
-    expect(all.filter((b) => b.levelBook).map((b) => b.levelBook).sort()).toEqual(['ielts6', 'ielts7']);
+    expect(all).toHaveLength(9); // own + 5 defaults + 3 IELTS level books
+    expect(all.filter((b) => b.levelBook).map((b) => b.levelBook).sort()).toEqual(['ielts4', 'ielts6', 'ielts7']);
     expect(all.filter((b) => b.isDefault).map((b) => b.defaultSlot).sort()).toEqual([1, 2, 3, 4, 5]);
     expect(all.find((b) => b.name === 'Own book').words).toHaveLength(1);
   });

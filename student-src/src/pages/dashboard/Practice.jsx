@@ -10,7 +10,7 @@ import { hasPremiumAccess } from '../../utils/plan';
 import { letterHint, buildLetterHint } from '../../utils/lessonQuiz';
 import { clozeFor } from '../../utils/cloze';
 import {
-  buildSmartSession, buildLevelSession, levelSessionWords, slotName, shuffle, speakWord, prefetchAudio, playSound, normAnswer,
+  buildSmartSession, buildLevelSession, slotName, shuffle, speakWord, prefetchAudio, playSound, normAnswer,
 } from '../../utils/vocab';
 import {
   queueAnswer, flushEvidence, startStreakSession, countStreakAnswer, endStreakSession,
@@ -687,17 +687,18 @@ export default function Practice() {
   const set = params.get('set'); // 'hard' | null
   const bookName = book?.name;
   const levelBook = !!book?.levelBook;
+  // Level books are studied ONLY in the server-graded daily session
+  // (/vocab-daily, every question type mixed) — no Study / Flashcard /
+  // single-type tabs here, whatever ?mode= says (2026-12-03).
+  useEffect(() => {
+    if (levelBook) navigate(`/vocab-daily?book=${book.levelBook}`, { replace: true });
+  }, [levelBook, book, navigate]);
   const studyUnit = useMemo(() => {
     if (unit) return unit;
     if (!words0) return null;
     if (set === 'hard') return { title: bookName || '', words: words0.filter(w => (w.wrongCount || 0) >= 3) };
-    if (levelBook) {
-      // IELTS 6+ / 7+: the Study tab previews today's words only
-      const t = levelSessionWords(words0, goals);
-      return { title: `${bookName} · Từ của hôm nay`, words: [...t.reviews, ...t.fresh] };
-    }
     return { title: bookName || '', words: words0 };
-  }, [unit, words0, set, bookName, levelBook, goals]);
+  }, [unit, words0, set, bookName]);
   const [session, setS] = useState(null);
   const s = studying ? null : session; // the Study tab has no session
   const [startKey, setStartKey] = useState(0); // bump = restart

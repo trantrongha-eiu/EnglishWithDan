@@ -1,0 +1,329 @@
+# High-frequency English words for "IELTS 0–4.0" (part 1: everyday basics).
+# word | part of speech | Vietnamese meaning | example
+# Order = study order (easiest first). Lines starting with # are skipped.
+hello | interjection | xin chào | Hello, my name is Lan.
+goodbye | interjection | tạm biệt | Goodbye, see you tomorrow.
+yes | adverb | vâng, có | Yes, I like it.
+no | adverb | không | No, thank you.
+please | adverb | làm ơn, vui lòng | Please sit down.
+thank you | phrase | cảm ơn | Thank you for your help.
+sorry | adjective | xin lỗi, lấy làm tiếc | Sorry, I am late.
+name | noun | tên | What is your name?
+friend | noun | bạn bè | She is my best friend.
+family | noun | gia đình | I live with my family.
+mother | noun | mẹ | My mother is a teacher.
+father | noun | bố, cha | My father works in a bank.
+parent | noun | bố hoặc mẹ | My parents are kind.
+brother | noun | anh trai, em trai | I have one brother.
+sister | noun | chị gái, em gái | My sister is ten years old.
+son | noun | con trai | They have a son.
+daughter | noun | con gái | Their daughter is a doctor.
+child | noun | đứa trẻ, con | The child is playing.
+children | noun | những đứa trẻ (số nhiều của child) | The children are at school.
+baby | noun | em bé | The baby is sleeping.
+husband | noun | chồng | Her husband is very tall.
+wife | noun | vợ | His wife cooks well.
+grandmother | noun | bà | My grandmother lives in the country.
+grandfather | noun | ông | My grandfather is 80.
+uncle | noun | chú, bác, cậu | My uncle has a farm.
+aunt | noun | cô, dì, bác gái | My aunt lives in Hanoi.
+cousin | noun | anh chị em họ | My cousin is my age.
+man | noun | người đàn ông | The man is reading.
+woman | noun | người phụ nữ | That woman is my teacher.
+boy | noun | cậu bé, con trai | The boy is very funny.
+girl | noun | cô bé, con gái | The girl has long hair.
+people | noun | mọi người, con người | Many people live here.
+person | noun | người | He is a nice person.
+teacher | noun | giáo viên | Our teacher is friendly.
+student | noun | học sinh, sinh viên | I am a student.
+doctor | noun | bác sĩ | The doctor helps sick people.
+nurse | noun | y tá | The nurse works at night.
+driver | noun | tài xế | The bus driver is careful.
+farmer | noun | nông dân | The farmer grows rice.
+worker | noun | công nhân, người lao động | The workers start at 7.
+police | noun | cảnh sát | Call the police!
+cook | noun / verb | đầu bếp; nấu ăn | I cook dinner every day.
+one | number | một | I have one cat.
+two | number | hai | She has two dogs.
+three | number | ba | I eat three meals a day.
+four | number | bốn | A car has four wheels.
+five | number | năm | I get up at five.
+ten | number | mười | There are ten students.
+hundred | number | trăm | It costs one hundred dollars.
+thousand | number | nghìn | A thousand people came.
+million | number | triệu | The city has two million people.
+first | adjective | thứ nhất, đầu tiên | This is my first time here.
+second | adjective / noun | thứ hai; giây | Wait a second.
+last | adjective | cuối cùng; trước (tuần trước…) | I saw him last week.
+next | adjective | tiếp theo, kế tiếp | See you next week.
+number | noun | số | What is your phone number?
+Monday | noun | thứ Hai | I go to school on Monday.
+Tuesday | noun | thứ Ba | We have English on Tuesday.
+Wednesday | noun | thứ Tư | The shop closes on Wednesday.
+Thursday | noun | thứ Năm | I play football on Thursday.
+Friday | noun | thứ Sáu | Friday is my favourite day.
+Saturday | noun | thứ Bảy | I sleep late on Saturday.
+Sunday | noun | Chủ nhật | We visit grandma on Sunday.
+January | noun | tháng Một | My birthday is in January.
+February | noun | tháng Hai | Tet is often in February.
+March | noun | tháng Ba | It is warm in March.
+April | noun | tháng Tư | We travel in April.
+May | noun | tháng Năm | School ends in May.
+June | noun | tháng Sáu | June is very hot.
+July | noun | tháng Bảy | We go to the beach in July.
+August | noun | tháng Tám | It rains a lot in August.
+September | noun | tháng Chín | School starts in September.
+October | noun | tháng Mười | October is cool.
+November | noun | tháng Mười Một | Teachers' Day is in November.
+December | noun | tháng Mười Hai | Christmas is in December.
+day | noun | ngày | I study every day.
+week | noun | tuần | I work five days a week.
+month | noun | tháng | I visit them once a month.
+year | noun | năm | I am 15 years old.
+today | adverb | hôm nay | Today is Monday.
+tomorrow | adverb | ngày mai | See you tomorrow.
+yesterday | adverb | hôm qua | I was tired yesterday.
+morning | noun | buổi sáng | I run in the morning.
+afternoon | noun | buổi chiều | I have class in the afternoon.
+evening | noun | buổi tối | We eat dinner in the evening.
+night | noun | ban đêm | I sleep at night.
+time | noun | thời gian; lần | What time is it?
+hour | noun | giờ, tiếng đồng hồ | I study for two hours.
+minute | noun | phút | Wait five minutes.
+o'clock | adverb | giờ đúng | It is seven o'clock.
+weekend | noun | cuối tuần | What do you do at the weekend?
+birthday | noun | sinh nhật | Happy birthday!
+holiday | noun | kỳ nghỉ, ngày lễ | We go on holiday in summer.
+spring | noun | mùa xuân | Flowers grow in spring.
+summer | noun | mùa hè | Summer is hot.
+autumn | noun | mùa thu | Leaves fall in autumn.
+winter | noun | mùa đông | It is cold in winter.
+season | noun | mùa | My favourite season is spring.
+now | adverb | bây giờ | I am busy now.
+then | adverb | sau đó; lúc đó | I ate, then I slept.
+always | adverb | luôn luôn | I always brush my teeth.
+usually | adverb | thường thường | I usually walk to school.
+often | adverb | thường xuyên | I often read books.
+sometimes | adverb | thỉnh thoảng | Sometimes I play games.
+never | adverb | không bao giờ | I never smoke.
+early | adjective / adverb | sớm | I get up early.
+late | adjective / adverb | muộn, trễ | Don't be late.
+soon | adverb | sớm, chẳng bao lâu nữa | See you soon.
+ago | adverb | cách đây, trước đây | I came here two years ago.
+already | adverb | đã… rồi | I have already eaten.
+still | adverb | vẫn còn | He is still asleep.
+again | adverb | lại, lần nữa | Say it again, please.
+red | adjective | màu đỏ | She has a red bag.
+blue | adjective | màu xanh dương | The sky is blue.
+green | adjective | màu xanh lá | The grass is green.
+yellow | adjective | màu vàng | Bananas are yellow.
+black | adjective | màu đen | I have a black cat.
+white | adjective | màu trắng | Snow is white.
+brown | adjective | màu nâu | He has brown eyes.
+pink | adjective | màu hồng | She likes pink dresses.
+orange | noun / adjective | quả cam; màu cam | I eat an orange every day.
+grey | adjective | màu xám | The sky is grey today.
+colour | noun | màu sắc | What colour is your car?
+body | noun | cơ thể | Exercise is good for your body.
+head | noun | cái đầu | My head hurts.
+face | noun | khuôn mặt | Wash your face.
+eye | noun | mắt | She has big eyes.
+ear | noun | tai | I have a pain in my ear.
+nose | noun | mũi | My nose is cold.
+mouth | noun | miệng | Open your mouth.
+tooth | noun | răng | I have a bad tooth.
+teeth | noun | răng (số nhiều) | Brush your teeth twice a day.
+hair | noun | tóc | She has short hair.
+hand | noun | bàn tay | Raise your hand.
+arm | noun | cánh tay | He broke his arm.
+leg | noun | chân (cả chân) | My legs are tired.
+foot | noun | bàn chân | My left foot hurts.
+feet | noun | bàn chân (số nhiều) | My feet are cold.
+finger | noun | ngón tay | I cut my finger.
+back | noun / adverb | lưng; trở lại | My back hurts. / Come back soon.
+heart | noun | tim, trái tim | Her heart is beating fast.
+food | noun | thức ăn | I love Vietnamese food.
+water | noun | nước | Drink more water.
+rice | noun | cơm, gạo | We eat rice every day.
+bread | noun | bánh mì | I have bread for breakfast.
+egg | noun | quả trứng | I eat two eggs.
+meat | noun | thịt | I don't eat much meat.
+chicken | noun | gà, thịt gà | Chicken soup is good.
+beef | noun | thịt bò | Pho with beef is popular.
+pork | noun | thịt lợn | My mother cooks pork.
+fish | noun | cá | We have fish for dinner.
+vegetable | noun | rau củ | Eat your vegetables.
+fruit | noun | trái cây | I like tropical fruit.
+apple | noun | quả táo | An apple a day is healthy.
+banana | noun | quả chuối | Monkeys like bananas.
+milk | noun | sữa | Children need milk.
+coffee | noun | cà phê | I drink coffee every morning.
+tea | noun | trà | Would you like some tea?
+juice | noun | nước ép | I drink orange juice.
+sugar | noun | đường | No sugar, please.
+salt | noun | muối | Add some salt.
+cake | noun | bánh ngọt | She made a birthday cake.
+soup | noun | súp, canh | The soup is hot.
+noodle | noun | mì, sợi mì | I like beef noodles.
+breakfast | noun | bữa sáng | I eat breakfast at 7.
+lunch | noun | bữa trưa | Let's have lunch together.
+dinner | noun | bữa tối | Dinner is ready.
+meal | noun | bữa ăn | We have three meals a day.
+hungry | adjective | đói | I am hungry.
+thirsty | adjective | khát | I am thirsty.
+delicious | adjective | ngon | This soup is delicious.
+eat | verb | ăn | I eat a lot of fruit.
+drink | verb / noun | uống; đồ uống | Drink some water.
+house | noun | ngôi nhà | My house is small.
+home | noun / adverb | nhà, tổ ấm; về nhà | I go home at 5.
+room | noun | phòng | My room is clean.
+bedroom | noun | phòng ngủ | I have my own bedroom.
+kitchen | noun | nhà bếp | Mum is in the kitchen.
+bathroom | noun | phòng tắm | The bathroom is upstairs.
+living room | noun | phòng khách | We watch TV in the living room.
+door | noun | cửa ra vào | Close the door, please.
+window | noun | cửa sổ | Open the window.
+wall | noun | bức tường | There is a picture on the wall.
+floor | noun | sàn nhà; tầng | I live on the third floor.
+table | noun | cái bàn | The book is on the table.
+chair | noun | cái ghế | Sit on the chair.
+bed | noun | cái giường | I go to bed at 10.
+sofa | noun | ghế sô-pha | The cat is on the sofa.
+lamp | noun | cái đèn | Turn on the lamp.
+key | noun | chìa khoá | I lost my key.
+box | noun | cái hộp | Put it in the box.
+bag | noun | cái túi, cặp | My bag is heavy.
+phone | noun | điện thoại | My phone is new.
+computer | noun | máy tính | I use a computer at work.
+television | noun | tivi | We watch television at night.
+clock | noun | đồng hồ (treo tường) | The clock is on the wall.
+picture | noun | bức tranh, ảnh | Look at this picture.
+garden | noun | khu vườn | We grow flowers in the garden.
+cup | noun | cái cốc, tách | A cup of tea, please.
+glass | noun | cái ly; kính | A glass of water.
+plate | noun | cái đĩa | Put the food on a plate.
+bottle | noun | cái chai | A bottle of milk.
+money | noun | tiền | I don't have much money.
+school | noun | trường học | I walk to school.
+class | noun | lớp học | My class has 30 students.
+classroom | noun | phòng học | Our classroom is big.
+lesson | noun | bài học | The lesson starts at 8.
+homework | noun | bài tập về nhà | I do my homework after dinner.
+book | noun | quyển sách | I am reading a book.
+pen | noun | bút mực | Can I borrow your pen?
+pencil | noun | bút chì | Write with a pencil.
+paper | noun | giấy | I need a piece of paper.
+desk | noun | bàn học | My desk is near the window.
+test | noun | bài kiểm tra | We have a test tomorrow.
+exam | noun | kỳ thi | I passed the exam.
+question | noun | câu hỏi | Can I ask a question?
+answer | noun / verb | câu trả lời; trả lời | Answer the question.
+word | noun | từ | I learn ten new words a day.
+English | noun | tiếng Anh | I study English.
+learn | verb | học, học hỏi | I want to learn English.
+study | verb | học (bài) | I study every evening.
+teach | verb | dạy | She teaches maths.
+read | verb | đọc | I read the news.
+write | verb | viết | Write your name here.
+listen | verb | nghe | Listen to the teacher.
+speak | verb | nói (một ngôn ngữ) | Can you speak English?
+say | verb | nói | What did you say?
+tell | verb | kể, bảo | Tell me a story.
+talk | verb | nói chuyện | We talk every day.
+ask | verb | hỏi | Ask your teacher.
+spell | verb | đánh vần | How do you spell your name?
+understand | verb | hiểu | I don't understand.
+know | verb | biết | I know the answer.
+think | verb | nghĩ | I think it is a good idea.
+remember | verb | nhớ | Remember to call me.
+forget | verb | quên | Don't forget your key.
+mean | verb | có nghĩa là | What does this word mean?
+go | verb | đi | I go to work by bus.
+come | verb | đến | Come here, please.
+get | verb | nhận được; trở nên | I get a lot of emails.
+make | verb | làm, tạo ra | She makes cakes.
+do | verb | làm | I do my homework.
+have | verb | có | I have a dog.
+take | verb | cầm, lấy; đi (xe) | Take an umbrella.
+give | verb | đưa, cho | Give me the book.
+put | verb | đặt, để | Put your bag here.
+see | verb | nhìn thấy | I can see the sea.
+look | verb | nhìn | Look at the board.
+watch | verb / noun | xem; đồng hồ đeo tay | I watch TV at night.
+hear | verb | nghe thấy | I can hear music.
+feel | verb | cảm thấy | I feel happy.
+want | verb | muốn | I want a new phone.
+need | verb | cần | I need help.
+like | verb | thích | I like music.
+love | verb / noun | yêu; tình yêu | I love my family.
+hate | verb | ghét | I hate rainy days.
+help | verb / noun | giúp đỡ; sự giúp đỡ | Can you help me?
+work | verb / noun | làm việc; công việc | I work in an office.
+play | verb | chơi | Children play in the park.
+live | verb | sống | I live in Da Nang.
+stay | verb | ở lại | Stay at home today.
+leave | verb | rời đi; để lại | I leave home at 7.
+arrive | verb | đến nơi | The train arrives at 9.
+walk | verb / noun | đi bộ | I walk to the park.
+run | verb | chạy | I run every morning.
+sit | verb | ngồi | Sit down, please.
+stand | verb | đứng | Stand up, please.
+sleep | verb / noun | ngủ; giấc ngủ | I sleep eight hours.
+wake up | phrasal verb | thức dậy | I wake up at 6.
+open | verb / adjective | mở; đang mở | Open your books.
+close | verb / adjective | đóng; gần | Close the window. / The shop is close to my house.
+start | verb | bắt đầu | The film starts at 8.
+finish | verb | kết thúc, làm xong | I finish work at 5.
+stop | verb | dừng lại | Stop the car!
+wait | verb | chờ đợi | Wait for me.
+try | verb | thử, cố gắng | Try again.
+use | verb | sử dụng | Can I use your phone?
+buy | verb | mua | I buy fruit at the market.
+sell | verb | bán | They sell old books.
+pay | verb | trả tiền | I pay by card.
+cost | verb / noun | có giá; chi phí | How much does it cost?
+find | verb | tìm thấy | I can't find my phone.
+lose | verb | làm mất; thua | I often lose my keys.
+win | verb | chiến thắng | Our team won the game.
+bring | verb | mang đến | Bring your book tomorrow.
+carry | verb | mang, xách | I carry a heavy bag.
+send | verb | gửi | Send me a message.
+call | verb / noun | gọi điện; gọi | Call me tonight.
+meet | verb | gặp | Nice to meet you.
+visit | verb | thăm | I visit my grandparents.
+travel | verb | đi du lịch, di chuyển | I love to travel.
+drive | verb | lái xe | My father drives to work.
+ride | verb | đi (xe đạp, xe máy), cưỡi | I ride my bike to school.
+swim | verb | bơi | I can swim.
+dance | verb | nhảy, khiêu vũ | She dances well.
+sing | verb | hát | He sings in a band.
+draw | verb | vẽ | I like to draw animals.
+wash | verb | rửa, giặt | Wash your hands.
+clean | verb / adjective | lau dọn; sạch | Clean your room.
+cut | verb | cắt | Cut the bread.
+build | verb | xây dựng | They build houses.
+grow | verb | lớn lên; trồng | Children grow fast.
+change | verb / noun | thay đổi; sự thay đổi | The weather changes quickly.
+move | verb | di chuyển; chuyển nhà | We moved to Hue last year.
+turn | verb | rẽ; xoay | Turn left here.
+show | verb | cho xem, chỉ | Show me your photos.
+choose | verb | chọn | Choose one answer.
+decide | verb | quyết định | I decided to study abroad.
+plan | verb / noun | lên kế hoạch; kế hoạch | What is your plan?
+hope | verb / noun | hy vọng | I hope you are well.
+believe | verb | tin tưởng | I believe you.
+agree | verb | đồng ý | I agree with you.
+enjoy | verb | thích thú, tận hưởng | I enjoy reading.
+laugh | verb | cười (thành tiếng) | We laughed a lot.
+smile | verb / noun | mỉm cười; nụ cười | She has a nice smile.
+cry | verb | khóc | The baby is crying.
+fall | verb | ngã, rơi | Be careful, don't fall.
+catch | verb | bắt, bắt kịp | Catch the ball!
+throw | verb | ném | Throw the ball to me.
+hold | verb | cầm, giữ | Hold my hand.
+pull | verb | kéo | Pull the door.
+push | verb | đẩy | Push the button.
+fly | verb | bay | Birds can fly.
+happen | verb | xảy ra | What happened?
+become | verb | trở thành | She became a doctor.
+seem | verb | có vẻ như | He seems tired.

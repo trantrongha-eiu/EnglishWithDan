@@ -3,6 +3,7 @@
 const mongoose = require('mongoose');
 const vocabBookService = require('../services/vocabBookService');
 const streakBonusService = require('../services/streakBonusService');
+const vocabDailyService = require('../services/vocabDailyService');
 
 function guard(handler) {
   return async (req, res) => {
@@ -15,11 +16,11 @@ function guard(handler) {
   };
 }
 
-// IELTS 6+ / 7+ (utils/levelVocabBooks.js): the word list is the site's
-const LEVEL_LOCK_MSG = 'Sổ IELTS 6+ / 7+ là sổ cố định của hệ thống — không thêm, sửa, xoá hay chuyển từ được. Bạn chỉ cần luyện tập mỗi ngày, hệ thống tự đánh giá mức độ nhớ của từng từ.';
+// Level books (utils/levelVocabBooks.js): the word list is the site's
+const LEVEL_LOCK_MSG = 'Các sổ IELTS 0–4.0 / 4–6+ / 6–7+ là sổ cố định của hệ thống — không thêm, sửa, xoá hay chuyển từ được. Bạn chỉ cần học phiên mỗi ngày, hệ thống tự chấm mức độ nhớ của từng từ.';
 const isLevelLocked = (r) => !!r && (r.status === 'level_book' || r.status2 === 'level_book');
 const levelLocked = (res) => res.status(403).json({ success: false, levelBook: true, message: LEVEL_LOCK_MSG });
-const RESERVED_NAME_MSG = 'Tên này dành cho các sổ mặc định (Sổ Reading, Listening, Writing, Speaking, Tổng hợp, IELTS 6+ / 7+) — hãy đặt tên khác';
+const RESERVED_NAME_MSG = 'Tên này dành cho các sổ mặc định (Sổ Reading, Listening, Writing, Speaking, Tổng hợp, IELTS 0–4.0 / 4–6+ / 6–7+) — hãy đặt tên khác';
 
 exports.listBooks = guard(async (req, res) => {
   const books = await vocabBookService.listBooks(req.user);
@@ -173,7 +174,7 @@ exports.moveAllWords = guard(async (req, res) => {
 exports.updateBook = guard(async (req, res) => {
   const book = await vocabBookService.updateBook(req.params.id, req.user._id, req.body);
   if (!book) return res.status(404).json({ success: false, message: 'Không tìm thấy sổ' });
-  if (isLevelLocked(book)) return res.status(403).json({ success: false, levelBook: true, message: 'Sổ IELTS 6+ / 7+ là sổ cố định — không đổi tên hay biểu tượng được.' });
+  if (isLevelLocked(book)) return res.status(403).json({ success: false, levelBook: true, message: 'Các sổ IELTS 0–4.0 / 4–6+ / 6–7+ là sổ cố định — không đổi tên hay biểu tượng được.' });
   if (book.status === 'default_rename') return res.status(400).json({ success: false, message: 'Không thể đổi tên sổ mặc định' });
   if (book.status === 'reserved_name') return res.status(400).json({ success: false, message: RESERVED_NAME_MSG });
   res.json({ success: true, book });
@@ -277,4 +278,75 @@ exports.deleteWords = guard(async (req, res) => {
   if (isLevelLocked(result)) return levelLocked(res);
   if (result.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy' });
   res.json({ success: true, message: `Đã xoá ${safeWordIds.length} từ` });
+});
+
+// ── 📅 Học từ vựng bắt buộc (services/vocabDailyService.js) ──
+const DAILY_ERRORS = {
+  not_found:    [404, 'Không tìm thấy phiên học'],
+  closed:       [409, 'Phiên học này đã kết thúc'],
+  expired:      [409, 'Phiên học của ngày hôm trước đã đóng — bắt đầu phiên mới nhé'],
+  review_first: [409, 'Hãy ôn lại các từ sai của phiên trước trước đã'],
+  learn_first:  [409, 'Hãy học từ mới này trước khi làm bài kiểm tra'],
+  test_first:   [409, 'Làm xong bài kiểm tra từ mới trước, rồi mới làm lại các câu sai'],
+  bad_choice:   [400, 'Câu trả lời không hợp lệ'],
+  no_book:      [404, 'Không tìm thấy sổ từ vựng'],
+};
+const dailyError = (res, status) => {
+  const [code, message] = DAILY_ERRORS[status] || [400, 'Không thực hiện được'];
+  return res.status(code).json({ success: false, code: status, message });
+};
+
+// GET /daily/gate — light check for the page guards / nav lock icons
+exports.dailyGate = guard(async (req, res) => {
+  const gate = await vocabDailyService.gateFor(req.user);
+  res.json({ success: true, locked: !!gate.locked, required: !!gate.required, completed: gate.completed || 0, need: gate.need || 0, nextSessionAt: gate.nextSessionAt || null, book: gate.key || null });
+});
+
+exports.dailyStatus = guard(async (req, res) => {
+  res.json({ success: true, ...(await vocabDailyService.status(req.user)) });
+});
+
+// POST /daily/start { book?: 'ielts4'|'ielts6'|'ielts7', extra?: bool }
+exports.dailyStart = guard(async (req, res) => {
+  const { book, extra } = req.body || {};
+  const r = await vocabDailyService.start(req.user, { book: typeof book === 'string' ? book : undefined, extra: extra === true });
+  if (r.status === 'ok') return res.json({ success: true, session: r.session });
+  if (r.status === 'wait' || r.status === 'done_today') return res.json({ success: true, session: null, ...r });
+  return dailyError(res, r.status);
+});
+
+exports.dailySession = guard(async (req, res) => {
+  const session = await vocabDailyService.getSession(req.user, req.params.id);
+  if (!session) return dailyError(res, 'not_found');
+  res.json({ success: true, session });
+});
+
+// POST /daily/session/:id/seen { wordIds: [...] }
+exports.dailySeen = guard(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return dailyError(res, 'not_found');
+  const r = await vocabDailyService.markSeen(req.user, req.params.id, (req.body || {}).wordIds);
+  if (r.status !== 'ok') return dailyError(res, r.status);
+  res.json({ success: true, ...r });
+});
+
+// POST /daily/session/:id/answer { qid, choice } | { qid, text } — graded here
+exports.dailyAnswer = guard(async (req, res) => {
+  const { qid, choice, text } = req.body || {};
+  const r = await vocabDailyService.answer(req.user, req.params.id, { qid, choice, text });
+  if (r.status !== 'ok') return dailyError(res, r.status);
+  // a finished session counts for the streak / vocab activity, from the
+  // server's own numbers
+  if (r.completed && !r.repeat) {
+    const answered = r.session.counts.answered;
+    r.practice = await vocabBookService.completePractice(req.user, {
+      wordsAnswered: Math.max(1, answered), correctAnswered: r.session.counts.correct, sessionId: String(r.session._id),
+    }).catch(() => null);
+  }
+  res.json({ success: true, ...r, status: undefined });
+});
+
+exports.dailyWord = guard(async (req, res) => {
+  const r = await vocabDailyService.wordHistory(req.user, req.params.bookId, req.params.wordId);
+  if (!r) return dailyError(res, 'not_found');
+  res.json({ success: true, ...r });
 });

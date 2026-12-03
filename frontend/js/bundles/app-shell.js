@@ -1414,6 +1414,7 @@
     { href: 'app/dashboard',       icon: 'fa-layer-group', label: 'Vocab',
       children: [
         { href: 'app/dashboard',                   icon: 'fa-layer-group', label: 'Sổ từ vựng' },
+        { href: 'app/vocab-daily',                 icon: 'fa-calendar-check', label: 'Học từ vựng mỗi ngày' },
         { href: 'app/dashboard/paraphrase',        icon: 'fa-graduation-cap', label: 'Học Paraphrase' },
         { href: 'app/dashboard/topics',            icon: 'fa-shapes',      label: 'Học Vocab Topics' },
       ]

@@ -1,0 +1,517 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import LevelBadge from '../components/LevelBadge';
+import MemeImg from '../components/MemeImg';
+import { playSound, prefetchAudio, speakWord } from '../utils/vocab';
+import { resultImage, siteToast, spawnConfetti, useLeaveWarning, showBadges } from '../utils/shell';
+import { LEVELS, STEPS, dailyApi, levelName, whenText } from '../utils/vocabDaily';
+
+// 📅 Học từ vựng bắt buộc — /app/vocab-daily (backend services/vocabDailyService.js).
+// Home: today's 2 sessions on the student's band book, the "giờ vàng" (words
+// due by memory level), the 5-level distribution, other books, history.
+// Session: ① review last session's mistakes + due words → ② learn the new
+// words → ③ test them → ④ redo every miss. All grading is on the server.
+
+const badgeOf = (b) => ({ levelBook: b.key || b.levelKey, levelBadge: b.badge });
+
+export default function VocabDaily() {
+  const [params, setParams] = useSearchParams();
+  const [status, setStatus] = useState(null);
+  const [error, setError] = useState('');
+  const [session, setSession] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+
+  const load = useCallback(() => dailyApi.status().then((st) => {
+    setStatus(st);
+    setError('');
+  }).catch((e) => {
+    setError(e.body?.requiresPremium ? 'premium' : (e.message || 'Không tải được'));
+  }), []);
+
+  useEffect(() => {
+    let alive = true;
+    dailyApi.status().then((st) => { if (alive) setStatus(st); })
+      .catch((e) => { if (alive) setError(e.body?.requiresPremium ? 'premium' : (e.message || 'Không tải được')); });
+    return () => { alive = false; };
+  }, []);
+
+  const start = useCallback(async (book, extra = false) => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const r = await dailyApi.start({ book, extra });
+      if (r.session) {
+        setSession(r.session);
+        setParams(p => { p.set('s', r.session._id); return p; }, { replace: true });
+      } else {
+        setNotice(r);
+      }
+    } catch (e) {
+      siteToast(e.message || 'Không bắt đầu được', 'error');
+    } finally {
+      setBusy(false);
+    }
+  }, [setParams]);
+
+  // ?s=<id> reopens a session after a reload; ?go=1 starts today's at once
+  const sid = params.get('s');
+  const go = params.get('go');
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !status) return;
+    opened.current = true;
+    if (sid) {
+      dailyApi.session(sid).then(r => { if (r.session?.status === 'active') setSession(r.session); }).catch(() => {});
+    } else if (go && (status.today.available || status.active.length)) {
+      dailyApi.start({ book: params.get('book') || undefined }).then((r) => {
+        if (!r.session) return;
+        setSession(r.session);
+        setParams(p => { p.set('s', r.session._id); p.delete('go'); return p; }, { replace: true });
+      }).catch(() => {});
+    }
+  }, [status, sid, go, params, setParams]);
+
+  const exit = useCallback(() => {
+    setSession(null);
+    setParams(p => { p.delete('s'); p.delete('go'); return p; }, { replace: true });
+    load();
+  }, [load, setParams]);
+
+  if (error === 'premium') {
+    return (
+      <div className="vd-page"><div className="vd-card vd-empty">
+        <h2>📅 Học từ vựng mỗi ngày</h2>
+        <p>Tính năng này dành cho tài khoản Premium.</p>
+        <button type="button" className="btn btn-primary" onClick={() => window.openUpgradeModal?.()}>Nâng cấp Premium</button>
+      </div></div>
+    );
+  }
+  if (error) return <div className="vd-page"><div className="vd-card vd-empty">{error} <button type="button" className="btn btn-ghost btn-sm" onClick={load}>Thử lại</button></div></div>;
+  if (!status) return <div className="route-loading">Đang tải…</div>;
+  if (session) return <SessionRunner initial={session} onExit={exit} />;
+  return <DailyHome status={status} busy={busy} notice={notice} onStart={start} />;
+}
+
+/* ───────────────────────── Home ───────────────────────── */
+
+function DailyHome({ status, busy, notice, onStart }) {
+  const { assigned, today, books, history, settings, carryCount, active } = status;
+  const mine = books.find(b => b.key === assigned.key) || {};
+  const others = books.filter(b => b.key !== assigned.key);
+  const activeMine = active.find(a => a.levelKey === assigned.key);
+  const done = today.completed >= today.need;
+
+  let headline;
+  let action;
+  if (activeMine) {
+    headline = 'Bạn đang có một phiên học dở — học tiếp nhé!';
+    action = <button type="button" className="btn btn-primary vd-go" disabled={busy} onClick={() => onStart(assigned.key, !activeMine.counted)}><i className="fas fa-play" /> Học tiếp</button>;
+  } else if (done) {
+    headline = `Tuyệt vời! Hôm nay bạn đã xong ${today.need}/${today.need} phiên 🎉`;
+    action = <button type="button" className="btn btn-ghost vd-go" disabled={busy} onClick={() => onStart(assigned.key, true)}><i className="fas fa-plus" /> Học thêm (không bắt buộc)</button>;
+  } else if (today.available) {
+    headline = today.completed === 0
+      ? `Bắt đầu phiên 1 hôm nay: ôn ${carryCount} từ sai + ${settings.newPerSession} từ mới`
+      : `Đến giờ phiên ${today.completed + 1}: ôn ${carryCount} từ sai phiên trước + ${settings.newPerSession} từ mới`;
+    action = <button type="button" className="btn btn-primary vd-go" disabled={busy} onClick={() => onStart(assigned.key)}><i className="fas fa-play" /> Bắt đầu phiên {today.completed + 1}</button>;
+  } else {
+    headline = `Phiên ${today.completed + 1} mở lúc ${whenText(today.nextSessionAt)} — nghỉ ngơi rồi quay lại nhé`;
+    action = <button type="button" className="btn btn-ghost vd-go" disabled={busy} onClick={() => onStart(assigned.key, true)}><i className="fas fa-plus" /> Học thêm trong lúc chờ</button>;
+  }
+
+  return (
+    <div className="vd-page">
+      <section className={`vd-card vd-hero lvl-${assigned.key}`}>
+        <div className="vd-hero-top">
+          <LevelBadge book={badgeOf(assigned)} size="lg" />
+          <div className="vd-hero-title">
+            <h1>📅 Học từ vựng mỗi ngày</h1>
+            <div className="vd-hero-sub">
+              Sổ <b>{assigned.name}</b> · dành cho band {assigned.band}
+              {assigned.targetBand ? <> · mục tiêu của bạn: <b>{assigned.targetBand}</b></> : <> · <Link to="/profile">đặt band mục tiêu</Link> để chọn đúng sổ</>}
+            </div>
+          </div>
+        </div>
+        <div className="vd-today">
+          {Array.from({ length: today.need }, (_, i) => {
+            const s = today.sessions.find(x => x.sessionNumber === i + 1);
+            return (
+              <div key={i} className={`vd-dot${s ? ' is-done' : ''}`}>
+                <span>{s ? '✓' : i + 1}</span>
+                <small>{s ? `Phiên ${i + 1} · ${whenText(s.completedAt)}` : `Phiên ${i + 1}`}</small>
+              </div>
+            );
+          })}
+          <div className="vd-today-count"><b>{Math.min(today.completed, today.need)}/{today.need}</b> phiên hôm nay</div>
+        </div>
+        <div className="vd-headline">{headline}</div>
+        {today.locked && (
+          <div className="vd-lock"><i className="fas fa-lock" /> Reading, Listening, Writing, Speaking và Mock Test đang khóa — học xong phiên này sẽ tự mở.</div>
+        )}
+        {today.required && !today.locked && !done && today.completed > 0 && (
+          <div className="vd-lock is-soft"><i className="fas fa-unlock" /> Đã mở các bài khác. Phiên {today.completed + 1} sẽ khóa lại các bài lúc {whenText(today.nextSessionAt)} cho tới khi bạn học xong.</div>
+        )}
+        {notice?.status === 'wait' && <div className="vd-note">Phiên tiếp theo mở lúc {whenText(notice.nextSessionAt)} (cách phiên trước ít nhất {settings.minGapHours} tiếng).</div>}
+        <div className="vd-actions">{action}</div>
+        <div className="vd-rules">
+          Mỗi ngày <b>{settings.sessionsPerDay} phiên</b>, cách nhau ít nhất <b>{settings.minGapHours} tiếng</b>. Mỗi phiên: ① ôn lại từ sai của phiên trước + từ đến “giờ vàng” → ② học <b>{settings.newPerSession} từ mới</b> → ③ kiểm tra → ④ làm lại câu sai đến khi đúng.
+        </div>
+      </section>
+
+      <GoldenTime book={mine} carryCount={carryCount} />
+      <LevelChart book={mine} />
+
+      {others.length > 0 && (
+        <section className="vd-card">
+          <h2 className="vd-h2">📚 Học thêm sổ khác</h2>
+          <p className="vd-muted">Không tính vào yêu cầu mỗi ngày — dùng khi bạn muốn học thêm hoặc ôn lại.</p>
+          <div className="vd-books">
+            {others.map(b => (
+              <div key={b.key} className={`vd-book lvl-${b.key}`}>
+                <LevelBadge book={badgeOf(b)} />
+                <div className="vd-book-body">
+                  <b>{b.name}</b>
+                  <span className="vd-muted">band {b.band} · {b.started || 0}/{b.total || 0} từ đã học · {b.dueNow || 0} đến hạn</span>
+                </div>
+                <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => onStart(b.key, true)}>Học thêm</button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <History history={history} books={books} />
+    </div>
+  );
+}
+
+function GoldenTime({ book, carryCount }) {
+  const due = book.dueByLevel || [0, 0, 0, 0, 0];
+  return (
+    <section className="vd-card vd-golden">
+      <div className="vd-golden-head">
+        <h2 className="vd-h2">⏰ Giờ vàng hôm nay</h2>
+        <div className="vd-golden-big"><b>{book.dueToday || 0}</b> từ đến hạn ôn</div>
+      </div>
+      <div className="vd-golden-row">
+        <div className="vd-stat"><b>{carryCount || 0}</b><span>từ sai phiên trước</span></div>
+        <div className="vd-stat"><b>{book.dueNow || 0}</b><span>cần ôn ngay</span></div>
+        <div className="vd-stat"><b>{book.overdue || 0}</b><span>quá hạn &gt; 1 ngày</span></div>
+        <div className="vd-stat"><b>{book.nextReviewAt ? whenText(book.nextReviewAt) : '—'}</b><span>lượt ôn kế tiếp</span></div>
+      </div>
+      <div className="vd-due-levels">
+        {LEVELS.map((l, i) => (
+          <span key={l.n} className="vd-chip" style={{ '--c': l.color }}>
+            <i>L{l.n}</i> {l.name}: <b>{due[i]}</b>
+          </span>
+        ))}
+      </div>
+      <p className="vd-muted">Ưu tiên ôn: từ sai phiên trước → từ cấp thấp (L1, L2…) → từ quá hạn lâu nhất. Từ chưa tới hạn không bị bắt ôn lại.</p>
+    </section>
+  );
+}
+
+function LevelChart({ book }) {
+  const by = book.byLevel || [0, 0, 0, 0, 0];
+  const max = Math.max(1, ...by, book.fresh || 0);
+  return (
+    <section className="vd-card">
+      <h2 className="vd-h2">🧠 5 cấp độ ghi nhớ · {book.name}</h2>
+      <div className="vd-levels">
+        {LEVELS.map((l, i) => (
+          <div key={l.n} className="vd-level">
+            <div className="vd-level-bar"><span style={{ height: `${Math.round((by[i] / max) * 100)}%`, background: l.color }} /></div>
+            <b>{by[i]}</b>
+            <span className="vd-level-name">L{l.n} · {l.name}</span>
+            <span className="vd-muted vd-level-wait">ôn sau {l.wait}</span>
+          </div>
+        ))}
+        <div className="vd-level is-fresh">
+          <div className="vd-level-bar"><span style={{ height: `${Math.round(((book.fresh || 0) / max) * 100)}%` }} /></div>
+          <b>{book.fresh || 0}</b>
+          <span className="vd-level-name">Chưa học</span>
+          <span className="vd-muted vd-level-wait">{book.total || 0} từ cả sổ</span>
+        </div>
+      </div>
+      <p className="vd-muted">Trả lời đúng khi đến hạn: lên 1 cấp. Trả lời sai: xuống 1–2 cấp và ôn lại sau 10 phút. Cấp 5 vẫn được kiểm tra định kỳ để không quên.
+        {book.bookId && <> <Link to={`/dashboard/book/${book.bookId}`}>Xem cấp độ từng từ →</Link></>}
+      </p>
+    </section>
+  );
+}
+
+function History({ history, books }) {
+  if (!history?.length) return null;
+  const nameOf = (k) => books.find(b => b.key === k)?.name || k;
+  return (
+    <section className="vd-card">
+      <h2 className="vd-h2">🗓️ Lịch sử phiên học</h2>
+      <div className="vd-table-wrap">
+        <table className="vd-table">
+          <thead><tr><th>Ngày</th><th>Phiên</th><th>Sổ</th><th>Từ mới</th><th>Ôn</th><th>Đúng / Sai</th><th>Từ sai mang sang</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            {history.map(h => (
+              <tr key={h._id}>
+                <td>{h.studyDate.split('-').reverse().join('/')}</td>
+                <td>{h.counted ? `Phiên ${h.sessionNumber}` : 'Học thêm'}</td>
+                <td>{nameOf(h.levelKey)}</td>
+                <td>{h.fresh}</td>
+                <td>{h.reviewed}</td>
+                <td><span className="vd-ok">{h.correct}</span> / <span className="vd-bad">{h.wrong}</span></td>
+                <td>{h.status === 'completed' ? h.carry : '—'}</td>
+                <td>{h.status === 'completed' ? '✅ Xong' : h.status === 'active' ? '⏳ Đang học' : '⏹️ Bỏ dở'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────────────────── Session ───────────────────────── */
+
+function SessionRunner({ initial, onExit }) {
+  const navigate = useNavigate();
+  const [s, setS] = useState(initial);
+  const [result, setResult] = useState(null); // feedback of the last answer
+  const [sending, setSending] = useState(false);
+  const [final, setFinal] = useState(null);
+  useLeaveWarning(s.status === 'active');
+
+  useEffect(() => { prefetchAudio(s.learn.map(c => c.word)); }, [s._id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const all = [...s.review, ...s.test, ...s.retry];
+  const answered = all.filter(q => q.answered).length + (s.seenIds?.length || 0);
+  const total = all.length + s.learn.length;
+  const pct = total ? Math.round((answered / total) * 100) : 0;
+
+  const pool = s.step === 'review' ? s.review : s.step === 'test' ? s.test : s.step === 'retry' ? s.retry : [];
+  const current = result ? result.question : pool.find(q => !q.answered);
+
+  async function submit(body) {
+    if (sending) return;
+    setSending(true);
+    try {
+      const r = await dailyApi.answer(s._id, { qid: current.qid, ...body });
+      playSound(r.correct ? 'correct' : 'wrong');
+      setResult(r);
+      if (r.newlyUnlocked?.length) showBadges({ newlyUnlocked: r.newlyUnlocked });
+      if (r.completed) setFinal(r);
+    } catch (e) {
+      if (e.body?.code === 'expired') { siteToast(e.message, 'warning'); onExit(); return; }
+      siteToast(e.message || 'Không gửi được câu trả lời', 'error');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function next() {
+    if (!result) return;
+    setS(result.session);
+    setResult(null);
+  }
+
+  if (s.status === 'completed' && !result) return <DoneScreen s={s} final={final} onExit={onExit} onHome={() => navigate('/dashboard')} />;
+
+  return (
+    <div className="vd-page vd-run">
+      <div className="vd-run-head">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onExit}><i className="fas fa-arrow-left" /> Thoát</button>
+        <div className="vd-run-title">
+          <LevelBadge book={{ levelBook: s.levelKey, levelBadge: s.badge }} />
+          <span>{s.bookName} · {s.counted ? `Phiên ${s.sessionNumber} hôm nay` : 'Học thêm'}</span>
+        </div>
+        <span className="vd-run-pct">{pct}%</span>
+      </div>
+      <div className="vd-progress"><span style={{ width: `${pct}%` }} /></div>
+      <ol className="vd-steps">
+        {STEPS.map((st, i) => {
+          const idx = STEPS.findIndex(x => x.key === s.step);
+          const empty = (st.key === 'review' && !s.review.length) || (st.key === 'learn' && !s.learn.length) || (st.key === 'test' && !s.test.length);
+          return <li key={st.key} className={`${i < idx || empty ? 'is-done' : ''}${st.key === s.step ? ' is-now' : ''}`}><span>{i + 1}</span>{st.label}</li>;
+        })}
+      </ol>
+
+      {s.step === 'learn' && !result
+        ? <LearnCards s={s} onSeen={setS} />
+        : current && <QuestionCard key={current.qid} q={current} result={result} sending={sending} onSubmit={submit} onNext={next} step={s.step} />}
+    </div>
+  );
+}
+
+function LearnCards({ s, onSeen }) {
+  const seen = useMemo(() => new Set(s.seenIds || []), [s.seenIds]);
+  const firstUnseen = Math.max(0, s.learn.findIndex(c => !seen.has(String(c.wordId))));
+  const [i, setI] = useState(firstUnseen);
+  const [saving, setSaving] = useState(false);
+  const pending = useRef(new Set());
+  const card = s.learn[i];
+
+  useEffect(() => { if (card) speakWord(card.word); }, [card?.wordId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function flush(final) {
+    const ids = [...pending.current];
+    if (!ids.length && !final) return;
+    pending.current = new Set();
+    try {
+      await dailyApi.seen(s._id, ids);
+      if (final) onSeen((await dailyApi.session(s._id)).session);
+    } catch (e) {
+      ids.forEach(id => pending.current.add(id));
+      siteToast(e.message || 'Không lưu được', 'error');
+    }
+  }
+
+  async function forward() {
+    pending.current.add(String(card.wordId));
+    if (i >= s.learn.length - 1) {
+      setSaving(true);
+      await flush(true);
+      setSaving(false);
+      return;
+    }
+    if (pending.current.size >= 5) flush(false);
+    setI(i + 1);
+  }
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Enter' || e.key === 'ArrowRight') forward();
+      else if (e.key === 'ArrowLeft' && i > 0) setI(i - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  if (!card) return null;
+  return (
+    <div className="vd-card vd-learn">
+      <div className="vd-learn-count">Từ mới {i + 1}/{s.learn.length}</div>
+      <div className="vd-learn-word">
+        {card.word}
+        <button type="button" className="vd-audio" onClick={() => speakWord(card.word)} aria-label="Nghe"><i className="fas fa-volume-up" /></button>
+      </div>
+      {(card.phonetic || card.partOfSpeech) && <div className="vd-learn-meta">{card.phonetic} {card.partOfSpeech && <i>({card.partOfSpeech})</i>}</div>}
+      <div className="vd-learn-meaning">{card.meaning}</div>
+      {card.example && <div className="vd-learn-example">“{card.example}”</div>}
+      <div className="vd-learn-nav">
+        <button type="button" className="btn btn-ghost" disabled={i === 0} onClick={() => setI(i - 1)}><i className="fas fa-arrow-left" /> Trước</button>
+        <button type="button" className="btn btn-primary" disabled={saving} onClick={forward}>
+          {i >= s.learn.length - 1 ? <>Làm bài kiểm tra <i className="fas fa-check" /></> : <>Đã nhớ, tiếp <i className="fas fa-arrow-right" /></>}
+        </button>
+      </div>
+      <div className="vd-learn-dots">{s.learn.map((c, k) => <span key={c.wordId} className={k === i ? 'is-now' : k < i || seen.has(String(c.wordId)) ? 'is-seen' : ''} />)}</div>
+    </div>
+  );
+}
+
+const PHASE_LABEL = { review: 'Từ sai phiên trước', due: 'Giờ vàng · đến hạn ôn', test: 'Kiểm tra từ mới', retry: 'Làm lại câu sai' };
+
+function QuestionCard({ q, result, sending, onSubmit, onNext }) {
+  const [text, setText] = useState('');
+  const inputRef = useRef(null);
+  const nextRef = useRef(null);
+
+  useEffect(() => {
+    if (q.kind === 'listen' && !result) speakWord(q.audio);
+    if (q.kind === 'type' && !result) inputRef.current?.focus();
+  }, [q.qid]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!result) return undefined;
+    nextRef.current?.focus();
+    const t = result.correct ? setTimeout(onNext, 1100) : null;
+    return () => t && clearTimeout(t);
+  }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (result) { if (e.key === 'Enter') { e.preventDefault(); onNext(); } return; }
+      if (q.kind !== 'type' && /^[1-4]$/.test(e.key) && q.options[Number(e.key) - 1] != null) onSubmit({ choice: Number(e.key) - 1 });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const prompt = {
+    meaning: <><div className="vd-q-label">Chọn nghĩa đúng của từ</div><div className="vd-q-word">{q.word} <button type="button" className="vd-audio" onClick={() => speakWord(q.word)}><i className="fas fa-volume-up" /></button></div>{q.phonetic && <div className="vd-learn-meta">{q.phonetic}</div>}</>,
+    listen: <><div className="vd-q-label">Nghe và chọn nghĩa đúng</div><button type="button" className="vd-listen" onClick={() => speakWord(q.audio)}><i className="fas fa-volume-up" /></button></>,
+    word: <><div className="vd-q-label">Chọn từ tiếng Anh có nghĩa</div><div className="vd-q-meaning">{q.meaning}</div></>,
+    type: <><div className="vd-q-label">Gõ từ tiếng Anh có nghĩa</div><div className="vd-q-meaning">{q.meaning}</div><div className="vd-q-hint">{q.hint}{q.partOfSpeech && <i> ({q.partOfSpeech})</i>}</div></>,
+  }[q.kind];
+
+  const right = result?.answer;
+  return (
+    <div className={`vd-card vd-q${result ? (result.correct ? ' is-right' : ' is-wrong') : ''}`}>
+      <div className={`vd-q-phase ph-${q.phase}`}>{PHASE_LABEL[q.phase]}</div>
+      {prompt}
+      {q.kind === 'type' ? (
+        <form className="vd-type" onSubmit={(e) => { e.preventDefault(); if (!result && text.trim()) onSubmit({ text }); }}>
+          <input ref={inputRef} value={result ? (result.question.given || '') : text} onChange={(e) => setText(e.target.value)} disabled={!!result || sending}
+            autoComplete="off" autoCapitalize="off" spellCheck="false" placeholder="Gõ từ…" />
+          {!result && <button type="submit" className="btn btn-primary" disabled={sending || !text.trim()}>Kiểm tra</button>}
+        </form>
+      ) : (
+        <div className="vd-options">
+          {q.options.map((o, i) => {
+            let cls = '';
+            if (result) {
+              if (o === right) cls = ' is-right';
+              else if (o === result.question.given) cls = ' is-wrong';
+            }
+            return (
+              <button type="button" key={i} className={`vd-opt${cls}`} disabled={!!result || sending} onClick={() => onSubmit({ choice: i })}>
+                <span className="vd-opt-key">{i + 1}</span>{o}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {result && (
+        <div className="vd-feedback">
+          <div className="vd-feedback-main">
+            {result.correct ? '✅ Chính xác!' : <>❌ Chưa đúng — đáp án: <b>{result.word.word}</b> = {result.word.meaning}</>}
+          </div>
+          {result.levelFrom !== result.levelTo
+            ? <div className="vd-feedback-level">Cấp độ: {levelName(result.levelFrom)} → <b>L{result.levelTo} · {levelName(result.levelTo)}</b></div>
+            : q.phase !== 'retry' && result.levelTo > 0 && <div className="vd-feedback-level">Giữ ở L{result.levelTo} · {levelName(result.levelTo)}{result.correct ? ' (chưa tới hạn ôn)' : ''}</div>}
+          {!result.correct && <div className="vd-muted">Từ này sẽ được hỏi lại ở cuối phiên và ở đầu phiên sau.</div>}
+          {result.word.example && <div className="vd-learn-example">“{result.word.example}”</div>}
+          <button type="button" ref={nextRef} className="btn btn-primary" onClick={onNext}>Tiếp <i className="fas fa-arrow-right" /></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DoneScreen({ s, final, onExit, onHome }) {
+  const c = s.counts;
+  const pct = c.answered ? Math.round((c.correct / c.answered) * 100) : 100;
+  useEffect(() => { spawnConfetti(70); }, []);
+  const streak = final?.practice?.streak;
+  return (
+    <div className="vd-page">
+      <section className="vd-card vd-done">
+        <MemeImg src={resultImage(pct)} className="vd-done-meme" />
+        <h1>{s.counted ? `Xong phiên ${s.sessionNumber} hôm nay! 🎉` : 'Xong phiên học thêm! 🎉'}</h1>
+        <div className="vd-golden-row">
+          <div className="vd-stat"><b>{c.fresh}</b><span>từ mới đã học</span></div>
+          <div className="vd-stat"><b>{c.review + c.due}</b><span>từ đã ôn</span></div>
+          <div className="vd-stat"><b className="vd-ok">{c.correct}</b><span>đúng ngay lần đầu</span></div>
+          <div className="vd-stat"><b className="vd-bad">{c.wrong}</b><span>sai</span></div>
+        </div>
+        {s.carryCount > 0
+          ? <p><b>{s.carryCount}</b> từ bạn đã sai sẽ được ôn lại đầu phiên sau — dù hôm nay đã làm lại đúng.</p>
+          : <p>Không có từ nào phải mang sang phiên sau. Giỏi lắm!</p>}
+        {s.counted && <p className="vd-unlock"><i className="fas fa-unlock" /> Các bài Reading, Listening, Writing, Speaking và Mock Test đã được mở.</p>}
+        {streak != null && <p className="vd-muted">🔥 Chuỗi ngày học: {streak}</p>}
+        <div className="vd-actions">
+          <button type="button" className="btn btn-primary" onClick={onExit}>Xem tiến độ</button>
+          <button type="button" className="btn btn-ghost" onClick={onHome}>Về trang từ vựng</button>
+        </div>
+      </section>
+    </div>
+  );
+}

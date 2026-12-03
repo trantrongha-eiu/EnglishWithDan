@@ -1,0 +1,139 @@
+# Common everyday phrases for "IELTS 0–4.0" (studied after the single words).
+# phrase | part of speech | Vietnamese meaning | example
+How are you? | phrase | Bạn khoẻ không? | Hi Nam, how are you?
+Nice to meet you. | phrase | Rất vui được gặp bạn. | Hello, I'm Lan. Nice to meet you.
+See you later. | phrase | Hẹn gặp lại sau. | I have to go. See you later.
+Excuse me. | phrase | Xin lỗi (để hỏi / làm phiền) | Excuse me, where is the bank?
+You're welcome. | phrase | Không có gì. | "Thank you!" "You're welcome."
+How much is it? | phrase | Cái này giá bao nhiêu? | How much is this T-shirt?
+What time is it? | phrase | Mấy giờ rồi? | Excuse me, what time is it?
+I don't know. | phrase | Tôi không biết. | I don't know the answer.
+I'm not sure. | phrase | Tôi không chắc. | I'm not sure where he is.
+Can you help me? | phrase | Bạn giúp tôi được không? | Can you help me with this bag?
+Could you repeat that? | phrase | Bạn nhắc lại được không? | Sorry, could you repeat that?
+What does it mean? | phrase | Nó có nghĩa là gì? | "Habit" — what does it mean?
+How do you say … in English? | phrase | … nói bằng tiếng Anh thế nào? | How do you say "bánh mì" in English?
+Good luck! | phrase | Chúc may mắn! | Good luck with your exam!
+Have a nice day! | phrase | Chúc một ngày tốt lành! | Bye! Have a nice day!
+Don't worry. | phrase | Đừng lo. | Don't worry, it's easy.
+No problem. | phrase | Không sao đâu. | "Sorry I'm late." "No problem."
+That's a good idea. | phrase | Ý hay đấy. | Let's go to the beach. — That's a good idea.
+Me too. | phrase | Tôi cũng vậy. | "I love pizza." "Me too!"
+I agree. | phrase | Tôi đồng ý. | I agree with you.
+I think so. | phrase | Tôi nghĩ vậy. | "Is it going to rain?" "I think so."
+Let me see. | phrase | Để tôi xem nào. | Let me see… I think it's on Monday.
+by the way | phrase | nhân tiện | By the way, where do you live?
+for example | phrase | ví dụ như | I like fruit, for example, mangoes.
+in my opinion | phrase | theo ý kiến của tôi | In my opinion, the city is too noisy.
+I'd like … | phrase | Tôi muốn … (lịch sự) | I'd like a cup of tea, please.
+Would you like …? | phrase | Bạn có muốn …? | Would you like some coffee?
+How about …? | phrase | … thì sao? (gợi ý) | How about going to the cinema?
+Let's … | phrase | Chúng ta hãy … | Let's go home.
+a lot | phrase | rất nhiều | Thanks a lot!
+a little | phrase | một chút | I speak a little English.
+a bit | phrase | một chút | I'm a bit tired.
+at home | phrase | ở nhà | I stay at home on Sunday.
+at school | phrase | ở trường | He is at school now.
+at work | phrase | ở chỗ làm | My mum is at work.
+at the weekend | phrase | vào cuối tuần | I sleep late at the weekend.
+at night | phrase | vào ban đêm | I study at night.
+in the morning | phrase | vào buổi sáng | I drink coffee in the morning.
+every day | phrase | mỗi ngày | I read English every day.
+once a week | phrase | một lần mỗi tuần | I go swimming once a week.
+twice a day | phrase | hai lần mỗi ngày | Brush your teeth twice a day.
+on time | phrase | đúng giờ | The train is on time.
+in time | phrase | kịp giờ | We arrived in time for dinner.
+right now | phrase | ngay bây giờ | I'm busy right now.
+at the moment | phrase | hiện tại, lúc này | She is not here at the moment.
+these days | phrase | dạo này | These days, I go to bed late.
+in the future | phrase | trong tương lai | I want to be a pilot in the future.
+for a long time | phrase | trong một thời gian dài | I haven't seen him for a long time.
+all day | phrase | cả ngày | It rained all day.
+on foot | phrase | đi bộ | I go to school on foot.
+by bus | phrase | bằng xe buýt | I go to work by bus.
+get up | phrasal verb | thức dậy, ra khỏi giường | I get up at six.
+go to bed | phrase | đi ngủ | I go to bed at ten.
+have a shower | phrase | tắm vòi sen | I have a shower every morning.
+brush your teeth | phrase | đánh răng | Brush your teeth before bed.
+do the housework | phrase | làm việc nhà | I help my mum do the housework.
+do the shopping | phrase | đi mua sắm đồ dùng | I do the shopping on Saturday.
+wash the dishes | phrase | rửa bát | My brother washes the dishes.
+cook dinner | phrase | nấu bữa tối | Dad cooks dinner on Sunday.
+go shopping | phrase | đi mua sắm | Let's go shopping.
+go swimming | phrase | đi bơi | We go swimming in summer.
+go out | phrasal verb | đi chơi, ra ngoài | We go out on Friday night.
+come back | phrasal verb | quay lại | Come back soon!
+come in | phrasal verb | đi vào | Come in, please.
+sit down | phrasal verb | ngồi xuống | Please sit down.
+stand up | phrasal verb | đứng lên | Stand up, please.
+turn on | phrasal verb | bật | Turn on the light.
+turn off | phrasal verb | tắt | Turn off your phone.
+look at | phrasal verb | nhìn vào | Look at the picture.
+look for | phrasal verb | tìm kiếm | I'm looking for my keys.
+look after | phrasal verb | chăm sóc | I look after my little sister.
+listen to | phrasal verb | nghe | I listen to music every day.
+wait for | phrasal verb | chờ đợi | Wait for me here.
+pick up | phrasal verb | nhặt lên; đón (ai) | Pick up the rubbish. / I'll pick you up at 6.
+give up | phrasal verb | từ bỏ | Don't give up!
+find out | phrasal verb | tìm ra, phát hiện | I want to find out the answer.
+fill in | phrasal verb | điền vào | Fill in the form, please.
+grow up | phrasal verb | lớn lên | I grew up in a small village.
+get on | phrasal verb | lên (xe buýt, tàu) | Get on the bus here.
+get off | phrasal verb | xuống (xe buýt, tàu) | Get off at the next stop.
+hurry up | phrasal verb | nhanh lên | Hurry up, we're late!
+be good at | phrase | giỏi về | She is good at English.
+be bad at | phrase | kém về | I am bad at maths.
+be interested in | phrase | quan tâm, thích thú | I'm interested in music.
+be afraid of | phrase | sợ | He is afraid of the dark.
+be fond of | phrase | thích | She is fond of cats.
+be proud of | phrase | tự hào về | I'm proud of my school.
+be famous for | phrase | nổi tiếng về | Hue is famous for its food.
+be full of | phrase | đầy | The bus is full of people.
+be late for | phrase | trễ, muộn (việc gì) | Don't be late for school.
+be ready for | phrase | sẵn sàng cho | Are you ready for the test?
+take a photo | phrase | chụp ảnh | Can you take a photo of us?
+take a break | phrase | nghỉ giải lao | Let's take a break.
+take a bus | phrase | đi xe buýt | We can take a bus to the city.
+make friends | phrase | kết bạn | It's easy to make friends at school.
+make a mistake | phrase | mắc lỗi | Everyone makes mistakes.
+make a plan | phrase | lên kế hoạch | Let's make a plan for the weekend.
+make money | phrase | kiếm tiền | He makes money by selling clothes.
+do homework | phrase | làm bài tập về nhà | I do homework after school.
+do exercise | phrase | tập thể dục | I do exercise every morning.
+have fun | phrase | vui vẻ | Have fun at the party!
+have a good time | phrase | có khoảng thời gian vui vẻ | We had a good time in Da Lat.
+have breakfast | phrase | ăn sáng | I have breakfast at seven.
+pay attention | phrase | chú ý | Pay attention in class.
+spend time | phrase | dành thời gian | I spend time with my family.
+watch TV | phrase | xem tivi | I watch TV in the evening.
+play sports | phrase | chơi thể thao | Boys like playing sports.
+play the guitar | phrase | chơi đàn ghi-ta | My friend plays the guitar.
+surf the internet | phrase | lướt mạng | I surf the internet at night.
+keep in touch | phrase | giữ liên lạc | Let's keep in touch.
+feel like | phrase | muốn, cảm thấy thích | I feel like eating ice cream.
+a long time ago | phrase | cách đây lâu rồi | I met him a long time ago.
+first of all | phrase | trước hết | First of all, wash your hands.
+at first | phrase | lúc đầu | At first, I didn't like it.
+at last | phrase | cuối cùng thì | At last, the bus came.
+in fact | phrase | thật ra | In fact, I don't like coffee.
+of course not | phrase | tất nhiên là không | "Are you angry?" "Of course not."
+as soon as possible | phrase | càng sớm càng tốt | Call me as soon as possible.
+a kind of | phrase | một loại | Pho is a kind of noodle soup.
+such as | phrase | chẳng hạn như | I like sports such as football and tennis.
+because of | phrase | bởi vì (+ danh từ) | We stayed home because of the rain.
+a lot of people | phrase | rất nhiều người | A lot of people live in the city.
+both … and … | phrase | cả … và … | Both my mum and dad work.
+not only … but also … | phrase | không những … mà còn … | She is not only kind but also clever.
+more and more | phrase | ngày càng nhiều | More and more people use smartphones.
+the same as | phrase | giống như | My bag is the same as yours.
+different from | phrase | khác với | City life is different from country life.
+used to | phrase | đã từng (thói quen trong quá khứ) | I used to live in Hanoi.
+be going to | phrase | sẽ, dự định | I'm going to visit my grandma.
+have to | phrase | phải | I have to get up early.
+want to be | phrase | muốn trở thành | I want to be a teacher.
+look like | phrase | trông giống như | You look like your mother.
+What's the weather like? | phrase | Thời tiết thế nào? | What's the weather like in Hanoi?
+What do you do? | phrase | Bạn làm nghề gì? | What do you do? — I'm a nurse.
+Where are you from? | phrase | Bạn đến từ đâu? | Where are you from? — I'm from Vietnam.
+How old are you? | phrase | Bạn bao nhiêu tuổi? | How old are you? — I'm sixteen.
+What's your favourite …? | phrase | … yêu thích của bạn là gì? | What's your favourite food?

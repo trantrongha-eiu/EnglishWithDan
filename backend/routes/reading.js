@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
+// 📅 Học từ vựng bắt buộc: lớp học phải xong phiên từ vựng hôm nay mới mở bài mới
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const requirePremium = require('../middleware/requirePremium');
 const requireReviewComplete = require('../middleware/requireReviewComplete');
 const { userRateLimiter } = require('../middleware/rateLimit');
@@ -51,7 +53,7 @@ const answerKeyLimiter = userRateLimiter({
 router.get('/tests', auth, readingController.listTests);
 
 // POST /api/reading/start
-router.post('/start', auth, startLimiter, requirePremium('Bạn cần nâng cấp lên Premium để làm bài thi này'), requireReviewComplete('reading'), readingController.startTest);
+router.post('/start', auth, startLimiter, requirePremium('Bạn cần nâng cấp lên Premium để làm bài thi này'), requireReviewComplete('reading'), dailyVocab, readingController.startTest);
 
 // POST /api/reading/submit
 // requirePremium added to match Listening's equivalent route
@@ -78,7 +80,7 @@ router.get('/history/combined', auth, readingController.getCombinedHistory);
 router.get('/practice/list', auth, listLimiter,readingController.listPracticePassages);
 
 // GET /api/reading/practice/by-id/:id
-router.get('/practice/by-id/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('reading'), readingController.getPracticePassageById);
+router.get('/practice/by-id/:id', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('reading'), dailyVocab, readingController.getPracticePassageById);
 
 // GET /api/reading/practice/answer-key/:id — fetched only at submit time
 router.get('/practice/answer-key/:id', auth, answerKeyLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), readingController.getPassageAnswerKey);
@@ -95,7 +97,7 @@ router.post('/practice/save', auth, requirePremium('Bạn cần nâng cấp lên
 // see readingService.startPracticeSimulation. Same premium gate + limiter
 // as /start (full test) since this is the equivalent "begin a monitored
 // attempt" action for a single passage.
-router.post('/practice/start-simulation', auth, startLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('reading'), readingController.startPracticeSimulation);
+router.post('/practice/start-simulation', auth, startLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('reading'), dailyVocab, readingController.startPracticeSimulation);
 
 // GET /api/reading/practice/history
 // (MUST be before /practice/:category to avoid wildcard match)
@@ -111,6 +113,6 @@ router.get('/practice/history/:attemptId', auth, readingController.getPracticeHi
 // (security audit finding BUG-001: this route was missing both — it skipped
 // the review gate entirely and returned raw correctAnswer/explanation for
 // every question before the student had answered anything).
-router.get('/practice/:category', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('reading'), readingController.getRandomPracticePassage);
+router.get('/practice/:category', auth, contentLimiter, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), requireReviewComplete('reading'), dailyVocab, readingController.getRandomPracticePassage);
 
 module.exports = router;

@@ -53,7 +53,7 @@ export default function AddBookModal({ count, onClose, onCreated }) {
         </div>
       </div>
       <p style={{ fontSize: 12, color: 'var(--text3)', margin: '4px 0 0' }}>
-        Tối đa {VOCAB_MAX_BOOKS} sổ (tính cả 5 sổ mặc định, không tính sổ IELTS 6+ / 7+) · còn tạo được {left} sổ.
+        Tối đa {VOCAB_MAX_BOOKS} sổ (tính cả 5 sổ mặc định, không tính 3 sổ IELTS) · còn tạo được {left} sổ.
       </p>
     </Modal>
   );

@@ -1,0 +1,282 @@
+# Common advanced IELTS words for "IELTS 6–7+" (B2–C1), studied first in
+# that book (before the weekly Task 2 vocabulary). Band 7+ words that come up
+# again and again in IELTS Writing Task 2, Speaking Part 3 and Reading
+# (Academic Word List sublists 7–10 + common C1 essay vocabulary).
+# word | part of speech | Vietnamese meaning | example
+# Words already in an earlier book are skipped by buildLevelBooks.js.
+aspiration | noun | khát vọng, hoài bão | Many young people have the aspiration to study abroad.
+aspire | verb | khao khát, mong muốn đạt (aspire to) | She aspires to become a doctor.
+ambition | noun | hoài bão, tham vọng | His ambition is to start his own company.
+detrimental | adjective | có hại | Too much screen time is detrimental to children's health.
+alleviate | verb | làm giảm bớt (khó khăn, đau đớn) | Building more homes would alleviate the housing shortage.
+exacerbate | verb | làm trầm trọng thêm | Cutting bus services will exacerbate traffic congestion.
+mitigate | verb | giảm nhẹ (tác hại) | Planting trees can mitigate the effects of climate change.
+unprecedented | adjective | chưa từng có | The city has seen unprecedented growth in recent years.
+inevitable | adjective | không thể tránh khỏi | Some job losses are inevitable as technology advances.
+indispensable | adjective | không thể thiếu | Smartphones have become indispensable in daily life.
+profound | adjective | sâu sắc, sâu rộng | The internet has had a profound impact on education.
+deteriorate | verb | xấu đi, suy giảm | Air quality has deteriorated in many big cities.
+curb | verb | kiềm chế, hạn chế | Governments should curb the advertising of junk food.
+foster | verb | thúc đẩy, nuôi dưỡng | Group projects foster teamwork among students.
+cultivate | verb | trau dồi, vun đắp | Reading helps children cultivate their imagination.
+jeopardise | verb | gây nguy hiểm, đe dọa | Lack of sleep can jeopardise students' exam results.
+compromise | verb | làm tổn hại; thỏa hiệp | Cheap materials may compromise safety.
+contend | verb | cho rằng, khẳng định | Some people contend that zoos are cruel.
+assert | verb | khẳng định | Critics assert that the policy has failed.
+endorse | verb | tán thành, ủng hộ | Many doctors endorse a sugar tax.
+deter | verb | ngăn chặn, làm nản lòng | Heavy fines deter people from dropping litter.
+initiative | noun | sáng kiến; sự chủ động | The recycling initiative was a great success.
+disparity | noun | sự chênh lệch | There is a huge disparity between rich and poor.
+inequality | noun | sự bất bình đẳng | Income inequality is growing in many countries.
+affluent | adjective | giàu có | Affluent families can afford private tutors.
+deprived | adjective | thiếu thốn, nghèo khó | Children from deprived areas often leave school early.
+marginalised | adjective | bị gạt ra bên lề xã hội | Marginalised groups find it hard to get jobs.
+emission | noun | khí thải | Car emissions are a major cause of air pollution.
+depletion | noun | sự cạn kiệt | The depletion of natural resources is a serious concern.
+congestion | noun | sự tắc nghẽn | Road tolls could reduce traffic congestion.
+heritage | noun | di sản | Old buildings are part of our cultural heritage.
+materialistic | adjective | thực dụng, coi trọng vật chất | Advertising makes children more materialistic.
+sedentary | adjective | ít vận động | A sedentary lifestyle leads to health problems.
+longevity | noun | tuổi thọ | Healthy eating contributes to longevity.
+workforce | noun | lực lượng lao động | Women now make up half of the workforce.
+redundant | adjective | bị cho nghỉ việc; thừa | Many factory workers were made redundant.
+autonomy | noun | sự tự chủ | Teenagers want more autonomy from their parents.
+discipline | noun | kỷ luật | Schools should teach children self-discipline.
+tertiary | adjective | (thuộc) bậc đại học, cao đẳng | Tertiary education should be free for everyone.
+literacy | noun | khả năng đọc viết | Adult literacy rates have improved.
+critical thinking | noun phrase | tư duy phản biện | Schools should develop students' critical thinking.
+peer pressure | noun phrase | áp lực từ bạn bè đồng trang lứa | Many teenagers start smoking because of peer pressure.
+delinquency | noun | hành vi phạm pháp (của thanh thiếu niên) | Juvenile delinquency is linked to poverty.
+surveillance | noun | sự giám sát | CCTV surveillance has reduced crime in city centres.
+censorship | noun | sự kiểm duyệt | Internet censorship limits freedom of speech.
+paramount | adjective | tối quan trọng | Safety is of paramount importance.
+pivotal | adjective | then chốt | Teachers play a pivotal role in society.
+crucial | adjective | cực kỳ quan trọng | Early education is crucial for a child's development.
+conducive | adjective | có lợi, thuận lợi (conducive to) | A quiet room is conducive to studying.
+counterproductive | adjective | phản tác dụng | Harsh punishment can be counterproductive.
+far-reaching | adjective | có ảnh hưởng sâu rộng | The decision will have far-reaching consequences.
+irreversible | adjective | không thể đảo ngược | Deforestation can cause irreversible damage.
+adverse | adjective | bất lợi, có hại | Fast food has adverse effects on health.
+beneficial | adjective | có lợi | Learning a second language is beneficial for the brain.
+feasible | adjective | khả thi | Working from home is not feasible for every job.
+plausible | adjective | hợp lý, có vẻ đúng | There are several plausible explanations for the trend.
+contentious | adjective | gây tranh cãi | Animal testing is a contentious issue.
+prevalent | adjective | phổ biến, thịnh hành | Obesity is becoming more prevalent among children.
+pervasive | adjective | lan tràn, có mặt khắp nơi | The influence of social media is pervasive.
+rampant | adjective | tràn lan, không kiểm soát được | Corruption is rampant in some countries.
+obsolete | adjective | lỗi thời | Many traditional skills have become obsolete.
+cutting-edge | adjective | tiên tiến nhất | The hospital uses cutting-edge technology.
+tangible | adjective | hữu hình, rõ ràng | The policy has produced tangible results.
+intangible | adjective | vô hình | Happiness is an intangible benefit of a good job.
+intrinsic | adjective | nội tại, bản chất | Learning has an intrinsic value.
+extrinsic | adjective | bên ngoài, ngoại lai | Money is an extrinsic motivation.
+holistic | adjective | toàn diện | Schools should take a holistic approach to education.
+meticulous | adjective | tỉ mỉ, kỹ lưỡng | She is meticulous about checking her work.
+diligent | adjective | siêng năng, cần cù | Diligent students usually get good results.
+diligence | noun | sự siêng năng | Success depends on diligence and patience.
+resilience | noun | khả năng phục hồi, sự kiên cường | Sport teaches children resilience.
+perseverance | noun | sự kiên trì | Learning a language requires perseverance.
+persevere | verb | kiên trì | If you persevere, your English will improve.
+integrity | noun | sự chính trực | Politicians should act with integrity.
+tolerance | noun | sự khoan dung | Travel encourages tolerance of other cultures.
+compassion | noun | lòng trắc ẩn | Nurses need compassion for their patients.
+prejudice | noun | định kiến | Education can help reduce racial prejudice.
+discrimination | noun | sự phân biệt đối xử | Age discrimination in the workplace is illegal.
+stereotype | noun | khuôn mẫu, định kiến | Films often reinforce gender stereotypes.
+diversity | noun | sự đa dạng | Cultural diversity makes a city more interesting.
+assimilation | noun | sự đồng hóa, hòa nhập | The assimilation of immigrants takes time.
+assimilate | verb | đồng hóa, hòa nhập; tiếp thu | Children assimilate new information quickly.
+cohesion | noun | sự gắn kết | Community events improve social cohesion.
+solidarity | noun | sự đoàn kết | The strike showed workers' solidarity.
+altruism | noun | lòng vị tha | Volunteering is an act of altruism.
+philanthropy | noun | hoạt động từ thiện | Bill Gates is famous for his philanthropy.
+bolster | verb | củng cố, tăng cường | Tourism can bolster the local economy.
+hinder | verb | cản trở | Poor English can hinder career progress.
+impede | verb | cản trở, gây trở ngại | Heavy traffic impedes emergency vehicles.
+hamper | verb | gây khó khăn, cản trở | Lack of funding hampers scientific research.
+facilitate | verb | tạo điều kiện, làm dễ dàng | Technology facilitates communication across the world.
+entail | verb | kéo theo, đòi hỏi | Studying abroad entails many costs.
+necessitate | verb | đòi hỏi, bắt buộc phải | Population growth necessitates more housing.
+outweigh | verb | vượt trội hơn, lớn hơn | The benefits of tourism outweigh the drawbacks.
+offset | verb | bù đắp | Higher wages offset the rise in prices.
+diminish | verb | giảm bớt | The importance of handwriting has diminished.
+dwindle | verb | giảm dần, thu hẹp dần | The number of local shops is dwindling.
+escalate | verb | leo thang | The conflict escalated quickly.
+proliferate | verb | tăng nhanh, sinh sôi | Fast-food restaurants have proliferated in cities.
+surge | noun | sự tăng vọt | There was a surge in online shopping during the pandemic.
+plummet | verb | giảm mạnh, lao dốc | Sales plummeted after the price increase.
+fluctuate | verb | dao động | The price of oil fluctuated throughout the year.
+stabilise | verb | ổn định | The population stabilised at around 5 million.
+whereas | conjunction | trong khi (đối lập) | Men prefer football, whereas women prefer tennis.
+albeit | conjunction | mặc dù | The economy is growing, albeit slowly.
+notwithstanding | preposition | mặc dù, bất chấp | Notwithstanding the cost, the project went ahead.
+conversely | adverb | ngược lại | Conversely, some people prefer to live alone.
+predominantly | adverb | chủ yếu | The workforce is predominantly female.
+arguably | adverb | có thể cho rằng | Health is arguably the most important thing in life.
+invariably | adverb | luôn luôn, lúc nào cũng | Cheap products invariably break quickly.
+inherently | adverb | vốn dĩ, về bản chất | No job is inherently better than another.
+ostensibly | adverb | bề ngoài thì, có vẻ như | The tax is ostensibly to protect health.
+accountability | noun | trách nhiệm giải trình | Governments need more accountability.
+alienation | noun | sự xa lánh, cảm giác lạc lõng | Technology can cause alienation within families.
+ambiguous | adjective | mơ hồ, không rõ ràng | The question was ambiguous.
+apathy | noun | sự thờ ơ | There is growing political apathy among young people.
+arbitrary | adjective | tùy tiện, độc đoán | The age limit seems arbitrary.
+authentic | adjective | chân thực, đích thực | Tourists want an authentic cultural experience.
+bureaucracy | noun | bộ máy hành chính quan liêu | Too much bureaucracy slows down businesses.
+commodity | noun | hàng hóa | Water is becoming a precious commodity.
+complacent | adjective | tự mãn | We must not become complacent about climate change.
+concise | adjective | ngắn gọn, súc tích | Your conclusion should be clear and concise.
+consensus | noun | sự đồng thuận | There is a consensus that smoking is harmful.
+constraint | noun | sự hạn chế, ràng buộc | Financial constraints prevent many people from studying.
+contemplate | verb | suy ngẫm, cân nhắc | Many people contemplate changing careers.
+contemporary | adjective | đương đại | Contemporary art is not to everyone's taste.
+conventional | adjective | truyền thống, thông thường | Online classes are replacing conventional lessons.
+correlation | noun | mối tương quan | There is a strong correlation between education and income.
+credible | adjective | đáng tin cậy | News should come from credible sources.
+cumbersome | adjective | cồng kềnh, rườm rà | The application process is cumbersome.
+deplete | verb | làm cạn kiệt | Overfishing has depleted fish stocks.
+deprivation | noun | sự thiếu thốn | Sleep deprivation affects concentration.
+dilemma | noun | tình thế khó xử | Parents face the dilemma of work or family.
+discerning | adjective | sáng suốt, biết phân biệt | Discerning customers check reviews before buying.
+disposable | adjective | dùng một lần | Disposable plastic cups should be banned.
+disproportionate | adjective | không cân xứng | The poor are hit by a disproportionate share of taxes.
+eradicate | verb | xóa bỏ, diệt trừ | Vaccines have helped eradicate many diseases.
+exploit | verb | bóc lột; khai thác | Some companies exploit cheap labour.
+fatigue | noun | sự mệt mỏi | Long working hours cause fatigue.
+fragile | adjective | mong manh, dễ vỡ | Coral reefs are fragile ecosystems.
+hazardous | adjective | nguy hiểm, độc hại | Hazardous waste must be handled carefully.
+hostile | adjective | thù địch | Some locals are hostile to tourists.
+imperative | adjective | cấp bách, bắt buộc | It is imperative that we act now.
+inclusive | adjective | toàn diện, bao gồm tất cả | Schools should be inclusive of disabled children.
+indigenous | adjective | bản địa | Indigenous cultures should be protected.
+inherent | adjective | vốn có | There are risks inherent in every sport.
+insight | noun | sự hiểu biết sâu sắc | Travel gives us insight into other cultures.
+irrelevant | adjective | không liên quan | Some subjects seem irrelevant to modern life.
+legitimate | adjective | hợp pháp, chính đáng | Their concerns are legitimate.
+lucrative | adjective | sinh lợi, béo bở | Medicine is a lucrative career.
+mandatory | adjective | bắt buộc | Wearing a seat belt is mandatory.
+mundane | adjective | tẻ nhạt, thường ngày | Robots can do mundane tasks.
+notion | noun | khái niệm, quan niệm | The notion of a job for life has disappeared.
+novice | noun | người mới bắt đầu | This course is designed for novices.
+obligation | noun | nghĩa vụ | Adult children have an obligation to care for their parents.
+perception | noun | nhận thức, cách nhìn | Social media changes our perception of beauty.
+perspective | noun | góc nhìn, quan điểm | Travel gives you a new perspective on life.
+pragmatic | adjective | thực tế, thực dụng | We need a pragmatic solution to the problem.
+precarious | adjective | bấp bênh | Many young people have precarious jobs.
+prestige | noun | uy tín, thanh thế | Some jobs carry great prestige.
+prestigious | adjective | danh giá, có uy tín | She studied at a prestigious university.
+proactive | adjective | chủ động | Governments should be proactive in preventing crime.
+prominent | adjective | nổi bật, nổi tiếng | Prominent scientists have warned about AI.
+prosperous | adjective | thịnh vượng | The region became prosperous through trade.
+provoke | verb | kích động, gây ra | The decision provoked anger among residents.
+reluctant | adjective | miễn cưỡng | Many people are reluctant to change their habits.
+remuneration | noun | tiền thù lao, lương | Nurses deserve better remuneration.
+repercussion | noun | hậu quả (thường xấu) | The crisis had serious repercussions for workers.
+scarcity | noun | sự khan hiếm | Water scarcity is a problem in many regions.
+scrutiny | noun | sự giám sát kỹ, xem xét kỹ | Politicians are under constant public scrutiny.
+sceptical | adjective | hoài nghi | Many people are sceptical about online news.
+stimulate | verb | kích thích, thúc đẩy | Low interest rates stimulate the economy.
+subsidise | verb | trợ cấp | The government should subsidise public transport.
+supplement | verb | bổ sung | Many students supplement their income with part-time jobs.
+susceptible | adjective | dễ bị ảnh hưởng | Children are more susceptible to advertising.
+tedious | adjective | chán ngắt, tẻ nhạt | Data entry is a tedious job.
+threshold | noun | ngưỡng | Many families live below the poverty threshold.
+transition | noun | sự chuyển đổi | The transition from school to work can be difficult.
+trivial | adjective | tầm thường, không đáng kể | Celebrities' lives are often trivial news.
+turbulent | adjective | hỗn loạn, sóng gió | The country went through a turbulent period.
+unanimous | adjective | nhất trí | The decision was unanimous.
+underestimate | verb | đánh giá thấp | People often underestimate the cost of living abroad.
+utilitarian | adjective | thực dụng, chú trọng công năng | Many people take a utilitarian view of education.
+vibrant | adjective | sôi động | Ho Chi Minh City has a vibrant nightlife.
+widespread | adjective | lan rộng, phổ biến | The use of smartphones is widespread.
+wholesome | adjective | lành mạnh, bổ dưỡng | Children need wholesome food.
+accumulate | verb | tích lũy | Plastic waste accumulates in the oceans.
+adolescent | noun | thanh thiếu niên | Adolescents need guidance from their parents.
+advent | noun | sự ra đời, sự xuất hiện | The advent of the internet changed everything.
+aftermath | noun | hậu quả (sau thảm họa) | Many people lost their homes in the aftermath of the flood.
+amenity | noun | tiện ích, tiện nghi | The town lacks basic amenities such as hospitals.
+ample | adjective | dồi dào, nhiều | There is ample evidence that smoking kills.
+catastrophic | adjective | thảm khốc | Rising sea levels could be catastrophic.
+coherent | adjective | mạch lạc | Your essay must be coherent.
+collaborate | verb | cộng tác | Scientists collaborate on international projects.
+competent | adjective | có năng lực | We need competent teachers in every school.
+comply | verb | tuân thủ (comply with) | Factories must comply with safety rules.
+consolidate | verb | củng cố | Homework helps students consolidate what they learn.
+cope | verb | đối phó, xoay xở (cope with) | Many students cannot cope with exam pressure.
+degradation | noun | sự suy thoái | Environmental degradation threatens wildlife.
+demographic | adjective | (thuộc) nhân khẩu học | Demographic changes affect the job market.
+dependency | noun | sự phụ thuộc | Our dependency on fossil fuels must end.
+disrupt | verb | làm gián đoạn | Strikes disrupted train services.
+elite | noun | tầng lớp tinh hoa | Higher education should not be only for the elite.
+equitable | adjective | công bằng | Wealth should be shared in an equitable way.
+ethical | adjective | (thuộc) đạo đức | Is it ethical to test drugs on animals?
+unethical | adjective | trái đạo đức | Some advertising practices are unethical.
+exemplary | adjective | mẫu mực | Her behaviour was exemplary.
+exposure | noun | sự tiếp xúc | Exposure to violence on TV affects children.
+fertile | adjective | màu mỡ | The river valley has fertile land.
+flourish | verb | phát triển mạnh, thịnh vượng | Small businesses flourish in a stable economy.
+frugal | adjective | tiết kiệm, thanh đạm | Students often live a frugal life.
+gratification | noun | sự thỏa mãn | Social media offers instant gratification.
+hectic | adjective | bận rộn, náo nhiệt | City people lead hectic lives.
+hypocrisy | noun | sự đạo đức giả | Critics accused the government of hypocrisy.
+immerse | verb | đắm chìm, ngâm mình | The best way to learn a language is to immerse yourself in it.
+impartial | adjective | công bằng, không thiên vị | Judges must be impartial.
+inadequate | adjective | không đầy đủ, không thỏa đáng | Many rural schools have inadequate facilities.
+incompatible | adjective | không tương thích | Long working hours are incompatible with family life.
+indulge | verb | nuông chiều; thưởng thức | Some parents indulge their children too much.
+inflict | verb | gây ra (tổn thương) | Storms inflicted serious damage on the coast.
+influx | noun | dòng người (đổ vào) | The city faces an influx of migrants.
+innate | adjective | bẩm sinh | Some people have an innate talent for music.
+intensive | adjective | chuyên sâu; thâm canh | Intensive farming damages the soil.
+invaluable | adjective | vô giá | Work experience is invaluable for graduates.
+lifelong | adjective | suốt đời | Reading can be a lifelong habit.
+lenient | adjective | khoan dung, nhẹ tay | The court was too lenient with the offender.
+marginal | adjective | nhỏ, không đáng kể | There was only a marginal increase in sales.
+meritocracy | noun | chế độ trọng nhân tài | A fair society should be a meritocracy.
+monotonous | adjective | đơn điệu | Factory work can be monotonous.
+obsession | noun | sự ám ảnh | Society has an obsession with appearance.
+offender | noun | người phạm tội | Young offenders should be given a second chance.
+optimal | adjective | tối ưu | Eight hours is the optimal amount of sleep.
+outdated | adjective | lỗi thời | Some school subjects are outdated.
+overrated | adjective | được đánh giá quá cao | Fame is overrated.
+overwhelming | adjective | áp đảo, quá sức | The overwhelming majority of people own a phone.
+paradox | noun | nghịch lý | It is a paradox that we feel lonely in crowded cities.
+pollutant | noun | chất gây ô nhiễm | Factories release pollutants into rivers.
+precaution | noun | sự phòng ngừa | Wearing a helmet is a sensible precaution.
+predominant | adjective | chiếm ưu thế, chủ yếu | English is the predominant language of the internet.
+proficiency | noun | sự thành thạo | English proficiency is required for university entry.
+prolong | verb | kéo dài | Modern medicine has prolonged life.
+prosecute | verb | truy tố | Drivers who use phones should be prosecuted.
+rigorous | adjective | nghiêm ngặt, chặt chẽ | New drugs go through rigorous testing.
+robust | adjective | vững chắc, mạnh mẽ | We need a robust public health system.
+sanction | noun | biện pháp trừng phạt; sự phê chuẩn | Countries imposed sanctions on the regime.
+segregation | noun | sự phân biệt, tách biệt | Single-sex schools create gender segregation.
+sentimental | adjective | đa cảm, (thuộc) tình cảm | Old photos have sentimental value.
+setback | noun | sự thất bại, trở ngại | Failing the test was only a temporary setback.
+shortage | noun | sự thiếu hụt | There is a shortage of nurses in many hospitals.
+stringent | adjective | nghiêm ngặt | Stringent laws are needed to protect the environment.
+subordinate | noun | cấp dưới | A good manager listens to subordinates.
+superficial | adjective | hời hợt, bề ngoài | Social media friendships are often superficial.
+trait | noun | đặc điểm, nét tính cách | Honesty is an important personality trait.
+unregulated | adjective | không được kiểm soát | Unregulated development damages the coast.
+vandalism | noun | hành vi phá hoại của công | Vandalism is common in poor neighbourhoods.
+vigorous | adjective | mạnh mẽ, (vận động) mạnh | Vigorous exercise is good for the heart.
+wane | verb | suy yếu, giảm dần | Interest in the sport has waned.
+zeal | noun | lòng nhiệt huyết | She tackled the project with great zeal.
+inclination | noun | xu hướng, thiên hướng | Young people have little inclination to save money.
+propensity | noun | xu hướng, khuynh hướng | Teenagers have a propensity to take risks.
+substantiate | verb | chứng minh (bằng chứng cứ) | The claim is difficult to substantiate.
+undeniable | adjective | không thể phủ nhận | The benefits of exercise are undeniable.
+indisputable | adjective | không thể tranh cãi | It is indisputable that the climate is changing.
+resent | verb | bực bội, oán giận | Workers resent being paid less than managers.
+reconcile | verb | hòa giải; dung hòa | It is hard to reconcile work and family life.
+reinforce | verb | củng cố, tăng cường | Homework reinforces what students learn in class.
+restrain | verb | kiềm chế | Parents should restrain their children from eating junk food.
+revitalise | verb | hồi sinh, làm sống lại | Tourism can revitalise rural areas.
+safeguard | verb | bảo vệ | Laws safeguard the rights of workers.
+scrutinise | verb | xem xét kỹ lưỡng | Journalists scrutinise the government's decisions.
+streamline | verb | tinh giản, hợp lý hóa | Technology helps companies streamline their work.
+supersede | verb | thay thế | Email has superseded letters.
+sustain | verb | duy trì | The planet cannot sustain this level of consumption.
+thrive | verb | phát triển mạnh | Plants thrive in this climate.
+underpin | verb | làm nền tảng, củng cố | Good education underpins economic growth.

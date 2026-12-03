@@ -1,20 +1,26 @@
 'use strict';
-// Builds the word lists of the two fixed level notebooks every student gets
-// ("IELTS 6+" / "IELTS 7+", utils/levelVocabBooks.js) into
-// backend/data/levelBooks/ielts6.json + ielts7.json. The server reads those
-// files; re-run this, commit the JSON and bump LEVEL_BOOKS[].version so
-// existing students' books get the new words appended.
+// Builds the word lists of the 3 fixed level notebooks every student gets
+// (utils/levelVocabBooks.js) into backend/data/levelBooks/<key>.json. The
+// server reads those files; re-run this, commit the JSON and bump
+// LEVEL_BOOKS[].version so existing students' books are re-laid.
 //
 //   node scripts/levelBooks/buildLevelBooks.js            # dry run: counts + samples
 //   node scripts/levelBooks/buildLevelBooks.js --write
 //
-// IELTS 6+ (~2000, easy → harder): Mindset 0 → 1 → 2 lesson vocab
-//   (scripts/data/mindset*/lessons-*.json vocabSave), then the basic
-//   "IELTS Speaking – <topic>" Vocab Topics until the book passes TARGET.
-// IELTS 7+ (~2000): Task 2 "Luyện đề tuần" vocabulary (Task2Topic, active
-//   topics first), the site's idioms list ("IELTS Speaking – Idioms thông
+// A word sits in ONE book only (the first that takes it), easy → harder:
+// IELTS 0–4.0 (ielts4): ~800 high-frequency words + common phrases
+//   (scripts/levelBooks/basic/*.txt, hand-written), then Mindset 0 → 1
+//   lesson vocab (scripts/data/mindset*/lessons-*.json vocabSave).
+// IELTS 4–6+ (ielts6, ~2300): Mindset 2, ~300 common IELTS academic words
+//   (basic/academic6.txt, Academic Word List 1–6, hand-written), the "IELTS Speaking – <topic>"
+//   Vocab Topics (idioms excluded), then the Cambridge 15–21 paraphrase
+//   units (VocabUnit) until it passes TARGET.
+// IELTS 6–7+ (ielts7, ~2300): ~275 common band 7+ words (basic/academic7.txt:
+//   aspiration, detrimental, alleviate…, hand-written), then Task 2 "Luyện đề tuần" vocabulary (Task2Topic,
+//   active topics first), the idioms list ("IELTS Speaking – Idioms thông
 //   dụng"), then the writing collocation Vocab Topics (Task 2 → Task 1) and
-//   the Speaking topics 6+ did not use, until it passes TARGET. A word already in 6+ is not repeated in 7+.
+//   paraphrase units 4–6+ did not take, until it passes TARGET + the
+//   academic words added (so those never push the other sources out).
 require('dotenv').config({ path: require('path').join(__dirname, '..', '..', '.env'), quiet: true });
 const fs = require('fs');
 const path = require('path');
@@ -23,7 +29,7 @@ const mongoose = require('mongoose');
 const WRITE = process.argv.includes('--write');
 const TARGET = 2000;
 const OUT = path.join(__dirname, '..', '..', 'data', 'levelBooks');
-const MINDSET = ['mindset0', 'mindset1', 'mindset2'];
+const BASIC_FILES = ['hf1.txt', 'hf2.txt', 'hf3.txt', 'phrases.txt'];
 const IDIOMS_TITLE = 'IELTS Speaking – Idioms thông dụng';
 
 const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
@@ -61,6 +67,15 @@ function mindsetWords(dir) {
   return out;
 }
 
+// basic/*.txt: "word | part of speech | meaning | example", # = comment
+function basicWords(file) {
+  const text = fs.readFileSync(path.join(__dirname, 'basic', file), 'utf8');
+  return text.split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith('#')).map((l) => {
+    const [word, partOfSpeech, meaning, example] = l.split('|').map((x) => clean(x));
+    return { word, partOfSpeech, meaning, example };
+  });
+}
+
 const lessonWord = (w) => ({ word: w.word, meaning: w.meaning, example: w.example, phonetic: w.ipa, partOfSpeech: w.partOfSpeech });
 
 (async () => {
@@ -70,32 +85,40 @@ const lessonWord = (w) => ({ word: w.word, meaning: w.meaning, example: w.exampl
     .find({ published: true }, { projection: { title: 1, order: 1, words: 1 } }).sort({ order: 1, _id: 1 }).toArray();
   const topics = await db.collection('task2topics')
     .find({}, { projection: { week: 1, orderIndex: 1, isActive: 1, vocabularyList: 1 } }).sort({ week: 1, orderIndex: 1, _id: 1 }).toArray();
+  const units = await db.collection('vocabunits')
+    .find({ isActive: { $ne: false } }, { projection: { title: 1, unitNumber: 1, words: 1 } }).sort({ unitNumber: 1 }).toArray();
   await mongoose.disconnect();
 
   const seen = new Set();
   const report = {};
 
-  // ── IELTS 6+ ──
+  // ── IELTS 0–4.0 ──
+  const four = [];
+  const add4 = makeAdder(four, seen);
+  for (const f of BASIC_FILES) report[`4.0 ${f}`] = basicWords(f).filter(add4).length;
+  for (const d of ['mindset0', 'mindset1']) report[`4.0 ${d}`] = mindsetWords(d).filter(add4).length;
+
+  // ── IELTS 4–6+ ──
   const six = [];
   const add6 = makeAdder(six, seen);
-  for (const d of MINDSET) {
-    let n = 0;
-    for (const w of mindsetWords(d)) if (add6(w)) n++;
-    report[`6+ ${d}`] = n;
-  }
+  report['6+ mindset2'] = mindsetWords('mindset2').filter(add6).length;
+  report['6+ academic6.txt'] = basicWords('academic6.txt').filter(add6).length;
+  const target6 = TARGET + report['6+ academic6.txt'];
   const speakingTopics = lessons.filter((l) => /^IELTS Speaking – /.test(l.title) && l.title !== IDIOMS_TITLE);
-  const usedBy6 = new Set();
-  for (const l of speakingTopics) {
-    if (six.length >= TARGET) break;
-    usedBy6.add(l.title);
-    let n = 0;
-    for (const w of l.words || []) if (add6(lessonWord(w))) n++;
-    report[`6+ ${l.title}`] = n;
+  for (const l of speakingTopics) report[`6+ ${l.title}`] = (l.words || []).filter((w) => add6(lessonWord(w))).length;
+  const unitWord = (w) => ({ word: w.word, meaning: w.meaning, example: w.example, phonetic: w.phonetic, partOfSpeech: w.partOfSpeech });
+  const usedUnits = new Set();
+  for (const u of units) {
+    if (six.length >= target6) break;
+    usedUnits.add(String(u._id));
+    report[`6+ ${u.title}`] = (u.words || []).filter((w) => add6(unitWord(w))).length;
   }
 
-  // ── IELTS 7+ ──
+  // ── IELTS 6–7+ ──
   const seven = [];
   const add7 = makeAdder(seven, seen);
+  report['7+ academic7.txt'] = basicWords('academic7.txt').filter(add7).length;
+  const target7 = TARGET + report['7+ academic7.txt'];
   const t2 = (active) => {
     let n = 0;
     for (const t of topics.filter((x) => !!x.isActive === active)) {
@@ -111,25 +134,27 @@ const lessonWord = (w) => ({ word: w.word, meaning: w.meaning, example: w.exampl
   const writingTopics = [
     ...lessons.filter((l) => /^Task 2 - .*\(Collocations\)/.test(l.title)),
     ...lessons.filter((l) => /^Task 1 - .*\(Collocations\)/.test(l.title)),
-    // then the Speaking topics 6+ did not take (Describing People/Places…)
-    ...speakingTopics.filter((l) => !usedBy6.has(l.title)),
   ];
   for (const l of writingTopics) {
-    if (seven.length >= TARGET) break;
-    let n = 0;
-    for (const w of l.words || []) if (add7(lessonWord(w))) n++;
-    report[`7+ ${l.title}`] = n;
+    if (seven.length >= target7) break;
+    report[`7+ ${l.title}`] = (l.words || []).filter((w) => add7(lessonWord(w))).length;
+  }
+  for (const u of units.filter((x) => !usedUnits.has(String(x._id)))) {
+    if (seven.length >= target7) break;
+    report[`7+ ${u.title}`] = (u.words || []).filter((w) => add7(unitWord(w))).length;
   }
 
   console.table(report);
-  console.log('IELTS 6+:', six.length, 'từ · IELTS 7+:', seven.length, 'từ');
-  console.log('6+ mẫu:', six.slice(0, 3), six.slice(-2));
-  console.log('7+ mẫu:', seven.slice(0, 3), seven.slice(-2));
+  console.log('IELTS 0–4.0:', four.length, '· IELTS 4–6+:', six.length, '· IELTS 6–7+:', seven.length, 'từ');
+  console.log('4.0 mẫu:', four.slice(0, 2), four.slice(-2));
+  console.log('6+ mẫu:', six.slice(0, 2), six.slice(-2));
+  console.log('7+ mẫu:', seven.slice(0, 2), seven.slice(-2));
   const noEx = (l) => l.filter((w) => !w.example).length;
-  console.log('thiếu ví dụ: 6+', noEx(six), '· 7+', noEx(seven));
+  console.log('thiếu ví dụ: 4.0', noEx(four), '· 6+', noEx(six), '· 7+', noEx(seven));
 
   if (WRITE) {
     fs.mkdirSync(OUT, { recursive: true });
+    fs.writeFileSync(path.join(OUT, 'ielts4.json'), JSON.stringify(four, null, 0).replace(/},{/g, '},\n{'));
     fs.writeFileSync(path.join(OUT, 'ielts6.json'), JSON.stringify(six, null, 0).replace(/},{/g, '},\n{'));
     fs.writeFileSync(path.join(OUT, 'ielts7.json'), JSON.stringify(seven, null, 0).replace(/},{/g, '},\n{'));
     console.log('→ đã ghi', OUT);

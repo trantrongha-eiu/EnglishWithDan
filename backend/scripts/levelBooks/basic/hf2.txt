@@ -1,0 +1,300 @@
+# High-frequency English words for "IELTS 0–4.0" (part 2: describing, places, the world).
+# word | part of speech | Vietnamese meaning | example
+good | adjective | tốt, giỏi | She is a good student.
+bad | adjective | tệ, xấu | The weather is bad today.
+big | adjective | to, lớn | They live in a big house.
+small | adjective | nhỏ | I have a small room.
+long | adjective | dài | It is a long road.
+short | adjective | ngắn; thấp | My hair is short.
+tall | adjective | cao | My brother is very tall.
+high | adjective | cao (vật, mức độ) | The mountain is very high.
+low | adjective | thấp | Prices are low here.
+old | adjective | già; cũ | My phone is old.
+new | adjective | mới | I bought a new bike.
+young | adjective | trẻ | She is young and active.
+hot | adjective | nóng | It is hot in summer.
+cold | adjective | lạnh | The water is cold.
+warm | adjective | ấm áp | It is warm today.
+cool | adjective | mát mẻ | The evening is cool.
+happy | adjective | vui vẻ, hạnh phúc | I am happy today.
+sad | adjective | buồn | Why are you sad?
+angry | adjective | tức giận | Don't be angry.
+tired | adjective | mệt mỏi | I am tired after work.
+bored | adjective | chán | I am bored at home.
+boring | adjective | nhàm chán | The film is boring.
+interesting | adjective | thú vị | This book is interesting.
+excited | adjective | hào hứng | I am excited about the trip.
+afraid | adjective | sợ | I am afraid of dogs.
+worried | adjective | lo lắng | She is worried about the exam.
+busy | adjective | bận rộn | I am busy this week.
+free | adjective | rảnh; miễn phí | Are you free tonight?
+easy | adjective | dễ | This question is easy.
+difficult | adjective | khó | English grammar is difficult.
+hard | adjective / adverb | khó; chăm chỉ | Work hard.
+fast | adjective / adverb | nhanh | He runs fast.
+slow | adjective | chậm | The bus is slow.
+quick | adjective | nhanh | Have a quick look.
+beautiful | adjective | đẹp | Hoi An is a beautiful town.
+pretty | adjective | xinh xắn | She is very pretty.
+handsome | adjective | đẹp trai | He is handsome.
+ugly | adjective | xấu xí | It is an ugly building.
+nice | adjective | tốt, dễ chịu | Have a nice day.
+kind | adjective / noun | tốt bụng; loại | She is very kind.
+friendly | adjective | thân thiện | People here are friendly.
+funny | adjective | buồn cười, vui tính | He is a funny man.
+clever | adjective | thông minh, lanh lợi | My dog is clever.
+smart | adjective | thông minh | She is a smart girl.
+lazy | adjective | lười biếng | Don't be lazy.
+quiet | adjective | yên tĩnh, ít nói | The library is quiet.
+noisy | adjective | ồn ào | The street is noisy.
+rich | adjective | giàu | He is a rich man.
+poor | adjective | nghèo | They are poor but happy.
+cheap | adjective | rẻ | This shirt is cheap.
+expensive | adjective | đắt | Cars are expensive.
+heavy | adjective | nặng | This box is heavy.
+light | adjective / noun | nhẹ; ánh sáng | Turn on the light.
+full | adjective | đầy; no | The bus is full.
+empty | adjective | trống rỗng | The room is empty.
+dirty | adjective | bẩn | My shoes are dirty.
+wet | adjective | ướt | My hair is wet.
+dry | adjective | khô | The weather is dry.
+dark | adjective | tối | It is dark outside.
+bright | adjective | sáng | The room is bright.
+right | adjective | đúng; bên phải | You are right. / Turn right.
+wrong | adjective | sai | That answer is wrong.
+true | adjective | đúng, thật | Is it true?
+same | adjective | giống nhau | We are in the same class.
+different | adjective | khác nhau | We have different ideas.
+important | adjective | quan trọng | Family is important to me.
+popular | adjective | phổ biến, được ưa chuộng | Football is popular here.
+famous | adjective | nổi tiếng | He is a famous singer.
+favourite | adjective | yêu thích nhất | Blue is my favourite colour.
+ready | adjective | sẵn sàng | Are you ready?
+sure | adjective | chắc chắn | Are you sure?
+safe | adjective | an toàn | This area is safe.
+dangerous | adjective | nguy hiểm | Smoking is dangerous.
+healthy | adjective | khoẻ mạnh, lành mạnh | Eat healthy food.
+sick | adjective | ốm | I feel sick today.
+ill | adjective | ốm, bệnh | She is ill in bed.
+strong | adjective | mạnh mẽ, khoẻ | He is very strong.
+weak | adjective | yếu | I feel weak after the flu.
+fine | adjective | ổn, khoẻ | I'm fine, thanks.
+great | adjective | tuyệt vời | That's a great idea!
+wonderful | adjective | tuyệt diệu | We had a wonderful time.
+terrible | adjective | khủng khiếp, tồi tệ | The traffic is terrible.
+perfect | adjective | hoàn hảo | Your English is perfect.
+possible | adjective | có thể | Is it possible?
+modern | adjective | hiện đại | It is a modern city.
+traditional | adjective | truyền thống | Ao dai is traditional clothing.
+special | adjective | đặc biệt | Today is a special day.
+real | adjective | thật | Is that a real diamond?
+whole | adjective | toàn bộ | I ate the whole cake.
+own | adjective | của riêng | I have my own room.
+alone | adjective | một mình | I live alone.
+together | adverb | cùng nhau | We study together.
+very | adverb | rất | It is very hot.
+really | adverb | thực sự | I really like it.
+too | adverb | quá; cũng | It is too expensive. / Me too.
+also | adverb | cũng | I also like tea.
+only | adverb | chỉ | I have only one brother.
+just | adverb | vừa mới; chỉ | I just arrived.
+quite | adverb | khá | It is quite cold.
+almost | adverb | gần như | I am almost ready.
+well | adverb | tốt, giỏi | She speaks English well.
+here | adverb | ở đây | Come here.
+there | adverb | ở đó | I live there.
+everywhere | adverb | khắp mọi nơi | There are bikes everywhere.
+maybe | adverb | có lẽ | Maybe it will rain.
+of course | phrase | tất nhiên | Of course you can.
+place | noun | nơi, chỗ | This is a nice place.
+city | noun | thành phố | Ho Chi Minh City is busy.
+town | noun | thị trấn | I live in a small town.
+village | noun | làng | My grandparents live in a village.
+country | noun | đất nước; nông thôn | Vietnam is a beautiful country.
+countryside | noun | vùng nông thôn | Life in the countryside is quiet.
+street | noun | con phố | My house is on this street.
+road | noun | con đường | The road is busy.
+market | noun | chợ | I buy vegetables at the market.
+shop | noun | cửa hàng | The shop opens at 8.
+supermarket | noun | siêu thị | We go to the supermarket on Sunday.
+restaurant | noun | nhà hàng | Let's eat at a restaurant.
+hotel | noun | khách sạn | We stayed at a nice hotel.
+hospital | noun | bệnh viện | She works at a hospital.
+bank | noun | ngân hàng | The bank closes at 4.
+office | noun | văn phòng | I work in an office.
+park | noun | công viên | Let's go to the park.
+library | noun | thư viện | I read in the library.
+museum | noun | bảo tàng | We visited the museum.
+cinema | noun | rạp chiếu phim | Let's go to the cinema.
+church | noun | nhà thờ | There is an old church here.
+pagoda | noun | chùa | Many people visit the pagoda at Tet.
+airport | noun | sân bay | The airport is far from the city.
+station | noun | nhà ga, trạm | Meet me at the station.
+beach | noun | bãi biển | We swim at the beach.
+river | noun | con sông | The river is long.
+lake | noun | hồ | There is a lake in the park.
+sea | noun | biển | I love the sea.
+mountain | noun | ngọn núi | Sapa has high mountains.
+hill | noun | đồi | We walked up the hill.
+island | noun | hòn đảo | Phu Quoc is an island.
+forest | noun | rừng | Many animals live in the forest.
+world | noun | thế giới | I want to travel the world.
+building | noun | toà nhà | It is a tall building.
+bridge | noun | cây cầu | The bridge is very long.
+north | noun | phía bắc | Hanoi is in the north.
+south | noun | phía nam | It is warm in the south.
+east | noun | phía đông | The sun rises in the east.
+west | noun | phía tây | The sun sets in the west.
+near | preposition / adjective | gần | I live near the school.
+far | adjective / adverb | xa | Is it far from here?
+left | noun / adjective | bên trái | Turn left at the corner.
+inside | adverb / preposition | bên trong | Let's go inside.
+outside | adverb / preposition | bên ngoài | The children play outside.
+in | preposition | trong, ở trong | The pen is in the bag.
+on | preposition | trên; vào (ngày) | The cup is on the table.
+at | preposition | ở, tại; lúc | I am at home. / at 6 o'clock
+under | preposition | dưới | The cat is under the bed.
+behind | preposition | phía sau | The garden is behind the house.
+between | preposition | ở giữa | The bank is between the shop and the café.
+next to | preposition | bên cạnh | Sit next to me.
+in front of | preposition | phía trước | There is a tree in front of my house.
+above | preposition | phía trên | The clock is above the door.
+opposite | preposition | đối diện | The bank is opposite the school.
+from | preposition | từ | I am from Vietnam.
+to | preposition | đến, tới | I go to school.
+into | preposition | vào trong | He went into the room.
+with | preposition | với, cùng với | I live with my parents.
+without | preposition | không có | I drink coffee without sugar.
+for | preposition | cho; trong (khoảng thời gian) | This is for you.
+about | preposition | về; khoảng | Tell me about your family.
+before | preposition / conjunction | trước khi | Wash your hands before eating.
+after | preposition / conjunction | sau khi | I rest after work.
+during | preposition | trong suốt | I sleep during the flight.
+until | preposition | cho đến khi | Wait until I come.
+because | conjunction | bởi vì | I stayed home because it rained.
+but | conjunction | nhưng | I like tea but not coffee.
+and | conjunction | và | I like cats and dogs.
+or | conjunction | hoặc | Tea or coffee?
+so | conjunction | vì vậy | It was late, so I went home.
+if | conjunction | nếu | If it rains, I will stay home.
+when | conjunction | khi | Call me when you arrive.
+while | conjunction | trong khi | I listen to music while I cook.
+although | conjunction | mặc dù | Although it was cold, we went out.
+car | noun | xe hơi | My father has a car.
+bus | noun | xe buýt | I go to school by bus.
+bike | noun | xe đạp | I ride my bike every day.
+motorbike | noun | xe máy | Most people use motorbikes.
+train | noun | tàu hoả | We took the train to Hue.
+plane | noun | máy bay | The plane is late.
+boat | noun | con thuyền | We crossed the river by boat.
+taxi | noun | xe taxi | Let's take a taxi.
+ticket | noun | vé | I bought two tickets.
+traffic | noun | giao thông | The traffic is heavy at 5 pm.
+trip | noun | chuyến đi | We had a short trip to Da Lat.
+map | noun | bản đồ | Look at the map.
+weather | noun | thời tiết | The weather is nice today.
+sun | noun | mặt trời | The sun is hot.
+sunny | adjective | có nắng | It is sunny today.
+rain | noun / verb | mưa | It often rains in July.
+rainy | adjective | có mưa | I don't like rainy days.
+wind | noun | gió | The wind is strong.
+windy | adjective | có gió | It is windy by the sea.
+cloud | noun | mây | There are no clouds today.
+cloudy | adjective | nhiều mây | It is cloudy this morning.
+snow | noun / verb | tuyết | It never snows here.
+storm | noun | cơn bão | A storm is coming.
+sky | noun | bầu trời | The sky is blue.
+air | noun | không khí | The air is fresh here.
+tree | noun | cái cây | There is a big tree in the yard.
+flower | noun | bông hoa | She likes flowers.
+plant | noun / verb | cây cối; trồng | Water the plants.
+grass | noun | cỏ | Don't walk on the grass.
+animal | noun | động vật | I love animals.
+dog | noun | con chó | My dog is friendly.
+cat | noun | con mèo | The cat is sleeping.
+bird | noun | con chim | Birds sing in the morning.
+cow | noun | con bò | The cow gives milk.
+pig | noun | con lợn | They keep pigs on the farm.
+horse | noun | con ngựa | He can ride a horse.
+duck | noun | con vịt | Ducks swim in the pond.
+mouse | noun | con chuột | A mouse is under the table.
+elephant | noun | con voi | Elephants are big.
+tiger | noun | con hổ | Tigers are dangerous.
+monkey | noun | con khỉ | Monkeys live in trees.
+pet | noun | thú cưng | Do you have a pet?
+clothes | noun | quần áo | I need new clothes.
+shirt | noun | áo sơ mi | He wears a white shirt.
+T-shirt | noun | áo phông | I wear a T-shirt at home.
+dress | noun | váy liền | She has a red dress.
+skirt | noun | chân váy | Her skirt is short.
+trousers | noun | quần dài | These trousers are too long.
+jeans | noun | quần bò | I like wearing jeans.
+shoes | noun | giày | My shoes are new.
+hat | noun | mũ | Wear a hat in the sun.
+jacket | noun | áo khoác | Take a jacket, it's cold.
+coat | noun | áo choàng, áo khoác dài | I need a warm coat.
+wear | verb | mặc, đội, đeo | I wear glasses.
+put on | phrasal verb | mặc vào | Put on your coat.
+take off | phrasal verb | cởi ra; (máy bay) cất cánh | Take off your shoes.
+sport | noun | thể thao | Football is my favourite sport.
+football | noun | bóng đá | We play football after school.
+game | noun | trò chơi; trận đấu | Let's play a game.
+music | noun | âm nhạc | I listen to music every day.
+song | noun | bài hát | This is my favourite song.
+film | noun | bộ phim | We watched a film last night.
+movie | noun | bộ phim | Let's watch a movie.
+photo | noun | bức ảnh | Can I take a photo?
+hobby | noun | sở thích | My hobby is reading.
+party | noun | bữa tiệc | Come to my party!
+gift | noun | món quà | Thank you for the gift.
+present | noun | món quà; hiện tại | I got a present from my aunt.
+news | noun | tin tức | I read the news every morning.
+story | noun | câu chuyện | Tell me a story.
+letter | noun | lá thư; chữ cái | I wrote a letter to my friend.
+message | noun | tin nhắn | I sent you a message.
+email | noun | thư điện tử | Check your email.
+internet | noun | mạng internet | I use the internet every day.
+job | noun | công việc | I have a new job.
+company | noun | công ty | She works for a big company.
+boss | noun | ông chủ, sếp | My boss is kind.
+price | noun | giá cả | The price is high.
+dollar | noun | đô la | It costs ten dollars.
+health | noun | sức khoẻ | Health is important.
+problem | noun | vấn đề | No problem!
+idea | noun | ý tưởng | That's a good idea.
+reason | noun | lý do | What is the reason?
+way | noun | cách; con đường | This is the best way.
+thing | noun | đồ vật, điều | I have many things to do.
+part | noun | phần | This is the best part.
+life | noun | cuộc sống | Life is beautiful.
+fun | noun / adjective | niềm vui; vui | We had fun at the party.
+dream | noun / verb | giấc mơ; mơ | My dream is to be a doctor.
+end | noun / verb | sự kết thúc; kết thúc | The film ends at 10.
+side | noun | bên, phía | Walk on the left side.
+group | noun | nhóm | Work in groups of four.
+team | noun | đội | Our team won.
+line | noun | hàng, dòng | Please stand in line.
+size | noun | kích cỡ | What size are your shoes?
+example | noun | ví dụ | Give me an example.
+everyone | pronoun | mọi người | Everyone is here.
+someone | pronoun | ai đó | Someone is at the door.
+something | pronoun | cái gì đó | I want something to drink.
+nothing | pronoun | không có gì | There is nothing in the box.
+everything | pronoun | mọi thứ | Everything is ready.
+anything | pronoun | bất cứ thứ gì | Do you need anything?
+all | determiner | tất cả | All the students are here.
+some | determiner | một vài, một ít | I need some water.
+any | determiner | bất kỳ; nào (câu hỏi, phủ định) | Do you have any money?
+many | determiner | nhiều (đếm được) | I have many friends.
+much | determiner | nhiều (không đếm được) | I don't have much time.
+a lot of | determiner | nhiều | She has a lot of books.
+few | determiner | ít (đếm được) | Few people came.
+little | adjective / determiner | nhỏ; ít (không đếm được) | I have a little money.
+more | determiner / adverb | nhiều hơn | I need more time.
+most | determiner / adverb | hầu hết; nhất | Most people like music.
+every | determiner | mỗi, mọi | I run every day.
+each | determiner | mỗi | Each student has a book.
+both | determiner | cả hai | Both of my parents work.
+other | adjective | khác | Do you have other colours?
+another | determiner | một cái khác | Can I have another cup?
+enough | determiner / adverb | đủ | I don't have enough money.

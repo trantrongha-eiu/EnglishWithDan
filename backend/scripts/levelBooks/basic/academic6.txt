@@ -1,0 +1,309 @@
+# Common IELTS academic words for "IELTS 4–6+" (B1–B2), studied right after
+# Mindset 2. Based on the Academic Word List (Coxhead, sublists 1–6) and the
+# words that come up again and again in IELTS Reading / Writing Task 1–2.
+# word | part of speech | Vietnamese meaning | example
+# Words already in an earlier book are skipped by buildLevelBooks.js.
+data | noun | dữ liệu, số liệu | The data show that more people now work from home.
+focus | verb | tập trung (vào) | Schools should focus on practical skills.
+goal | noun | mục tiêu | My main goal is to get band 6.5 in IELTS.
+method | noun | phương pháp | Online learning is a popular method of study.
+issue | noun | vấn đề (được bàn luận) | Traffic congestion is a serious issue in big cities.
+source | noun | nguồn | Coal is still the main source of energy in some countries.
+role | noun | vai trò | Parents play an important role in a child's education.
+policy | noun | chính sách | The government introduced a new policy on plastic bags.
+research | noun | nghiên cứu | Research shows that exercise improves memory.
+individual | noun | cá nhân | Every individual has the right to education.
+income | noun | thu nhập | People on a low income cannot afford private schools.
+economy | noun | nền kinh tế | Tourism is good for the local economy.
+factor | noun | yếu tố | Cost is the main factor when people choose a university.
+major | adjective | lớn, chính, chủ yếu | Pollution is a major problem in many cities.
+significant | adjective | đáng kể, quan trọng | There was a significant increase in sales in 2020.
+similar | adjective | tương tự | The two charts show a similar trend.
+specific | adjective | cụ thể | Students need specific advice on how to improve.
+positive | adjective | tích cực | Technology has a positive effect on education.
+negative | adjective | tiêu cực | Social media can have negative effects on teenagers.
+potential | adjective | tiềm năng, có thể xảy ra | We should think about the potential risks of AI.
+previous | adjective | trước đó | Sales were higher than in the previous year.
+primary | adjective | chính, chủ yếu; tiểu học | The primary aim of school is to educate children.
+final | adjective | cuối cùng | The final stage of the process is packaging.
+normal | adjective | bình thường | It is normal to feel nervous before an exam.
+available | adjective | có sẵn | Free courses are available online.
+appropriate | adjective | phù hợp | Children should watch appropriate TV programmes.
+physical | adjective | (thuộc) thể chất | Physical exercise keeps people healthy.
+technical | adjective | (thuộc) kỹ thuật | Many jobs now require technical skills.
+legal | adjective | hợp pháp, (thuộc) pháp luật | Smoking in public places is no longer legal here.
+obvious | adjective | rõ ràng, hiển nhiên | There is an obvious link between diet and health.
+global | adjective | toàn cầu | Climate change is a global problem.
+unique | adjective | độc nhất, đặc biệt | Every culture has its unique traditions.
+visible | adjective | có thể nhìn thấy | The effects of pollution are clearly visible.
+voluntary | adjective | tự nguyện | Some students do voluntary work in the summer.
+accurate | adjective | chính xác | Weather forecasts are more accurate than before.
+adequate | adjective | đủ, thỏa đáng | Many families do not have adequate housing.
+apparent | adjective | rõ ràng, hiển nhiên | It soon became apparent that the plan would fail.
+approximate | adjective | xấp xỉ | The approximate cost of the project is $2 million.
+considerable | adjective | đáng kể | The new road caused considerable damage to the forest.
+constant | adjective | liên tục, không đổi | The number of visitors remained constant over the period.
+distinct | adjective | riêng biệt, rõ rệt | There are three distinct stages in the process.
+diverse | adjective | đa dạng | London has a diverse population.
+dynamic | adjective | năng động | Young people want a dynamic working environment.
+explicit | adjective | rõ ràng, tường minh | The rules should be explicit so that everyone understands them.
+flexible | adjective | linh hoạt | Flexible working hours help parents.
+initial | adjective | ban đầu | The initial cost of solar panels is high.
+internal | adjective | bên trong, nội bộ | The company carried out an internal review.
+minor | adjective | nhỏ, không quan trọng | There were only minor changes in the figures.
+neutral | adjective | trung lập | A good teacher stays neutral in political debates.
+overseas | adjective | (ở) nước ngoài | The number of overseas students has doubled.
+prior | adjective | trước, ưu tiên | No prior experience is needed for this job.
+rational | adjective | hợp lý, lý trí | We need a rational discussion about this problem.
+sufficient | adjective | đủ | Many old people do not have sufficient savings.
+ultimate | adjective | cuối cùng, tối thượng | The ultimate aim is to reduce poverty.
+valid | adjective | có giá trị, hợp lệ | Both arguments are valid.
+capable | adjective | có khả năng | Children are capable of learning two languages at once.
+comprehensive | adjective | toàn diện | The report gives a comprehensive overview of the problem.
+contrary | adjective | trái ngược | Contrary to popular belief, carrots do not improve eyesight.
+definite | adjective | rõ ràng, chắc chắn | There is a definite trend towards online shopping.
+empirical | adjective | dựa trên thực nghiệm | There is little empirical evidence for this claim.
+finite | adjective | có hạn | Oil is a finite resource.
+identical | adjective | giống hệt | The two buildings look almost identical.
+abstract | adjective | trừu tượng | Young children find abstract ideas difficult.
+civil | adjective | (thuộc) dân sự, công dân | Civil rights must be protected.
+ethnic | adjective | (thuộc) dân tộc, sắc tộc | The city has many ethnic minority groups.
+annual | adjective | hằng năm | The annual rainfall in this region is low.
+subsequent | adjective | tiếp theo, sau đó | Prices rose in 2010 and fell in subsequent years.
+principal | adjective | chính, chủ yếu | The principal reason for the change is cost.
+corporate | adjective | (thuộc) công ty, doanh nghiệp | Corporate taxes should be higher.
+analyse | verb | phân tích | Scientists analyse the data carefully.
+analysis | noun | sự phân tích | A careful analysis of the results is needed.
+approach | noun | cách tiếp cận | We need a new approach to teaching maths.
+assume | verb | cho rằng, giả định | Many people assume that rich people are happy.
+authority | noun | chính quyền, nhà chức trách | Local authorities should provide more parks.
+concept | noun | khái niệm | The concept of working from home is not new.
+consist | verb | bao gồm (consist of) | The process consists of five stages.
+constitute | verb | cấu thành, chiếm | Women constitute 40% of the workforce.
+create | verb | tạo ra | New factories create jobs for local people.
+define | verb | định nghĩa, xác định | It is hard to define success.
+derive | verb | bắt nguồn, thu được (từ) | Many English words derive from Latin.
+distribute | verb | phân phối | Food was distributed to poor families.
+establish | verb | thành lập, thiết lập | The school was established in 1990.
+evident | adjective | rõ ràng | It is evident that the plan has worked.
+export | noun | (hàng) xuất khẩu | Rice is the country's main export.
+finance | noun | tài chính | She works in finance.
+formula | noun | công thức | There is no simple formula for success.
+function | noun | chức năng | The main function of a museum is to educate.
+identify | verb | xác định, nhận ra | Teachers should identify weak students early.
+indicate | verb | cho thấy, chỉ ra | The figures indicate a fall in crime.
+interpret | verb | diễn giải, hiểu | People interpret the results in different ways.
+labour | noun | lao động, nhân công | Cheap labour attracts foreign companies.
+legislation | noun | luật pháp, việc lập pháp | New legislation bans smoking in restaurants.
+occur | verb | xảy ra | Most accidents occur at home.
+percent | noun | phần trăm | About 30 percent of students walk to school.
+principle | noun | nguyên tắc | Equality is an important principle in society.
+proceed | verb | tiếp tục, tiến hành | After washing, the beans proceed to the drying stage.
+require | verb | yêu cầu, cần | Most jobs require good computer skills.
+respond | verb | phản hồi, đáp lại | The government responded quickly to the crisis.
+section | noun | phần, mục | The first section of the test is listening.
+sector | noun | khu vực, ngành | The service sector employs most people.
+structure | noun | cấu trúc | The essay has a clear structure.
+theory | noun | lý thuyết | In theory, everyone has equal chances.
+vary | verb | thay đổi, khác nhau | Prices vary from shop to shop.
+achieve | verb | đạt được | She worked hard to achieve her goals.
+acquire | verb | thu được, tiếp thu | Children acquire language very quickly.
+affect | verb | ảnh hưởng đến | Noise can affect students' concentration.
+aspect | noun | khía cạnh | Money is only one aspect of a job.
+assist | verb | hỗ trợ, giúp đỡ | Volunteers assist elderly people with shopping.
+community | noun | cộng đồng | Libraries are important for the local community.
+compute | verb | tính toán | The computer computes the results in seconds.
+conclude | verb | kết luận | The study concluded that sugar is harmful.
+conduct | verb | tiến hành, thực hiện | Researchers conducted a survey of 500 people.
+consequence | noun | hậu quả, kết quả | Global warming has serious consequences.
+consume | verb | tiêu thụ | Rich countries consume most of the world's energy.
+credit | noun | tín dụng; sự ghi nhận | Many young people buy things on credit.
+design | verb | thiết kế | The building was designed by a famous architect.
+element | noun | yếu tố, thành phần | Trust is a key element of friendship.
+equation | noun | phương trình; bài toán cân bằng | Cost is only one part of the equation.
+evaluate | verb | đánh giá | Teachers evaluate students' progress regularly.
+impact | noun | tác động | Tourism has a big impact on the environment.
+injure | verb | làm bị thương | Two people were injured in the accident.
+institute | noun | viện, học viện | She studied at a technical institute.
+invest | verb | đầu tư | The government should invest more in public transport.
+item | noun | món, mục | Food is the biggest item of household spending.
+journal | noun | tạp chí (chuyên ngành) | The study was published in a medical journal.
+maintain | verb | duy trì | It is important to maintain a healthy weight.
+obtain | verb | đạt được, có được | You need to obtain a visa before you travel.
+participate | verb | tham gia | All students should participate in sports.
+perceive | verb | nhận thức, cảm nhận | Teachers are perceived as role models.
+purchase | verb | mua | More people purchase goods online.
+range | noun | phạm vi, loạt | The shop sells a wide range of products.
+region | noun | vùng, khu vực | The northern region has the highest rainfall.
+regulate | verb | điều chỉnh, quản lý | The government should regulate social media.
+reside | verb | cư trú | Most of the population reside in cities.
+resource | noun | tài nguyên, nguồn lực | Water is a precious resource.
+restrict | verb | hạn chế | Some cities restrict the use of cars.
+secure | adjective | an toàn, ổn định | Everyone wants a secure job.
+seek | verb | tìm kiếm | Many graduates seek work abroad.
+select | verb | lựa chọn | Students are selected on the basis of their grades.
+site | noun | địa điểm, khu đất | The old factory site will become a park.
+strategy | noun | chiến lược | We need a strategy to reduce waste.
+transfer | verb | chuyển | The money is transferred directly to your account.
+alternative | noun | sự lựa chọn thay thế | Cycling is a cheap alternative to driving.
+circumstance | noun | hoàn cảnh | In some circumstances, students can take the test again.
+comment | noun | lời bình luận | The teacher wrote comments on my essay.
+compensate | verb | bồi thường, bù đắp | Workers should be compensated for injuries.
+component | noun | thành phần | Exercise is an important component of a healthy life.
+consent | noun | sự đồng ý | Children need their parents' consent to join the trip.
+constrain | verb | hạn chế, kìm hãm | Lack of money constrains many families.
+contribute | verb | đóng góp | Everyone can contribute to protecting the environment.
+coordinate | verb | phối hợp | The two departments coordinate their work.
+core | adjective | cốt lõi | Maths and English are core subjects.
+correspond | verb | tương ứng; trao đổi thư từ | The numbers correspond to the stages in the diagram.
+criteria | noun | tiêu chí (số nhiều của criterion) | Students are judged on four criteria.
+deduce | verb | suy ra | From the chart we can deduce that sales fell.
+demonstrate | verb | chứng minh, cho thấy | The study demonstrates the value of sleep.
+document | noun | tài liệu | Please bring all your documents to the interview.
+dominate | verb | chiếm ưu thế, thống trị | A few big companies dominate the market.
+emphasis | noun | sự nhấn mạnh | Schools put too much emphasis on exams.
+ensure | verb | đảm bảo | We must ensure that all children go to school.
+exclude | verb | loại trừ | Poor families are often excluded from good schools.
+framework | noun | khuôn khổ, khung | The law provides a framework for protecting workers.
+immigrate | verb | nhập cư | His family immigrated to Canada in 2005.
+imply | verb | ngụ ý | The results imply that the drug works.
+instance | noun | ví dụ, trường hợp | For instance, many people now shop online.
+interact | verb | tương tác | Children learn by interacting with others.
+justify | verb | biện minh, chứng minh là đúng | It is hard to justify the high cost of the project.
+layer | noun | lớp, tầng | A layer of dust covered the furniture.
+link | noun | mối liên hệ | There is a clear link between smoking and cancer.
+locate | verb | định vị; đặt ở | The factory is located near the river.
+maximise | verb | tối đa hóa | Companies want to maximise their profits.
+outcome | noun | kết quả | The outcome of the experiment was surprising.
+partner | noun | đối tác; bạn đời | China is an important trading partner.
+proportion | noun | tỷ lệ | A large proportion of students live with their parents.
+publish | verb | xuất bản, công bố | The results will be published next month.
+react | verb | phản ứng | How did your parents react to the news?
+register | verb | đăng ký | You must register before the course starts.
+rely | verb | dựa vào (rely on) | Many old people rely on their children.
+scheme | noun | kế hoạch, chương trình | The government launched a scheme to help young workers.
+sequence | noun | trình tự, chuỗi | The diagram shows the sequence of events.
+shift | noun | sự thay đổi, chuyển dịch | There has been a shift from print to online news.
+specify | verb | nêu rõ | The contract specifies the working hours.
+task | noun | nhiệm vụ | Housework is a boring task.
+technique | noun | kỹ thuật, phương pháp | Farmers use modern techniques to grow rice.
+volume | noun | khối lượng, lượng | The volume of traffic has increased.
+access | noun | sự tiếp cận, quyền truy cập | Everyone should have access to clean water.
+attitude | noun | thái độ | Attitudes towards women have changed.
+attribute | verb | quy cho, cho là do (attribute to) | The fall in crime is attributed to better policing.
+code | noun | bộ quy tắc; mã | Many schools have a dress code.
+commit | verb | phạm (tội); cam kết | Young people who commit crimes should be educated.
+confer | verb | trao (quyền, bằng); bàn bạc | The university conferred an award on her.
+contrast | noun | sự tương phản | In contrast, the number of cars fell.
+cycle | noun | chu kỳ, vòng đời | The diagram shows the life cycle of a frog.
+debate | noun | cuộc tranh luận | There is a debate about the value of zoos.
+despite | preposition | mặc dù | Despite the rain, the match continued.
+dimension | noun | khía cạnh; kích thước | The problem has a social dimension.
+error | noun | lỗi | Check your essay for spelling errors.
+grant | noun | khoản trợ cấp | Students can apply for a grant to pay fees.
+hence | adverb | vì vậy, do đó | Fuel is expensive, hence the rise in bus use.
+implication | noun | hàm ý, hệ quả | The new law has implications for small businesses.
+impose | verb | áp đặt | The government imposed a tax on sugary drinks.
+integrate | verb | hội nhập, tích hợp | Immigrants need help to integrate into society.
+investigate | verb | điều tra, nghiên cứu | Scientists investigated the causes of the disease.
+label | noun | nhãn | Always read the label before taking medicine.
+mechanism | noun | cơ chế | The body has mechanisms to fight disease.
+occupy | verb | chiếm (không gian, thời gian) | Farmland occupies most of the area.
+output | noun | sản lượng | Industrial output rose by 5%.
+parallel | adjective | song song | The road runs parallel to the river.
+parameter | noun | thông số, giới hạn | We must work within the parameters of the budget.
+predict | verb | dự đoán | Experts predict that prices will rise.
+project | noun | dự án | The project will take three years.
+promote | verb | thúc đẩy, quảng bá | Governments should promote healthy eating.
+regime | noun | chế độ, chương trình (ăn uống, tập luyện) | He follows a strict exercise regime.
+resolve | verb | giải quyết | The conflict was resolved peacefully.
+retain | verb | giữ lại | Companies try to retain good staff.
+series | noun | loạt, chuỗi | The process involves a series of steps.
+statistic | noun | số liệu thống kê | Statistics show that crime is falling.
+status | noun | địa vị, tình trạng | Doctors have a high social status.
+stress | noun | căng thẳng; sự nhấn mạnh | Exams cause a lot of stress for students.
+sum | noun | khoản (tiền), tổng | Governments spend large sums on defence.
+summary | noun | bản tóm tắt | Write a short summary of the article.
+undertake | verb | đảm nhận, thực hiện | The company undertook a major study.
+adult | noun | người lớn | Adults need about eight hours of sleep.
+advocate | verb | ủng hộ, chủ trương | Doctors advocate regular exercise.
+aid | noun | viện trợ, sự giúp đỡ | Rich countries give aid to poorer ones.
+chemical | noun | hóa chất | Farmers use chemicals to kill insects.
+classic | adjective | kinh điển | This is a classic example of poor planning.
+comprise | verb | bao gồm | The class comprises 20 students.
+confirm | verb | xác nhận | The results confirm our theory.
+convert | verb | chuyển đổi | The old factory was converted into flats.
+couple | noun | cặp, đôi; vài | Many young couples cannot afford a house.
+deny | verb | phủ nhận; từ chối | Nobody can deny the benefits of the internet.
+differentiate | verb | phân biệt | It is hard to differentiate fact from opinion online.
+dispose | verb | vứt bỏ, xử lý (dispose of) | Waste must be disposed of safely.
+eliminate | verb | loại bỏ | We cannot eliminate poverty completely.
+equip | verb | trang bị | Schools should equip students with life skills.
+file | noun | hồ sơ, tệp | The teacher keeps a file on each student.
+foundation | noun | nền tảng | Primary school gives children a foundation for learning.
+guarantee | verb | đảm bảo | A degree does not guarantee a good job.
+hierarchy | noun | hệ thống cấp bậc | Many companies have a strict hierarchy.
+ideology | noun | hệ tư tưởng | Political ideologies differ greatly.
+infer | verb | suy ra | We can infer from the graph that demand rose.
+innovate | verb | đổi mới, cải tiến | Companies must innovate to survive.
+insert | verb | chèn vào | Insert the card into the machine.
+intervene | verb | can thiệp | The government should intervene to control prices.
+isolate | verb | cô lập | Old people living alone can feel isolated.
+media | noun | phương tiện truyền thông | The media influence how people think.
+mode | noun | phương thức, chế độ | Trains are a cheap mode of transport.
+paradigm | noun | mô hình, kiểu mẫu | The internet created a new paradigm for business.
+phenomenon | noun | hiện tượng | Global warming is a worldwide phenomenon.
+priority | noun | sự ưu tiên | Education should be a top priority.
+prohibit | verb | cấm | Smoking is prohibited in the building.
+publication | noun | sự xuất bản; ấn phẩm | The magazine stopped publication last year.
+quote | verb | trích dẫn | The article quoted several experts.
+reverse | verb | đảo ngược | It is difficult to reverse climate change.
+simulate | verb | mô phỏng | Computers can simulate the effects of an earthquake.
+sole | adjective | duy nhất | She was the sole survivor of the crash.
+somewhat | adverb | hơi, phần nào | The results were somewhat surprising.
+submit | verb | nộp | Students must submit their essays by Friday.
+successor | noun | người kế nhiệm | The president chose his successor.
+thesis | noun | luận án, luận điểm | She wrote her thesis on renewable energy.
+topic | noun | chủ đề | The topic of the essay is education.
+transmit | verb | truyền | Mosquitoes transmit malaria.
+welfare | noun | phúc lợi | Animal welfare is important to many people.
+acknowledge | verb | thừa nhận | We must acknowledge that the problem exists.
+aggregate | adjective | tổng cộng | Aggregate demand fell during the crisis.
+allocate | verb | phân bổ | More money should be allocated to healthcare.
+assign | verb | giao (việc), phân công | The teacher assigned us a project.
+attach | verb | gắn, đính kèm | Please attach a photo to your application.
+author | noun | tác giả | The author argues that cities are too crowded.
+bond | noun | mối liên kết | Playing sport builds a bond between team members.
+brief | adjective | ngắn gọn | Give a brief description of the process.
+cite | verb | trích dẫn, viện dẫn | The report cites three main reasons.
+cooperate | verb | hợp tác | Countries must cooperate to fight climate change.
+discriminate | verb | phân biệt đối xử | Employers must not discriminate against older workers.
+domain | noun | lĩnh vực | Medicine is no longer a male domain.
+edit | verb | biên tập, chỉnh sửa | She edited her essay before submitting it.
+exceed | verb | vượt quá | Demand for housing exceeds supply.
+expert | noun | chuyên gia | Experts warn that sea levels will rise.
+federal | adjective | (thuộc) liên bang | The federal government funds the project.
+fee | noun | học phí, lệ phí | University fees have risen sharply.
+gender | noun | giới tính | Pay should not depend on gender.
+ignorance | noun | sự thiếu hiểu biết | Ignorance about health leads to bad habits.
+incentive | noun | sự khuyến khích, động lực | Tax cuts are an incentive for businesses.
+incidence | noun | tỷ lệ mắc, mức độ xảy ra | The incidence of heart disease is rising.
+incorporate | verb | kết hợp, đưa vào | Schools should incorporate technology into lessons.
+index | noun | chỉ số | The price index rose by 2%.
+inhibit | verb | kìm hãm, ngăn cản | Fear of failure can inhibit learning.
+initiate | verb | khởi xướng | The government initiated a recycling programme.
+instruct | verb | hướng dẫn, chỉ thị | Staff were instructed to leave the building.
+intelligence | noun | trí thông minh | Artificial intelligence is changing many jobs.
+interval | noun | khoảng (thời gian) | Buses run at 10-minute intervals.
+minimum | noun | mức tối thiểu | The minimum age for driving is 18.
+ministry | noun | bộ (chính phủ) | The Ministry of Education announced new rules.
+motive | noun | động cơ | Money is not the only motive for working.
+precede | verb | đi trước, xảy ra trước | A period of growth preceded the crisis.
+presume | verb | cho là, đoán | I presume you have finished your homework.
+recover | verb | hồi phục | The economy recovered slowly after 2009.
+scope | noun | phạm vi | The scope of the study is limited to Asia.
+subsidy | noun | khoản trợ cấp | Farmers receive subsidies from the government.
+trace | verb | lần ra, truy nguyên | The disease was traced to dirty water.
+transform | verb | biến đổi | The internet has transformed the way we work.
+underlie | verb | là nền tảng, nằm bên dưới | Poverty underlies many social problems.
+utilise | verb | sử dụng, tận dụng | We should utilise solar energy more.

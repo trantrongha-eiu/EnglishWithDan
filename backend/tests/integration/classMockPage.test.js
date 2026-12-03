@@ -3,6 +3,13 @@
 // teacher's "Điểm yêu cầu" (resources[].requiredBand) on a class mock.
 const request = require('supertest');
 const app = require('../../app');
+const VocabDailySettings = require('../../models/VocabDailySettings');
+
+// these class students aren't testing the daily vocab lock (tests/integration/vocabDaily.test.js)
+beforeEach(async () => {
+  await VocabDailySettings.updateOne({ _singleton: 'main' }, { $set: { gateEnabled: false } }, { upsert: true });
+  VocabDailySettings.clearCache();
+});
 const { createStudent, createTeacher, signTokenFor } = require('../factories/userFactory');
 const { createReadingTest, createListeningTest, createWritingExam, createSpeakingQuestion } = require('../factories/contentFactory');
 const { createClassGroup, enrollStudent } = require('../factories/classFactory');

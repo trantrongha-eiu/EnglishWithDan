@@ -158,11 +158,10 @@ function levelWordDocs(list) {
   });
 }
 
-// Guarantees the student has "IELTS 6+" and "IELTS 7+"
-// (utils/levelVocabBooks.js) — created on the first list for new and old
-// accounts alike; a book on an older list version gets the words it lacks
-// appended (progress on the words it has is kept). Steady state: one small
-// indexed find, zero writes.
+// Guarantees the student has the 3 level books (utils/levelVocabBooks.js)
+// — created on the first list for new and old accounts alike; a book on an
+// older list version is re-laid by relayLevelWords (progress on its words
+// kept). Steady state: one small indexed find, zero writes.
 async function ensureLevelBooks(userId) {
   const uid = new mongoose.Types.ObjectId(String(userId));
   const have = await VocabBook.find({ userId: uid, levelBook: { $in: LEVEL_BOOKS.map((d) => d.key) } })
@@ -181,16 +180,43 @@ async function ensureLevelBooks(userId) {
         if (err.code !== 11000) throw err; // a concurrent list already created it
       }
     } else if ((b.levelVersion || 0) < def.version) {
-      const doc = await VocabBook.findOne({ _id: b._id }).select('words.word').lean();
-      const inBook = new Set((doc?.words || []).map((w) => levelWordKey(w.word)));
-      const add = levelWords(def.key).filter((w) => !inBook.has(levelWordKey(w.word)));
-      // filter on the old version: a concurrent call appends once
-      await VocabBook.updateOne(
+      const doc = await VocabBook.collection.findOne({ _id: b._id }, { projection: { words: 1 } });
+      // filter on the old version: a concurrent call re-lays once
+      await VocabBook.collection.updateOne(
         { _id: b._id, levelVersion: b.levelVersion },
-        { $push: { words: { $each: levelWordDocs(add) } }, $set: { levelVersion: def.version } },
+        { $set: {
+          words: relayLevelWords(doc?.words || [], levelWords(def.key)), levelVersion: def.version,
+          name: def.name, emoji: def.emoji, color: def.color, sortOrder: def.sortOrder, updatedAt: new Date(),
+        } },
       );
     }
   }
+}
+
+// New word list of a level book whose list changed, in the list's order:
+// each listed word keeps the student's subdocument (progress kept, content
+// refreshed from the list), unlisted words are dropped unless already
+// practised (those stay, at the end — no progress is lost), missing ones
+// are added as new.
+function relayLevelWords(current, list) {
+  const byKey = new Map();
+  for (const w of current) {
+    const k = levelWordKey(w.word);
+    if (!byKey.has(k)) byKey.set(k, w);
+  }
+  const fresh = levelWordDocs(list);
+  const used = new Set();
+  const out = list.map((item, i) => {
+    const k = levelWordKey(item.word);
+    const have = byKey.get(k);
+    if (!have || used.has(k)) return fresh[i];
+    used.add(k);
+    const merged = { ...have, word: item.word, meaning: item.meaning || have.meaning || '' };
+    for (const f of ['example', 'phonetic', 'partOfSpeech']) if (item[f]) merged[f] = item[f];
+    return merged;
+  });
+  for (const [k, w] of byKey) if (!used.has(k) && w.lastPracticedAt) out.push(w);
+  return out;
 }
 
 async function listBooks(user) {
@@ -214,17 +240,17 @@ async function listBooks(user) {
       nhoSoSoCount: countStatus('nho-so-so'),
       // started = practised at least once (level books: the rest are "new")
       startedCount: countWords({ $gt: ['$$w.lastPracticedAt', null] }),
-      // IELTS 6+ / 7+ daily reminder: started words due again / practised today
+      // level books: started words due again (golden time) / practised today
       levelDue: { $cond: [{ $eq: [{ $type: '$levelBook' }, 'string'] }, countWords({ $and: [
         { $gt: ['$$w.lastPracticedAt', null] },
-        { $or: [{ $lte: ['$$w.nextReviewAt', now] }, { $eq: ['$$w.lastPracticeCorrect', false] }] },
+        { $lte: ['$$w.nextReviewAt', now] },
       ] }), 0] },
       levelToday: { $cond: [{ $eq: [{ $type: '$levelBook' }, 'string'] }, countWords({ $gte: ['$$w.lastPracticedAt', dayStart] }), 0] },
     } },
     { $sort: { sortOrder: 1, createdAt: 1 } },
   ]);
 
-  // IELTS 6+ / 7+ first, then the student's own order
+  // level books first (0–4.0, 4–6+, 6–7+), then the student's own order
   const levelRank = (b) => (b.levelBook ? LEVEL_BOOKS.findIndex((d) => d.key === b.levelBook) : LEVEL_BOOKS.length);
   books.sort((a, b) => levelRank(a) - levelRank(b));
 
@@ -388,15 +414,16 @@ function srsForManualStatus(prevBox, status) {
 
 // "Due for review" as a $match on unwound `words` — nextReviewAt passed or
 // never set, minus the legacy manual-Mastered words above (short
-// nextReviewAt) within 7 days of being marked, and minus the IELTS 6+ / 7+
-// words never practised yet: those are "new words", served a few per
-// session by the book's own practice, not ~4000 reviews due at once.
+// nextReviewAt) within 7 days of being marked, and minus every level-book
+// word: those are reviewed in the daily session (vocabDailyService), where
+// answers are graded on the server.
 function dueWordMatch(now) {
   return {
     $or: [{ 'words.nextReviewAt': { $lte: now } }, { 'words.nextReviewAt': null }],
     $nor: [
       { 'words.status': 'da-thuoc', 'words.lastReviewedAt': { $gt: new Date(now.getTime() - SRS_INTERVAL_DAYS[MASTERED_BOX] * DAY_MS) } },
-      { levelBook: { $type: 'string' }, 'words.lastPracticedAt': null },
+      // level books have their own "giờ vàng" review in the daily session
+      { levelBook: { $type: 'string' } },
     ],
   };
 }
@@ -470,12 +497,98 @@ function applyPracticeAnswer(wordDoc, correct, sid) {
   return true;
 }
 
+// ── 5 memory levels (the 3 level books only) ──
+// Mochi-style "giờ vàng": each word of a level book climbs 5 levels, every
+// level a longer wait before its next review. srsBox holds the level (1–5);
+// a word never practised (lastPracticedAt null) is "new" = level 0.
+//   L1 New / Learning → 10 min   L2 Familiar → 1 day   L3 Remembered → 3 days
+//   L4 Well known → 7 days       L5 Mastered → 14 days, then 30 days
+// Correct: +1 level — but only when the word is DUE (or close to it): an
+// early right answer keeps its level, so 5 quick repetitions in a row can
+// never make a word "Mastered"; each step up needs a spaced review.
+// Wrong: L1–2 → L1, L3 → L2, L4 → L2, L5 → L3, due again in 10 minutes.
+// Answers only arrive through the daily session, graded on the server
+// (services/vocabDailyService.js) — opening a card moves nothing.
+const MIN_MS = 60 * 1000;
+const LEVEL_INTERVAL_MS = [0, 10 * MIN_MS, 1 * DAY_MS, 3 * DAY_MS, 7 * DAY_MS, 14 * DAY_MS];
+const LEVEL5_REPEAT_MS = 30 * DAY_MS;
+// a review this close to its due time counts as on time (a session in the
+// evening reviews words due the next morning)
+const LEVEL_DUE_SLACK_MS = 12 * 60 * MIN_MS;
+const LEVEL_NAMES = ['Từ mới', 'Mới học', 'Đang làm quen', 'Đã nhớ', 'Nhớ tốt', 'Thuộc kỹ'];
+
+function memLevel(wordDoc) {
+  if (!wordDoc || !wordDoc.lastPracticedAt) return 0;
+  return Math.min(5, Math.max(1, wordDoc.srsBox || 1));
+}
+
+function statusFromLevel(level) {
+  if (level >= 4) return 'da-thuoc';
+  if (level >= 2) return 'nho-so-so';
+  return 'chua-thuoc';
+}
+
+function levelAfterWrong(level) {
+  if (level <= 2) return 1;
+  if (level === 3) return 2;
+  return level - 2;
+}
+
+// The level move one graded answer makes, from level `from` (0 = new).
+function levelMove(wordDoc, from, correct, now) {
+  if (!correct) return { level: levelAfterWrong(from), nextAt: new Date(now + LEVEL_INTERVAL_MS[1]) };
+  const dueAt = wordDoc.nextReviewAt ? new Date(wordDoc.nextReviewAt).getTime() : 0;
+  const onTime = from <= 1 || dueAt <= now + LEVEL_DUE_SLACK_MS;
+  if (!onTime) return { level: from, nextAt: wordDoc.nextReviewAt, early: true };
+  const level = from === 0 ? 2 : Math.min(5, from + 1);
+  const wait = level === 5 && from === 5 ? LEVEL5_REPEAT_MS : LEVEL_INTERVAL_MS[level];
+  return { level, nextAt: new Date(now + wait) };
+}
+
+// Applies one server-graded answer to a level-book word (no save). Same
+// one-move-per-session rule as applyPracticeAnswer: within session `sid` a
+// word moves once, and a miss after a right answer replaces that move.
+// Returns { changed, from, to }.
+function applyLevelAnswer(wordDoc, correct, sid, now = Date.now()) {
+  correct = !!correct;
+  const sameSession = !!sid && wordDoc.practiceSid === sid && wordDoc.lastPracticeCorrect !== null;
+  const cur = memLevel(wordDoc);
+  if (sameSession) {
+    if (correct || wordDoc.lastPracticeCorrect === false) return { changed: false, from: cur, to: cur };
+    const from = wordDoc.practicePrevBox ?? cur;
+    const mv = levelMove(wordDoc, from, false, now);
+    wordDoc.correctCount = Math.max(0, (wordDoc.correctCount || 0) - 1);
+    wordDoc.wrongCount = (wordDoc.wrongCount || 0) + 1;
+    wordDoc.srsBox = mv.level;
+    wordDoc.nextReviewAt = mv.nextAt;
+    wordDoc.lastReviewedAt = new Date(now);
+    wordDoc.lastPracticedAt = new Date(now);
+    wordDoc.lastPracticeCorrect = false;
+    wordDoc.status = statusFromLevel(mv.level);
+    return { changed: true, from, to: mv.level };
+  }
+  const mv = levelMove(wordDoc, cur, correct, now);
+  if (correct) wordDoc.correctCount = (wordDoc.correctCount || 0) + 1;
+  else wordDoc.wrongCount = (wordDoc.wrongCount || 0) + 1;
+  wordDoc.srsBox = mv.level;
+  wordDoc.nextReviewAt = mv.nextAt;
+  wordDoc.lastReviewedAt = new Date(now);
+  wordDoc.lastPracticedAt = new Date(now);
+  wordDoc.lastPracticeCorrect = correct;
+  wordDoc.status = statusFromLevel(mv.level);
+  wordDoc.practiceSid = sid || null;
+  wordDoc.practicePrevBox = sid ? cur : null;
+  return { changed: true, from: cur, to: mv.level };
+}
+
 async function recordPracticeResult(bookId, wordId, userId, correct, sid = null) {
   const book = await VocabBook.findOne({ _id: bookId, userId });
   if (!book) return { status2: 'book_not_found' };
 
   const wordDoc = book.words.id(wordId);
   if (!wordDoc) return { status2: 'word_not_found' };
+  // level-book words move only through the server-graded daily session
+  if (book.levelBook) return { status2: 'ok', word: wordDoc, newlyUnlocked: [] };
 
   const wasMastered = wordDoc.status === 'da-thuoc';
   if (applyPracticeAnswer(wordDoc, correct, sid)) await book.save();
@@ -511,7 +624,9 @@ async function recordPracticeResults(userId, results, sid = null) {
   let becameMastered = false;
   for (const [bookId, items] of byBook) {
     const book = await VocabBook.findOne({ _id: bookId, userId });
-    if (!book) { skipped += items.length; continue; }
+    // level-book words move only through the server-graded daily session
+    // (vocabDailyService) — a client-reported "correct" never counts there
+    if (!book || book.levelBook) { skipped += items.length; continue; }
     let changed = false;
     for (const r of items) {
       const wordDoc = book.words.id(r.wordId);
@@ -633,7 +748,7 @@ async function startClassList(userId, listWords) {
 async function updateBook(id, userId, { name, emoji, color }) {
   if (name || emoji || color) {
     // Default books keep their fixed name — teachers assign homework by it.
-    // Emoji/colour stay editable, except on IELTS 6+ / 7+ (fixed look).
+    // Emoji/colour stay editable, except on the level books (fixed look).
     const current = await VocabBook.findOne({ _id: id, userId }).select('isDefault classBook levelBook name').lean();
     if (!current) return null;
     if (current.levelBook) return { status: 'level_book' };
@@ -830,7 +945,7 @@ async function updateWord(bookId, wordId, userId, user, { status, note, word, me
 
   const wordDoc = book.words.id(wordId);
   if (!wordDoc) return { status2: 'word_not_found' };
-  // IELTS 6+ / 7+: the word and its status belong to the site — only the
+  // Level books: the word and its status belong to the site — only the
   // student's own note can change (status moves with graded practice only)
   if (book.levelBook && [status, word, meaning, example, phonetic, partOfSpeech, wrongCount, collocations].some((v) => v !== undefined)) {
     return { status2: 'level_book' };
@@ -1033,7 +1148,7 @@ async function getVocabStats(userId) {
   const [result] = await VocabBook.aggregate([
     { $match: { userId: new mongoose.Types.ObjectId(userId) } },
     { $unwind: '$words' },
-    // IELTS 6+ / 7+ words count once the student has practised them
+    // level-book words count once the student has practised them
     { $match: { $nor: [{ levelBook: { $type: 'string' }, 'words.lastPracticedAt': null }] } },
     { $group: {
         _id: null,
@@ -1041,7 +1156,11 @@ async function getVocabStats(userId) {
         mastered:   { $sum: { $cond: [{ $eq: ['$words.status', 'da-thuoc'] }, 1, 0] } },
         reviewing:  { $sum: { $cond: [{ $eq: ['$words.status', 'nho-so-so'] }, 1, 0] } },
         notYet:     { $sum: { $cond: [{ $eq: ['$words.status', 'chua-thuoc'] }, 1, 0] } },
-        weak:       { $sum: { $cond: [{ $gte: ['$words.wrongCount', WEAK_WRONG_COUNT_THRESHOLD] }, 1, 0] } },
+        // same predicate as getWeakWords() (level books excluded)
+        weak:       { $sum: { $cond: [{ $and: [
+          { $gte: ['$words.wrongCount', WEAK_WRONG_COUNT_THRESHOLD] },
+          { $ne: [{ $type: '$levelBook' }, 'string'] },
+        ] }, 1, 0] } },
         // same predicate as dueWordMatch(), in expression form
         dueToday:   { $sum: { $cond: [{ $and: [
           { $or: [{ $lte: ['$words.nextReviewAt', now] }, { $eq: ['$words.nextReviewAt', null] }] },
@@ -1062,6 +1181,9 @@ async function getVocabStats(userId) {
 async function getWeakWords(userId, limit = 20) {
   return VocabBook.aggregate([
     { $match: { userId: new mongoose.Types.ObjectId(userId) } },
+    // level-book words are studied only in the daily session (server-graded,
+    // mixed question types) — never in the "Ôn từ yếu" practice
+    { $match: { levelBook: { $not: { $type: 'string' } } } },
     { $unwind: '$words' },
     { $match: { 'words.wrongCount': { $gte: WEAK_WRONG_COUNT_THRESHOLD } } },
     { $sort: { 'words.wrongCount': -1 } },
@@ -1082,6 +1204,7 @@ module.exports = {
   listBooks, reorderBooks, completePractice, getBook, createBook, updateBook, ensureClassBook, startClassList,
   mergeBooks, moveAllWords, deleteBook, addWord, updateWord, bulkUpdateStatus, deleteWord, bulkAddWords, deleteWords,
   getDueWords, countDueWords, getVocabStats, getWeakWords, recordPracticeResult, recordPracticeResults, applyPracticeAnswer, statusFromBox,
+  ensureLevelBooks, relayLevelWords, applyLevelAnswer, memLevel, statusFromLevel, LEVEL_INTERVAL_MS, LEVEL_NAMES,
   // Exported so the paraphrase-SRS layer (services/paraphraseSrsService.js)
   // reuses the exact same Leitner box maths instead of a second copy.
   computeSrs, SRS_INTERVAL_DAYS, MAX_WORDS_PER_BOOK, MAX_BOOKS_PER_USER,

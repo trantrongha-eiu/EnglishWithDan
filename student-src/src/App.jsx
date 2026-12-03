@@ -5,6 +5,7 @@ import { ToastProvider } from './contexts/ToastProvider';
 import ProtectedRoute from './routes/ProtectedRoute';
 import StudentLayout from './layouts/StudentLayout';
 import PageCss from './components/PageCss';
+import VocabGate from './components/VocabGate';
 import { bootReading } from './pages/reading/boot';
 import { bootListening } from './pages/listening/boot';
 
@@ -35,6 +36,7 @@ const VocabBattle = lazy(() => import('./pages/VocabBattle'));
 const ReadingListeningStrategy = lazy(() => import('./pages/ReadingListeningStrategy'));
 const Reading = lazy(() => import('./pages/Reading'));
 const Listening = lazy(() => import('./pages/Listening'));
+const VocabDaily = lazy(() => import('./pages/VocabDaily'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Each list is the page's stylesheets in the old static page's order
@@ -55,6 +57,7 @@ const SPEAKING_PART2_CSS = ['writing-practice', 'task2-practice', 'playful', 'pf
 const TASK2_TEMPLATE_CSS = ['writing-practice', 'task2-highlight', 'task2-generic-tpl', 'task2-template', 'playful'];
 const TASK2_PRACTICE_CSS = ['writing-practice', 'task2-practice', 'task2-generic-tpl', 'playful', 'pf-pages'];
 const AFFILIATE_CSS = ['pf-pages'];
+const VOCAB_DAILY_CSS = ['vocab-daily'];
 const VOCAB_BATTLE_CSS = ['playful', 'vocab-battle'];
 const STRATEGY_CSS = ['reading-listening-strategy', 'playful', 'pf-pages'];
 // reading.html's sheets in its order (playful again after mobile, as there)
@@ -91,7 +94,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="profile" element={<ProfileRoute />} />
       <Route path="tuition" element={<PageCss names={TUITION_CSS}><Tuition /></PageCss>} />
       <Route path="review-history" element={<PageCss names={REVIEW_HISTORY_CSS}><ReviewHistory /></PageCss>} />
-      <Route path="dictation" element={<PageCss names={DICTATION_CSS}><Dictation /></PageCss>} />
+      <Route path="dictation" element={<PageCss names={DICTATION_CSS}><VocabGate what="Dictation"><Dictation /></VocabGate></PageCss>} />
       <Route path="shadowing" element={<PageCss names={SHADOWING_CSS}><Shadowing /></PageCss>} />
       <Route path="essential-grammar" element={<PageCss names={GRAMMAR_CSS}><EssentialGrammar /></PageCss>} />
       <Route path="advanced-sentences" element={<PageCss names={ADV_SENTENCES_CSS}><AdvancedSentences /></PageCss>} />
@@ -105,8 +108,9 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="vocab-battle" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="vocab-battle/:id" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="reading-listening-strategy" element={<PageCss names={STRATEGY_CSS}><ReadingListeningStrategy /></PageCss>} />
-      <Route path="reading" element={<PageCss names={READING_CSS} preload={bootReading}><Reading /></PageCss>} />
-      <Route path="listening" element={<PageCss names={LISTENING_CSS} preload={bootListening}><Listening /></PageCss>} />
+      <Route path="reading" element={<PageCss names={READING_CSS} preload={bootReading}><VocabGate what="Reading"><Reading /></VocabGate></PageCss>} />
+      <Route path="listening" element={<PageCss names={LISTENING_CSS} preload={bootListening}><VocabGate what="Listening"><Listening /></VocabGate></PageCss>} />
+      <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route path="*" element={<Navigate to="/dashboard" replace />} />

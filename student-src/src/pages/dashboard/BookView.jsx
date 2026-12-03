@@ -13,6 +13,8 @@ import {
   STATUSES, VOCAB_BOOK_MAX_WORDS, countByStatus, sortWords, filterWords, speakWord, prefetchAudio, levelToday,
 } from '../../utils/vocab';
 import LevelBadge from '../../components/LevelBadge';
+import WordLevelModal from './WordLevelModal';
+import { LEVELS } from '../../utils/vocabDaily';
 
 // rows rendered at a time — IELTS 6+ / 7+ hold ~2000 words
 const PAGE_ROWS = 150;
@@ -61,7 +63,10 @@ function CountUp({ value }) {
   return <span ref={ref} onAnimationEnd={(e) => e.currentTarget.classList.remove('stat-pop')}>0</span>;
 }
 
-function WordRow({ w, index, selected, flash, locked, onSelect, onStatus, onEdit, onDelete }) {
+// level-book word: memory level 1–5 (0 = not started) — backend vocabBookService.memLevel
+const memLevel = (w) => (w.lastPracticedAt ? Math.min(5, Math.max(1, w.srsBox || 1)) : 0);
+
+function WordRow({ w, index, selected, flash, locked, onSelect, onStatus, onEdit, onDelete, onLevel }) {
   const wc = w.wrongCount || 0;
   return (
     <tr className={`word-row-anim${selected ? ' selected' : ''}${flash ? ' word-mastered-flash' : ''}`}
@@ -73,8 +78,17 @@ function WordRow({ w, index, selected, flash, locked, onSelect, onStatus, onEdit
       )}
       <td>
         {locked
-          // IELTS 6+ / 7+: status comes from graded practice only
-          ? <span className={`status-select status-pill ${w.status}`}>{w.lastPracticedAt ? STATUSES.find(s => s.key === w.status)?.label : 'New'}</span>
+          // level books: the memory level, from the server-graded daily session only
+          ? (() => {
+            const lv = memLevel(w);
+            const L = LEVELS[lv - 1];
+            return (
+              <button type="button" className="status-select status-pill" onClick={() => onLevel(w)} title="Xem lịch sử ôn của từ này"
+                style={{ cursor: 'pointer', border: 'none', fontFamily: 'inherit', background: L ? L.color : 'var(--surface2)', color: L ? '#fff' : 'var(--text3)' }}>
+                {L ? `L${lv} · ${L.name}` : 'Chưa học'}
+              </button>
+            );
+          })()
           : (
             <select className={`status-select ${w.status}`} value={w.status} onChange={(e) => onStatus(w, e.target.value)}>
               {STATUSES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
@@ -187,6 +201,7 @@ function BookView({ bookId }) {
   const renameAsk = location.state?.rename;
   const [editing, setEditing] = useState(undefined); // undefined = closed, null = add, word = edit
   const [confirm, setConfirm] = useState(null);
+  const [levelOf, setLevelOf] = useState(null); // level-book word whose history is open
   const [flashId, setFlashId] = useState(null); // row just marked Mastered
   const [completePulse, setCompletePulse] = useState(false);
   const checkAllRef = useRef(null);
@@ -503,36 +518,46 @@ function BookView({ bookId }) {
         <div className={`level-today lvl-${book.levelBook}`}>
           <LevelBadge book={book} size="lg" />
           <div className="level-today-body">
-            <div className="level-today-title">📅 Học hôm nay</div>
+            <div className="level-today-title">📅 Học mỗi ngày · 5 cấp độ ghi nhớ</div>
             <div className="level-today-text">
               {levelDay.due.length > 0 && <><b>{levelDay.due.length}</b> từ đến hạn ôn · </>}
-              {levelDay.newToday > 0
-                ? <><b>{levelDay.newToday}</b> từ mới mỗi lượt</>
-                : <>Bạn đã học hết {words.length} từ 🎉</>}
+              <b>{words.filter(w => w.lastPracticedAt).length}</b>/{words.length} từ đã học
               <span className="level-today-sub">
-                Chỉ cần luyện đều mỗi ngày — hệ thống tự chấm mức độ nhớ của từng từ sau mỗi câu trả lời và tự nhắc ôn đúng lúc sắp quên. Học xong một lượt có thể bấm “Luyện lại” để học thêm từ mới.
+                Sổ này được học qua phiên mỗi ngày: ôn từ sai + từ đến “giờ vàng” → học từ mới → kiểm tra → làm lại câu sai. Bấm vào cấp độ (L1–L5) của từng từ để xem lịch sử ôn.
               </span>
             </div>
           </div>
-          <button className="btn btn-primary level-today-btn" onClick={() => practice('mixed')}>
-            <i className="fas fa-play" /> Học hôm nay
+          <button className="btn btn-primary level-today-btn" onClick={() => navigate(`/vocab-daily?book=${book.levelBook}`)}>
+            <i className="fas fa-play" /> Vào phiên học
           </button>
         </div>
       ) : <AddTip />}
 
       <div className="book-action-bar">
-        {!level && (
+        {/* IELTS 0–4.0 / 4–6+ / 6–7+: one way to study — the daily session,
+            which mixes every question type (Mixed). No Flashcard / Preview /
+            single-type modes / "từ hay sai" practice for these books. */}
+        {level ? (
+          <button className="btn btn-primary btn-sm" onClick={() => navigate(`/vocab-daily?book=${book.levelBook}`)}
+            title="Sổ IELTS học theo phiên mỗi ngày — trộn Quiz / Nghe / Gõ từ (Mixed)">
+            <i className="fas fa-random" /> Học (Mixed)
+          </button>
+        ) : (
           <button className="btn btn-primary btn-sm" onClick={() => practice('mixed')}
             title="Trộn ngẫu nhiên Quiz / Điền từ / Nghe / Dịch — có thể đổi sang từng dạng riêng ở thanh tab">
             <i className="fas fa-random" /> Luyện tập (Mixed)
           </button>
         )}
-        <button className="btn btn-ghost btn-sm" onClick={() => practice('flashcard')}>
-          <i className="fas fa-sync-alt" /> Flashcard
-        </button>
-        <button className="btn btn-ghost btn-sm" onClick={() => practice('study')}>
-          <i className="fas fa-eye" /> {level ? 'Xem trước từ hôm nay' : 'Preview'}
-        </button>
+        {!level && (
+          <button className="btn btn-ghost btn-sm" onClick={() => practice('flashcard')}>
+            <i className="fas fa-sync-alt" /> Flashcard
+          </button>
+        )}
+        {!level && (
+          <button className="btn btn-ghost btn-sm" onClick={() => practice('study')}>
+            <i className="fas fa-eye" /> Preview
+          </button>
+        )}
         {!level && (
           <>
             <button className="btn btn-ghost btn-sm" onClick={addWord}>
@@ -547,9 +572,11 @@ function BookView({ bookId }) {
           title="Copy danh sách dạng “word: nghĩa”. Đang tick chọn từ thì chỉ copy các từ đã chọn; đang lọc/tìm thì copy các từ đang hiện.">
           <i className="fas fa-copy" /> Copy danh sách
         </button>
-        <button className={`btn btn-sm btn-hard-words${hardCount ? ' has-hard-words' : ''}`} onClick={() => practice('mixed', 'hard')}>
-          <i className="fas fa-fire" /> Ôn lại từ hay sai{hardCount ? ` (${hardCount})` : ''}
-        </button>
+        {!level && (
+          <button className={`btn btn-sm btn-hard-words${hardCount ? ' has-hard-words' : ''}`} onClick={() => practice('mixed', 'hard')}>
+            <i className="fas fa-fire" /> Ôn lại từ hay sai{hardCount ? ` (${hardCount})` : ''}
+          </button>
+        )}
         {!level && words.length > 0 && (books?.length || 0) > 1 && (
           <button className="btn btn-ghost btn-sm" onClick={() => openBookMenu(bookId, 'move')} title="Chuyển toàn bộ từ của sổ này sang sổ khác">
             <i className="fas fa-share-square" style={{ color: '#0891b2' }} /> Chuyển sang sổ khác
@@ -606,7 +633,7 @@ function BookView({ bookId }) {
             )}
             {visible.slice(0, rows).map((w, i) => (
               <WordRow key={w._id} w={w} index={i} flash={flashId === w._id} selected={selected.has(w._id)} onSelect={toggleSelect}
-                locked={level} onStatus={changeStatus} onEdit={setEditing} onDelete={askDelete} />
+                locked={level} onStatus={changeStatus} onEdit={setEditing} onDelete={askDelete} onLevel={setLevelOf} />
             ))}
           </tbody>
         </table>
@@ -619,6 +646,7 @@ function BookView({ bookId }) {
         )}
       </div>
 
+      {levelOf && <WordLevelModal bookId={bookId} word={levelOf} onClose={() => setLevelOf(null)} />}
       {editing !== undefined && (
         <WordModal bookId={bookId} word={editing} onClose={() => setEditing(undefined)} onSaved={refresh} />
       )}

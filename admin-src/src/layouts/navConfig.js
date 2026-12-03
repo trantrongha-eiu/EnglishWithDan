@@ -69,6 +69,7 @@ export const NAV_GROUPS = [
   { id: 'vocab', label: 'Vocab', items: [
     { to: '/vocabulary', icon: '🟩', label: 'Học Paraphrase', student: 'dashboard.html?view=paraphrase' },
     { to: '/vocabulary-lessons', icon: '🔷', label: 'Học Vocab Topics', student: 'dashboard.html?view=topics' },
+    { to: '/vocab-daily', icon: '📅', label: 'Học từ vựng mỗi ngày (sổ IELTS)', student: 'app/vocab-daily' },
   ] },
   { id: 'courses', label: 'Khóa học', items: [
     { to: '/wt1-course', icon: '📘', label: 'Task 1 Writing', student: 'writing-task1.html' },

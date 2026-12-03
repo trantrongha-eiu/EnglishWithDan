@@ -1,55 +1,72 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LevelBadge from '../../components/LevelBadge';
 import { hasPremiumAccess } from '../../utils/plan';
 import { openUpgrade } from '../../utils/shell';
-import { LEVEL_NEW_PER_SESSION } from '../../utils/vocab';
+import { dailyApi, whenText } from '../../utils/vocabDaily';
 
-// Vocab home: the daily reminder for IELTS 6+ / IELTS 7+ (the 2 fixed site
-// word lists every student has). Per book: done today ✓ or "N từ đến hạn ôn
-// + 20 từ mới", one click into today's session. Counts come with
-// GET /vocabbook (dueCount / practicedToday / startedCount).
+// Vocab home: "📅 Học từ vựng hôm nay" — today's mandatory sessions on the
+// student's band book (IELTS 0–4.0 / 4–6+ / 6–7+, backend
+// services/vocabDailyService.js): sessions done x/2, golden-time words due,
+// one click into /vocab-daily. The other level books are listed in the
+// sidebar and on that page.
 export default function LevelBooksCard({ books }) {
   const navigate = useNavigate();
+  const [st, setSt] = useState(null);
+  const premium = hasPremiumAccess();
   const levels = (books || []).filter(b => b.levelBook);
-  if (!levels.length) return null;
-  const allDone = levels.every(b => (b.practicedToday || 0) > 0 && !(b.dueCount > 0));
 
-  function start(b) {
-    if (!hasPremiumAccess()) { openUpgrade(); return; }
-    navigate(`/dashboard/book/${b._id}/practice?mode=mixed`);
+  useEffect(() => {
+    if (!premium) return undefined;
+    let alive = true;
+    dailyApi.status().then(r => { if (alive) setSt(r); }).catch(() => {});
+    return () => { alive = false; };
+  }, [premium, books]);
+
+  if (!levels.length) return null;
+  const go = () => {
+    if (!premium) { openUpgrade(); return; }
+    navigate('/vocab-daily');
+  };
+
+  if (!st) {
+    return (
+      <section className="level-home" id="level-books-card">
+        <div className="level-home-head">
+          <span className="level-home-title">📅 Học từ vựng hôm nay</span>
+          <span className="level-home-sub">Mỗi ngày 2 phiên: ôn từ sai + 30 từ mới + kiểm tra — hệ thống tự chấm 5 cấp độ nhớ và nhắc ôn đúng “giờ vàng”.</span>
+        </div>
+        <button type="button" className="btn btn-primary" onClick={go}><i className="fas fa-play" /> Vào học</button>
+      </section>
+    );
   }
+
+  const { assigned, today, books: stats, carryCount } = st;
+  const mine = stats.find(b => b.key === assigned.key) || {};
+  const book = levels.find(b => b.levelBook === assigned.key) || { levelBook: assigned.key, levelBadge: assigned.badge };
+  const allDone = today.completed >= today.need;
+  let sub;
+  if (allDone) sub = `Tuyệt! Hôm nay đã xong ${today.need}/${today.need} phiên 🎉 — mai quay lại ôn tiếp nhé.`;
+  else if (today.available) sub = `Đến giờ phiên ${today.completed + 1}: ôn ${carryCount} từ sai + ${mine.dueNow || 0} từ đến hạn + ${st.settings.newPerSession} từ mới.`;
+  else sub = `Đã xong phiên ${today.completed}. Phiên ${today.completed + 1} mở ${whenText(today.nextSessionAt)}.`;
 
   return (
     <section className={`level-home${allDone ? ' is-done' : ''}`} id="level-books-card">
       <div className="level-home-head">
-        <span className="level-home-title">📅 Học sổ IELTS hôm nay</span>
-        <span className="level-home-sub">
-          {allDone
-            ? 'Tuyệt! Hôm nay bạn đã học cả 2 sổ — mai quay lại ôn tiếp nhé 🎉'
-            : 'Mỗi ngày một lượt — hệ thống tự chấm mức độ nhớ từng từ và nhắc ôn đúng lúc sắp quên.'}
-        </span>
+        <span className="level-home-title">📅 Học từ vựng hôm nay · {Math.min(today.completed, today.need)}/{today.need} phiên</span>
+        <span className="level-home-sub">{sub}</span>
+        {today.locked && <span className="level-home-sub" style={{ color: '#b91c1c', fontWeight: 700 }}><i className="fas fa-lock" /> Reading, Listening, Writing, Speaking, Mock Test đang khóa đến khi học xong phiên.</span>}
       </div>
       <div className="level-home-row">
-        {levels.map(b => {
-          const done = (b.practicedToday || 0) > 0;
-          const fresh = Math.max(0, (b.totalWords || 0) - (b.startedCount || 0));
-          return (
-            <button type="button" key={b._id} className={`level-home-item lvl-${b.levelBook}`} onClick={() => start(b)}>
-              <LevelBadge book={b} size="lg" />
-              <span className="level-home-body">
-                <span className="level-home-name">
-                  {b.name}{done && <span className="level-home-done"><i className="fas fa-check" /> đã học hôm nay</span>}
-                </span>
-                <span className="level-home-meta">
-                  {b.dueCount > 0 && <><b>{b.dueCount}</b> từ đến hạn ôn · </>}
-                  {fresh > 0 ? <><b>{Math.min(fresh, LEVEL_NEW_PER_SESSION)}</b> từ mới</> : 'đã học hết từ mới'}
-                </span>
-                <span className="level-home-meta">{b.startedCount || 0}/{b.totalWords || 0} từ đã học · {b.daThucCount || 0} đã thuộc</span>
-              </span>
-              <span className="level-home-go"><i className="fas fa-play" /> Học</span>
-            </button>
-          );
-        })}
+        <button type="button" className={`level-home-item lvl-${assigned.key}`} onClick={go}>
+          <LevelBadge book={book} size="lg" />
+          <span className="level-home-body">
+            <span className="level-home-name">{assigned.name}<span className="level-home-done" style={{ color: 'var(--text2)', background: 'var(--surface2)' }}>band {assigned.band}</span></span>
+            <span className="level-home-meta">⏰ Giờ vàng: <b>{mine.dueToday || 0}</b> từ đến hạn hôm nay · <b>{carryCount}</b> từ sai phiên trước</span>
+            <span className="level-home-meta">{mine.started || 0}/{mine.total || 0} từ đã học · L5 thuộc kỹ: <b>{(mine.byLevel || [])[4] || 0}</b></span>
+          </span>
+          <span className="level-home-go"><i className="fas fa-play" /> {allDone ? 'Xem' : 'Học'}</span>
+        </button>
       </div>
     </section>
   );

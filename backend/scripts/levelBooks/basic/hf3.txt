@@ -1,0 +1,109 @@
+# High-frequency English words for "IELTS 0–4.0" (part 3: A2 words for daily life + first IELTS topics).
+# word | part of speech | Vietnamese meaning | example
+age | noun | tuổi | What is your age?
+address | noun | địa chỉ | What is your address?
+hometown | noun | quê hương | My hometown is Nam Dinh.
+neighbour | noun | hàng xóm | My neighbours are friendly.
+guest | noun | khách | We have guests tonight.
+visitor | noun | du khách, khách thăm | The museum has many visitors.
+tourist | noun | khách du lịch | Hoi An is full of tourists.
+member | noun | thành viên | He is a member of the club.
+habit | noun | thói quen | Reading is a good habit.
+activity | noun | hoạt động | Swimming is my favourite activity.
+exercise | noun / verb | bài tập; tập thể dục | I exercise every morning.
+medicine | noun | thuốc | Take this medicine twice a day.
+headache | noun | đau đầu | I have a headache.
+fever | noun | sốt | The child has a fever.
+pain | noun | cơn đau | I have a pain in my back.
+hurt | verb | làm đau, bị đau | My leg hurts.
+rest | noun / verb | sự nghỉ ngơi; nghỉ ngơi | You need some rest.
+diet | noun | chế độ ăn | She is on a diet.
+weight | noun | cân nặng | I want to lose weight.
+fat | adjective | béo | The cat is fat.
+thin | adjective | gầy; mỏng | He is tall and thin.
+shopping | noun | việc mua sắm | I go shopping on Saturday.
+customer | noun | khách hàng | The shop has many customers.
+sale | noun | sự bán hàng; đợt giảm giá | Shoes are on sale.
+cash | noun | tiền mặt | Can I pay in cash?
+card | noun | thẻ; tấm thiệp | I paid by card.
+order | verb / noun | gọi món, đặt hàng; đơn hàng | I'd like to order a pizza.
+menu | noun | thực đơn | Can I see the menu?
+bill | noun | hoá đơn | Can I have the bill, please?
+spend | verb | tiêu (tiền); dành (thời gian) | I spend a lot on food.
+save | verb | tiết kiệm; cứu | I save money every month.
+borrow | verb | mượn | Can I borrow your pen?
+lend | verb | cho mượn | Can you lend me your book?
+share | verb | chia sẻ | We share a room.
+join | verb | tham gia | Join our club!
+invite | verb | mời | I invited my friends to dinner.
+prefer | verb | thích hơn | I prefer tea to coffee.
+miss | verb | nhớ (ai); lỡ | I miss my family. / I missed the bus.
+practise | verb | luyện tập | Practise speaking every day.
+improve | verb | cải thiện | I want to improve my English.
+check | verb | kiểm tra | Check your answers.
+repeat | verb | lặp lại | Repeat after me.
+explain | verb | giải thích | Can you explain this word?
+describe | verb | miêu tả | Describe your house.
+compare | verb | so sánh | Compare the two pictures.
+collect | verb | sưu tầm, thu thập | I collect stamps.
+fix | verb | sửa chữa | Can you fix my bike?
+break | verb / noun | làm vỡ; giờ nghỉ | Don't break the glass. / Let's take a break.
+keep | verb | giữ | Keep the change.
+let | verb | để, cho phép | Let me help you.
+allow | verb | cho phép | Phones are not allowed in class.
+follow | verb | đi theo, làm theo | Follow me, please.
+return | verb | trở lại; trả lại | I returned the book.
+receive | verb | nhận | I received your letter.
+pass | verb | vượt qua; đưa | I passed the test.
+fail | verb | trượt, thất bại | He failed the exam.
+worry | verb | lo lắng | Don't worry.
+prepare | verb | chuẩn bị | I prepare dinner at 6.
+relax | verb | thư giãn | I relax by listening to music.
+celebrate | verb | ăn mừng | We celebrate Tet with our family.
+gym | noun | phòng tập thể hình | I go to the gym three times a week.
+uniform | noun | đồng phục | Students wear uniforms.
+subject | noun | môn học; chủ đề | Maths is my favourite subject.
+maths | noun | môn toán | I am good at maths.
+history | noun | lịch sử | I love history.
+science | noun | khoa học | Science is interesting.
+art | noun | nghệ thuật | She is good at art.
+university | noun | trường đại học | My sister goes to university.
+grade | noun | điểm; khối lớp | I got a good grade.
+skill | noun | kỹ năng | Speaking is an important skill.
+information | noun | thông tin | I need more information.
+future | noun | tương lai | What do you want to do in the future?
+past | noun | quá khứ | In the past, life was simple.
+environment | noun | môi trường | We must protect the environment.
+rubbish | noun | rác | Don't throw rubbish on the street.
+pollution | noun | sự ô nhiễm | Air pollution is a big problem.
+nature | noun | thiên nhiên | I love nature.
+energy | noun | năng lượng | Children have a lot of energy.
+technology | noun | công nghệ | Technology changes our lives.
+culture | noun | văn hoá | I'm interested in Japanese culture.
+festival | noun | lễ hội | Tet is the biggest festival in Vietnam.
+tradition | noun | truyền thống | It is a family tradition.
+language | noun | ngôn ngữ | How many languages do you speak?
+foreign | adjective | nước ngoài | I want to learn a foreign language.
+abroad | adverb | ở nước ngoài | She wants to study abroad.
+local | adjective | địa phương | I buy food at the local market.
+public | adjective | công cộng | I use public transport.
+crowded | adjective | đông đúc | The market is crowded.
+comfortable | adjective | thoải mái | This sofa is comfortable.
+convenient | adjective | tiện lợi | The bus is convenient.
+useful | adjective | hữu ích | This app is very useful.
+helpful | adjective | có ích, hay giúp đỡ | The staff are helpful.
+careful | adjective | cẩn thận | Be careful on the road.
+polite | adjective | lịch sự | Be polite to old people.
+honest | adjective | trung thực | He is an honest man.
+hard-working | adjective | chăm chỉ | She is a hard-working student.
+proud | adjective | tự hào | I am proud of my parents.
+surprised | adjective | ngạc nhiên | I was surprised by the news.
+nervous | adjective | lo lắng, hồi hộp | I'm nervous before exams.
+lucky | adjective | may mắn | You are so lucky!
+successful | adjective | thành công | He is a successful businessman.
+international | adjective | quốc tế | It is an international school.
+probably | adverb | có lẽ, có khả năng | It will probably rain.
+especially | adverb | đặc biệt là | I love fruit, especially mangoes.
+however | adverb | tuy nhiên | It's cheap. However, it's not good.
+finally | adverb | cuối cùng | Finally, we arrived.
+suddenly | adverb | đột nhiên | Suddenly, it started to rain.

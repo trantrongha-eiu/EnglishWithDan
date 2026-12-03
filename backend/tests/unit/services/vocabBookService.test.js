@@ -12,23 +12,23 @@ function makeWords(n, prefix = 'word') {
 
 describe('vocabBookService', () => {
   describe('ensureDefaultBooks / listBooks', () => {
-    it('creates IELTS 6+ / 7+ (listed first) and the 5 default books on first call', async () => {
+    it('creates the 3 IELTS level books (listed first) and the 5 default books on first call', async () => {
       const student = await createStudent();
       const books = await vocabBookService.listBooks(student);
-      expect(books).toHaveLength(7);
-      expect(books.slice(0, 2).map(b => [b.name, b.levelBook, b.levelBadge])).toEqual([['IELTS 6+', 'ielts6', '6+'], ['IELTS 7+', 'ielts7', '7+']]);
-      expect(books.slice(2).every(b => b.isDefault === true)).toBe(true);
-      expect(books.slice(2).map(b => b.name)).toEqual(['Sổ Reading', 'Sổ Listening', 'Sổ Writing', 'Sổ Speaking', 'Sổ Tổng hợp']);
+      expect(books).toHaveLength(8);
+      expect(books.slice(0, 3).map(b => [b.name, b.levelBook, b.levelBadge])).toEqual([['IELTS 0–4.0', 'ielts4', '4.0'], ['IELTS 4–6+', 'ielts6', '6+'], ['IELTS 6–7+', 'ielts7', '7+']]);
+      expect(books.slice(3).every(b => b.isDefault === true)).toBe(true);
+      expect(books.slice(3).map(b => b.name)).toEqual(['Sổ Reading', 'Sổ Listening', 'Sổ Writing', 'Sổ Speaking', 'Sổ Tổng hợp']);
     });
 
     it('does not duplicate default books on a second call', async () => {
       const student = await createStudent();
       await vocabBookService.listBooks(student);
       const books = await vocabBookService.listBooks(student);
-      expect(books).toHaveLength(7);
+      expect(books).toHaveLength(8);
 
       const count = await VocabBook.countDocuments({ userId: student._id });
-      expect(count).toBe(7);
+      expect(count).toBe(8);
     });
   });
 
@@ -41,8 +41,8 @@ describe('vocabBookService', () => {
       expect(result.book.name).toBe('IELTS Topic');
       expect(result.book.isDefault).toBe(false);
       const books = await vocabBookService.listBooks(student);
-      expect(books).toHaveLength(8);
-      expect(books[7].name).toBe('IELTS Topic');
+      expect(books).toHaveLength(9);
+      expect(books[8].name).toBe('IELTS Topic');
     });
 
     it('caps the total at 10 books, the 5 defaults included (defaults ensured first)', async () => {

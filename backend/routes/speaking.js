@@ -3,6 +3,8 @@ const rateLimit      = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
 const multer         = require('multer');
 const auth           = require('../middleware/auth');
+// 📅 Học từ vựng bắt buộc: lớp học phải xong phiên từ vựng hôm nay mới mở bài mới
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const requirePremium = require('../middleware/requirePremium');
 const speakCtrl      = require('../controllers/speaking.controller');
 const logger         = require('../utils/logger');
@@ -98,9 +100,9 @@ const improveLimiter = rateLimit({
 });
 
 router.get('/topics',           auth, premiumOnly, speakCtrl.getTopics);
-router.get('/random',           auth, premiumOnly, speakCtrl.getRandom);
-router.get('/questions',        auth, premiumOnly, speakCtrl.getQuestions);
-router.get('/topic-set/:questionId', auth, premiumOnly, speakCtrl.getTopicSet);
+router.get('/random',           auth, premiumOnly, dailyVocab, speakCtrl.getRandom);
+router.get('/questions',        auth, premiumOnly, dailyVocab, speakCtrl.getQuestions);
+router.get('/topic-set/:questionId', auth, premiumOnly, dailyVocab, speakCtrl.getTopicSet);
 router.post('/analyze',         auth, premiumOnly, analyzeLimiter, optionalAudio('audio'), speakCtrl.analyze);
 router.post('/mock-submit',     auth, premiumOnly, analyzeLimiter, optionalAudio('audio'), speakCtrl.mockSubmit);
 router.post('/clip',           auth, premiumOnly, clipLimiter, optionalAudio('audio'), speakCtrl.clip);
