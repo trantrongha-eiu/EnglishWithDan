@@ -62,6 +62,8 @@ const PAGES = {
       await expect(page.locator('.course-card:visible')).toHaveCount(6);
     },
   },
+  // the test bank list: data from backend/scripts/seo/buildTestCatalog.js
+  'de-thi-ielts': { url: '/de-thi-ielts', ready: '.tc-test', minText: 5000 },
 };
 const ONLY = (process.env.SITE_ONLY || '').split(',').filter(Boolean);
 const LIST = Object.entries(PAGES).filter(([k]) => !ONLY.length || ONLY.includes(k));
@@ -141,17 +143,28 @@ for (const [key, cfg] of LIST) {
     });
   }
 
-  // What search engines and link previews read: the page with JS off
+  // What search engines and link previews read: the page with JS off, and
+  // the head tags (title, description, share tags, JSON-LD) as before
   test(`${key}: the HTML has the page without JavaScript`, async ({ browser }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
-    const page = await ctx.newPage();
-    await page.route(/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/, (r) => r.abort());
-    await page.goto(`http://localhost:${NEW_PORT}${cfg.url}`);
-    const sel = cfg.seo || cfg.ready;
-    await expect(page.locator(sel).first()).toBeVisible();
-    const off = await page.locator('main, section, .page-hero, .legal-wrap').allInnerTexts();
-    await ctx.close();
-    expect(off.join(' ').length).toBeGreaterThan(cfg.minText || 200);
+    const read = async (port) => {
+      const ctx = await browser.newContext({ javaScriptEnabled: false });
+      const page = await ctx.newPage();
+      await page.route(/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/, (r) => r.abort());
+      await page.goto(`http://localhost:${port}${cfg.url}`);
+      await expect(page.locator(cfg.seo || cfg.ready).first()).toBeVisible();
+      const words = (await page.locator('main, section, .page-hero, .legal-wrap').allInnerTexts()).join(' ');
+      const head = await page.evaluate(() => ({
+        title: document.title,
+        meta: [...document.querySelectorAll('meta[name], meta[property]')].map((m) => `${m.getAttribute('name') || m.getAttribute('property')}=${m.content}`).sort(),
+        canonical: document.querySelector('link[rel=canonical]')?.href || '',
+        ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => JSON.parse(x.textContent)),
+      }));
+      await ctx.close();
+      return { words, head };
+    };
+    const now = await read(NEW_PORT);
+    expect(now.words.length).toBeGreaterThan(cfg.minText || 200);
+    expect(now.head).toEqual((await read(OLD_PORT)).head);
   });
 
   test(`${key}: menu, dark mode and the consult form work`, async ({ page }) => {

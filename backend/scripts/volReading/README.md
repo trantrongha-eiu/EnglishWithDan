@@ -457,7 +457,7 @@ Thầy: "chỉ seed các bài mới thôi, bài trùng thì dùng lại". Nguồ
   T5 P2 "endured the harsh saltwater environment" tự bổ sung. T4 P2 tiêu đề ii "Potential advantages for trees" giữ như in.
 - Kiểm: pw_mini 12/12, pw_admin 12/12, pw_grade 12/12 100%, pw_full_tests 5/5, `_audit_reading_warnings` 0 (479 bài), `vr_audit.js 10` 0
   problem (200 câu, 207 trích dẫn), `vr_incomplete.js` chỉ Vol 4 - T9 (ẩn có chủ ý). Còn: Reading T6–8 khi izone đăng.
-- SEO: trang công khai `frontend/de-thi-ielts.html` sinh từ DB bằng `../seo/buildTestCatalog.js` → chạy lại + `stamp-asset-versions.js` sau mỗi vol.
+- SEO: trang công khai `/de-thi-ielts` là React (student-src/src/site/pages/TestCatalog.jsx), dữ liệu `student-src/src/site/data/test-catalog.json` sinh từ DB bằng `../seo/buildTestCatalog.js` → sau mỗi vol: chạy lại script + `cd student-src && npm run build` + `stamp-asset-versions.js` (từ 2026-12-04).
 
 ## Sửa danh sách lựa chọn bị lệch — 2026-11-05
 Thầy báo: Actual Mocktest 1 P3 "What is exploration?" Q33 — Wilfred Thesiger hiện là D nhưng đáp án/giải thích là E.

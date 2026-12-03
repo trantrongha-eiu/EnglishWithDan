@@ -12,12 +12,16 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const FRONTEND = path.resolve(ROOT, '../frontend');
 const BUILT = path.join(FRONTEND, 'app/site');
 const SSR = path.join(ROOT, 'ssr-dist');
-const { PAGES, render } = await import(pathToFileURL(path.join(SSR, 'ssr.js')).href);
+const { PAGES, render, slots } = await import(pathToFileURL(path.join(SSR, 'ssr.js')).href);
 
 for (const key of Object.keys(PAGES)) {
   const shell = fs.readFileSync(path.join(BUILT, key + '.html'), 'utf8');
   if (!shell.includes('<!--ssr-->')) throw new Error(`site/${key}.html has no <!--ssr--> slot`);
-  const html = shell.replace('<!--ssr-->', () => render(key));
+  let html = shell.replace('<!--ssr-->', () => render(key));
+  for (const [name, part] of Object.entries(slots(key))) {
+    if (!html.includes(`<!--${name}-->`)) throw new Error(`site/${key}.html has no <!--${name}--> slot`);
+    html = html.replace(`<!--${name}-->`, () => part);
+  }
   fs.writeFileSync(path.join(FRONTEND, PAGES[key].out), html);
   console.log(`prerendered ${PAGES[key].out}`);
 }
