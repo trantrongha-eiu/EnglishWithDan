@@ -227,7 +227,7 @@ test('student Speaking Lịch sử shows the teacher marks on the transcript', a
 
 test('student course Lịch sử shows the teacher marks', async ({ page }) => {
   const { errors } = await mockApi(page, STUDENT, () => null);
-  await page.goto(`${BASE}/speaking-course.html`);
+  await page.goto(`${BASE}/speaking-course.html?legacy=1`); // WT1History is a window global only on the static page
   await page.waitForFunction(() => !!window.WT1History && !!window.SpeechMarks);
   await page.evaluate(({ t, marks }) => {
     const review = {

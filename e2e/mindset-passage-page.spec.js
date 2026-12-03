@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Mindset passage pages (course-engine renderPassagePage): exercises that
+ * Mindset passage pages (course engine renderPassagePage): exercises that
  * read the same text are done on ONE page — the text on the left (tabs when
  * there are two), every exercise stacked on the right, one "Kiểm tra tất cả"
  * that grades each exercise under its own code.
@@ -10,6 +10,9 @@
  * the R2 URLs cached in media.json — nothing is uploaded), the real backend
  * on a random port, a static server for frontend/ on :3000, and every
  * request to the production API rerouted to the local backend.
+ *
+ * Runs the app's course page (/app/mindset-2, student-src/src/pages/Course.jsx;
+ * mindset-2.html redirects there since 2026-12-03).
  *
  * Run: npm run test:e2e -- mindset-passage-page
  *      E2E_SHOTS=<dir> also saves screenshots for a visual check.
@@ -42,6 +45,8 @@ function startStatic() {
     const srv = http.createServer((req, res) => {
       let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       if (p.endsWith('/')) p += 'index.html';
+      // Render rewrites /app/* to the React app's index.html
+      if ((p.startsWith('/app/') && !p.startsWith('/app/assets/')) || p === '/app') p = '/app/index.html';
       const file = path.join(FRONTEND, p);
       if (!file.startsWith(FRONTEND) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
         res.writeHead(404); res.end('not found'); return;
@@ -120,6 +125,7 @@ async function wire(page) {
     localStorage.setItem('lastLoginAt', String(Date.now()));
     localStorage.setItem('ews_seen_streak35_notice', '1');
     localStorage.setItem('ews_onboarding_tour_v1_mindset-2.html', '1');
+    localStorage.setItem('ews_onboarding_tour_v1_dashboard.html', '1');
     document.addEventListener('DOMContentLoaded', () => {
       const st = document.createElement('style');
       st.textContent = '#nav-vocab-goal-nudge{display:none!important}';
@@ -149,7 +155,7 @@ async function drag(page, from, to) {
 test('M2 U5 Reading: Ex. 5,11 + Ex. 6–7 on one page, two text tabs, one check', async ({ page }) => {
   const errors = await wire(page);
   await page.setViewportSize({ width: 1400, height: 1100 });
-  await page.goto('/mindset-2.html?lesson=M2-U05-L2');
+  await page.goto('/app/mindset-2?lesson=M2-U05-L2');
 
   // lesson list: the two exercises sit in one step box
   const box = page.locator('.ms-page');
@@ -203,7 +209,7 @@ test('M2 U5 Reading: Ex. 5,11 + Ex. 6–7 on one page, two text tabs, one check'
 test('single-passage exercise still works on its own page', async ({ page }) => {
   const errors = await wire(page);
   await page.setViewportSize({ width: 1400, height: 1100 });
-  await page.goto('/mindset-2.html?lesson=M2-U05-L2&ex=M2-U05-L2-E04');
+  await page.goto('/app/mindset-2?lesson=M2-U05-L2&ex=M2-U05-L2-E04');
   await expect(page.locator('.ce-grp-ex')).toHaveCount(0);
   await expect(page.locator('.ce-pass-left .t1-passage')).toBeVisible();
   const ex = builtExercise('M2-U05-L2-E04');
@@ -220,7 +226,7 @@ test('M2 U2 Reading: two pages split by a Reading test, each part graded on its 
   const errors = await wire(page);
   await page.setViewportSize({ width: 1400, height: 1100 });
   // two pages split by the Reading test at step 3: Ali (Ex. 4–5) and Serena (Ex. 8)
-  await page.goto('/mindset-2.html?lesson=M2-U02-L2');
+  await page.goto('/app/mindset-2?lesson=M2-U02-L2');
   await expect(page.locator('.ms-page')).toHaveCount(2);
   await page.locator('.ms-page').nth(0).locator('.t1-ex-card').first().click();
   await expect(page.locator('.ce-grp-ex')).toHaveCount(2);
@@ -234,7 +240,7 @@ test('M2 U2 Reading: two pages split by a Reading test, each part graded on its 
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'm2u02-partial.png'), fullPage: true });
   // "Tiếp theo" leaves the page (to the Reading test between the two pages)
   await page.locator('#t1-next').click();
-  await expect(page).toHaveURL(/reading\.html|mindset-2\.html/);
+  await expect(page).toHaveURL(/\/app\/(reading|mindset-2)\?/);
   expect(errors).toEqual([]);
 });
 
@@ -250,31 +256,33 @@ test('"Bài tiếp theo" goes to the next Reading test even when it is already p
   await Attempt.create({ userId: student._id, passageId: await passageIdOf('M2-U05-R1'), correctCount: 5, totalQuestions: 5, status: 'completed' });
   const errors = await wire(page);
   await page.setViewportSize({ width: 1400, height: 1100 });
-  await page.goto('/mindset-2.html?lesson=M2-U05-L2&ex=M2-U05-L2-E01');
+  await page.goto('/app/mindset-2?lesson=M2-U05-L2&ex=M2-U05-L2-E01');
   const e1 = builtExercise('M2-U05-L2-E01');
   for (const it of e1.items) await page.locator(`input[name="mc-${e1.code}-${it.id}"][value="${it.answer}"]`).check();
   await page.locator('#t1-submit').click();
   await expect(page.locator('#t1-next')).toContainText('Reading');
   await page.locator('#t1-next').click();
-  await expect(page).toHaveURL(/\/reading\.html\?passageId=/);
+  await expect(page).toHaveURL(/\/app\/reading\?passageId=/);
   const back = decodeURIComponent(new URL(page.url()).searchParams.get('returnTo'));
-  expect(back).toBe('/mindset-2.html?lesson=M2-U05-L2&after=' + await passageIdOf('M2-U05-R1'));
+  expect(back).toBe('/app/mindset-2?lesson=M2-U05-L2&after=' + await passageIdOf('M2-U05-R1'));
   expect(errors).toEqual([]);
 });
 
 test('back from a test: the next exercise opens; two tests in a row go straight on', async ({ page }) => {
   const errors = await wire(page);
   await page.setViewportSize({ width: 1400, height: 1100 });
-  await page.goto('/mindset-2.html?lesson=M2-U05-L2&after=' + await passageIdOf('M2-U05-R1'));
+  await page.goto('/app/mindset-2?lesson=M2-U05-L2&after=' + await passageIdOf('M2-U05-R1'));
   await expect(page).toHaveURL(/ex=M2-U05-L2-E03/);
   await expect(page.locator('.cx-task-t')).toContainText('Ex. 9');
 
   // M2 U7: "The university campus" (Ex. 13) and "The typewriter" (Ex. 15) sit
   // side by side → straight on to the typewriter test
-  await page.goto('/mindset-2.html?lesson=M2-U07-L2&after=' + await passageIdOf('M2-U07-R2'));
+  await page.goto('/app/mindset-2?lesson=M2-U07-L2&after=' + await passageIdOf('M2-U07-R2'));
   const typewriter = await passageIdOf('M2-U07-R3');
-  await expect(page).toHaveURL((u) => u.pathname === '/reading.html' && u.searchParams.get('passageId') === typewriter);
+  await expect(page).toHaveURL((u) => u.pathname === '/app/reading' && u.searchParams.get('passageId') === typewriter);
   // its result screen says "Bài tiếp theo" (mid-test: "Về khóa học")
+  // the app's Reading page sets CourseReturn when it mounts
+  await page.waitForFunction(() => window.CourseReturn && window.CourseReturn.url());
   expect(await page.evaluate(() => window.CourseReturn.exitLabel(null, true))).toContain('Bài tiếp theo');
   expect(await page.evaluate(() => window.CourseReturn.exitLabel())).toContain('Về khóa học');
   expect(errors).toEqual([]);
@@ -283,8 +291,8 @@ test('back from a test: the next exercise opens; two tests in a row go straight 
 test('"Bắt đầu" opens the Reading test when the book starts the lesson with it', async ({ page }) => {
   const errors = await wire(page);
   await page.setViewportSize({ width: 1400, height: 1100 });
-  await page.goto('/mindset-2.html?lesson=M2-U03-L2');
+  await page.goto('/app/mindset-2?lesson=M2-U03-L2');
   await page.locator('#cx-start').click();
-  await expect(page).toHaveURL(/\/reading\.html\?passageId=/);
+  await expect(page).toHaveURL(/\/app\/reading\?passageId=/);
   expect(errors).toEqual([]);
 });

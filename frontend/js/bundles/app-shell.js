@@ -1359,9 +1359,9 @@
         { href: 'app/reading?mode=tips',   icon: 'fa-lightbulb',  label: 'Reading Tips' },
         { href: 'app/reading-listening-strategy', icon: 'fa-chess-knight', label: 'Chiến lược luyện đề' },
         { divider: true, label: 'Khóa học' },
-        { href: 'mindset-0.html',           icon: 'fa-seedling',   label: 'Mindset Foundation' },
-        { href: 'mindset-1.html',           icon: 'fa-leaf',       label: 'Mindset Level 1' },
-        { href: 'mindset-2.html',           icon: 'fa-leaf',       label: 'Mindset Level 2' },
+        { href: 'app/mindset-0',            icon: 'fa-seedling',   label: 'Mindset Foundation' },
+        { href: 'app/mindset-1',            icon: 'fa-leaf',       label: 'Mindset Level 1' },
+        { href: 'app/mindset-2',            icon: 'fa-leaf',       label: 'Mindset Level 2' },
       ]
     },
     { href: 'app/listening',         icon: 'fa-headphones',  label: 'Listening',
@@ -1371,9 +1371,9 @@
         { href: 'app/listening?mode=tips',   icon: 'fa-lightbulb',  label: 'Listening Tips' },
         { href: 'app/reading-listening-strategy', icon: 'fa-chess-knight', label: 'Chiến lược luyện đề' },
         { divider: true, label: 'Khóa học' },
-        { href: 'mindset-0.html',           icon: 'fa-seedling',   label: 'Mindset Foundation' },
-        { href: 'mindset-1.html',           icon: 'fa-leaf',       label: 'Mindset Level 1' },
-        { href: 'mindset-2.html',           icon: 'fa-leaf',       label: 'Mindset Level 2' },
+        { href: 'app/mindset-0',            icon: 'fa-seedling',   label: 'Mindset Foundation' },
+        { href: 'app/mindset-1',            icon: 'fa-leaf',       label: 'Mindset Level 1' },
+        { href: 'app/mindset-2',            icon: 'fa-leaf',       label: 'Mindset Level 2' },
         { divider: true, label: 'Luyện tập' },
         { href: 'app/dictation',              icon: 'fa-keyboard',   label: 'Dictation' },
       ]
@@ -1388,8 +1388,8 @@
         { href: 'app/writing?taskType=2',  icon: 'fa-edit',      label: 'Task 2', badgeId: 'navWritingTask2Badge' },
         { href: 'app/writing?view=writing-tips', icon: 'fa-lightbulb', label: 'Writing Tips' },
         { divider: true, label: 'Khóa học' },
-        { href: 'writing-task1.html',        icon: 'fa-chart-line', label: 'Task 1 Writing' },
-        { href: 'writing-task2-course.html', icon: 'fa-edit',       label: 'Task 2 Writing' },
+        { href: 'app/writing-task1',         icon: 'fa-chart-line', label: 'Task 1 Writing' },
+        { href: 'app/writing-task2-course',  icon: 'fa-edit',       label: 'Task 2 Writing' },
         { divider: true, label: 'Luyện tập' },
         { href: 'app/task2-practice',    icon: 'fa-calendar-week', label: 'Task 2 Luyện đề tuần', badgeId: 'navTask2Badge' },
         { href: 'app/task2-template',    icon: 'fa-book-open',     label: 'Task 2 Templates' },
@@ -1405,7 +1405,7 @@
         { href: 'app/speaking?tab=materials',       icon: 'fa-book-open',  label: 'Tài liệu' },
         { href: 'app/speaking?tab=speaking-tips',   icon: 'fa-lightbulb',  label: 'Speaking Tips' },
         { divider: true, label: 'Khóa học' },
-        { href: 'speaking-course.html',             icon: 'fa-graduation-cap', label: 'Khóa học Speaking' },
+        { href: 'app/speaking-course',              icon: 'fa-graduation-cap', label: 'Khóa học Speaking' },
         { divider: true, label: 'Luyện tập' },
         { href: 'app/speaking-part2',               icon: 'fa-book-reader', label: 'Part 2 · 7 câu chuyện gốc' },
         { href: 'app/shadowing',                    icon: 'fa-comment-dots', label: 'Shadowing (Video)' },
@@ -1822,7 +1822,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=15935fc607';
+      s.src = '/js/shared/page-help.js?v=6bfd88787e';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -3200,9 +3200,9 @@
   function pageKey() {
     if (/^\/app\/(dictation|shadowing|reading-listening-strategy|listening)(\/|$)/.test(location.pathname)) return 'listening';
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading';
-    if (/^\/app\/(speaking-part2|speaking)(\/|$)/.test(location.pathname)) return 'speaking';
-    if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-template|task2-practice|writing)(\/|$)/.test(location.pathname)) return 'writing';
-    if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history)(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
+    if (/^\/app\/(speaking-part2|speaking-course|speaking)(\/|$)/.test(location.pathname)) return 'speaking';
+    if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-template|task2-practice|writing-task1|writing-task2-course|writing)(\/|$)/.test(location.pathname)) return 'writing';
+    if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|mindset-[012])(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
     var pg = (location.pathname.split('/').pop() || '').replace('.html', '');
     return /listening|dictation|shadowing/.test(pg) ? 'listening'
       : /reading/.test(pg) ? 'reading'
@@ -6138,7 +6138,7 @@
   // admin "Trang đã mở" list and usage counts stay comparable.
   function currentPage() {
     if (!/^\/app(\/|$)/.test(location.pathname)) return location.pathname;
-    var m = location.pathname.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking)(?=\/|$)/);
+    var m = location.pathname.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012])(?=\/|$)/);
     if (!m) return '/app/'; // the vocab home, whatever is open inside it
     return m[1] === 'leaderboard' ? '/vocab-leaderboard.html' : '/' + m[1] + '.html';
   }

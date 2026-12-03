@@ -39,6 +39,7 @@ const Listening = lazy(() => import('./pages/Listening'));
 const Writing = lazy(() => import('./pages/Writing'));
 const Speaking = lazy(() => import('./pages/Speaking'));
 const VocabDaily = lazy(() => import('./pages/VocabDaily'));
+const Course = lazy(() => import('./pages/Course'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Each list is the page's stylesheets in the old static page's order
@@ -70,6 +71,13 @@ const LISTENING_CSS = ['listening', 'mobile', 'playful', 'qtype-filter', 'listen
 const WRITING_CSS = ['writing', 'pdf-viewer', 'mobile', 'phrase-lookup', 'writing-extra', 'task2-highlight', 'task2-generic-tpl', 'playful', 'pf-writing'];
 // speaking.html's sheets in its order, then the History / Sổ lỗi styles
 const SPEAKING_CSS = ['speaking', 'pdf-viewer', 'mobile', 'speaking-extra', 'speaking-criteria', 'speaking-session-review', 'playful', 'pf-speaking', 'speaking-history'];
+// The course pages' sheets in their order (tokens/components/mobile/dictionary-popup are global in the app)
+const COURSE_CSS = {
+  'writing-task1': ['writing-task1', 'course-theory', 'playful', 'pf-pages', 'course-ui'],
+  'writing-task2-course': ['writing-task2-course', 'course-theory', 'playful', 'pf-pages', 'course-ui'],
+  'speaking-course': ['speaking-course', 'course-theory', 'speaking-response', 'playful', 'pf-pages', 'course-ui'],
+  mindset: ['writing-task2-course', 'course-theory', 'speaking-response', 'mindset-course', 'playful', 'pf-pages', 'course-ui'],
+};
 
 // Hồ sơ → Affiliate became its own page (/app/affiliate, under BXH vocab)
 function ProfileRoute() {
@@ -119,6 +127,9 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="writing" element={<PageCss names={WRITING_CSS}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />
       <Route path="speaking" element={<PageCss names={SPEAKING_CSS}><VocabGate what="Speaking"><Speaking /></VocabGate></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
+      {['writing-task1', 'writing-task2-course', 'speaking-course', 'mindset-0', 'mindset-1', 'mindset-2'].map((k) => (
+        <Route key={k} path={k} element={<PageCss names={COURSE_CSS[k.startsWith('mindset-') ? 'mindset' : k]}><Course kind={k} /></PageCss>} />
+      ))}
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route path="*" element={<Navigate to="/dashboard" replace />} />
@@ -128,7 +139,7 @@ const router = createBrowserRouter(createRoutesFromElements(
 // Tell the site nav (js/nav.js) about route changes
 router.subscribe(() => window.dispatchEvent(new Event('ews:route')));
 // …and let it change route without a page load
-window.ewsNavigate = (to) => router.navigate(to);
+window.ewsNavigate = (to, opts) => router.navigate(to, opts);
 
 // Plain links to /app/… (site menu, list cards) go through the router, so
 // they stay in its history and Back can be guarded during a quiz.

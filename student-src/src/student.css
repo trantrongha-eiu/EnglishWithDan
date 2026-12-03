@@ -93,6 +93,14 @@ body.wr-app { line-height: normal; font-family: 'Inter', sans-serif; }
 body.sp-app { line-height: normal; font-family: 'Inter', sans-serif; }
 #root > .sp-page { width: 100%; }
 body.sp-app > .sp-leave-overlay { line-height: normal; }
+/* Khóa học (Task 1/Task 2 Writing, Speaking, Mindset): the old pages had
+   Inter, no body line-height and no dashboard.css — whose * { margin: 0;
+   padding: 0 } would strip the lesson lists, headings and paragraphs of
+   their browser spacing. :where() keeps this at zero specificity, so every
+   rule of the course sheets still wins over it. */
+body.ce-app { line-height: normal; font-family: 'Inter', sans-serif; }
+#root > .ce-wrap { width: 100%; padding: 8px; }
+:where(body.ce-app #app, body.ce-app #t1-code-modal, body.ce-app .wh-modal, body.ce-app #ce-tr-popup) :where(*) { margin: revert; padding: revert; }
 body:has(> #root > .shop-shell) .duel-modal { line-height: normal; }
 [data-theme="dark"] #root > .shop-shell .btn-ghost,
 [data-theme="dark"] body:has(> #root > .shop-shell) .duel-modal .btn-ghost { background: var(--surface); }

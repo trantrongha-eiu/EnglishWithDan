@@ -83,11 +83,22 @@ describe('static pages that moved to /app/', () => {
     ['speaking.html', '/speaking.html?topicSet=s1&lock=1', '/app/speaking?topicSet=s1&lock=1'],
     ['speaking.html', '/speaking.html?tab=speaking-tips&tip=part1', '/app/speaking?tab=speaking-tips&tip=part1'],
     ['speaking.html', '/speaking.html?mock=m1&skill=speaking', '/app/speaking?mock=m1&skill=speaking'],
+    ['writing-task1.html', '/writing-task1.html', '/app/writing-task1'],
+    ['writing-task1.html', '/writing-task1.html?lesson=T1-L03&ex=T1-L03-E2', '/app/writing-task1?lesson=T1-L03&ex=T1-L03-E2'],
+    ['writing-task1.html', '/writing/task1-course/T1-L03', '/app/writing-task1?lesson=T1-L03'],
+    ['writing-task2-course.html', '/writing-task2-course.html?lesson=T2-L05', '/app/writing-task2-course?lesson=T2-L05'],
+    ['writing-task2-course.html', '/writing/task2-course/T2-L05', '/app/writing-task2-course?lesson=T2-L05'],
+    ['writing-task2-course.html', '/writing/task2-foundations', '/app/writing-task2-course'],
+    ['speaking-course.html', '/speaking-course.html?lesson=SPK-L01', '/app/speaking-course?lesson=SPK-L01'],
+    ['speaking-course.html', '/speaking/course/SPK-L01', '/app/speaking-course?lesson=SPK-L01'],
+    ['mindset-0.html', '/mindset-0.html', '/app/mindset-0'],
+    ['mindset-1.html', '/mindset-1.html?lesson=M1-U01-L2&after=abc', '/app/mindset-1?lesson=M1-U01-L2&after=abc'],
+    ['mindset-2.html', '/mindset/2/M2-U03-L1', '/app/mindset-2?lesson=M2-U03-L1'],
   ])('%s: %s → %s', (file, url, to) => {
     expect(redirectOf(file, url)).toBe(to);
   });
 
-  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html', 'reading.html', 'listening.html', 'writing.html', 'speaking.html'])('%s stays put with ?legacy=1', (file) => {
+  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html', 'reading.html', 'listening.html', 'writing.html', 'speaking.html', 'writing-task1.html', 'writing-task2-course.html', 'speaking-course.html', 'mindset-0.html', 'mindset-1.html', 'mindset-2.html'])('%s stays put with ?legacy=1', (file) => {
     expect(redirectOf(file, `/${file}?legacy=1`)).toBeUndefined();
   });
 

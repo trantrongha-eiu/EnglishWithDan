@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
+  <script>
+  /* This page now lives in the React app (/app/writing-task2-course, source:
+     student-src/src/pages/Course.jsx). Old links keep their query string
+     (?lesson=&ex=&after=); the clean path /writing/task2-course/<lesson> becomes
+     ?lesson=. ?legacy=1 stays here. */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    if (q.get('legacy') === '1') return;
+    var m = location.pathname.match(/^\/writing\/task2-course\/([^/?#]+)/);
+    if (m && !q.get('lesson')) q.set('lesson', decodeURIComponent(m[1]));
+    var qs = q.toString().replace(/%2C/gi, ',');
+    location.replace('/app/writing-task2-course' + (qs ? '?' + qs : '') + location.hash);
+  })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -24,8 +38,8 @@
   <link rel="stylesheet" href="/css/course-ui.css?v=17f80b95f9"/>
 </head>
 <body>
-<script src="/js/bundles/app-shell.js?v=45e92658d2"></script>
-<script src="/js/shared/onboarding-tour.js?v=5a5c109f42"></script>
+<script src="/js/bundles/app-shell.js?v=c8cc057e00"></script>
+<script src="/js/shared/onboarding-tour.js?v=732dbfa0e4"></script>
 <script src="/js/shared/route-params.js?v=6c777897d5"></script>
 <script src="/js/shared/word-audio.js?v=9fd314228b"></script>
 <script src="/js/shared/dictionary-lookup.js?v=ba60bd961d"></script>

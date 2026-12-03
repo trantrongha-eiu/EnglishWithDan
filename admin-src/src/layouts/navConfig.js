@@ -72,12 +72,12 @@ export const NAV_GROUPS = [
     { to: '/vocab-daily', icon: '📅', label: 'Học từ vựng mỗi ngày (sổ IELTS)', student: 'app/vocab-daily' },
   ] },
   { id: 'courses', label: 'Khóa học', items: [
-    { to: '/wt1-course', icon: '📘', label: 'Task 1 Writing', student: 'writing-task1.html' },
-    { to: '/wt1-course?course=IELTS-W-T2', icon: '📗', label: 'Task 2 Writing', student: 'writing-task2-course.html' },
-    { to: '/wt1-course?course=IELTS-SPEAKING', icon: '🗣️', label: 'Khóa học Speaking', student: 'speaking-course.html' },
-    { to: '/wt1-course?course=MINDSET-0', icon: '🌱', label: 'Mindset Foundation', student: 'mindset-0.html' },
-    { to: '/wt1-course?course=MINDSET-1', icon: '🍃', label: 'Mindset Level 1', student: 'mindset-1.html' },
-    { to: '/wt1-course?course=MINDSET-2', icon: '🌿', label: 'Mindset Level 2', student: 'mindset-2.html' },
+    { to: '/wt1-course', icon: '📘', label: 'Task 1 Writing', student: 'app/writing-task1' },
+    { to: '/wt1-course?course=IELTS-W-T2', icon: '📗', label: 'Task 2 Writing', student: 'app/writing-task2-course' },
+    { to: '/wt1-course?course=IELTS-SPEAKING', icon: '🗣️', label: 'Khóa học Speaking', student: 'app/speaking-course' },
+    { to: '/wt1-course?course=MINDSET-0', icon: '🌱', label: 'Mindset Foundation', student: 'app/mindset-0' },
+    { to: '/wt1-course?course=MINDSET-1', icon: '🍃', label: 'Mindset Level 1', student: 'app/mindset-1' },
+    { to: '/wt1-course?course=MINDSET-2', icon: '🌿', label: 'Mindset Level 2', student: 'app/mindset-2' },
     { to: '/courses', icon: '🎓', label: 'Trang giới thiệu khóa học', student: 'courses.html' },
   ] },
   { id: 'mocktest', label: 'Mocktest', items: [

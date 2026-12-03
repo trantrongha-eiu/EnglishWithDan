@@ -100,12 +100,12 @@ function resourcePath(r) {
     case 'dictation': return `app/dictation?sectionId=${id}`;
     case 'dictation_drill': return r.resourceCode ? `app/dictation?drill=${enc(r.resourceCode)}` : 'app/dictation';
     case 'writing_exam': return `app/writing?examId=${id}${examQs(r)}`;
-    case 'task1_lesson': return code ? `writing-task1.html?lesson=${enc(code)}` : null;
-    case 'task2_course_lesson': return code ? `writing-task2-course.html?lesson=${enc(code)}` : null;
-    case 'speaking_course_lesson': return code ? `speaking-course.html?lesson=${enc(code)}` : null;
+    case 'task1_lesson': return code ? `app/writing-task1?lesson=${enc(code)}` : null;
+    case 'task2_course_lesson': return code ? `app/writing-task2-course?lesson=${enc(code)}` : null;
+    case 'speaking_course_lesson': return code ? `app/speaking-course?lesson=${enc(code)}` : null;
     case 'mindset_course_lesson': {
       const lv = /^M(\d)-/.exec(code || '');
-      return lv ? `mindset-${lv[1]}.html?lesson=${enc(code)}` : null;
+      return lv ? `app/mindset-${lv[1]}?lesson=${enc(code)}` : null;
     }
     case 'task1_practice': return `app/writing?taskType=1&taskId=${id}`;
     case 'task2_practice': return `app/writing?taskType=2&taskId=${id}`;

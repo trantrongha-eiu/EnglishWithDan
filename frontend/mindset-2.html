@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
+  <script>
+  /* This page now lives in the React app (/app/mindset-2, source:
+     student-src/src/pages/Course.jsx). Old links keep their query string
+     (?lesson=&ex=&after=); the clean path /mindset/2/<lesson> becomes
+     ?lesson=. ?legacy=1 stays here. */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    if (q.get('legacy') === '1') return;
+    var m = location.pathname.match(/^\/mindset\/2\/([^/?#]+)/);
+    if (m && !q.get('lesson')) q.set('lesson', decodeURIComponent(m[1]));
+    var qs = q.toString().replace(/%2C/gi, ',');
+    location.replace('/app/mindset-2' + (qs ? '?' + qs : '') + location.hash);
+  })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -26,8 +40,8 @@
   <link rel="stylesheet" href="/css/course-ui.css?v=17f80b95f9"/>
 </head>
 <body data-mindset-level="2">
-<script src="/js/bundles/app-shell.js?v=45e92658d2"></script>
-<script src="/js/shared/onboarding-tour.js?v=5a5c109f42"></script>
+<script src="/js/bundles/app-shell.js?v=c8cc057e00"></script>
+<script src="/js/shared/onboarding-tour.js?v=732dbfa0e4"></script>
 <script src="/js/shared/paste-guard.js?v=6658837054"></script>
 <script src="/js/shared/route-params.js?v=6c777897d5"></script>
 <script src="/js/shared/word-audio.js?v=9fd314228b"></script>

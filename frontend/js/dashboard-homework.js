@@ -113,13 +113,13 @@ function hwResourceHref(r) {
     // time (see backend/services/resourceCompletionService.js's deepLinkKeyFor).
     // task1_lesson / task2_course_lesson / speaking_course_lesson are the same
     // course stack, one per student-facing page.
-    case 'task1_lesson':          return r.resourceCode ? `writing-task1.html?lesson=${encodeURIComponent(r.resourceCode)}` : null;
-    case 'task2_course_lesson':   return r.resourceCode ? `writing-task2-course.html?lesson=${encodeURIComponent(r.resourceCode)}` : null;
-    case 'speaking_course_lesson': return r.resourceCode ? `speaking-course.html?lesson=${encodeURIComponent(r.resourceCode)}` : null;
-    // Mindset: lesson codes are M<level>-U<nn>-L<n> → mindset-<level>.html
+    case 'task1_lesson':          return r.resourceCode ? `app/writing-task1?lesson=${encodeURIComponent(r.resourceCode)}` : null;
+    case 'task2_course_lesson':   return r.resourceCode ? `app/writing-task2-course?lesson=${encodeURIComponent(r.resourceCode)}` : null;
+    case 'speaking_course_lesson': return r.resourceCode ? `app/speaking-course?lesson=${encodeURIComponent(r.resourceCode)}` : null;
+    // Mindset: lesson codes are M<level>-U<nn>-L<n> → /app/mindset-<level>
     case 'mindset_course_lesson': {
       const lv = /^M(\d)-/.exec(r.resourceCode || '');
-      return lv ? `mindset-${lv[1]}.html?lesson=${encodeURIComponent(r.resourceCode)}` : null;
+      return lv ? `app/mindset-${lv[1]}?lesson=${encodeURIComponent(r.resourceCode)}` : null;
     }
     case 'task1_practice':     return `app/writing?taskType=1&taskId=${id}`;
     case 'task2_practice':     return `app/writing?taskType=2&taskId=${id}`;
