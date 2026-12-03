@@ -597,7 +597,7 @@
  *   - Window blur also arrives from the embedded Reading/Listening frame
  *     (childBlur), and can be paused while the mic-permission prompt is
  *     open (allowBlurFor).
- *   - Disqualified → a real navigation back to entrance-test.html?voided=1.
+ *   - Disqualified → a real navigation back to /test-dau-vao?voided=1.
  */
 (function () {
   'use strict';
@@ -645,7 +645,7 @@
     // a soft "hide this screen, show that one" callback left it stuck on
     // top of the page forever, since nothing ever removed the node itself.
     afterDisqualify: function () {
-      setTimeout(function () { location.href = 'entrance-test.html?voided=1'; }, 2800);
+      setTimeout(function () { location.href = '/test-dau-vao?voided=1'; }, 2800);
     },
     onBlur: _checkBlur,
   });

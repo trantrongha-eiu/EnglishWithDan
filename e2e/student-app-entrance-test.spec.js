@@ -1,0 +1,385 @@
+// @ts-check
+/**
+ * Test đầu vào on the React build (/app/entrance-test.html, shown as
+ * /test-dau-vao) — real browser, real backend, in-memory MongoDB.
+ *
+ * Boots its own stack like entrance-test.spec.js: mongodb-memory-server, the
+ * backend Express app on a random port, a static server for frontend/ on
+ * :3000 (an allowed CORS origin). The pages call the production API URL, so
+ * every request to it is rerouted to the local backend with page.route().
+ * The static server answers like Render: /x → x.html, /app/* → app/index.html.
+ *
+ * Covers: visitor (name + phone → guest session), a student's whole run with
+ * Reading/Listening in the embedded frames, Speaking with a fake mic, the
+ * pending and approved result, the landing next to ?legacy=1, old addresses.
+ *
+ * Run: npx playwright test e2e/student-app-entrance-test.spec.js --workers=1
+ */
+const { test, expect } = require('@playwright/test');
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+
+const ROOT = path.join(__dirname, '..');
+const BACKEND = path.join(ROOT, 'backend');
+const FRONTEND = process.env.E2E_FRONTEND || path.join(ROOT, 'frontend');
+const PROD_API = 'https://englishwithdan.onrender.com';
+const STATIC_PORT = 3000;
+
+const breq = (m) => require(require.resolve(m, { paths: [BACKEND] }));
+
+let mongod, apiServer, staticServer, apiBase;
+let models, factories;
+let student, studentToken;
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json',
+  '.ico': 'image/x-icon', '.woff2': 'font/woff2',
+};
+
+function resolveFile(p) {
+  const tries = [p];
+  if (p.endsWith('/')) tries.unshift(p + 'index.html');
+  if (!path.extname(p)) tries.push(p.replace(/\/+$/, '') + '.html');
+  if (/^\/app(\/|$)/.test(p)) tries.push('/app/index.html');
+  for (const t of tries) {
+    const file = path.join(FRONTEND, t);
+    if (file.startsWith(FRONTEND) && fs.existsSync(file) && fs.statSync(file).isFile()) return file;
+  }
+  return null;
+}
+
+function startStatic() {
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      const file = resolveFile(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+      if (!file) { res.writeHead(404); res.end('not found'); return; }
+      res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+      fs.createReadStream(file).pipe(res);
+    });
+    srv.listen(STATIC_PORT, () => resolve(srv));
+  });
+}
+
+async function seedContent() {
+  const { EntranceGrammarQuestion, EntranceTestConfig, SpeakingQuestion } = models;
+  await EntranceTestConfig.create({ grammarSetKey: 'default', isActive: true });
+  await EntranceGrammarQuestion.create([
+    { setKey: 'default', order: 1, topic: 'Present Perfect', type: 'mcq', prompt: 'She ___ here since 2020.',
+      options: [{ id: 'A', text: 'lives' }, { id: 'B', text: 'has lived' }], answer: 'B' },
+    { setKey: 'default', order: 2, topic: 'Present Perfect', type: 'gap_fill', prompt: 'I ___ (finish) my homework.',
+      accept: ['have finished'] },
+    { setKey: 'default', order: 3, topic: 'Articles', type: 'mcq', prompt: 'I saw ___ elephant.',
+      options: [{ id: 'A', text: 'a' }, { id: 'B', text: 'an' }], answer: 'B' },
+  ]);
+  await factories.content.createPassage({
+    category: 'passage2', title: 'Urban Beekeeping', content: '<p>Bees are <strong>thriving</strong> in cities.</p>',
+    questionRange: { start: 14, end: 15 },
+    questionGroups: [{ groupType: 'plain', instruction: 'Do the following statements agree with the information?', questions: [
+      { questionNumber: 14, type: 'true-false-ng', questionText: 'Bees do well in cities.', correctAnswer: 'True' },
+      { questionNumber: 15, type: 'sentence-completion', questionText: 'Bees are ____ in cities.', correctAnswer: 'thriving' },
+    ] }],
+  });
+  await factories.content.createListeningSection({
+    partNumber: 3, title: 'Student project discussion',
+    questionRange: { start: 21, end: 22 },
+    questionGroups: [{ groupType: 'plain', questions: [
+      { questionNumber: 21, type: 'multiple-choice', questionText: 'What is the project about?', options: ['Bees', 'Birds', 'Bats'], correctAnswer: 'A' },
+      { questionNumber: 22, type: 'fill-blank', questionText: 'They will meet on ____.', correctAnswer: 'Monday' },
+    ] }],
+    extra: { audioUrl: '/audio-missing.mp3', audioDuration: 420 },
+  });
+  await factories.content.createWritingTask1({ prompt: 'The chart below shows coffee sales in 2020.', imageUrl: '/img/favicon.svg' });
+  await SpeakingQuestion.create({
+    topic: 'A memorable trip', part: 2, question: 'Describe a memorable trip you took.',
+    cueCard: 'You should say:\n- where you went\n- who you went with\n- and explain why it was memorable',
+    sampleAnswer: 'SAMPLE ANSWER SHOULD NEVER SHOW', hints: { vocab: ['HINTWORD'] },
+  });
+}
+
+test.describe.configure({ mode: 'serial' });
+test.use({
+  launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+  permissions: ['microphone'],
+  baseURL: `http://localhost:${STATIC_PORT}`,
+  viewport: { width: 1280, height: 900 },
+});
+
+test.beforeAll(async () => {
+  const { MongoMemoryServer } = breq('mongodb-memory-server');
+  mongod = await MongoMemoryServer.create();
+  process.env.MONGO_URI = mongod.getUri();
+  process.env.NODE_ENV = 'test';
+  process.env.JWT_SECRET = 'e2e-jwt-secret-not-for-production';
+
+  const mongoose = breq('mongoose');
+  await mongoose.connect(process.env.MONGO_URI, { dbName: 'entrance_app_e2e' });
+  const app = require(path.join(BACKEND, 'app'));
+  const cloudinaryService = require(path.join(BACKEND, 'services', 'cloudinaryService'));
+  cloudinaryService.uploadBufferStream = async () => ({
+    secure_url: 'https://res.cloudinary.com/demo/video/upload/entrance-speaking/e2e.webm', public_id: 'entrance-speaking/e2e',
+  });
+  models = {
+    EntranceGrammarQuestion: require(path.join(BACKEND, 'models', 'EntranceGrammarQuestion')),
+    EntranceTestConfig: require(path.join(BACKEND, 'models', 'EntranceTestConfig')),
+    EntranceTestAttempt: require(path.join(BACKEND, 'models', 'EntranceTestAttempt')),
+    SpeakingQuestion: require(path.join(BACKEND, 'models', 'SpeakingQuestion')),
+    User: require(path.join(BACKEND, 'models', 'User')),
+  };
+  factories = {
+    user: require(path.join(BACKEND, 'tests', 'factories', 'userFactory')),
+    content: require(path.join(BACKEND, 'tests', 'factories', 'contentFactory')),
+  };
+  await new Promise((resolve) => { apiServer = app.listen(0, resolve); });
+  apiBase = `http://127.0.0.1:${apiServer.address().port}`;
+  staticServer = await startStatic();
+  await seedContent();
+  student = await factories.user.createStudent({ username: 'e2e_student' });
+  studentToken = factories.user.signTokenFor(student);
+});
+
+test.afterAll(async () => {
+  const mongoose = breq('mongoose');
+  await new Promise((r) => (apiServer ? apiServer.close(r) : r()));
+  await new Promise((r) => (staticServer ? staticServer.close(r) : r()));
+  await mongoose.disconnect();
+  if (mongod) await mongod.stop();
+});
+
+async function wire(page, user, token) {
+  const apiCalls = [];
+  await page.route('**/*', async (route) => {
+    const url = route.request().url();
+    if (url.startsWith(PROD_API)) {
+      apiCalls.push(`${route.request().method()} ${url.slice(PROD_API.length)}`);
+      const resp = await route.fetch({ url: apiBase + url.slice(PROD_API.length) });
+      return route.fulfill({ response: resp });
+    }
+    if (url.startsWith(`http://localhost:${STATIC_PORT}`)) return route.continue();
+    return route.abort();
+  });
+  if (user) {
+    await page.addInitScript(([t, u]) => {
+      if (window !== window.top) return;
+      if (sessionStorage.getItem('e2e_seeded')) return;
+      sessionStorage.setItem('e2e_seeded', '1');
+      localStorage.setItem('token', t);
+      localStorage.setItem('user', u);
+      localStorage.setItem('lastLoginAt', String(Date.now()));
+      localStorage.setItem('ews_seen_streak35_notice', '1');
+    }, [token, JSON.stringify({ _id: String(user._id), username: user.username, role: user.role, email: user.email, firstName: user.firstName, lastName: user.lastName })]);
+  }
+  const pageErrors = [];
+  page.on('pageerror', (e) => pageErrors.push(e.message));
+  page.on('dialog', (d) => d.accept());
+  return { apiCalls, pageErrors };
+}
+
+async function confirmSubmit(page) {
+  await page.locator('#et-submit-btn').click();
+  await page.locator('#shared-confirm-ok').click();
+}
+
+// Hide nav pop-ups unrelated to the test that can sit over the buttons.
+async function quietNav(page) {
+  await page.addStyleTag({ content: '#nav-streak35-notice-overlay,#nav-vocab-goal-nudge{display:none!important}' }).catch(() => {});
+}
+
+test('old addresses land on the React page; ?legacy=1 keeps the static one', async ({ page }) => {
+  await wire(page, null, null);
+  await page.goto('/test-dau-vao');
+  await expect(page).toHaveURL(/\/test-dau-vao$/);
+  await expect(page.locator('#root #et-landing')).toBeVisible();
+
+  await page.goto('/entrance-test.html?voided=1');
+  await expect(page).toHaveURL(/\/test-dau-vao$/); // ?voided=1 is shown once, then dropped
+  await expect(page.locator('#root #et-landing')).toBeVisible();
+
+  await page.goto('/app/entrance-test');
+  await expect(page).toHaveURL(/\/test-dau-vao$/);
+  await expect(page.locator('#root #et-landing')).toBeVisible();
+
+  await page.goto('/entrance-test.html?legacy=1');
+  await expect(page.locator('#et-landing')).toBeVisible();
+  await expect(page.locator('#root')).toHaveCount(0);
+});
+
+test('visitor: name + phone → guest session, candidate bar, start button', async ({ page }) => {
+  const { apiCalls, pageErrors } = await wire(page, null, null);
+  await page.goto('/test-dau-vao');
+  await expect(page.locator('body')).toHaveClass(/et-public/);
+  await expect(page.locator('.et-public-header')).toBeVisible();
+  await expect(page.locator('#et-structure-table')).toContainText('Speaking');
+  await expect(page.locator('#et-guest-card')).toBeVisible();
+  await expect(page.locator('#et-start-btn')).toHaveCount(0);
+  expect(apiCalls.some((c) => /\/entrance-test\/history/.test(c))).toBe(false);
+
+  await page.locator('#et-guest-name').fill('Nguyễn Văn An');
+  await page.locator('#et-guest-phone').fill('12345');
+  await page.locator('#et-guest-submit').click();
+  await expect(page.locator('#et-guest-error')).toContainText('Số điện thoại không hợp lệ');
+  expect(apiCalls.some((c) => /\/entrance-test\/guest/.test(c))).toBe(false);
+
+  await page.locator('#et-guest-phone').fill('0912 345 678');
+  await page.locator('#et-guest-submit').click();
+  await expect(page.locator('#et-candidate-bar')).toContainText('0912');
+  await expect(page.locator('#et-guest-card')).toHaveCount(0);
+  await expect(page.locator('#et-start-btn')).toBeVisible();
+  await expect(page.locator('#et-start-btn')).toContainText('Bắt đầu làm bài');
+  expect(apiCalls.some((c) => /\/entrance-test\/history/.test(c))).toBe(true);
+  const user = await page.evaluate(() => JSON.parse(localStorage.getItem('user') || 'null'));
+  expect(user.role).toBe('guest');
+
+  // A guest opening another page is sent back here.
+  await page.goto('/app/shop');
+  await expect(page).toHaveURL(/\/test-dau-vao$/);
+  await expect(page.locator('#et-candidate-bar')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test('landing matches the static page (visitor and student)', async ({ page, browser }) => {
+  const sel = ['.et-hero', '#et-structure-table', '.et-card ul', '#et-guest-card', '.et-actions'];
+  async function shape(p, url) {
+    await p.goto(url);
+    await expect(p.locator('#et-structure-table tr')).toHaveCount(6);
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForFunction(() => [...document.images].every((i) => i.complete));
+    await p.waitForTimeout(300);
+    return p.evaluate((sels) => sels.map((s) => {
+      const el = document.querySelector(s);
+      const r = el && el.getBoundingClientRect();
+      if (!r || !r.width) return [s, null]; // hidden or not rendered
+      return [s, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), el.innerText.replace(/\s+/g, ' ').trim()];
+    }), sel);
+  }
+  await wire(page, null, null);
+  const oldVisitor = await shape(page, '/entrance-test.html?legacy=1');
+  const newVisitor = await shape(page, '/test-dau-vao');
+  expect(newVisitor).toEqual(oldVisitor.map((r) => (r[0] === '#et-guest-card' && r[5]
+    ? [...r.slice(0, 5), r[5].replace('next=%2Fentrance-test.html', 'next=%2Ftest-dau-vao')] : r)));
+
+  const ctx = await browser.newContext({ baseURL: `http://localhost:${STATIC_PORT}`, viewport: { width: 1280, height: 900 } });
+  const p2 = await ctx.newPage();
+  await wire(p2, student, studentToken);
+  const oldStudent = await shape(p2, '/entrance-test.html?legacy=1');
+  const newStudent = await shape(p2, '/test-dau-vao');
+  expect(newStudent).toEqual(oldStudent);
+  // A logged-in student keeps the student nav, like before.
+  await expect(p2.locator('body')).not.toHaveClass(/et-public/);
+  await ctx.close();
+});
+
+test('student takes the whole test (frames for Reading/Listening), then sees the result', async ({ page }) => {
+  test.setTimeout(180 * 1000);
+  const { apiCalls, pageErrors } = await wire(page, student, studentToken);
+
+  await page.goto('/test-dau-vao');
+  await quietNav(page);
+  await expect(page.locator('#et-structure-table')).toContainText('74 phút');
+  // The screen-share gate (shared/proctor-capture.js) has its own tests: here the student shares at once.
+  await page.evaluate(() => { window.ProctorCapture.ensureShare = () => Promise.resolve(true); });
+  await page.locator('#et-start-btn').click();
+
+  // ── Grammar ──
+  await expect(page.locator('#et-section-title')).toContainText('Grammar');
+  await expect(page.locator('.et-progress-step.active')).toContainText('Grammar');
+  const questions = page.locator('.et-question');
+  await expect(questions).toHaveCount(3);
+  for (let i = 0; i < 3; i++) {
+    const q = questions.nth(i);
+    const prompt = await q.locator('.et-q-prompt').textContent();
+    if (/finish/.test(prompt || '')) await q.locator('input[type=text]').fill('have finished');
+    else await q.locator('input[type=radio][value=B]').check();
+  }
+  await page.waitForTimeout(700);
+  await confirmSubmit(page);
+
+  // ── Reading: reading.html?embed=entrance in a frame ──
+  await expect(page.locator('#et-section-title')).toContainText('Reading');
+  await expect(page.locator('.et-shell')).toHaveClass(/et-shell-wide/);
+  const rf = page.frameLocator('#et-embed-frame[data-kind=reading]');
+  await expect(rf.locator('#retry-title')).toHaveText('Urban Beekeeping', { timeout: 20000 });
+  await expect(page.locator('#et-embed-loading')).toBeHidden();
+  await rf.locator('.tfng-opt', { hasText: /^\s*TRUE\s*$/ }).first().click();
+  await rf.locator('input.fill-input[data-qnum="15"]').fill('thriving');
+  await page.waitForTimeout(400);
+  await confirmSubmit(page);
+
+  // ── Listening: locked audio here, questions in the frame ──
+  await expect(page.locator('#et-section-title')).toContainText('Listening');
+  await expect(page.locator('#et-audio-status')).toContainText('Âm thanh sẽ tự động phát sau');
+  const lf = page.frameLocator('#et-embed-frame[data-kind=listening]');
+  await expect(lf.locator('#lt-practice-questions-inner')).toContainText('What is the project about?', { timeout: 20000 });
+  await lf.locator('.radio-opt[data-qnum="21"][data-value="A"]').click();
+  await lf.locator('#lt-practice-questions-inner input[type=text], #lt-practice-questions-inner input:not([type])').first().fill('Monday');
+  await page.waitForTimeout(400);
+  await confirmSubmit(page);
+
+  // ── Writing: the overlay blocks a second submit ──
+  await expect(page.locator('#et-section-title')).toContainText('Writing');
+  await expect(page.locator('.et-task-prompt')).toContainText('coffee sales');
+  await page.locator('#et-writing-textarea').fill('The chart shows coffee sales in 2020. ' + 'Sales rose steadily. '.repeat(20));
+  await expect(page.locator('#et-word-count')).toContainText("67 từ");
+  await page.locator('#et-submit-btn').click();
+  await page.locator('#shared-confirm-ok').click();
+  await page.evaluate(() => { const b = document.getElementById('et-submit-btn'); if (b) { b.click(); b.click(); } });
+  await expect(page.locator('#et-section-title')).toContainText('Speaking', { timeout: 15000 });
+  await expect(page.locator('#et-submit-overlay')).toBeHidden();
+  expect(apiCalls.filter((c) => /\/section\/writing\/submit$/.test(c))).toHaveLength(1);
+  expect(apiCalls.filter((c) => /\/answer$/.test(c)).length).toBeGreaterThan(0);
+
+  // ── Speaking ──
+  const body = page.locator('#et-section-body');
+  await expect(body).toContainText('Describe a memorable trip you took.');
+  await expect(body).not.toContainText('SAMPLE ANSWER SHOULD NEVER SHOW');
+  await expect(body).not.toContainText('HINTWORD');
+  await expect(page.locator('#et-sp-prep')).toBeVisible();
+  await expect(page.locator('#et-sp-prep-clock')).toHaveText(/^1:(10|09|08)$/);
+  await expect(page.locator('#et-sp-rec-btn')).toBeDisabled();
+  await expect(page.locator('#et-submit-btn')).toContainText('Nộp bài & hoàn thành');
+  await page.locator('#et-sp-prep-skip').click();
+  await expect(page.locator('#et-sp-rec-btn')).toHaveClass(/recording/);
+  await expect(page.locator('#et-sp-elapsed')).toBeVisible();
+  await expect(page.locator('#et-sp-transcript')).toHaveAttribute('readonly', '');
+  await page.waitForTimeout(2500);
+  await page.locator('#et-sp-rec-btn').click();
+  await expect(page.locator('#et-sp-rec-label')).toHaveText('Đã ghi');
+  await expect(page.locator('#et-sp-transcript')).toBeEditable();
+  await page.locator('#et-sp-transcript').fill('I went to Da Lat with my family last summer and it was wonderful.');
+  await confirmSubmit(page);
+
+  // ── Done → pending result ──
+  await expect(page.locator('#et-done-modal')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#et-done-modal .dan-svg')).toHaveCount(1);
+  await page.locator('#et-done-ok').click();
+  await expect(page.locator('#et-result-body')).toContainText('đang chờ giáo viên duyệt');
+  await expect(page.locator('.et-overall-band')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/test-dau-vao\?result=[0-9a-f]{24}$/);
+
+  const attempt = await models.EntranceTestAttempt.findOne({ userId: student._id }).lean();
+  expect(attempt.status).toBe('completed');
+  expect(attempt.sections.grammar.correctCount).toBe(3);
+  expect(attempt.sections.reading.correctCount).toBe(2);
+  expect(attempt.sections.listening.correctCount).toBe(2);
+  expect(attempt.sections.speaking.audioUrl).toMatch(/entrance-speaking/);
+  expect(attempt.sections.speaking.transcript).toMatch(/Da Lat/);
+  expect(attempt.sections.speaking.durationSec).toBeGreaterThanOrEqual(2);
+
+  // ── The teacher approved it: the result shows from the history list ──
+  await models.EntranceTestAttempt.updateOne({ _id: attempt._id }, { $set: {
+    resultStatus: 'COMPLETED', overallBand: 6, 'review.adminNote': 'Xếp vào lớp 6.0+',
+    'sections.writing.band': 6, 'sections.speaking.band': 6.5,
+  } });
+  await page.goto('/test-dau-vao');
+  await expect(page.locator('#et-start-btn')).toContainText('Làm lại Test đầu vào');
+  await page.locator('.et-history-view').first().click();
+  await expect(page.locator('.et-overall-band')).toBeVisible();
+  await expect(page.locator('#et-result-body')).toContainText('6.5');
+  await expect(page.locator('#et-result-body')).toContainText('Xếp vào lớp 6.0+');
+  await expect(page.locator('#et-lulu')).not.toBeEmpty();
+  // A refresh keeps the result.
+  await page.reload();
+  await expect(page.locator('.et-overall-band')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});

@@ -85,5 +85,13 @@ export default defineConfig({
   build: {
     outDir: '../frontend/app',
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: path.resolve(import.meta.dirname, 'index.html'),
+        // Test đầu vào (/test-dau-vao): its own page: guests take it without
+        // an account, and the proctored test runs without the student shell
+        entrance: path.resolve(import.meta.dirname, 'entrance-test.html'),
+      },
+    },
   },
 })

@@ -17,7 +17,14 @@ Smoke/critical-path tests only, not exhaustive coverage.
   form renders. admin-src has no separate login route of its own —
   `ProtectedRoute.jsx` hard-redirects here.
 
-- **entrance-test.spec.js** — the whole Test đầu vào in a real browser:
+- **student-app-entrance-test.spec.js** — Test đầu vào on the React page
+  (/test-dau-vao = /app/entrance-test.html): old addresses + ?legacy=1,
+  visitor name + phone → guest session, landing next to the static page,
+  and a student's whole run with Reading/Listening in their frames, fake
+  mic, pending → approved result. Same self-contained stack, port 3000.
+
+- **entrance-test.spec.js** — (static page, written before the Reading /
+  Listening frames and the screen-share gate) the whole Test đầu vào in a real browser:
   Grammar → Reading (Passage 2) → Listening (Part 3) → Writing (submit
   overlay, exactly one WritingAttempt) → Speaking Part 2 (fake mic,
   recording + typed transcript) → "chờ duyệt" → admin approves in the

@@ -128,7 +128,7 @@
     // instead of mid-dashboard.
     { href: 'app/mock-test',        icon: 'fa-graduation-cap', label: 'Mocktest',
       children: [
-        { href: 'entrance-test.html', icon: 'fa-door-open',   label: 'Test đầu vào' },
+        { href: 'test-dau-vao.html', icon: 'fa-door-open',   label: 'Test đầu vào' },
         { href: 'app/mock-test',     icon: 'fa-layer-group', label: 'Full Mock Test' },
       ]
     },

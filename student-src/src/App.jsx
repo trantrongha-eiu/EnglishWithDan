@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider, useSearchParams } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthProvider';
 import { ToastProvider } from './contexts/ToastProvider';
@@ -89,6 +89,13 @@ function ProfileRoute() {
   return <PageCss names={PROFILE_CSS}><Profile /></PageCss>;
 }
 
+// Test đầu vào is its own page (entrance-test.html in this build, shown as
+// /test-dau-vao): open to visitors, so outside ProtectedRoute
+function ToEntranceTest() {
+  useEffect(() => { window.location.replace('/test-dau-vao' + window.location.search + window.location.hash); }, []);
+  return null;
+}
+
 // A data router: running quizzes use useBlocker to ask before leaving
 const router = createBrowserRouter(createRoutesFromElements(
   <>
@@ -136,6 +143,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       ))}
       <Route path="*" element={<NotFound />} />
     </Route>
+    <Route path="entrance-test" element={<ToEntranceTest />} />
     <Route path="*" element={<Navigate to="/dashboard" replace />} />
   </>,
 ), { basename: '/app' });

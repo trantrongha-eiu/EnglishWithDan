@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <script>
+    /* The shareable address is /test-dau-vao (test-dau-vao.html forwards
+       here). Put it back before the shell scripts read the path: auth.js
+       treats it as an open page (no login), nav.js shows the public header.
+       One path segment, so relative URLs still resolve from the site root. */
+    try { history.replaceState(history.state, '', '/test-dau-vao' + location.search + location.hash); } catch (e) {}
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Test đầu vào – EnglishWithDan</title>
+  <meta name="description" content="Test đầu vào IELTS miễn phí của EnglishWithDan — 5 phần Grammar, Reading, Listening, Writing, Speaking. Không cần tài khoản, chỉ cần họ tên và số điện thoại.">
+  <link rel="canonical" href="https://ieltsthayha.com/test-dau-vao">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/tokens.css"/>
+  <link rel="stylesheet" href="/css/motion.css"/>
+  <link rel="stylesheet" href="/css/components.css"/>
+  <link rel="stylesheet" href="/css/mobile.css"/>
+  <script src="/js/theme.js"></script>
+  <script src="/js/shared/site-guard.js" defer></script>
+  <link rel="stylesheet" href="/css/entrance-test.css">
+  <link rel="stylesheet" href="/css/playful.css"/>
+  <link rel="stylesheet" href="/css/pf-pages.css"/>
+</head>
+<body>
+<!-- The old page's shell: auth guard, nav (students only), mascot, toasts,
+     the shared fetch-response handler, the site confirm dialog. -->
+<script src="/js/shared/auth-service.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/shared/playful.js"></script>
+<script src="/js/shared/utils.js"></script>
+<script src="/js/shared/toast.js"></script>
+<script src="/js/shared/api-client.js"></script>
+<script src="/js/shared/confirm-dialog.js"></script>
+
+<!-- Visitors / guest takers get this instead of the student nav (nav.js skips them). -->
+<header class="et-public-header">
+  <a href="/" class="et-public-logo" aria-label="Trang chủ EnglishWithDan"><img src="/img/big_logo.png" alt="Daniel Hà English Education"></a>
+  <a href="/" class="et-public-home"><i class="fas fa-arrow-left"></i> Trang chủ</a>
+</header>
+
+<div id="root"></div>
+
+<script src="/js/shared/paste-guard.js"></script>
+<script src="/js/shared/proctor-capture.js"></script>
+<script src="/js/shared/proctor-engine.js"></script>
+<script type="module" src="/src/entrance.jsx"></script>
+</body>
+</html>

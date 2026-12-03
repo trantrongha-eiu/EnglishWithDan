@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
+  <script>
+    /* Test đầu vào moved to the React build (/app/entrance-test.html, shown as
+       /test-dau-vao). ?legacy=1 keeps this static page. */
+    if (!/[?&]legacy=1(&|$)/.test(location.search)) location.replace('/app/entrance-test.html' + location.search + location.hash);
+  </script>
   <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
   <link rel="manifest" href="/manifest.json">
   <meta charset="UTF-8"/>
@@ -24,8 +29,8 @@
 </head>
 <body>
 <script src="/js/shared/auth-service.js?v=2d37935963"></script>
-<script src="/js/auth.js?v=14669bb12e"></script>
-<script src="/js/nav.js?v=3e05f7c050"></script>
+<script src="/js/auth.js?v=dbf83081a3"></script>
+<script src="/js/nav.js?v=17d7813b5d"></script>
 <script src="/js/shared/playful.js?v=ca9af5f5ab"></script>
 <script src="/js/shared/utils.js?v=77876c774d"></script>
 <script src="/js/shared/toast.js?v=08d12e7571"></script>
@@ -155,7 +160,7 @@
 
 <script src="/js/shared/paste-guard.js?v=6658837054"></script>
 <script src="/js/shared/proctor-capture.js?v=c6d9bf6e8c"></script>
-<script src="/js/shared/proctor-engine.js?v=96b0aab83d"></script>
+<script src="/js/shared/proctor-engine.js?v=6b9f48e4d8"></script>
 <script src="/js/entrance-test.js?v=2cfab4a85a"></script>
 </body>
 </html>
