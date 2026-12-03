@@ -33,6 +33,7 @@ const NEXT = { listening: 'reading', reading: 'writing', writing: 'speaking', sp
 // startMockTest callers).
 const proctorPolicy = require('./proctorPolicy');
 const { normalizeParts } = require('../utils/partSelection');
+const { composePart1 } = require('../utils/speakingPart1Plan');
 const { MAX_VIOLATIONS, PROCTOR_TYPES, PROCTOR_EVENT_CAP } = proctorPolicy;
 const DQ_COOLDOWN_SECONDS = 300; // 5 minutes
 
@@ -368,7 +369,8 @@ async function startMockTest(userId, { assigned = null } = {}) {
 
 // ── Speaking step = a full 3-part test (2026-12-02) ──────────────────────
 // Was a single Part 2 cue card. Now, like the Speaking page's "Thi thử full":
-// Part 1 = 3 topics × 3-4 questions, Part 2 = the bundle's cue card (a class
+// Part 1 = Study → Accommodation → 2 other topics, 3-4 questions each
+// (utils/speakingPart1Plan.js, 2026-12-03), Part 2 = the bundle's cue card (a class
 // mock keeps the teacher's pick), Part 3 = 4-5 of that topic's questions.
 // Composed the first time the student opens the Speaking step and stored on
 // the run, so a reload asks the same questions. The draw is seeded by the
@@ -409,10 +411,7 @@ async function composeSpeakingParts(cue, seed) {
     SpeakingQuestion.find({ isActive: true, part: 1 }).select(SPEAKING_Q_FIELDS).sort({ topic: 1, _id: 1 }).lean(),
     cue ? SpeakingQuestion.find({ isActive: true, part: 3, topic: cue.topic }).select(SPEAKING_Q_FIELDS).sort({ _id: 1 }).lean() : [],
   ]);
-  const byTopic = new Map();
-  p1.forEach(q => { if (!byTopic.has(q.topic)) byTopic.set(q.topic, []); byTopic.get(q.topic).push(q); });
-  const topics = shuffleWith(rand, [...byTopic.keys()]).slice(0, 3);
-  const part1 = topics.flatMap(t => pickInOrder(rand, byTopic.get(t), rand() < 0.5 ? 3 : 4));
+  const part1 = composePart1(rand, p1);
   const part3 = pickInOrder(rand, p3, rand() < 0.5 ? 4 : 5);
   return { part1, part3 };
 }

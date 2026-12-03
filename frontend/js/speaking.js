@@ -2753,6 +2753,42 @@ function pickRandomSubsetInOrder(arr, n) {
   return idxs.map(i => arr[i]);
 }
 
+// Part 1 like the real exam's opening (2026-12-03): a Study topic ("Work /
+// Study" — its study questions only — or "Study / Subject") → an
+// Accommodation topic ("Home / Accommodation" or "Where you live now") → two
+// other random topics; 3-4 questions each (max 4), always starting with the topic's
+// opener and keeping bank order. Mirrors backend/utils/speakingPart1Plan.js
+// (the 4-skill mock's Speaking step) — keep both in step.
+function composeFullMockPart1(p1) {
+  const STUDY_TOPIC = /stud/i;
+  const HOME_TOPIC = /accommodation|where you live/i;
+  const OPENER_LIKE = /stud|accommodation|where you live|hometown|neighbo/i;
+  const byTopic = {};
+  p1.forEach(q => { (byTopic[q.topic] = byTopic[q.topic] || []).push(q); });
+  Object.keys(byTopic).forEach(t => {
+    if (STUDY_TOPIC.test(t) && /work/i.test(t)) byTopic[t] = byTopic[t].filter(q => /stud/i.test(q.question));
+  });
+  const topics = Object.keys(byTopic).filter(t => byTopic[t].length);
+  const pickOne = list => (list.length ? shuffleArray(list)[0] : null);
+
+  const chosen = [];
+  const study = pickOne(topics.filter(t => STUDY_TOPIC.test(t)));
+  if (study) chosen.push(study);
+  const home = pickOne(topics.filter(t => HOME_TOPIC.test(t) && !chosen.includes(t)));
+  if (home) chosen.push(home);
+  const others = shuffleArray(topics.filter(t => !OPENER_LIKE.test(t)));
+  const spare = shuffleArray(topics.filter(t => OPENER_LIKE.test(t) && !chosen.includes(t)));
+  for (const t of [...others, ...spare]) {
+    if (chosen.length >= 4) break;
+    if (!chosen.includes(t)) chosen.push(t);
+  }
+  return chosen.flatMap(t => {
+    const qs = byTopic[t];
+    const n = Math.random() < 0.5 ? 3 : 4; // max 4 per topic, then the next topic
+    return [qs[0], ...pickRandomSubsetInOrder(qs.slice(1), n - 1)];
+  });
+}
+
 async function composeFullMockQueue() {
   const [p1data, p2data, p3data] = await Promise.all([
     apiFetch('/api/speaking/questions?part=1'),
@@ -2764,16 +2800,7 @@ async function composeFullMockQueue() {
   const p3 = p3data.questions || [];
   if (!p1.length || !p2.length) return [];
 
-  const byTopic = {};
-  p1.forEach(q => { (byTopic[q.topic] = byTopic[q.topic] || []).push(q); });
-  const chosenTopics = shuffleArray(Object.keys(byTopic)).slice(0, 3);
-  // Real IELTS Part 1 asks ~3-4 questions per topic, not every question the
-  // bank happens to have for it (some seeded topics have up to 11) — cap
-  // each topic to 3-4 so the whole Part 1 section lands around 9-12 total.
-  const part1Queue = chosenTopics.flatMap(t => {
-    const perTopic = Math.random() < 0.5 ? 3 : 4;
-    return pickRandomSubsetInOrder(byTopic[t], perTopic);
-  });
+  const part1Queue = composeFullMockPart1(p1);
 
   // Only pick a Part 2 cue card whose topic actually has Part 3 follow-ups
   // seeded — a handful of topics in the bank don't, and a mock test must
@@ -2981,9 +3008,11 @@ function _seqRecordingStartedUI() {
   if (!state._seqRecognitionEverStarted) {
     state._seqRecognitionEverStarted = true;
     startSeqElapsedTimer();
+    // Part 1/3 no longer auto-skip after 6s of silence (2026-12-03): the run
+    // waits for the student to press "Ghi nhận câu trả lời" (or tap the mic).
+    // Part 2 keeps its real-exam 2-minute-plus cap (3 min countdown).
     const q = state.seqQueue[state.seqIndex];
     if (q && q.part === 2) startSeqSpeakCountdown();
-    else startSeqSilenceTimer();
   }
 }
 

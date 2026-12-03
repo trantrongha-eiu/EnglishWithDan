@@ -193,7 +193,7 @@ async function listQuestions({ topic, part, group, userId }) {
   if (topic && topic !== 'all') filter.topic = topic;
   if (part && part !== 'all') filter.part = Number(part);
   if (group && group !== 'all') filter.group = group;
-  const questions = await SpeakingQuestion.find(filter).select(LISTING_EXCLUDED_FIELDS).sort({ part: 1, topic: 1 }).lean();
+  const questions = await SpeakingQuestion.find(filter).select(LISTING_EXCLUDED_FIELDS).sort({ part: 1, topic: 1, _id: 1 }).lean();
 
   let attemptedIds = new Set();
   if (userId && questions.length) {

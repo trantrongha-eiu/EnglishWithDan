@@ -132,6 +132,18 @@ test('the silence timer marks the answer as skipped', () => {
   expect(state.seqAnswers[0].autoSkipped).toBe(true);
 });
 
+// 2026-12-03: Part 1/3 wait for "Ghi nhận câu trả lời" — no 6s silence skip.
+test('a Part 1 question waits for the student however long the silence', () => {
+  jest.useFakeTimers();
+  state.seqQueue = [{ _id: 'q1', question: 'Q?', part: 1 }, { _id: 'q2', question: 'Q2?', part: 1 }];
+  state._seqRecognitionEverStarted = false;
+  window._seqRecordingStartedUI();
+  jest.advanceTimersByTime(60000);
+  jest.useRealTimers();
+  expect(state.seqAnswers).toHaveLength(0);
+  expect(state.seqIndex).toBe(0);
+});
+
 // Toni 2026-11-30: the previous answer's speech-to-text ended (onend) only
 // after the next question had started — every other question then showed
 // "Chưa ghi âm", recorded nothing and was saved as "(không trả lời)".
