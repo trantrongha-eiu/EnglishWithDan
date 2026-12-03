@@ -54,11 +54,29 @@ describe('static pages that moved to /app/', () => {
     ['task2-practice.html', '/task2-practice.html?week=3&topicId=t1', '/app/task2-practice?week=3&topicId=t1'],
     ['task2-practice.html', '/task2-practice.html?week=3&topicId=t1&write=1', '/app/task2-practice?week=3&topicId=t1&write=1'],
     ['task2-practice.html', '/task2-practice/t1', '/app/task2-practice?topicId=t1'],
+    ['reading.html', '/reading.html', '/app/reading'],
+    ['reading.html', '/reading', '/app/reading'],
+    ['reading.html', '/reading.html?mode=single&category=passage2', '/app/reading?mode=single&category=passage2'],
+    ['reading.html', '/reading.html?testId=t1&exam=practice&parts=1,3', '/app/reading?testId=t1&exam=practice&parts=1,3'],
+    ['reading.html', '/reading.html?mock=m1&skill=reading', '/app/reading?mock=m1&skill=reading'],
+    ['reading.html', '/reading.html?passageId=p1&returnTo=%2Fmindset-course.html%3Fm%3D1', '/app/reading?passageId=p1&returnTo=%2Fmindset-course.html%3Fm%3D1'],
+    ['listening.html', '/listening.html', '/app/listening'],
+    ['listening.html', '/listening', '/app/listening'],
+    ['listening.html', '/listening.html?mode=single&part=3', '/app/listening?mode=single&part=3'],
+    ['listening.html', '/listening.html?testId=t1&exam=simulation&parts=2,4', '/app/listening?testId=t1&exam=simulation&parts=2,4'],
+    ['listening.html', '/listening.html?sectionId=s1&part=actual', '/app/listening?sectionId=s1&part=actual'],
+    ['listening.html', '/listening.html?gapfillId=s1', '/app/listening?gapfillId=s1'],
+    ['listening.html', '/listening.html?mock=m1&skill=listening', '/app/listening?mock=m1&skill=listening'],
+    ['listening.html', '/listening.html?mode=tips&tip=note-completion', '/app/listening?mode=tips&tip=note-completion'],
   ])('%s: %s → %s', (file, url, to) => {
     expect(redirectOf(file, url)).toBe(to);
   });
 
-  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html'])('%s stays put with ?legacy=1', (file) => {
+  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html', 'reading.html', 'listening.html'])('%s stays put with ?legacy=1', (file) => {
     expect(redirectOf(file, `/${file}?legacy=1`)).toBeUndefined();
+  });
+
+  it.each(['reading.html', 'listening.html'])('%s stays put for the Entrance Test iframe', (file) => {
+    expect(redirectOf(file, `/${file}?embed=entrance`)).toBeUndefined();
   });
 });

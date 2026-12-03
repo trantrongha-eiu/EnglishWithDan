@@ -68,7 +68,7 @@
   // ?mode=… during their own DOMContentLoaded init, long before anyone asks.
   // ExamModeSelect keeps its first popup open on such a visit and the
   // onboarding tour / attention popups stay out of its way.
-  var OPENED_ON_ITEM = (function () {
+  function _readOpenedOnItem() {
     try {
       var q = new URLSearchParams(window.location.search);
       if (['testId', 'sectionId', 'passageId', 'gapfillId', 'taskId', 'examId'].some(function (k) { return q.get(k); })) return true;
@@ -76,8 +76,12 @@
       return /^\/(?:reading|listening)\/(?:test|practice|passage|section)\/[^/]+(?:\/(?:practice|simulation))?$/.test(p)
         || /^\/writing\/(?:task[12]\/[^/]+(?:\/(?:practice|simulation))?|exam(?:\/(?:practice|simulation))?)$/.test(p);
     } catch (e) { return false; }
-  })();
+  }
+  var OPENED_ON_ITEM = _readOpenedOnItem();
   function openedOnItem() { return OPENED_ON_ITEM; }
+  // A page of the React app (/app/reading) is a new "page load" each visit
+  // while this script stays loaded: it calls this as the visit starts.
+  function newVisit() { OPENED_ON_ITEM = _readOpenedOnItem(); }
 
   /** @returns {'practice'|'simulation'|null} */
   function examMode() {
@@ -165,6 +169,7 @@
   window.RouteParams = {
     match: match,
     openedOnItem: openedOnItem,
+    newVisit: newVisit,
     examMode: examMode,
     examLocked: examLocked,
     examSuffix: examSuffix,

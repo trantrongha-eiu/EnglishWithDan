@@ -37,8 +37,11 @@ export default function ArenaCard() {
   const invites = battles.filter((b) => b.status === 'open' && b.me?.state === 'invited').length;
   const live = battles.filter((b) => (b.status === 'open' || b.status === 'playing') && b.me?.state === 'joined').length;
   const past = battles.filter((b) => b.status === 'done' || b.status === 'cancelled').slice(0, 3);
-  const games = GAMES.filter((g) => !data || !g.types || g.types.some((t) => data.rules.types.some((x) => x.key === t)));
-  const closed = !!data && data.rules.enabled === false;
+  // A reply without rules (old/partial) must not take the home page down:
+  // every game shows, nothing is closed
+  const rules = data?.rules;
+  const games = GAMES.filter((g) => !rules?.types || !g.types || g.types.some((t) => rules.types.some((x) => x.key === t)));
+  const closed = rules?.enabled === false;
   const stats = data?.stats;
   const top = (board?.rows || []).slice(0, 3);
   const meOff = board?.me && !top.some((r) => r.me) ? board.me : null;

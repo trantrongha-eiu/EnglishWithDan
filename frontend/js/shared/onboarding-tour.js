@@ -27,6 +27,8 @@
     if (/^\/app\/task2-template(\/|$)/.test(location.pathname)) return 'task2-template.html';
     if (/^\/app\/task2-practice(\/|$)/.test(location.pathname)) return 'task2-practice.html';
     if (/^\/app\/reading-listening-strategy(\/|$)/.test(location.pathname)) return 'reading-listening-strategy.html'; // no tour
+    if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading.html';
+    if (/^\/app\/listening(\/|$)/.test(location.pathname)) return 'listening.html';
     if (/^\/app(\/|$)/.test(location.pathname)) return 'dashboard.html';
     return (location.pathname.replace(/\/+$/, '').split('/').pop() || 'dashboard.html').replace(/^[^.]+$/, '$&.html');
   }

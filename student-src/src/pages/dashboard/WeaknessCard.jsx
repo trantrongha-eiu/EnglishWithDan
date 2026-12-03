@@ -28,8 +28,8 @@ const band = (w) => `Band ${(Number(w.avgScore) || 0).toFixed(1)}`;
 function buildChips(data, weakWords) {
   const chips = [];
   const r = data.reading?.[0], l = data.listening?.[0], wr = data.writing?.[0], sp = data.speaking?.[0];
-  if (r) chips.push({ icon: 'fa-book-open', color: 'blue', skill: 'Reading', label: READING[r.type] || r.type, detail: pct(r), href: '/reading.html' });
-  if (l) chips.push({ icon: 'fa-headphones', color: 'purple', skill: 'Listening', label: LISTENING[l.type] || l.type, detail: pct(l), href: '/listening.html' });
+  if (r) chips.push({ icon: 'fa-book-open', color: 'blue', skill: 'Reading', label: READING[r.type] || r.type, detail: pct(r), href: '/app/reading' });
+  if (l) chips.push({ icon: 'fa-headphones', color: 'purple', skill: 'Listening', label: LISTENING[l.type] || l.type, detail: pct(l), href: '/app/listening' });
   if (wr) chips.push({ icon: 'fa-pen-nib', color: 'pink', skill: 'Writing', label: WRITING[wr.criterion] || wr.criterion, detail: band(wr), href: '/writing.html' });
   if (sp) chips.push({ icon: 'fa-microphone', color: 'orange', skill: 'Speaking', label: SPEAKING[sp.criterion] || sp.criterion, detail: band(sp), href: '/speaking.html' });
   if (weakWords.length) {
@@ -90,7 +90,7 @@ export default function WeaknessCard() {
           <div className="weakness-state-icon"><i className="fas fa-seedling" /></div>
           <div className="weakness-state-title">Personalized insights are not ready yet.</div>
           <div className="weakness-state-sub">Complete a few practice sessions to discover your weak areas.</div>
-          <a className="btn btn-primary btn-sm" href="/reading.html">Luyện ngay</a>
+          <a className="btn btn-primary btn-sm" href="/app/reading">Luyện ngay</a>
         </div>
       )}
       {view?.chips?.length > 0 && (

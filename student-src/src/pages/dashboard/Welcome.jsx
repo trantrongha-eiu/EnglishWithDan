@@ -14,8 +14,8 @@ import { bindDict, openUpgrade } from '../../utils/shell';
 import { useStreakFace } from '../../utils/streak';
 
 const SKILL_CARDS = [
-  { href: '/reading.html', icon: 'fa-book-open', label: 'Reading' },
-  { href: '/listening.html', icon: 'fa-headphones', label: 'Listening' },
+  { href: '/app/reading', icon: 'fa-book-open', label: 'Reading' },
+  { href: '/app/listening', icon: 'fa-headphones', label: 'Listening' },
   { href: '/writing.html', icon: 'fa-pen-nib', label: 'Writing' },
   { href: '/speaking.html', icon: 'fa-microphone', label: 'Speaking' },
   { href: '/app/writing-practice', icon: 'fa-dumbbell', label: 'Luyện viết' },

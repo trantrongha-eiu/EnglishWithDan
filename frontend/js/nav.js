@@ -53,11 +53,11 @@
   // "Chiến lược luyện đề" is a Reading + Listening guide, so it sits under
   // both of those (it used to be misfiled under Vocab).
   var LINKS = [
-    { href: 'reading.html',          icon: 'fa-book-open',   label: 'Reading',
+    { href: 'app/reading',           icon: 'fa-book-open',   label: 'Reading',
       children: [
-        { href: 'reading.html?mode=full',   icon: 'fa-file-alt',   label: 'Full đề' },
-        { href: 'reading.html?mode=single', icon: 'fa-book-open',  label: 'Bài lẻ' },
-        { href: 'reading.html?mode=tips',   icon: 'fa-lightbulb',  label: 'Reading Tips' },
+        { href: 'app/reading?mode=full',   icon: 'fa-file-alt',   label: 'Full đề' },
+        { href: 'app/reading?mode=single', icon: 'fa-book-open',  label: 'Bài lẻ' },
+        { href: 'app/reading?mode=tips',   icon: 'fa-lightbulb',  label: 'Reading Tips' },
         { href: 'app/reading-listening-strategy', icon: 'fa-chess-knight', label: 'Chiến lược luyện đề' },
         { divider: true, label: 'Khóa học' },
         { href: 'mindset-0.html',           icon: 'fa-seedling',   label: 'Mindset Foundation' },
@@ -65,11 +65,11 @@
         { href: 'mindset-2.html',           icon: 'fa-leaf',       label: 'Mindset Level 2' },
       ]
     },
-    { href: 'listening.html',        icon: 'fa-headphones',  label: 'Listening',
+    { href: 'app/listening',         icon: 'fa-headphones',  label: 'Listening',
       children: [
-        { href: 'listening.html?mode=full',   icon: 'fa-headphones', label: 'Full đề' },
-        { href: 'listening.html?mode=single', icon: 'fa-music',      label: 'Bài lẻ' },
-        { href: 'listening.html?mode=tips',   icon: 'fa-lightbulb',  label: 'Listening Tips' },
+        { href: 'app/listening?mode=full',   icon: 'fa-headphones', label: 'Full đề' },
+        { href: 'app/listening?mode=single', icon: 'fa-music',      label: 'Bài lẻ' },
+        { href: 'app/listening?mode=tips',   icon: 'fa-lightbulb',  label: 'Listening Tips' },
         { href: 'app/reading-listening-strategy', icon: 'fa-chess-knight', label: 'Chiến lược luyện đề' },
         { divider: true, label: 'Khóa học' },
         { href: 'mindset-0.html',           icon: 'fa-seedling',   label: 'Mindset Foundation' },
@@ -191,6 +191,13 @@
       var route = _appRoute();
       if (!route) return false;
       var target = cHref.slice(3);
+      var qi = target.indexOf('?');
+      if (qi !== -1) { // app/reading?mode=single: same route + those params
+        if (route !== target.slice(0, qi)) return false;
+        var want = new URLSearchParams(target.slice(qi + 1)), have = new URLSearchParams(location.search), all = true;
+        want.forEach(function (v, k) { if (have.get(k) !== v) all = false; });
+        return all;
+      }
       if (target !== '/dashboard') return route === target;
       return /^\/dashboard(\/|$)/.test(route) && !/^\/dashboard\/(paraphrase|topics)$/.test(route);
     }
@@ -208,7 +215,7 @@
 
   // A top-level entry: its own page/app route, or one of its dropdown children.
   function navTopActive(l) {
-    if (l.children) return page === l.href || l.children.some(function (c) { return !c.divider && navChildActive(c.href); });
+    if (l.children) return page === l.href || (l.href.indexOf('app/') === 0 && navChildActive(l.href)) || l.children.some(function (c) { return !c.divider && navChildActive(c.href); });
     return l.href.indexOf('app/') === 0 ? navChildActive(l.href) : page === l.href;
   }
 
@@ -511,7 +518,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=c9c5c9015c';
+      s.src = '/js/shared/page-help.js?v=2aef088fee';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -534,7 +541,9 @@
   function _toggleExamAids(hidden) {
     ['pcw-root', 'ews-sl-icon', 'ews-sl-popup', 'ews-mascot-dock', 'ews-pet-layer', 'navCornerDock'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) el.style.display = hidden ? 'none' : '';
+      // In the React app the account dock stays on the vocab home only
+      var keepHidden = id === 'navCornerDock' && _appRoute() && !_onVocabAppRoute();
+      if (el) el.style.display = hidden || keepHidden ? 'none' : '';
     });
     if (hidden && window.PageHelp) window.PageHelp.close();
   }

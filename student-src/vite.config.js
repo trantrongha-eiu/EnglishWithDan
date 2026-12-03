@@ -18,7 +18,17 @@ const assetHash = (rel) => {
 }
 
 // Stylesheets a route loads only while it is open (components/PageCss.jsx)
-const PAGE_CSS = ['entrance-test', 'vocab-leaderboard', 'shop', 'duel', 'inbox', 'pf-pages', 'profile', 'pf-profile', 'inventory', 'tuition', 'review-history', 'dictation', 'shadowing', 'goal', 'writing-practice', 'essential-grammar', 'playful', 'advanced-sentences', 'writing-practice-page', 'task1-practice', 'task2-practice', 'speaking-part2', 'task2-highlight', 'task2-generic-tpl', 'task2-template', 'vocab-battle', 'reading-listening-strategy', 'cosmetics']
+const PAGE_CSS = ['entrance-test', 'vocab-leaderboard', 'shop', 'duel', 'inbox', 'pf-pages', 'profile', 'pf-profile', 'inventory', 'tuition', 'review-history', 'dictation', 'shadowing', 'goal', 'writing-practice', 'essential-grammar', 'playful', 'advanced-sentences', 'writing-practice-page', 'task1-practice', 'task2-practice', 'speaking-part2', 'task2-highlight', 'task2-generic-tpl', 'task2-template', 'vocab-battle', 'reading-listening-strategy', 'cosmetics', 'style', 'reading', 'mobile', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam', 'listening', 'listening-extra', 'listening-tips-practice', 'listening-warmup']
+
+// Classic scripts of the old static pages a route still runs, loaded only
+// when that route opens (utils/legacyScripts.js). Never unloaded.
+const PAGE_JS = [
+  'shared/route-params', 'shared/course-return', 'shared/highlight-store', 'shared/question-notes',
+  'shared/attempt-history', 'shared/review-inline', 'shared/proctor-capture', 'shared/proctor-engine',
+  'shared/mock-test', 'shared/exam-mode-select', 'shared/synonym-prompt', 'shared/series-nav',
+  'shared/cd-footer', 'shared/qtype-filter', 'reading-tips', 'shared/tips-practice-shell', 'reading-tips-practice',
+  'shared/transcript-sync', 'listening-warmup', 'listening-tips', 'listening-tips-practice',
+]
 
 // The app reuses the static site's CSS/JS/images (/css/tokens.css,
 // /js/shared/word-audio.js, /img/…). On Render they sit next to /app/; in
@@ -65,6 +75,9 @@ export default defineConfig({
   define: {
     __PAGE_CSS__: JSON.stringify(Object.fromEntries(
       PAGE_CSS.map(n => [n, `/css/${n}.css?v=${assetHash(`/css/${n}.css`)}`]),
+    )),
+    __PAGE_JS__: JSON.stringify(Object.fromEntries(
+      PAGE_JS.map(n => [n, `/js/${n}.js?v=${assetHash(`/js/${n}.js`)}`]),
     )),
   },
   build: {

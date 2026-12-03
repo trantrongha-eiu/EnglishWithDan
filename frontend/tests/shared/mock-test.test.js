@@ -46,7 +46,7 @@ describe('MockTest.advance — success', () => {
     global.fetch = fetchOnce({ status: 200, body: { success: true, nav: { nextSkill: 'reading' } } });
     await withMockLocation('?mock=M1&skill=listening', async (loc) => {
       await window.MockTest.advance('listening', 'sub1');
-      expect(loc.href).toBe('reading.html?mock=M1&skill=reading');
+      expect(loc.href).toBe('/app/reading?mock=M1&skill=reading');
     });
     expect(localStorage.getItem(PENDING_KEY)).toBeNull();
     expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -116,7 +116,7 @@ describe('MockTest.advance — transient failure retries before giving up', () =
       });
     await withMockLocation('?mock=M1&skill=listening', async (loc) => {
       await window.MockTest.advance('listening', 'sub1');
-      expect(loc.href).toBe('reading.html?mock=M1&skill=reading');
+      expect(loc.href).toBe('/app/reading?mock=M1&skill=reading');
     });
     expect(global.fetch).toHaveBeenCalledTimes(2);
     expect(localStorage.getItem(PENDING_KEY)).toBeNull();
@@ -158,7 +158,7 @@ describe('MockTest.flushPendingAdvance', () => {
 
     await withMockLocation('?mock=M1&skill=listening', async (loc) => {
       await window.MockTest.flushPendingAdvance();
-      expect(loc.href).toBe('reading.html?mock=M1&skill=reading');
+      expect(loc.href).toBe('/app/reading?mock=M1&skill=reading');
     });
     expect(localStorage.getItem(PENDING_KEY)).toBeNull();
   });

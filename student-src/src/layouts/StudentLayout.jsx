@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 const TITLES = {
@@ -18,6 +18,8 @@ const TITLES = {
   '/task1-practice': 'Task 1 Grammar',
   '/speaking-part2': 'Speaking Part 2 · 7 câu chuyện gốc',
   '/reading-listening-strategy': 'Chiến lược luyện đề',
+  '/reading': 'Reading',
+  '/listening': 'Listening',
 };
 
 // The top nav comes from the site shell (js/bundles/app-shell.js → nav.js).
@@ -31,5 +33,13 @@ export default function StudentLayout() {
     if (!pathname.startsWith('/dashboard')) window.scrollTo(0, 0);
   }, [pathname]);
 
-  return <Outlet />;
+  // The lazy pages suspend HERE, inside the router. A boundary only above
+  // RouterProvider hid the whole router while a page's chunk loaded, which
+  // drops its route subscription (a layout effect): a menu click in that
+  // moment changed the address but left the old page on screen.
+  return (
+    <Suspense fallback={<div className="route-loading">Đang tải…</div>}>
+      <Outlet />
+    </Suspense>
+  );
 }

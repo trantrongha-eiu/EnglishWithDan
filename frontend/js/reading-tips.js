@@ -19,6 +19,10 @@ let rtLessons = [];
 let rtCategories = [];
 let rtCurrentKey = null;
 let rtLoaded = false; // guards against re-fetching every time the tab is reopened
+// /app/reading (React app) renders a new, empty panel on each visit while this
+// script stays loaded: it calls this as the visit starts, so the next
+// tab open fetches and renders again.
+window.resetReadingTips = function () { rtLoaded = false; };
 // Guarded — a malformed value here (partial write from a storage-quota
 // error, manual edit, future format change) previously threw synchronously
 // at script-parse time, aborting this whole file before any rt* function

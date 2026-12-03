@@ -92,11 +92,11 @@ function resourcePath(r) {
   const code = r.resourceCode;
   const enc = encodeURIComponent;
   switch (r.resourceType) {
-    case 'reading_test': return `reading.html?testId=${id}${partsQs(r)}${examQs(r)}`;
-    case 'reading_practice': return `reading.html?passageId=${id}${examQs(r)}`;
-    case 'listening_test': return `listening.html?testId=${id}${partsQs(r)}${examQs(r)}`;
-    case 'listening_practice': return `listening.html?sectionId=${id}${examQs(r)}`;
-    case 'listening_gapfill': return `listening.html?gapfillId=${id}`;
+    case 'reading_test': return `app/reading?testId=${id}${partsQs(r)}${examQs(r)}`;
+    case 'reading_practice': return `app/reading?passageId=${id}${examQs(r)}`;
+    case 'listening_test': return `app/listening?testId=${id}${partsQs(r)}${examQs(r)}`;
+    case 'listening_practice': return `app/listening?sectionId=${id}${examQs(r)}`;
+    case 'listening_gapfill': return `app/listening?gapfillId=${id}`;
     case 'dictation': return `app/dictation?sectionId=${id}`;
     case 'dictation_drill': return r.resourceCode ? `app/dictation?drill=${enc(r.resourceCode)}` : 'app/dictation';
     case 'writing_exam': return `writing.html?examId=${id}${examQs(r)}`;
@@ -118,8 +118,8 @@ function resourcePath(r) {
     case 'vocabulary_lesson': return `app/dashboard/lesson/${id}`;
     case 'mock_test': return 'mock-test.html';
     case 'shadowing': return code ? `app/shadowing?lesson=${enc(code)}` : 'app/shadowing';
-    case 'listening_tip': return `listening.html?mode=tips${tipQs(code)}`;
-    case 'reading_tip': return `reading.html?mode=tips${tipQs(code)}`;
+    case 'listening_tip': return `app/listening?mode=tips${tipQs(code)}`;
+    case 'reading_tip': return `app/reading?mode=tips${tipQs(code)}`;
     case 'writing_tip': return `writing.html?view=writing-tips${tipQs(code)}`;
     case 'speaking_tip': return `speaking.html?tab=speaking-tips${tipQs(code)}`;
     case 'vocab_unit': return code ? `app/dashboard/unit/${enc(code)}` : 'app/dashboard/topics';
@@ -137,8 +137,8 @@ function resourcePath(r) {
 }
 
 // Mock-test skill page (shared/mock-test.js pageUrl)
-const MOCK_PAGE = { listening: 'listening.html', reading: 'reading.html', writing: 'writing.html', speaking: 'speaking.html' };
-export const mockPageUrl = (skill, mockId) => `/${MOCK_PAGE[skill] || 'listening.html'}?mock=${encodeURIComponent(mockId)}&skill=${skill}`;
+const MOCK_PAGE = { listening: 'app/listening', reading: 'app/reading', writing: 'writing.html', speaking: 'speaking.html' };
+export const mockPageUrl = (skill, mockId) => `/${MOCK_PAGE[skill] || 'app/listening'}?mock=${encodeURIComponent(mockId)}&skill=${skill}`;
 
 // { text, cls } — ceiling, so 47h reads "Còn 2 ngày", never understated
 export function countdown(deadline, now = Date.now()) {

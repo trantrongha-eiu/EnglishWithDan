@@ -351,7 +351,11 @@
     }, 1000);
   }
 
-  window.ExamModeSelect = { open: open };
+  // A page of the React app (/app/reading) is a new "page load" each visit
+  // while this script stays loaded: it calls this as the visit starts.
+  function newVisit() { _stickyUsed = false; }
+
+  window.ExamModeSelect = { open: open, newVisit: newVisit };
 })();
 
 // ════════════════════════════════════════════════════════════════════════

@@ -82,8 +82,8 @@ function MockCard({ a }) {
   const links = [];
   // A run in progress continues from the mock test page
   if (a.status === 'in-progress') links.push(['/mock-test.html', 'Tiếp tục thi thử']);
-  if (steps.listening?.attemptId) links.push([`/listening.html?review=${steps.listening.attemptId}`, 'Xem lại Listening']);
-  if (steps.reading?.attemptId) links.push([`/reading.html?review=${steps.reading.attemptId}`, 'Xem lại Reading']);
+  if (steps.listening?.attemptId) links.push([`/app/listening?review=${steps.listening.attemptId}`, 'Xem lại Listening']);
+  if (steps.reading?.attemptId) links.push([`/app/reading?review=${steps.reading.attemptId}`, 'Xem lại Reading']);
   links.push(['/speaking.html?tab=history', 'Lịch sử Speaking'], ['/writing.html', 'Lịch sử Writing']);
   return (
     <div className="card rh-item">

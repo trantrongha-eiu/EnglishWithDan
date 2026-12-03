@@ -77,6 +77,15 @@ body > :is(#t2-hist-overlay, #t2-preview-overlay, .t2-tg-overlay) { line-height:
 #root > .st-layout { width: 100%; line-height: normal; }
 /* …and the browser's checkbox margin, which dashboard.css's * { margin: 0 } removes */
 #root > .st-layout input[type=checkbox] { margin: 3px 3px 3px 4px; }
+/* Reading: reading.html's body had no line-height (its modals and overlays
+   sit on body too), and the page runs full width like the old one. Its font
+   stack was mobile.css's 'Poppins', 'Inter' — that page never loaded
+   Poppins, so students saw Inter; the app does load Poppins. */
+body.rd-app { line-height: normal; font-family: 'Inter', sans-serif; }
+#root > .rd-page { width: 100%; }
+/* Listening: the same for listening.html (Inter only, no body line-height) */
+body.ls-app { line-height: normal; font-family: 'Inter', sans-serif; }
+#root > .ls-page { width: 100%; }
 body:has(> #root > .shop-shell) .duel-modal { line-height: normal; }
 [data-theme="dark"] #root > .shop-shell .btn-ghost,
 [data-theme="dark"] body:has(> #root > .shop-shell) .duel-modal .btn-ghost { background: var(--surface); }

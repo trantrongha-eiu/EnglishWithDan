@@ -31,6 +31,8 @@ const Task2Practice = lazy(() => import('./pages/Task2Practice'));
 const Affiliate = lazy(() => import('./pages/Affiliate'));
 const VocabBattle = lazy(() => import('./pages/VocabBattle'));
 const ReadingListeningStrategy = lazy(() => import('./pages/ReadingListeningStrategy'));
+const Reading = lazy(() => import('./pages/Reading'));
+const Listening = lazy(() => import('./pages/Listening'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Each list is the page's stylesheets in the old static page's order
@@ -53,6 +55,10 @@ const TASK2_PRACTICE_CSS = ['writing-practice', 'task2-practice', 'task2-generic
 const AFFILIATE_CSS = ['pf-pages'];
 const VOCAB_BATTLE_CSS = ['playful', 'vocab-battle'];
 const STRATEGY_CSS = ['reading-listening-strategy', 'playful', 'pf-pages'];
+// reading.html's sheets in its order (playful again after mobile, as there)
+const READING_CSS = ['style', 'reading', 'mobile', 'playful', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam'];
+// listening.html's sheets in its order (exam-embed.css is the Entrance Test iframe's only)
+const LISTENING_CSS = ['listening', 'mobile', 'playful', 'qtype-filter', 'listening-extra', 'listening-tips-practice', 'cd-exam', 'listening-warmup'];
 
 // Hồ sơ → Affiliate became its own page (/app/affiliate, under BXH vocab)
 function ProfileRoute() {
@@ -97,6 +103,8 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="vocab-battle" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="vocab-battle/:id" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="reading-listening-strategy" element={<PageCss names={STRATEGY_CSS}><ReadingListeningStrategy /></PageCss>} />
+      <Route path="reading" element={<PageCss names={READING_CSS}><Reading /></PageCss>} />
+      <Route path="listening" element={<PageCss names={LISTENING_CSS}><Listening /></PageCss>} />
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route path="*" element={<Navigate to="/dashboard" replace />} />
