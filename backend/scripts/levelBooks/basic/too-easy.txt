@@ -1,0 +1,35 @@
+# Words every learner already knows (hi, hello, yes, no…) — buildLevelBooks.js
+# leaves them out of ALL 3 level books, whatever source brings them (the
+# hand-written lists, Mindset, Vocab Topics…). One word / phrase per line or
+# comma-separated; case and ’/' don't matter. Lines starting with # are skipped.
+# Added 2026-12-03 ("bỏ bớt các chữ ai cũng biết như hi, hello, yes, no").
+
+# greetings, answers
+hi, hello, goodbye, bye, yes, no, ok, okay, please, thank you, thanks, sorry
+How are you?, Nice to meet you., How old are you?, What's your name?, Good morning, Good night
+
+# people, family
+name, friend, family, mother, father, mum, mom, dad, brother, sister, baby
+man, woman, boy, girl, teacher, student, doctor
+
+# numbers, colours
+one, two, three, four, five, six, seven, eight, nine, ten
+red, blue, green, yellow, black, white, pink, orange
+
+# body
+head, eye, ear, nose, mouth, hand, leg, hair
+
+# food, drink
+water, rice, bread, egg, chicken, fish, apple, banana, milk, coffee, tea, cake, eat, drink
+
+# home, school, things
+house, home, room, door, window, table, chair, bed, school, class, book, pen, pencil, phone, television, TV
+
+# everyday verbs
+go, come, sleep, play, run, sing, dance, swim, read, write, like, love
+
+# adjectives, small words
+good, bad, big, small, hot, cold, happy, sad, very, and, or, but, in, on, at
+
+# animals, things outside
+dog, cat, bird, pig, cow, duck, car, bus, bike, sun, rain, tree, flower, football, music, song

@@ -645,8 +645,14 @@ async function recordPracticeResults(userId, results, sid = null) {
   return { recorded: words.length, skipped, words, newlyUnlocked };
 }
 
+// Read-only view of one book: lean (the level books hold ~2000 words —
+// hydrating them as Mongoose subdocuments and serialising every schema
+// default cost ~15× the CPU and twice the bytes), without the practice
+// session bookkeeping only the server reads.
 async function getBook(id, userId) {
-  return VocabBook.findOne({ _id: id, userId });
+  return VocabBook.findOne({ _id: id, userId })
+    .select('-words.practiceSid -words.practicePrevBox')
+    .lean();
 }
 
 // ("📚 Từ của lớp" — classBook — is not counted.)

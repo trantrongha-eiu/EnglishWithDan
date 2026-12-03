@@ -27,13 +27,16 @@ async function setup() {
 describe('IELTS level books', () => {
   test('word lists: ~2000 words each, a word in one book only', () => {
     const lists = ['ielts4', 'ielts6', 'ielts7'].map(levelWords);
-    for (const l of lists) expect(l.length).toBeGreaterThanOrEqual(1900);
+    for (const l of lists) expect(l.length).toBeGreaterThanOrEqual(1800);
     const key = (w) => w.word.toLowerCase().replace(/\s+/g, ' ').trim();
     const all = lists.flat();
     expect(new Set(all.map(key)).size).toBe(all.length);
     expect(all.every((w) => w.word && w.meaning)).toBe(true);
-    // 0–4.0 starts with the high-frequency basics
-    expect(lists[0].slice(0, 3).map((w) => w.word)).toEqual(['hello', 'goodbye', 'yes']);
+    // words everyone knows (basic/too-easy.txt) are in no book
+    const words = new Set(all.map(key));
+    for (const w of ['hi', 'hello', 'yes', 'no', 'mother', 'one', 'red', 'dog']) expect(words.has(w)).toBe(false);
+    // 0–4.0 starts with the high-frequency basics after those
+    expect(lists[0].slice(0, 3).map((w) => w.word)).toEqual(['parent', 'son', 'daughter']);
   });
 
   test('created once for every account, listed first, lean storage', async () => {

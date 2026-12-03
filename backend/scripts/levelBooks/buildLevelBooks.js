@@ -76,6 +76,13 @@ function basicWords(file) {
   });
 }
 
+// basic/too-easy.txt: words everyone knows, comma- or line-separated
+function tooEasyWords() {
+  const text = fs.readFileSync(path.join(__dirname, 'basic', 'too-easy.txt'), 'utf8');
+  return text.split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith('#'))
+    .flatMap((l) => l.split(',')).map(key).filter(Boolean);
+}
+
 const lessonWord = (w) => ({ word: w.word, meaning: w.meaning, example: w.example, phonetic: w.ipa, partOfSpeech: w.partOfSpeech });
 
 (async () => {
@@ -89,8 +96,10 @@ const lessonWord = (w) => ({ word: w.word, meaning: w.meaning, example: w.exampl
     .find({ isActive: { $ne: false } }, { projection: { title: 1, unitNumber: 1, words: 1 } }).sort({ unitNumber: 1 }).toArray();
   await mongoose.disconnect();
 
-  const seen = new Set();
-  const report = {};
+  // basic/too-easy.txt (hi, hello, yes, no…) are in no book: marked seen
+  // up front, so every source skips them
+  const seen = new Set(tooEasyWords());
+  const report = { 'bỏ (too-easy.txt)': seen.size };
 
   // ── IELTS 0–4.0 ──
   const four = [];

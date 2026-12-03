@@ -24,7 +24,7 @@ const path = require('path');
 const fs = require('fs');
 
 const LEVEL_BOOKS = [
-  { key: 'ielts4', name: 'IELTS 0–4.0', badge: '4.0', emoji: '🌱', color: '#22c55e', version: 1, sortOrder: -30, band: '0 – 4.0' },
+  { key: 'ielts4', name: 'IELTS 0–4.0', badge: '4.0', emoji: '🌱', color: '#22c55e', version: 2, sortOrder: -30, band: '0 – 4.0' },
   { key: 'ielts6', name: 'IELTS 4–6+', badge: '6+', emoji: '🎯', color: '#0ea5e9', version: 2, sortOrder: -20, band: '4.5 – 6.0' },
   { key: 'ielts7', name: 'IELTS 6–7+', badge: '7+', emoji: '🏆', color: '#f97316', version: 2, sortOrder: -10, band: '6.5+' },
 ];
