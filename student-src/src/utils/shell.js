@@ -74,7 +74,7 @@ export function autoShowLearningPopup(attempt = 0) {
     try { seen = localStorage.getItem('ews_onboarding_tour_v1_dashboard.html') === '1'; } catch { /* private mode */ }
     if (!seen) return;
   }
-  const blocked = ['nav-streak35-notice-overlay', 'nav-vocab-inactivity-overlay'].some(id => document.getElementById(id));
+  const blocked = !!document.getElementById('nav-streak35-notice-overlay');
   if (blocked && attempt < 40) { setTimeout(() => autoShowLearningPopup(attempt + 1), 300); return; }
   L.autoShow();
 }

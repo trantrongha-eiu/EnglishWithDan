@@ -322,7 +322,7 @@ export default function Dashboard() {
           )}
           {levelBooks.length > 0 && (
             <div className="level-books">
-              <div className="level-books-head"><i className="fas fa-star" /> Sổ IELTS · học mỗi ngày</div>
+              <div className="level-books-head"><i className="fas fa-star" /> Sổ IELTS</div>
               {levelBooks.map(b => (
                 <LevelBookItem key={b._id} book={b} isActive={b._id === activeBookId} onClick={openBook} onMenu={(x) => openBookMenu(x._id)} />
               ))}

@@ -65,6 +65,20 @@ async function getTodayLearning(userId) {
     };
   }
 
+  // Vocabulary is never part of "today": the one vocab reminder is
+  // 📅 Học từ vựng mỗi ngày (services/vocabDailyService.js — required only
+  // when the student's class assigned a book). The weekly plan still shows
+  // its vocab minutes as information.
+  const items = todaysSession.items.filter(item => item.category !== 'vocabulary');
+  if (!items.length) {
+    return {
+      hasGoal: true, hasPlan: true, isStudyDay: true,
+      date: todaysSession.date, totalMinutes: 0, sessions: [],
+      message: 'Hôm nay kế hoạch không có bài kỹ năng nào — từ vựng học ở mục 📅 Học từ vựng mỗi ngày.',
+      goal: plan.goal,
+    };
+  }
+
   // Case E/F/G/H/I: one or more categories scheduled, each already
   // carrying its own reason/action — from a matching recommendation when
   // one exists (Case G/I), or studyPlanService's own safe category-level
@@ -72,8 +86,8 @@ async function getTodayLearning(userId) {
   // invented here.
   return {
     hasGoal: true, hasPlan: true, isStudyDay: true,
-    date: todaysSession.date, totalMinutes: todaysSession.totalMinutes,
-    sessions: todaysSession.items.map(item => ({
+    date: todaysSession.date, totalMinutes: items.reduce((t, i) => t + i.minutes, 0),
+    sessions: items.map(item => ({
       category: item.category,
       minutes: item.minutes,
       action: item.action?.label || `Luyện ${item.category}`,

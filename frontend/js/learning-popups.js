@@ -262,34 +262,13 @@
           </div>
           <div class="lp-session-action">${escHtml(s.action)}</div>
           <div class="lp-session-reason">Vì sao? ${escHtml(s.reason)}</div>
-          ${s.category === 'vocabulary'
-            ? `<button class="lp-session-start" data-category="vocabulary" data-rec="${escHtml(s.recommendationType || '')}">Học từ vựng</button>`
-            : `<a class="lp-session-start" href="${escHtml(s.practiceUrl)}" data-category="${escHtml(s.category)}">Luyện ${escHtml(CATEGORY_LABEL[s.category] || '')}</a>`}
+          <a class="lp-session-start" href="${escHtml(s.practiceUrl)}" data-category="${escHtml(s.category)}">Luyện ${escHtml(CATEGORY_LABEL[s.category] || '')}</a>
         </div>`).join('');
     body().querySelectorAll('a.lp-session-start').forEach(btn => {
       btn.addEventListener('click', () => markStart(btn.dataset.category));
     });
-    // Vocabulary has no standalone practice page — its Start button always
-    // lives on this same page (dashboard.html), so a plain <a href> to the
-    // page it's already on did nothing (silently no-op navigation). Close
-    // the popup and invoke the real launcher directly instead — the same
-    // functions the dashboard's own "Ôn tập hôm nay"/"Từ yếu" tiles call.
-    const vocabBtn = body().querySelector('button.lp-session-start[data-category="vocabulary"]');
-    if (vocabBtn) {
-      vocabBtn.addEventListener('click', () => {
-        markStart('vocabulary');
-        close();
-        if (vocabBtn.dataset.rec === 'VOCAB_WEAK' && typeof window.practiceWeakVocab === 'function') {
-          window.practiceWeakVocab();
-        } else if (typeof window.openReviewDueModal === 'function') {
-          window.openReviewDueModal();
-        } else {
-          // Fallback for the unlikely case this popup ever runs on a page
-          // that doesn't have dashboard-review.js loaded.
-          window.location.href = 'dashboard.html';
-        }
-      });
-    }
+    // No vocabulary session here: backend learningService leaves it out —
+    // 📅 Học từ vựng mỗi ngày (/app/vocab-daily) is the one vocab reminder.
     foot().innerHTML = '<button class="lp-btn lp-btn-ghost" id="lp-view-weekly">Xem lộ trình tuần</button>';
     document.getElementById('lp-view-weekly').addEventListener('click', openWeeklyFlow);
   }

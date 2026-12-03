@@ -214,6 +214,9 @@ test('student with no class: not required, can still start a session', async ({ 
   await page.getByRole('button', { name: /Bắt đầu phiên 1/ }).click();
   await expect(page).toHaveURL(/[?&]s=/);
   await page.goto(`${BASE}/app/dashboard`);
-  await expect(page.locator('#level-books-card')).toContainText('tự học');
+  const card = page.locator('#level-books-card');
+  await expect(card).toContainText('Học từ vựng tự do');
+  await expect(card).toContainText('Không bắt buộc');
+  await expect(card).not.toContainText('/2 phiên');
   expect(errors).toEqual([]);
 });

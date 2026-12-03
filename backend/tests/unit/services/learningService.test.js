@@ -128,17 +128,19 @@ describe('learningService.getTodayLearning', () => {
     expect(readingItem.reason).not.toMatch(/\d+(\.\d+)?%|band \d/i); // no fabricated number
   });
 
-  it('Test I — vocabulary recommendation maps to the existing vocabulary practice flow', async () => {
+  it('Test I — vocabulary is never in today\'s sessions (📅 Học từ vựng mỗi ngày is the one vocab reminder)', async () => {
     const student = await createStudent();
     await setGoal(student._id);
     const { createVocabBook } = require('../../factories/contentFactory');
     await createVocabBook({ userId: student._id, words: Array.from({ length: 12 }, (_, i) => ({ word: `w${i}`, nextReviewAt: null })) });
     const result = await learningService.getTodayLearning(student._id);
-    const vocabItem = result.sessions.find(s => s.category === 'vocabulary');
-    expect(vocabItem).toBeTruthy();
-    expect(vocabItem.practiceType).toBe('vocabulary');
-    expect(vocabItem.practiceUrl).toBe('dashboard.html');
-    expect(vocabItem.recommendationType).toBe('VOCAB_REVIEW');
+    const studyPlanService = require('../../../services/studyPlanService');
+    const plan = await studyPlanService.getStudyPlan(student._id);
+    const planned = plan.sessions.find(s => s.date === todayVNDate().toISOString().slice(0, 10));
+    expect(planned.items.some(i => i.category === 'vocabulary')).toBe(true); // the plan does schedule vocab today…
+    expect(result.sessions.find(s => s.category === 'vocabulary')).toBeUndefined(); // …"today" never shows it
+    expect(result.totalMinutes).toBe(result.sessions.reduce((t, s) => t + s.minutes, 0));
+    if (!result.sessions.length) expect(result.message).toMatch(/Học từ vựng mỗi ngày/);
   });
 
   it('Test J — returned session minutes match the underlying study plan exactly', async () => {
@@ -149,7 +151,8 @@ describe('learningService.getTodayLearning', () => {
     const todaysPlanSession = plan.sessions.find(s => s.date === todayVNDate().toISOString().slice(0, 10));
 
     const result = await learningService.getTodayLearning(student._id);
-    expect(result.sessions.map(s => s.minutes)).toEqual(todaysPlanSession.items.map(i => i.minutes));
+    expect(result.sessions.map(s => s.minutes))
+      .toEqual(todaysPlanSession.items.filter(i => i.category !== 'vocabulary').map(i => i.minutes));
   });
 
   it('Test K — returned totalMinutes equals the sum of today\'s returned sessions', async () => {

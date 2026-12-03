@@ -5,12 +5,11 @@ import { hasPremiumAccess } from '../../utils/plan';
 import { openUpgrade } from '../../utils/shell';
 import { dailyApi, whenText } from '../../utils/vocabDaily';
 
-// Vocab home: "📅 Học từ vựng hôm nay" — today's sessions on the book the
-// student's class assigned, or (no such class, self-study) the one their band
-// suggests (IELTS 0–4.0 / 4–6+ / 6–7+, backend
-// services/vocabDailyService.js): sessions done x/2, golden-time words due,
-// one click into /vocab-daily. The other level books are listed in the
-// sidebar and on that page.
+// Vocab home — the site's ONE vocab reminder (no nav.js popups / floating
+// cards since 2026-12-03). Class assigned a book (backend
+// services/vocabDailyService.js): "📅 Học từ vựng hôm nay" with sessions
+// done x/2, golden-time words due and the lock notice. Otherwise (self-study):
+// a neutral "📘 Học từ vựng tự do" way in — nothing owed, no count.
 export default function LevelBooksCard({ books }) {
   const navigate = useNavigate();
   const [st, setSt] = useState(null);
@@ -30,12 +29,20 @@ export default function LevelBooksCard({ books }) {
     navigate('/vocab-daily');
   };
 
-  if (!st) {
+  // Loading, Premium-locked, or no class assigned a book: a plain way in —
+  // no x/2 count, nothing owed. The daily routine (and its lock) is only for
+  // students whose class assigned a book.
+  if (!st || !st.assigned?.fromClass) {
     return (
-      <section className="level-home" id="level-books-card">
+      <section className="level-home is-free" id="level-books-card">
         <div className="level-home-head">
-          <span className="level-home-title">📅 Học từ vựng hôm nay</span>
-          <span className="level-home-sub">Mỗi ngày 2 phiên: ôn từ sai + 30 từ mới + kiểm tra — hệ thống tự chấm 5 cấp độ nhớ và nhắc ôn đúng “giờ vàng”.</span>
+          <span className="level-home-title">📘 Học từ vựng tự do</span>
+          <span className="level-home-sub">
+            Không bắt buộc — học sổ IELTS bao nhiêu tùy bạn, hệ thống tự nhắc ôn đúng “giờ vàng”.
+            {st?.assigned?.name
+              ? <> Sổ gợi ý{st.assigned.targetBand ? ` cho mục tiêu band ${st.assigned.targetBand}` : ''}: <b>{st.assigned.name}</b>.</>
+              : null}
+          </span>
         </div>
         <button type="button" className="btn btn-primary" onClick={go}><i className="fas fa-play" /> Vào học</button>
       </section>
@@ -62,7 +69,7 @@ export default function LevelBooksCard({ books }) {
         <button type="button" className={`level-home-item lvl-${assigned.key}`} onClick={go}>
           <LevelBadge book={book} size="lg" />
           <span className="level-home-body">
-            <span className="level-home-name">{assigned.name}<span className="level-home-done" style={{ color: 'var(--text2)', background: 'var(--surface2)' }}>{assigned.fromClass ? `lớp ${assigned.className}` : `band ${assigned.band} · tự học`}</span></span>
+            <span className="level-home-name">{assigned.name}<span className="level-home-done" style={{ color: 'var(--text2)', background: 'var(--surface2)' }}>{`lớp ${assigned.className}`}</span></span>
             <span className="level-home-meta">⏰ Giờ vàng: <b>{mine.dueToday || 0}</b> từ đến hạn hôm nay · <b>{carryCount}</b> từ sai phiên trước</span>
             <span className="level-home-meta">{mine.started || 0}/{mine.total || 0} từ đã học · L5 thuộc kỹ: <b>{(mine.byLevel || [])[4] || 0}</b></span>
           </span>
