@@ -145,17 +145,22 @@ test('student of the class: the class\'s book (not the band\'s), locked until th
   expect(errors).toEqual([]);
 });
 
-test('class Tổng quan tab: change the book, header shows it', async ({ page }) => {
+test('class page: one click on a book button saves it, header shows it', async ({ page }) => {
   const errors = await wire(page, admin);
   const cls = await ClassGroup().findOne({ name: 'Lớp E2E từ vựng' }).lean();
-  await page.goto(`${BASE}/admin/classes/${cls._id}?tab=overview`);
-  const select = page.locator('form select').filter({ has: page.locator('option[value="ielts7"]') });
-  await expect(select).toHaveValue('ielts4');
+  await page.goto(`${BASE}/admin/classes/${cls._id}?tab=students`); // card shows on every tab
+  const card = page.getByTestId('class-vocab-book');
+  await expect(card.locator('button[aria-pressed="true"]')).toHaveText('✓ 🌱 IELTS 0–4.0');
   await expect(page.locator('.section-header')).toContainText('📘 IELTS 0–4.0');
-  await select.selectOption('ielts7');
-  await page.getByRole('button', { name: '💾 Lưu thay đổi' }).click();
+  await card.getByRole('button', { name: '🏆 IELTS 6–7+' }).click();
   await expect.poll(async () => (await ClassGroup().findById(cls._id).lean()).vocabLevelKey).toBe('ielts7');
   await expect(page.locator('.section-header')).toContainText('📘 IELTS 6–7+');
+  await expect(card.locator('button[aria-pressed="true"]')).toHaveText('✓ 🏆 IELTS 6–7+');
+  // Saving the Tổng quan form afterwards must not put the old book back.
+  await page.goto(`${BASE}/admin/classes/${cls._id}?tab=overview`);
+  await page.getByRole('button', { name: '💾 Lưu thay đổi' }).click();
+  await expect(page.getByText('Đã lưu')).toBeVisible();
+  expect((await ClassGroup().findById(cls._id).lean()).vocabLevelKey).toBe('ielts7');
   await shot(page, 'vd-class-overview');
   expect(errors).toEqual([]);
 });
