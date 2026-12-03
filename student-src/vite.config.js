@@ -18,7 +18,7 @@ const assetHash = (rel) => {
 }
 
 // Stylesheets a route loads only while it is open (components/PageCss.jsx)
-const PAGE_CSS = ['entrance-test', 'vocab-leaderboard', 'shop', 'duel', 'inbox', 'pf-pages', 'profile', 'pf-profile', 'inventory', 'tuition', 'review-history', 'dictation', 'shadowing', 'goal', 'writing-practice', 'essential-grammar', 'playful', 'advanced-sentences', 'writing-practice-page', 'task1-practice', 'task2-practice', 'speaking-part2', 'task2-highlight', 'task2-generic-tpl', 'task2-template', 'vocab-battle', 'reading-listening-strategy', 'cosmetics', 'style', 'reading', 'mobile', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam', 'listening', 'listening-extra', 'listening-tips-practice', 'listening-warmup', 'vocab-daily', 'writing', 'pdf-viewer', 'phrase-lookup', 'writing-extra', 'pf-writing']
+const PAGE_CSS = ['entrance-test', 'vocab-leaderboard', 'shop', 'duel', 'inbox', 'pf-pages', 'profile', 'pf-profile', 'inventory', 'tuition', 'review-history', 'dictation', 'shadowing', 'goal', 'writing-practice', 'essential-grammar', 'playful', 'advanced-sentences', 'writing-practice-page', 'task1-practice', 'task2-practice', 'speaking-part2', 'task2-highlight', 'task2-generic-tpl', 'task2-template', 'vocab-battle', 'reading-listening-strategy', 'cosmetics', 'style', 'reading', 'mobile', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam', 'listening', 'listening-extra', 'listening-tips-practice', 'listening-warmup', 'vocab-daily', 'writing', 'pdf-viewer', 'phrase-lookup', 'writing-extra', 'pf-writing', 'speaking', 'speaking-extra', 'speaking-criteria', 'speaking-session-review', 'pf-speaking', 'speaking-history']
 
 // Classic scripts of the old static pages a route still runs, loaded only
 // when that route opens (utils/legacyScripts.js). Never unloaded.
@@ -29,6 +29,7 @@ const PAGE_JS = [
   'shared/cd-footer', 'shared/qtype-filter', 'reading-tips', 'shared/tips-practice-shell', 'reading-tips-practice',
   'shared/transcript-sync', 'listening-warmup', 'listening-tips', 'listening-tips-practice',
   'shared/phrase-lookup', 'shared/analysis-format',
+  'speaking-audio-store', 'speaking-criteria', 'speaking-session-review', 'shared/speech-marks',
 ]
 
 // The app reuses the static site's CSS/JS/images (/css/tokens.css,

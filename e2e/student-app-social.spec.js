@@ -2363,7 +2363,7 @@ test.describe('inside the React app', () => {
     await expect(page.locator('#sh-chooser')).toBeHidden();
     expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
     await expect(page.locator('.nav-dd-menu a[href="/app/shadowing"]').first()).toHaveClass(/active/);
-    await expect(page.locator('.nav-dropdown > a[href="/speaking.html"]')).toHaveClass(/active/);
+    await expect(page.locator('.nav-dropdown > a[href="/app/speaking"]')).toHaveClass(/active/);
     await expect(page.locator('.nav-dropdown > a[href="/app/listening"]')).not.toHaveClass(/active/);
   });
 

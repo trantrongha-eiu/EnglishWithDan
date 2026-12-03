@@ -111,9 +111,9 @@ function resourcePath(r) {
     case 'task2_practice': return `app/writing?taskType=2&taskId=${id}`;
     case 'task2': return code ? `app/task2-practice?week=${enc(code)}&topicId=${id}` : 'app/task2-practice';
     case 'advanced_sentences': return code ? `app/advanced-sentences?week=${enc(code)}&groupId=${id}` : 'app/advanced-sentences';
-    case 'speaking': return `speaking.html?questionId=${id}`;
-    case 'speaking_topic': return `speaking.html?topicSet=${id}`;
-    case 'speaking_full_mock': return 'speaking.html?tab=fullmock';
+    case 'speaking': return `app/speaking?questionId=${id}`;
+    case 'speaking_topic': return `app/speaking?topicSet=${id}`;
+    case 'speaking_full_mock': return 'app/speaking?tab=fullmock';
     case 'grammar': return code ? `app/essential-grammar?lesson=${enc(code)}` : 'app/essential-grammar';
     case 'vocabulary_lesson': return `app/dashboard/lesson/${id}`;
     case 'mock_test': return 'mock-test.html';
@@ -121,7 +121,7 @@ function resourcePath(r) {
     case 'listening_tip': return `app/listening?mode=tips${tipQs(code)}`;
     case 'reading_tip': return `app/reading?mode=tips${tipQs(code)}`;
     case 'writing_tip': return `app/writing?view=writing-tips${tipQs(code)}`;
-    case 'speaking_tip': return `speaking.html?tab=speaking-tips${tipQs(code)}`;
+    case 'speaking_tip': return `app/speaking?tab=speaking-tips${tipQs(code)}`;
     case 'vocab_unit': return code ? `app/dashboard/unit/${enc(code)}` : 'app/dashboard/topics';
     case 'task2_template': {
       const [type, level] = String(code || '').split('||');
@@ -137,7 +137,7 @@ function resourcePath(r) {
 }
 
 // Mock-test skill page (shared/mock-test.js pageUrl)
-const MOCK_PAGE = { listening: 'app/listening', reading: 'app/reading', writing: 'app/writing', speaking: 'speaking.html' };
+const MOCK_PAGE = { listening: 'app/listening', reading: 'app/reading', writing: 'app/writing', speaking: 'app/speaking' };
 export const mockPageUrl = (skill, mockId) => `/${MOCK_PAGE[skill] || 'app/listening'}?mock=${encodeURIComponent(mockId)}&skill=${skill}`;
 
 // { text, cls } — ceiling, so 47h reads "Còn 2 ngày", never understated

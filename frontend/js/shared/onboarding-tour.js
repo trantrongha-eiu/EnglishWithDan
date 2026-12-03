@@ -30,6 +30,7 @@
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading.html';
     if (/^\/app\/listening(\/|$)/.test(location.pathname)) return 'listening.html';
     if (/^\/app\/writing(\/|$)/.test(location.pathname)) return 'writing.html';
+    if (/^\/app\/speaking(\/|$)/.test(location.pathname)) return 'speaking.html';
     if (/^\/app(\/|$)/.test(location.pathname)) return 'dashboard.html';
     return (location.pathname.replace(/\/+$/, '').split('/').pop() || 'dashboard.html').replace(/^[^.]+$/, '$&.html');
   }

@@ -100,11 +100,11 @@
         { href: 'app/writing-practice',   icon: 'fa-comment',        label: 'Viết câu giao tiếp' },
       ]
     },
-    { href: 'speaking.html',          icon: 'fa-microphone',  label: 'Speaking',
+    { href: 'app/speaking',           icon: 'fa-microphone',  label: 'Speaking',
       children: [
-        { href: 'speaking.html',                    icon: 'fa-microphone', label: 'Speaking forecast' },
-        { href: 'speaking.html?tab=materials',      icon: 'fa-book-open',  label: 'Tài liệu' },
-        { href: 'speaking.html?tab=speaking-tips',  icon: 'fa-lightbulb',  label: 'Speaking Tips' },
+        { href: 'app/speaking',                     icon: 'fa-microphone', label: 'Speaking forecast' },
+        { href: 'app/speaking?tab=materials',       icon: 'fa-book-open',  label: 'Tài liệu' },
+        { href: 'app/speaking?tab=speaking-tips',   icon: 'fa-lightbulb',  label: 'Speaking Tips' },
         { divider: true, label: 'Khóa học' },
         { href: 'speaking-course.html',             icon: 'fa-graduation-cap', label: 'Khóa học Speaking' },
         { divider: true, label: 'Luyện tập' },
@@ -202,6 +202,7 @@
       // app/writing (Full đề) sits beside app/writing?taskType=1 …: like a
       // static child without a query, it is active only on the bare page.
       if (target === '/writing') return route === target && !/[?&](taskType|view)=/.test(location.search);
+      if (target === '/speaking') return route === target && !/[?&]tab=(materials|speaking-tips)(&|$)/.test(location.search);
       if (target !== '/dashboard') return route === target;
       return /^\/dashboard(\/|$)/.test(route) && !/^\/dashboard\/(paraphrase|topics)$/.test(route);
     }
@@ -522,7 +523,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=f9fff416e7';
+      s.src = '/js/shared/page-help.js?v=15935fc607';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);

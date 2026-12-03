@@ -208,7 +208,7 @@ test('student Speaking Lịch sử shows the teacher marks on the transcript', a
     if (p === '/speaking/history') return { success: true, attempts: [attempt], total: 1 };
     return null;
   });
-  await page.goto(`${BASE}/speaking.html`);
+  await page.goto(`${BASE}/speaking.html?legacy=1`);
   await page.waitForFunction(() => typeof window.openHistoryModal === 'function' && !!window.SpeechMarks);
   await page.evaluate((a) => window.openHistoryModal(a), attempt);
   const modal = page.locator('#history-modal');

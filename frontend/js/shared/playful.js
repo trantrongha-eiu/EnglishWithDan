@@ -78,7 +78,7 @@
   function pageKey() {
     if (/^\/app\/(dictation|shadowing|reading-listening-strategy|listening)(\/|$)/.test(location.pathname)) return 'listening';
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading';
-    if (/^\/app\/speaking-part2(\/|$)/.test(location.pathname)) return 'speaking';
+    if (/^\/app\/(speaking-part2|speaking)(\/|$)/.test(location.pathname)) return 'speaking';
     if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-template|task2-practice|writing)(\/|$)/.test(location.pathname)) return 'writing';
     if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history)(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
     var pg = (location.pathname.split('/').pop() || '').replace('.html', '');
@@ -830,7 +830,7 @@
       desc: 'Đề Cambridge giao diện như thi máy thật, audio phát 1 lần.' },
     { key: 'reading', href: 'reading.html', icon: 'fa-book-open', title: 'Reading', badge: 'Full đề',
       desc: '3 passages, 60 phút, chấm band ngay sau khi nộp.' },
-    { key: 'speaking', href: 'speaking.html', icon: 'fa-comment-dots', title: 'Speaking', badge: 'Forecast',
+    { key: 'speaking', href: '/app/speaking', icon: 'fa-comment-dots', title: 'Speaking', badge: 'Forecast',
       desc: 'Luyện nói theo forecast mới, ghi âm và nghe lại.' },
     { key: 'writing', href: '/app/writing', icon: 'fa-pen', title: 'Writing', badge: 'Task 1 · 2',
       desc: 'Viết Task 1 & Task 2, nhận chữa bài chi tiết.' },

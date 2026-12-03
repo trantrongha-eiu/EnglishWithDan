@@ -76,11 +76,18 @@ describe('static pages that moved to /app/', () => {
     ['writing.html', '/writing.html?view=writing-tips&tip=overview', '/app/writing?view=writing-tips&tip=overview'],
     ['writing.html', '/writing.html?mock=m1&skill=writing', '/app/writing?mock=m1&skill=writing'],
     ['writing.html', '/writing.html?rewrite=a1', '/app/writing?rewrite=a1'],
+    ['speaking.html', '/speaking.html', '/app/speaking'],
+    ['speaking.html', '/speaking', '/app/speaking'],
+    ['speaking.html', '/speaking.html?tab=practice&part=2&questionId=q1', '/app/speaking?tab=practice&part=2&questionId=q1'],
+    ['speaking.html', '/speaking.html?tab=history&attempt=a1', '/app/speaking?tab=history&attempt=a1'],
+    ['speaking.html', '/speaking.html?topicSet=s1&lock=1', '/app/speaking?topicSet=s1&lock=1'],
+    ['speaking.html', '/speaking.html?tab=speaking-tips&tip=part1', '/app/speaking?tab=speaking-tips&tip=part1'],
+    ['speaking.html', '/speaking.html?mock=m1&skill=speaking', '/app/speaking?mock=m1&skill=speaking'],
   ])('%s: %s → %s', (file, url, to) => {
     expect(redirectOf(file, url)).toBe(to);
   });
 
-  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html', 'reading.html', 'listening.html', 'writing.html'])('%s stays put with ?legacy=1', (file) => {
+  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html', 'reading.html', 'listening.html', 'writing.html', 'speaking.html'])('%s stays put with ?legacy=1', (file) => {
     expect(redirectOf(file, `/${file}?legacy=1`)).toBeUndefined();
   });
 

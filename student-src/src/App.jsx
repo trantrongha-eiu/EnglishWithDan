@@ -37,6 +37,7 @@ const ReadingListeningStrategy = lazy(() => import('./pages/ReadingListeningStra
 const Reading = lazy(() => import('./pages/Reading'));
 const Listening = lazy(() => import('./pages/Listening'));
 const Writing = lazy(() => import('./pages/Writing'));
+const Speaking = lazy(() => import('./pages/Speaking'));
 const VocabDaily = lazy(() => import('./pages/VocabDaily'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -67,6 +68,8 @@ const READING_CSS = ['style', 'reading', 'mobile', 'playful', 'qtype-filter', 'r
 const LISTENING_CSS = ['listening', 'mobile', 'playful', 'qtype-filter', 'listening-extra', 'listening-tips-practice', 'cd-exam', 'listening-warmup'];
 // writing.html's sheets in its order (tokens/components/dictionary-popup are global in the app)
 const WRITING_CSS = ['writing', 'pdf-viewer', 'mobile', 'phrase-lookup', 'writing-extra', 'task2-highlight', 'task2-generic-tpl', 'playful', 'pf-writing'];
+// speaking.html's sheets in its order, then the History / Sổ lỗi styles
+const SPEAKING_CSS = ['speaking', 'pdf-viewer', 'mobile', 'speaking-extra', 'speaking-criteria', 'speaking-session-review', 'playful', 'pf-speaking', 'speaking-history'];
 
 // Hồ sơ → Affiliate became its own page (/app/affiliate, under BXH vocab)
 function ProfileRoute() {
@@ -114,6 +117,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="reading" element={<PageCss names={READING_CSS} preload={bootReading}><VocabGate what="Reading"><Reading /></VocabGate></PageCss>} />
       <Route path="listening" element={<PageCss names={LISTENING_CSS} preload={bootListening}><VocabGate what="Listening"><Listening /></VocabGate></PageCss>} />
       <Route path="writing" element={<PageCss names={WRITING_CSS}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />
+      <Route path="speaking" element={<PageCss names={SPEAKING_CSS}><VocabGate what="Speaking"><Speaking /></VocabGate></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
       <Route path="*" element={<NotFound />} />
     </Route>

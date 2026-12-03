@@ -18,7 +18,7 @@ const SKILL_CARDS = [
   { href: '/app/reading', icon: 'fa-book-open', label: 'Reading' },
   { href: '/app/listening', icon: 'fa-headphones', label: 'Listening' },
   { href: '/app/writing', icon: 'fa-pen-nib', label: 'Writing' },
-  { href: '/speaking.html', icon: 'fa-microphone', label: 'Speaking' },
+  { href: '/app/speaking', icon: 'fa-microphone', label: 'Speaking' },
   { href: '/app/writing-practice', icon: 'fa-dumbbell', label: 'Luyện viết' },
 ];
 

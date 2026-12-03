@@ -360,7 +360,7 @@
     var nextBtn = root.querySelector('.ssr-next-btn');
     if (nextBtn) nextBtn.addEventListener('click', function () {
       if (opts.onPractice) opts.onPractice(nextBtn.dataset.qid);
-      else location.href = 'speaking.html?questionId=' + encodeURIComponent(nextBtn.dataset.qid);
+      else location.href = '/app/speaking?questionId=' + encodeURIComponent(nextBtn.dataset.qid);
     });
 
     root.querySelectorAll('.ssr-q').forEach(function (q) { wireAnswer(root, q, attempt, answers, opts); });

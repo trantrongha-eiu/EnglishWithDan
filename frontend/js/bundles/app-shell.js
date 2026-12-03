@@ -1399,11 +1399,11 @@
         { href: 'app/writing-practice',   icon: 'fa-comment',        label: 'Viết câu giao tiếp' },
       ]
     },
-    { href: 'speaking.html',          icon: 'fa-microphone',  label: 'Speaking',
+    { href: 'app/speaking',           icon: 'fa-microphone',  label: 'Speaking',
       children: [
-        { href: 'speaking.html',                    icon: 'fa-microphone', label: 'Speaking forecast' },
-        { href: 'speaking.html?tab=materials',      icon: 'fa-book-open',  label: 'Tài liệu' },
-        { href: 'speaking.html?tab=speaking-tips',  icon: 'fa-lightbulb',  label: 'Speaking Tips' },
+        { href: 'app/speaking',                     icon: 'fa-microphone', label: 'Speaking forecast' },
+        { href: 'app/speaking?tab=materials',       icon: 'fa-book-open',  label: 'Tài liệu' },
+        { href: 'app/speaking?tab=speaking-tips',   icon: 'fa-lightbulb',  label: 'Speaking Tips' },
         { divider: true, label: 'Khóa học' },
         { href: 'speaking-course.html',             icon: 'fa-graduation-cap', label: 'Khóa học Speaking' },
         { divider: true, label: 'Luyện tập' },
@@ -1501,6 +1501,7 @@
       // app/writing (Full đề) sits beside app/writing?taskType=1 …: like a
       // static child without a query, it is active only on the bare page.
       if (target === '/writing') return route === target && !/[?&](taskType|view)=/.test(location.search);
+      if (target === '/speaking') return route === target && !/[?&]tab=(materials|speaking-tips)(&|$)/.test(location.search);
       if (target !== '/dashboard') return route === target;
       return /^\/dashboard(\/|$)/.test(route) && !/^\/dashboard\/(paraphrase|topics)$/.test(route);
     }
@@ -1821,7 +1822,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=f9fff416e7';
+      s.src = '/js/shared/page-help.js?v=15935fc607';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -3199,7 +3200,7 @@
   function pageKey() {
     if (/^\/app\/(dictation|shadowing|reading-listening-strategy|listening)(\/|$)/.test(location.pathname)) return 'listening';
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading';
-    if (/^\/app\/speaking-part2(\/|$)/.test(location.pathname)) return 'speaking';
+    if (/^\/app\/(speaking-part2|speaking)(\/|$)/.test(location.pathname)) return 'speaking';
     if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-template|task2-practice|writing)(\/|$)/.test(location.pathname)) return 'writing';
     if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history)(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
     var pg = (location.pathname.split('/').pop() || '').replace('.html', '');
@@ -3951,7 +3952,7 @@
       desc: 'Đề Cambridge giao diện như thi máy thật, audio phát 1 lần.' },
     { key: 'reading', href: 'reading.html', icon: 'fa-book-open', title: 'Reading', badge: 'Full đề',
       desc: '3 passages, 60 phút, chấm band ngay sau khi nộp.' },
-    { key: 'speaking', href: 'speaking.html', icon: 'fa-comment-dots', title: 'Speaking', badge: 'Forecast',
+    { key: 'speaking', href: '/app/speaking', icon: 'fa-comment-dots', title: 'Speaking', badge: 'Forecast',
       desc: 'Luyện nói theo forecast mới, ghi âm và nghe lại.' },
     { key: 'writing', href: '/app/writing', icon: 'fa-pen', title: 'Writing', badge: 'Task 1 · 2',
       desc: 'Viết Task 1 & Task 2, nhận chữa bài chi tiết.' },
@@ -6137,7 +6138,7 @@
   // admin "Trang đã mở" list and usage counts stay comparable.
   function currentPage() {
     if (!/^\/app(\/|$)/.test(location.pathname)) return location.pathname;
-    var m = location.pathname.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing)(?=\/|$)/);
+    var m = location.pathname.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking)(?=\/|$)/);
     if (!m) return '/app/'; // the vocab home, whatever is open inside it
     return m[1] === 'leaderboard' ? '/vocab-leaderboard.html' : '/' + m[1] + '.html';
   }

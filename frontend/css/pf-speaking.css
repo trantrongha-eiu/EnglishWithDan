@@ -57,14 +57,14 @@
 }
 /* Colour by what the tile does, not its position — new tiles (e.g. the
    Shadowing link) slot in without shifting everyone's colour. */
-:root .sp-home-card[onclick^="goPractice"] { --c: #e0544a; grid-column: span 2; min-height: 190px;
+:root :is(.sp-home-card[onclick^="goPractice"], .sp-home-card[data-card="practice"]) { --c: #e0544a; grid-column: span 2; min-height: 190px;
   background-image: radial-gradient(circle at 100% 100%, rgba(255,255,255,.16) 0 70px, transparent 71px),
                     radial-gradient(circle at 100% 100%, rgba(255,255,255,.1) 0 120px, transparent 121px); }
 :root .sp-home-card[href*="shadowing"]          { --c: #2a9d8f; color: #fff !important; }
 :root .sp-home-card#btn-full-mock                { --c: #6b45c4; }
-:root .sp-home-card[onclick^="goHistory"]       { --c: #5873e8; }
-:root .sp-home-card[onclick^="goMaterials"]     { --c: #2f9e5b; }
-:root .sp-home-card[onclick^="goSpeakingTips"]  { --c: #e8913a; }
+:root :is(.sp-home-card[onclick^="goHistory"], .sp-home-card[data-card="history"])       { --c: #5873e8; }
+:root :is(.sp-home-card[onclick^="goMaterials"], .sp-home-card[data-card="materials"])     { --c: #2f9e5b; }
+:root :is(.sp-home-card[onclick^="goSpeakingTips"], .sp-home-card[data-card="tips"])  { --c: #e8913a; }
 /* 6 tiles in a 3-col grid (2+1 / 3 / 1): the last one runs full width as
    a slim banner instead of sitting alone. */
 :root .sp-home-card:nth-child(6):last-child { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; }
@@ -78,7 +78,7 @@
 }
 :root .sp-home-card-icon-wrap i { color: var(--c); }
 :root .sp-home-card-title { font-family: var(--pf-head); font-weight: 900; font-size: 21px; color: #fff; }
-:root .sp-home-card[onclick^="goPractice"] .sp-home-card-title { font-size: 28px; }
+:root :is(.sp-home-card[onclick^="goPractice"], .sp-home-card[data-card="practice"]) .sp-home-card-title { font-size: 28px; }
 :root .sp-home-card-desc { color: rgba(255,255,255,.9); font-weight: 600; font-size: 13px; }
 :root .sp-home-card-arrow { position: absolute; right: 16px; top: 20px; color: rgba(255,255,255,.75); }
 :root .sp-home-card:hover .sp-home-card-arrow { color: #fff; transform: translateX(3px); }
@@ -89,7 +89,7 @@
 }
 @media (max-width: 480px) {
   :root .sp-home-cards { grid-template-columns: 1fr; }
-  :root .sp-home-card[onclick^="goPractice"] { grid-column: auto; }
+  :root :is(.sp-home-card[onclick^="goPractice"], .sp-home-card[data-card="practice"]) { grid-column: auto; }
   :root .sp-home-title { font-size: 26px; }
 }
 
@@ -236,7 +236,7 @@
 :root #screen-upgrade .sp-home-body > div > div:nth-of-type(2) {
   border: 2.5px solid var(--pf-ink); box-shadow: var(--pf-shadow); background: var(--surface) !important;
 }
-:root #screen-upgrade button[onclick="openUpgradeModal()"] {
+:root :is(#screen-upgrade button[onclick="openUpgradeModal()"], #screen-upgrade .sp-upgrade-cta) {
   border: 3px solid var(--pf-ink) !important; box-shadow: var(--pf-shadow);
   background: var(--pf-tangerine) !important; font-family: var(--pf-head) !important; font-weight: 900 !important;
 }

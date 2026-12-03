@@ -129,10 +129,10 @@ function hwResourceHref(r) {
     // advanced-sentences.html won't open a group without its week — resourceCode
     // is the week number (deepLinkKey), id is the SentenceStructureGroup _id.
     case 'advanced_sentences': return r.resourceCode ? `advanced-sentences.html?week=${encodeURIComponent(r.resourceCode)}&groupId=${id}` : 'advanced-sentences.html';
-    case 'speaking':           return `speaking.html?questionId=${id}`;
+    case 'speaking':           return `app/speaking?questionId=${id}`;
     // A whole Part 1 topic / Part 2 card + its Part 3, answered in one run.
-    case 'speaking_topic':     return `speaking.html?topicSet=${id}`;
-    case 'speaking_full_mock': return 'speaking.html?tab=fullmock';
+    case 'speaking_topic':     return `app/speaking?topicSet=${id}`;
+    case 'speaking_full_mock': return 'app/speaking?tab=fullmock';
     // essential-grammar.html opens a specific lesson via ?lesson=<lessonKey>
     // (falling back to the student's last-viewed lesson, then the very first
     // lesson, if no key given) — resourceCode is the lessonKey snapshot taken
@@ -149,7 +149,7 @@ function hwResourceHref(r) {
     case 'listening_tip':      return `listening.html?mode=tips${hwTipQs(r.resourceCode)}`;
     case 'reading_tip':        return `reading.html?mode=tips${hwTipQs(r.resourceCode)}`;
     case 'writing_tip':        return `app/writing?view=writing-tips${hwTipQs(r.resourceCode)}`;
-    case 'speaking_tip':       return `speaking.html?tab=speaking-tips${hwTipQs(r.resourceCode)}`;
+    case 'speaking_tip':       return `app/speaking?tab=speaking-tips${hwTipQs(r.resourceCode)}`;
     case 'vocab_unit':         return r.resourceCode ? `dashboard.html?view=unit&unit=${encodeURIComponent(r.resourceCode)}` : 'dashboard.html?view=topics';
     case 'task2_template': {
       const [type, level] = String(r.resourceCode || '').split('||');

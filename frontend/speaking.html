@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
+  <script>
+  /* This page now lives in the React app (/app/speaking, source:
+     student-src/src/pages/Speaking.jsx). Old links keep their query string
+     (?tab=&part=&topic=&questionId=&topicSet=&tip=&mock=&skill=…).
+     ?legacy=1 stays here. */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    if (q.get('legacy') === '1') return;
+    var qs = q.toString().replace(/%2C/gi, ',');
+    location.replace('/app/speaking' + (qs ? '?' + qs : '') + location.hash);
+  })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,12 +35,12 @@
   <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>
   <script src="/js/shared/visit-tracker.js?v=4b5e3beead" defer></script>
   <link rel="stylesheet" href="/css/playful.css?v=ff42ac5467"/>
-  <link rel="stylesheet" href="/css/pf-speaking.css?v=866ba04e0c"/>
+  <link rel="stylesheet" href="/css/pf-speaking.css?v=bfc9899c4a"/>
 </head>
 <body data-vocab-gate="Speaking">
-<script src="/js/bundles/app-shell.js?v=35c74672ef"></script>
+<script src="/js/bundles/app-shell.js?v=45e92658d2"></script>
 <script src="/js/shared/vocab-daily-gate.js?v=1a1ac248e6"></script>
-<script src="/js/shared/onboarding-tour.js?v=9e71afd517"></script>
+<script src="/js/shared/onboarding-tour.js?v=5a5c109f42"></script>
 <script src="/js/learning-popups.js?v=fd5ee1e733"></script>
 <script src="/js/shared/paste-guard.js?v=6658837054"></script>
 <script src="/js/shared/confirm-dialog.js?v=31541eaa53"></script>
@@ -37,7 +49,7 @@
 <script src="/js/shared/badge-popup.js?v=b1f5e551eb"></script>
 <script src="/js/shared/proctor-capture.js?v=c6d9bf6e8c"></script>
 <script src="/js/shared/proctor-engine.js?v=96b0aab83d"></script>
-<script src="/js/shared/mock-test.js?v=e299c502bb"></script>
+<script src="/js/shared/mock-test.js?v=c3a5aa70de"></script>
 
 <!-- ═══════════════════════════════════════════
      SCREEN 0 – PREMIUM GATE (free users)
@@ -812,7 +824,7 @@
 <script src="/js/speaking-timer.js?v=a0f5c295aa"></script>
 <script src="/js/speaking-audio-store.js?v=fe39318dc2"></script>
 <script src="/js/speaking-criteria.js?v=f7a3742640"></script>
-<script src="/js/speaking-session-review.js?v=4339a4fdff"></script>
+<script src="/js/speaking-session-review.js?v=353dc1e528"></script>
 <script src="/js/shared/route-params.js?v=6c777897d5"></script>
 <script src="/js/speaking-tips.js?v=6c3882fdde"></script>
 <script src="/js/shared/speech-marks.js?v=598629283f"></script>

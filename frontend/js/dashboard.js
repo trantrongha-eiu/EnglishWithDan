@@ -693,7 +693,7 @@ async function loadWeaknessProfile() {
     }
     if (data.speaking?.length) {
         const w = data.speaking[0];
-        chips.push({ icon: 'fa-microphone', color: 'orange', skill: 'Speaking', label: SPEAKING_CRITERIA_LABELS[w.criterion] || w.criterion, detail: band(w), href: 'speaking.html' });
+        chips.push({ icon: 'fa-microphone', color: 'orange', skill: 'Speaking', label: SPEAKING_CRITERIA_LABELS[w.criterion] || w.criterion, detail: band(w), href: '/app/speaking' });
     }
     if (weakWords.length) {
         chips.push({

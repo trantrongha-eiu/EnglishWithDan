@@ -89,6 +89,10 @@ body.ls-app { line-height: normal; font-family: 'Inter', sans-serif; }
 /* Writing: the same for writing.html (Inter, no body line-height) */
 body.wr-app { line-height: normal; font-family: 'Inter', sans-serif; }
 #root > .wr-page { width: 100%; }
+/* Speaking: the same for speaking.html (Inter, no body line-height) */
+body.sp-app { line-height: normal; font-family: 'Inter', sans-serif; }
+#root > .sp-page { width: 100%; }
+body.sp-app > .sp-leave-overlay { line-height: normal; }
 body:has(> #root > .shop-shell) .duel-modal { line-height: normal; }
 [data-theme="dark"] #root > .shop-shell .btn-ghost,
 [data-theme="dark"] body:has(> #root > .shop-shell) .duel-modal .btn-ghost { background: var(--surface); }

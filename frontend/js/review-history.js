@@ -151,7 +151,7 @@ function mtRenderList(items) {
     const links = [];
     if (a.steps.listening && a.steps.listening.attemptId) links.push(`<a href="listening.html?review=${a.steps.listening.attemptId}">Xem lại Listening</a>`);
     if (a.steps.reading && a.steps.reading.attemptId) links.push(`<a href="reading.html?review=${a.steps.reading.attemptId}">Xem lại Reading</a>`);
-    links.push(`<a href="speaking.html?tab=history">Lịch sử Speaking</a>`);
+    links.push(`<a href="/app/speaking?tab=history">Lịch sử Speaking</a>`);
     links.push(`<a href="/app/writing">Lịch sử Writing</a>`);
     if (a.status === 'in-progress') links.unshift(`<a href="dashboard.html">Tiếp tục thi thử</a>`);
     return `<div class="card rh-item"><div class="card-body">
