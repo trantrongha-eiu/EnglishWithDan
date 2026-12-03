@@ -97,3 +97,40 @@ test('a passed test is still the next step; two tests in a row chain', () => {
   const back = decodeURIComponent(cfg.nextStep(two, 1, exercises).href.split('returnTo=')[1]);
   expect(back).toBe('/mindset-1.html?lesson=M1-U01-L2&after=' + P1);
 });
+
+// 2026-12-03: "Lưu N từ" saves into the book the student picks — the
+// lesson's slot is only pre-selected; IELTS 6+ / 7+ are never offered.
+test('vocab save: student picks the book, slot book suggested, level books hidden', async () => {
+  const cfg = loadCfg();
+  const books = [
+    { _id: 'L6', name: 'IELTS 6+', levelBook: 'ielts6', totalWords: 2027 },
+    { _id: 'B1', name: 'Sổ Reading', defaultSlot: 1, isDefault: true, totalWords: 3 },
+    { _id: 'B2', name: 'Sổ Listening', defaultSlot: 2, isDefault: true, totalWords: 0 },
+    { _id: 'B9', name: 'Mine', totalWords: 1 },
+  ];
+  const calls = [];
+  window.AuthService = { getToken: () => 't', API: '/api' };
+  window.fetch = global.fetch = jest.fn(async (url, opts) => {
+    calls.push([url, opts && opts.method, opts && opts.body]);
+    const body = /words\/bulk$/.test(url) ? { success: true, message: 'Đã thêm 1 từ' } : { books };
+    return { ok: true, json: async () => body };
+  });
+  const lessonDoc = { code: 'M1-U01-L1', vocabSave: { slot: 2, words: [{ word: 'get up', meaning: 'thức dậy' }] } };
+  cfg.setup({ state: { exercises: [], lesson: lessonDoc } });
+  document.body.innerHTML = cfg.lessonFooter(lessonDoc);
+  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 0));
+  const sel = document.querySelector('.ms-vocab-book');
+  const opts = [...sel.options].map((o) => o.value);
+  expect(opts).toEqual(['B1', 'B2', 'B9', '__new__']);
+  expect(sel.value).toBe('B2');
+  expect(sel.selectedOptions[0].textContent).toContain('(gợi ý)');
+
+  sel.value = 'B9';
+  document.querySelector('.ms-vocab-save').click();
+  await new Promise((r) => setTimeout(r, 0));
+  await new Promise((r) => setTimeout(r, 0));
+  const post = calls.find((c) => c[1] === 'POST');
+  expect(post[0]).toMatch(/\/vocabbook\/B9\/words\/bulk$/);
+  expect(JSON.parse(post[2]).words[0].word).toBe('get up');
+});

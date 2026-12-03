@@ -287,16 +287,20 @@
     if (!v || !v.words || !v.words.length) return '';
     var n = v.slot;
     var name = slotName(n);
+    // the student picks the book (2026-12-03) — the lesson's slot is only
+    // pre-selected as a suggestion; the list is filled after render
+    setTimeout(fillBookSelects, 0);
     return '<div class="ms-vocab" data-slot="' + n + '">' +
-      '<h3>📒 Lưu vào ' + name + ' trên web</h3>' +
+      '<h3>📒 Lưu từ vào sổ trên web</h3>' +
       (v.title ? '<div class="ms-vocab-sub">' + esc(v.title) + '</div>' : '') +
       '<ol>' +
-        '<li>Bấm <b>“Lưu ' + v.words.length + ' từ vào ' + SLOT_NAMES[n] + '”</b> bên dưới — hoặc vào <a href="/dashboard.html">Dashboard → Sổ từ vựng</a>, mở ' + name + ', chọn “Nhập hàng loạt” và dán danh sách (mỗi dòng “từ: nghĩa”). Hệ thống tự thêm ví dụ và phát âm.</li>' +
+        '<li>Chọn sổ muốn lưu (gợi ý: ' + name + ') rồi bấm <b>“Lưu ' + v.words.length + ' từ”</b> bên dưới — hoặc vào <a href="/dashboard.html">Dashboard → Sổ từ vựng</a>, mở sổ đó, chọn “Nhập hàng loạt” và dán danh sách (mỗi dòng “từ: nghĩa”). Hệ thống tự thêm ví dụ và phát âm.</li>' +
         '<li>Luyện chế độ <b>Mixed</b> đến khi đúng từ <b>70%</b> trở lên.</li>' +
         '<li>Những ngày sau mở ô <b>“Cần ôn lại”</b> ở trang chủ để ôn đúng lúc sắp quên.</li>' +
       '</ol>' +
       '<div class="ms-vocab-actions">' +
-        '<button class="t1-btn is-primary ms-vocab-save" data-slot="' + n + '"><i class="fas fa-bookmark"></i> Lưu ' + v.words.length + ' từ vào ' + (SLOT_NAMES[n] || 'Sổ ' + n) + '</button>' +
+        '<label class="ms-vocab-pick">Lưu vào <select class="ms-vocab-book" aria-label="Chọn sổ để lưu"><option value="">' + esc(SLOT_NAMES[n] || 'Sổ ' + n) + ' (gợi ý)</option></select></label>' +
+        '<button class="t1-btn is-primary ms-vocab-save" data-slot="' + n + '"><i class="fas fa-bookmark"></i> Lưu ' + v.words.length + ' từ</button>' +
         '<button class="t1-btn ms-vocab-copy"><i class="fas fa-copy"></i> Sao chép danh sách</button>' +
         '<span class="ms-vocab-msg" aria-live="polite"></span>' +
       '</div>' +
@@ -317,6 +321,49 @@
     return '<details class="ms-vocab-fold"><summary>📋 Xem danh sách ' + words.length + ' từ (nghĩa + câu ví dụ)</summary>' + list + '</details>';
   }
 
+  // Own books for the picker: IELTS 6+ / 7+ (levelBook) are read-only
+  var MAX_BOOKS = 10;
+  var NEW_BOOK = '__new__';
+  var _books = null;
+  async function loadBooks(force) {
+    if (_books && !force) return _books;
+    var res = await api('/vocabbook');
+    var list = Array.isArray(res) ? res : (res && (res.books || res.data)) || [];
+    _books = list.filter(function (b) { return !b.levelBook; });
+    return _books;
+  }
+  function slotBook(list, slot) {
+    return list.find(function (b) { return b.defaultSlot === slot; }) ||
+      list.find(function (b) { var nm = String(b.name || '').trim(); return nm === 'Sổ ' + slot || nm === SLOT_NAMES[slot]; });
+  }
+  async function fillBookSelects(force) {
+    var sels = document.querySelectorAll('.ms-vocab-book');
+    if (!sels.length || !(window.AuthService && window.AuthService.getToken())) return;
+    var list;
+    try { list = await loadBooks(force); } catch (e) { return; }
+    var own = list.filter(function (b) { return !b.classBook; }).length;
+    sels.forEach(function (sel) {
+      var box = sel.closest('.ms-vocab');
+      var slot = box ? Number(box.getAttribute('data-slot')) : 0;
+      var keep = sel.value && sel.value !== NEW_BOOK ? sel.value : '';
+      var hint = slotBook(list, slot);
+      sel.innerHTML = list.map(function (b) {
+        return '<option value="' + esc(b._id) + '">' + esc((b.emoji || '📘') + ' ' + b.name) +
+          (hint && b._id === hint._id ? ' (gợi ý)' : '') + ' · ' + (b.totalWords || 0) + ' từ</option>';
+      }).join('') + (own < MAX_BOOKS ? '<option value="' + NEW_BOOK + '">➕ Tạo sổ mới…</option>' : '');
+      var pick = keep && list.some(function (b) { return b._id === keep; }) ? keep : (hint ? hint._id : (list[0] && list[0]._id));
+      if (pick) sel.value = pick;
+    });
+  }
+  async function createBook() {
+    var name = window.prompt('Tên sổ mới:', '');
+    name = name && name.trim();
+    if (!name) return null;
+    var r = await api('/vocabbook', { method: 'POST', body: JSON.stringify({ name: name, emoji: '📘', color: '#3d8bff' }) });
+    if (!r || !r.book) throw new Error((r && r.message) || 'Không tạo được sổ');
+    return r.book;
+  }
+
   async function saveVocab(btn) {
     var l = E && E.state.lesson;
     var v = l && l.vocabSave;
@@ -326,16 +373,22 @@
     var msg = box && box.querySelector('.ms-vocab-msg');
     btn.disabled = true;
     try {
-      var books = await api('/vocabbook');
-      var list = Array.isArray(books) ? books : (books && (books.books || books.data)) || [];
-      var book = list.find(function (b) { return b.defaultSlot === v.slot; }) ||
-        list.find(function (b) { return String(b.name || '').trim() === 'Sổ ' + v.slot || String(b.name || '').trim() === SLOT_NAMES[v.slot]; });
-      if (!book) throw new Error('Không tìm thấy ' + slotName(v.slot));
+      var sel = box && box.querySelector('.ms-vocab-book');
+      var list = await loadBooks();
+      var choice = sel ? sel.value : '';
+      var book = choice === NEW_BOOK ? await createBook()
+        : choice ? list.find(function (b) { return b._id === choice; }) : slotBook(list, v.slot);
+      if (!book) {
+        if (choice === NEW_BOOK) return;
+        throw new Error('Chọn sổ để lưu');
+      }
       var words = (v.words || []).map(function (w) { return { word: w.word, meaning: w.meaning || '', example: w.example || '' }; });
       var r = await api('/vocabbook/' + book._id + '/words/bulk', { method: 'POST', body: JSON.stringify({ words: words }) });
       var text = (r && r.message) || 'Đã lưu';
       if (msg) msg.innerHTML = '✅ ' + esc(text) + ' · <a href="/dashboard.html?view=book&bookId=' + esc(book._id) + '">Mở ' + esc(book.name) + ' để luyện Mixed →</a>';
       toast(text + ' vào ' + book.name, 'success');
+      await fillBookSelects(true);
+      if (sel) sel.value = book._id;
     } catch (e) {
       var m = (e && e.body && e.body.message) || (e && e.message) || 'Lỗi lưu từ';
       if (msg) msg.textContent = '⚠️ ' + m;
@@ -349,7 +402,7 @@
     var text = vocabLines(l.vocabSave);
     var box = btn.closest('.ms-vocab');
     var msg = box && box.querySelector('.ms-vocab-msg');
-    function done() { if (msg) msg.textContent = '📋 Đã sao chép ' + l.vocabSave.words.length + ' dòng — dán vào “Nhập hàng loạt” của ' + slotName(l.vocabSave.slot); }
+    function done() { if (msg) msg.textContent = '📋 Đã sao chép ' + l.vocabSave.words.length + ' dòng — dán vào “Nhập hàng loạt” của sổ bạn chọn'; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
     } else { fallbackCopy(text); done(); }
@@ -384,7 +437,7 @@
       paywallTitle: 'Khoá Mindset chỉ dành cho Premium',
       paywallBlurb: LV.rl
         ? LV.units + ' unit bám sát giáo trình Mindset for IELTS ' + LV.name + ' Reading & Listening (Cambridge): bài giảng chiến thuật tiếng Việt, mọi bài Reading/Listening làm trên giao diện thi thật (audio gốc), từ vựng lưu thẳng vào Sổ.'
-        : LV.units + ' unit bám sát giáo trình Mindset for IELTS ' + LV.name + ' (Cambridge): bài giảng tiếng Việt, Reading/Listening trên giao diện thi thật, Writing & Speaking được AI chấm, từ vựng lưu thẳng vào Sổ 1–5.',
+        : LV.units + ' unit bám sát giáo trình Mindset for IELTS ' + LV.name + ' (Cambridge): bài giảng tiếng Việt, Reading/Listening trên giao diện thi thật, Writing & Speaking được AI chấm, từ vựng lưu vào sổ bạn chọn.',
       premiumBlurb: 'Trọn bộ ' + LV.units + ' unit Mindset ' + LV.name,
       heroFallback: 'Khoá học theo giáo trình Mindset for IELTS ' + LV.name + '.',
       moduleClass: undefined,

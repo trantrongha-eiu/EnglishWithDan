@@ -89,6 +89,8 @@
 .ms-vocab-save { background: #059669 !important; color: #fff !important; border-color: #059669 !important; }
 .ms-vocab-save:hover { background: #047857 !important; }
 .ms-vocab-save:disabled { opacity: .6; cursor: default; }
+.ms-vocab-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #047857; }
+.ms-vocab-book { max-width: 260px; padding: 6px 8px; border: 1px solid #a7f3d0; border-radius: 8px; background: #fff; font: inherit; font-weight: 500; color: var(--text, #111827); }
 .ms-vocab-msg { font-size: 12.5px; color: var(--text2, #4b5563); }
 .ms-vocab-msg a { color: #047857; font-weight: 700; }
 .ms-vocab-cap { font-size: 12px; font-style: italic; color: var(--text3, #6b7280); margin-bottom: 6px; }

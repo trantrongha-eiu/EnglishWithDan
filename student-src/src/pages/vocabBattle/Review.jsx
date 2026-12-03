@@ -24,7 +24,8 @@ export default function Review({ id }) {
   }, [id]);
   useEffect(() => {
     apiFetch('/vocabbook').then((d) => {
-      const list = d.books || [];
+      // IELTS 6+ / 7+ are read-only site lists — nothing can be saved there
+      const list = (d.books || []).filter((b) => !b.levelBook);
       setBooks(list);
       if (list[0]) setBookId(list[0]._id);
     }).catch(() => setBooks([]));
