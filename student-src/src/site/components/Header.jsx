@@ -4,7 +4,7 @@ import { openConsult, toggleDark } from '../lib/shell';
 // The public pages' top bar + phone menu (the same markup and classes as the
 // static pages, styled by css/main.css). Links are data: the pages never had
 // quite the same list, and each keeps its own.
-//   links:  [{ href, label, active?, className? }]      desktop row
+//   links:  [{ href, label, active?, className?, style? }]  desktop row
 //   mobile: [{ href, label, active?, className?, style?, keepOpen?, consult?, children? }]
 //   cta:    what follows the dark-mode button
 
@@ -34,7 +34,7 @@ export default function Header({ home = "/index.html", links, mobile, cta }) {
         <a href={home} className="nav-logo">{logo}</a>
         <div className="nav-links">
           {links.map((l) => (
-            <a key={l.href + l.label} href={l.href} className={[l.className, l.active && 'active'].filter(Boolean).join(' ') || undefined}>{l.label}</a>
+            <a key={l.href + l.label} href={l.href} className={[l.className, l.active && 'active'].filter(Boolean).join(' ') || undefined} style={l.style}>{l.label}</a>
           ))}
         </div>
         <div className="nav-cta">

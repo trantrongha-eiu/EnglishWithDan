@@ -8,12 +8,14 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Courses from './pages/Courses';
 import TestCatalog from './pages/TestCatalog';
+import Home from './pages/Home';
 import { catalogHead } from './lib/testCatalogHead';
 
 // Build-time render of the public pages (scripts/prerender-site.mjs).
 // Keys = student-src/site/<key>.html; out = the file written in frontend/;
 // slots: () => { name: html } for <!--name--> comments in the shell (head tags).
 export const PAGES = {
+  index: { Page: Home, out: 'index.html' },
   privacy: { Page: Privacy, out: 'privacy.html' },
   terms: { Page: Terms, out: 'terms.html' },
   'ban-quyen': { Page: BanQuyen, out: 'ban-quyen.html' },

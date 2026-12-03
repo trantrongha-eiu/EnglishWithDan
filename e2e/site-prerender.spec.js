@@ -64,6 +64,52 @@ const PAGES = {
   },
   // the test bank list: data from backend/scripts/seo/buildTestCatalog.js
   'de-thi-ielts': { url: '/de-thi-ielts', ready: '.tc-test', minText: 5000 },
+  index: {
+    url: '/index.html', ready: '.course-card', seo: '.hero h1', minText: 3000,
+    // the admin's affiliate terms replace the printed ones, in both versions
+    mock: { '/affiliate/info': { success: true, enabled: true, premiumPercent: 25, tuitionCash: 150000, tuitionCredit: 250000, minPayout: 50000 } },
+    extra: async (page, log) => {
+      await expect(page.locator('.aff-home-pct')).toHaveText('25%');
+      await expect(page.locator('.aff-home-rate b').nth(1)).toHaveText('150.000đ');
+      // score report: opens big, Esc closes
+      await page.locator('.result-card').first().click();
+      await expect(page.locator('#result-lightbox')).toHaveClass(/open/);
+      await expect(page.locator('#result-lightbox-caption')).toHaveText('Nguyễn Thị Ái Vân · Overall 7.5');
+      await expect(page.locator('#result-lightbox-img')).toHaveAttribute('src', 'img/AiVan7.5.jpg');
+      expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#result-lightbox')).not.toHaveClass(/open/);
+      expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+      // the intake flyer uses the same lightbox; a click on it closes
+      await page.locator('.intake-flyer').click();
+      await expect(page.locator('#result-lightbox-caption')).toHaveText('Khai giảng 30/11 & 21/12 – 4 khóa mới');
+      await page.locator('#result-lightbox').click();
+      await expect(page.locator('#result-lightbox')).not.toHaveClass(/open/);
+      // the top bar marks "Giới thiệu bạn bè" while that section is in view; back-to-top shows
+      await page.evaluate(() => window.scrollTo(0, document.getElementById('gioi-thieu').offsetTop + 10));
+      await expect(page.locator('.nav-links a.aff-nav-link')).toHaveAttribute('style', /color: var\(--blue\)/);
+      await expect(page.locator('#scroll-top-btn')).toHaveClass(/visible/);
+      await page.evaluate(() => window.scrollTo(0, document.getElementById('contact').offsetTop));
+      await expect(page.locator('.nav-links a.aff-nav-link')).not.toHaveAttribute('style', /blue/);
+      // the form under #contact
+      await page.fill('#f-name', 'Trần Thị B');
+      await page.fill('#f-phone', '0987654321');
+      await page.selectOption('#f-course', 'IELTS 3.0 → 4.0');
+      await page.locator('#submit-btn').click();
+      await expect(page.locator('#form-msg')).toHaveText('✅ Đã nhận thông tin!');
+      await expect(page.locator('#form-msg')).toHaveClass('success');
+      await expect(page.locator('#f-name')).toHaveValue('');
+      expect(log.filter((l) => l.includes('Trần Thị B'))).toEqual([
+        'POST /contact {"name":"Trần Thị B","phone":"0987654321","email":"","course":"IELTS 3.0 → 4.0","message":"","hp_check":""}',
+      ]);
+      // "Chia sẻ trang này": no share sheet here → the link is copied
+      await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true }); });
+      await page.locator('#aff-home-share').click();
+      await expect(page.locator('#aff-home-share')).toHaveText('Đã sao chép link trang');
+      expect(await page.evaluate(() => window.__copied)).toBe(`http://localhost:${NEW_PORT}/`);
+      await expect(page.locator('#aff-home-share')).toHaveText('Chia sẻ trang này ngay', { timeout: 4000 });
+    },
+  },
 };
 const ONLY = (process.env.SITE_ONLY || '').split(',').filter(Boolean);
 const LIST = Object.entries(PAGES).filter(([k]) => !ONLY.length || ONLY.includes(k));
@@ -84,7 +130,7 @@ test.afterAll(async () => {
   fs.rmSync(OLD_DIR, { recursive: true, force: true });
 });
 
-async function open(page, base, url, { theme = '', user = null } = {}) {
+async function open(page, base, url, { theme = '', user = null, mock = {} } = {}) {
   const log = [];
   await page.addInitScript(([t, u]) => {
     if (t) localStorage.setItem('theme', t);
@@ -102,6 +148,7 @@ async function open(page, base, url, { theme = '', user = null } = {}) {
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     if (p !== '/visits' && !p.startsWith('/track')) log.push(`${req.method()} ${p} ${req.postData() || ''}`.trim());
     if (p === '/contact') return json({ success: true, message: 'Đã nhận thông tin!' });
+    if (mock[p]) return json(mock[p]);
     return json({ success: true });
   });
   const errors = [];
@@ -115,7 +162,7 @@ async function open(page, base, url, { theme = '', user = null } = {}) {
 async function snap(browser, port, key, cfg, { viewport, theme, isNew }) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'vi-VN' });
   const page = await ctx.newPage();
-  const { errors } = await open(page, port, cfg.url, { theme });
+  const { errors } = await open(page, port, cfg.url, { theme, mock: cfg.mock });
   await page.locator(cfg.ready).first().waitFor();
   if (isNew) await page.locator('html[data-hydrated="1"]').waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -168,7 +215,7 @@ for (const [key, cfg] of LIST) {
   });
 
   test(`${key}: menu, dark mode and the consult form work`, async ({ page }) => {
-    const { log, errors } = await open(page, NEW_PORT, cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'course=IELTS%205.0%20%E2%86%92%206.0');
+    const { log, errors } = await open(page, NEW_PORT, cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'course=IELTS%205.0%20%E2%86%92%206.0', { mock: cfg.mock });
     await page.locator('html[data-hydrated="1"]').waitFor();
     // phone menu
     await page.setViewportSize(PHONE);
@@ -184,7 +231,7 @@ for (const [key, cfg] of LIST) {
     await expect(page.locator('.dark-toggle-icon').first()).toHaveText('☀️');
     await page.locator('.btn-dark-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    if (cfg.extra) await cfg.extra(page);
+    if (cfg.extra) await cfg.extra(page, log);
     // consult form, course picked from ?course=
     if (cfg.noConsult) { expect(errors).toEqual([]); return; }
     await page.evaluate(() => window.openConsultModal());
@@ -194,10 +241,21 @@ for (const [key, cfg] of LIST) {
     await page.fill('#_cmPhone', '0912345678');
     await page.locator('#_cmSubmit').click();
     await expect(page.locator('#_cmResult')).toHaveText('✅ Đã nhận thông tin!');
-    expect(log.filter((l) => l.startsWith('POST /contact'))).toEqual([
+    expect(log.filter((l) => l.startsWith('POST /contact') && l.includes('Nguyễn Văn A'))).toEqual([
       'POST /contact {"name":"Nguyễn Văn A","phone":"0912345678","email":"","course":"IELTS 5.0 → 6.0","message":"","hp_check":""}',
     ]);
     await expect(page.locator('#_cmOverlay')).not.toHaveClass(/open/, { timeout: 5000 });
     expect(errors).toEqual([]);
   });
 }
+
+// The admin turned "Giới thiệu bạn bè" off: its block and links go away
+test('index: affiliate turned off hides its section and links', async ({ page }) => {
+  test.skip(ONLY.length > 0 && !ONLY.includes('index'));
+  const { errors } = await open(page, NEW_PORT, '/index.html', { mock: { '/affiliate/info': { success: true, enabled: false } } });
+  await page.locator('html[data-hydrated="1"]').waitFor();
+  await expect(page.locator('#gioi-thieu')).toBeHidden();
+  await expect(page.locator('a[href="#gioi-thieu"]')).toHaveCount(0);
+  await expect(page.locator('#khai-giang')).toBeVisible();
+  expect(errors).toEqual([]);
+});
