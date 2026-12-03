@@ -40,6 +40,7 @@ const Writing = lazy(() => import('./pages/Writing'));
 const Speaking = lazy(() => import('./pages/Speaking'));
 const VocabDaily = lazy(() => import('./pages/VocabDaily'));
 const Course = lazy(() => import('./pages/Course'));
+const MockTest = lazy(() => import('./pages/MockTest'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Each list is the page's stylesheets in the old static page's order
@@ -60,6 +61,8 @@ const SPEAKING_PART2_CSS = ['writing-practice', 'task2-practice', 'playful', 'pf
 const TASK2_TEMPLATE_CSS = ['writing-practice', 'task2-highlight', 'task2-generic-tpl', 'task2-template', 'playful'];
 const TASK2_PRACTICE_CSS = ['writing-practice', 'task2-practice', 'task2-generic-tpl', 'playful', 'pf-pages'];
 const AFFILIATE_CSS = ['pf-pages'];
+// mock-test.html's sheets in its order (dashboard.css is global; playful again after entrance-test, or .et-hero centres the banner)
+const MOCK_TEST_CSS = ['entrance-test', 'playful', 'pf-pages'];
 const VOCAB_DAILY_CSS = ['vocab-daily'];
 const VOCAB_BATTLE_CSS = ['playful', 'vocab-battle'];
 const STRATEGY_CSS = ['reading-listening-strategy', 'playful', 'pf-pages'];
@@ -126,6 +129,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="listening" element={<PageCss names={LISTENING_CSS} preload={bootListening}><VocabGate what="Listening"><Listening /></VocabGate></PageCss>} />
       <Route path="writing" element={<PageCss names={WRITING_CSS}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />
       <Route path="speaking" element={<PageCss names={SPEAKING_CSS}><VocabGate what="Speaking"><Speaking /></VocabGate></PageCss>} />
+      <Route path="mock-test" element={<PageCss names={MOCK_TEST_CSS}><VocabGate what="Mock Test"><MockTest /></VocabGate></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
       {['writing-task1', 'writing-task2-course', 'speaking-course', 'mindset-0', 'mindset-1', 'mindset-2'].map((k) => (
         <Route key={k} path={k} element={<PageCss names={COURSE_CSS[k.startsWith('mindset-') ? 'mindset' : k]}><Course kind={k} /></PageCss>} />

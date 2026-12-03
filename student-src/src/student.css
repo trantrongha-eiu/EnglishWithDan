@@ -346,3 +346,22 @@ a.pb-card, a.pb-suggest-chip { color: inherit; }
 .vgate-muted { font-size:13px; color:var(--text3,#6b7280) !important; }
 .vgate-go { margin-top:8px; display:inline-flex; gap:8px; align-items:center; text-decoration:none; }
 .vgate-peek { margin-top:10px; background:none; border:none; color:var(--text3,#6b7280); font:inherit; font-size:13px; text-decoration:underline; cursor:pointer; }
+/* Full Mock Test (/app/mock-test): "Bài thi Full Mock Test của lớp" card — mock-test.html's inline <style> */
+.cm-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+.cm-card { background: var(--surface, #fff); border: 2px solid #7c3aed; border-radius: 16px; padding: 18px 20px; box-shadow: 0 6px 20px rgba(124, 58, 237, .12); }
+.cm-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: #7c3aed; background: rgba(124, 58, 237, .1); padding: 4px 10px; border-radius: 999px; }
+.cm-title { font-size: 19px; font-weight: 800; margin: 10px 0 4px; color: var(--text, #111827); line-height: 1.3; }
+.cm-meta { font-size: 13px; color: var(--text2, #4b5563); display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.cm-meta b { color: var(--text, #111827); }
+.cm-teacher-note { margin-top: 10px; font-size: 13.5px; color: var(--text, #111827); white-space: pre-line; background: var(--bg, #f9fafb); border-radius: 10px; padding: 10px 12px; }
+.cm-rules { margin-top: 12px; border: 1.5px solid #f59e0b; background: rgba(245, 158, 11, .08); border-radius: 12px; padding: 12px 14px; }
+.cm-rules-title { font-weight: 800; font-size: 14px; color: #b45309; margin-bottom: 6px; }
+.cm-rules ul { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.75; color: var(--text, #111827); }
+.cm-rules .cm-penalty { color: #dc2626; font-weight: 700; }
+.cm-commit { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; color: var(--text, #111827); }
+.cm-commit input { margin-top: 3px; width: 17px; height: 17px; flex-shrink: 0; }
+.cm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.cm-status { font-size: 13px; color: var(--text2, #4b5563); }
+.cm-lock { margin-top: 12px; font-size: 13.5px; color: #b91c1c; font-weight: 600; }
+.cm-practice-label { font-size: 13px; font-weight: 800; color: var(--text2, #4b5563); margin: 4px 2px 8px; }
+@media (max-width: 560px) { .cm-card { padding: 14px; } .cm-title { font-size: 17px; } }

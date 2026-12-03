@@ -1423,12 +1423,12 @@
     // 70-minute placement Entrance Test, and the existing 4-skill Full Mock
     // Test — which used to be reachable ONLY from a Dashboard card
     // (js/dashboard-mocktest.js) and now also has its own standalone page
-    // (mock-test.html) so this link lands somewhere self-explanatory
+    // (/app/mock-test, was mock-test.html) so this link lands somewhere self-explanatory
     // instead of mid-dashboard.
-    { href: 'mock-test.html',        icon: 'fa-graduation-cap', label: 'Mocktest',
+    { href: 'app/mock-test',        icon: 'fa-graduation-cap', label: 'Mocktest',
       children: [
         { href: 'entrance-test.html', icon: 'fa-door-open',   label: 'Test đầu vào' },
-        { href: 'mock-test.html',     icon: 'fa-layer-group', label: 'Full Mock Test' },
+        { href: 'app/mock-test',     icon: 'fa-layer-group', label: 'Full Mock Test' },
       ]
     },
     // Top 10 streak + Top 10 vocab quiz — moved off the dashboard home
@@ -1822,7 +1822,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=6bfd88787e';
+      s.src = '/js/shared/page-help.js?v=a7c6cad49d';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -3202,7 +3202,7 @@
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading';
     if (/^\/app\/(speaking-part2|speaking-course|speaking)(\/|$)/.test(location.pathname)) return 'speaking';
     if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-template|task2-practice|writing-task1|writing-task2-course|writing)(\/|$)/.test(location.pathname)) return 'writing';
-    if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|mindset-[012])(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
+    if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|mindset-[012]|mock-test)(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
     var pg = (location.pathname.split('/').pop() || '').replace('.html', '');
     return /listening|dictation|shadowing/.test(pg) ? 'listening'
       : /reading/.test(pg) ? 'reading'
@@ -3956,7 +3956,7 @@
       desc: 'Luyện nói theo forecast mới, ghi âm và nghe lại.' },
     { key: 'writing', href: '/app/writing', icon: 'fa-pen', title: 'Writing', badge: 'Task 1 · 2',
       desc: 'Viết Task 1 & Task 2, nhận chữa bài chi tiết.' },
-    { key: 'mock', href: 'mock-test.html', icon: 'fa-graduation-cap', title: 'Mock Test', badge: '4 kỹ năng',
+    { key: 'mock', href: '/app/mock-test', icon: 'fa-graduation-cap', title: 'Mock Test', badge: '4 kỹ năng',
       desc: 'Thi thử trọn bộ 4 kỹ năng như ngày thi thật.' },
     { key: 'vocab', href: 'vocab-leaderboard.html', icon: 'fa-ranking-star', title: 'BXH Vocab', badge: 'Top 10',
       desc: 'Đua top chuỗi lửa và quiz từ vựng cùng cả lớp.' },
@@ -6138,7 +6138,7 @@
   // admin "Trang đã mở" list and usage counts stay comparable.
   function currentPage() {
     if (!/^\/app(\/|$)/.test(location.pathname)) return location.pathname;
-    var m = location.pathname.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012])(?=\/|$)/);
+    var m = location.pathname.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012]|mock-test)(?=\/|$)/);
     if (!m) return '/app/'; // the vocab home, whatever is open inside it
     return m[1] === 'leaderboard' ? '/vocab-leaderboard.html' : '/' + m[1] + '.html';
   }

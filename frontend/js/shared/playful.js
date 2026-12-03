@@ -80,7 +80,7 @@
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading';
     if (/^\/app\/(speaking-part2|speaking-course|speaking)(\/|$)/.test(location.pathname)) return 'speaking';
     if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-template|task2-practice|writing-task1|writing-task2-course|writing)(\/|$)/.test(location.pathname)) return 'writing';
-    if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|mindset-[012])(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
+    if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|mindset-[012]|mock-test)(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
     var pg = (location.pathname.split('/').pop() || '').replace('.html', '');
     return /listening|dictation|shadowing/.test(pg) ? 'listening'
       : /reading/.test(pg) ? 'reading'
@@ -834,7 +834,7 @@
       desc: 'Luyện nói theo forecast mới, ghi âm và nghe lại.' },
     { key: 'writing', href: '/app/writing', icon: 'fa-pen', title: 'Writing', badge: 'Task 1 · 2',
       desc: 'Viết Task 1 & Task 2, nhận chữa bài chi tiết.' },
-    { key: 'mock', href: 'mock-test.html', icon: 'fa-graduation-cap', title: 'Mock Test', badge: '4 kỹ năng',
+    { key: 'mock', href: '/app/mock-test', icon: 'fa-graduation-cap', title: 'Mock Test', badge: '4 kỹ năng',
       desc: 'Thi thử trọn bộ 4 kỹ năng như ngày thi thật.' },
     { key: 'vocab', href: 'vocab-leaderboard.html', icon: 'fa-ranking-star', title: 'BXH Vocab', badge: 'Top 10',
       desc: 'Đua top chuỗi lửa và quiz từ vựng cùng cả lớp.' },

@@ -62,11 +62,11 @@
     // copy. (Was 'dashboard.html?mockbreak=' before the card moved to its
     // own page under the "Mocktest" nav dropdown.)
     if (nav.sittingBreak) {
-      location.href = 'mock-test.html?mockbreak=' + encodeURIComponent(nav.breakAfter || 'reading');
+      location.href = '/app/mock-test?mockbreak=' + encodeURIComponent(nav.breakAfter || 'reading');
       return;
     }
     if (nav.nextSkill)    { location.href = pageUrl(nav.nextSkill, mockId); return; }
-    location.href = 'mock-test.html';
+    location.href = '/app/mock-test';
   }
 
   function _sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -138,14 +138,14 @@
         // finishes the bookkeeping there and the card then offers the real
         // next step.
         var next = (window.AuthService && window.AuthService.buildLoginUrl)
-          ? window.AuthService.buildLoginUrl('mock-test.html')
-          : ('/login.html?next=' + encodeURIComponent('mock-test.html'));
+          ? window.AuthService.buildLoginUrl('/app/mock-test')
+          : ('/login.html?next=' + encodeURIComponent('/app/mock-test'));
         location.href = next;
         return null;
       }
       console.error('[MockTest] advance failed:', lastErr);
       try { if (window.toast) window.toast('Chưa lưu được tiến độ thi thử — sẽ tự đồng bộ khi bạn quay lại trang Mocktest', 'error'); } catch (_) {}
-      location.href = 'mock-test.html'; // _PENDING_KEY stays set; flushed from there
+      location.href = '/app/mock-test'; // _PENDING_KEY stays set; flushed from there
       return null;
     }
 
@@ -293,7 +293,7 @@
       var minWait = new Promise(function (r) { setTimeout(r, 3200); });
       var maxWait = new Promise(function (r) { setTimeout(r, 10000); });
       Promise.race([Promise.all([saved, minWait]), maxWait]).then(function () {
-        location.href = 'mock-test.html?mockvoid=1';
+        location.href = '/app/mock-test?mockvoid=1';
       });
     },
   });

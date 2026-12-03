@@ -124,12 +124,12 @@
     // 70-minute placement Entrance Test, and the existing 4-skill Full Mock
     // Test — which used to be reachable ONLY from a Dashboard card
     // (js/dashboard-mocktest.js) and now also has its own standalone page
-    // (mock-test.html) so this link lands somewhere self-explanatory
+    // (/app/mock-test, was mock-test.html) so this link lands somewhere self-explanatory
     // instead of mid-dashboard.
-    { href: 'mock-test.html',        icon: 'fa-graduation-cap', label: 'Mocktest',
+    { href: 'app/mock-test',        icon: 'fa-graduation-cap', label: 'Mocktest',
       children: [
         { href: 'entrance-test.html', icon: 'fa-door-open',   label: 'Test đầu vào' },
-        { href: 'mock-test.html',     icon: 'fa-layer-group', label: 'Full Mock Test' },
+        { href: 'app/mock-test',     icon: 'fa-layer-group', label: 'Full Mock Test' },
       ]
     },
     // Top 10 streak + Top 10 vocab quiz — moved off the dashboard home
@@ -523,7 +523,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=6bfd88787e';
+      s.src = '/js/shared/page-help.js?v=a7c6cad49d';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);

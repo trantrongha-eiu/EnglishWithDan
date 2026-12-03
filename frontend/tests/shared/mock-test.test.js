@@ -59,7 +59,7 @@ describe('MockTest.advance — success', () => {
     global.fetch = fetchOnce({ status: 200, body: { success: true, nav: { sittingBreak: true, breakAfter: 'reading' } } });
     await withMockLocation('?mock=M1&skill=reading', async (loc) => {
       await window.MockTest.advance('reading', 'sub2');
-      expect(loc.href).toBe('mock-test.html?mockbreak=reading');
+      expect(loc.href).toBe('/app/mock-test?mockbreak=reading');
     });
   });
 
@@ -73,7 +73,7 @@ describe('MockTest.advance — success', () => {
 });
 
 describe('MockTest.advance — a 401 mid-submit does not strand or wipe the student', () => {
-  test('preserves the pending-advance record, clears the session, and sends them to login with next=mock-test.html (not back to the just-finished skill page)', async () => {
+  test('preserves the pending-advance record, clears the session, and sends them to login with next=/app/mock-test (not back to the just-finished skill page)', async () => {
     localStorage.setItem('token', 'stale-token');
     localStorage.setItem('user', JSON.stringify({ _id: 'u1' }));
     global.fetch = fetchOnce({ status: 401, body: { success: false, message: 'Unauthorized' } });
@@ -84,7 +84,7 @@ describe('MockTest.advance — a 401 mid-submit does not strand or wipe the stud
       // page, not back onto listening.html?mock=&skill=listening (which
       // would start a brand-new Listening attempt and redo an already-
       // graded skill).
-      expect(loc.href).toBe('/login.html?next=' + encodeURIComponent('mock-test.html'));
+      expect(loc.href).toBe('/login.html?next=' + encodeURIComponent('/app/mock-test'));
     });
 
     // The session was cleared (a real 401 means the token really is dead)...

@@ -203,7 +203,7 @@ test('review history: real pages, filter and the mock test tab', async ({ page }
   await expect(page.locator('#rhList .rh-item')).toHaveCount(6);
   await page.locator('#rhTabMock').click();
   await expect(page.locator('#mockList .mt-chip.done')).toHaveText('Listening: 7.0');
-  await expect(page.locator('#mockList a', { hasText: 'Tiếp tục thi thử' })).toHaveAttribute('href', '/mock-test.html');
+  await expect(page.locator('#mockList a', { hasText: 'Tiếp tục thi thử' })).toHaveAttribute('href', '/app/mock-test');
   expect(errors).toEqual([]);
 });
 

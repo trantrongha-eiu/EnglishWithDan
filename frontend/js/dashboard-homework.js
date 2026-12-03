@@ -141,7 +141,7 @@ function hwResourceHref(r) {
     // instead of the one actually assigned (e.g. Past Simple → Present Simple).
     case 'grammar':            return r.resourceCode ? `essential-grammar.html?lesson=${encodeURIComponent(r.resourceCode)}` : 'essential-grammar.html';
     case 'vocabulary_lesson':  return `dashboard.html?view=lesson&lessonId=${id}`;
-    case 'mock_test':          return 'mock-test.html';
+    case 'mock_test':          return 'app/mock-test';
     // resourceCode snapshots (resourceCompletionService deepLinkKey):
     // shadowing = slug, tips = "lessonKey||category", vocab_unit = unit
     // number, task2_template = "typeId||level", writing_practice = topic key.

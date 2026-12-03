@@ -82,7 +82,7 @@ export const NAV_GROUPS = [
   ] },
   { id: 'mocktest', label: 'Mocktest', items: [
     { to: '/entrance-test', icon: '🚪', label: 'Test đầu vào', badge: 'pendingEntranceReviews', badgeTitle: 'Kết quả đang chờ duyệt', student: 'entrance-test.html' },
-    { to: '/mock-tests', icon: '🎯', label: 'Full Mock Test', student: 'mock-test.html' },
+    { to: '/mock-tests', icon: '🎯', label: 'Full Mock Test', student: 'app/mock-test' },
   ] },
   { id: 'fun', label: 'BXH vocab', items: [
     { to: '/shop', icon: '🏆', label: 'Bảng xếp hạng', student: 'vocab-leaderboard.html' },

@@ -116,7 +116,7 @@ function resourcePath(r) {
     case 'speaking_full_mock': return 'app/speaking?tab=fullmock';
     case 'grammar': return code ? `app/essential-grammar?lesson=${enc(code)}` : 'app/essential-grammar';
     case 'vocabulary_lesson': return `app/dashboard/lesson/${id}`;
-    case 'mock_test': return 'mock-test.html';
+    case 'mock_test': return 'app/mock-test';
     case 'shadowing': return code ? `app/shadowing?lesson=${enc(code)}` : 'app/shadowing';
     case 'listening_tip': return `app/listening?mode=tips${tipQs(code)}`;
     case 'reading_tip': return `app/reading?mode=tips${tipQs(code)}`;
