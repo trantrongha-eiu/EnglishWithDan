@@ -2769,7 +2769,7 @@ function submitLessonEssay(btn) {
         answer: essay, wordCount: words, seconds: 0, savedAt: Date.now()
       }));
     } catch {}
-    window.location.href = `/writing.html?taskType=2&taskId=${encodeURIComponent(t.writingTask2Id)}`;
+    window.location.href = `/app/writing?taskType=2&taskId=${encodeURIComponent(t.writingTask2Id)}`;
   });
   if (words < LESSON_MIN_WORDS) {
     askT2Quit(go, {
@@ -2932,7 +2932,7 @@ function goWriteFullEssay() {
     if (state.view === 'select') scrollToHubStep('translate');
     return;
   }
-  window.location.href = `/writing.html?taskType=2&taskId=${encodeURIComponent(id)}`;
+  window.location.href = `/app/writing?taskType=2&taskId=${encodeURIComponent(id)}`;
 }
 function setExamCount(n, btn) {
   state.examCount = n;

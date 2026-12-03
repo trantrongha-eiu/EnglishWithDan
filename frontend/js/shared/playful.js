@@ -79,7 +79,7 @@
     if (/^\/app\/(dictation|shadowing|reading-listening-strategy|listening)(\/|$)/.test(location.pathname)) return 'listening';
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading';
     if (/^\/app\/speaking-part2(\/|$)/.test(location.pathname)) return 'speaking';
-    if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-template|task2-practice)(\/|$)/.test(location.pathname)) return 'writing';
+    if (/^\/app\/(essential-grammar|advanced-sentences|writing-practice|task1-practice|task2-template|task2-practice|writing)(\/|$)/.test(location.pathname)) return 'writing';
     if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history)(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
     var pg = (location.pathname.split('/').pop() || '').replace('.html', '');
     return /listening|dictation|shadowing/.test(pg) ? 'listening'
@@ -832,7 +832,7 @@
       desc: '3 passages, 60 phút, chấm band ngay sau khi nộp.' },
     { key: 'speaking', href: 'speaking.html', icon: 'fa-comment-dots', title: 'Speaking', badge: 'Forecast',
       desc: 'Luyện nói theo forecast mới, ghi âm và nghe lại.' },
-    { key: 'writing', href: 'writing.html', icon: 'fa-pen', title: 'Writing', badge: 'Task 1 · 2',
+    { key: 'writing', href: '/app/writing', icon: 'fa-pen', title: 'Writing', badge: 'Task 1 · 2',
       desc: 'Viết Task 1 & Task 2, nhận chữa bài chi tiết.' },
     { key: 'mock', href: 'mock-test.html', icon: 'fa-graduation-cap', title: 'Mock Test', badge: '4 kỹ năng',
       desc: 'Thi thử trọn bộ 4 kỹ năng như ngày thi thật.' },

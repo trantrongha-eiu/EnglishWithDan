@@ -99,7 +99,7 @@ function resourcePath(r) {
     case 'listening_gapfill': return `app/listening?gapfillId=${id}`;
     case 'dictation': return `app/dictation?sectionId=${id}`;
     case 'dictation_drill': return r.resourceCode ? `app/dictation?drill=${enc(r.resourceCode)}` : 'app/dictation';
-    case 'writing_exam': return `writing.html?examId=${id}${examQs(r)}`;
+    case 'writing_exam': return `app/writing?examId=${id}${examQs(r)}`;
     case 'task1_lesson': return code ? `writing-task1.html?lesson=${enc(code)}` : null;
     case 'task2_course_lesson': return code ? `writing-task2-course.html?lesson=${enc(code)}` : null;
     case 'speaking_course_lesson': return code ? `speaking-course.html?lesson=${enc(code)}` : null;
@@ -107,8 +107,8 @@ function resourcePath(r) {
       const lv = /^M(\d)-/.exec(code || '');
       return lv ? `mindset-${lv[1]}.html?lesson=${enc(code)}` : null;
     }
-    case 'task1_practice': return `writing.html?taskType=1&taskId=${id}`;
-    case 'task2_practice': return `writing.html?taskType=2&taskId=${id}`;
+    case 'task1_practice': return `app/writing?taskType=1&taskId=${id}`;
+    case 'task2_practice': return `app/writing?taskType=2&taskId=${id}`;
     case 'task2': return code ? `app/task2-practice?week=${enc(code)}&topicId=${id}` : 'app/task2-practice';
     case 'advanced_sentences': return code ? `app/advanced-sentences?week=${enc(code)}&groupId=${id}` : 'app/advanced-sentences';
     case 'speaking': return `speaking.html?questionId=${id}`;
@@ -120,7 +120,7 @@ function resourcePath(r) {
     case 'shadowing': return code ? `app/shadowing?lesson=${enc(code)}` : 'app/shadowing';
     case 'listening_tip': return `app/listening?mode=tips${tipQs(code)}`;
     case 'reading_tip': return `app/reading?mode=tips${tipQs(code)}`;
-    case 'writing_tip': return `writing.html?view=writing-tips${tipQs(code)}`;
+    case 'writing_tip': return `app/writing?view=writing-tips${tipQs(code)}`;
     case 'speaking_tip': return `speaking.html?tab=speaking-tips${tipQs(code)}`;
     case 'vocab_unit': return code ? `app/dashboard/unit/${enc(code)}` : 'app/dashboard/topics';
     case 'task2_template': {
@@ -137,7 +137,7 @@ function resourcePath(r) {
 }
 
 // Mock-test skill page (shared/mock-test.js pageUrl)
-const MOCK_PAGE = { listening: 'app/listening', reading: 'app/reading', writing: 'writing.html', speaking: 'speaking.html' };
+const MOCK_PAGE = { listening: 'app/listening', reading: 'app/reading', writing: 'app/writing', speaking: 'speaking.html' };
 export const mockPageUrl = (skill, mockId) => `/${MOCK_PAGE[skill] || 'app/listening'}?mock=${encodeURIComponent(mockId)}&skill=${skill}`;
 
 // { text, cls } — ceiling, so 47h reads "Còn 2 ngày", never understated

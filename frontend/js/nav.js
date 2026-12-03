@@ -82,12 +82,12 @@
     // "Luyện viết" used to be its own top-level nav item — folded into
     // Writing's dropdown (the groups below the exam items) since it's the
     // same skill, and 8 top-level items crowded the bar.
-    { href: 'writing.html',          icon: 'fa-pen',         label: 'Writing', badgeId: 'navWritingBadge',
+    { href: 'app/writing',           icon: 'fa-pen',         label: 'Writing', badgeId: 'navWritingBadge',
       children: [
-        { href: 'writing.html',             icon: 'fa-file-alt',  label: 'Full đề', badgeId: 'navWritingFullBadge' },
-        { href: 'writing.html?taskType=1',  icon: 'fa-chart-bar', label: 'Task 1', badgeId: 'navWritingTask1Badge' },
-        { href: 'writing.html?taskType=2',  icon: 'fa-edit',      label: 'Task 2', badgeId: 'navWritingTask2Badge' },
-        { href: 'writing.html?view=writing-tips', icon: 'fa-lightbulb', label: 'Writing Tips' },
+        { href: 'app/writing',             icon: 'fa-file-alt',  label: 'Full đề', badgeId: 'navWritingFullBadge' },
+        { href: 'app/writing?taskType=1',  icon: 'fa-chart-bar', label: 'Task 1', badgeId: 'navWritingTask1Badge' },
+        { href: 'app/writing?taskType=2',  icon: 'fa-edit',      label: 'Task 2', badgeId: 'navWritingTask2Badge' },
+        { href: 'app/writing?view=writing-tips', icon: 'fa-lightbulb', label: 'Writing Tips' },
         { divider: true, label: 'Khóa học' },
         { href: 'writing-task1.html',        icon: 'fa-chart-line', label: 'Task 1 Writing' },
         { href: 'writing-task2-course.html', icon: 'fa-edit',       label: 'Task 2 Writing' },
@@ -199,6 +199,9 @@
         want.forEach(function (v, k) { if (have.get(k) !== v) all = false; });
         return all;
       }
+      // app/writing (Full đề) sits beside app/writing?taskType=1 …: like a
+      // static child without a query, it is active only on the bare page.
+      if (target === '/writing') return route === target && !/[?&](taskType|view)=/.test(location.search);
       if (target !== '/dashboard') return route === target;
       return /^\/dashboard(\/|$)/.test(route) && !/^\/dashboard\/(paraphrase|topics)$/.test(route);
     }
@@ -519,7 +522,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=2aef088fee';
+      s.src = '/js/shared/page-help.js?v=f9fff416e7';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);

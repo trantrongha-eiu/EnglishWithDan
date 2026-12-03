@@ -310,7 +310,7 @@
 
   function _goRewrite(firstId) {
     if (typeof window.openRewrite === 'function' && firstId) { window.openRewrite(firstId); return; }
-    location.href = firstId ? ('writing.html?rewrite=' + encodeURIComponent(firstId)) : 'writing.html';
+    location.href = firstId ? ('/app/writing?rewrite=' + encodeURIComponent(firstId)) : '/app/writing';
   }
 
   function _renderBanner(count, blocked, firstId) {

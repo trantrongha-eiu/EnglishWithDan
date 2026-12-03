@@ -36,6 +36,7 @@ const VocabBattle = lazy(() => import('./pages/VocabBattle'));
 const ReadingListeningStrategy = lazy(() => import('./pages/ReadingListeningStrategy'));
 const Reading = lazy(() => import('./pages/Reading'));
 const Listening = lazy(() => import('./pages/Listening'));
+const Writing = lazy(() => import('./pages/Writing'));
 const VocabDaily = lazy(() => import('./pages/VocabDaily'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -64,6 +65,8 @@ const STRATEGY_CSS = ['reading-listening-strategy', 'playful', 'pf-pages'];
 const READING_CSS = ['style', 'reading', 'mobile', 'playful', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam'];
 // listening.html's sheets in its order (exam-embed.css is the Entrance Test iframe's only)
 const LISTENING_CSS = ['listening', 'mobile', 'playful', 'qtype-filter', 'listening-extra', 'listening-tips-practice', 'cd-exam', 'listening-warmup'];
+// writing.html's sheets in its order (tokens/components/dictionary-popup are global in the app)
+const WRITING_CSS = ['writing', 'pdf-viewer', 'mobile', 'phrase-lookup', 'writing-extra', 'task2-highlight', 'task2-generic-tpl', 'playful', 'pf-writing'];
 
 // Hồ sơ → Affiliate became its own page (/app/affiliate, under BXH vocab)
 function ProfileRoute() {
@@ -110,6 +113,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="reading-listening-strategy" element={<PageCss names={STRATEGY_CSS}><ReadingListeningStrategy /></PageCss>} />
       <Route path="reading" element={<PageCss names={READING_CSS} preload={bootReading}><VocabGate what="Reading"><Reading /></VocabGate></PageCss>} />
       <Route path="listening" element={<PageCss names={LISTENING_CSS} preload={bootListening}><VocabGate what="Listening"><Listening /></VocabGate></PageCss>} />
+      <Route path="writing" element={<PageCss names={WRITING_CSS}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
       <Route path="*" element={<NotFound />} />
     </Route>

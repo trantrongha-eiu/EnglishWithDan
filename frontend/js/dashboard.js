@@ -689,7 +689,7 @@ async function loadWeaknessProfile() {
     }
     if (data.writing?.length) {
         const w = data.writing[0];
-        chips.push({ icon: 'fa-pen-nib', color: 'pink', skill: 'Writing', label: WRITING_CRITERIA_LABELS[w.criterion] || w.criterion, detail: band(w), href: 'writing.html' });
+        chips.push({ icon: 'fa-pen-nib', color: 'pink', skill: 'Writing', label: WRITING_CRITERIA_LABELS[w.criterion] || w.criterion, detail: band(w), href: '/app/writing' });
     }
     if (data.speaking?.length) {
         const w = data.speaking[0];

@@ -426,7 +426,7 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
         taskType: 2, task: { _id: t.writingTask2Id, prompt: t.prompt }, answer: essay, wordCount: wc(essay), seconds: 0, savedAt: Date.now(),
       }));
     } catch { /* full */ }
-    window.location.href = `/writing.html?taskType=2&taskId=${encodeURIComponent(t.writingTask2Id)}`;
+    window.location.href = `/app/writing?taskType=2&taskId=${encodeURIComponent(t.writingTask2Id)}`;
   }
 
   const copyShare = () => {

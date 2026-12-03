@@ -2364,7 +2364,7 @@ test.describe('inside the React app', () => {
     expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
     await expect(page.locator('.nav-dd-menu a[href="/app/shadowing"]').first()).toHaveClass(/active/);
     await expect(page.locator('.nav-dropdown > a[href="/speaking.html"]')).toHaveClass(/active/);
-    await expect(page.locator('.nav-dropdown > a[href="/listening.html"]')).not.toHaveClass(/active/);
+    await expect(page.locator('.nav-dropdown > a[href="/app/listening"]')).not.toHaveClass(/active/);
   });
 
   test('goal tab: nothing loads until it opens; saving sends what the old page sent', async ({ browser, page }) => {
@@ -2526,7 +2526,7 @@ test.describe('inside the React app', () => {
     await page.evaluate(() => window.__go('/essential-grammar'));
     await expect(page).toHaveURL(`${BASE}/app/essential-grammar?lesson=past-simple`);
     await expect(page.locator('.eg-hero-title')).toContainText('Quá khứ đơn');
-    await expect(page.locator('.nav-dropdown > a[href="/writing.html"]')).toHaveClass(/active/);
+    await expect(page.locator('.nav-dropdown > a[href="/app/writing"]')).toHaveClass(/active/);
   });
 
   test('grammar: failures say so and the lesson can be opened again', async ({ page }) => {

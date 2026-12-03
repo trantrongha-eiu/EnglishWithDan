@@ -24,7 +24,7 @@
       window.AuthService ? window.AuthService.authHeader() : {});
   }
 
-  var SKILL_PAGE  = { listening: '/app/listening', reading: '/app/reading', writing: 'writing.html', speaking: 'speaking.html' };
+  var SKILL_PAGE  = { listening: '/app/listening', reading: '/app/reading', writing: '/app/writing', speaking: 'speaking.html' };
   var SKILL_LABEL = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking' };
   var STEP_INDEX  = { listening: 1, reading: 2, writing: 3, speaking: 4 };
 

@@ -68,11 +68,19 @@ describe('static pages that moved to /app/', () => {
     ['listening.html', '/listening.html?gapfillId=s1', '/app/listening?gapfillId=s1'],
     ['listening.html', '/listening.html?mock=m1&skill=listening', '/app/listening?mock=m1&skill=listening'],
     ['listening.html', '/listening.html?mode=tips&tip=note-completion', '/app/listening?mode=tips&tip=note-completion'],
+    ['writing.html', '/writing.html', '/app/writing'],
+    ['writing.html', '/writing', '/app/writing'],
+    ['writing.html', '/writing.html?taskType=1', '/app/writing?taskType=1'],
+    ['writing.html', '/writing.html?taskType=2&taskId=t2&exam=simulation', '/app/writing?taskType=2&taskId=t2&exam=simulation'],
+    ['writing.html', '/writing.html?examId=e1&exam=practice&lock=1', '/app/writing?examId=e1&exam=practice&lock=1'],
+    ['writing.html', '/writing.html?view=writing-tips&tip=overview', '/app/writing?view=writing-tips&tip=overview'],
+    ['writing.html', '/writing.html?mock=m1&skill=writing', '/app/writing?mock=m1&skill=writing'],
+    ['writing.html', '/writing.html?rewrite=a1', '/app/writing?rewrite=a1'],
   ])('%s: %s → %s', (file, url, to) => {
     expect(redirectOf(file, url)).toBe(to);
   });
 
-  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html', 'reading.html', 'listening.html'])('%s stays put with ?legacy=1', (file) => {
+  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html', 'reading.html', 'listening.html', 'writing.html'])('%s stays put with ?legacy=1', (file) => {
     expect(redirectOf(file, `/${file}?legacy=1`)).toBeUndefined();
   });
 

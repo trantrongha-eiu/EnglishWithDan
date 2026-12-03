@@ -107,7 +107,7 @@ function hwResourceHref(r) {
     // fallback (most-recently-created active exam) decides instead, which is
     // not necessarily the one the teacher picked. Same class of bug as the
     // grammar case above.
-    case 'writing_exam':       return `writing.html?examId=${id}${hwExamQs(r)}`;
+    case 'writing_exam':       return `app/writing?examId=${id}${hwExamQs(r)}`;
     // WT1-stack lessons are looked up by `code` (re-seeding-safe), not the
     // Mongo _id in `id` above — resourceCode is the snapshot taken at assign
     // time (see backend/services/resourceCompletionService.js's deepLinkKeyFor).
@@ -121,8 +121,8 @@ function hwResourceHref(r) {
       const lv = /^M(\d)-/.exec(r.resourceCode || '');
       return lv ? `mindset-${lv[1]}.html?lesson=${encodeURIComponent(r.resourceCode)}` : null;
     }
-    case 'task1_practice':     return `writing.html?taskType=1&taskId=${id}`;
-    case 'task2_practice':     return `writing.html?taskType=2&taskId=${id}`;
+    case 'task1_practice':     return `app/writing?taskType=1&taskId=${id}`;
+    case 'task2_practice':     return `app/writing?taskType=2&taskId=${id}`;
     // task2-practice.html jumps to a topic only with BOTH ?week & ?topicId —
     // resourceCode is the week (snapshot at assign time, see resourceCompletionService).
     case 'task2':              return r.resourceCode ? `app/task2-practice?week=${encodeURIComponent(r.resourceCode)}&topicId=${id}` : 'app/task2-practice';
@@ -148,7 +148,7 @@ function hwResourceHref(r) {
     case 'shadowing':          return r.resourceCode ? `shadowing.html?lesson=${encodeURIComponent(r.resourceCode)}` : 'shadowing.html';
     case 'listening_tip':      return `listening.html?mode=tips${hwTipQs(r.resourceCode)}`;
     case 'reading_tip':        return `reading.html?mode=tips${hwTipQs(r.resourceCode)}`;
-    case 'writing_tip':        return `writing.html?view=writing-tips${hwTipQs(r.resourceCode)}`;
+    case 'writing_tip':        return `app/writing?view=writing-tips${hwTipQs(r.resourceCode)}`;
     case 'speaking_tip':       return `speaking.html?tab=speaking-tips${hwTipQs(r.resourceCode)}`;
     case 'vocab_unit':         return r.resourceCode ? `dashboard.html?view=unit&unit=${encodeURIComponent(r.resourceCode)}` : 'dashboard.html?view=topics';
     case 'task2_template': {

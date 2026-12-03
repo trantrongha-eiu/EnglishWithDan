@@ -86,6 +86,9 @@ body.rd-app { line-height: normal; font-family: 'Inter', sans-serif; }
 /* Listening: the same for listening.html (Inter only, no body line-height) */
 body.ls-app { line-height: normal; font-family: 'Inter', sans-serif; }
 #root > .ls-page { width: 100%; }
+/* Writing: the same for writing.html (Inter, no body line-height) */
+body.wr-app { line-height: normal; font-family: 'Inter', sans-serif; }
+#root > .wr-page { width: 100%; }
 body:has(> #root > .shop-shell) .duel-modal { line-height: normal; }
 [data-theme="dark"] #root > .shop-shell .btn-ghost,
 [data-theme="dark"] body:has(> #root > .shop-shell) .duel-modal .btn-ghost { background: var(--surface); }
