@@ -31,6 +31,37 @@ const PAGES = {
   terms: { url: '/terms.html', ready: '.legal-wrap h2' },
   'ban-quyen': { url: '/ban-quyen.html', ready: '.legal-wrap h2' },
   404: { url: '/404.html', ready: '.notfound-title', noConsult: true },
+  about: { url: '/about.html', ready: '#teacher h2' },
+  contact: {
+    url: '/contact.html', ready: '.faq-item',
+    // one answer open at a time
+    extra: async (page) => {
+      const q = page.locator('.faq-question');
+      await q.nth(1).click();
+      await expect(page.locator('.faq-answer.open')).toHaveCount(1);
+      await expect(q.nth(1)).toHaveClass(/open/);
+      await q.nth(3).click();
+      await expect(page.locator('.faq-question.open')).toHaveCount(1);
+      await expect(q.nth(3)).toHaveClass(/open/);
+      await q.nth(3).click();
+      await expect(page.locator('.faq-answer.open')).toHaveCount(0);
+    },
+  },
+  courses: {
+    url: '/courses.html', ready: '.course-card', seo: '.section-title',
+    // the API is empty here: the fixed list, then the category filter
+    extra: async (page) => {
+      await expect(page.locator('#course-count-tag')).toHaveText('6 Khóa học');
+      await page.locator('.subnav-list a[data-filter="comm"]').click();
+      await expect(page.locator('.course-card:visible')).toHaveCount(2);
+      await expect(page.locator('.subnav-list a.active')).toHaveAttribute('data-filter', 'comm');
+      await page.locator('.subnav-list a[data-filter="speaking"]').click();
+      await expect(page.locator('.course-card:visible')).toHaveCount(1);
+      await expect(page.locator('.course-card:visible .course-cta a').first()).toHaveAttribute('href', 'contact.html?course=IELTS%20Speaking%20Chuy%C3%AAn%20S%C3%A2u');
+      await page.locator('.subnav-list a[data-filter="all"]').click();
+      await expect(page.locator('.course-card:visible')).toHaveCount(6);
+    },
+  },
 };
 const ONLY = (process.env.SITE_ONLY || '').split(',').filter(Boolean);
 const LIST = Object.entries(PAGES).filter(([k]) => !ONLY.length || ONLY.includes(k));
@@ -110,12 +141,22 @@ for (const [key, cfg] of LIST) {
     });
   }
 
+  // What search engines and link previews read: the page with JS off
+  test(`${key}: the HTML has the page without JavaScript`, async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.route(/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/, (r) => r.abort());
+    await page.goto(`http://localhost:${NEW_PORT}${cfg.url}`);
+    const sel = cfg.seo || cfg.ready;
+    await expect(page.locator(sel).first()).toBeVisible();
+    const off = await page.locator('main, section, .page-hero, .legal-wrap').allInnerTexts();
+    await ctx.close();
+    expect(off.join(' ').length).toBeGreaterThan(cfg.minText || 200);
+  });
+
   test(`${key}: menu, dark mode and the consult form work`, async ({ page }) => {
     const { log, errors } = await open(page, NEW_PORT, cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'course=IELTS%205.0%20%E2%86%92%206.0');
     await page.locator('html[data-hydrated="1"]').waitFor();
-    // the prerendered HTML is the page (no JS needed to read it)
-    const raw = fs.readFileSync(path.join(FRONTEND, key + '.html'), 'utf8');
-    expect(raw).toContain(await page.locator(cfg.ready).first().innerText());
     // phone menu
     await page.setViewportSize(PHONE);
     await page.locator('.nav-hamburger').click();
@@ -130,6 +171,7 @@ for (const [key, cfg] of LIST) {
     await expect(page.locator('.dark-toggle-icon').first()).toHaveText('☀️');
     await page.locator('.btn-dark-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    if (cfg.extra) await cfg.extra(page);
     // consult form, course picked from ?course=
     if (cfg.noConsult) { expect(errors).toEqual([]); return; }
     await page.evaluate(() => window.openConsultModal());

@@ -38,7 +38,6 @@ export default function ConsultModal() {
         setExtra((ex) => withCourse(ex, want));
         setF((x) => ({ ...x, course: courseValue(want) }));
       }
-      setTimeout(() => nameRef.current?.focus(), 50);
     };
     const off = onConsult(show);
     window.openConsultModal = show;
@@ -46,8 +45,12 @@ export default function ConsultModal() {
     return () => { off(); clearTimeout(timer.current); };
   }, []);
 
+  // focus the name box once the popup shows, not on a timer that could
+  // fire while someone is already typing in another box
+  useEffect(() => { if (open) nameRef.current?.focus(); }, [open]);
+
   const close = () => { setOpen(false); setResult(null); };
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const set = (k) => (e) => { const v = e.target.value; setF((x) => ({ ...x, [k]: v })); };
 
   const submit = async (e) => {
     e.preventDefault();

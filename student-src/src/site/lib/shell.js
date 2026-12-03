@@ -14,3 +14,12 @@ export function openConsult(course) {
 }
 
 export const api = () => window.AuthService?.API || 'https://englishwithdan.onrender.com/api';
+
+// <a href="#" …> that opens the consult form
+export const consultLink = (e) => { e.preventDefault(); openConsult(); };
+
+// A teacher/result photo that fails: a soft gradient instead (as before)
+export function imgFallback(e) {
+  e.currentTarget.style.background = 'linear-gradient(135deg,#dbeafe,#fce4e4)';
+  e.currentTarget.removeAttribute('src');
+}
