@@ -461,6 +461,15 @@ export function mindsetOverride(level) {
       ui: {},
       lessonExtra: function (l) { return renderImages(l) + renderPractice(l); },
       lessonList: lessonList,
+      // the sidebar's steps of the open lesson, in book order — a test opens
+      // in a new tab (engine sideSteps)
+      lessonSteps: function (l, exercises) {
+        return flowOf(l, exercises || []).map(function (f) {
+          return f.task
+            ? { task: { title: f.task.title, href: taskUrl(l, f.task), kind: f.task.kind, done: passed(f.task) } }
+            : { i: f.i };
+        });
+      },
       // exercises on one passage share a page, but never across a Reading /
       // Listening test that sits between them in the book
       pageBreak: function (l, i, exercises) {

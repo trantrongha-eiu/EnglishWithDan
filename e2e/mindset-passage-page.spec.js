@@ -238,9 +238,15 @@ test('M2 U2 Reading: two pages split by a Reading test, each part graded on its 
   await expect(page.locator('.ce-grp-fb').nth(0)).toContainText('100%');
   await expect(page.locator('.ce-grp-fb').nth(1)).toContainText('0%');
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'm2u02-partial.png'), fullPage: true });
-  // "Tiếp theo" leaves the page (to the Reading test between the two pages)
-  await page.locator('#t1-next').click();
-  await expect(page).toHaveURL(/\/app\/(reading|mindset-2)\?/);
+  // "Tiếp theo" = the Reading test between the two pages, in a NEW TAB
+  // (the course stays where it is, 2026-12-04)
+  if (/Reading/.test(await page.locator('#t1-next').innerText())) {
+    const [test2] = await Promise.all([page.waitForEvent('popup'), page.locator('#t1-next').click()]);
+    await expect(test2).toHaveURL(/\/app\/reading\?/);
+  } else {
+    await page.locator('#t1-next').click();
+  }
+  await expect(page).toHaveURL(/\/app\/mindset-2\?/);
   expect(errors).toEqual([]);
 });
 
@@ -261,9 +267,9 @@ test('"Bài tiếp theo" goes to the next Reading test even when it is already p
   for (const it of e1.items) await page.locator(`input[name="mc-${e1.code}-${it.id}"][value="${it.answer}"]`).check();
   await page.locator('#t1-submit').click();
   await expect(page.locator('#t1-next')).toContainText('Reading');
-  await page.locator('#t1-next').click();
-  await expect(page).toHaveURL(/\/app\/reading\?passageId=/);
-  const back = decodeURIComponent(new URL(page.url()).searchParams.get('returnTo'));
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('#t1-next').click()]);
+  await expect(tab).toHaveURL(/\/app\/reading\?passageId=/);
+  const back = decodeURIComponent(new URL(tab.url()).searchParams.get('returnTo'));
   expect(back).toBe('/app/mindset-2?lesson=M2-U05-L2&after=' + await passageIdOf('M2-U05-R1'));
   expect(errors).toEqual([]);
 });
@@ -292,7 +298,10 @@ test('"Bắt đầu" opens the Reading test when the book starts the lesson with
   const errors = await wire(page);
   await page.setViewportSize({ width: 1400, height: 1100 });
   await page.goto('/app/mindset-2?lesson=M2-U03-L2');
-  await page.locator('#cx-start').click();
-  await expect(page).toHaveURL(/\/app\/reading\?passageId=/);
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('#cx-start').click()]);
+  await expect(tab).toHaveURL(/\/app\/reading\?passageId=/);
+  // the course stays on the lesson; its outline lists the test as a step
+  await expect(page).toHaveURL(/lesson=M2-U03-L2/);
+  await expect(page.locator('#ce-side .ce-st.is-task').first()).toHaveAttribute('target', '_blank');
   expect(errors).toEqual([]);
 });

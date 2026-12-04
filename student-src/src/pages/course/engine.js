@@ -76,6 +76,33 @@ export function goHref(href, replace) {
   if (/^\/app(\/|$|\?)/.test(href) && window.ewsNavigate) { window.ewsNavigate(href.slice(4) || '/', replace ? { replace: true } : undefined); return; }
   if (replace) location.replace(href); else location.href = href;
 }
+// A Reading / Listening test (the site's exam UI) opens in a NEW TAB: the
+// course stays where the student left it (2026-12-04). Anything else → goHref.
+export function isTestHref(href) {
+  return /^\/app\/(reading|listening)(\/|\?|$)/.test(String(href || '')) ||
+    /^\/(reading|listening)(\.html)?(\/|\?|$)/.test(String(href || ''));
+}
+export function followHref(href) {
+  if (isTestHref(href)) {
+    var w = window.open(href, '_blank');
+    if (w) { try { w.opener = null; } catch (e) { /* cross-origin */ } return; }
+    // popup blocked → same tab, as before
+  }
+  goHref(href);
+}
+
+// ── lesson cache (whole SPA session, per login) ─────────────────────────
+// /wt1/lesson/:code answers are kept in memory: a lesson opened before (or
+// prefetched — hover in the sidebar, the next lesson on idle) shows at once
+// and is revalidated in the background (stale-while-revalidate).
+var LESSON_CACHE = new Map();
+var LESSON_INFLIGHT = {};
+function _userTag() {
+  var t = '';
+  try { t = (window.AuthService && window.AuthService.getToken && window.AuthService.getToken()) || ''; } catch (e) { t = ''; }
+  return String(t).slice(-16);
+}
+function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { return d; } }
 
 (function () {
   'use strict';
@@ -165,14 +192,35 @@ export function goHref(href, replace) {
     // next exercise and retry — a previous exercise's index must never bleed
     // into the next one.
     var state = { view: 'overview', overview: null, lesson: null, exercises: [], exIdx: 0, answered: false, timer: null, timeLeft: 0, _submitting: false, results: [], itemIdx: 0 };
-    var app = document.getElementById('app');
+    // Two-pane shell (2026-12-04): #app = .ce-shell → the course outline on
+    // the left (#ce-side: units → lessons → the open lesson's steps), the
+    // current screen on the right (#ce-main). `app` is the right pane — every
+    // view renders into it; `root` (#app) carries the course accent + width.
+    var root = document.getElementById('app');
+    var app = root, side = null, mbar = null;
+    if (root) {
+      root.classList.add('ce-has-side');
+      root.innerHTML =
+        '<div class="ce-shell">' +
+          '<aside class="ce-side" id="ce-side" aria-label="Mục lục khoá học"></aside>' +
+          '<div class="ce-side-scrim" id="ce-side-scrim"></div>' +
+          '<div class="ce-col">' +
+            '<button type="button" class="ce-mbar" id="ce-mbar" aria-controls="ce-side"><i class="fas fa-list-ul"></i><span class="ce-mbar-t">Mục lục</span><span class="ce-mbar-s" id="ce-mbar-s"></span></button>' +
+            '<div class="ce-main" id="ce-main"></div>' +
+          '</div>' +
+        '</div>';
+      side = document.getElementById('ce-side');
+      mbar = document.getElementById('ce-mbar');
+      app = document.getElementById('ce-main');
+      try { if (localStorage.getItem('ce-side-collapsed') === '1') root.classList.add('ce-side-collapsed'); } catch (e) { /* private mode */ }
+    }
     // E.stop() ran (the route left): a late API answer must not render, add
     // history entries over another page's, or start a timer.
     var stopped = false;
     function cePush(st, t, url) { if (!stopped) hPush(st, t, url); }
     function ceReplace(st, t, url) { if (!stopped) hReplace(st, t, url); }
     // per-course accent colour in css/course-ui.css
-    if (app) app.dataset.course = cfg.courseCode || '';
+    if (root) root.dataset.course = cfg.courseCode || '';
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -200,7 +248,25 @@ export function goHref(href, replace) {
     // ── pointer drag-and-drop (mouse + touch); one drag at a time. A floating
     //    clone tracks the pointer; the real node is moved into the drop zone on
     //    release. zoneSel = CSS selector matching valid drop targets.
+    //    2026-12-04: the page scrolls by itself while a chip is held near the
+    //    top/bottom edge (a blank far below the word bank used to be out of
+    //    reach), and a TAP (no movement) picks a chip up instead — then tap
+    //    a blank / group / the bank to put it there (Dnd.picked).
     var Dnd = {
+      picked: null, // { el, zoneSel, onDrop, root }
+      unpick: function () {
+        var p = Dnd.picked;
+        if (!p) return;
+        p.el.classList.remove('is-picked');
+        (p.root || document).querySelectorAll('.can-drop').forEach(function (z) { z.classList.remove('can-drop'); });
+        Dnd.picked = null;
+      },
+      pick: function (el, zoneSel, onDrop, root) {
+        Dnd.unpick();
+        Dnd.picked = { el: el, zoneSel: zoneSel, onDrop: onDrop, root: root };
+        el.classList.add('is-picked');
+        (root || document).querySelectorAll(zoneSel).forEach(function (z) { if (!z.contains(el)) z.classList.add('can-drop'); });
+      },
       // root (optional): only drop zones inside it count — a passage page
       // stacks several exercises, and a chip must not land in another one's.
       bind: function (el, zoneSel, onDrop, root) {
@@ -208,38 +274,95 @@ export function goHref(href, replace) {
           if (e.button != null && e.button > 0) return;
           e.preventDefault();
           var r = el.getBoundingClientRect();
-          var fl = el.cloneNode(true);
-          fl.classList.add('t1-dnd-float');
-          fl.style.width = r.width + 'px';
-          fl.style.left = r.left + 'px';
-          fl.style.top = r.top + 'px';
-          document.body.appendChild(fl);
-          el.classList.add('is-dragging');
-          var dx = e.clientX - r.left, dy = e.clientY - r.top, over = null;
+          var x0 = e.clientX, y0 = e.clientY, lastX = e.clientX, lastY = e.clientY;
+          var fl = null, over = null, raf = 0, moved = false;
+          var dx = e.clientX - r.left, dy = e.clientY - r.top;
           try { el.setPointerCapture(e.pointerId); } catch (x) { /* older Safari */ }
-          function mv(ev) {
-            ev.preventDefault();
-            fl.style.left = (ev.clientX - dx) + 'px';
-            fl.style.top = (ev.clientY - dy) + 'px';
-            var u = document.elementFromPoint(ev.clientX, ev.clientY);
+          function startDrag() {
+            moved = true;
+            Dnd.unpick();
+            fl = el.cloneNode(true);
+            fl.classList.add('t1-dnd-float');
+            fl.style.width = r.width + 'px';
+            document.body.appendChild(fl);
+            el.classList.add('is-dragging');
+          }
+          function hitTest() {
+            var u = document.elementFromPoint(lastX, lastY);
             var z = u && u.closest(zoneSel);
             if (z && root && !root.contains(z)) z = null;
             if (z !== over) { if (over) over.classList.remove('over'); if (z) z.classList.add('over'); over = z; }
           }
-          function up(ev) {
+          // edge auto-scroll: the closer to the edge, the faster
+          function edgeSpeed() {
+            var top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 64) + 40;
+            var bot = window.innerHeight - 56;
+            if (lastY < top) return -Math.min(22, Math.ceil((top - lastY) / 3));
+            if (lastY > bot) return Math.min(22, Math.ceil((lastY - bot) / 3));
+            return 0;
+          }
+          function tick() {
+            raf = 0;
+            if (!fl) return;
+            var v = edgeSpeed();
+            if (v) { window.scrollBy(0, v); hitTest(); raf = requestAnimationFrame(tick); }
+          }
+          function mv(ev) {
+            ev.preventDefault();
+            lastX = ev.clientX; lastY = ev.clientY;
+            if (!moved) {
+              if (Math.abs(lastX - x0) + Math.abs(lastY - y0) < 6) return;
+              startDrag();
+            }
+            fl.style.left = (lastX - dx) + 'px';
+            fl.style.top = (lastY - dy) + 'px';
+            hitTest();
+            if (!raf && edgeSpeed()) raf = requestAnimationFrame(tick);
+          }
+          function up() {
             el.removeEventListener('pointermove', mv);
             el.removeEventListener('pointerup', up);
-            el.removeEventListener('pointercancel', up);
+            el.removeEventListener('pointercancel', cancel);
+            if (raf) { cancelAnimationFrame(raf); raf = 0; }
+            if (!moved) { tap(); return; }
             fl.remove();
             el.classList.remove('is-dragging');
             if (over) { over.classList.remove('over'); onDrop(el, over); }
           }
+          function cancel() {
+            if (moved) { up(); return; }
+            el.removeEventListener('pointermove', mv);
+            el.removeEventListener('pointerup', up);
+            el.removeEventListener('pointercancel', cancel);
+          }
+          // A tap: with another chip picked and this one sitting in a drop
+          // zone → put the picked chip there (swap); else pick / unpick this.
+          function tap() {
+            var p = Dnd.picked;
+            if (p && p.el === el) { Dnd.unpick(); return; }
+            if (p && p.root === root) {
+              var z = el.parentElement && el.parentElement.closest(p.zoneSel);
+              var isPool = z && /(^|\s)t1-(cat|gap|match)-pool(\s|$)/.test(z.className);
+              if (z && !isPool && (!root || root.contains(z))) { var pp = p; Dnd.unpick(); pp.onDrop(pp.el, z); return; }
+            }
+            Dnd.pick(el, zoneSel, onDrop, root);
+          }
           el.addEventListener('pointermove', mv);
           el.addEventListener('pointerup', up);
-          el.addEventListener('pointercancel', up);
+          el.addEventListener('pointercancel', cancel);
         });
       }
     };
+    // Tap on an empty blank / group / the bank with a chip picked → drop it.
+    function onPickTap(e) {
+      var p = Dnd.picked;
+      if (!p) return;
+      if (e.target.closest('.t1-chip')) return; // chips handle their own taps
+      var z = e.target.closest(p.zoneSel);
+      if (z && (!p.root || p.root.contains(z))) { Dnd.unpick(); p.onDrop(p.el, z); return; }
+      if (!e.target.closest('button,a,input,textarea')) Dnd.unpick();
+    }
+    if (app) app.addEventListener('click', onPickTap);
 
     // Engine API handed to cfg.setup / cfg.onBeforeRender / type plugins.
     var E = {
@@ -248,31 +371,322 @@ export function goHref(href, replace) {
       recordResult: _recordResult, nextExercise: nextExercise, retryExercise: retryExercise,
     };
 
-    function render() {
+    // quiet: a background refresh of the same screen — no entrance animation.
+    function render(quiet) {
       if (stopped) return;
       stopTimer();
       if (cfg.onBeforeRender) cfg.onBeforeRender(E);
+      Dnd.picked = null;
       document.querySelectorAll('.t1-dnd-float').forEach(function (f) { f.remove(); });
       if (window.WbwDrill) document.querySelectorAll('[data-wbw-host]').forEach(function (h) { window.WbwDrill.unmount(h); });
       // exercise view has the history column on the left → a wider page
-      app.classList.toggle('ce-wide', state.view === 'exercise');
+      root.classList.toggle('ce-wide', state.view === 'exercise');
+      app.dataset.view = state.view;
       if (state.view === 'overview') { app.innerHTML = renderOverview(); bindOverview(); }
       else if (state.view === 'lesson') { app.innerHTML = renderLesson(); bindLesson(); }
       else if (state.view === 'exercise') { app.innerHTML = renderExercise(); bindExercise(); }
+      renderSide();
       // Replay the entrance animation on every navigation, not just once on
       // load — removing then re-adding the class (with a reflow in between,
       // since a class re-added on the same tick is a no-op to the CSS engine)
       // restarts the CSS animation each time.
       app.classList.remove('t1-view-anim');
+      if (quiet === true) return;
       void app.offsetWidth;
       app.classList.add('t1-view-anim');
     }
+    // Same screen, fresh data: keep the scroll position and any open
+    // <details> (theory cards, the key-language box) where they were.
+    function rerenderQuiet() {
+      var y = window.scrollY;
+      var openIdx = [];
+      app.querySelectorAll('details').forEach(function (d, i) { if (d.open) openIdx.push(i); });
+      render(true);
+      var ds = app.querySelectorAll('details');
+      openIdx.forEach(function (i) { if (ds[i]) ds[i].open = true; });
+      window.scrollTo(0, y);
+    }
+    function mainLoading() {
+      app.dataset.view = 'loading';
+      app.innerHTML = '<div class="ce-skel" aria-busy="true" aria-label="Đang tải">' +
+        '<div class="ce-skel-b" style="height:118px"></div>' +
+        '<div class="ce-skel-b" style="height:64px;width:72%"></div>' +
+        '<div class="ce-skel-b" style="height:54px"></div><div class="ce-skel-b" style="height:54px"></div><div class="ce-skel-b" style="height:54px"></div>' +
+        '</div>';
+    }
+
+    // ── SIDEBAR (course outline) ──────────────────────────────────────
+    var SIDE_MOD_KEY = 'ce-side-mods:' + cfg.courseCode;
+    var sideOpenMods = (function () {
+      try { var v = JSON.parse(localStorage.getItem(SIDE_MOD_KEY) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+    })();
+    var sideActiveShown = null; // lesson code whose module was last auto-opened
+    var sideScrolledFor = null; // … and the one last scrolled into view
+    function lessonIcon(l, m) {
+      if (l.done) return '<i class="fas fa-check"></i>';
+      if (!l.unlocked) return l.needsTestCode ? '🎫' : '<i class="fas fa-lock"></i>';
+      return String(m.lessons.indexOf(l) + 1);
+    }
+    // The open lesson's steps: its exercises, or the course's own order
+    // (cfg.lessonSteps — Mindset slots its Reading/Listening tests in).
+    function sideSteps() {
+      var l = state.lesson, exs = state.exercises || [];
+      var steps = null;
+      try { steps = cfg.lessonSteps ? cfg.lessonSteps(l, exs) : null; } catch (e) { steps = null; }
+      if (!steps) steps = exs.map(function (ex, i) { return { i: i }; });
+      var curR = state.view === 'exercise' ? pageRange(state.exIdx) : null;
+      var n = 0;
+      return '<ol class="ce-ss">' + steps.map(function (s) {
+        n++;
+        if (s.task) {
+          var t = s.task;
+          return '<li><a class="ce-st is-task' + (t.done ? ' is-done' : '') + '" href="' + esc(t.href) + '" target="_blank" rel="noopener" title="Mở ở tab mới">' +
+            '<span class="ce-st-ic">' + (t.done ? '<i class="fas fa-check"></i>' : '<i class="fas ' + (t.kind === 'listening' ? 'fa-headphones' : 'fa-book-open') + '"></i>') + '</span>' +
+            '<span class="ce-st-t">' + esc(t.title) + '</span><i class="fas fa-arrow-up-right-from-square ce-st-ext"></i></a></li>';
+        }
+        var ex = exs[s.i];
+        if (!ex) return '';
+        var done = E.exDone(ex);
+        var cur = curR && s.i >= curR[0] && s.i <= curR[1];
+        return '<li><button type="button" class="ce-st' + (done ? ' is-done' : '') + (cur ? ' is-cur' : '') + '" data-act="ex" data-i="' + s.i + '"' + (cur ? ' aria-current="step"' : '') + '>' +
+          '<span class="ce-st-ic">' + (done ? '<i class="fas fa-check"></i>' : n) + '</span>' +
+          '<span class="ce-st-t">' + esc(ex.title || TYPE_LABEL[ex.type] || ex.type) + '</span></button></li>';
+      }).join('') + '</ol>';
+    }
+    function renderSide() {
+      if (!side) return;
+      var d = state.overview;
+      var list = side.querySelector('.ce-side-list');
+      var keep = list ? list.scrollTop : 0;
+      var activeCode = (state.view === 'lesson' || state.view === 'exercise' || state.view === 'done') && state.lesson ? state.lesson.code : null;
+      var nx = d ? nextLesson(d) : null;
+      var nLes = 0, doneLes = 0;
+      var mods = ((d && d.modules) || []).map(function (m, mi) {
+        var ls = m.lessons || [];
+        var doneL = ls.filter(function (x) { return x.done; }).length;
+        nLes += ls.length; doneLes += doneL;
+        var hasActive = activeCode && ls.some(function (x) { return x.code === activeCode; });
+        // the active lesson's unit opens itself (once per lesson change);
+        // otherwise what the student left open, first visit = the next lesson's
+        if (hasActive && sideActiveShown !== activeCode) sideOpenMods[m.code] = 1;
+        var open = sideOpenMods[m.code] != null ? !!sideOpenMods[m.code]
+          : (nx ? nx.module.code === m.code : mi === 0);
+        var lessons = ls.map(function (l) {
+          var isAct = l.code === activeCode;
+          var isNext = !!(nx && nx.lesson.code === l.code);
+          var meta = (isAct && state.exercises ? state.exercises.filter(E.exDone).length : l.doneCount) + '/' + l.exerciseCount + ' bài' +
+            (l.practiceCount ? ' + ' + l.practiceCount + (l.practiceKind === 'listening' ? ' Listening' : l.practiceKind === 'reading' ? ' Reading' : ' R/L') : '') +
+            (l.durationMinutes ? ' · ' + l.durationMinutes + '′' : '');
+          return '<li class="ce-sl-li">' +
+            '<button type="button" class="ce-sl' + (isAct ? ' is-active' : '') + (l.done ? ' is-done' : '') + (l.unlocked ? '' : ' is-locked') + (isNext ? ' is-next' : '') +
+              '" data-act="lesson" data-code="' + esc(l.code) + '"' + (l.unlocked ? '' : ' data-locked="1"') + (l.needsTestCode ? ' data-needs-code="1"' : '') +
+              (isAct ? ' aria-current="page"' : '') + '>' +
+              '<span class="ce-sl-ic">' + lessonIcon(l, m) + '</span>' +
+              '<span class="ce-sl-b"><span class="ce-sl-t">' + esc(l.title) + (l.isTest ? ' <span class="t1-tag">Kiểm tra</span>' : '') + '</span>' +
+              '<span class="ce-sl-m">' + meta + (isNext && !isAct ? ' · <b>Học tiếp</b>' : '') + '</span></span>' +
+            '</button>' +
+            (isAct && state.lesson && state.exercises ? sideSteps() : '') +
+          '</li>';
+        }).join('');
+        return '<section class="ce-sm' + (open ? ' is-open' : '') + (hasActive ? ' has-active' : '') + '" data-mod="' + esc(m.code) + '">' +
+          '<button type="button" class="ce-sm-h" data-act="mod" aria-expanded="' + open + '">' +
+            '<span class="ce-sm-hb">' + (m.titleEn ? '<span class="ce-sm-en">' + esc(m.titleEn) + '</span>' : '') +
+            '<span class="ce-sm-t">' + esc(m.title) + '</span></span>' +
+            '<span class="ce-sm-c">' + doneL + '/' + ls.length + '</span><i class="fas fa-chevron-down ce-sm-caret"></i>' +
+          '</button>' +
+          '<ul class="ce-sm-body">' + lessons + '</ul></section>';
+      }).join('');
+      if (activeCode) sideActiveShown = activeCode;
+      var pct = nLes ? Math.round(doneLes / nLes * 100) : 0;
+      side.innerHTML =
+        '<div class="ce-side-top">' +
+          '<button type="button" class="ce-side-home' + (state.view === 'overview' ? ' is-active' : '') + '" data-act="home" title="Tổng quan khoá học">' +
+            '<span class="ce-side-title">' + esc(String(cfg.title || '').replace(/<[^>]*>/g, '')) + '</span>' +
+            '<span class="ce-side-sub">' + (nLes ? doneLes + '/' + nLes + ' buổi đã xong' : 'Tổng quan khoá học') + '</span>' +
+          '</button>' +
+          '<button type="button" class="ce-side-x" data-act="collapse" title="Ẩn mục lục" aria-label="Ẩn mục lục"><i class="fas fa-angles-left"></i></button>' +
+          (nLes ? '<div class="ce-side-prog"><span style="width:' + pct + '%"></span></div>' : '') +
+        '</div>' +
+        '<nav class="ce-side-list">' + (d ? mods : '<div class="ce-skel" style="padding:12px"><div class="ce-skel-b" style="height:40px"></div><div class="ce-skel-b" style="height:40px"></div><div class="ce-skel-b" style="height:40px"></div></div>') + '</nav>';
+      var nl = side.querySelector('.ce-side-list');
+      nl.scrollTop = keep;
+      // keep the open lesson in sight
+      var act = side.querySelector('.ce-sl.is-active');
+      if (act && sideScrolledFor !== activeCode) {
+        sideScrolledFor = activeCode;
+        var lr = act.getBoundingClientRect(), cr = nl.getBoundingClientRect();
+        if (lr.top < cr.top || lr.bottom > cr.bottom) nl.scrollTop += lr.top - cr.top - 60;
+      }
+      if (mbar) {
+        var s = document.getElementById('ce-mbar-s');
+        if (s) s.textContent = state.lesson && activeCode ? state.lesson.title : '';
+      }
+    }
+    function saveSideMods() { try { localStorage.setItem(SIDE_MOD_KEY, JSON.stringify(sideOpenMods)); } catch (e) { /* private mode */ } }
+    function closeDrawer() { if (root) root.classList.remove('ce-side-open'); }
+    function setCollapsed(on) {
+      if (!root) return;
+      var mobile = window.matchMedia && window.matchMedia('(max-width: 1023px)').matches;
+      if (mobile) { root.classList.toggle('ce-side-open', !on); return; }
+      root.classList.toggle('ce-side-collapsed', on);
+      try { localStorage.setItem('ce-side-collapsed', on ? '1' : '0'); } catch (e) { /* private mode */ }
+    }
+    function lessonGo(code, needsCode, locked) {
+      if (needsCode) { openTestCodeModal(code); return; }
+      if (locked) { openTestCodeModal(code, 'locked'); return; }
+      if (state.lesson && state.lesson.code === code && state.view === 'lesson') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      openLesson(code);
+    }
+    function onSideClick(e) {
+      var b = e.target.closest('[data-act]');
+      if (!b || !side.contains(b)) { if (e.target.closest('a.ce-st')) closeDrawer(); return; }
+      var act = b.dataset.act;
+      if (act === 'mod') {
+        var sec = b.closest('.ce-sm');
+        var open = !sec.classList.contains('is-open');
+        sec.classList.toggle('is-open', open);
+        b.setAttribute('aria-expanded', String(open));
+        sideOpenMods[sec.dataset.mod] = open ? 1 : 0;
+        saveSideMods();
+        return;
+      }
+      if (act === 'collapse') { setCollapsed(true); return; }
+      closeDrawer();
+      if (act === 'home') { stopTimer(); goOverview(); window.scrollTo(0, 0); return; }
+      if (act === 'lesson') { stopTimer(); lessonGo(b.dataset.code, b.dataset.needsCode === '1', b.dataset.locked === '1'); return; }
+      if (act === 'ex') {
+        var i = +b.dataset.i;
+        if (state.view === 'exercise') {
+          var pr = pageRange(state.exIdx);
+          if (i >= pr[0] && i <= pr[1]) return;
+        }
+        stopTimer();
+        openExerciseAt(i);
+      }
+    }
+    // hover / focus a lesson in the outline → fetch it before the click
+    var hoverT = null;
+    function onSideHover(e) {
+      var b = e.target.closest && e.target.closest('.ce-sl[data-code]');
+      if (!b || b.dataset.locked || b.dataset.needsCode) return;
+      clearTimeout(hoverT);
+      hoverT = setTimeout(function () { prefetchLesson(b.dataset.code); }, 90);
+    }
+    if (side) {
+      side.addEventListener('click', onSideClick);
+      side.addEventListener('pointerover', onSideHover);
+      side.addEventListener('focusin', onSideHover);
+      side.addEventListener('pointerout', function () { clearTimeout(hoverT); });
+    }
+    if (mbar) mbar.addEventListener('click', function () {
+      var mobile = window.matchMedia && window.matchMedia('(max-width: 1023px)').matches;
+      if (mobile) root.classList.toggle('ce-side-open');
+      else setCollapsed(false);
+    });
+    var scrim = document.getElementById('ce-side-scrim');
+    if (scrim) scrim.addEventListener('click', closeDrawer);
+    function onEsc(e) { if (e.key === 'Escape' && root && root.classList.contains('ce-side-open')) closeDrawer(); }
+    document.addEventListener('keydown', onEsc);
+
+    // ── lesson data: cache + prefetch + background refresh ────────────
+    function lessonKey(code) { return _userTag() + '|' + cfg.courseCode + '|' + code; }
+    function fetchLesson(code) {
+      var k = lessonKey(code);
+      if (LESSON_INFLIGHT[k]) return LESSON_INFLIGHT[k];
+      var p = api('/wt1/lesson/' + encodeURIComponent(code)).then(function (d) {
+        LESSON_CACHE.set(k, { data: d, t: Date.now() });
+        // keep the cache small: the 40 most recent lessons
+        if (LESSON_CACHE.size > 40) LESSON_CACHE.delete(LESSON_CACHE.keys().next().value);
+        return d;
+      });
+      LESSON_INFLIGHT[k] = p;
+      var clear = function () { delete LESSON_INFLIGHT[k]; };
+      p.then(clear, clear);
+      return p;
+    }
+    function prefetchLesson(code) {
+      if (!code || stopped) return;
+      if (LESSON_CACHE.has(lessonKey(code))) return;
+      fetchLesson(code).catch(function () { /* prefetch only */ });
+    }
+    function whenIdle(fn) {
+      if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 2500 });
+      else setTimeout(fn, 900);
+    }
+    // the open lesson's successor in course order (unlocked) — likely next click
+    function lessonAfter(code) {
+      var mods = (state.overview && state.overview.modules) || [];
+      var flat = [];
+      mods.forEach(function (m) { (m.lessons || []).forEach(function (l) { flat.push(l); }); });
+      for (var i = 0; i < flat.length - 1; i++) if (flat[i].code === code) return flat[i + 1].unlocked && !flat[i + 1].needsTestCode ? flat[i + 1] : null;
+      return null;
+    }
+    function attemptSig(lesson, exs) {
+      try {
+        return JSON.stringify((exs || []).map(function (e) { return [e.code, e.lastAttempt || null]; })) +
+          JSON.stringify(((lesson && lesson.practiceLinks) || []).map(function (p) { return p.result || null; }));
+      } catch (e) { return String(Math.random()); }
+    }
+    // Fetch the lesson again and fold the fresh scores / done states in —
+    // never swapping the exercise objects under an exercise in progress.
+    function revalidateLesson(code) {
+      fetchLesson(code).then(function (d) {
+        if (stopped || !state.lesson || state.lesson.code !== code) return;
+        d = _clone(d);
+        var fresh = d.exercises || [];
+        var before = attemptSig(state.lesson, state.exercises);
+        var same = fresh.length === state.exercises.length && state.exercises.every(function (e, i) { return fresh[i].code === e.code; });
+        if (!same) {
+          if (state.view !== 'lesson') return;
+          state.lesson = d.lesson; state.exercises = fresh;
+          rerenderQuiet();
+          return;
+        }
+        state.lesson = d.lesson;
+        state.exercises.forEach(function (e, i) { e.lastAttempt = fresh[i].lastAttempt; });
+        if (attemptSig(state.lesson, state.exercises) === before) return;
+        if (state.view === 'lesson') rerenderQuiet(); else renderSide();
+        refreshOverview();
+      }).catch(function () { /* keep what is shown */ });
+    }
+    // overview counts for the outline / overview screen, in the background
+    var ovTimer = null;
+    function refreshOverview() {
+      clearTimeout(ovTimer);
+      ovTimer = setTimeout(function () {
+        api(cfg.overviewPath).then(function (d) {
+          if (stopped) return;
+          state.overview = d; saveOvCache(d);
+          if (state.view === 'overview') rerenderQuiet(); else renderSide();
+        }).catch(function () {});
+      }, 250);
+    }
+    // overview for an instant first paint on the next visit (this browser)
+    function ovCacheKey() { return 'ce-ov:' + cfg.courseCode + ':' + _userTag(); }
+    function saveOvCache(d) { try { localStorage.setItem(ovCacheKey(), JSON.stringify(d)); } catch (e) { /* full / private */ } }
+    function readOvCache() { try { return JSON.parse(localStorage.getItem(ovCacheKey()) || 'null'); } catch (e) { return null; } }
+    // Back from a test tab (or any other tab): pick up the new results
+    var hiddenAt = 0;
+    function onVis() {
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      if (!hiddenAt || Date.now() - hiddenAt < 2000) return;
+      hiddenAt = 0;
+      if (state.lesson && (state.view === 'lesson' || state.view === 'exercise')) revalidateLesson(state.lesson.code);
+      else if (state.view === 'overview') refreshOverview();
+    }
+    document.addEventListener('visibilitychange', onVis);
 
     // ── OVERVIEW ──────────────────────────────────────────────────────
     async function loadOverview() {
-      app.innerHTML = '<div style="text-align:center;padding:48px"><div class="t1-spinner"></div></div>';
+      // Instant first paint from this browser's copy of the overview; the
+      // fresh one replaces it as soon as it arrives (refreshOverview).
+      var cachedOv = !state.overview ? readOvCache() : null;
+      if (!state.overview && !cachedOv) mainLoading();
       try {
-        var d = await api(cfg.overviewPath);
+        var d;
+        if (cachedOv) { d = cachedOv; refreshOverview(); }
+        else { d = await api(cfg.overviewPath); saveOvCache(d); }
+        if (stopped) return;
         state.overview = d;
         // Clean path /…/:lesson (a _redirects 200 rewrite to this same file) —
         // same additive pattern as reading-v2.js/listening.html's
@@ -286,6 +700,9 @@ export function goHref(href, replace) {
         state.view = 'overview';
         ceReplace({ view: 'overview' }, '', location.href);
         render();
+        // the lesson a student is most likely to open next
+        var nxl = nextLesson(d);
+        if (nxl) whenIdle(function () { prefetchLesson(nxl.lesson.code); });
       } catch (e) {
         if (e && e.body && e.body.code === 'PLAN_REQUIRED') { renderPaywall(); return; }
         app.innerHTML = '<p style="text-align:center;color:#dc2626;padding:40px">Lỗi tải dữ liệu. Thử tải lại trang.</p>';
@@ -398,10 +815,46 @@ export function goHref(href, replace) {
         '</div></div>' +
         (!isPremium() ? '<div class="t1-premium"><div style="font-size:22px">⭐</div><div class="t"><b>Nâng cấp Premium để luyện tập không giới hạn</b><span>' + cfg.premiumBlurb + '</span></div><button onclick="if(window.openUpgradeModal)window.openUpgradeModal()">Upgrade Premium</button></div>' : '') +
         progressCard +
+        // wide screens: the outline is the sidebar → one card per unit here;
+        // phones: the full module list as before (the sidebar is a drawer)
+        unitGrid(d, nx) +
+        '<div class="ce-ov-mods">' +
         (nMod > 1 ? '<div class="cx-mod-tools"><span>Nội dung khoá học</span><button type="button" class="cx-link" id="cx-toggle-all"></button></div>' : '') +
-        mods;
+        mods + '</div>';
+    }
+    // Unit cards of the overview (wide screens): progress + one click into
+    // the unit's next lesson (or its first, to review).
+    function unitTarget(m) {
+      var ls = (m.lessons || []).filter(function (l) { return l.unlocked && !l.needsTestCode; });
+      var todo = ls.filter(function (l) { return !l.done && l.exerciseCount > 0; })[0];
+      return todo || ls[0] || (m.lessons || [])[0] || null;
+    }
+    function unitGrid(d, nx) {
+      var mods = (d && d.modules) || [];
+      if (!mods.length) return '';
+      return '<div class="ce-ov-units"><div class="cx-mod-tools"><span>Nội dung khoá học</span><span class="ce-ov-hint"><i class="fas fa-arrow-left"></i> chọn buổi ở mục lục bên trái</span></div>' +
+        '<div class="ce-units">' + mods.map(function (m, mi) {
+          var ls = m.lessons || [];
+          var doneL = ls.filter(function (x) { return x.done; }).length;
+          var pct = ls.length ? Math.round(doneL / ls.length * 100) : 0;
+          var t = unitTarget(m);
+          var isNow = !!(nx && nx.module.code === m.code);
+          var modCls = cfg.moduleClass ? cfg.moduleClass(m, mi) : 'acc' + ((mi % 5) + 1);
+          var cta = !t ? '' : (doneL === ls.length && ls.length ? 'Ôn lại' : isNow ? 'Học tiếp' : (doneL ? 'Tiếp tục' : 'Bắt đầu'));
+          return '<button type="button" class="ce-unit ' + modCls + (isNow ? ' is-now' : '') + (doneL === ls.length && ls.length ? ' is-done' : '') + '"' +
+            (t ? ' data-code="' + esc(t.code) + '"' + (t.unlocked ? '' : ' data-locked="1"') + (t.needsTestCode ? ' data-needs-code="1"' : '') : ' disabled') + '>' +
+            (m.titleEn ? '<span class="ce-unit-en">' + esc(m.titleEn) + '</span>' : '') +
+            '<span class="ce-unit-t">' + esc(m.title) + '</span>' +
+            '<span class="ce-unit-p"><span class="cx-mod-bar"><span style="width:' + pct + '%"></span></span>' + doneL + '/' + ls.length + ' buổi</span>' +
+            (cta ? '<span class="ce-unit-go">' + cta + ' <i class="fas fa-arrow-right"></i></span>' : '') +
+          '</button>';
+        }).join('') + '</div></div>';
     }
     function bindOverview() {
+      document.querySelectorAll('#app .ce-unit[data-code]').forEach(function (b) {
+        b.addEventListener('click', function () { lessonGo(b.dataset.code, b.dataset.needsCode === '1', b.dataset.locked === '1'); });
+        b.addEventListener('pointerenter', function () { if (!b.dataset.locked && !b.dataset.needsCode) prefetchLesson(b.dataset.code); });
+      });
       var hb = document.getElementById('t1-course-hist');
       if (hb && WT1History) hb.addEventListener('click', function () { WT1History.openCourse(); });
       var sub = document.querySelector('#app .pf-hero-sub');
@@ -429,19 +882,31 @@ export function goHref(href, replace) {
           openLesson(el.dataset.code);
         }
         el.addEventListener('click', go);
+        if (!el.dataset.locked && !el.dataset.needsCode) el.addEventListener('pointerenter', function () { prefetchLesson(el.dataset.code); });
         el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       });
     }
 
     // ── LESSON ────────────────────────────────────────────────────────
+    var openSeq = 0;
     async function openLesson(code, exCode, fromUrl, fromCleanPath) {
-      app.innerHTML = '<div style="text-align:center;padding:48px"><div class="t1-spinner"></div></div>';
+      var seq = ++openSeq;
+      var cached = LESSON_CACHE.get(lessonKey(code));
+      // cached → shown at once, refreshed behind it (unless just fetched)
+      if (!cached) { mainLoading(); window.scrollTo(0, 0); }
       try {
-        var d = await api('/wt1/lesson/' + encodeURIComponent(code));
+        var d = _clone(cached ? cached.data : await fetchLesson(code));
+        if (stopped || seq !== openSeq) return; // another lesson was clicked meanwhile
+        if (cached && Date.now() - cached.t > 4000) revalidateLesson(code);
+        var nxt = lessonAfter(code);
+        if (nxt) whenIdle(function () { prefetchLesson(nxt.code); });
+        var sameLesson = state.lesson && state.lesson.code === code;
         state.lesson = d.lesson;
         state.exercises = d.exercises || [];
-        state.results = [];
+        // reopening the lesson in progress keeps this visit's results
+        if (!sameLesson) state.results = [];
         state.itemIdx = 0;
+        window.scrollTo(0, 0);
         var url = cfg.pagePath + '?lesson=' + code;
         if (exCode) {
           var i = state.exercises.findIndex(function (e) { return e.code === exCode; });
@@ -459,6 +924,7 @@ export function goHref(href, replace) {
         }
         render();
       } catch (e) {
+        if (stopped || seq !== openSeq) return;
         var errCode = e && e.body && e.body.code;
         if (errCode === 'PLAN_REQUIRED') { renderPaywall(); return; }
         if (errCode === 'TEST_CODE_REQUIRED') {
@@ -478,7 +944,7 @@ export function goHref(href, replace) {
       if (state.overview) {
         render();
         // refresh in background so lesson progress counts are up to date
-        api(cfg.overviewPath).then(function (d) { state.overview = d; render(); }).catch(function () {});
+        refreshOverview();
       } else {
         loadOverview();
       }
@@ -496,7 +962,12 @@ export function goHref(href, replace) {
     // Right-hand status of an exercise card: last score / waiting / open.
     function exStatus(ex) {
       var la = ex.lastAttempt;
-      if (!exDone(ex)) return '<i class="fas fa-chevron-right cx-chev"></i>';
+      if (!exDone(ex)) {
+        // done in this visit, the server's copy not refreshed yet
+        var r = state.results.find(function (x) { return x.code === ex.code; });
+        if (!r) return '<i class="fas fa-chevron-right cx-chev"></i>';
+        la = { score: r.kind === 'objective' ? r.score : null };
+      }
       if (la.pendingReview) return '<span class="cx-pill wait">⏳ Chờ GV</span>';
       if (la.score != null && OBJECTIVE[ex.type]) {
         var s = Math.round(la.score);
@@ -507,10 +978,10 @@ export function goHref(href, replace) {
     function renderLesson() {
       var l = state.lesson || {};
       var n = state.exercises.length;
-      var doneN = state.exercises.filter(exDone).length;
-      var firstTodo = state.exercises.findIndex(function (e) { return !exDone(e); });
+      var doneN = state.exercises.filter(E.exDone).length;
+      var firstTodo = state.exercises.findIndex(function (e) { return !E.exDone(e); });
       var cards = state.exercises.map(function (ex, i) {
-        var done = exDone(ex);
+        var done = E.exDone(ex);
         var plug = TYPES[ex.type];
         var card = (plug && plug.card) ? plug.card(ex) : null;
         var cls = card ? card.cls : '';
@@ -571,7 +1042,7 @@ export function goHref(href, replace) {
         // not an exercise of this page (Mindset: a Reading/Listening test)
         var go = null;
         try { go = cfg.lessonStart ? cfg.lessonStart(state.lesson, state.exercises) : null; } catch (e) { go = null; }
-        if (go && go.href) { goHref(go.href); return; }
+        if (go && go.href) { followHref(go.href); return; }
         openExerciseAt(+st.dataset.i || 0);
       });
       document.querySelectorAll('.t1-ex-card').forEach(function (el) {
@@ -623,6 +1094,9 @@ export function goHref(href, replace) {
     E.pageRange = pageRange;
     E.exDone = function (ex) { return exDone(ex) || state.results.some(function (r) { return r.code === (ex && ex.code); }); };
     function _recordResult(e) {
+      // the cached copy of this lesson is out of date now → refresh on reopen
+      var ck = state.lesson && LESSON_CACHE.get(lessonKey(state.lesson.code));
+      if (ck) ck.t = 0;
       var i = state.results.findIndex(function (x) { return x.code === e.code; }); if (i >= 0) state.results[i] = e; else state.results.push(e);
       // the attempt is saved server-side by now — show it in the history column
       if (WT1History && WT1History.refreshSide) WT1History.refreshSide();
@@ -1484,7 +1958,7 @@ export function goHref(href, replace) {
       fb.innerHTML = body + feedbackActions(last, nx);
       fb.classList.remove('hidden'); fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       document.getElementById('t1-next').addEventListener('click', nx
-        ? function () { stopTimer(); goHref(nx.href); }
+        ? function () { stopTimer(); followHref(nx.href); }
         : nextExercise);
       document.getElementById('t1-retry').addEventListener('click', retryExercise);
     }
@@ -1637,10 +2111,13 @@ export function goHref(href, replace) {
       window.scrollTo(0, 0);
     }
     function goToLesson() {
-      stopTimer(); state.view = 'lesson';
+      stopTimer(); state.view = 'lesson'; state.itemIdx = 0;
       cePush({ view: 'lesson', lesson: state.lesson.code }, '', cfg.pagePath + '?lesson=' + state.lesson.code);
-      // reload lesson so done-state refreshes
-      openLesson(state.lesson.code, null, true);
+      // the lesson is already here: show it at once (this visit's results
+      // count as done — E.exDone), then fold in the server's scores
+      render();
+      window.scrollTo(0, 0);
+      revalidateLesson(state.lesson.code);
     }
     function renderLessonDone() { finishLesson(); return ''; }
     // Best-effort — re-fetches the overview to see whether finishing this
@@ -1667,7 +2144,9 @@ export function goHref(href, replace) {
     async function finishLesson() {
       stopTimer();
       state.view = 'done';
-      app.classList.remove('ce-wide');
+      root.classList.remove('ce-wide');
+      app.dataset.view = 'done';
+      renderSide();
       var lessonCode = state.lesson && state.lesson.code;
       if (lessonCode) _notifyIfNextLessonUnlocked(lessonCode);
       var doneNx = null;
@@ -1680,7 +2159,7 @@ export function goHref(href, replace) {
           results: state.results,
           onRetry: function () { state.results = []; state.exIdx = 0; state.view = 'exercise'; render(); },
           doneLabel: doneNx && doneNx.label,
-          onDone: doneNx ? function () { goHref(doneNx.href); } : goOverview
+          onDone: doneNx ? function () { followHref(doneNx.href); } : goOverview
         });
         return;
       }
@@ -1716,6 +2195,9 @@ export function goHref(href, replace) {
       stopped = true;
       stopTimer();
       window.removeEventListener('popstate', onPop);
+      document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('keydown', onEsc);
+      clearTimeout(ovTimer); clearTimeout(hoverT);
       uninstallTools();
       if (cfg.onBeforeRender) { try { cfg.onBeforeRender(E); } catch (er) { /* teardown only */ } }
       if (cfg.teardown) { try { cfg.teardown(E); } catch (er) { /* teardown only */ } }
@@ -2165,9 +2647,117 @@ var installPassageTools;
     '.ceh-all:hover{border-color:#0ea5e9}',
     '.ce-topbar-l{display:inline-flex;align-items:center;gap:8px}',
     '.ce-backrow{padding:14px 20px 0}',
+    // ── two-pane shell: course outline (left) + current screen (right) ──
+    '#app.ce-has-side{max-width:1440px;--ce-top:calc(var(--nav-height,64px) + var(--expiry-banner-height,0px));--ce-stick:var(--ce-top)}',
+    '.ce-shell{display:flex;align-items:flex-start;gap:18px}',
+    '.ce-col{flex:1;min-width:0}',
+    '.ce-main{min-width:0}',
+    '.ce-main[data-view=overview],.ce-main[data-view=lesson],.ce-main[data-view=loading],.ce-main[data-view=done]{max-width:1000px}',
+    '.ce-main.t1-view-anim{animation:t1ViewIn .22s cubic-bezier(.4,0,.2,1) both}',
+    '.ce-side{position:sticky;top:calc(var(--ce-top) + 10px);margin-top:10px;width:300px;flex:none;height:calc(100vh - var(--ce-top) - 20px);display:flex;flex-direction:column;background:var(--surface,#fff);border:2px solid var(--cx-ink,#1d1a16);border-radius:18px;box-shadow:3px 3px 0 var(--cx-ink,#1d1a16);overflow:hidden;z-index:30}',
+    '.ce-side-top{position:relative;padding:12px 46px 12px 14px;border-bottom:2px dashed var(--border,#e5e7eb);flex:none}',
+    '.ce-side-home{display:block;width:100%;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}',
+    '.ce-side-title{display:block;font:900 15px/1.3 var(--pf-head,inherit)}',
+    '.ce-side-home:hover .ce-side-title,.ce-side-home.is-active .ce-side-title{color:var(--cx-accent)}',
+    '.ce-side-sub{display:block;font-size:11.5px;font-weight:700;color:var(--text3,#6b7280);margin-top:2px}',
+    '.ce-side-prog{height:6px;border-radius:99px;background:var(--surface2,#eef2f7);margin-top:8px;overflow:hidden}',
+    '.ce-side-prog>span{display:block;height:100%;background:var(--pf-leaf,#2f9e5b);border-radius:99px;transition:width .5s}',
+    '.ce-side-x{position:absolute;top:10px;right:8px;width:30px;height:30px;border-radius:9px;border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text2,#4b5563);cursor:pointer;display:grid;place-items:center;font-size:12px}',
+    '.ce-side-x:hover{border-color:var(--cx-accent);color:var(--cx-accent)}',
+    '.ce-side-list{flex:1;overflow-y:auto;padding:6px 6px 96px;scrollbar-width:thin;overscroll-behavior:contain}',
+    '.ce-sm{margin-top:2px}',
+    '.ce-sm-h{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px;cursor:pointer;color:inherit;font:inherit}',
+    '.ce-sm-h:hover{background:var(--surface2,#f4f5f7)}',
+    '.ce-sm-hb{flex:1;min-width:0}',
+    '.ce-sm-en{display:block;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--text3,#9ca3af);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ce-sm-t{display:block;font-size:13.5px;font-weight:800;line-height:1.3}',
+    '.ce-sm.has-active .ce-sm-t{color:var(--cx-accent)}',
+    '.ce-sm-c{flex:none;font-size:11px;font-weight:800;color:var(--text3,#6b7280);background:var(--surface2,#f3f4f6);border-radius:99px;padding:2px 7px}',
+    '.ce-sm-caret{flex:none;font-size:11px;color:var(--text3,#9ca3af);transition:transform .2s}',
+    '.ce-sm.is-open .ce-sm-caret{transform:rotate(180deg)}',
+    '.ce-sm-body{list-style:none;margin:0;padding:0 0 4px;display:none}',
+    '.ce-sm.is-open .ce-sm-body{display:block}',
+    '.ce-sl-li{list-style:none;margin:0;padding:0}',
+    '.ce-sl{position:relative;display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:7px 8px;cursor:pointer;color:inherit;font:inherit}',
+    '.ce-sl:hover{background:var(--surface2,#f4f5f7)}',
+    '.ce-sl.is-active{background:var(--cx-accent-soft,#e0f2fe)}',
+    '.ce-sl.is-active::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:4px;border-radius:4px;background:var(--cx-accent)}',
+    '.ce-sl.is-locked{opacity:.55}',
+    '.ce-sl-ic{flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;border:1.5px solid var(--border,#d1d5db);background:var(--surface,#fff);color:var(--text2,#4b5563)}',
+    '.ce-sl.is-done .ce-sl-ic{background:#b9f0c9;border-color:#2f9e5b;color:#14532d}',
+    '.ce-sl.is-next .ce-sl-ic{background:var(--pf-sun,#ffd23f);border-color:var(--cx-ink,#1d1a16);color:#1d1a16}',
+    '.ce-sl-b{flex:1;min-width:0}',
+    '.ce-sl-t{display:block;font-size:13px;font-weight:700;line-height:1.35}',
+    '.ce-sl.is-active .ce-sl-t{font-weight:800}',
+    '.ce-sl-t .t1-tag{font-size:10px}',
+    '.ce-sl-m{display:block;font-size:11px;color:var(--text3,#6b7280);margin-top:2px}',
+    '.ce-sl-m b{color:#b45309}',
+    '.ce-ss{list-style:none;margin:2px 0 8px 19px;padding:0 0 0 10px;border-left:2px solid var(--cx-accent-soft,#e0f2fe)}',
+    '.ce-ss li{list-style:none;margin:0;padding:0}',
+    '.ce-st{display:flex;align-items:flex-start;gap:7px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:5px 6px;cursor:pointer;color:var(--text2,#4b5563);font:inherit;font-size:12.5px;line-height:1.35;text-decoration:none}',
+    '.ce-st:hover{background:var(--surface2,#f4f5f7);color:var(--text,#111827)}',
+    '.ce-st.is-cur{background:var(--pf-sun,#ffd23f);color:#1d1a16;font-weight:800}',
+    '.ce-st-ic{flex:none;min-width:18px;height:18px;padding:0 3px;border-radius:99px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2,#eef2f7);color:var(--text3,#6b7280)}',
+    '.ce-st.is-done .ce-st-ic{background:#2f9e5b;color:#fff}',
+    '.ce-st.is-task .ce-st-ic{background:#e0e7ff;color:#4338ca}',
+    '.ce-st.is-task.is-done .ce-st-ic{background:#2f9e5b;color:#fff}',
+    '.ce-st-t{flex:1;min-width:0}',
+    '.ce-st-ext{flex:none;font-size:10px;margin-top:3px;opacity:.55}',
+    '[data-theme=dark] .ce-st.is-task .ce-st-ic{background:#1e1b4b;color:#c7d2fe}',
+    // the "Mục lục" bar: phones (drawer) and a collapsed sidebar
+    '.ce-mbar{display:none;position:sticky;top:calc(var(--ce-top) + 6px);z-index:25;width:100%;align-items:center;gap:8px;padding:9px 12px;margin:6px 0 4px;background:var(--surface,#fff);border:2px solid var(--cx-ink,#1d1a16);border-radius:12px;font:inherit;font-size:13px;font-weight:800;color:var(--text,#111827);cursor:pointer;text-align:left;box-shadow:2px 2px 0 var(--cx-ink,#1d1a16)}',
+    '.ce-mbar i{color:var(--cx-accent)}',
+    '.ce-mbar-s{flex:1;min-width:0;font-weight:600;color:var(--text3,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ce-mbar-s:not(:empty)::before{content:"· "}',
+    '.ce-side-scrim{display:none}',
+    '#app.ce-side-collapsed{--ce-stick:calc(var(--ce-top) + 54px)}',
+    '#app.ce-side-collapsed .ce-side{display:none}',
+    '#app.ce-side-collapsed .ce-mbar{display:flex}',
+    // overview: unit cards next to the outline; the full list on phones
+    '.ce-ov-mods{display:none}',
+    '#app.ce-side-collapsed .ce-ov-mods{display:block}',
+    '#app.ce-side-collapsed .ce-ov-units{display:none}',
+    '.ce-ov-units{margin:4px 20px 0}',
+    '.ce-ov-units .cx-mod-tools{margin:0 2px 10px}',
+    '.ce-ov-hint{font-size:12px;font-weight:700;color:var(--text3,#6b7280)}',
+    '.ce-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}',
+    '.ce-unit{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;border:2.5px solid var(--cx-ink,#1d1a16);border-radius:16px;background:var(--surface,#fff);box-shadow:3px 3px 0 var(--cx-ink,#1d1a16);cursor:pointer;color:inherit;font:inherit;transition:transform .15s,box-shadow .15s}',
+    '.ce-unit:hover{transform:translate(-1px,-2px);box-shadow:5px 5px 0 var(--cx-ink,#1d1a16)}',
+    '.ce-unit:disabled{cursor:default;opacity:.6;transform:none}',
+    '.ce-unit.is-now{background:#fff8db}',
+    '[data-theme=dark] .ce-unit.is-now{background:rgba(255,210,63,.08)}',
+    '.ce-unit-en{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--text3,#9ca3af)}',
+    '.ce-unit-t{font:900 15.5px/1.3 var(--pf-head,inherit)}',
+    '.ce-unit-p{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text2,#4b5563)}',
+    '.ce-unit-p .cx-mod-bar{flex:1;width:auto}',
+    '.ce-unit-go{margin-top:auto;padding-top:4px;font-size:12.5px;font-weight:800;color:var(--cx-accent)}',
+    // loading skeleton (only the right pane waits — the outline stays)
+    '.ce-skel{padding:14px 20px;display:flex;flex-direction:column;gap:12px}',
+    '.ce-skel-b{border-radius:14px;background:linear-gradient(90deg,var(--surface2,#eceef2) 25%,var(--surface,#f8f9fb) 50%,var(--surface2,#eceef2) 75%);background-size:200% 100%;animation:ceSk 1.2s linear infinite}',
+    '@keyframes ceSk{from{background-position:200% 0}to{background-position:-200% 0}}',
+    // drag & drop: the word bank stays in sight under the menu bar while
+    // the blanks scroll (it used to stick at top:8px — under the fixed menu)
+    '.ce-main .t1-gap-pool,.ce-main .t1-cat-pool{position:sticky;top:calc(var(--ce-stick) + 8px);z-index:6;max-height:40vh;overflow-y:auto;background:var(--surface,#fff);box-shadow:0 8px 18px rgba(0,0,0,.10)}',
+    '.ce-main .t1-match-pool{top:calc(var(--ce-stick) + 8px);max-height:calc(100vh - var(--ce-stick) - 24px);overflow-y:auto;z-index:6}',
+    '.t1-chip.is-picked{outline:3px solid var(--cx-accent,#0ea5e9);outline-offset:2px;transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.15)}',
+    '.t1-drop.can-drop{border-color:var(--cx-accent,#0ea5e9);background:var(--cx-accent-soft,#f0f9ff);cursor:pointer}',
+    '.can-drop{cursor:pointer}',
+    '@media (max-width:1023px){' +
+      '#app.ce-has-side{--ce-stick:calc(var(--ce-top) + 54px)}' +
+      '.ce-shell{display:block}' +
+      '.ce-mbar{display:flex}' +
+      '.ce-side,#app.ce-side-collapsed .ce-side{display:flex;position:fixed;top:var(--ce-top);left:0;bottom:0;height:auto;width:min(340px,88vw);margin:0;border-radius:0 18px 18px 0;transform:translateX(-105%);transition:transform .25s ease;z-index:1002;box-shadow:6px 0 24px rgba(0,0,0,.2)}' +
+      '#app.ce-side-open .ce-side{transform:none}' +
+      '.ce-side-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1001;opacity:0;pointer-events:none;transition:opacity .2s}' +
+      '#app.ce-side-open .ce-side-scrim{opacity:1;pointer-events:auto}' +
+      '.ce-ov-mods,#app.ce-side-collapsed .ce-ov-mods{display:block}.ce-ov-units{display:none}' +
+      '.ce-main[data-view]{max-width:none}' +
+    '}',
+    '@media (max-width:640px){.ce-main .t1-match-pool{position:sticky;top:auto;bottom:8px;max-height:36vh;box-shadow:0 -6px 18px rgba(0,0,0,.12)}.ce-main .t1-gap-pool,.ce-main .t1-cat-pool{max-height:32vh}}',
+    '@media (prefers-reduced-motion:reduce){.ce-main.t1-view-anim,.ce-skel-b{animation:none}.ce-side,.ce-side-scrim{transition:none}}',
     // passage 50/50 split
     '.ce-pass-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-top:8px}',
-    '.ce-pass-left{position:sticky;top:calc(var(--nav-height,64px) + 12px);max-height:calc(100vh - var(--nav-height,64px) - 24px);overflow-y:auto;background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:16px}',
+    '.ce-pass-left{position:sticky;top:calc(var(--ce-stick,var(--nav-height,64px)) + 12px);max-height:calc(100vh - var(--ce-stick,var(--nav-height,64px)) - 24px);overflow-y:auto;background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:16px}',
     '.ce-pass-right{min-width:0}',
     // passage page: several exercises on one text (renderPassagePage)
     '.ce-ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border,#e5e7eb)}',

@@ -111,7 +111,8 @@ async function wire(page) {
       }
     }
     if (url.startsWith(BASE) || url.startsWith('blob:') || url.startsWith('data:')) return route.continue();
-    if (/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(url)) return route.continue();
+    // E2E_NO_CDN=1: no internet here — icons/fonts off instead of a hung "load"
+    if (/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(url)) return process.env.E2E_NO_CDN ? route.abort() : route.continue();
     return route.abort();
   });
   await page.addInitScript(([t, u]) => {
@@ -195,37 +196,53 @@ test('old links land on the app routes', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// 2026-12-04: the course pages are a two-pane layout — the outline (units →
+// lessons → the open lesson's steps) on the left, the screen on the right —
+// so the old page's pixel boxes no longer apply; the CONTENT still matches.
 for (const [route, code] of COURSES) {
-  test(`${route}: overview + first lesson match the old page`, async ({ page }) => {
+  test(`${route}: outline on the left, overview + lesson on the right`, async ({ page }) => {
     const errors = await wire(page);
     await page.goto(`${BASE}/${route}.html?legacy=1`);
     await expect(page.locator('#app .t1-lesson').first()).toBeVisible();
     const old = await overviewSnapshot(page);
-    const oldHero = await box(page, '#app .pf-hero');
-    const oldLesson = await box(page, '#app .t1-lesson');
     const first = await page.locator('#app .t1-lesson').first().getAttribute('data-code');
 
     await page.goto(`${BASE}/app/${route}`);
-    await expect(page.locator('#app .t1-lesson').first()).toBeVisible();
+    const side = page.locator('#ce-side');
+    await expect(side.locator('.ce-sl').first()).toBeVisible();
     const now = await overviewSnapshot(page);
     expect(now.course).toBe(code);
-    expect(now).toEqual(old);
-    expect(await box(page, '#app .pf-hero')).toEqual(oldHero);
-    expect(await box(page, '#app .t1-lesson')).toEqual(oldLesson);
+    expect(now.hero).toEqual(old.hero);
+    expect(now.progress).toEqual(old.progress);
+    // every lesson of the course is in the outline, in course order
+    const codes = await side.locator('.ce-sl').evaluateAll((els) => els.map((e) => e.dataset.code));
+    expect(codes.length).toBe(old.lessons.length);
+    expect(codes[0]).toBe(first);
+    // wide screen: one card per unit; the phone list stays hidden
+    await expect(page.locator('#ce-main .ce-unit')).toHaveCount(old.modules.length);
+    await expect(page.locator('#ce-main .ce-ov-mods')).toBeHidden();
     expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Inter/);
     await shot(page, `${route}-overview`);
 
     await page.goto(`${BASE}/${route}.html?legacy=1&lesson=${first}`);
     await expect(page.locator('#app .cx-lhead')).toBeVisible();
     const oldL = await lessonSnapshot(page);
-    const oldHead = await box(page, '#app .cx-lhead');
-    const oldCard = await box(page, '#app .t1-ex-card');
-    await page.goto(`${BASE}/app/${route}?lesson=${first}`);
-    await expect(page.locator('#app .cx-lhead')).toBeVisible();
+    await page.goto(`${BASE}/app/${route}`);
+    await side.locator(`.ce-sl[data-code="${first}"]`).click();
+    await expect(page).toHaveURL(`${BASE}/app/${route}?lesson=${first}`);
+    await expect(page.locator('#ce-main .cx-lhead')).toBeVisible();
     expect(await lessonSnapshot(page)).toEqual(oldL);
-    expect(await box(page, '#app .cx-lhead')).toEqual(oldHead);
-    expect(await box(page, '#app .t1-ex-card')).toEqual(oldCard);
+    // the open lesson is marked and lists its steps
+    await expect(side.locator('.ce-sl.is-active')).toHaveAttribute('data-code', first);
+    expect(await side.locator('.ce-ss .ce-st').count()).toBeGreaterThan(0);
     await shot(page, `${route}-lesson`);
+    // a step in the outline opens that exercise on the right
+    const firstEx = side.locator('.ce-st[data-act="ex"]').first();
+    await firstEx.click();
+    await expect(page.locator('#t1-submit')).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`lesson=${first}&ex=`));
+    await expect(side.locator('.ce-st.is-cur')).toHaveCount(1);
+    await shot(page, `${route}-exercise`);
     expect(errors).toEqual([]);
   });
 }
@@ -233,7 +250,7 @@ for (const [route, code] of COURSES) {
 test('Back/Forward walk the engine screens; another page and back reopens the course', async ({ page }) => {
   const errors = await wire(page);
   await page.goto(`${BASE}/app/writing-task1`);
-  const first = page.locator('#app .t1-lesson').first();
+  const first = page.locator('#ce-side .ce-sl').first();
   const lesson = await first.getAttribute('data-code');
   await first.click();
   await expect(page).toHaveURL(`${BASE}/app/writing-task1?lesson=${lesson}`);
@@ -248,7 +265,7 @@ test('Back/Forward walk the engine screens; another page and back reopens the co
   await expect(page.locator('#app .cx-lhead')).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(`${BASE}/app/writing-task1`);
-  await expect(page.locator('#app .t1-lesson').first()).toBeVisible();
+  await expect(page.locator('#ce-main .pf-hero')).toBeVisible();
   await page.goForward();
   await expect(page.locator('#app .cx-lhead')).toBeVisible();
 
@@ -265,7 +282,7 @@ test('Back/Forward walk the engine screens; another page and back reopens the co
   // The menu's other course: a fresh page of that course
   await go(page, '/speaking-course');
   await expect(page.locator('#app')).toHaveAttribute('data-course', 'IELTS-SPEAKING');
-  await expect(page.locator('#app .t1-lesson').first()).toBeVisible();
+  await expect(page.locator('#ce-side .ce-sl').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -300,8 +317,10 @@ test('Speaking: the speaking exercise shows the recorder; leaving tears it down'
 test('a locked lesson opens the unlock-code box', async ({ page }) => {
   const errors = await wire(page);
   await page.goto(`${BASE}/app/writing-task1`);
-  await page.getByText('Mở tất cả').click();
-  const locked = page.locator('#app .t1-lesson.is-locked').first();
+  // open every unit of the outline
+  for (const h of await page.locator('#ce-side .ce-sm:not(.is-open) .ce-sm-h').all()) await h.click();
+  const locked = page.locator('#ce-side .ce-sl.is-locked').first();
+  await locked.scrollIntoViewIfNeeded();
   await expect(locked).toBeVisible();
   await locked.click();
   await expect(page.locator('#t1-code-modal')).toBeVisible();
@@ -322,5 +341,75 @@ test('Lịch sử luyện tập opens over the course', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('.wh-modal')).toBeHidden();
   expect(text(await page.locator('#app .pf-hero h2').innerText())).toContain('Task 1 Writing');
+  expect(errors).toEqual([]);
+});
+
+test('phone: the outline is a drawer; the overview keeps the full lesson list', async ({ page }) => {
+  const errors = await wire(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/app/writing-task1`);
+  await expect(page.locator('#app .t1-lesson').first()).toBeVisible();
+  await expect(page.locator('#ce-main .ce-units')).toBeHidden();
+  const side = page.locator('#ce-side');
+  const offscreen = async () => side.evaluate((el) => el.getBoundingClientRect().right <= 0);
+  expect(await offscreen()).toBe(true);
+  await page.locator('#ce-mbar').click();
+  await expect.poll(offscreen).toBe(false);
+  await shot(page, 'phone-drawer');
+  const code = await side.locator('.ce-sl').first().getAttribute('data-code');
+  await side.locator('.ce-sl').first().click();
+  await expect(page).toHaveURL(new RegExp('lesson=' + code));
+  await expect.poll(offscreen).toBe(true);
+  await expect(page.locator('#ce-mbar-s')).not.toBeEmpty();
+  expect(errors).toEqual([]);
+});
+
+test('lessons load ahead: hover prefetches, a lesson seen before shows at once', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(`${BASE}/app/writing-task1`);
+  const side = page.locator('#ce-side');
+  const ls = side.locator('.ce-sl:not(.is-locked)');
+  await expect(ls.first()).toBeVisible();
+  const a = await ls.nth(0).getAttribute('data-code');
+  const b = await ls.nth(1).getAttribute('data-code');
+  // hovering b fetches it before the click
+  const req = page.waitForRequest((r) => r.url().includes('/wt1/lesson/' + b));
+  await ls.nth(1).hover();
+  await req;
+  await ls.nth(0).click();
+  await expect(page.locator('#ce-main .cx-lhead')).toContainText(await ls.nth(0).locator('.ce-sl-t').innerText());
+  await side.locator(`.ce-sl[data-code="${b}"]`).click();
+  await expect(page.locator('#ce-main .cx-lhead')).toBeVisible();
+  // back to a: no loading skeleton, straight from the cache
+  await side.locator(`.ce-sl[data-code="${a}"]`).click();
+  expect(await page.locator('#ce-main .ce-skel').count()).toBe(0);
+  await expect(page).toHaveURL(new RegExp('lesson=' + a));
+  expect(errors).toEqual([]);
+});
+
+test('word bank: tap a word then a blank; the bank stays below the menu bar', async ({ page }) => {
+  const errors = await wire(page);
+  await page.setViewportSize({ width: 1280, height: 600 });
+  const ex = builtExercise('speakingCourse', 'SPK-P1-L01-E03');
+  await page.goto(`${BASE}/app/speaking-course?lesson=${ex.lessonCode}&ex=${ex.code}`);
+  const pool = page.locator('#t1-gap-pool');
+  await expect(pool.locator('.t1-chip').first()).toBeVisible();
+  // tap-to-place, every blank
+  for (const it of ex.items) {
+    const word = it.blanks[0].accept[0];
+    await pool.locator('.t1-chip').filter({ hasText: new RegExp('^' + word + '$') }).first().click();
+    await expect(page.locator('.t1-chip.is-picked')).toHaveCount(1);
+    await page.locator(`.t1-gap-drop[data-item="${it.id}"]`).click();
+  }
+  await expect(page.locator('.t1-gap-drop .t1-chip')).toHaveCount(ex.items.length);
+  await shot(page, 'gap-bank-tapped');
+  // sticky: scrolled down, the bank is still on screen under the fixed menu
+  await page.locator('#t1-reset').click();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const top = await pool.evaluate((el) => el.getBoundingClientRect().top);
+  const nav = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 64);
+  expect(top).toBeGreaterThanOrEqual(nav);
+  await page.locator('#t1-submit').click();
+  await expect(page.locator('#t1-fb')).toBeVisible();
   expect(errors).toEqual([]);
 });
