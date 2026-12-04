@@ -1885,9 +1885,10 @@ function renderMatchingOptionsGroup(group, isReview) {
     const groupId = 'lmog-' + questions.map(q => q.questionNumber).join('-');
     // Fewer options than questions (e.g. A/B/C for Q11-16) → letters
     // must be reusable, or the last questions can never be answered.
-    const reuse = matchingReuseAllowed || matchingOptions.length < questions.length;
+    const reuse = matchingReuseAllowed || matchingOptions.length < questions.length ||
+        /more than once/i.test([group.instruction, group.groupTitle].filter(Boolean).join(' '));
 
-    const reuseNote = matchingReuseAllowed
+    const reuseNote = reuse
         ? `<div class="match-reuse-note"><strong>NB</strong> &nbsp;You may use any letter more than once.</div>` : '';
 
     // Cột trái: danh sách options dọc (A–G)
@@ -1965,7 +1966,8 @@ function renderDragDropGroup(group, isReview) {
     const qMap = {};
     questions.forEach(q => { qMap[q.questionNumber] = q; });
     // Same rule as matching-options: fewer chips than blanks → reusable.
-    const reuse = group.matchingReuseAllowed || words.length < questions.length;
+    const reuse = group.matchingReuseAllowed || words.length < questions.length ||
+        /more than once/i.test([group.instruction, group.groupTitle].filter(Boolean).join(' '));
 
     const chipsHtml = words.map(word => {
         const isUsed = !isReview && !reuse && questions.some(q => state.answers[q.questionNumber] === word);

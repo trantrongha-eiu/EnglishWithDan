@@ -340,7 +340,8 @@
 /* …except the sticky bank (reading.css), which questions scroll under. */
 :is(#screen-exam, .cd-live) .split-questions .rq-mo-group > .rq-chip-bank,
 :is(#screen-exam, .cd-live) .split-questions .rq-mo-group > .mo-options-box,
-:is(#screen-exam, .cd-live) .split-questions .rq-mh-group > .rq-chip-bank { background: var(--cd-bg); }
+:is(#screen-exam, .cd-live) .split-questions .rq-mh-group > .rq-chip-bank,
+:is(#screen-exam, .cd-live) .mo-two-col > .mo-options-box { background: var(--cd-bg); }
 :is(#screen-exam, .cd-live) .split-questions .rq-mo-group > .mo-options-box > .rq-chip-bank { background: transparent; }
 :is(#screen-exam, .cd-live) .mo-options-title { font-family: var(--cd-serif); color: var(--cd-ink); }
 :is(#screen-exam, .cd-live) .drag-chip,

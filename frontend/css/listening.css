@@ -776,6 +776,28 @@ body.tool-hl .check-box { user-select: none; }
   .mo-two-col { grid-template-columns: 1fr; }
 }
 
+/* Sticky option column: the A–H list stays in view while the student scrolls
+   down the group's questions, so dragging to the last question doesn't mean
+   scrolling back up for the letter. Sticky only inside its own group. A long
+   list scrolls inside itself. On phones (one column) it pins to the top of
+   the panel, kept short so questions stay visible under it. */
+.mo-two-col > .mo-options-col,
+.mo-two-col > .mo-options-box {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.mo-two-col > .mo-options-box { background: var(--card, #fff); }
+@media (max-width: 768px) {
+  .mo-two-col > .mo-options-col,
+  .mo-two-col > .mo-options-box {
+    max-height: 28vh;
+    box-shadow: 0 6px 12px -8px rgba(15, 23, 42, .35);
+  }
+}
+
 /* ══════════════════════════════════════════════
    NOTE / BULLET INDENTATION
 ══════════════════════════════════════════════ */
