@@ -2428,6 +2428,29 @@ body.tool-hl .check-box { user-select: none; }
 .rq-mo-questions { display: flex; flex-direction: column; gap: 8px; }
 .mo-chip strong { font-weight: 700; color: #6d28d9; }
 
+/* Sticky option bank: the letters / options stay pinned to the top of the
+   questions panel while the student scrolls through that group's questions,
+   so dragging to question 39 doesn't mean scrolling back up to grab a chip.
+   Sticky inside its own group only — it leaves with the group's last row.
+   Long option lists (matching features) scroll inside the bank instead of
+   covering the whole panel. */
+.split-questions .rq-mo-group > .rq-chip-bank,
+.split-questions .rq-mo-group > .mo-options-box,
+.split-questions .rq-mh-group > .rq-chip-bank {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  max-height: 40vh;
+  overflow-y: auto;
+  box-shadow: 0 6px 12px -8px rgba(15, 23, 42, .35);
+}
+.split-questions .rq-mo-group > .mo-options-box { background: var(--card, #fff); }
+@media (max-width: 768px) {
+  .split-questions .rq-mo-group > .rq-chip-bank,
+  .split-questions .rq-mo-group > .mo-options-box,
+  .split-questions .rq-mh-group > .rq-chip-bank { max-height: 28vh; }
+}
+
 /* ── Matching Headings ────────────────────────────────────────────── */
 .rq-mh-questions { display: flex; flex-direction: column; gap: 8px; }
 

@@ -337,6 +337,11 @@
 /* Drag & drop — same chips and zones, flatter look. */
 :is(#screen-exam, .cd-live) .mo-options-box,
 :is(#screen-exam, .cd-live) .rq-chip-bank { background: transparent; border-color: var(--cd-line); }
+/* …except the sticky bank (reading.css), which questions scroll under. */
+:is(#screen-exam, .cd-live) .split-questions .rq-mo-group > .rq-chip-bank,
+:is(#screen-exam, .cd-live) .split-questions .rq-mo-group > .mo-options-box,
+:is(#screen-exam, .cd-live) .split-questions .rq-mh-group > .rq-chip-bank { background: var(--cd-bg); }
+:is(#screen-exam, .cd-live) .split-questions .rq-mo-group > .mo-options-box > .rq-chip-bank { background: transparent; }
 :is(#screen-exam, .cd-live) .mo-options-title { font-family: var(--cd-serif); color: var(--cd-ink); }
 :is(#screen-exam, .cd-live) .drag-chip,
 :is(#screen-exam, .cd-live) .word-chip {

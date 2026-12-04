@@ -2420,7 +2420,14 @@ function renderMatchingOptionsGroup(group, isReview, reviewMap) {
   const groupId = 'mog-' + questions.map(q => q.questionNumber).join('-');
 
   // NB note (before chip bank)
-  const reuseNote = matchingReuseAllowed
+  // A letter may be used more than once when the admin ticked it, when the
+  // instruction says so, or when there are more questions than letters
+  // (e.g. 9 "Which paragraph…" questions over paragraphs A–H) — otherwise
+  // the bank runs dry before the last question. Same rule as Listening.
+  const reuse = matchingReuseAllowed || optLetters.length < questions.length ||
+    /more than once/i.test([group.instruction, group.groupTitle].filter(Boolean).join(' '));
+
+  const reuseNote = reuse
     ? `<div class="match-reuse-note"><strong>NB</strong> &nbsp;You may use any letter more than once.</div>` : '';
 
   // Chip bank — each letter is a draggable chip. Iterate optLetters (which may
@@ -2428,12 +2435,12 @@ function renderMatchingOptionsGroup(group, isReview, reviewMap) {
   // the description from matchingOptions by position when there is one.
   const chipsHtml = optLetters.map((letter, i) => {
     const opt = matchingOptions[i] || '';
-    const isUsed = !isReview && !matchingReuseAllowed &&
+    const isUsed = !isReview && !reuse &&
       questions.some(q => state.answers[q.questionNumber] === letter);
     const label = opt && opt.trim().length > 1 ? `. ${escHtml(opt)}` : '';
     return `<span class="drag-chip mo-chip${isUsed ? ' used' : ''}"
       data-value="${escHtml(letter)}" data-groupid="${groupId}"
-      data-reuse="${matchingReuseAllowed ? 1 : 0}"
+      data-reuse="${reuse ? 1 : 0}"
       draggable="${isReview ? 'false' : 'true'}"
       ondragstart="dragStart(event,'${escH(letter)}')"
       onclick="clickMOChip('${escH(letter)}','${groupId}')">
