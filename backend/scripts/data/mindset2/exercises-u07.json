@@ -11,6 +11,11 @@
    "type": "matching",
    "title": "University words (Ex. 2)",
    "instruction": "Read the signs displayed in a local university. Match the words in bold with the definitions 1–10.",
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:m2u07-signs.jpg",
+    "caption": "Ex. 1 (p. 128): signs displayed in a local university"
+   },
    "items": [
     {
      "id": "m1",
@@ -85,6 +90,11 @@
    "type": "mcq",
    "title": "Study the flow-chart (Ex. 3)",
    "instruction": "Look at the flow-chart \"Applying to study at university in Australia (for international students)\", ignoring the gaps for the moment. Answer the questions. (1: Once you have chosen, you can apply ___ to the university for a place. 2: Once you have confirmation of ___ 3: and adequate ___ for the first year… 4: especially for ___ students.)",
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:m2u07-flowchart.jpg",
+    "caption": "Ex. 3 (p. 129): Applying to study at university in Australia"
+   },
    "items": [
     {
      "id": "q1",
@@ -202,7 +212,8 @@
    "stimulus": {
     "kind": "passage",
     "text": "Studying abroad\n\nStudying abroad as an international student can be an enriching experience. If you have a good level of English, you will face the difficult decision of deciding which university you would like to apply to. Once you have chosen, you can contact the university directly in order to apply.\n\nIn order to successfully obtain a place at university, you will need to get a visa to study at the university of your choice. In order to obtain a visa, you will need proof of admission to the college. You will also need to show that you have enough funds for the first year of study. After you have done this, you can apply for a visa. Once you have received a visa, you can start to look for flights and also try to find somewhere to live. This is something that you don't need to worry about, as each university has an accommodation team to help you. Furthermore, preferential treatment is given for new students from abroad.",
-    "caption": "Studying abroad (p. 129)"
+    "caption": "Studying abroad (p. 129)",
+    "imageUrl": "media:m2u07-flowchart.jpg"
    },
    "items": [
     {

@@ -1254,6 +1254,12 @@
    "type": "matching",
    "title": "Words used on the recording (Ex. 14)",
    "instruction": "Match the highlighted words in the Exam skills sentences with the words and phrases used on the recording.",
+   "stimulus": {
+    "kind": "passage",
+    "text": "1 The ==title== of the course the student wants to do is ________ .\n2 The course ==starts== at ________ a.m.\n3 It ==lasts== for a period of ________ hours in total.\n4 The course aims to ==teach== people how to use ==different== ________ .\n5 ==Part== of the course is held at a ==nearby== ________ .\n6 The ==total cost== of the course is ________ .",
+    "caption": "Exam skills sentences (Ex. 15, p. 57)",
+    "note": "Các từ tô màu là từ trong câu hỏi; bài nghe dùng từ đồng nghĩa (begins, goes on, train…)."
+   },
    "items": [
     {
      "id": "m1",

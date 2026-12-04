@@ -5,25 +5,25 @@
    "lessonCode": "M1-U05-L1",
    "order": 1,
    "autoGrade": true,
-   "points": 11,
+   "points": 13,
    "source": "original",
    "difficulty": 1,
    "type": "categorize",
-   "title": "Activities at a mall (Ex. 1–2)",
-   "instruction": "Which of these activities are mentioned in the text \"The future of malls\"? (According to the text, all of them can be done at a mall.)",
+   "title": "Activities at a mall (Ex. 1)",
+   "instruction": "Which of these activities can you do at a shopping mall? Which can you see in the pictures?",
    "stimulus": {
-    "kind": "passage",
-    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. **Malls need to change to survive.** So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
-    "caption": "The future of malls (p. 87)"
+    "kind": "image",
+    "imageUrl": "media:m1u05-mall.jpg",
+    "caption": "Lead-in (p. 86): activities at a shopping mall"
    },
    "categories": [
     {
      "id": "y",
-     "label": "Mentioned in the text"
+     "label": "In the pictures"
     },
     {
      "id": "n",
-     "label": "Not mentioned"
+     "label": "Not in the pictures"
     }
    ],
    "items": [
@@ -31,67 +31,79 @@
      "id": "c1",
      "text": "go climbing",
      "category": "y",
-     "explanation": "climbing walls (C)."
+     "explanation": "Có tranh tường leo núi (climbing wall) trong trung tâm thương mại."
     },
     {
      "id": "c2",
-     "text": "ski",
+     "text": "have an expensive meal",
      "category": "y",
-     "explanation": "ski slopes ở Xanadu (C)."
+     "explanation": "Có tranh nhà hàng sang trọng (fine dining)."
     },
     {
      "id": "c3",
-     "text": "go in a hot air balloon",
+     "text": "have a beauty treatment",
      "category": "y",
-     "explanation": "balloon rides (C)."
+     "explanation": "Có tranh chăm sóc da mặt ở spa."
     },
     {
      "id": "c4",
-     "text": "have a beauty treatment",
+     "text": "ski",
      "category": "y",
-     "explanation": "spas (C)."
+     "explanation": "Có tranh dốc trượt tuyết trong nhà (như Xanadu, Madrid)."
     },
     {
      "id": "c5",
      "text": "check your health",
      "category": "y",
-     "explanation": "free health checks (D)."
+     "explanation": "Có tranh kiểm tra sức khoẻ (đo huyết áp)."
     },
     {
      "id": "c6",
-     "text": "go to the beach",
-     "category": "y",
-     "explanation": "an 'urban beach' in summer (D)."
+     "text": "buy clothes",
+     "category": "n",
+     "explanation": "Không có tranh cửa hàng quần áo."
     },
     {
      "id": "c7",
-     "text": "have an expensive meal",
-     "category": "y",
-     "explanation": "'fine dining' (C)."
+     "text": "buy or rent an apartment",
+     "category": "n",
+     "explanation": "Không có trong tranh (nhưng bài đọc có nhắc — đoạn C)."
     },
     {
      "id": "c8",
-     "text": "see plants and trees",
-     "category": "y",
-     "explanation": "plants, trees, grass (E)."
+     "text": "go in a hot air balloon",
+     "category": "n",
+     "explanation": "Không có trong tranh (bài đọc có: balloon rides — đoạn C)."
     },
     {
      "id": "c9",
-     "text": "buy or rent an apartment",
-     "category": "y",
-     "explanation": "more apartments and office space (C)."
+     "text": "have a snack",
+     "category": "n",
+     "explanation": "Tranh nhà hàng là bữa ăn sang trọng, không phải ăn vặt."
     },
     {
      "id": "c10",
      "text": "see a film",
-     "category": "y",
-     "explanation": "cinemas (C)."
+     "category": "n",
+     "explanation": "Không có rạp chiếu phim trong tranh."
     },
     {
      "id": "c11",
+     "text": "go to the beach",
+     "category": "n",
+     "explanation": "Không có trong tranh (bài đọc có: an 'urban beach' — đoạn D)."
+    },
+    {
+     "id": "c12",
      "text": "see an art exhibition",
-     "category": "y",
-     "explanation": "art galleries (C)."
+     "category": "n",
+     "explanation": "Không có phòng tranh trong tranh."
+    },
+    {
+     "id": "c13",
+     "text": "see plants and trees",
+     "category": "n",
+     "explanation": "Không phải nội dung chính của các tranh (bài đọc nhắc ở đoạn E)."
     }
    ]
   },
@@ -100,7 +112,7 @@
    "lessonCode": "M1-U05-L1",
    "order": 2,
    "autoGrade": true,
-   "points": 2,
+   "points": 3,
    "source": "original",
    "difficulty": 1,
    "type": "mcq",
@@ -108,12 +120,32 @@
    "instruction": "Read the text in one minute. Answer the questions.",
    "stimulus": {
     "kind": "passage",
-    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. **Malls need to change to survive.** So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
+    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. ==Malls need to change to survive.== So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
     "caption": "The future of malls"
    },
    "items": [
     {
      "id": "q1",
+     "prompt": "Which of the activities in exercise 1 were mentioned in the text?",
+     "options": [
+      {
+       "id": "A",
+       "text": "all of them"
+      },
+      {
+       "id": "B",
+       "text": "only the ones in the pictures"
+      },
+      {
+       "id": "C",
+       "text": "none of them"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Bài nhắc tất cả: climbing walls, ski slopes, balloon rides, spas, fine dining, cinemas, art galleries, apartments (C); urban beach, free health checks (D); plants, trees (E); shops (A)."
+    },
+    {
+     "id": "q2",
      "prompt": "Which places are mentioned in the text?",
      "options": [
       {
@@ -133,7 +165,7 @@
      "explanation": "Lướt nhanh tên riêng viết hoa trong bài: the US, China, Bangkok, Singapore, Madrid, London."
     },
     {
-     "id": "q2",
+     "id": "q3",
      "prompt": "Is the text mainly about the past, present or future?",
      "options": [
       {
@@ -167,7 +199,7 @@
    "instruction": "The topic sentence in paragraph B is \"Malls are already becoming bigger and better all over the world.\" Which sentences are evidence that supports it?",
    "stimulus": {
     "kind": "passage",
-    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. **Malls need to change to survive.** So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
+    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. ==Malls need to change to survive.== So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
     "caption": "The future of malls"
    },
    "categories": [
@@ -220,7 +252,7 @@
    "instruction": "Find the topic sentences in paragraphs C, D and E.",
    "stimulus": {
     "kind": "passage",
-    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. **Malls need to change to survive.** So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
+    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. ==Malls need to change to survive.== So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
     "caption": "The future of malls"
    },
    "items": [
@@ -299,7 +331,7 @@
    "instruction": "Choose one more supporting idea for each paragraph.",
    "stimulus": {
     "kind": "passage",
-    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. **Malls need to change to survive.** So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
+    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. ==Malls need to change to survive.== So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
     "caption": "The future of malls"
    },
    "items": [
@@ -378,7 +410,7 @@
    "instruction": "Match the words and phrases 1–6 (from the headings) with the words and phrases a–f (from the topic sentences of paragraphs B–E).",
    "stimulus": {
     "kind": "passage",
-    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. **Malls need to change to survive.** So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
+    "text": "The future of malls\n\n**A** Shopping malls have never been just about shopping. They began in the United States after the Second World War and, for the young, they were always a place to 'hang out' and be seen. However, the world has moved on, and just providing shops and a food court is no longer enough to keep malls alive. Malls became less popular at the start of the 21st century, mainly because of online shopping. There is even a website, deadmalls.com, which shows the end of many US malls. ==Malls need to change to survive.== So what will the mall of the future look like?\n\n**B** Malls are already becoming bigger and better all over the world. Asia and not the US is now the 'mall capital' of the world and is home to the five largest malls in the world. China is home to the two largest. Some malls in the Middle East and East Asia are starting to specialise. It is predicted that this will happen more and more in the future. Some malls will only sell electrical items, for example, or only fashion for young people. Some malls will only include expensive shops or cheap shops, as already happens in Bangkok and Singapore.\n\n**C** Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls. Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out as well as a shopping centre, with ski slopes, minigolf, go-karts, balloon rides, bowling and billiards. We have always been able to grab a burger at the mall, but in the future we are going to see 'fine dining' too, with more expensive restaurants based at malls, as well as spas, fitness centres and art galleries. There are also going to be more apartments and office space so that more people can live, work, shop and be entertained in one location.\n\n**D** Mall owners are going to need to think of new ideas to remain in business. One growing trend is the seasonal changes in the mall. It began with having Santa Claus in December, but now there are 'pop-ups' – temporary shops, stalls and kiosks – for other seasons and events. Brent Cross in North London has an 'urban beach' in summer, and its main lobby has different promotions and events every week, from bungee jumping for kids to free health checks.\n\n**E** So, we have looked at the facilities malls will need to offer. Malls will need to consider the environment too. There will be more open-air malls and more natural features. Mall designers will have to make sure people can get there by public transport. They will also need to use more natural sources of heat and light. We will see more plants, trees, grass and even waterfalls at our local malls in the future.\n\n**F** The future of malls looks exciting: there will be 'virtual malls' and technology will be used within malls to help us shop, find bargains and even park our car. With all these creative innovations, the mall will go from strength to strength.",
     "caption": "The future of malls"
    },
    "items": [
@@ -683,56 +715,48 @@
    "lessonCode": "M1-U05-L4",
    "order": 3,
    "autoGrade": true,
-   "points": 4,
+   "points": 3,
+   "source": "original",
+   "difficulty": 1,
+   "type": "matching",
+   "title": "Underlined words and paraphrases (Ex. 6)",
+   "instruction": "Read the question and match the underlined words with paraphrases 1–3. Question 1: What kind of T-shirts does the man sell most of?",
+   "items": [
+    {
+     "id": "m1",
+     "left": "A T-shirts with a ++picture on them++",
+     "right": "photograph on them",
+     "explanation": "picture ≈ photograph (ảnh) → paraphrase 3."
+    },
+    {
+     "id": "m2",
+     "left": "B T-shirts with ++words on them++",
+     "right": "writing on them",
+     "explanation": "words ≈ writing (chữ in trên áo) → paraphrase 2."
+    },
+    {
+     "id": "m3",
+     "left": "C ++plain T-shirts++",
+     "right": "nothing on them",
+     "explanation": "plain = trơn, không in gì → paraphrase 1."
+    }
+   ]
+  },
+  {
+   "code": "M1-U05-L4-E04",
+   "lessonCode": "M1-U05-L4",
+   "order": 4,
+   "autoGrade": true,
+   "points": 3,
    "source": "original",
    "difficulty": 1,
    "type": "mcq",
-   "title": "Paraphrases of the options (Ex. 6–8)",
-   "instruction": "Match the options with the paraphrases.",
+   "title": "Key words and paraphrases (Ex. 7)",
+   "instruction": "Read the question and identify the key words (writer, arrive). Then choose the correct paraphrase for each option A–C. Question 2: The writer will arrive at …",
    "items": [
     {
      "id": "q1",
-     "prompt": "\"What kind of T-shirts does the man sell most of?\" — Option C \"plain T-shirts\" means…",
-     "options": [
-      {
-       "id": "A",
-       "text": "T-shirts with nothing on them"
-      },
-      {
-       "id": "B",
-       "text": "T-shirts with writing on them"
-      },
-      {
-       "id": "C",
-       "text": "T-shirts with a photograph on them"
-      }
-     ],
-     "answer": "A",
-     "explanation": "plain = trơn, không in gì."
-    },
-    {
-     "id": "q2",
-     "prompt": "\"The writer will arrive at…\" — Option B \"2.15 pm\" can be said as…",
-     "options": [
-      {
-       "id": "A",
-       "text": "quarter to two"
-      },
-      {
-       "id": "B",
-       "text": "quarter past two"
-      },
-      {
-       "id": "C",
-       "text": "half past two"
-      }
-     ],
-     "answer": "B",
-     "explanation": "2.15 = 2 giờ 15 → quarter past two."
-    },
-    {
-     "id": "q3",
-     "prompt": "\"The writer will arrive at…\" — Option A \"12.00 pm\" can be said as…",
+     "prompt": "A 12.00 pm",
      "options": [
       {
        "id": "A",
@@ -744,11 +768,57 @@
       }
      ],
      "answer": "B",
-     "explanation": "12.00 pm = 12 giờ trưa = noon."
+     "explanation": "12.00 pm = 12 giờ trưa = noon (midnight là 12 giờ đêm = 12.00 am)."
     },
     {
-     "id": "q4",
-     "prompt": "\"What does the woman complain about? A the staff B the litter C the food\" — Which paraphrase is INCORRECT?",
+     "id": "q2",
+     "prompt": "B 2.15 pm",
+     "options": [
+      {
+       "id": "A",
+       "text": "quarter to two"
+      },
+      {
+       "id": "B",
+       "text": "quarter past two"
+      }
+     ],
+     "answer": "B",
+     "explanation": "2.15 = 2 giờ 15 → quarter past two (quarter to two = 1.45)."
+    },
+    {
+     "id": "q3",
+     "prompt": "C 3.30 pm",
+     "options": [
+      {
+       "id": "A",
+       "text": "half past three"
+      },
+      {
+       "id": "B",
+       "text": "half past four"
+      }
+     ],
+     "answer": "A",
+     "explanation": "3.30 = 3 giờ 30 → half past three."
+    }
+   ]
+  },
+  {
+   "code": "M1-U05-L4-E05",
+   "lessonCode": "M1-U05-L4",
+   "order": 5,
+   "autoGrade": true,
+   "points": 1,
+   "source": "original",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Which synonym is incorrect? (Ex. 8)",
+   "instruction": "Read the question and identify the key words. Then look at synonyms 1–3. Which ONE is incorrect? Why? Question 3: What does the woman complain about? A the staff  B the litter  C the food",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Which paraphrase is INCORRECT?",
      "options": [
       {
        "id": "A",
@@ -764,7 +834,7 @@
       }
      ],
      "answer": "A",
-     "explanation": "Staff là nhân viên phục vụ khách, không phải khách hàng."
+     "explanation": "Staff là nhân viên phục vụ khách hàng, không phải khách hàng (customers). litter ≈ rubbish, food ≈ lunch là hợp lý."
     }
    ]
   }

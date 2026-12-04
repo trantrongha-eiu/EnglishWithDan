@@ -142,7 +142,7 @@ module.exports = {
         cat('The mindmap (Ex. 12)', 'Put these words and phrases with the appropriate tense in the mindmap.', { pc: 'Present continuous', ps: 'Present simple' }, [
           ['temporary', 'pc'], ['an action which is not complete', 'pc'], ['happening at the time of speaking', 'pc'],
           ['repeated actions', 'ps'], ['general facts', 'ps'], ['opinions', 'ps'],
-        ]),
+        ], { stimulus: picture('media:m2u01-mindmap.jpg', 'Ex. 12 (p. 11): the mindmap') }),
         fix('Correct the sentences (Ex. 13)', 'Using the rules in the mindmap, correct these sentences where necessary. If a sentence is already correct, write it again.', [
           ['Mukesh Ambani is living in Mumbai.', 'Mukesh Ambani lives in Mumbai.', 'Sự thật chung (nơi ông ấy sống lâu dài) → present simple.'],
           ['Mrs Ambani is believing that her home has an Indian heart.', 'Mrs Ambani believes that her home has an Indian heart.', 'believe là động từ chỉ ý kiến → không chia tiếp diễn.'],

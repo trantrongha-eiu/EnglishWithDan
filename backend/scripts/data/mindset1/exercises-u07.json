@@ -542,6 +542,11 @@
    "type": "categorize",
    "title": "Predicting the answer (Ex. 6)",
    "instruction": "Read the flow-chart \"How to become famous\". Predict the grammatical form of the missing words.",
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:m1u07-famous.jpg",
+    "caption": "Ex. 6 (p. 139): How to become famous"
+   },
    "categories": [
     {
      "id": "v",
@@ -590,6 +595,11 @@
    "type": "categorize",
    "title": "Technical flow-chart (Ex. 8)",
    "instruction": "Read the flow-chart \"Getting the best from your camcorder\". What type of word is missing from each gap?",
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:m1u07-camcorder.jpg",
+    "caption": "Ex. 8 (p. 140): Getting the best from your camcorder"
+   },
    "categories": [
     {
      "id": "a",

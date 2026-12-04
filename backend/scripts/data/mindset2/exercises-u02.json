@@ -9,7 +9,56 @@
    "source": "original",
    "difficulty": 1,
    "type": "matching",
-   "title": "Sporting legends (Ex. 1)",
+   "title": "Who is in the photos? (Ex. 1)",
+   "instruction": "Match the names with photos 1–5: Serena Williams, Jack Nicklaus, David Beckham, Muhammad Ali, Michael Jordan.",
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:m2u02-legends.jpg",
+    "caption": "Lead-in (p. 28): photos 1–5"
+   },
+   "items": [
+    {
+     "id": "m1",
+     "left": "Photo 1",
+     "right": "Muhammad Ali",
+     "explanation": "Võ sĩ quyền Anh huyền thoại (khăn quanh cổ, khung cảnh võ đài)."
+    },
+    {
+     "id": "m2",
+     "left": "Photo 2",
+     "right": "Michael Jordan",
+     "explanation": "Áo Chicago Bulls số 45, đang úp rổ."
+    },
+    {
+     "id": "m3",
+     "left": "Photo 3",
+     "right": "Serena Williams",
+     "explanation": "Tay vợt nữ trên sân đất nện."
+    },
+    {
+     "id": "m4",
+     "left": "Photo 4",
+     "right": "David Beckham",
+     "explanation": "Cầu thủ bóng đá (áo LA Galaxy)."
+    },
+    {
+     "id": "m5",
+     "left": "Photo 5",
+     "right": "Jack Nicklaus",
+     "explanation": "Golf thủ đang gạt bóng trên green."
+    }
+   ]
+  },
+  {
+   "code": "M2-U02-L1-E02",
+   "lessonCode": "M2-U02-L1",
+   "order": 2,
+   "autoGrade": true,
+   "points": 5,
+   "source": "original",
+   "difficulty": 1,
+   "type": "matching",
+   "title": "Sporting legends (Ex. 2)",
    "instruction": "Which sport are/were these people famous for?",
    "items": [
     {
@@ -45,9 +94,9 @@
    ]
   },
   {
-   "code": "M2-U02-L1-E02",
+   "code": "M2-U02-L1-E03",
    "lessonCode": "M2-U02-L1",
-   "order": 2,
+   "order": 3,
    "autoGrade": true,
    "points": 5,
    "source": "original",
@@ -539,6 +588,11 @@
    "type": "mcq",
    "title": "Two actions in the past (Ex. 10–11)",
    "instruction": "\"… whilst she was playing a match in the 2013 Australian Open, Serena hit a serve at a speed of just under 207 km per hour …\" Answer the questions.",
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:m2u02-timeline.jpg",
+    "caption": "Ex. 11 (p. 31): hit a serve / playing a tennis match"
+   },
    "items": [
     {
      "id": "q1",
@@ -641,6 +695,11 @@
    "type": "gap_fill",
    "title": "Complete the rule (Ex. 11)",
    "instruction": "Complete this rule.",
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:m2u02-timeline.jpg",
+    "caption": "Ex. 11 (p. 31): hit a serve / playing a tennis match"
+   },
    "items": [
     {
      "id": "g1",

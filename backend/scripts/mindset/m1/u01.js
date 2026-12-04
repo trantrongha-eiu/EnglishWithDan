@@ -1,5 +1,5 @@
 // Mindset for IELTS Level 1 — Unit 1: Relationships (Reading pp. 8–11 · Listening pp. 16–18)
-const { mcq, gap, match, cat, passage, card, qMcq, qTF, qFill, qNote, lx, html } = require('../dsl');
+const { mcq, gap, match, cat, passage, card, mark, qMcq, qTF, qFill, qNote, lx, html } = require('../dsl');
 
 const SLOT = 1; // sách của lớp: Unit 1–2 → Sổ 1
 
@@ -28,6 +28,11 @@ Another change from the past is that people don't stay in the place where they w
 As people get older, they sometimes also have less free time. They become busier with their jobs and families and have less time to spend with friends. Friendships can be very different when we are at different ages. Young children often choose their friends because of convenience, for example, they go to the same school, they live near each other or their parents are friends. As we get older, friendships are more connected with having similar interests and opinions.
 
 One thing is definitely true though, it doesn't matter how old we are or how many friends we have on social media, friendship is good for our health. People who spend time with friends have fewer mental health problems and are generally happier and in a better physical state of health than people who spend their free time alone.`;
+
+// The exercises show the text as printed on pp. 8–9, with its highlighted words
+// (Ex. 2 says 'Ignore the highlighted words', Ex. 3 matches them); the Reading
+// test (content: html(BLOOD)) stays plain.
+const BLOOD_EX = mark(BLOOD.replace(/^## /, ''), ['value', 'influence', 'stressed', 'handled', 'selfish', 'gain', 'proverb', 'Appreciate']);
 
 const plain = (t) => t.replace(/^## .*\n\n/, '');
 
@@ -205,7 +210,7 @@ module.exports = {
           ['You can save money by living together.', 'yes', 'Đoạn E: "They can also save money for their education and future."'],
           ['Grandparents are not as busy as parents.', 'yes', 'Đoạn C: "they are not always busy and stressed as many parents are."'],
           ['Children get plenty of love and attention.', 'yes', 'Đoạn C: "They usually get lots of love and attention."'],
-        ], { stimulus: passage(BLOOD.replace(/^## /, ''), { caption: 'Blood is thicker than water (pp. 8–9)' }) }),
+        ], { stimulus: passage(BLOOD_EX, { caption: 'Blood is thicker than water (pp. 8–9)' }) }),
         match('Highlighted words (Ex. 3)', 'Match the highlighted words from the text with their meanings. Start with words you already know. Use the context to work out the meaning of the other words.', [
           ['value', 'believe something is important', 'Đoạn A: "They value their friends\' opinions more" → coi trọng.'],
           ['(have an) influence', '(have an) effect (on)', 'Đoạn C: "have a great influence on the way children grow up".'],
@@ -215,7 +220,7 @@ module.exports = {
           ['gain', 'get (something positive)', '"gain some of these advantages" → có được.'],
           ['proverb', 'a well-known phrase giving advice', '"As the Italian proverb says…" → câu tục ngữ.'],
           ['appreciate', 'be grateful for', '"Appreciate them while you can" → trân trọng.'],
-        ], { stimulus: passage(BLOOD.replace(/^## /, ''), { caption: 'Blood is thicker than water' }) }),
+        ], { stimulus: passage(BLOOD_EX, { caption: 'Blood is thicker than water' }) }),
       ],
     },
 
@@ -254,29 +259,29 @@ module.exports = {
           ['extended families', 'Paragraph B', 'B: "…less than 25% of children live in extended families."'],
           ['come and go', 'Paragraph G', 'G: "…but friends come and go."'],
           ['Italian proverb', 'Paragraph F', 'F: "As the Italian proverb says…"'],
-        ], { stimulus: passage(BLOOD.replace(/^## /, ''), { caption: 'Blood is thicker than water' }) }),
+        ], { stimulus: passage(BLOOD_EX, { caption: 'Blood is thicker than water' }) }),
         mcq('Identifying the key words (Ex. 5)', 'Choose the best set of key words for each question.', [
           ['What percentage of children live in extended families in Asia, the Middle East, South America and Sub-Saharan Africa?', ['percentage / children / extended families / Asia, the Middle East, South America, Sub-Saharan Africa', 'What / of / live / in', 'children / live / families'], 'A', 'Key words = từ mang thông tin: loại thông tin cần tìm (percentage) + chủ thể + các tên riêng (dễ scan nhất).'],
           ['Why are grandparents often less busy and stressed than parents?', ['Why / are / often', 'grandparents / less busy / stressed / parents', 'grandparents / parents'], 'B', 'Cần cả "less busy / stressed" để biết đang hỏi về lý do nào.'],
           ['What do young adults often think living alone will be like?', ['young adults / think / living alone', 'What / do / will be', 'young / alone'], 'A', '"young adults" và "living alone" là cụm từ có thể scan được trong đoạn E.'],
-        ], { stimulus: passage(BLOOD.replace(/^## /, ''), { caption: 'Blood is thicker than water' }) }),
+        ], { stimulus: passage(BLOOD_EX, { caption: 'Blood is thicker than water' }) }),
         gap('Scanning a text (Ex. 6)', 'Answer the questions in exercise 5. Use words from the text.', [
           ['What percentage of children live in extended families in Asia, the Middle East, South America and Sub-Saharan Africa? → ____', 'over 40%|over 40 percent|40%', 'Đoạn B: "over 40% of children live in families with other adults".'],
           ['Why are grandparents often less busy and stressed than parents? → They are often ____.', 'retired', 'Đoạn C: "As they are often retired, they are not always busy and stressed".'],
           ['What do young adults often think living alone will be like? → ____', 'exciting', 'Đoạn E: "Young adults often feel that living alone will be exciting".'],
-        ], { stimulus: passage(BLOOD.replace(/^## /, ''), { caption: 'Blood is thicker than water' }) }),
+        ], { stimulus: passage(BLOOD_EX, { caption: 'Blood is thicker than water' }) }),
         match('What is wrong with the answers? (Ex. 7)', 'Read this exam task (NO MORE THAN TWO WORDS AND/OR A NUMBER) and the answers. What is wrong with each answer? Match the answers 1–4 with the advice a–d.', [
           ['Q1 What percentage of children in South Africa live with their extended family? — Answer: 20%', "b Make sure that you use the correct information when you answer a question.", 'Bài nói ở South Africa là "almost 70%"; 20%/25% là con số của châu Âu, Úc, Bắc Mỹ → lấy sai thông tin.'],
           ['Q2 What helps children in extended families learn about the past? — Answer: grandparents storys', 'd Be careful with spelling. You can lose marks if your spelling is wrong.', 'Sai chính tả: stories (và thiếu dấu sở hữu grandparents\').'],
           ['Q3 What negative word can describe how it sometimes feels to live alone? — Answer: Living alone can be lonely.', "a Don't write more than the number of words you are given. You mustn't write full sentences.", 'Viết cả câu → quá số từ. Chỉ cần "lonely".'],
           ['Q4 According to the Italian proverb, who should you phone when you have a problem? — Answer: your gran', "c Don't change words in the text. Remember, the instructions tell you to choose words from the text.", 'Bài viết "your grandmother" → không được đổi thành "gran".'],
-        ], { stimulus: passage(BLOOD.replace(/^## /, ''), { caption: 'Blood is thicker than water' }) }),
+        ], { stimulus: passage(BLOOD_EX, { caption: 'Blood is thicker than water' }) }),
         gap('Correct the answers (Ex. 8)', 'Now correct the answers in exercise 7. Write NO MORE THAN TWO WORDS AND/OR A NUMBER.', [
           ['Q1 What percentage of children in South Africa live with their extended family? → ____', 'over 40%|over 40 percent|almost 70%|70%|almost 70 percent', 'Đáp án sách: over 40%. Đoạn B: "In Asia, the Middle East, South America and Sub-Saharan Africa over 40% of children live in families with other adults… In South Africa, it is almost 70%." South Africa thuộc Sub-Saharan Africa nên "over 40%" đúng; "almost 70%" là con số cụ thể của riêng South Africa nên cũng được chấm đúng. Lỗi của "20%": lấy nhầm con số của nơi khác (châu Âu, Úc, Bắc Mỹ là dưới 25%).'],
           ['Q2 What helps children in extended families learn about the past? → ____', "grandparents' stories|grandparents stories", 'Đoạn D: "Children learn about the past from grandparents\' stories."'],
           ['Q3 What negative word can describe how it sometimes feels to live alone? → ____', 'lonely', 'Đoạn E: "it can also be lonely".'],
           ['Q4 According to the Italian proverb, who should you phone when you have a problem? → ____', 'your grandmother|grandmother', 'Đoạn F: "If things aren\'t going well, call your grandmother."'],
-        ], { stimulus: passage(BLOOD.replace(/^## /, ''), { caption: 'Blood is thicker than water' }) }),
+        ], { stimulus: passage(BLOOD_EX, { caption: 'Blood is thicker than water' }) }),
       ],
     },
 

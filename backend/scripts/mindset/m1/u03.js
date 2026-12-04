@@ -342,7 +342,14 @@ module.exports = {
         ]),
         match('Words used on the recording (Ex. 14)', 'Match the highlighted words in the Exam skills sentences with the words and phrases used on the recording.', [
           ['title', "it's called"], ['starts', 'begins'], ['lasts', 'goes on'], ['teach', 'train'], ['different', 'a range of'], ['part', 'some'], ['nearby', 'local'], ['total cost', 'full fee'],
-        ]),
+        ], { stimulus: passage([
+          '1 The ==title== of the course the student wants to do is ________ .',
+          '2 The course ==starts== at ________ a.m.',
+          '3 It ==lasts== for a period of ________ hours in total.',
+          '4 The course aims to ==teach== people how to use ==different== ________ .',
+          '5 ==Part== of the course is held at a ==nearby== ________ .',
+          '6 The ==total cost== of the course is ________ .',
+        ].join('\n'), { caption: 'Exam skills sentences (Ex. 15, p. 57)', note: 'Các từ tô màu là từ trong câu hỏi; bài nghe dùng từ đồng nghĩa (begins, goes on, train…).' }) }),
       ],
     },
   },

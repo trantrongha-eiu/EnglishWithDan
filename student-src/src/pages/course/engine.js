@@ -104,6 +104,84 @@ function _userTag() {
 }
 function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { return d; } }
 
+// ── Student highlighter (toolbar "Bôi màu", key H) ───────────────────────
+// Works on the whole exercise screen — passage, instructions, questions —
+// and on selections that run over several paragraphs / bold words / book
+// marks (range.surroundContents() threw on those, so nothing happened).
+// Each selected text node gets its own span.hl; the spans of one stroke share
+// data-g, so recolour / remove (js/shared/highlight-store.js panel) acts on
+// the whole stroke. Highlights on a passage are kept per page in
+// localStorage ('ce-hl:<course>:<first exercise code>').
+var HL_OFF_HINT = 'Bấm <b>Bôi màu</b> rồi kéo chọn chữ để tô · bấm vào chỗ đã tô để đổi màu / xoá';
+var HL_ON_HINT = '🖍️ Đang bật — kéo chọn chữ bất kỳ (bài đọc, đề, câu hỏi) để tô. Bấm lại nút hoặc phím H để tắt.';
+// never inside: form controls, draggable chips / drop zones, answer options
+// (a click there picks the option), the tools and the top bar
+var HL_SKIP = 'input,textarea,select,button,.t1-chip,.t1-drop,.t1-mc,.ce-tools,.cx-steps,.t1-topbar,.t1-crumb,.t1-ord';
+
+function hlScope() { return document.querySelector('#app .ce-ex-main'); }
+
+function hlSelection() {
+  var sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return false;
+  var range = sel.getRangeAt(0);
+  var scope = hlScope();
+  if (!scope || !scope.contains(range.commonAncestorContainer)) return false;
+  var anc = range.commonAncestorContainer;
+  if (anc.nodeType === 3) anc = anc.parentNode;
+  var walker = document.createTreeWalker(anc, NodeFilter.SHOW_TEXT);
+  var nodes = [], n;
+  while ((n = walker.nextNode())) if (range.intersectsNode(n)) nodes.push(n);
+  var g = 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  var cuts = nodes.map(function (node) {
+    return {
+      node: node,
+      a: node === range.startContainer ? range.startOffset : 0,
+      b: node === range.endContainer ? range.endOffset : node.nodeValue.length,
+    };
+  });
+  var any = false;
+  cuts.forEach(function (c) {
+    if (c.b <= c.a || !c.node.nodeValue.slice(c.a, c.b).trim()) return;
+    var p = c.node.parentElement;
+    if (!p || p.closest(HL_SKIP) || p.closest('.hl')) return;
+    var t = c.node;
+    if (c.a > 0) t = t.splitText(c.a);
+    if (c.b - c.a < t.nodeValue.length) t.splitText(c.b - c.a);
+    var span = document.createElement('span');
+    span.className = 'hl';
+    span.dataset.g = g;
+    t.parentNode.insertBefore(span, t);
+    span.appendChild(t);
+    any = true;
+  });
+  sel.removeAllRanges();
+  if (any) saveHighlights();
+  return any;
+}
+
+function hlKey(el) { return 'ce-hl:' + el.dataset.hlkey; }
+
+function saveHighlights() {
+  var HS = window.HighlightStore;
+  if (!HS) return;
+  document.querySelectorAll('#app [data-hlkey]').forEach(function (el) {
+    try {
+      var ranges = HS.serialize(el);
+      if (ranges.length) localStorage.setItem(hlKey(el), JSON.stringify(ranges));
+      else localStorage.removeItem(hlKey(el));
+    } catch (e) { /* private mode / quota */ }
+  });
+}
+
+function restoreHighlights(el) {
+  var HS = window.HighlightStore;
+  if (!HS || !el || !el.dataset.hlkey) return;
+  try {
+    var saved = JSON.parse(localStorage.getItem(hlKey(el)) || 'null');
+    if (Array.isArray(saved) && saved.length) HS.apply(el, saved);
+  } catch (e) { /* bad JSON — ignore */ }
+}
+
 (function () {
   'use strict';
 
@@ -224,6 +302,19 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    // esc() + the book's own text marks, as printed in the Student's Book:
+    // **bold** · ==highlighted== (the book's coloured "highlighted words") ·
+    // ++underlined++. Used for passages, prompts, options and chips.
+    function rt(s) {
+      return esc(s)
+        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+        .replace(/==(\S(?:.*?\S)?)==/g, '<mark class="bk-hl">$1</mark>')
+        .replace(/\+\+(\S(?:.*?\S)?)\+\+/g, '<u class="bk-u">$1</u>');
+    }
+    // The same text without the marks (result lists, titles, aria labels).
+    function plainMarks(s) {
+      return String(s == null ? '' : s).replace(/\*\*(.+?)\*\*/g, '$1').replace(/==(\S(?:.*?\S)?)==/g, '$1').replace(/\+\+(\S(?:.*?\S)?)\+\+/g, '$1');
     }
     function toast(m, t) { if (window.showToast) window.showToast(m, t || 'info'); }
     function isPremium() { return !!(window.AuthService && window.AuthService.hasPremiumAccess && window.AuthService.hasPremiumAccess()); }
@@ -1173,7 +1264,7 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
       if (st.kind === 'passage' && st.text) {
         if (st.imageUrl) body += '<img src="' + esc(st.imageUrl) + '" alt="' + esc(st.caption || 'hình minh hoạ') + '"' + (zoom ? ' data-zoom title="Bấm để phóng to"' : '') + '>';
         body += '<div class="t1-passage">' + String(st.text).split(/\n\s*\n/).map(function (p) {
-          return '<p>' + esc(p.trim()).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') + '</p>';
+          return '<p>' + rt(p.trim()).replace(/\n/g, '<br>') + '</p>';
         }).join('') + '</div>';
       }
       if (st.note) body += '<div class="note">📌 ' + esc(st.note) + '</div>';
@@ -1230,9 +1321,9 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
       if (plug && plug.renderBody) return plug.renderBody(ex, E);
       if (t === 'mcq') {
         return ex.items.map(function (it) {
-          return '<div class="t1-item"><div class="q">' + esc(it.prompt) + '</div>' +
+          return '<div class="t1-item"><div class="q">' + rt(it.prompt) + '</div>' +
             (it.options || []).map(function (o) {
-              return '<label class="t1-mc"><input type="radio" name="mc-' + esc(ex.code) + '-' + it.id + '" value="' + esc(o.id) + '"> <span>' + esc(o.id) + '. ' + esc(o.text) + '</span></label>';
+              return '<label class="t1-mc"><input type="radio" name="mc-' + esc(ex.code) + '-' + it.id + '" value="' + esc(o.id) + '"> <span>' + esc(o.id) + '. ' + rt(o.text) + '</span></label>';
             }).join('') + '</div>';
         }).join('');
       }
@@ -1248,7 +1339,7 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
           }).join('');
           var dndBody = ex.items.map(function (it) {
             var n = 0;
-            var html = esc(it.prompt).replace(/____/g, function () {
+            var html = rt(it.prompt).replace(/____/g, function () {
               var k = n++;
               return '<span class="t1-drop t1-gap-drop" data-item="' + esc(it.id) + '" data-k="' + k + '" data-ph="?"></span>';
             });
@@ -1259,18 +1350,18 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
         }
         return ex.items.map(function (it) {
           var n = 0;
-          var html = esc(it.prompt).replace(/____/g, function () { n++; return '<input class="t1-gap-inp" data-item="' + it.id + '" data-k="' + (n - 1) + '">'; });
+          var html = rt(it.prompt).replace(/____/g, function () { n++; return '<input class="t1-gap-inp" data-item="' + it.id + '" data-k="' + (n - 1) + '">'; });
           return '<div class="t1-item"><div class="q">' + html + '</div></div>';
         }).join('');
       }
       if (t === 'error_correction') {
         return ex.items.map(function (it) {
-          return '<div class="t1-item"><div class="q">' + esc(it.prompt) + '</div><input class="t1-input" data-item="' + it.id + '" placeholder="Viết lại cả câu cho đúng..."></div>';
+          return '<div class="t1-item"><div class="q">' + rt(it.prompt) + '</div><input class="t1-input" data-item="' + it.id + '" placeholder="Viết lại cả câu cho đúng..."></div>';
         }).join('');
       }
       if (t === 'word_form') {
         return ex.items.map(function (it) {
-          return '<div class="t1-item" style="display:flex;gap:12px;align-items:center"><div class="q" style="flex:1;margin:0">' + esc(it.prompt) + '</div><input class="t1-input" style="max-width:200px" data-item="' + it.id + '"></div>';
+          return '<div class="t1-item" style="display:flex;gap:12px;align-items:center"><div class="q" style="flex:1;margin:0">' + rt(it.prompt) + '</div><input class="t1-input" style="max-width:200px" data-item="' + it.id + '"></div>';
         }).join('');
       }
       if (t === 'sentence_transform') {
@@ -1293,7 +1384,7 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
       }
       if (t === 'categorize') {
         var chips = ex.items.map(function (it) {
-          return '<div class="t1-chip" data-item="' + esc(it.id) + '">' + esc(it.text || it.prompt) + '</div>';
+          return '<div class="t1-chip" data-item="' + esc(it.id) + '">' + rt(it.text || it.prompt) + '</div>';
         }).join('');
         var buckets = (ex.categories || []).map(function (c) {
           return '<div class="t1-bucket"><div class="bl">' + esc(c.label) + '</div>' +
@@ -1306,11 +1397,11 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
       if (t === 'matching') {
         var mrows = ex.items.map(function (it) {
           return '<div class="t1-match-row">' +
-            '<div class="t1-match-left">' + esc(it.left) + '</div>' +
+            '<div class="t1-match-left">' + rt(it.left) + '</div>' +
             '<div class="t1-drop" data-item="' + esc(it.id) + '" data-ph="Kéo đáp án vào đây"></div></div>';
         }).join('');
         var mchips = (ex.rightOptions || []).map(function (r) {
-          return '<div class="t1-chip" data-right="' + esc(r) + '">' + esc(r) + '</div>';
+          return '<div class="t1-chip" data-right="' + esc(r) + '">' + rt(r) + '</div>';
         }).join('');
         return '<div class="t1-match">' +
             '<div class="t1-match-rows">' + mrows + '</div>' +
@@ -1320,7 +1411,7 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
       }
       if (t === 'ordering') {
         return ex.items.map(function (it) {
-          return '<div class="t1-item t1-ord-item"><div class="t1-ord-main"><div class="q">' + esc(it.prompt || 'Kéo để sắp xếp đúng thứ tự:') + '</div><div class="t1-ord" data-item="' + esc(it.id) + '">' +
+          return '<div class="t1-item t1-ord-item"><div class="t1-ord-main"><div class="q">' + rt(it.prompt || 'Kéo để sắp xếp đúng thứ tự:') + '</div><div class="t1-ord" data-item="' + esc(it.id) + '">' +
             (it.tokens || []).map(function (tok) {
               return '<div class="t1-ord-row" data-tok="' + esc(tok) + '"><span class="grip">⋮⋮</span><span class="txt">' + esc(tok) + '</span></div>';
             }).join('') + '</div></div><div class="t1-ord-result" data-item="' + esc(it.id) + '"></div></div>';
@@ -1383,7 +1474,20 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
         (ui.progressHtml ? ui.progressHtml(pct) : stepsHtml(pr)) +
         '<div class="t1-crumb" style="padding-top:8px"><span id="t1-back-ls" role="link" tabindex="0">' + esc(state.lesson.title) + '</span> › <b>' + esc(crumb) + '</b></div>' +
         '<div class="cx-task"><div class="cx-task-t">' + esc(title) + '</div>' +
-          (instr && instr !== title ? '<div class="t1-instr">' + esc(instr) + '</div>' : '') + '</div>';
+          (instr && instr !== title ? '<div class="t1-instr">' + rt(instr) + '</div>' : '') + '</div>' +
+        toolsHtml(state.exercises[pr[0]]);
+    }
+    // Highlight / translate tools of every exercise screen (passage or not):
+    // the highlighter works on the text, the instructions and the questions.
+    // Mindset (cfg.exerciseTools) everywhere; other courses on passage pages.
+    function toolsHtml(ex0) {
+      var passage = !!(ex0 && ex0.stimulus && ex0.stimulus.kind === 'passage');
+      if (!cfg.exerciseTools && !passage) return '';
+      return '<div class="ce-pass-toolbar ce-tools">' +
+          '<button class="ce-tool-btn' + (window._ceHlActive ? ' active' : '') + '" id="ce-tool-hl" onmousedown="event.preventDefault()" onclick="window._ceToggleHl()" title="Bôi màu (phím H)"><i class="fas fa-highlighter"></i> Bôi màu</button>' +
+          '<button class="ce-tool-btn" id="ce-tool-tr" onmousedown="event.preventDefault()" onclick="window._ceTranslate()" title="Dịch đoạn đang chọn (phím T)"><i class="fas fa-language"></i> Dịch</button>' +
+          '<span class="ce-tool-hint" id="ce-tool-hint">' + (window._ceHlActive ? HL_ON_HINT : HL_OFF_HINT) + '</span>' +
+        '</div>';
     }
     // Left half of a passage view: highlight / translate tools + the text(s).
     // Several texts (a page over two articles) → one tab each.
@@ -1406,13 +1510,8 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
           return '<div class="ce-ptext" data-t="' + k + '"' + (k ? ' hidden' : '') + '>' + renderStimulus(st) + '</div>';
         }).join('');
       }
-      return '<div class="ce-pass-left">' +
-          '<div class="ce-pass-toolbar">' +
-            '<button class="ce-tool-btn" id="ce-tool-hl" onclick="window._ceToggleHl()" title="Bôi màu (H)"><i class="fas fa-highlighter"></i> Bôi màu</button>' +
-            '<button class="ce-tool-btn" id="ce-tool-tr" onmousedown="event.preventDefault()" onclick="window._ceTranslate()" title="Dịch đoạn đang chọn (T)"><i class="fas fa-language"></i> Dịch</button>' +
-          '</div>' +
-          body +
-        '</div>';
+      // data-hlkey: the student's highlights on this text are kept per page
+      return '<div class="ce-pass-left" data-hlkey="' + esc((cfg.courseCode || '') + ':' + exs[0].code) + '">' + body + '</div>';
     }
 
     // "Successful entrepreneurs + Business ideas of the future" — the page's
@@ -1440,7 +1539,7 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
         return '<section class="ce-grp-ex" data-i="' + i + '">' +
           '<div class="ce-grp-h"><span class="ce-grp-n">Phần ' + (k + 1) + '</span>' +
             '<span class="ce-grp-t">' + esc(ex.title || TYPE_LABEL[ex.type] || '') + '</span>' + la + '</div>' +
-          (ex.instruction && ex.instruction !== ex.title ? '<div class="t1-instr ce-grp-instr">' + esc(ex.instruction) + '</div>' : '') +
+          (ex.instruction && ex.instruction !== ex.title ? '<div class="t1-instr ce-grp-instr">' + rt(ex.instruction) + '</div>' : '') +
           '<div class="t1-card ce-grp-body" data-i="' + i + '">' + renderItemBody(ex) + '</div>' +
           '<div class="t1-fb hidden ce-grp-fb"></div>' +
         '</section>';
@@ -1578,18 +1677,7 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
       document.getElementById('t1-hist-btn').addEventListener('click', openHistory);
       var passLeft = document.querySelector('.ce-pass-left');
       if (passLeft) {
-        passLeft.addEventListener('mouseup', function (e) {
-          if (!window._ceHlActive) return;
-          if (e.target.closest('input,textarea,select,button')) return;
-          var sel = window.getSelection();
-          if (!sel || sel.isCollapsed || !sel.rangeCount) return;
-          var range = sel.getRangeAt(0);
-          if (!passLeft.contains(range.commonAncestorContainer)) return;
-          var span = document.createElement('span');
-          span.className = 'hl';
-          try { range.surroundContents(span); } catch (x) {}
-          sel.removeAllRanges();
-        });
+        restoreHighlights(passLeft);
         // several texts: one tab each (passageLeft)
         passLeft.querySelectorAll('.ce-ptab').forEach(function (tb) {
           tb.addEventListener('click', function () {
@@ -1990,7 +2078,7 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
       // them nothing — show the sentence/prompt text and put the ✔/✗ next to it.
       var meta = {};
       ex.items.forEach(function (it, i) {
-        meta[it.id] = { n: i + 1, text: it.text || it.left || it.prompt || '' };
+        meta[it.id] = { n: i + 1, text: plainMarks(it.text || it.left || it.prompt || '') };
       });
       var showText = ex.type === 'categorize' || ex.type === 'matching';
       var isOrdering = ex.type === 'ordering';
@@ -2225,6 +2313,7 @@ function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { r
     // screens, so a student can't double-click for a word's meaning mid-timer
     // during a self-check test.
     setupDictionaryDouble('app', cfg.dictionaryKey, function () {
+      if (window._ceHlActive) return false; // the highlighter owns the selection
       var ex = state.view === 'exercise' ? curEx() : null;
       return !(ex && ex.timerMinutes && !state.answered);
     });
@@ -2254,20 +2343,68 @@ var installPassageTools;
     window._ceToggleHl = toggleHl;
     window._ceTranslate = translate;
     document.addEventListener('keydown', onKey);
+    document.addEventListener('mouseup', onUp);
+    document.addEventListener('touchend', onUp);
+    document.addEventListener('hl:willChange', onWillChange);
+    document.addEventListener('hl:changed', onChanged);
     return function () {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('mouseup', onUp);
+      document.removeEventListener('touchend', onUp);
+      document.removeEventListener('hl:willChange', onWillChange);
+      document.removeEventListener('hl:changed', onChanged);
       if (_popup) { _popup.remove(); _popup = null; }
-      if (window._ceHlActive) document.body.style.cursor = '';
+      document.body.classList.remove('ce-hl-on');
       delete window._ceHlActive; delete window._ceToggleHl; delete window._ceTranslate;
     };
   };
 
+  // Text already selected when the button is pressed → tô it right away
+  // (and leave the tool on); otherwise switch the tool on / off.
   function toggleHl() {
-    window._ceHlActive = !window._ceHlActive;
+    if (!window._ceHlActive && hlSelection()) { setHl(true); return; }
+    setHl(!window._ceHlActive);
+  }
+  function setHl(on) {
+    window._ceHlActive = on;
     var btn = document.getElementById('ce-tool-hl');
-    if (btn) btn.classList.toggle('active', window._ceHlActive);
-    document.body.style.cursor = window._ceHlActive ? 'crosshair' : '';
+    if (btn) btn.classList.toggle('active', on);
+    var hint = document.getElementById('ce-tool-hint');
+    if (hint) hint.innerHTML = on ? HL_ON_HINT : HL_OFF_HINT;
+    document.body.classList.toggle('ce-hl-on', on);
+  }
+
+  // Tool on: every finished selection inside the exercise screen is tô'd.
+  function onUp(e) {
+    if (!window._ceHlActive) return;
+    if (e.target && e.target.closest && e.target.closest('#hl-edit-panel,.ce-tools')) return;
+    // let the browser settle the selection (touch) before reading it
+    setTimeout(hlSelection, 0);
+  }
+
+  // Recolour / remove from the highlight-store panel acts on one span;
+  // apply it to the whole stroke (same data-g), then save.
+  var _edit = null;
+  function onWillChange(e) {
+    var sp = e.detail && e.detail.span;
+    _edit = sp && sp.dataset && sp.dataset.g ? { span: sp, g: sp.dataset.g } : null;
+  }
+  function onChanged() {
+    if (_edit) {
+      var sp = _edit.span;
+      document.querySelectorAll('#app span.hl[data-g="' + _edit.g + '"]').forEach(function (o) {
+        if (o === sp) return;
+        if (!sp.isConnected) {
+          var p = o.parentNode;
+          while (o.firstChild) p.insertBefore(o.firstChild, o);
+          p.removeChild(o);
+          p.normalize();
+        } else o.className = sp.className;
+      });
+      _edit = null;
+    }
+    saveHighlights();
   }
 
   // Keyboard shortcut H
@@ -2781,6 +2918,19 @@ var installPassageTools;
     '[data-theme=dark] .ce-tool-btn{background:var(--surface,#1f2937);color:var(--text,#f9fafb)}',
     '[data-theme=dark] .ce-tool-btn:hover{background:#374151}',
     '[data-theme=dark] .ce-tool-btn.active{background:#451a03;border-color:#d97706;color:#fef3c7}',
+    // every exercise screen: tools row under the task card
+    '.ce-tools{flex-wrap:wrap;margin:8px 0 2px}',
+    '.ce-tool-hint{font-size:12px;color:var(--text3,#9ca3af);line-height:1.4}',
+    '.ce-hl-on .ce-tool-hint{color:#92400e;font-weight:600}',
+    '[data-theme=dark] .ce-hl-on .ce-tool-hint{color:#fcd34d}',
+    '.ce-hl-on .ce-ex-main{cursor:crosshair}',
+    '.ce-hl-on .ce-ex-main .t1-chip,.ce-hl-on .ce-ex-main button,.ce-hl-on .ce-ex-main input,.ce-hl-on .ce-ex-main .t1-mc{cursor:pointer}',
+    // the passage column scrolls itself — no second scrollbar inside it
+    '.ce-pass-left .t1-passage{max-height:none;overflow:visible;padding-right:0}',
+    // the book's own marks: highlighted words / underlined words
+    '.bk-hl{background:#e4f5b8;color:inherit;border-radius:3px;padding:0 2px;box-shadow:inset 0 -2px 0 #a3c94a}',
+    '[data-theme=dark] .bk-hl{background:#3f4f17;color:#ecfccb;box-shadow:inset 0 -2px 0 #84cc16}',
+    '.bk-u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}',
     // highlight spans (shared with reading/listening)
     '.hl{background:#fbbf24;border-radius:2px;cursor:pointer;padding:0 1px;color:inherit}',
     '.hl:hover{background:#f59e0b}',

@@ -500,6 +500,11 @@
    "type": "categorize",
    "title": "The mindmap (Ex. 12)",
    "instruction": "Put these words and phrases with the appropriate tense in the mindmap.",
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:m2u01-mindmap.jpg",
+    "caption": "Ex. 12 (p. 11): the mindmap"
+   },
    "categories": [
     {
      "id": "pc",

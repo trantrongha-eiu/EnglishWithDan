@@ -55,7 +55,14 @@ module.exports = {
       ],
       vocab: vocabFile('u02-reading', ALL),
       ex: [
-        match('Sporting legends (Ex. 1)', 'Which sport are/were these people famous for?', [
+        match('Who is in the photos? (Ex. 1)', 'Match the names with photos 1–5: Serena Williams, Jack Nicklaus, David Beckham, Muhammad Ali, Michael Jordan.', [
+          ['Photo 1', 'Muhammad Ali', 'Võ sĩ quyền Anh huyền thoại (khăn quanh cổ, khung cảnh võ đài).'],
+          ['Photo 2', 'Michael Jordan', 'Áo Chicago Bulls số 45, đang úp rổ.'],
+          ['Photo 3', 'Serena Williams', 'Tay vợt nữ trên sân đất nện.'],
+          ['Photo 4', 'David Beckham', 'Cầu thủ bóng đá (áo LA Galaxy).'],
+          ['Photo 5', 'Jack Nicklaus', 'Golf thủ đang gạt bóng trên green.'],
+        ], { stimulus: picture('media:m2u02-legends.jpg', 'Lead-in (p. 28): photos 1–5') }),
+        match('Sporting legends (Ex. 2)', 'Which sport are/were these people famous for?', [
           ['Muhammad Ali', 'boxing'], ['Michael Jordan', 'basketball'], ['Serena Williams', 'tennis'], ['David Beckham', 'football'], ['Jack Nicklaus', 'golf'],
         ]),
         mcq('Sporting legends quiz (Ex. 3)', 'With a partner, try and answer the multiple-choice quiz.', [
@@ -145,10 +152,10 @@ module.exports = {
           ['Which is the short, finished action?', ['hitting a serve', 'playing a match'], 'A', 'Cú giao bóng xảy ra trong chốc lát.'],
           ['Are both actions finished now?', ['Yes', 'No'], 'A', 'Cả hai đều ở quá khứ (2013).'],
           ['Which is another example of the past continuous in the text?', ['whilst they were training to be tennis stars', 'Serena was born on 26 September 1981', 'her family moved to California'], 'A'],
-        ]),
+        ], { stimulus: picture('media:m2u02-timeline.jpg', 'Ex. 11 (p. 31): hit a serve / playing a tennis match') }),
         gap('Complete the rule (Ex. 11)', 'Complete this rule.', [
           ['When we use the simple past and the past continuous in the same sentence, we use the ____ to talk about the "background action" and the ____ to talk about the shorter, completed action.', ['past continuous', 'past simple|simple past']],
-        ]),
+        ], { stimulus: picture('media:m2u02-timeline.jpg', 'Ex. 11 (p. 31): hit a serve / playing a tennis match') }),
         gap('Past continuous or past simple? (Ex. 12)', 'Complete the sentences by putting the verb in brackets in the correct form of the past continuous or past simple.', [
           ['Whilst she ____ (play) basketball, her phone ____ (ring).', ['was playing', 'rang'], 'Đang chơi (nền) → điện thoại reo (ngắn).'],
           ['He ____ (fall), while ____ (run) for the ball.', ['fell', 'running|he was running|was running'], 'Ngã (ngắn) trong khi đang chạy (nền). Sau "while" có thể lược chủ ngữ + be: while (he was) running.'],

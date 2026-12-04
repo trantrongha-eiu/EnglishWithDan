@@ -92,6 +92,22 @@ function speak(title, instruction, part, items, o = {}) {
 const passage = (text, extra = {}) => ({ kind: 'passage', text, ...extra });
 const picture = (imageUrl, caption) => ({ kind: 'image', imageUrl, caption: caption || '' });
 
+// The book's own marks inside an exercise text (rendered by the course engine):
+// mark(text, ['value', 'stressed'])        → ==value== … (the book's highlighted words)
+// mark(text, ['predator', 'prey'], '++')   → ++predator++ … (underlined words)
+// Each phrase is marked once, at its first whole-word occurrence; a phrase
+// that is not in the text throws, so a typo can't silently drop a mark.
+// Only for course exercises: Reading test passages (html()) stay plain.
+function mark(text, phrases, tag = '==') {
+  let out = text;
+  for (const p of phrases) {
+    const re = new RegExp('(^|[^A-Za-z=+])(' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-z])');
+    if (!re.test(out)) throw new Error('mark(): "' + p + '" not found in text');
+    out = out.replace(re, (m, pre, w) => pre + tag + w + tag);
+  }
+  return out;
+}
+
 // Theory card: { title, titleEn, formula[], usage[], examples[[en, vi]], notes[] }
 function card(title, titleEn, { formula = [], usage = [], examples = [], notes = [] } = {}) {
   return { title, titleEn, formula, usage, examples: examples.map(([en, vi]) => ({ en, vi: vi || '' })), notes };
@@ -249,6 +265,6 @@ function html(text) {
 }
 
 module.exports = {
-  mcq, gap, match, order, cat, fix, write, speak, passage, picture, card,
+  mcq, gap, match, order, cat, fix, write, speak, passage, picture, card, mark,
   qMcq, qMulti, qTF, qTFNG, qYNNG, qMatch, qHeadings, qSummary, qEndings, qNote, qTable, qFill, lx, html,
 };

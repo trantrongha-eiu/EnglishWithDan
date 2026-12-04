@@ -443,6 +443,8 @@ export function mindsetOverride(level) {
       pagePath: PAGE,
       cleanPath: new RegExp('^/app/mindset-' + LEVEL + '/([^/?#]+)$'),
       dictionaryKey: 'mindset-' + LEVEL,
+      // "Bôi màu" / "Dịch" on every exercise screen, not only passage pages
+      exerciseTools: true,
       title: '📗 Mindset for IELTS ' + LV.name,
       heroTitle: 'Mindset for IELTS <span class="pf-tag">' + LV.name + '</span>',
       heroColor: 'pf-hero-green',

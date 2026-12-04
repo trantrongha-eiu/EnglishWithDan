@@ -94,12 +94,12 @@ module.exports = {
       ],
       vocab: vocabFile('u08-reading', [FRIENDS, ZOO]),
       ex: [
-        mcq('Similar or opposite meaning? (Ex. 1–2)', 'Do the two underlined words in each sentence have a similar meaning or the opposite meaning?', [
-          ['A PREDATOR catches and eats its PREY.', ['similar meaning', 'opposite meaning'], 'B', 'predator = thú săn mồi; prey = con mồi.'],
-          ['A GROUP of dolphins is called a POD.', ['similar meaning', 'opposite meaning'], 'A'],
-          ['Environmentalists work for the CONSERVATION and PROTECTION of the planet.', ['similar meaning', 'opposite meaning'], 'A'],
-          ['Only a few baby turtles SURVIVED; all the others DIED.', ['similar meaning', 'opposite meaning'], 'B'],
-          ['Mothers have an AUTOMATIC desire to protect their babies; keeping them safe is INSTINCTIVE behaviour.', ['similar meaning', 'opposite meaning'], 'A'],
+        mcq('Similar or opposite meaning? (Ex. 1–2)', 'Do the two underlined words in each sentence have a similar meaning or the opposite meaning? Use a dictionary if necessary. Then skim read the text in ONE minute and check your answers.', [
+          ['A ++predator++ catches and eats its ++prey++.', ['similar meaning', 'opposite meaning'], 'B', 'predator = thú săn mồi; prey = con mồi.'],
+          ['A ++group++ of dolphins is called a ++pod++.', ['similar meaning', 'opposite meaning'], 'A'],
+          ['Environmentalists work for the ++conservation++ and ++protection++ of the planet.', ['similar meaning', 'opposite meaning'], 'A'],
+          ['Only a few baby turtles ++survived++; all the others ++died++.', ['similar meaning', 'opposite meaning'], 'B'],
+          ['Mothers have an ++automatic++ desire to protect their babies; keeping them safe is ++instinctive++ behaviour.', ['similar meaning', 'opposite meaning'], 'A'],
         ], { stimulus: stim(FRIENDS, 'Our friends and protectors (p. 150)') }),
         match('Words with similar meanings (Ex. 4)', 'Read paragraph B in detail. Then match the words and phrases 1–5 from paragraph B with words and phrases a–e which have similar meanings.', [
           ['filming', 'videoing'], ['came to his rescue', 'saved the life of'], ['well-known', 'famous'], ['against the killing of', 'for the protection of'], ['pod', 'group (of dolphins)'],

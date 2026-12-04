@@ -46,7 +46,7 @@
    },
    "published": true,
    "exerciseCount": 2,
-   "totalPoints": 13,
+   "totalPoints": 16,
    "vocabSave": {
     "slot": 3,
     "title": "Unit 5 · Lead-in & Vocabulary: shopping malls — 37 từ/cụm từ",
@@ -414,8 +414,8 @@
     "minWritingSubmissions": 0
    },
    "published": true,
-   "exerciseCount": 3,
-   "totalPoints": 15,
+   "exerciseCount": 5,
+   "totalPoints": 18,
    "images": [
     {
      "url": "media:m1u05-shops.jpg",
@@ -449,21 +449,21 @@
      "kind": "listening",
      "title": "A book signing (Ex. 7)",
      "note": "noon, quarter past two, half past three…",
-     "step": 3
+     "step": 4
     },
     {
      "ref": "listening:M1-U05-L5",
      "kind": "listening",
      "title": "A complaint (Ex. 8)",
      "note": "staff, litter hay food?",
-     "step": 3
+     "step": 5
     },
     {
      "ref": "listening:M1-U05-L6",
      "kind": "listening",
      "title": "Exam skills: a shopping tour (Ex. 9)",
      "note": "6 câu multiple choice A, B, C — cẩn thận distractor.",
-     "step": 3
+     "step": 5
     }
    ],
    "vocabSave": {

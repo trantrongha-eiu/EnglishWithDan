@@ -1,5 +1,5 @@
 // Mindset for IELTS Level 1 — Unit 7: Fame and the media (Reading pp. 126–131 · Listening pp. 137–141)
-const { mcq, gap, match, cat, order, passage, card, qMatch, qYNNG, qNote, lx, html } = require('../dsl');
+const { mcq, gap, match, cat, order, passage, picture, card, qMatch, qYNNG, qNote, lx, html } = require('../dsl');
 const { vocabFile } = require('./_vocab');
 
 const SLOT = 4; // sách của lớp: Unit 7–8 → Sổ 4
@@ -206,11 +206,11 @@ module.exports = {
           ['Study (2) ___ and try to learn as much as possible.', 'n', 'Sau "study" cần danh từ (hoặc trạng từ).'],
           ['Create (3) ___ and market yourself.', 'n'],
           ["Don't worry if sometimes you (4) ___. You can learn from the experience.", 'v'],
-        ]),
+        ], { stimulus: picture('media:m1u07-famous.jpg', 'Ex. 6 (p. 139): How to become famous') }),
         cat('Technical flow-chart (Ex. 8)', 'Read the flow-chart "Getting the best from your camcorder". What type of word is missing from each gap?', { a: 'adjective', n: 'noun' }, [
           ['…learn how to use the (1) ___ controls.', 'a'], ['The Focus function on the camera is very (2) ___.', 'a'], ['…whether the object you want to film is (3) ___ or further away.', 'a'],
           ['…controls the amount of (4) ___ coming through the lens.', 'n'], ['…more light comes in and the picture appears (5) ___.', 'a'], ['…the Zoom is a very (6) ___ manual function', 'a'], ['For (7) ___ zooms a tripod is recommended.', 'a'],
-        ]),
+        ], { stimulus: picture('media:m1u07-camcorder.jpg', 'Ex. 8 (p. 140): Getting the best from your camcorder') }),
       ],
     },
   },

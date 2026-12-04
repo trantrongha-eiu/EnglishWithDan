@@ -1,6 +1,7 @@
 // Mindset 1 · Unit 5 — per-item explanations (merged by buildMindset.js).
 module.exports = {
   'M1-U05-L1-E02': [
+    "",
     "Lướt nhanh tên riêng viết hoa trong bài: the US, China, Bangkok, Singapore, Madrid, London.",
     "",
   ],
@@ -56,10 +57,5 @@ module.exports = {
     "under one roof = in one building (cùng một toà nhà).",
     "walk = go on foot (đi bộ).",
     "picture ≈ photograph (ảnh).",
-  ],
-  'M1-U05-L4-E03': [
-    "",
-    "2.15 = 2 giờ 15 → quarter past two.",
-    "", "",
   ],
 };

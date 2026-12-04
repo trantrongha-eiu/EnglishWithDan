@@ -35,6 +35,9 @@ const MARKETS = `## Markets around the world
 **G** So, wherever you are in the world and whatever you are looking for, there is a market for you. You can get all kinds of unusual things at great prices.`;
 
 const stim = (t, c) => passage(t.replace(/^## /, ''), { caption: c });
+// p. 88: the topic sentence of paragraph A is highlighted in the book (Matching headings box)
+const MALLS_EX = MALLS.replace('**Malls need to change to survive.**', '==Malls need to change to survive.==');
+if (MALLS_EX === MALLS) throw new Error('u05: topic sentence of A not found');
 
 const T40 = `Recording 1
 Whatever you do, don't miss our Summer Sale. This weekend, and this weekend only, we're reducing all our prices right across our store. So, on our first floor you'll find women's jeans at just $20 a pair. And, just in time for the holiday season, our T-shirts and swimwear are on special offer too. And if you're looking for shoes, you'll want to visit the fourth floor. You'll find a good selection of styles and colours in our footwear department situated right next to the coffee shop. This weekend, they're all half price and that includes a wide choice of sports shoes in most sizes! So, hurry before they're all gone! Sale ends Sunday! Miss our sale? Miss out!
@@ -104,15 +107,26 @@ module.exports = {
       ],
       vocab: vocabFile('u05-reading', [MALLS, MARKETS]),
       ex: [
-        cat('Activities at a mall (Ex. 1–2)', 'Which of these activities are mentioned in the text "The future of malls"? (According to the text, all of them can be done at a mall.)', { y: 'Mentioned in the text', n: 'Not mentioned' }, [
-          ['go climbing', 'y', 'climbing walls (C).'], ['ski', 'y', 'ski slopes ở Xanadu (C).'], ['go in a hot air balloon', 'y', 'balloon rides (C).'], ['have a beauty treatment', 'y', 'spas (C).'],
-          ['check your health', 'y', 'free health checks (D).'], ['go to the beach', 'y', "an 'urban beach' in summer (D)."], ['have an expensive meal', 'y', "'fine dining' (C)."], ['see plants and trees', 'y', 'plants, trees, grass (E).'],
-          ['buy or rent an apartment', 'y', 'more apartments and office space (C).'], ['see a film', 'y', 'cinemas (C).'], ['see an art exhibition', 'y', 'art galleries (C).'],
-        ], { stimulus: stim(MALLS, 'The future of malls (p. 87)') }),
+        cat('Activities at a mall (Ex. 1)', 'Which of these activities can you do at a shopping mall? Which can you see in the pictures?', { y: 'In the pictures', n: 'Not in the pictures' }, [
+          ['go climbing', 'y', 'Có tranh tường leo núi (climbing wall) trong trung tâm thương mại.'],
+          ['have an expensive meal', 'y', 'Có tranh nhà hàng sang trọng (fine dining).'],
+          ['have a beauty treatment', 'y', 'Có tranh chăm sóc da mặt ở spa.'],
+          ['ski', 'y', 'Có tranh dốc trượt tuyết trong nhà (như Xanadu, Madrid).'],
+          ['check your health', 'y', 'Có tranh kiểm tra sức khoẻ (đo huyết áp).'],
+          ['buy clothes', 'n', 'Không có tranh cửa hàng quần áo.'],
+          ['buy or rent an apartment', 'n', 'Không có trong tranh (nhưng bài đọc có nhắc — đoạn C).'],
+          ['go in a hot air balloon', 'n', 'Không có trong tranh (bài đọc có: balloon rides — đoạn C).'],
+          ['have a snack', 'n', 'Tranh nhà hàng là bữa ăn sang trọng, không phải ăn vặt.'],
+          ['see a film', 'n', 'Không có rạp chiếu phim trong tranh.'],
+          ['go to the beach', 'n', "Không có trong tranh (bài đọc có: an 'urban beach' — đoạn D)."],
+          ['see an art exhibition', 'n', 'Không có phòng tranh trong tranh.'],
+          ['see plants and trees', 'n', 'Không phải nội dung chính của các tranh (bài đọc nhắc ở đoạn E).'],
+        ], { stimulus: picture('media:m1u05-mall.jpg', 'Lead-in (p. 86): activities at a shopping mall') }),
         mcq('Skim reading (Ex. 2)', 'Read the text in one minute. Answer the questions.', [
+          ['Which of the activities in exercise 1 were mentioned in the text?', ['all of them', 'only the ones in the pictures', 'none of them'], 'A', "Bài nhắc tất cả: climbing walls, ski slopes, balloon rides, spas, fine dining, cinemas, art galleries, apartments (C); urban beach, free health checks (D); plants, trees (E); shops (A)."],
           ['Which places are mentioned in the text?', ['the US, China, Bangkok, Singapore, Madrid, London', 'Paris, Tokyo, New York, Sydney', 'Brazil, India, Russia, Canada'], 'A'],
           ['Is the text mainly about the past, present or future?', ['the past', 'the present and future', 'only the past and present'], 'B', 'Có nhắc lịch sử (đoạn A) nhưng chủ yếu nói về hiện tại (are becoming…) và tương lai (will, going to).'],
-        ], { stimulus: stim(MALLS, 'The future of malls') }),
+        ], { stimulus: stim(MALLS_EX, 'The future of malls') }),
       ],
     },
 
@@ -140,20 +154,20 @@ module.exports = {
           ['China is home to the two largest.', 's'],
           ['Malls became less popular at the start of the 21st century.', 'n', 'Thuộc đoạn A, nói về sự suy giảm.'],
           ['There is even a website, deadmalls.com.', 'n', 'Đoạn A.'],
-        ], { stimulus: stim(MALLS, 'The future of malls') }),
+        ], { stimulus: stim(MALLS_EX, 'The future of malls') }),
         mcq('Topic sentences of C, D and E (Ex. 4)', 'Find the topic sentences in paragraphs C, D and E.', [
           ['Paragraph C', ["Malls are becoming 'the new downtown', with cinemas, bowling alleys, climbing walls and even concert halls.", 'Xanadu, a mall 30 km from Madrid, is a recreation centre for a family day out.', 'There are also going to be more apartments and office space.'], 'A', 'Các câu sau là ví dụ cho "the new downtown".'],
           ['Paragraph D', ['Mall owners are going to need to think of new ideas to remain in business.', 'It began with having Santa Claus in December.', 'Brent Cross in North London has an \'urban beach\' in summer.'], 'A'],
           ['Paragraph E', ['So, we have looked at the facilities malls will need to offer.', 'Malls will need to consider the environment too.', 'We will see more plants, trees, grass and even waterfalls.'], 'B', 'Câu đầu chỉ là câu chuyển ý; câu chủ đề là câu thứ hai.'],
-        ], { stimulus: stim(MALLS, 'The future of malls') }),
+        ], { stimulus: stim(MALLS_EX, 'The future of malls') }),
         mcq('One more supporting idea (Ex. 5)', 'Choose one more supporting idea for each paragraph.', [
           ['C — Xanadu is a recreation centre for a family day out as well as a shopping centre. Another supporting idea:', ['There will be spas, fitness centres and art galleries.', 'Malls use natural sources of heat and light.', 'There are pop-up shops for different seasons.'], 'A'],
           ['D — Brent Cross has different promotions and events every week. Another supporting idea:', ["There are 'pop-up' shops, stalls and kiosks at different times of the year.", 'There will be more apartments and office space.', 'China is home to the two largest malls.'], 'A'],
           ['E — There will be more open-air malls and more natural features. Another supporting idea:', ['Malls will have to make sure people can reach them by public transport.', 'Malls will only sell electrical items.', 'There will be virtual malls.'], 'A'],
-        ], { stimulus: stim(MALLS, 'The future of malls') }),
+        ], { stimulus: stim(MALLS_EX, 'The future of malls') }),
         match('Headings and topic sentences (Ex. 7)', 'Match the words and phrases 1–6 (from the headings) with the words and phrases a–f (from the topic sentences of paragraphs B–E).', [
           ['innovate', 'think of new ideas'], ['stay alive', 'remain in business'], ['expanding', 'becoming bigger'], ['improving', 'becoming better'], ['natural world', 'environment'], ['city centre', 'downtown'],
-        ], { stimulus: stim(MALLS, 'The future of malls') }),
+        ], { stimulus: stim(MALLS_EX, 'The future of malls') }),
       ],
     },
 
@@ -222,11 +236,18 @@ module.exports = {
         match('Synonyms and paraphrases (Ex. 5)', 'Match the words and phrases 1–6 with their synonyms or paraphrases a–f.', [
           ['a good selection', 'a wide choice'], ['at the weekend', 'on Saturday and Sunday'], ['shoes', 'footwear'], ['under one roof', 'in one building'], ['walk', 'go on foot'], ['picture', 'photograph'],
         ]),
-        mcq('Paraphrases of the options (Ex. 6–8)', 'Match the options with the paraphrases.', [
-          ['"What kind of T-shirts does the man sell most of?" — Option C "plain T-shirts" means…', ['T-shirts with nothing on them', 'T-shirts with writing on them', 'T-shirts with a photograph on them'], 'A', 'plain = trơn, không in gì.'],
-          ['"The writer will arrive at…" — Option B "2.15 pm" can be said as…', ['quarter to two', 'quarter past two', 'half past two'], 'B'],
-          ['"The writer will arrive at…" — Option A "12.00 pm" can be said as…', ['midnight', 'noon'], 'B', '12.00 pm = 12 giờ trưa = noon.'],
-          ['"What does the woman complain about? A the staff B the litter C the food" — Which paraphrase is INCORRECT?', ['the staff = the customers', 'the litter = the rubbish', 'the food = the lunch'], 'A', 'Staff là nhân viên phục vụ khách, không phải khách hàng.'],
+        match('Underlined words and paraphrases (Ex. 6)', 'Read the question and match the underlined words with paraphrases 1–3. Question 1: What kind of T-shirts does the man sell most of?', [
+          ['A T-shirts with a ++picture on them++', 'photograph on them', 'picture ≈ photograph (ảnh) → paraphrase 3.'],
+          ['B T-shirts with ++words on them++', 'writing on them', 'words ≈ writing (chữ in trên áo) → paraphrase 2.'],
+          ['C ++plain T-shirts++', 'nothing on them', 'plain = trơn, không in gì → paraphrase 1.'],
+        ]),
+        mcq('Key words and paraphrases (Ex. 7)', 'Read the question and identify the key words (writer, arrive). Then choose the correct paraphrase for each option A–C. Question 2: The writer will arrive at …', [
+          ['A 12.00 pm', ['midnight', 'noon'], 'B', '12.00 pm = 12 giờ trưa = noon (midnight là 12 giờ đêm = 12.00 am).'],
+          ['B 2.15 pm', ['quarter to two', 'quarter past two'], 'B', '2.15 = 2 giờ 15 → quarter past two (quarter to two = 1.45).'],
+          ['C 3.30 pm', ['half past three', 'half past four'], 'A', '3.30 = 3 giờ 30 → half past three.'],
+        ]),
+        mcq('Which synonym is incorrect? (Ex. 8)', 'Read the question and identify the key words. Then look at synonyms 1–3. Which ONE is incorrect? Why? Question 3: What does the woman complain about? A the staff  B the litter  C the food', [
+          ['Which paraphrase is INCORRECT?', ['the staff = the customers', 'the litter = the rubbish', 'the food = the lunch'], 'A', 'Staff là nhân viên phục vụ khách hàng, không phải khách hàng (customers). litter ≈ rubbish, food ≈ lunch là hợp lý.'],
         ]),
       ],
     },

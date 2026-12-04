@@ -1,5 +1,5 @@
 // Mindset for IELTS Level 2 — Unit 7: Education systems (Reading pp. 128–134 · Listening pp. 139–143)
-const { mcq, gap, match, cat, passage, card, qMcq, qMatch, qTable, qNote, lx, html } = require('../dsl');
+const { mcq, gap, match, cat, passage, picture, card, qMcq, qMatch, qTable, qNote, lx, html } = require('../dsl');
 const { vocabFile } = require('./_vocab');
 const { txt } = require('./_text');
 
@@ -60,7 +60,7 @@ module.exports = {
           ['a student who is studying for their first university degree', 'undergraduate'],
           ['a university degree that is given after a course of study that usually takes three or four years', "Bachelor's degree"],
           ['a student who has one degree and is now studying at a university for a more advanced degree', 'postgraduate'],
-        ]),
+        ], { stimulus: picture('media:m2u07-signs.jpg', 'Ex. 1 (p. 128): signs displayed in a local university') }),
       ],
     },
 
@@ -94,12 +94,12 @@ module.exports = {
           ['What type of word is missing in gap 2 (confirmation of ___)?', ['noun', 'verb', 'adverb'], 'A', 'Sau giới từ of → danh từ.'],
           ['What type of word is missing in gap 3 (adequate ___)?', ['noun', 'adverb', 'verb'], 'A', 'Sau tính từ adequate → danh từ.'],
           ['What type of word is missing in gap 4 (for ___ students)?', ['adjective', 'adverb', 'verb'], 'A', 'Trước danh từ students → tính từ.'],
-        ]),
+        ], { stimulus: picture('media:m2u07-flowchart.jpg', 'Ex. 3 (p. 129): Applying to study at university in Australia') }),
         gap('Complete the flow-chart (Ex. 4)', 'Read the short text and then complete the flow-chart using ONE WORD ONLY from the text.', [
           ['Step 1 – Choose a university and enrol: Once you have chosen, you can apply ____ to the university for a place.', 'directly', '"you can contact the university **directly** in order to apply".'],
           ['Step 2 – Apply for a student visa: Once you have confirmation of ____ and adequate ____ for the first year, you can apply for your visa.', ['admission', 'funds'], '"you will need proof of **admission**… enough **funds** for the first year".'],
           ['Step 3 – Book your flight and accommodation: each university has an accommodation team that can help you find a place, especially for ____ students.', 'new', '"preferential treatment is given for **new** students from abroad".'],
-        ], { stimulus: stim(ABROAD, 'Studying abroad (p. 129)') }),
+        ], { stimulus: { ...stim(ABROAD, 'Studying abroad (p. 129)'), imageUrl: 'media:m2u07-flowchart.jpg' } }),
         mcq('University signs (Ex. 11)', 'Study these university signs. Which sentence in each pair is most likely to be correct and why?', [
           ['1a YOU MUST NOT EAT IN CLASSROOMS. / 1b YOU DON\'T HAVE TO EAT IN CLASSROOMS.', ['1a — it expresses a rule, something which is not allowed', '1b — eating is optional'], 'A'],
           ["2a YOU DON'T HAVE TO CHEAT IN THE EXAM. / 2b YOU MUST NOT CHEAT IN THE EXAM.", ['2b — it expresses a rule, something which is not allowed', '2a — cheating is optional'], 'A'],

@@ -108,3 +108,6 @@
 
 /* strategy steps read as prose here, not code */
 .t1-th-formula { font-family: inherit; font-size: 13.5px; line-height: 1.65; }
+
+/* pictures cut from the book, on an exercise: whole picture in view (tap to zoom) */
+.t1-stim > img { max-height: 460px; width: auto; max-width: 100%; margin: 4px auto; }

@@ -1,13 +1,13 @@
 // Mindset 2 · Unit 2 — per-item explanations (merged by buildMindset.js).
 module.exports = {
-  'M2-U02-L1-E01': [
+  'M2-U02-L1-E02': [
     "Muhammad Ali — huyền thoại quyền anh (boxing).",
     "Michael Jordan — huyền thoại bóng rổ NBA.",
     "Serena Williams — tay vợt nữ số 1 thế giới (tennis).",
     "David Beckham — cựu đội trưởng tuyển Anh (football).",
     "Jack Nicklaus — huyền thoại golf.",
   ],
-  'M2-U02-L1-E02': [
+  'M2-U02-L1-E03': [
     "Serena lần đầu lên số 1 thế giới năm 2002.",
     "Jack Nicklaus giành 18 giải major trong sự nghiệp.",
     "",
