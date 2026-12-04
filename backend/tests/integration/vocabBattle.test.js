@@ -355,14 +355,21 @@ describe('/api/vocab-battle', () => {
     const botId = res.body.battle.players[1].id;
     expect(res.body.battle.chain.turnId).toBe(botId);
 
-    // Lulu's thinking time is over → its word (or a miss) on the next poll
+    // Lulu's thinking time is over → its word on the next poll. Lulu misses
+    // on purpose now and then (R.BOT_FAIL, 4% on its first word), and with
+    // 1 life a miss ends the game: pin Math.random so this poll never misses.
     await VocabBattle.updateOne({ _id: id }, { $set: { 'chain.deadline': new Date(Date.now() + 15000 - 2000) } });
-    res = await request(app).get(`/api/vocab-battle/${id}`).set(auth(a));
+    const rnd = jest.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      res = await request(app).get(`/api/vocab-battle/${id}`).set(auth(a));
+    } finally {
+      rnd.mockRestore();
+    }
     const last = res.body.battle.chain.words.at(-1);
     expect(last.by).toBe(botId);
     expect(res.body.battle.chain.turnId).toBe(String(a._id));
-    if (last.w) expect(last.w[0]).toBe(w1.slice(-1));
-    if (last.w) expect(bank._internal.luluWords().has(last.w)).toBe(true);
+    expect(last.w[0]).toBe(w1.slice(-1));
+    expect(bank._internal.luluWords().has(last.w)).toBe(true);
 
     // a runs out of time with 1 life → Lulu wins, nobody gets 🔥
     await VocabBattle.updateOne({ _id: id }, { $set: { 'chain.deadline': new Date(Date.now() - 1000) } });

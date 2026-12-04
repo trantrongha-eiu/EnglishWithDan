@@ -170,7 +170,8 @@ describe('learningService.getTodayLearning', () => {
     await setGoal(student._id, { weeklyStudyMinutes: 60, studyDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'], preferredSessionMinutes: 60 });
     const result = await learningService.getTodayLearning(student._id);
     if (result.sessions.length === 0 && result.isStudyDay) {
-      expect(result.message).toMatch(/no specific practice was allocated/i);
+      // vocab moved out of 'today' (2026-12-03): the message points to 📅 Học từ vựng mỗi ngày
+      expect(result.message).toMatch(/không có bài kỹ năng nào/i);
     } else {
       expect(result.totalMinutes).toBe(result.sessions.reduce((s, i) => s + i.minutes, 0));
     }

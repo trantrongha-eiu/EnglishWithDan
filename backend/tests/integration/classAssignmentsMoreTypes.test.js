@@ -17,6 +17,16 @@ const Task1Attempt = require('../../models/Task1Attempt');
 const rcs = require('../../services/resourceCompletionService');
 
 const authH = (u) => ({ Authorization: `Bearer ${signTokenFor(u)}` });
+// Views are recorded fire-and-forget: poll (a fixed 50 ms wait flaked on CI)
+async function eventually(read, ok, ms = 3000) {
+  const end = Date.now() + ms;
+  let v = await read();
+  while (!ok(v) && Date.now() < end) {
+    await new Promise((res) => setTimeout(res, 25));
+    v = await read();
+  }
+  return v;
+}
 
 async function setup() {
   const t = await createTeacher();
@@ -50,8 +60,7 @@ test('shadowing: opening the video ticks it', async () => {
   expect(item.resourceCode).toBe('sh-1');
 
   expect((await request(app).get('/api/shadowing/lessons/sh-1').set(authH(s))).status).toBe(200);
-  await new Promise((r) => setTimeout(r, 50)); // view is recorded fire-and-forget
-  item = await itemOf(s, asg._id);
+  item = await eventually(() => itemOf(s, asg._id), (it) => it.completed);
   expect(item.completed).toBe(true);
 });
 
@@ -67,9 +76,8 @@ test('tips + vocab unit: the page beacon / unit open ticks them; bogus ids are r
   expect(bad.status).toBe(404);
   expect((await request(app).post('/api/assignments/viewed').set(authH(s)).send({ resourceType: 'listening_tip', resourceId: tip._id })).status).toBe(200);
   expect((await request(app).get('/api/vocab/unit/901').set(authH(s))).status).toBe(200);
-  await new Promise((r) => setTimeout(r, 50));
-  const mine = await request(app).get('/api/assignments/mine').set(authH(s));
-  const row = mine.body.assignments.find((a) => a._id === String(asg._id));
+  const rowOf = async () => (await request(app).get('/api/assignments/mine').set(authH(s))).body.assignments.find((a) => a._id === String(asg._id));
+  const row = await eventually(rowOf, (rw) => rw.resources.every((x) => x.completed));
   expect(row.resources.map((r) => r.completed)).toEqual([true, true]);
   expect(row.resources[0].resourceCode).toBe('kw||Nền tảng');
   expect(row.status).toBe('completed');

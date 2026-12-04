@@ -151,25 +151,31 @@ describe('POST /api/shadowing/lessons/:slug/attempt', () => {
 });
 
 describe('seedShadowingLessons', () => {
+  // 450+ lessons seeded twice: past Jest's 20 s on a busy CI runner (2026-12)
   test('seed data is well-formed and the seed is idempotent', async () => {
     // Shorts are ~1 minute and Listening spelling drills leave long pauses
     // for writing between items, so the limits are per sentence, not per clip.
+    // Problems are collected (one expect at the end): thousands of per-segment
+    // expect() calls made this test slow, and a list names every bad lesson.
+    const bad = [];
+    const LEVELS = ['A2', 'B1', 'B2', 'C1', 'C2'];
     for (const l of seedLessons) {
-      expect(ShadowingLesson.CATEGORIES).toContain(l.category);
-      expect(['A2', 'B1', 'B2', 'C1', 'C2']).toContain(l.level);
-      expect(l.segments.length).toBeGreaterThanOrEqual(8);
+      if (!ShadowingLesson.CATEGORIES.includes(l.category)) bad.push(`${l.slug}: category ${l.category}`);
+      if (!LEVELS.includes(l.level)) bad.push(`${l.slug}: level ${l.level}`);
+      if (l.segments.length < 8) bad.push(`${l.slug}: ${l.segments.length} segments`);
       // Whole-video categories: 6 Minute English / Grammar (~6.5 min) and
       // Past Tense animations (up to ~8.5 min), full Speaking mock tests
       // (Part 1 → 3, up to ~14 min); the rest are clips.
       const maxClip = { '6-minute-english': 450, '6-minute-grammar': 450, animated: 540, 'ielts-mock-test': 900 }[l.category] || 360;
-      expect(l.clipEnd - l.clipStart).toBeLessThanOrEqual(maxClip);
+      if (l.clipEnd - l.clipStart > maxClip) bad.push(`${l.slug}: clip ${l.clipEnd - l.clipStart}s > ${maxClip}s`);
       l.segments.forEach((s, i) => {
-        expect(s.end).toBeGreaterThan(s.start);
-        expect(s.end - s.start).toBeLessThanOrEqual(30); // one practisable sentence
-        if (i) expect(s.start).toBeGreaterThanOrEqual(l.segments[i - 1].end);
-        if (s.answer !== undefined) expect(s.answer.trim()).not.toBe('');
+        if (!(s.end > s.start)) bad.push(`${l.slug} #${i}: end <= start`);
+        if (s.end - s.start > 30) bad.push(`${l.slug} #${i}: ${s.end - s.start}s > 30s`); // one practisable sentence
+        if (i && s.start < l.segments[i - 1].end) bad.push(`${l.slug} #${i}: overlaps the previous segment`);
+        if (s.answer !== undefined && !String(s.answer).trim()) bad.push(`${l.slug} #${i}: empty answer`);
       });
     }
+    expect(bad).toEqual([]);
     await runSeed();
     await runSeed();
     expect(await ShadowingLesson.countDocuments()).toBe(seedLessons.length);
@@ -180,5 +186,5 @@ describe('seedShadowingLessons', () => {
     // The picker reads these instead of loading every lesson's segments.
     expect(seeded.segmentCount).toBe(withAnswer.segments.length);
     expect(seeded.playDuration).toBeGreaterThan(0);
-  });
+  }, 90 * 1000);
 });
