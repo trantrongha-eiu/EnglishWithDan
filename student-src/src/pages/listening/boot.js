@@ -5,6 +5,7 @@
 import { createCardLists } from '../../utils/cardLists';
 import { loadScripts } from '../../utils/legacyScripts';
 import { prefetch } from '../../utils/prefetch';
+import { IS_ENTRANCE_EMBED } from '../../utils/entranceEmbed';
 
 // The old page's script tags (order kept: later ones read earlier globals)
 export const SCRIPTS = [
@@ -42,7 +43,8 @@ export function bootListening() {
   loadChunk().catch(() => {}); // lazy() in App.jsx reports a failure
   loadScripts(SCRIPTS).catch(() => {}); // Listening.jsx reports a failure
   const q = new URLSearchParams(window.location.search);
-  if (q.get('mock') || q.get('review') || q.get('practiceReview')) return;
+  // Test đầu vào's frame shows the one section the parent page hands it
+  if (IS_ENTRANCE_EMBED || q.get('mock') || q.get('review') || q.get('practiceReview')) return;
   prefetch(TESTS_PATH);
   const mode = q.get('mode') ?? q.get('tab');
   if ((mode === 'single' || mode === 'lele') && !q.get('sectionId') && !q.get('gapfillId')) {

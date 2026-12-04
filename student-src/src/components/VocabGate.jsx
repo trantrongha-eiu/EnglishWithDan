@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dailyApi, whenText } from '../utils/vocabDaily';
+import { IS_ENTRANCE_EMBED } from '../utils/entranceEmbed';
 
 // 📅 Học từ vựng bắt buộc — front half of the lock on Reading / Listening /
 // Writing / Speaking / Mock Test (the server refuses the same pages' "start"
 // APIs with code VOCAB_DAILY_REQUIRED: middleware/requireDailyVocab.js).
 // While today's vocab session is owed, the page is replaced by a card that
 // sends the student to /vocab-daily. A failed check never locks anyone out.
+// Test đầu vào's Reading/Listening frame is never locked (nor checked).
 export default function VocabGate({ children, what = 'bài này' }) {
+  if (IS_ENTRANCE_EMBED) return children;
+  return <Gate what={what}>{children}</Gate>;
+}
+
+function Gate({ children, what }) {
   const [gate, setGate] = useState(null);
   const [peek, setPeek] = useState(false); // read old work only — the server still refuses new work
 

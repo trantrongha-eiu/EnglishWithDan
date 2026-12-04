@@ -109,7 +109,12 @@ describe('static pages that moved to /app/', () => {
     expect(redirectOf(file, `/${file}?legacy=1`)).toBeUndefined();
   });
 
-  it.each(['reading.html', 'listening.html'])('%s stays put for the Entrance Test iframe', (file) => {
-    expect(redirectOf(file, `/${file}?embed=entrance`)).toBeUndefined();
+  // The Entrance Test iframe runs in the app now (an old page's frame lands there too)
+  it.each([
+    ['reading.html', '/app/reading?embed=entrance'],
+    ['listening.html', '/app/listening?embed=entrance'],
+  ])('%s?embed=entrance → %s', (file, to) => {
+    expect(redirectOf(file, `/${file}?embed=entrance`)).toBe(to);
+    expect(redirectOf(file, `/${file}?legacy=1&embed=entrance`)).toBeUndefined();
   });
 });

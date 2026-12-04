@@ -6,10 +6,11 @@
   /* This page now lives in the React app (/app/reading, source:
      student-src/src/pages/Reading.jsx). Old links keep their query string
      (?mode=&category=&testId=&passageId=&review=&mock=&exam=&parts=&returnTo=…).
-     ?legacy=1 stays here, and so does the Entrance Test iframe (?embed=entrance). */
+     ?legacy=1 stays here. The Entrance Test iframe (?embed=entrance) moved to
+     the app too; ?legacy=1&embed=entrance still runs it here. */
   (function () {
     var q = new URLSearchParams(location.search);
-    if (q.get('legacy') === '1' || q.get('embed') === 'entrance') return;
+    if (q.get('legacy') === '1') return;
     var qs = q.toString().replace(/%2C/gi, ',');
     location.replace('/app/reading' + (qs ? '?' + qs : '') + location.hash);
   })();
@@ -23,7 +24,7 @@
   <link rel="stylesheet" href="/css/style.css?v=ac1149d095" />
   <link rel="stylesheet" href="/css/reading.css?v=917c894bf5" />
   <link rel="stylesheet" href="/css/mobile.css?v=1285106fee" />
-  <link rel="stylesheet" href="/css/exam-embed.css?v=7c616e2d54" />
+  <link rel="stylesheet" href="/css/exam-embed.css?v=e173e66a67" />
   <script>/* Entrance Test iframe — see css/exam-embed.css */if (/[?&]embed=entrance(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('ews-embed');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

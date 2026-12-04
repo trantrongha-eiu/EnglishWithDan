@@ -471,7 +471,8 @@ test('full mock test step 2/4: starts straight into the test, records Reading, o
   expect(rec.steps.reading.attemptId).toBeTruthy();
   expect(errors).toEqual([]);
   await page.locator('#reading-done-overlay .mock-done-btn').click();
-  await expect(page).toHaveURL(new RegExp(`/writing\\.html\\?mock=${run._id}&skill=writing`));
+  // writing.html sends it on to the app's Writing page (live since 2026-12-03)
+  await expect(page).toHaveURL(new RegExp(`/app/writing\\?mock=${run._id}&skill=writing`));
 
   // Lịch sử thi thử → "Xem lại Reading" opens that attempt in the app
   await page.goto(`${BASE}/app/review-history?view=mock`);

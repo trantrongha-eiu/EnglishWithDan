@@ -924,7 +924,7 @@ async function saveAnswer(userId, attemptId, section, payload = {}) {
       else list[idx].userAnswer = userAnswer;
     } else if ((section === 'reading' || section === 'listening') && payload.answers && typeof payload.answers === 'object') {
       // Whole answer map { questionNumber: answer } from the embedded
-      // practice UI (reading.html / listening.html ?embed=entrance) —
+      // practice UI (/app/reading, /app/listening ?embed=entrance) —
       // replaces the section's draft answers wholesale.
       const entries = Object.entries(payload.answers).slice(0, 100);
       attempt.sections[section].answers = entries

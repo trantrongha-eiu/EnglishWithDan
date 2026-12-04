@@ -186,6 +186,55 @@ async function quietNav(page) {
   await page.addStyleTag({ content: '#nav-streak35-notice-overlay,#nav-vocab-goal-nudge{display:none!important}' }).catch(() => {});
 }
 
+// The Reading/Listening frame: its address, what shows outside the exam
+// screen (must be nothing), and where the exam screen's parts sit.
+const FRAME_PARTS = {
+  reading: ['#screen-retry', '#screen-retry .exam-bar', '#retry-title', '#retry-passage-inner', '#retry-questions-inner', '#retry-q-nav'],
+  listening: ['#screen-practice', '#screen-practice .exam-topbar', '#lt-practice-title', '#lt-practice-questions-inner', '#lt-practice-q-nav'],
+};
+async function frameShape(page, kind) {
+  const frame = page.frames().find((f) => f.parentFrame() && /embed=entrance/.test(f.url()));
+  const screen = kind === 'reading' ? '#screen-retry' : '#screen-practice';
+  await frame.waitForFunction((s) => {
+    const el = document.querySelector(s);
+    return el && el.getBoundingClientRect().width > 0;
+  }, screen);
+  await frame.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  const shape = await frame.evaluate(([sels, s]) => {
+    const scr = document.querySelector(s);
+    const shown = (el) => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0';
+    };
+    // Visible boxes that are neither the exam screen, inside it, nor around it
+    const outside = [...document.body.querySelectorAll('*')]
+      .filter((el) => !scr.contains(el) && !el.contains(scr) && shown(el) && el.closest('#toast-container, .toast-container') === null)
+      .map((el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''));
+    const parts = sels.map((sel) => {
+      const el = document.querySelector(sel);
+      const r = el && el.getBoundingClientRect();
+      return r && r.width ? [sel, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] : [sel, null];
+    });
+    return { outside, parts };
+  }, [FRAME_PARTS[kind], screen]);
+  return { url: new URL(frame.url()), ...shape };
+}
+
+// The same frame on the old static page (?legacy=1&embed=entrance), then
+// back on the app: the parent page keeps hosting it.
+async function legacyFrameShape(page, kind) {
+  const app = `/app/${kind}?embed=entrance`;
+  await page.evaluate((u) => { document.getElementById('et-embed-frame').src = u; }, `/${kind}.html?legacy=1&embed=entrance`);
+  await page.waitForFunction(() => /legacy=1/.test(document.getElementById('et-embed-frame').contentWindow.location.search));
+  const old = await frameShape(page, kind);
+  await page.evaluate((u) => { document.getElementById('et-embed-frame').src = u; }, app);
+  await page.waitForFunction(() => /^\/app\//.test(document.getElementById('et-embed-frame').contentWindow.location.pathname));
+  await frameShape(page, kind);
+  return old;
+}
+
 test('old addresses land on the React page; ?legacy=1 keeps the static one', async ({ page }) => {
   await wire(page, null, null);
   await page.goto('/test-dau-vao');
@@ -235,6 +284,48 @@ test('visitor: name + phone → guest session, candidate bar, start button', asy
   await page.goto('/app/shop');
   await expect(page).toHaveURL(/\/test-dau-vao$/);
   await expect(page.locator('#et-candidate-bar')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test('guest: the Reading and Listening frames (the app pages) open with a guest session', async ({ page }) => {
+  test.setTimeout(120 * 1000);
+  const { apiCalls, pageErrors } = await wire(page, null, null);
+  await page.goto('/test-dau-vao');
+  await page.locator('#et-guest-name').fill('Trần Thị Bình');
+  await page.locator('#et-guest-phone').fill('0987 654 321');
+  await page.locator('#et-guest-submit').click();
+  await expect(page.locator('#et-start-btn')).toBeVisible();
+  await page.evaluate(() => { window.ProctorCapture.ensureShare = () => Promise.resolve(true); });
+  await page.locator('#et-start-btn').click();
+  await expect(page.locator('#et-section-title')).toContainText('Grammar');
+  await confirmSubmit(page);
+
+  await expect(page.locator('#et-section-title')).toContainText('Reading');
+  const rf = page.frameLocator('#et-embed-frame[data-kind=reading]');
+  await expect(rf.locator('#retry-title')).toHaveText('Urban Beekeeping', { timeout: 20000 });
+  const rd = await frameShape(page, 'reading');
+  expect(rd.url.pathname).toBe('/app/reading'); // not sent back to /test-dau-vao
+  expect(rd.outside).toEqual([]);
+  await rf.locator('input.fill-input[data-qnum="15"]').fill('thriving');
+  await page.waitForTimeout(400);
+  await confirmSubmit(page);
+
+  await expect(page.locator('#et-section-title')).toContainText('Listening');
+  const lf = page.frameLocator('#et-embed-frame[data-kind=listening]');
+  await expect(lf.locator('#lt-practice-questions-inner')).toContainText('What is the project about?', { timeout: 20000 });
+  expect((await frameShape(page, 'listening')).url.pathname).toBe('/app/listening');
+  await lf.locator('.radio-opt[data-qnum="21"][data-value="A"]').click();
+  await page.waitForTimeout(400);
+  await confirmSubmit(page);
+  await expect(page.locator('#et-section-title')).toContainText('Writing');
+
+  const guest = await models.User.findOne({ role: 'guest', phone: /0987/ }).lean()
+    || await models.User.findOne({ role: 'guest' }).sort({ _id: -1 }).lean();
+  const attempt = await models.EntranceTestAttempt.findOne({ userId: guest._id }).lean();
+  expect(attempt.sections.reading.correctCount).toBe(1);
+  expect(attempt.sections.listening.correctCount).toBe(1);
+  // Nothing outside the guest's allowed APIs was even asked for
+  expect(apiCalls.filter((c) => /\/vocabbook\/daily\/gate|\/reading\/tests|\/listening\/tests|\/practice\/list/.test(c))).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
 
@@ -295,12 +386,23 @@ test('student takes the whole test (frames for Reading/Listening), then sees the
   await page.waitForTimeout(700);
   await confirmSubmit(page);
 
-  // ── Reading: reading.html?embed=entrance in a frame ──
+  // ── Reading: /app/reading?embed=entrance in a frame ──
   await expect(page.locator('#et-section-title')).toContainText('Reading');
   await expect(page.locator('.et-shell')).toHaveClass(/et-shell-wide/);
   const rf = page.frameLocator('#et-embed-frame[data-kind=reading]');
   await expect(rf.locator('#retry-title')).toHaveText('Urban Beekeeping', { timeout: 20000 });
   await expect(page.locator('#et-embed-loading')).toBeHidden();
+  // The app's Reading page, the passage screen only (no nav, list, lock), laid out like the old frame
+  const rdNew = await frameShape(page, 'reading');
+  expect(rdNew.url.pathname).toBe('/app/reading');
+  expect(rdNew.outside).toEqual([]);
+  expect(await rf.locator('#tool-dict-rt').isVisible()).toBe(false);
+  const rdOld = await legacyFrameShape(page, 'reading');
+  expect(rdOld.url.pathname).toBe('/reading.html');
+  expect(rdOld.outside).toEqual([]);
+  expect(rdNew.parts.filter((x) => x[1] === null)).toEqual([]);
+  expect(rdNew.parts).toEqual(rdOld.parts);
+  await expect(rf.locator('#retry-title')).toHaveText('Urban Beekeeping');
   await rf.locator('.tfng-opt', { hasText: /^\s*TRUE\s*$/ }).first().click();
   await rf.locator('input.fill-input[data-qnum="15"]').fill('thriving');
   await page.waitForTimeout(400);
@@ -311,6 +413,17 @@ test('student takes the whole test (frames for Reading/Listening), then sees the
   await expect(page.locator('#et-audio-status')).toContainText('Âm thanh sẽ tự động phát sau');
   const lf = page.frameLocator('#et-embed-frame[data-kind=listening]');
   await expect(lf.locator('#lt-practice-questions-inner')).toContainText('What is the project about?', { timeout: 20000 });
+  const lsNew = await frameShape(page, 'listening');
+  expect(lsNew.url.pathname).toBe('/app/listening');
+  expect(lsNew.outside).toEqual([]);
+  const lsOld = await legacyFrameShape(page, 'listening');
+  expect(lsOld.url.pathname).toBe('/listening.html');
+  expect(lsOld.outside).toEqual([]);
+  expect(lsNew.parts.filter((x) => x[1] === null)).toEqual([]);
+  expect(lsNew.parts).toEqual(lsOld.parts);
+  await expect(lf.locator('#lt-practice-questions-inner')).toContainText('What is the project about?');
+  // The frame never asks for the vocab lock or the test lists
+  expect(apiCalls.filter((c) => /\/vocabbook\/daily\/gate|\/reading\/tests|\/listening\/tests|\/practice\/list/.test(c))).toEqual([]);
   await lf.locator('.radio-opt[data-qnum="21"][data-value="A"]').click();
   await lf.locator('#lt-practice-questions-inner input[type=text], #lt-practice-questions-inner input:not([type])').first().fill('Monday');
   await page.waitForTimeout(400);

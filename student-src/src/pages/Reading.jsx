@@ -1,4 +1,6 @@
 // Reading — /app/reading (was reading.html; ?legacy=1 keeps the old page).
+// ?embed=entrance is Test đầu vào's Reading frame (one passage, from the
+// parent page: utils/entranceEmbed.js).
 // Same URLs as before: ?mode=full|single|tips, &category=, ?testId=,
 // ?passageId=, ?review=, ?practiceReview=, ?mock=&skill=reading, &exam=,
 // &parts=, &lock=, &returnTo=.
@@ -10,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBlocker, useLocation, useNavigationType } from 'react-router-dom';
 import { loadScripts } from '../utils/legacyScripts';
+import { IS_ENTRANCE_EMBED } from '../utils/entranceEmbed';
 import * as E from './reading/engine';
 import { SCRIPTS } from './reading/boot';
 import ListScreen from './reading/ListScreen';
@@ -57,7 +60,7 @@ function ReadingPage() {
     document.body.classList.add('rd-app');
     E.mount();
     // The old page's first-visit tour — not when opened straight onto a test
-    if (!window.RouteParams?.openedOnItem?.()) window.EWSTour?.autoStart?.('reading.html');
+    if (!IS_ENTRANCE_EMBED && !window.RouteParams?.openedOnItem?.()) window.EWSTour?.autoStart?.('reading.html');
     return () => { E.unmount(); document.body.classList.remove('rd-app'); };
   }, []);
 
@@ -71,7 +74,7 @@ function ReadingPage() {
   return (
     <div id="pageBody" className="rd-page">
       <div id="screen-list" className="screen active">
-        <ListScreen />
+        {!IS_ENTRANCE_EMBED && <ListScreen />}
       </div>
       <Screens />
       {blocker.state === 'blocked' && createPortal(

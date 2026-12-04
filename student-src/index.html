@@ -5,6 +5,8 @@
     <script>
       /* Links from before the address lost its "#": /app/#/x?y → /app/x?y */
       if (location.hash.indexOf('#/') === 0) history.replaceState(null, '', '/app' + location.hash.slice(1));
+      /* Test đầu vào's Reading/Listening frame (?embed=entrance): css/exam-embed.css keys on this class */
+      if (/[?&]embed=entrance(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('ews-embed');
     </script>
     <!-- The shared shell builds relative links ("tuition.html"): they mean the site root -->
     <base href="/" />

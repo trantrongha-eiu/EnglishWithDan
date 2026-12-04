@@ -16,7 +16,7 @@
 # token to an arbitrary host), plus `frame-ancestors`, `object-src`,
 # `base-uri`. No `'unsafe-eval'` — nothing in the codebase needs it.
 # Framing is SAMEORIGIN / 'self' (not DENY/'none'): the Entrance Test embeds
-# reading.html / listening.html in an iframe (?embed=entrance).
+# /app/reading, /app/listening in an iframe (?embed=entrance).
 #
 # If a page breaks after deploy, the browser console names the exact
 # blocked directive; widen that one line (or delete this file to fully

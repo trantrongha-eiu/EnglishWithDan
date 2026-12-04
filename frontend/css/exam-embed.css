@@ -1,18 +1,24 @@
-/* reading.html / listening.html opened with ?embed=entrance — the Entrance
+/* /app/reading, /app/listening opened with ?embed=entrance — the Entrance
    Test's Reading/Listening section running inside its iframe (see
-   js/entrance-test.js). Only the practice exam screen is shown; the parent
-   page owns the timer, submit button, audio and proctoring. The class is
-   set by an inline <head> script before anything renders. */
+   student-src/src/utils/entranceEmbed.js; reading.html / listening.html
+   ?legacy=1&embed=entrance still use this too). Only the practice exam
+   screen is shown; the parent page owns the timer, submit button, audio and
+   proctoring. The class is set by an inline <head> script before anything
+   renders. */
 
 /* Everything on <body> except the exam screen and the popups it uses
    (toasts, highlight recolor panel, Listening's word picker). Global nav,
    chat widget, onboarding/learning popups, other screens: hidden. */
-html.ews-embed body > :not(#screen-retry):not(#screen-practice):not(#toast-container):not(#hl-edit-panel):not(#word-picker):not(script):not(style):not(link) {
+html.ews-embed body > :not(#root):not(#screen-retry):not(#screen-practice):not(#toast-container):not(#hl-edit-panel):not(#word-picker):not(script):not(style):not(link) {
   display: none !important;
 }
 html.ews-embed body {
   padding-top: 0 !important;
   margin: 0 !important;
+}
+/* In the app the screens sit inside the React root: the other ones go. */
+html.ews-embed #root .screen:not(#screen-retry):not(#screen-practice) {
+  display: none !important;
 }
 
 /* Exam chrome that belongs to practice mode only. */

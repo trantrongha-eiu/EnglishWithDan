@@ -6,10 +6,11 @@
   /* This page now lives in the React app (/app/listening, source:
      student-src/src/pages/Listening.jsx). Old links keep their query string
      (?mode=&part=&tip=&testId=&sectionId=&gapfillId=&review=&mock=&exam=&parts=&returnTo=…).
-     ?legacy=1 stays here, and so does the Entrance Test iframe (?embed=entrance). */
+     ?legacy=1 stays here. The Entrance Test iframe (?embed=entrance) moved to
+     the app too; ?legacy=1&embed=entrance still runs it here. */
   (function () {
     var q = new URLSearchParams(location.search);
-    if (q.get('legacy') === '1' || q.get('embed') === 'entrance') return;
+    if (q.get('legacy') === '1') return;
     var qs = q.toString().replace(/%2C/gi, ',');
     location.replace('/app/listening' + (qs ? '?' + qs : '') + location.hash);
   })();
@@ -27,7 +28,7 @@
     <link rel="stylesheet" href="/css/components.css?v=bb5d514434" />
     <link rel="stylesheet" href="/css/listening.css?v=e47dff6865" />
     <link rel="stylesheet" href="/css/mobile.css?v=1285106fee" />
-    <link rel="stylesheet" href="/css/exam-embed.css?v=7c616e2d54" />
+    <link rel="stylesheet" href="/css/exam-embed.css?v=e173e66a67" />
     <script>/* Entrance Test iframe — see css/exam-embed.css */if (/[?&]embed=entrance(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('ews-embed');</script>
     <script src="/js/theme.js?v=5269b2b242"></script>
     <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>

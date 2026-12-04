@@ -323,7 +323,7 @@ function createController() {
   }
 
   // ── Reading & Listening: the real practice UI, embedded ────────────
-  // reading.html / listening.html run in an iframe (?embed=entrance) and
+  // /app/reading, /app/listening run in an iframe (?embed=entrance) and
   // talk to this page through window.EntranceEmbedHost.
   function answersMapOf(list) {
     const map = {};

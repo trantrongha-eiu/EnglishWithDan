@@ -2,8 +2,8 @@
 /* global escHtml, escHtmlNl, showVocabToast, openUpgradeModal, closeDictPopup, setupDictionaryDouble */
 /* ═══════════════════════════════════════════════════════════════════════
    Reading engine for /app/reading (pages/Reading.jsx).
-   Ported from frontend/js/reading-v2.js (still used by reading.html?legacy=1
-   and the Entrance Test iframe). The exam, review and practice screens stay
+   Ported from frontend/js/reading-v2.js (still used by reading.html?legacy=1).
+   The exam, review and practice screens stay
    DOM-driven exactly as before — the passage/question panels are innerHTML
    + highlight spans React must not own — and the list screen is React
    (pages/reading/ListScreen.jsx), fed through ./store.js.
@@ -16,6 +16,7 @@
 import { store } from './store';
 import { TESTS_PATH } from './boot';
 import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
+import { entranceEmbedHost } from '../../utils/entranceEmbed';
 
 const DURATION = 3600;  // 60 min in seconds
 
@@ -441,6 +442,10 @@ async function init() {
   initDividerDrag('split-divider', 'split-passage', 'split-questions');
   initDividerDrag('review-divider', 'review-passage', 'review-questions');
   initDividerDrag('retry-divider', 'retry-passage', 'retry-questions');
+
+  // Test đầu vào's Reading section (this page inside its iframe).
+  const entranceHost = entranceEmbedHost();
+  if (entranceHost) { _enterEntranceEmbed(entranceHost); return; }
 
   // Full mock test, step 2/4 (?mock=<id>&skill=reading): skip the list
   // screen and start the assigned reading test straight away.
@@ -1299,7 +1304,74 @@ function _enterPracticeScreen(passage, category, passageId, mode = 'practice', s
   }
 }
 
-/* The Entrance Test iframe (?embed=entrance) keeps using reading.html. */
+/* ══════════════════════════════════════════════════════════════════════
+   TEST ĐẦU VÀO FRAME (?embed=entrance, utils/entranceEmbed.js)
+   The Entrance Test runs its Reading section in an iframe of this page,
+   so students get the same split-screen UI, question renderers and
+   highlighter as "lẻ" practice. The parent page owns the timer, the submit
+   button, autosave and proctoring; this page only renders the passage and
+   reports answers back through window.parent.EntranceEmbedHost.
+   Dictionary and translation stay blocked: _retryState.mode is
+   'simulation', the same gate Test Simulation uses.
+══════════════════════════════════════════════════════════════════════ */
+let _embedCleanup = null;
+
+function _enterEntranceEmbed(host) {
+  const data = host.getSection('reading');
+  if (!data || !data.passage) return;
+  const passage = JSON.parse(JSON.stringify(data.passage));
+
+  _retryState = {
+    passages: [], answers: {}, isReview: false, currentPassageIdx: 0, correctMap: {},
+    isPractice: false, mode: 'simulation',
+    // Highlights survive an iframe reload, keyed to this entrance attempt.
+    practicePassageId: 'entrance-' + data.attemptId,
+  };
+  state.passages = [passage];
+  state.answers = Object.assign({}, data.answers || {});
+  state.isReview = false;
+  state.currentPassageIdx = 0;
+
+  document.getElementById('retry-title').textContent = passage.title || 'Reading';
+  document.getElementById('retry-footer-btns').innerHTML = '';
+  document.getElementById('retry-passage-inner').innerHTML = passageBodyHtml(passage);
+  document.getElementById('retry-questions-inner').innerHTML = renderPassageQuestions(passage, false, {});
+  const nav = document.getElementById('retry-q-nav');
+  if (nav) {
+    nav.innerHTML = getAllQuestionsFromPassage(passage)
+      .map(q => `<button class="q-nav-btn" id="qnav-${q.questionNumber}" onclick="jumpToRetryQuestion(${q.questionNumber})">${q.questionNumber}</button>`)
+      .join('');
+    getAllQuestionsFromPassage(passage).forEach(q => updateQNavBtn(q.questionNumber));
+  }
+  _applyRetryHighlights(window.HighlightStore.readLocal(_retryHlStorageKey(_retryState.practicePassageId)));
+
+  setTool('none');
+  initDropZones();
+  restoreAnswers(false); // drag-drop zones / matching selects from saved answers
+  showScreen('retry');
+
+  // Every answer change (click/type/drag/select) → the parent's autosave.
+  const qi = document.getElementById('retry-questions-inner');
+  let t = null;
+  const report = () => {
+    clearTimeout(t);
+    t = setTimeout(() => host.onAnswers('reading', Object.assign({}, state.answers)), 250);
+  };
+  const EVENTS = ['click', 'input', 'change', 'drop'];
+  EVENTS.forEach(ev => qi.addEventListener(ev, report));
+  // The parent's proctor can't see focus leaving the window while it's
+  // inside this frame — forward it.
+  const onBlur = () => host.childBlur();
+  window.addEventListener('blur', onBlur);
+  window.__entranceEmbed = { getAnswers: () => Object.assign({}, state.answers) };
+  _embedCleanup = () => {
+    clearTimeout(t);
+    EVENTS.forEach(ev => qi.removeEventListener(ev, report));
+    window.removeEventListener('blur', onBlur);
+    delete window.__entranceEmbed;
+  };
+  host.childReady('reading');
+}
 
 /* ══════════════════════════════════════════════════════════════════════
    SCREEN 3 – EXAM
@@ -4569,6 +4641,7 @@ export function mount() {
 // way closing the tab kept it: answers stay saved for the "Tiếp tục" banner.
 export function unmount() {
   _alive = false;
+  if (_embedCleanup) { _embedCleanup(); _embedCleanup = null; }
   leave();
   if (window.ExamProctor && window.ExamProctor.isActive()) window.ExamProctor.stop();
   window.onbeforeunload = null;

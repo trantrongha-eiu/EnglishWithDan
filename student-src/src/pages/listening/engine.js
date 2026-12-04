@@ -3,7 +3,7 @@
 /* ══════════════════════════════════════════════════════════════════════
    Listening engine for /app/listening (pages/Listening.jsx).
    Ported from frontend/js/listening.js + listening-practice.js (both still
-   used by listening.html?legacy=1 and the Entrance Test iframe). The exam,
+   used by listening.html?legacy=1). The exam,
    review, "Bài lẻ" practice and Gap-fill screens stay DOM-driven exactly as
    before — question panels and transcripts are innerHTML + highlight spans
    React must not own — and the list screen is React
@@ -16,6 +16,7 @@
 import { store } from './store';
 import { TESTS_PATH } from './boot';
 import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
+import { entranceEmbedHost } from '../../utils/entranceEmbed';
 
 /* ── History: entries carry React Router's own shape ({usr,key,idx}) so
    the app router keeps counting them right (Back, blockers). ─────────── */
@@ -497,6 +498,10 @@ async function init() {
     // did this when it loaded — #lst-main-content is new on each visit now).
     setupDictionaryDouble('lst-main-content', 'listening-tips');
     setupAudioEvents();
+
+    // Test đầu vào's Listening section (this page inside its iframe).
+    const entranceHost = entranceEmbedHost();
+    if (entranceHost) { _enterEntranceEmbedLT(entranceHost); return; }
 
     // Full mock test, step 1/4 (?mock=<id>&skill=listening): skip the
     // list screen entirely and jump straight into the assigned test.
@@ -4060,6 +4065,85 @@ function _enterLTPracticeScreen(section, partNum, sectionId, mode = 'practice', 
 }
 
 /* ══════════════════════════════════════════════════════════════════════
+   TEST ĐẦU VÀO FRAME (?embed=entrance, utils/entranceEmbed.js)
+   The Entrance Test runs its Listening section in an iframe of this page,
+   so students get the same question renderers, drag-drop and highlighter
+   as "lẻ" practice. The parent page owns the locked single-play audio, the
+   timer, the submit button, autosave and proctoring; this page only renders
+   the questions and reports answers through window.parent.EntranceEmbedHost.
+   Dictionary and translation stay blocked: _ltPracticeMode is 'simulation',
+   the Test Simulation gate.
+   ══════════════════════════════════════════════════════════════════ */
+let _embedCleanup = null;
+
+function _enterEntranceEmbedLT(host) {
+    const data = host.getSection('listening');
+    if (!data || !data.section) return;
+    _ltPracticeActive = true;
+    _ltPracticeSubmitted = false;
+    _ltPracticeMode = 'simulation';
+    _ltCleanSection = JSON.parse(JSON.stringify(data.section));
+    state.answers = Object.assign({}, data.answers || {});
+    state.isReview = false;
+    setTool('none');
+
+    const section = _ltCleanSection;
+    const inner = document.getElementById('lt-practice-questions-inner');
+    let html = `<div class="section-header-card">
+            <div class="section-part-label">Section ${section.partNumber || ''}</div>
+            <div class="section-title-text">${escHtml(section.title || '')}</div>
+            ${section.description ? `<div class="section-desc">${escHtml(section.description)}</div>` : ''}
+            <div class="section-range">Câu ${section.questionRange?.start ?? ''}–${section.questionRange?.end ?? ''}</div>
+        </div>`;
+    (section.questionGroups || []).forEach((group, gi) => { html += renderQuestionGroup(group, gi, false); });
+    inner.innerHTML = html;
+    _ltGetAllQs(section).forEach(q => restoreAnswer(q));
+    refreshWordChips();
+    setupDragDrop(inner);
+
+    const nav = document.getElementById('lt-practice-q-nav');
+    const markNav = () => nav && nav.querySelectorAll('.q-nav-btn').forEach(btn => {
+        const a = state.answers[+btn.dataset.q];
+        btn.classList.toggle('q-nav-answered', !!(a && a !== '[]'));
+    });
+    if (nav) {
+        nav.innerHTML = _ltGetAllQs(section)
+            .map(q => `<button class="q-nav-btn" data-q="${q.questionNumber}" id="lt-qnb-${q.questionNumber}" onclick="ltScrollToQ(${q.questionNumber})">${q.questionNumber}</button>`)
+            .join('');
+        markNav();
+    }
+
+    // The parent plays the audio (locked, single play) — keep this
+    // page's own player silent.
+    if (audio) { audio.pause(); audio.removeAttribute('src'); }
+    document.getElementById('lt-practice-title').innerHTML = `<i class="fas fa-headphones"></i> ${escHtml(section.title || 'Listening')}`;
+    document.getElementById('lt-practice-footer-btns').innerHTML = '';
+    window.setTimeBadge?.('lt-practice-time-badge', 0);
+    showScreen('practice');
+
+    // Every answer change (click/type/drag/select) → the parent's autosave.
+    let t = null;
+    const report = () => {
+        clearTimeout(t);
+        t = setTimeout(() => { markNav(); host.onAnswers('listening', Object.assign({}, state.answers)); }, 250);
+    };
+    const EVENTS = ['click', 'input', 'change', 'drop'];
+    EVENTS.forEach(ev => inner.addEventListener(ev, report));
+    // The parent's proctor can't see focus leaving the window while it's
+    // inside this frame — forward it.
+    const onBlur = () => host.childBlur();
+    window.addEventListener('blur', onBlur);
+    window.__entranceEmbed = { getAnswers: () => Object.assign({}, state.answers) };
+    _embedCleanup = () => {
+        clearTimeout(t);
+        EVENTS.forEach(ev => inner.removeEventListener(ev, report));
+        window.removeEventListener('blur', onBlur);
+        delete window.__entranceEmbed;
+    };
+    host.childReady('listening');
+}
+
+/* ══════════════════════════════════════════════════════════════════════
    GAP-FILL — full-transcript fill-in-the-blank drill. Self-contained:
    its own <audio id="gf-audio"> and its own state below, deliberately
    NOT sharing the page's global `audio` element/state used by
@@ -5337,6 +5421,7 @@ export function mount() {
 // way closing the tab kept it: answers stay saved for the "Tiếp tục" banner.
 export function unmount() {
     _alive = false;
+    if (_embedCleanup) { _embedCleanup(); _embedCleanup = null; }
     leave();
     if (window.ExamProctor && window.ExamProctor.isActive()) window.ExamProctor.stop();
     window.onbeforeunload = null;

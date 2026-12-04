@@ -8,6 +8,7 @@ import PageCss from './components/PageCss';
 import VocabGate from './components/VocabGate';
 import { bootReading } from './pages/reading/boot';
 import { bootListening } from './pages/listening/boot';
+import { IS_ENTRANCE_EMBED } from './utils/entranceEmbed';
 
 import Dashboard from './pages/Dashboard';
 import Welcome from './pages/dashboard/Welcome';
@@ -68,10 +69,12 @@ const VOCAB_DAILY_CSS = ['vocab-daily'];
 const VOCAB_BATTLE_CSS = ['playful', 'vocab-battle'];
 const STRATEGY_CSS = ['reading-listening-strategy', 'playful', 'pf-pages'];
 const F2_CSS = ['task2-foundations', 'playful', 'pf-pages'];
+// Test đầu vào's Reading/Listening frame (?embed=entrance) hides all but the exam screen
+const EMBED_CSS = IS_ENTRANCE_EMBED ? ['exam-embed'] : [];
 // reading.html's sheets in its order (playful again after mobile, as there)
-const READING_CSS = ['style', 'reading', 'mobile', 'playful', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam'];
-// listening.html's sheets in its order (exam-embed.css is the Entrance Test iframe's only)
-const LISTENING_CSS = ['listening', 'mobile', 'playful', 'qtype-filter', 'listening-extra', 'listening-tips-practice', 'cd-exam', 'listening-warmup'];
+const READING_CSS = ['style', 'reading', 'mobile', 'playful', 'qtype-filter', 'reading-extra', 'reading-tips-practice', 'cd-exam', ...EMBED_CSS];
+// listening.html's sheets in its order
+const LISTENING_CSS = ['listening', 'mobile', 'playful', 'qtype-filter', 'listening-extra', 'listening-tips-practice', 'cd-exam', 'listening-warmup', ...EMBED_CSS];
 // writing.html's sheets in its order (tokens/components/dictionary-popup are global in the app)
 const WRITING_CSS = ['writing', 'pdf-viewer', 'mobile', 'phrase-lookup', 'writing-extra', 'task2-highlight', 'task2-generic-tpl', 'playful', 'pf-writing'];
 // speaking.html's sheets in its order, then the History / Sổ lỗi styles

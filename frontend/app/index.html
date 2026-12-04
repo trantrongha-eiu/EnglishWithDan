@@ -5,6 +5,8 @@
     <script>
       /* Links from before the address lost its "#": /app/#/x?y → /app/x?y */
       if (location.hash.indexOf('#/') === 0) history.replaceState(null, '', '/app' + location.hash.slice(1));
+      /* Test đầu vào's Reading/Listening frame (?embed=entrance): css/exam-embed.css keys on this class */
+      if (/[?&]embed=entrance(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('ews-embed');
     </script>
     <!-- The shared shell builds relative links ("tuition.html"): they mean the site root -->
     <base href="/" />
@@ -47,7 +49,7 @@
     <script src="/js/shared/task2-highlight.js?v=17c1a1dfb2" defer></script>
     <!-- Task 2 Luyện đề tuần: no pasting into the essay boxes (window.PasteGuard) -->
     <script src="/js/shared/paste-guard.js?v=6658837054" defer></script>
-    <script type="module" crossorigin src="/app/assets/main-LkNmD24v.js"></script>
+    <script type="module" crossorigin src="/app/assets/main-Dc2Y-tog.js"></script>
     <link rel="modulepreload" crossorigin href="/app/assets/jsx-runtime-DyZJNswf.js">
     <link rel="modulepreload" crossorigin href="/app/assets/client-DzomEciA.js">
     <link rel="modulepreload" crossorigin href="/app/assets/Modal-n2Qf_thk.js">

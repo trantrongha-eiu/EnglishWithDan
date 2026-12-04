@@ -1,6 +1,6 @@
 // Listening — /app/listening (was listening.html; ?legacy=1 keeps the old
-// page, and so does the Entrance Test iframe ?embed=entrance). Same URLs as
-// before: ?mode=full|single|tips, &part=, &tip=, ?testId=, ?sectionId=,
+// page). ?embed=entrance is Test đầu vào's Listening frame (one section, from
+// the parent page: utils/entranceEmbed.js). Same URLs as before: ?mode=full|single|tips, &part=, &tip=, ?testId=, ?sectionId=,
 // ?gapfillId=, ?review=, ?practiceReview=, ?mock=&skill=listening, &exam=,
 // &parts=, &lock=, &returnTo=.
 // The list screen is React (listening/ListScreen.jsx); the exam / review /
@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBlocker, useLocation, useNavigationType } from 'react-router-dom';
 import { loadScripts } from '../utils/legacyScripts';
+import { IS_ENTRANCE_EMBED } from '../utils/entranceEmbed';
 import * as E from './listening/engine';
 import { SCRIPTS } from './listening/boot';
 import ListScreen from './listening/ListScreen';
@@ -57,7 +58,7 @@ function ListeningPage() {
     document.body.classList.add('ls-app');
     E.mount();
     // The old page's first-visit tour — not when opened straight onto a test
-    if (!window.RouteParams?.openedOnItem?.()) window.EWSTour?.autoStart?.('listening.html');
+    if (!IS_ENTRANCE_EMBED && !window.RouteParams?.openedOnItem?.()) window.EWSTour?.autoStart?.('listening.html');
     return () => { E.unmount(); document.body.classList.remove('ls-app'); };
   }, []);
 
@@ -71,7 +72,7 @@ function ListeningPage() {
   return (
     <div className="ls-page">
       <div id="screen-list" className="screen active">
-        <ListScreen />
+        {!IS_ENTRANCE_EMBED && <ListScreen />}
       </div>
       <Screens />
       {blocker.state === 'blocked' && createPortal(

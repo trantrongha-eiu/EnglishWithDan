@@ -37,12 +37,12 @@ export function Grammar({ section }) {
   );
 }
 
-// ── Reading & Listening: reading.html / listening.html ?embed=entrance ──
+// ── Reading & Listening: /app/reading, /app/listening ?embed=entrance ──
 // The same split-screen view, question renderers and highlighter as "lẻ"
 // practice, with dictionary/translation blocked. This page keeps the timer,
 // submit, autosave, proctoring and the locked Listening audio.
 export function Embed({ kind, ready }) {
-  const page = kind === 'reading' ? '/reading.html' : '/listening.html';
+  const page = kind === 'reading' ? '/app/reading' : '/app/listening';
   return (
     <div className="et-embed-wrap">
       <div className={`et-embed-loading${ready ? ' hidden' : ''}`} id="et-embed-loading">

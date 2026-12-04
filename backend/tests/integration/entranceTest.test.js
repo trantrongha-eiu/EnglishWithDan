@@ -489,7 +489,7 @@ describe('section locking / immutability', () => {
   });
 
   // The Reading/Listening sections now run the real practice UI in an
-  // iframe (reading.html / listening.html ?embed=entrance), which syncs its
+  // iframe (/app/reading, /app/listening ?embed=entrance), which syncs its
   // whole { questionNumber: answer } map at once.
   test('saves a whole Reading answer map and grades it on submit', async () => {
     await seedFullConfig();
