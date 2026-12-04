@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { openConsult, toggleDark } from '../lib/shell';
+import { toggleDark } from '../lib/shell';
+import { ZALO_URL } from '../lib/links';
 
 // The public pages' top bar + phone menu (the same markup and classes as the
 // static pages, styled by css/main.css). Links are data: the pages never had
 // quite the same list, and each keeps its own.
 //   links:  [{ href, label, active?, className?, style? }]  desktop row
-//   mobile: [{ href, label, active?, className?, style?, keepOpen?, consult?, children? }]
+//   mobile: [{ href, label, active?, className?, style?, keepOpen?, external?, children? }]
 //   cta:    what follows the dark-mode button
 
 // The dark-mode icon is the shell's (theme.js sets it from the saved theme,
@@ -14,11 +15,13 @@ export function DarkIcon() {
   return <span className="dark-toggle-icon" suppressHydrationWarning>🌙</span>;
 }
 
-export function ConsultButton({ course, className = 'btn btn-primary', children }) {
+// The top bar's "Tư vấn qua Zalo": straight to the teacher's Zalo (was the
+// consult popup until 2026-12-04).
+export function ConsultButton({ className = 'btn btn-primary', children }) {
   return (
-    <button className={className} onClick={() => openConsult(course)}>
-      {children || <><i className="fas fa-comments"></i> Tư vấn ngay</>}
-    </button>
+    <a href={ZALO_URL} target="_blank" rel="noopener" className={className}>
+      {children || <><i className="fas fa-comment-dots"></i> Tư vấn qua Zalo</>}
+    </a>
   );
 }
 
@@ -46,10 +49,10 @@ export default function Header({ home = "/index.html", links, mobile, cta }) {
 
       <div className={open ? 'mobile-menu open' : 'mobile-menu'} id="mobile-menu">
         {mobile.map((l) => {
-          let onClick = l.keepOpen ? undefined : close;
-          if (l.consult) onClick = linkClick(() => openConsult());
+          const onClick = l.keepOpen ? undefined : close;
           const style = l.style || (l.active ? { color: 'var(--blue)' } : undefined);
-          return <a key={l.href + String(l.label)} href={l.href} className={l.className} style={style} onClick={onClick}>{l.label}</a>;
+          const ext = l.external ? { target: '_blank', rel: 'noopener' } : {};
+          return <a key={l.href + String(l.label)} href={l.href} className={l.className} style={style} onClick={onClick} {...ext}>{l.label}</a>;
         })}
         <a href="#" className="mobile-dark-toggle" onClick={linkClick(toggleDark)}><DarkIcon /> Chế độ tối/sáng</a>
       </div>

@@ -4,6 +4,7 @@ import Footer from '../components/Footer';
 import ConsultModal from '../components/ConsultModal';
 import CourseCard from '../components/CourseCard';
 import { HOME_FALLBACK, useCourses } from '../lib/courses';
+import { ZALO_MOBILE } from '../lib/links';
 import { api, imgFallback, openConsult } from '../lib/shell';
 import { useAffiliate, useScrollSpy } from './home/hooks';
 import { FloatButtons, Lightbox, ShareButton } from './home/Parts';
@@ -36,7 +37,7 @@ function mobile(aff) {
     { href: '/test-dau-vao', className: 'et-mobile-link', keepOpen: true, label: <>📝 Test đầu vào miễn phí <span className="et-new-tag">MỚI</span></> },
     { href: '/register.html', label: '→ Đăng ký miễn phí', style: blue, keepOpen: true },
     { href: '/login.html', label: '→ Đăng nhập', style: blue, keepOpen: true },
-    { href: '#', label: '→ Tư vấn ngay', consult: true, style: { color: 'var(--red)' } },
+    ZALO_MOBILE,
   ];
   return aff.off ? list.filter((l) => l.href !== '#gioi-thieu') : list;
 }
