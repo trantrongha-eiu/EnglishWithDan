@@ -8,12 +8,25 @@
 // anything else resolves a URL — replaceState also moves the document's base
 // URL, no reload. /admin/ (its own SPA, never loads this file) and /app/ (the
 // student React app, base /app/) keep their slash.
+//
+// 2026-12-04: also hide ".html" — "/login.html" shows as "/login" and
+// "/index.html" as "/" (every link and JS redirect still says x.html; Render
+// serves "/x" as x.html, so a reload or a shared link keeps working). Only
+// root-level pages, never /admin.html (/admin is the admin SPA folder), and
+// not on localhost: the e2e static server (http-server) has no clean URLs.
 (function () {
   try {
     var p = location.pathname;
-    if (p.length > 1 && /\/$/.test(p) && !/^\/(admin|app)\/$/.test(p)) {
-      history.replaceState(history.state, '', p.replace(/\/+$/, '').replace(/^\/+/, '/') + location.search + location.hash);
+    var q = p;
+    if (q.length > 1 && /\/$/.test(q) && !/^\/(admin|app)\/$/.test(q)) {
+      q = q.replace(/\/+$/, '').replace(/^\/+/, '/');
     }
+    var host = location.hostname;
+    var m = q.match(/^\/([^/.]+)\.html$/);
+    if (m && m[1] !== 'admin' && host !== 'localhost' && host !== '127.0.0.1') {
+      q = m[1] === 'index' ? '/' : '/' + m[1];
+    }
+    if (q !== p) history.replaceState(history.state, '', q + location.search + location.hash);
   } catch (e) { /* never block the page over this */ }
 })();
 
