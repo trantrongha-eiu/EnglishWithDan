@@ -483,7 +483,7 @@
   if (!document.getElementById('ews-i18n-js')) {
     var i18nScript = document.createElement('script');
     i18nScript.id = 'ews-i18n-js';
-    i18nScript.src = '/js/shared/i18n.js?v=54b3ff01fe';
+    i18nScript.src = '/js/shared/i18n.js?v=43735a7c83';
     document.body.appendChild(i18nScript);
   }
 

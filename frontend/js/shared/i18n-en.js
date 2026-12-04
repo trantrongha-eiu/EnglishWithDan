@@ -1910,6 +1910,7 @@
     'Lịch sử Task 2 Templates': 'Task 2 Templates history',
     'Lịch sử Viết câu giao tiếp': 'Everyday Sentence Writing history',
     'Liên hệ': 'Contact',
+    'Liên hệ Admin qua Zalo': 'Contact Admin on Zalo',
     'Liên hệ giáo viên': 'Contact your teacher',
     'Liên hệ giáo viên để được cập nhật thông tin học phí.': 'Contact your teacher to get your tuition information updated.',
     'Liên hệ tư vấn': 'Contact us for advice',

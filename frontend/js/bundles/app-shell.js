@@ -737,6 +737,8 @@
     #um-card-footer{flex-shrink:0;padding:16px 28px 24px;display:flex;flex-direction:column;gap:10px;}
     #um-submit-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--brand,#e53935),var(--brand-dark,#c62828));color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
     #um-submit-btn:disabled{opacity:.6;cursor:default;}
+    #um-zalo-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:12px;background:var(--card,#fff);color:#0068ff;border:2px solid #0068ff;border-radius:12px;font-size:14px;font-weight:700;text-decoration:none;font-family:inherit;}
+    #um-zalo-btn:hover{background:rgba(0,104,255,.08);}
 
     #um-success-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9600;align-items:center;justify-content:center;padding:16px;}
     #um-success-overlay.open{display:flex;}
@@ -780,6 +782,7 @@
       '</div>' +
       '<div id="um-card-footer">' +
         '<button id="um-submit-btn">Tôi đã thanh toán</button>' +
+        '<a id="um-zalo-btn" href="https://zalo.me/0914769618" target="_blank" rel="noopener"><i class="fas fa-comment-dots"></i> Liên hệ Admin qua Zalo</a>' +
         '<p style="margin:0;font-size:12px;color:var(--text3,#888);text-align:center">Sau khi thanh toán, Admin sẽ xác nhận và nâng cấp tài khoản của bạn trong vòng 24 giờ.</p>' +
       '</div>' +
     '</div>';
@@ -1784,7 +1787,7 @@
   if (!document.getElementById('ews-i18n-js')) {
     var i18nScript = document.createElement('script');
     i18nScript.id = 'ews-i18n-js';
-    i18nScript.src = '/js/shared/i18n.js?v=54b3ff01fe';
+    i18nScript.src = '/js/shared/i18n.js?v=43735a7c83';
     document.body.appendChild(i18nScript);
   }
 
