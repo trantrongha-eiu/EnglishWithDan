@@ -1,119 +1,22 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html lang="vi">
 <head>
+  <meta charset="UTF-8">
   <script>
   /* This page now lives in Hồ sơ (/app/profile?tab=goal, source:
-     student-src/src/pages/profile/GoalTab.jsx). ?legacy=1 stays on this version. */
+     student-src/src/pages/profile/GoalTab.jsx).
+     The old static page and its ?legacy=1 fallback were retired on 2026-12-04.
+     Keep this file: Render never deletes a file it once served (docs/DEPLOYMENT.md §4). */
   (function () {
     var q = new URLSearchParams(location.search);
-    if (q.get('legacy') === '1') return;
+    q.delete('legacy');
     q.set('tab', 'goal');
     location.replace('/app/profile?' + q.toString());
   })();
   </script>
-  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mục tiêu &amp; Kế hoạch học IELTS – EnglishWithDan</title>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="/css/tokens.css?v=307c2602bb" />
-  <link rel="stylesheet" href="/css/components.css?v=bb5d514434" />
-  <link rel="stylesheet" href="/css/mobile.css?v=1285106fee" />
-  <script src="/js/theme.js?v=a2868e0698"></script>
-  <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>
-  <script src="/js/shared/visit-tracker.js?v=4b5e3beead" defer></script>
-  <link rel="stylesheet" href="/css/goal.css?v=3b5306497c">
-  <link rel="stylesheet" href="/css/playful.css?v=ff42ac5467"/>
-  <link rel="stylesheet" href="/css/pf-pages.css?v=a3514349ff"/>
-  <style>*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif}</style>
+  <meta name="robots" content="noindex">
+  <noscript><meta http-equiv="refresh" content="0;url=/app/profile?tab=goal"></noscript>
 </head>
-<body>
-<script src="/js/bundles/app-shell.js?v=f879ba1377"></script>
-
-<div class="goal-wrap">
-  <div class="goal-header pf-hero pf-hero-green">
-    <div class="pf-hero-body">
-      <a class="goal-back pf-hbtn" href="/dashboard.html"><i class="fas fa-arrow-left"></i> Dashboard</a>
-      <h1 class="goal-title">Mục tiêu &amp; <span class="pf-tag">Kế hoạch học IELTS</span></h1>
-      <p class="pf-hero-sub">Đặt band mục tiêu và ngày thi — Lulu sẽ chia nhỏ thành việc cần làm mỗi ngày cho cậu.</p>
-    </div>
-  </div>
-  <div class="goal-card" id="today-card">
-    <h2><i class="fas fa-sun"></i> Học hôm nay</h2>
-    <div id="today-content" class="goal-loading">Đang tải…</div>
-  </div>
-
-  <div class="goal-card">
-    <h2><i class="fas fa-bullseye"></i> Mục tiêu của bạn</h2>
-    <div id="goal-form-wrap">
-      <div class="goal-form-grid">
-        <div class="goal-field">
-          <label for="f-current">Trình độ IELTS hiện tại (tự đánh giá, không bắt buộc)</label>
-          <select id="f-current"><option value="">— Chưa đặt —</option></select>
-        </div>
-        <div class="goal-field">
-          <label for="f-target">Band mục tiêu</label>
-          <select id="f-target"><option value="">— Chọn —</option></select>
-        </div>
-        <div class="goal-field">
-          <label for="f-exam">Ngày thi</label>
-          <input type="date" id="f-exam" />
-        </div>
-        <div class="goal-field">
-          <label for="f-weekly">Thời gian học mỗi tuần (phút)</label>
-          <input type="number" id="f-weekly" min="1" step="10" placeholder="VD: 240" />
-        </div>
-        <div class="goal-field">
-          <label for="f-session">Số phút mỗi buổi</label>
-          <input type="number" id="f-session" min="5" max="240" step="5" placeholder="VD: 60" />
-        </div>
-        <div class="goal-field">
-          <label>Ngày học trong tuần</label>
-          <div class="goal-days" id="f-days">
-            <span class="goal-day-chip" data-day="mon">T2</span>
-            <span class="goal-day-chip" data-day="tue">T3</span>
-            <span class="goal-day-chip" data-day="wed">T4</span>
-            <span class="goal-day-chip" data-day="thu">T5</span>
-            <span class="goal-day-chip" data-day="fri">T6</span>
-            <span class="goal-day-chip" data-day="sat">T7</span>
-            <span class="goal-day-chip" data-day="sun">CN</span>
-          </div>
-        </div>
-      </div>
-      <div class="goal-hint" id="schedule-hint" aria-live="polite"></div>
-      <div class="goal-form-actions">
-        <button class="goal-btn goal-btn-primary" id="goal-save-btn" onclick="saveGoal()">Lưu mục tiêu</button>
-        <span class="goal-msg" id="goal-msg"></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="goal-card" id="summary-card" style="display:none">
-    <h2><i class="fas fa-chart-line"></i> Tổng quan mục tiêu</h2>
-    <div class="goal-summary-grid" id="summary-stats"></div>
-    <div class="goal-feasibility" id="summary-feasibility" style="display:none"></div>
-  </div>
-
-  <div class="goal-card" id="ai-plan-card">
-    <h2><i class="fas fa-robot"></i> Lộ trình học cá nhân (AI)</h2>
-    <div id="ai-plan-content" class="goal-loading">Đang tải…</div>
-    <div class="goal-form-actions" style="margin-top:14px">
-      <button class="goal-btn" id="ai-plan-refresh-btn" onclick="refreshAiPlan()" style="display:none">
-        <i class="fas fa-sync-alt"></i> Tạo lại lộ trình
-      </button>
-    </div>
-  </div>
-
-  <div class="goal-card">
-    <h2><i class="fas fa-calendar-week"></i> Kế hoạch học tuần này</h2>
-    <div id="plan-content" class="goal-loading">Đang tải…</div>
-  </div>
-</div>
-
-<script src="/js/goal.js?v=9607db8a64"></script>
-</body>
+<body></body>
 </html>

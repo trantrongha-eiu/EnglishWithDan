@@ -1,0 +1,15 @@
+{
+  "offline": [
+    "PUT /speaking-part2/progress/people {\"v\":3,\"read\":true,\"ok\":[\"v0\"],\"shadow\":[[\"f0.0\",80]],\"speak\":0,\"best\":{}}"
+  ],
+  "readAndVocab": [
+    "PUT /speaking-part2/progress/people {\"v\":3,\"read\":true,\"ok\":[],\"shadow\":[],\"speak\":0,\"best\":{}}",
+    "PUT /speaking-part2/progress/people {\"v\":3,\"read\":true,\"ok\":[\"v0\"],\"shadow\":[],\"speak\":0,\"best\":{}}"
+  ],
+  "shadow": [
+    "PUT /speaking-part2/progress/people {\"v\":3,\"read\":true,\"ok\":[\"v0\",\"v1\",\"v2\",\"v3\",\"v4\",\"v5\",\"v6\",\"v7\",\"v8\",\"v9\",\"v10\",\"v11\",\"v12\",\"v13\",\"v14\",\"f0.0\",\"f1.0\",\"f1.1\",\"f2.0\",\"w0.0\"],\"shadow\":[[\"f0.0\",100],[\"f1.0\",90],[\"f1.1\",90],[\"f2.0\",90],[\"w0.0\",75],[\"w1.0\",40]],\"speak\":0,\"best\":{\"vocab\":60}}"
+  ],
+  "spoken": [
+    "PUT /speaking-part2/progress/places {\"v\":3,\"read\":false,\"ok\":[],\"shadow\":[],\"speak\":1,\"best\":{}}"
+  ]
+}

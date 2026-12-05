@@ -9,14 +9,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/tokens.css?v=307c2602bb">
     <link rel="stylesheet" href="/css/components.css?v=bb5d514434">
     <link rel="stylesheet" href="/css/register.css?v=35291d2cde">
-    <script src="/js/theme.js?v=a2868e0698"></script>
-    <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>
+    <script src="/app/assets/js/664b073f05/theme.js"></script>
+    <script src="/app/assets/js/e53b8bb9c8/site-guard.js" defer></script>
     <!-- body is the flex column (css/login.css); React's root must not be a box in it -->
     <style>#root{display:contents}</style>
     <!-- the Zalo button (components/Footer.jsx ZaloFloat); these pages have no main.css -->
@@ -31,16 +31,16 @@
 </head>
 
 <body>
-  <script src="/js/shared/visit-tracker.js?v=4b5e3beead" defer></script>
-  <script src="/js/shared/toast.js?v=08d12e7571"></script>
-  <script src="/js/shared/auth-service.js?v=2d37935963"></script>
-  <script src="/js/shared/api-client.js?v=5bb9a26ee8"></script>
+  <script src="/app/assets/js/3f7a1ccb63/visit-tracker.js" defer></script>
+  <script src="/app/assets/js/950a419a15/toast.js"></script>
+  <script src="/app/assets/js/7b12fa63d7/auth-service.js"></script>
+  <script src="/app/assets/js/74c422a398/api-client.js"></script>
   <!-- already signed in: straight to the app, before anything is drawn -->
   <script>window.AuthService && window.AuthService.redirectIfAuthenticated();</script>
 <!-- Rendered at build time from student-src/src/site/pages (scripts/prerender-site.mjs); React hydrates it. -->
 <div id="root"><link rel="preload" as="image" href="/img/big_logo.png"/><link rel="preload" as="image" href="/img/Dan.jpg"/><link rel="preload" as="image" href="/img/zalo-icon.png"/><button class="btn-dark-toggle" title="Chế độ tối/sáng" aria-label="Chuyển chế độ tối/sáng"><span class="dark-toggle-icon">🌙</span></button> <button class="btn-dark-toggle" id="globalLangBtn" data-i18n-skip="" title="Switch to English" aria-label="Switch to English" style="right:70px;font-size:13px;font-weight:800;letter-spacing:.5px">EN</button><div class="page-center"><div class="container"><div class="background-shapes"><div class="shape shape1"></div><div class="shape shape2"></div><div class="shape shape3"></div></div><div class="register-card"><div class="logo-container"><img src="/img/big_logo.png" alt="Daniel Hà English Education" style="height:90px;width:auto;display:block;margin:0 auto 8px"/><p class="tagline">IELTS Practice Platform</p></div><h2 class="welcome-text">Bắt đầu hành trình IELTS! 🚀</h2><p class="subtitle">Tạo tài khoản để truy cập đầy đủ tính năng</p><div class="social-login"><button type="button" class="btn-social google"> <i class="fab fa-google"></i> <!-- -->Đăng ký bằng Google<!-- --> </button></div><p class="terms-note">Khi đăng ký, bạn đồng ý với <a href="/terms.html" target="_blank" rel="noopener">Điều khoản dịch vụ</a> và <a href="/privacy.html" target="_blank" rel="noopener">Chính sách bảo mật</a>.</p><div class="login-prompt"><p>Đã có tài khoản?<!-- --> <a href="/login.html" class="login-link">Đăng nhập ngay</a></p></div></div><div class="benefits-sidebar"><div class="teacher-profile"><img src="/img/Dan.jpg" alt="Thầy Daniel Hà" class="teacher-avatar"/><div class="teacher-info"><div class="teacher-name">Thầy Daniel Hà</div><div class="teacher-title">IELTS Instructor · 8.0 Overall</div></div></div><h3>Tại sao chọn EnglishWithDan?</h3><div class="benefit-item"><div class="benefit-number">🤖</div><div><h4>AI chấm Writing</h4><p>Phân tích từng câu theo 4 tiêu chí chuẩn IELTS</p></div></div><div class="benefit-item"><div class="benefit-number">📚</div><div><h4>Ngân hàng đề thật</h4><p>Reading · Listening · Writing cập nhật liên tục</p></div></div><div class="benefit-item"><div class="benefit-number">📊</div><div><h4>Theo dõi tiến độ</h4><p>Biết rõ điểm mạnh, điểm yếu từng kỹ năng</p></div></div><div class="benefit-item"><div class="benefit-number">🎯</div><div><h4>Miễn phí 100%</h4><p>Đăng ký ngay, không cần thẻ tín dụng</p></div></div></div></div></div><footer class="site-footer">© <span id="footer-year"></span> EnglishWithDan – Daniel Hà English Center<!-- -->  ·  <a href="tel:0914769618">0914 769 618</a>  ·  <a href="/">Trang chủ</a>  ·  <a href="/ban-quyen">Bản quyền &amp; DMCA</a></footer><a href="https://zalo.me/0914769618" target="_blank" class="zalo-float" title="Chat Zalo ngay"><img src="/img/zalo-icon.png" alt="Zalo"/><span class="zalo-float-label">Chat Zalo</span></a></div>
 <!-- i18n rewrites the page text (EN): it starts once React has taken the page over (components/Hydrated.jsx) -->
-<script type="text/x-after-hydrate" src="/js/shared/i18n.js?v=43735a7c83"></script>
+<script type="text/x-after-hydrate" src="/app/assets/js/668e84451a/i18n.js"></script>
 </body>
 
 </html>

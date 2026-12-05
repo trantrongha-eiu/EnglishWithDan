@@ -1,221 +1,25 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html lang="vi">
 <head>
+  <meta charset="UTF-8">
   <script>
   /* This page now lives in the React app (/app/dictation, source:
-     student-src/src/pages/Dictation.jsx). Old links keep their query string, and
-     /dictation/<id> becomes ?sectionId=<id>. ?legacy=1 stays on this version. */
+     student-src/src/pages/Dictation.jsx). Old links keep their query string,
+     and /dictation/<id> becomes ?sectionId=<id>.
+     The old static page and its ?legacy=1 fallback were retired on 2026-12-04.
+     Keep this file: Render never deletes a file it once served (docs/DEPLOYMENT.md §4). */
   (function () {
     var q = new URLSearchParams(location.search);
-    if (q.get('legacy') === '1') return;
+    q.delete('legacy');
     var m = location.pathname.match(/^\/dictation\/([^\/]+)\/?$/);
     if (m && !q.get('sectionId')) q.set('sectionId', decodeURIComponent(m[1]));
     var qs = q.toString();
     location.replace('/app/dictation' + (qs ? '?' + qs : ''));
   })();
   </script>
-  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Luyện Dictation – EnglishWithDan</title>
-  <meta name="description" content="Luyện nghe chép chính tả (dictation) IELTS Listening theo từng câu, dựa trên các bài Listening có sẵn."/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-  <link rel="stylesheet" href="/css/tokens.css?v=307c2602bb"/>
-  <link rel="stylesheet" href="/css/components.css?v=bb5d514434"/>
-  <link rel="stylesheet" href="/css/mobile.css?v=1285106fee"/>
-  <link rel="stylesheet" href="/css/dictionary-popup.css?v=dd9cf65aa3"/>
-  <script src="/js/theme.js?v=a2868e0698"></script>
-  <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>
-  <script src="/js/shared/visit-tracker.js?v=4b5e3beead" defer></script>
-  <link rel="stylesheet" href="/css/dictation.css?v=a42bd39dcd">
-  <link rel="stylesheet" href="/css/playful.css?v=ff42ac5467"/>
-  <link rel="stylesheet" href="/css/pf-pages.css?v=a3514349ff"/>
+  <meta name="robots" content="noindex">
+  <noscript><meta http-equiv="refresh" content="0;url=/app/dictation"></noscript>
 </head>
-
-<body>
-<script src="/js/bundles/app-shell.js?v=f879ba1377"></script>
-<script src="/js/shared/route-params.js?v=6c777897d5"></script>
-<script src="/js/shared/word-audio.js?v=1b7fe6e3b5"></script>
-<script src="/js/shared/dictionary-lookup.js?v=ba60bd961d"></script>
-
-<div class="dict-wrap">
-
-  <!-- ══════════════ PICKER SCREEN ══════════════ -->
-  <div id="screen-list">
-    <div class="dict-picker-head pf-hero pf-hero-blue" data-mascot="wink">
-      <div class="pf-hero-body">
-        <h1>Luyện <span class="pf-tag">Dictation</span></h1>
-        <p class="pf-hero-sub">Nghe và chép chính tả từng câu — chọn một bài Listening bên dưới để bắt đầu.</p>
-      </div>
-      <div class="dict-search">
-        <i class="fas fa-search"></i>
-        <input type="search" id="dict-search" placeholder="Tìm bài... (vd: Quýt 18, festival, flights)" autocomplete="off" oninput="renderDictList()">
-      </div>
-    </div>
-
-    <!-- Premium promo banner (ẩn khi user đã premium) — same pattern as
-         reading.html/listening.html's #premium-promo-banner. -->
-    <div id="premium-promo-banner" style="display:none;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(229,57,53,.08),rgba(198,40,40,.06));border:1px solid rgba(229,57,53,.2);border-radius:14px;padding:14px 18px;margin:0 0 16px;flex-wrap:wrap">
-      <div style="font-size:22px">⭐</div>
-      <div style="flex:1;min-width:200px">
-        <div style="font-size:13px;font-weight:700;color:var(--brand,#e53935);margin-bottom:2px">Nâng cấp Premium để luyện Dictation</div>
-        <div style="font-size:12px;color:var(--text2,#555)">Nghe và chép chính tả toàn bộ bài Listening — cập nhật thường xuyên</div>
-      </div>
-      <button onclick="openUpgradeModal()" style="background:linear-gradient(135deg,var(--brand,#e53935),var(--brand-dark,#c62828));color:#fff;border:none;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">Upgrade Premium</button>
-    </div>
-
-    <div class="dict-filters" id="dict-filters">
-      <button class="dict-chip active" data-part="">Tất cả</button>
-      <button class="dict-chip" data-part="1">Part 1</button>
-      <button class="dict-chip" data-part="2">Part 2</button>
-      <button class="dict-chip" data-part="3">Part 3</button>
-      <button class="dict-chip" data-part="4">Part 4</button>
-      <button class="dict-chip" data-part="drill-spelling">🔤 Đánh vần tên</button>
-      <button class="dict-chip" data-part="drill-numbers">🔢 Số dài &amp; mã số</button>
-      <button class="dict-chip" data-part="spell">🎬 Video đánh vần &amp; số</button>
-    </div>
-
-    <div id="dict-grid" class="dict-grid">
-      <div class="dict-loading"><i class="fas fa-spinner fa-spin"></i>Đang tải danh sách...</div>
-    </div>
-  </div>
-
-  <!-- ══════════════ PRACTICE SCREEN ══════════════
-       Layout after dailydictation-style players: tabs, media card on the
-       left, the typing panel on the right, tips + full audio below. -->
-  <div id="screen-practice">
-    <div class="dict-practice-top">
-      <button class="dict-back-btn" onclick="backToList()" title="Quay lại"><i class="fas fa-arrow-left"></i></button>
-      <div>
-        <div class="dict-practice-title" id="dict-section-title">—</div>
-        <div class="dict-practice-sub" id="dict-section-sub"></div>
-      </div>
-    </div>
-
-    <div class="dx-tabs" role="tablist">
-      <button class="dx-tab active" data-tab="dictation" role="tab" onclick="dictTab('dictation')">Dictation</button>
-      <button class="dx-tab" data-tab="transcript" role="tab" onclick="dictTab('transcript')">Full transcript</button>
-    </div>
-
-    <div class="dict-card-box">
-      <!-- Tab 1: dictation -->
-      <div class="dict-pane" id="dict-pane-dictation">
-        <div class="dict-media">
-          <div class="dict-media-cover">
-            <div class="dict-media-icon"><i class="fas fa-headphones"></i></div>
-            <div class="dict-media-title" id="dict-media-title">—</div>
-            <div class="dict-media-src" id="dict-media-src"></div>
-            <div class="dict-audio-row">
-              <button class="dict-restart-btn" onclick="dictRestart()" title="Nghe lại câu này (phím Ctrl)"><i class="fas fa-undo"></i></button>
-              <div class="dict-progress-wrap"><div class="dict-progress-fill" id="dict-progress-fill"></div></div>
-              <span class="dict-time" id="dict-time">0:00 / 0:00</span>
-            </div>
-          </div>
-          <div class="dict-sidebar-head"><span>Danh sách câu</span> <span id="dict-session-score"></span></div>
-          <div class="dict-num-grid" id="dict-num-grid"></div>
-        </div>
-
-        <div class="dict-panel">
-          <div class="dict-panel-top">
-            <button class="dict-play-btn" id="dict-play-btn" onclick="dictTogglePlay()" title="Phát / dừng (phím Ctrl để nghe lại)"><i class="fas fa-play"></i></button>
-            <button class="dict-nav-arrow" id="dict-prev-btn" onclick="dictGoTo(dictIndex - 1)" title="Câu trước"><i class="fas fa-arrow-left"></i></button>
-            <span class="dict-counter"><span id="dict-cur-num">1</span> / <span id="dict-total-num">1</span></span>
-            <button class="dict-nav-arrow" id="dict-next-btn" onclick="dictGoTo(dictIndex + 1)" title="Câu sau"><i class="fas fa-arrow-right"></i></button>
-            <div class="dict-gear-wrap">
-              <button class="dict-gear" id="dict-gear-btn" onclick="dictToggleSettings(event)" title="Cài đặt"><i class="fas fa-cog"></i></button>
-              <div class="dict-settings" id="dict-settings">
-                <label>Tốc độ
-                  <select id="dict-speed-sel" onchange="dictSetSpeed(this.value)">
-                    <option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option>
-                  </select>
-                </label>
-                <label class="dict-check"><input type="checkbox" id="opt-autoplay" checked onchange="dictSavePrefs()"> Tự phát khi sang câu mới</label>
-                <label class="dict-check"><input type="checkbox" id="opt-autonext" checked onchange="dictSavePrefs()"> Đúng thì tự sang câu tiếp</label>
-                <div class="dict-settings-note">Phím tắt: <kbd>Enter</kbd> kiểm tra · <kbd>Ctrl</kbd> nghe lại câu</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="dict-prompt" id="dict-prompt"></div>
-          <div class="dict-vi-hint" id="dict-vi-hint" style="display:none"></div>
-          <textarea class="dict-input" id="dict-input" placeholder="Gõ những gì bạn nghe được rồi nhấn Enter..." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-
-          <div class="dict-status-row">
-            <div class="dict-status" id="dict-status"></div>
-            <button class="dict-btn dict-btn-ghost" id="dict-skip-btn" onclick="dictSkip()">Skip</button>
-            <button class="dict-btn dict-btn-primary" id="dict-check-btn" onclick="dictCheck()">Kiểm tra</button>
-          </div>
-
-          <div class="dict-mask" id="dict-mask"></div>
-          <div class="dict-reveal" id="dict-reveal"></div>
-
-          <label class="dict-check dict-check-lg"><input type="checkbox" id="opt-show-answer" checked onchange="dictSavePrefs(); dictRenderMask()"> Show answer immediately <span class="dict-check-hint">— lộ chữ sai đầu tiên khi bạn gõ sai</span></label>
-          <label class="dict-check dict-check-lg"><input type="checkbox" id="opt-show-full" onchange="dictRenderMask()"> Show full answer <span class="dict-check-hint">— câu xem đáp án không tính điểm</span></label>
-          <label class="dict-check dict-check-lg" id="opt-show-vi-row"><input type="checkbox" id="opt-show-vi" checked onchange="dictSavePrefs(); dictRenderMask(); renderDictTranscript()"> Hiện nghĩa tiếng Việt <span class="dict-check-hint">— xem nghĩa của câu trong lúc nghe</span></label>
-        </div>
-      </div>
-
-      <!-- Tab 2: full transcript -->
-      <div class="dict-pane hidden" id="dict-pane-transcript">
-        <p class="dict-transcript-note">Bấm vào một câu để quay lại luyện câu đó.</p>
-        <ol class="dict-transcript-list" id="dict-transcript-list"></ol>
-      </div>
-    </div>
-
-    <div class="dict-tip" id="dict-tip">
-      <span class="dict-tip-ic">💡</span>
-      <span id="dict-tip-text">Luyện ít nhất 30 phút mỗi ngày để tiến bộ nhanh hơn!</span>
-      <button class="dict-tip-next" onclick="dictNextTip()" title="Mẹo khác"><i class="fas fa-rotate-right"></i></button>
-    </div>
-
-    <details class="dict-full" id="dict-full">
-      <summary>Full Audio &amp; Plain Transcript</summary>
-      <div class="dict-full-body">
-        <audio id="dict-full-audio" controls preload="none"></audio>
-        <div class="dict-full-text" id="dict-full-text"></div>
-      </div>
-    </details>
-  </div>
-
-</div>
-
-<audio id="dict-audio" preload="metadata"></audio>
-
-<script src="/js/dictation.js?v=891adc5062"></script>
-
-<div id="dict-popup" class="dict-popup hidden">
-  <div class="dict-header">
-    <span class="dict-word" id="dict-word"></span>
-    <span class="dict-phonetic" id="dict-phonetic"></span>
-    <button class="dict-speak" onclick="speakDictWord()" title="Nghe phát âm"><i class="fas fa-volume-up"></i></button>
-    <button class="dict-close" onclick="closeDictPopup()"><i class="fas fa-times"></i></button>
-  </div>
-  <div id="dict-body" class="dict-body"></div>
-</div>
-
-<div id="dict-vocab-modal" class="dict-vocab-modal hidden">
-  <div class="dict-vocab-box">
-    <div class="dict-vocab-header">
-      <h3>📚 Lưu vào sổ từ vựng</h3>
-      <button class="dict-vocab-close" onclick="closeVocabPickerModal()"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="dict-vocab-body">
-      <div id="dict-vocab-book-list"></div>
-      <div class="rd-vocab-new-section">
-        <div class="rd-vocab-new-label">Hoặc tạo sổ mới:</div>
-        <div style="display:flex;gap:8px">
-          <input id="dict-new-book-name" type="text" placeholder="Tên sổ mới..." maxlength="40"
-            class="rd-vocab-input"
-            onkeydown="if(event.key==='Enter') createDictBookAndSave()" />
-          <button onclick="createDictBookAndSave()" class="rd-vocab-create-btn">+ Tạo &amp; lưu</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-</body>
+<body></body>
 </html>

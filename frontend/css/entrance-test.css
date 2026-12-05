@@ -103,7 +103,7 @@
 #et-section-title { font-weight: 800; font-size: var(--fs-h3); }
 #et-section-title i { color: var(--brand); margin-right: 6px; }
 #et-timer {
-  font: 800 20px/1 'JetBrains Mono', monospace;
+  font: 800 20px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   background: var(--surface2); border-radius: var(--radius-pill);
   padding: 8px 16px; color: var(--text);
 }
@@ -142,12 +142,12 @@
    one-shot continuous playback). Progress readout is display-only. */
 .et-audio-wrap { margin-bottom: var(--space-5); background: var(--surface2); border-radius: var(--radius); padding: var(--space-4); }
 .et-audio-countdown { text-align: center; font-size: var(--fs-body); color: var(--text2); padding: var(--space-3) 0; }
-.et-audio-countdown b { color: var(--brand); font: 800 20px 'JetBrains Mono', monospace; }
+.et-audio-countdown b { color: var(--brand); font: 800 20px ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
 .et-audio-playing { display: flex; align-items: center; gap: 10px; }
 .et-audio-icon { color: var(--brand); font-size: 18px; flex-shrink: 0; }
 .et-audio-bar { flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--border2); overflow: hidden; }
 .et-audio-bar-fill { height: 100%; background: var(--brand); border-radius: var(--radius-pill); width: 0%; transition: width .25s linear; }
-.et-audio-time { font: 700 13px 'JetBrains Mono', monospace; color: var(--text2); flex-shrink: 0; white-space: nowrap; }
+.et-audio-time { font: 700 13px ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; color: var(--text2); flex-shrink: 0; white-space: nowrap; }
 .et-audio-note { font-size: var(--fs-micro); color: var(--text3); margin-top: 8px; text-align: center; }
 
 /* Split screen, mirrors writing.js's .exam-body/.exam-left/.exam-right (the
@@ -393,7 +393,7 @@
   background: color-mix(in srgb, var(--brand) 8%, var(--surface)); font-size: 14px; color: var(--text);
 }
 .et-candidate-bar .fa-user-check { color: var(--brand); }
-.et-candidate-phone { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+.et-candidate-phone { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; font-size: 13px; }
 .et-candidate-switch { margin-left: auto; background: none; border: none; padding: 0; font: inherit; font-size: 12px; color: var(--text2); text-decoration: underline; cursor: pointer; }
 @media (max-width: 600px) {
   .et-guest-grid { grid-template-columns: 1fr; }

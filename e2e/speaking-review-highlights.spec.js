@@ -208,9 +208,9 @@ test('student Speaking Lịch sử shows the teacher marks on the transcript', a
     if (p === '/speaking/history') return { success: true, attempts: [attempt], total: 1 };
     return null;
   });
-  await page.goto(`${BASE}/speaking.html?legacy=1`);
-  await page.waitForFunction(() => typeof window.openHistoryModal === 'function' && !!window.SpeechMarks);
-  await page.evaluate((a) => window.openHistoryModal(a), attempt);
+  await page.goto(`${BASE}/app/speaking?tab=history`);
+  // its detail = the engine's history modal (a site notice popup may cover the page: click through the DOM)
+  await page.locator('.sph-card').first().evaluate((c) => c.click());
   const modal = page.locator('#history-modal');
   await expect(modal.locator('.modal-transcript mark')).toHaveCount(4);
   await expect(modal.locator('.sm-list .sm-item')).toHaveCount(4);
@@ -226,23 +226,25 @@ test('student Speaking Lịch sử shows the teacher marks on the transcript', a
 });
 
 test('student course Lịch sử shows the teacher marks', async ({ page }) => {
-  const { errors } = await mockApi(page, STUDENT, () => null);
-  await page.goto(`${BASE}/speaking-course.html?legacy=1`); // WT1History is a window global only on the static page
-  await page.waitForFunction(() => !!window.WT1History && !!window.SpeechMarks);
-  await page.evaluate(({ t, marks }) => {
-    const review = {
-      id: 'w1', attempt: 1, createdAt: new Date().toISOString(), kind: 'speaking', lessonTitle: 'Buổi 1', band: 6,
-      exercise: { title: 'Part 1 — Reading', instruction: 'Answer the question.' },
-      speakingItems: [{ prompt: 'Do you like reading?', transcript: t, band: 6, feedbackVi: 'Ổn.' }],
-      ai: { scores: { fluency: 6, vocabulary: 6, grammar: 5.5 } },
-      teacher: { band: 6, note: 'Cố lên nhé!', highlights: marks, reviewerName: 'Cô Hà', reviewedAt: new Date().toISOString() },
-    };
-    window.WT1History.init({ courseCode: 'IELTS-SPEAKING', api: async (p) => (p.startsWith('/wt1/attempt/')
-      ? { review }
-      : { rows: [{ id: 'w1', exerciseTitle: 'Part 1 — Reading', lessonTitle: 'Buổi 1', attempt: 1, createdAt: review.createdAt, band: 6, teacherReviewed: true, teacherBand: 6 }], hasMore: false }) });
-    window.WT1History.openCourse();
-  }, { t: TRANSCRIPT, marks: MARKS });
-  await page.locator('.wh-row').first().click();
+  const createdAt = new Date().toISOString();
+  const review = {
+    id: 'w1', attempt: 1, createdAt, kind: 'speaking', lessonTitle: 'Buổi 1', band: 6,
+    exercise: { title: 'Part 1 — Reading', instruction: 'Answer the question.' },
+    speakingItems: [{ prompt: 'Do you like reading?', transcript: TRANSCRIPT, band: 6, feedbackVi: 'Ổn.' }],
+    ai: { scores: { fluency: 6, vocabulary: 6, grammar: 5.5 } },
+    teacher: { band: 6, note: 'Cố lên nhé!', highlights: MARKS, reviewerName: 'Cô Hà', reviewedAt: createdAt },
+  };
+  const { errors } = await mockApi(page, STUDENT, (p) => {
+    if (p.startsWith('/wt1/overview')) return { success: true, course: { code: 'IELTS-SPEAKING' }, modules: [], progress: {} };
+    if (p.startsWith('/wt1/attempt/')) return { success: true, review };
+    if (p.startsWith('/wt1/history')) return { success: true, rows: [{ id: 'w1', exerciseTitle: 'Part 1 — Reading', lessonTitle: 'Buổi 1', attempt: 1, createdAt, band: 6, teacherReviewed: true, teacherBand: 6 }], hasMore: false };
+    return null;
+  });
+  // the app's course page: "Lịch sử luyện tập" on the course overview
+  await page.goto(`${BASE}/app/speaking-course`);
+  // (a site notice popup may cover the page: click through the DOM)
+  await page.locator('#t1-course-hist').evaluate((b) => b.click());
+  await page.locator('.wh-row').first().evaluate((r) => r.click());
   await expect(page.locator('.wh-text mark')).toHaveCount(4);
   await expect(page.locator('.wh-teacher .sm-item')).toHaveCount(4);
   await shot(page, 'student-2-course');

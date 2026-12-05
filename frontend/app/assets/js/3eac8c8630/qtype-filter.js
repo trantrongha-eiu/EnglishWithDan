@@ -1,0 +1,12 @@
+(function(){let e={matching:`Matching`,"matching-features":`Matching Features`,"matching-headings":`Matching Headings`,"matching-information":`Matching Information`,"sentence-endings":`Matching Sentence Endings`,"multiple-choice":`Multiple Choice`,"diagram-labelling":`Plan, map, diagram labelling`,"sentence-completion":`Sentence Completion`,"short-answer":`Short-answer Questions`,"summary-completion":`Summary, form completion`,tfng:`TRUE-FALSE-NOT GIVEN`,ynng:`YES-NO-NOT GIVEN`},t={reading:[`matching-features`,`matching-headings`,`matching-information`,`sentence-endings`,`multiple-choice`,`diagram-labelling`,`sentence-completion`,`short-answer`,`summary-completion`,`tfng`,`ynng`],listening:[`matching`,`multiple-choice`,`diagram-labelling`,`sentence-completion`,`short-answer`,`summary-completion`]};function n({mount:n,module:r,onChange:i}){let a=typeof n==`string`?document.getElementById(n):n,o=t[r]||[],s=new Set;if(!a)return{matches:()=>!0,setCounts(){},hasSelection:()=>!1,clear(){}};a.classList.add(`qtf`),a.innerHTML=`
+      <div class="qtf-head">
+        <span class="qtf-title">Dạng câu hỏi</span>
+        <button type="button" class="qtf-clear" hidden>Bỏ chọn</button>
+      </div>
+      <div class="qtf-list">${o.map(t=>`
+        <label class="qtf-item" data-k="${t}">
+          <input type="checkbox" value="${t}">
+          <span class="qtf-name">${e[t]}</span>
+          <span class="qtf-count"></span>
+        </label>`).join(``)}
+      </div>`;let c=a.querySelector(`.qtf-clear`);function l(){c.hidden=!s.size,a.querySelectorAll(`.qtf-item`).forEach(e=>e.classList.toggle(`qtf-on`,s.has(e.dataset.k)))}a.addEventListener(`change`,e=>{let t=e.target;t.matches(`input[type=checkbox]`)&&(t.checked?s.add(t.value):s.delete(t.value),l(),i&&i())}),c.addEventListener(`click`,()=>{u.clear(),i&&i()});let u={matches(e){return!s.size||(e.qtypes||[]).some(e=>s.has(e))},setCounts(e){let t={};(e||[]).forEach(e=>(e.qtypes||[]).forEach(e=>{t[e]=(t[e]||0)+1})),a.querySelectorAll(`.qtf-item`).forEach(e=>{let n=t[e.dataset.k]||0;e.querySelector(`.qtf-count`).textContent=n,e.classList.toggle(`qtf-zero`,!n)})},hasSelection:()=>s.size>0,clear(){s.clear(),a.querySelectorAll(`input[type=checkbox]`).forEach(e=>{e.checked=!1}),l()}};return u}function r(t){return(t.qtypes||[]).map(t=>e[t]).filter(Boolean)}window.QTypeFilter={LABELS:e,ORDER:t,create:n,labelsOf:r}})();

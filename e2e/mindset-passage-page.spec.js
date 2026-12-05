@@ -5,7 +5,7 @@
  * there are two), every exercise stacked on the right, one "Kiểm tra tất cả"
  * that grades each exercise under its own code.
  *
- * Self-contained like task2-template-path.spec.js: in-memory MongoDB seeded
+ * Self-contained like student-app-course.spec.js: in-memory MongoDB seeded
  * with MINDSET-2 by the real seed scripts (seedMindsetMedia.js only reuses
  * the R2 URLs cached in media.json — nothing is uploaded), the real backend
  * on a random port, a static server for frontend/ on :3000, and every

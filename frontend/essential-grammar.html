@@ -1,126 +1,25 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html lang="vi">
 <head>
+  <meta charset="UTF-8">
   <script>
   /* This page now lives in the React app (/app/essential-grammar, source:
      student-src/src/pages/EssentialGrammar.jsx). Old links keep their query
-     string, /essential-grammar/<key> becomes ?lesson=<key>. ?legacy=1 stays here. */
+     string, /essential-grammar/<key> becomes ?lesson=<key>.
+     The old static page and its ?legacy=1 fallback were retired on 2026-12-04.
+     Keep this file: Render never deletes a file it once served (docs/DEPLOYMENT.md §4). */
   (function () {
     var q = new URLSearchParams(location.search);
-    if (q.get('legacy') === '1') return;
+    q.delete('legacy');
     var m = location.pathname.match(/^\/essential-grammar\/([^\/]+)\/?$/);
     if (m && !q.get('lesson')) q.set('lesson', decodeURIComponent(m[1]));
     var qs = q.toString();
     location.replace('/app/essential-grammar' + (qs ? '?' + qs : ''));
   })();
   </script>
-  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Essential Grammar – EnglishWithDan</title>
-  <meta name="description" content="Ngữ pháp tiếng Anh thiết yếu cho IELTS — các bài học ngắn gọn, dễ hiểu, kèm bài tập luyện tập." />
-  <!-- Login-walled app page since 2026-09-10 (auth on the lessons API +
-       js/auth.js page guard) — de-index so an already-crawled copy drops
-       out of results; robots.txt Disallow only blocks re-crawling. -->
-  <meta name="robots" content="noindex, follow" />
-  <link rel="canonical" href="https://ieltsthayha.com/essential-grammar.html" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="EnglishWithDan" />
-  <meta property="og:locale" content="vi_VN" />
-  <meta property="og:url" content="https://ieltsthayha.com/essential-grammar.html" />
-  <meta property="og:title" content="Essential Grammar – EnglishWithDan" />
-  <meta property="og:description" content="Ngữ pháp tiếng Anh thiết yếu cho IELTS — các bài học ngắn gọn, dễ hiểu, kèm bài tập luyện tập." />
-  <meta property="og:image" content="https://ieltsthayha.com/img/big_logo.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Essential Grammar – EnglishWithDan" />
-  <meta name="twitter:description" content="Ngữ pháp tiếng Anh thiết yếu cho IELTS — các bài học ngắn gọn, dễ hiểu, kèm bài tập luyện tập." />
-  <meta name="twitter:image" content="https://ieltsthayha.com/img/big_logo.png" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-  <link rel="stylesheet" href="/css/tokens.css?v=307c2602bb"/>
-  <link rel="stylesheet" href="/css/components.css?v=bb5d514434"/>
-  <link rel="stylesheet" href="/css/writing-practice.css?v=f34fe3721d"/>
-  <link rel="stylesheet" href="/css/mobile.css?v=1285106fee"/>
-  <link rel="stylesheet" href="/css/dictionary-popup.css?v=dd9cf65aa3"/>
-  <script src="/js/theme.js?v=a2868e0698"></script>
-  <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>
-  <script src="/js/shared/visit-tracker.js?v=4b5e3beead" defer></script>
-  <link rel="stylesheet" href="/css/essential-grammar.css?v=87d1868a81">
-  <link rel="stylesheet" href="/css/playful.css?v=ff42ac5467"/>
-  <link rel="stylesheet" href="/css/pf-pages.css?v=a3514349ff"/>
+  <meta name="robots" content="noindex">
+  <noscript><meta http-equiv="refresh" content="0;url=/app/essential-grammar"></noscript>
 </head>
-<body>
-<script src="/js/bundles/app-shell.js?v=f879ba1377"></script>
-<script src="/js/shared/onboarding-tour.js?v=5dcf636f8f"></script>
-<script src="/js/shared/route-params.js?v=6c777897d5"></script>
-<script src="/js/shared/word-audio.js?v=1b7fe6e3b5"></script>
-<script src="/js/shared/dictionary-lookup.js?v=ba60bd961d"></script>
-
-<!-- ── Mini stats widget (lesson progress/sound) — floats top-right,
-     shared global nav (js/nav.js) now handles page navigation and dark
-     mode for this page ── -->
-<div class="wp-mini-stats">
-  <div class="wp-xp-badge" id="eg-header-progress"><i class="fas fa-graduation-cap"></i> <span id="header-eg-progress">0/37</span></div>
-</div>
-
-<div class="eg-layout">
-  <!-- ── Desktop sidebar ── -->
-  <aside class="eg-sidebar" id="eg-sidebar"></aside>
-
-  <!-- ── Main content ── -->
-  <div class="eg-main">
-    <div id="eg-main-content">
-      <div class="eg-loading"><div class="eg-loading-icon"><i class="fas fa-spinner fa-spin"></i></div>Đang tải bài học...</div>
-    </div>
-  </div>
-</div>
-
-<!-- Mobile FAB + bottom sheet (lesson list) -->
-<button class="wp-mob-fab" id="eg-mob-fab" onclick="openEgSheet()" aria-label="Danh sách bài học"><i class="fas fa-list"></i></button>
-<div class="wp-mob-backdrop" id="eg-mob-backdrop" onclick="closeEgSheet()"></div>
-<div class="wp-mob-sheet" id="eg-mob-sheet">
-  <div class="wp-sheet-handle"><span class="wp-sheet-handle-bar"></span></div>
-  <div class="wp-sheet-title"><i class="fas fa-book"></i> Danh sách bài học</div>
-  <div class="wp-sheet-body">
-    <aside class="eg-sidebar" id="eg-sidebar-mobile" style="width:100%;position:static;height:auto;border:none"></aside>
-  </div>
-</div>
-
-<script src="/js/shared/answer-match.js?v=4db89d9862"></script>
-<script src="/js/essential-grammar.js?v=c17dddbb02"></script>
-
-<div id="dict-popup" class="dict-popup hidden">
-  <div class="dict-header">
-    <span class="dict-word" id="dict-word"></span>
-    <span class="dict-phonetic" id="dict-phonetic"></span>
-    <button class="dict-speak" onclick="speakDictWord()" title="Nghe phát âm"><i class="fas fa-volume-up"></i></button>
-    <button class="dict-close" onclick="closeDictPopup()"><i class="fas fa-times"></i></button>
-  </div>
-  <div id="dict-body" class="dict-body"></div>
-</div>
-
-<div id="dict-vocab-modal" class="dict-vocab-modal hidden">
-  <div class="dict-vocab-box">
-    <div class="dict-vocab-header">
-      <h3>📚 Lưu vào sổ từ vựng</h3>
-      <button class="dict-vocab-close" onclick="closeVocabPickerModal()"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="dict-vocab-body">
-      <div id="dict-vocab-book-list"></div>
-      <div class="rd-vocab-new-section">
-        <div class="rd-vocab-new-label">Hoặc tạo sổ mới:</div>
-        <div style="display:flex;gap:8px">
-          <input id="dict-new-book-name" type="text" placeholder="Tên sổ mới..." maxlength="40"
-            class="rd-vocab-input"
-            onkeydown="if(event.key==='Enter') createDictBookAndSave()" />
-          <button onclick="createDictBookAndSave()" class="rd-vocab-create-btn">+ Tạo &amp; lưu</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-</body>
+<body></body>
 </html>

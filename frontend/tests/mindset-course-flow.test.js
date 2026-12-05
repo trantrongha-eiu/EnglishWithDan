@@ -1,17 +1,16 @@
 'use strict';
 
-// js/mindset-course.js — a Mindset lesson in book order (debug pass
-// 2026-11-16): Reading/Listening tests slotted between the exercises, each
-// book picture next to the exercise that uses it, and "Bài tiếp theo" going
-// to the test that comes next in the book instead of skipping it.
-const fs = require('fs');
-const path = require('path');
+// A Mindset lesson in book order (student-src/src/pages/course/mindset.js,
+// was js/mindset-course.js; debug pass 2026-11-16): Reading/Listening tests
+// slotted between the exercises, each book picture next to the exercise that
+// uses it, and "Bài tiếp theo" going to the test that comes next in the book
+// instead of skipping it.
+const { loadEsm } = require('./helpers/esm');
+
+const { mindsetOverride } = loadEsm('student-src/src/pages/course/mindset.js', { hReplace() {}, goHref() {} });
 
 function loadCfg() {
-  document.body.setAttribute('data-mindset-level', '1');
-  delete window.SPEAKING_COURSE_OVERRIDE;
-  window.eval(fs.readFileSync(path.join(__dirname, '..', 'js', 'mindset-course.js'), 'utf8'));
-  return window.SPEAKING_COURSE_OVERRIDE({});
+  return mindsetOverride('1')({});
 }
 
 const exercises = [
@@ -84,7 +83,7 @@ test('"Bài tiếp theo" goes to the test between two exercises; it returns with
   const nx = cfg.nextStep(l, 1, exercises);
   expect(nx.label).toBe('Tiếp theo: bài Reading “Blood is thicker than water”');
   const back = decodeURIComponent(nx.href.split('returnTo=')[1]);
-  expect(back).toBe('/mindset-1.html?lesson=M1-U01-L2&after=' + P1);
+  expect(back).toBe('/app/mindset-1?lesson=M1-U01-L2&after=' + P1);
   // the end-of-lesson screen leads to the Exam skills test
   expect(cfg.lessonDoneNext(l, exercises).label).toContain('Exam skills');
 });
@@ -95,7 +94,7 @@ test('a passed test is still the next step; two tests in a row chain', () => {
   expect(cfg.nextStep(passed, 1, exercises).label).toContain('Blood');
   const two = lesson([readingAt('One (Ex. 5)', 2, P1), readingAt('Two (Ex. 5)', 2, P2)]);
   const back = decodeURIComponent(cfg.nextStep(two, 1, exercises).href.split('returnTo=')[1]);
-  expect(back).toBe('/mindset-1.html?lesson=M1-U01-L2&after=' + P1);
+  expect(back).toBe('/app/mindset-1?lesson=M1-U01-L2&after=' + P1);
 });
 
 // 2026-12-03: "Lưu N từ" saves into the book the student picks — the

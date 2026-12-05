@@ -1,0 +1,26 @@
+{
+  "applyDraftAndSubmit": [
+    "PUT /task2template/progress/type01 {\"level\":\"band6\",\"applyText\":[\"In recent years, online learning has become increasingly common in many parts of the world.\",\"\",\"In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. \",\"\"]}",
+    "PUT /task2template/progress/type01 {\"level\":\"band6\",\"steps\":{\"apply\":true},\"applyText\":[\"In recent years, online learning has become increasingly common in many parts of the world.\",\"\",\"In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. In recent years online learning has become increasingly common in many parts of the world and while it offers several benefits it also has some potential drawbacks. \",\"\"]}"
+  ],
+  "assemble": [
+    "POST /task2template/save {\"templateType\":\"type01\",\"templateName\":\"Type 01 – Advantages & Disadvantages\",\"totalItems\":12,\"correctItems\":1,\"mode\":\"path\",\"isExam\":false,\"timeTakenSec\":N,\"level\":\"band6\"}",
+    "PUT /task2template/progress/type01 {\"level\":\"band6\",\"mastery\":{\"0-0\":4,\"0-1\":0,\"0-2\":0,\"1-0\":0,\"1-1\":0,\"1-2\":0,\"1-3\":0,\"2-0\":0,\"2-1\":0,\"2-2\":0,\"2-3\":0,\"3-0\":0},\"assembleBest\":8}"
+  ],
+  "drillRound": [
+    "PUT /task2template/progress/type01 {\"level\":\"band6\",\"drillRounds\":[1],\"mastery\":{}}"
+  ],
+  "exam": [
+    "POST /task2template/save {\"templateType\":\"type05\",\"templateName\":\"Type 05 – Cause – Effect\",\"totalItems\":13,\"correctItems\":0,\"mode\":\"path\",\"isExam\":true,\"timeTakenSec\":N,\"level\":\"band6\"}"
+  ],
+  "read": [
+    "PUT /task2template/progress/type01 {\"level\":\"band6\",\"steps\":{\"read\":true}}"
+  ],
+  "review": [
+    "POST /task2template/save {\"templateType\":\"type01\",\"templateName\":\"Type 01 – Advantages & Disadvantages\",\"totalItems\":6,\"correctItems\":0,\"mode\":\"review\",\"isExam\":false,\"timeTakenSec\":N,\"level\":\"band6\"}",
+    "PUT /task2template/progress/type01 {\"level\":\"band6\",\"reviewDone\":true,\"reviewScore\":0,\"mastery\":{\"0-2\":0,\"1-2\":0,\"1-3\":0,\"2-0\":0,\"2-2\":0,\"2-3\":0}}"
+  ],
+  "warmup": [
+    "PUT /task2template/progress/type01 {\"level\":\"band6\",\"steps\":{\"warmup\":true},\"warmupScore\":25}"
+  ]
+}

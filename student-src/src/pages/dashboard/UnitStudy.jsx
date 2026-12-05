@@ -75,7 +75,7 @@ export function SaveWordModal({ word, onClose }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
           <span style={{ fontSize: 18, fontWeight: 800 }}>{word.word}</span>
           <button className="btn-audio" onClick={() => speakWord(word.word)} style={{ fontSize: 16 }}>🔊</button>
-          <span style={{ fontSize: 12, color: 'var(--text3)', fontFamily: "'JetBrains Mono',monospace" }}>{word.phonetic || ''}</span>
+          <span style={{ fontSize: 12, color: 'var(--text3)', fontFamily: "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" }}>{word.phonetic || ''}</span>
         </div>
         <div style={{ fontSize: 13, color: 'var(--text2)' }}>{word.meaning || ''}</div>
         <div style={{ fontSize: 12, fontStyle: 'italic', color: 'var(--text3)', marginTop: 4 }}>{word.example || ''}</div>

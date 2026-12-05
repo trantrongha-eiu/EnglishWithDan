@@ -1,13 +1,12 @@
 // @ts-check
 /**
- * Speaking Part 2 · 7 câu chuyện gốc in the React app (/app/speaking-part2)
- * against its old static page (speaking-part2.html?legacy=1).
+ * Speaking Part 2 · 7 câu chuyện gốc in the React app (/app/speaking-part2).
  *
  * The API is a stateful mock built from the real content
  * (backend/data/speakingPart2.js, speakingPart2Full.js); production is never
- * touched. Each screen is opened both ways with the same data, then compared:
- * the text, the box and main styles of every element, and what each action
- * sends to the server.
+ * touched. Each screen must render without errors and fit a phone; each
+ * action must send the requests recorded in e2e/fixtures/flow-requests/
+ * (checked against the old static page before it was retired on 2026-12-04).
  *
  * Run: npx playwright test e2e/student-app-part2.spec.js --workers=1
  *      E2E_FRONTEND=<dir> serves another build, E2E_SHOTS=<dir> saves screenshots.
@@ -16,6 +15,7 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const { expectRecordedRequests } = require('./helpers/flow-requests');
 
 const ROOT = path.join(__dirname, '..');
 const FRONTEND = path.resolve(process.env.E2E_FRONTEND || path.join(ROOT, 'frontend'));
@@ -134,47 +134,9 @@ async function open(page, url, state = {}) {
   return { log, errors };
 }
 
-// Every visible element under `sel`: its box (relative to the root) and looks
-function fingerprint(page, sel) {
-  return page.evaluate((s) => {
-    const root = document.querySelector(s);
-    const base = root.getBoundingClientRect();
-    const top = base.y + (getComputedStyle(root).position === 'fixed' ? 0 : window.scrollY);
-    const out = [{ k: 'ROOT', box: [base.width, base.x, top].map(Math.round) }];
-    const PROPS = ['color', 'backgroundColor', 'fontSize', 'fontWeight', 'borderTopWidth', 'borderTopLeftRadius', 'display', 'textAlign', 'paddingLeft', 'paddingTop'];
-    for (const el of root.querySelectorAll('*')) {
-      if (el.closest('.lh-mascot, .t2-coach-lulu, .lr-mascot') && !el.matches('.lh-mascot, .t2-coach-lulu, .lr-mascot')) continue;
-      if (el.closest('svg')) continue;
-      const cs = getComputedStyle(el);
-      if (cs.display === 'contents' || cs.display === 'none') continue;
-      const r = el.getBoundingClientRect();
-      if (!r.width && !r.height) continue;
-      out.push({
-        k: `${el.tagName.toLowerCase()}.${[...el.classList].sort().join('.')}`,
-        box: [r.x - base.x, r.y - base.y, r.width, r.height].map(Math.round),
-        css: PROPS.map((p) => cs[p]).join('|'),
-      });
-    }
-    return out;
-  }, sel);
-}
-
-function diffPrints(a, b) {
-  const out = [];
-  if (a.length !== b.length) out.push(`element count ${a.length} (old) vs ${b.length} (new)`);
-  for (let i = 0; i < Math.min(a.length, b.length) && out.length < 12; i++) {
-    const x = a[i]; const y = b[i];
-    if (x.k !== y.k) { out.push(`#${i} ${x.k} vs ${y.k}`); break; }
-    if (x.box.some((v, j) => Math.abs(v - y.box[j]) > 2)) out.push(`#${i} ${x.k} box ${x.box} vs ${y.box}`);
-    const looks = (e) => (/^(button|input)\./.test(e.k) ? e.css.split('|').slice(0, -2).join('|') : e.css);
-    if (looks(x) !== looks(y)) out.push(`#${i} ${x.k} css ${x.css} vs ${y.css}`);
-  }
-  return out;
-}
-
 const text = async (page, sel) => (await page.locator(sel).innerText()).replace(/\s+/g, ' ').replace(/\b(Lulu|Lumi) \S+ /g, 'Lulu ').trim();
 
-// ── steps used on both versions ──
+// ── steps ──
 const homeReady = async (p) => { await p.locator('.sp2-group').nth(6).waitFor(); };
 const storyReady = async (p) => { await p.locator('#sp2-step-speak').waitFor(); await p.locator('.t2-coach-lulu svg').first().waitFor({ state: 'attached' }); };
 const settle = (p) => p.evaluate(() => new Promise((done) => {
@@ -197,34 +159,34 @@ async function shadowTake(p) {
 const lastVocab = PEOPLE.vocab[PEOPLE.vocab.length - 1];
 
 const PAGES = {
-  home: { legacy: '/speaking-part2.html?legacy=1', app: '/app/speaking-part2', root: '#app', ready: homeReady },
+  home: { app: '/app/speaking-part2', root: '#app', ready: homeReady },
   homeWorked: {
-    legacy: '/speaking-part2.html?legacy=1', app: '/app/speaking-part2', root: '#app', patch: (s) => { s.progress = progressWorked(); },
+    app: '/app/speaking-part2', root: '#app', patch: (s) => { s.progress = progressWorked(); },
     ready: async (p) => { await homeReady(p); await p.locator('#sp2-finder').fill('a person who helped you'); await p.locator('.sp2-finder-row').first().waitFor(); },
   },
   homeNone: {
-    legacy: '/speaking-part2.html?legacy=1', app: '/app/speaking-part2', root: '#app',
+    app: '/app/speaking-part2', root: '#app',
     ready: async (p) => { await homeReady(p); await p.locator('#sp2-finder').fill('football stadium'); await p.locator('.sp2-finder-none').waitFor(); },
   },
   homeLocked: {
-    legacy: '/speaking-part2.html?legacy=1', app: '/app/speaking-part2', root: '#app', patch: (s) => { s.user = FREE; },
+    app: '/app/speaking-part2', root: '#app', patch: (s) => { s.user = FREE; },
     ready: async (p) => { await homeReady(p); await p.locator('#premium-promo-banner').waitFor(); },
   },
   loadFailed: {
-    legacy: '/speaking-part2.html?legacy=1', app: '/app/speaking-part2', root: '#app', patch: (s) => { s.failContent = true; },
+    app: '/app/speaking-part2', root: '#app', patch: (s) => { s.failContent = true; },
     ready: async (p) => { await p.locator('#sp2-retry').waitFor(); },
   },
-  story: { legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app', ready: storyReady },
+  story: { app: '/app/speaking-part2?story=people', root: '#app', ready: storyReady },
   storyWorked: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app', patch: (s) => { s.progress = progressWorked(); },
+    app: '/app/speaking-part2?story=people', root: '#app', patch: (s) => { s.progress = progressWorked(); },
     ready: storyReady,
   },
   storyVariant: {
-    legacy: '/speaking-part2.html?legacy=1&story=people&variant=2', app: '/app/speaking-part2?story=people&variant=2', root: '#app', patch: (s) => { s.progress = progressWorked(); },
+    app: '/app/speaking-part2?story=people&variant=2', root: '#app', patch: (s) => { s.progress = progressWorked(); },
     ready: async (p) => { await storyReady(p); await p.waitForTimeout(300); await settle(p); },
   },
   storyLetters: {
-    legacy: '/speaking-part2.html?legacy=1&story=places', app: '/app/speaking-part2?story=places', root: '#sp2-step-speak',
+    app: '/app/speaking-part2?story=places', root: '#sp2-step-speak',
     ready: async (p) => {
       await storyReady(p);
       await p.locator('.sp2-seg button').nth(1).click();
@@ -233,11 +195,11 @@ const PAGES = {
     },
   },
   storySkeleton: {
-    legacy: '/speaking-part2.html?legacy=1&story=objects', app: '/app/speaking-part2?story=objects', root: '#sp2-step-speak',
+    app: '/app/speaking-part2?story=objects', root: '#sp2-step-speak',
     ready: async (p) => { await storyReady(p); await p.locator('.sp2-seg button').nth(2).click(); await p.locator('.sp2-skel').waitFor(); },
   },
   storyNoVi: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#sp2-step-read',
+    app: '/app/speaking-part2?story=people', root: '#sp2-step-read',
     ready: async (p) => {
       await storyReady(p);
       await p.locator('#sp2-step-read .t2-pill-toggle').click();
@@ -246,7 +208,7 @@ const PAGES = {
     },
   },
   spokenOnce: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#sp2-step-speak',
+    app: '/app/speaking-part2?story=people', root: '#sp2-step-speak',
     ready: async (p) => {
       await storyReady(p);
       await p.locator('#sp2-timer .t2-primary').click();
@@ -256,11 +218,11 @@ const PAGES = {
     },
   },
   vocabQuestion: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app',
+    app: '/app/speaking-part2?story=people', root: '#app',
     ready: async (p) => { await storyReady(p); await startVocab(p); },
   },
   vocabRight: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app',
+    app: '/app/speaking-part2?story=people', root: '#app',
     ready: async (p) => {
       await storyReady(p); await startVocab(p);
       await typeAnswer(p, PEOPLE.vocab[0][4]);
@@ -269,7 +231,7 @@ const PAGES = {
   },
   // (the new page counts the sentence that comes back at once, the old one from the next question)
   vocabWrong: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app',
+    app: '/app/speaking-part2?story=people', root: '#app',
     drop: '.wp-exercise-meta, .t2-q-dots, .wp-progress-bar-wrap',
     ready: async (p) => {
       await storyReady(p); await startVocab(p);
@@ -278,7 +240,7 @@ const PAGES = {
     },
   },
   vocabRequeued: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app',
+    app: '/app/speaking-part2?story=people', root: '#app',
     ready: async (p) => {
       await storyReady(p); await startVocab(p);
       await p.locator('#sp2-wbw [data-role="input"]').pressSequentially('qqq', { delay: 350 });
@@ -287,7 +249,7 @@ const PAGES = {
     },
   },
   vocabDone: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app', patch: (s) => { s.progress = progressWorked(); },
+    app: '/app/speaking-part2?story=people', root: '#app', patch: (s) => { s.progress = progressWorked(); },
     ready: async (p) => {
       await storyReady(p); await startVocab(p);
       await typeAnswer(p, lastVocab[4]);
@@ -296,20 +258,20 @@ const PAGES = {
     },
   },
   quit: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '.t2-quit-box',
+    app: '/app/speaking-part2?story=people', root: '.t2-quit-box',
     ready: async (p) => { await storyReady(p); await startVocab(p); await p.locator('.t2-back-btn').click(); await p.locator('.t2-quit-box').waitFor(); },
   },
   shadow: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app',
+    app: '/app/speaking-part2?story=people', root: '#app',
     ready: async (p) => { await storyReady(p); await startShadow(p); await p.locator('#sp2-sh-steps li.is-on').waitFor(); },
   },
   // (the new page shows the new best score at once, the old one when the sentence is opened again)
   shadowScored: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app', drop: '.sp2-sh-best',
+    app: '/app/speaking-part2?story=people', root: '#app', drop: '.sp2-sh-best',
     ready: async (p) => { await storyReady(p); await startShadow(p); await shadowTake(p); },
   },
   shadowRestored: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app', patch: (s) => { s.progress = progressWorked(); },
+    app: '/app/speaking-part2?story=people', root: '#app', patch: (s) => { s.progress = progressWorked(); },
     ready: async (p) => {
       await storyReady(p); await startShadow(p, 3); await shadowTake(p);
       await p.locator('.sp2-sh-nav .t2-primary').click();
@@ -319,7 +281,7 @@ const PAGES = {
     },
   },
   shadowMasked: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app',
+    app: '/app/speaking-part2?story=people', root: '#app',
     ready: async (p) => {
       await storyReady(p); await startShadow(p);
       await p.locator('.sp2-sh-pill').first().click();
@@ -331,7 +293,7 @@ const PAGES = {
     },
   },
   shadowDone: {
-    legacy: '/speaking-part2.html?legacy=1&story=people', app: '/app/speaking-part2?story=people', root: '#app', patch: (s) => { s.progress = progressWorked(); },
+    app: '/app/speaking-part2?story=people', root: '#app', patch: (s) => { s.progress = progressWorked(); },
     ready: async (p) => {
       await storyReady(p); await startShadow(p, 3);
       await shadowTake(p);
@@ -340,42 +302,34 @@ const PAGES = {
     },
   },
   full: {
-    legacy: '/speaking-part2.html?legacy=1', app: '/app/speaking-part2', root: '.sp2-full-dlg',
+    app: '/app/speaking-part2', root: '.sp2-full-dlg',
     ready: async (p) => { await homeReady(p); await p.locator('.sp2-full-btn').nth(1).click(); await p.locator('.sp2-full-body .sp2-full-p').first().waitFor(); },
   },
 };
 
-async function compare(browser, name, label, { viewport = { width: 1280, height: 900 }, patch = () => {} } = {}) {
+// Each screen renders in the app without errors and nothing scrolls sideways
+async function check(browser, name, label, { viewport = { width: 1280, height: 900 }, patch = () => {} } = {}) {
   const cfg = PAGES[name];
-  const snap = async (url, tag) => {
-    const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
-    const page = await ctx.newPage();
-    const state = {};
-    cfg.patch?.(state);
-    patch(state);
-    const { errors } = await open(page, url, state);
-    await cfg.ready(page);
-    if (cfg.drop) await page.locator(cfg.drop).evaluateAll((els) => els.forEach((e) => e.remove()));
-    await page.mouse.move(0, 0);
-    const print = await fingerprint(page, cfg.root);
-    const words = await text(page, cfg.root);
-    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `sp2-${name}-${label}-${tag}.png`.replace(/\s+/g, '-')), fullPage: true });
-    await ctx.close();
-    return { print, words, errors };
-  };
-  const old = await snap(cfg.legacy, 'old');
-  const now = await snap(cfg.app, 'new');
-  expect(now.errors).toEqual([]);
-  let at = 0;
-  while (at < old.words.length && old.words[at] === now.words[at]) at += 1;
-  expect(now.words.slice(Math.max(0, at - 40), at + 60)).toBe(old.words.slice(Math.max(0, at - 40), at + 60));
-  expect(diffPrints(old.print, now.print)).toEqual([]);
+  const root = cfg.root;
+  const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const state = {};
+  cfg.patch?.(state);
+  patch(state);
+  const { errors } = await open(page, cfg.app, state);
+  await cfg.ready(page);
+  await expect(page.locator(root)).toBeVisible();
+  expect((await text(page, root)).length).toBeGreaterThan(10);
+  expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `sp2-${name}-${label}.png`.replace(/\s+/g, '-')), fullPage: true });
+  await ctx.close();
+  expect(errors).toEqual([]);
 }
 
 for (const name of Object.keys(PAGES)) {
-  test(`${name} looks the same as the old page (desktop)`, ({ browser }) => compare(browser, name, 'desktop'));
-  test(`${name} looks the same as the old page (phone)`, ({ browser }) => compare(browser, name, 'phone', { viewport: { width: 390, height: 844 } }));
-  test(`${name} looks the same as the old page (dark)`, ({ browser }) => compare(browser, name, 'dark', { patch: (s) => { s.theme = 'dark'; } }));
+  test(`${name} renders (desktop)`, ({ browser }) => check(browser, name, 'desktop'));
+  test(`${name} renders and fits (phone)`, ({ browser }) => check(browser, name, 'phone', { viewport: { width: 390, height: 844 } }));
+  test(`${name} renders (dark)`, ({ browser }) => check(browser, name, 'dark', { patch: (s) => { s.theme = 'dark'; } }));
 }
 
 // ── what each action sends ──
@@ -421,7 +375,7 @@ const FLOWS = {
   },
 };
 for (const [name, f] of Object.entries(FLOWS)) {
-  test(`${name}: every action sends the same requests as the old page`, async ({ browser }) => {
+  test(`${name}: every action sends the recorded requests`, async ({ browser }) => {
     const go = async (url) => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await ctx.newPage();
@@ -433,10 +387,9 @@ for (const [name, f] of Object.entries(FLOWS)) {
       await ctx.close();
       return { log, errors };
     };
-    const old = await go('/speaking-part2.html?legacy=1' + (f.url ? '&' + f.url : ''));
     const now = await go('/app/speaking-part2' + (f.url ? '?' + f.url : ''));
     expect(now.errors).toEqual([]);
-    expect(now.log).toEqual(old.log);
+    expectRecordedRequests('student-app-part2', name, now.log);
   });
 }
 

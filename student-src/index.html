@@ -22,7 +22,7 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&family=Lilita+One&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <!-- Reuse existing design system CSS (versioned files served by Render) -->
     <link rel="stylesheet" href="/css/tokens.css" />
@@ -38,15 +38,9 @@
     <script src="/js/shared/word-audio.js" defer></script>
     <!-- Shared "gõ từng chữ" typing drill (window.WbwDrill) for Listen / Dịch -->
     <script src="/js/shared/wbw-drill.js" defer></script>
-    <!-- Lenient answer check for the grammar drills (window.AnswerMatch) -->
-    <script src="/js/shared/answer-match.js" defer></script>
-    <!-- The Writing "viết lại" reminder (window.WritingRewriteReminder) for the writing pages -->
-    <script src="/js/shared/review-required-popup.js" defer></script>
-    <!-- Task 1 Grammar charts (window.T1Chart) -->
-    <script src="/js/shared/t1-chart.js" defer></script>
-    <!-- Task 2 Templates: the full-template text loader (window.Task2GenericTpl) and model-essay highlights (window.T2Highlight) -->
-    <script src="/js/shared/task2-generic-tpl.js" defer></script>
-    <script src="/js/shared/task2-highlight.js" defer></script>
+    <!-- Page-only scripts (answer-match, review-required-popup, t1-chart,
+         task2-generic-tpl, task2-highlight, duel) load with their route:
+         PageCss js=… in src/App.jsx -->
     <!-- Task 2 Luyện đề tuần: no pasting into the essay boxes (window.PasteGuard) -->
     <script src="/js/shared/paste-guard.js" defer></script>
   </head>
@@ -103,8 +97,6 @@
       </div>
     </div>
     <script src="/js/shared/peer-profile.js"></script>
-    <!-- ⚔️ Thách đấu (window.Duel): BXH and Cửa hàng lửa -->
-    <script src="/js/shared/duel.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

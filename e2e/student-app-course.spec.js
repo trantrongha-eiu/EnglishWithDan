@@ -3,8 +3,8 @@
  * The course pages moved to the React app: /app/writing-task1,
  * /app/writing-task2-course, /app/speaking-course, /app/mindset-0|1|2
  * (pages/Course.jsx + pages/course/engine.js). Runs them against the REAL
- * backend (in-memory MongoDB seeded by the real seed scripts) and compares
- * them with the old static pages (?legacy=1) where both show the same thing.
+ * backend (in-memory MongoDB seeded by the real seed scripts). The old static
+ * pages and their ?legacy=1 fallback were retired on 2026-12-04.
  * mindset-passage-page.spec.js covers the Mindset book-order flow.
  *
  * Run: npx playwright test e2e/student-app-course.spec.js --workers=1
@@ -188,6 +188,7 @@ test('old links land on the app routes', async ({ page }) => {
     ['/writing-task2-course.html?lesson=T2-L01', '/app/writing-task2-course?lesson=T2-L01'],
     ['/speaking-course.html?lesson=SPK-P1-L01&ex=SPK-P1-L01-E01', '/app/speaking-course?lesson=SPK-P1-L01&ex=SPK-P1-L01-E01'],
     ['/mindset-0.html', '/app/mindset-0'],
+    ['/writing-task1.html?legacy=1', '/app/writing-task1'], // the retired fallback lands in the app too
   ]) {
     await page.goto(BASE + from);
     await expect(page).toHaveURL(BASE + to);
@@ -198,40 +199,34 @@ test('old links land on the app routes', async ({ page }) => {
 
 // 2026-12-04: the course pages are a two-pane layout — the outline (units →
 // lessons → the open lesson's steps) on the left, the screen on the right —
-// so the old page's pixel boxes no longer apply; the CONTENT still matches.
+// so the old page's pixel boxes no longer apply.
 for (const [route, code] of COURSES) {
   test(`${route}: outline on the left, overview + lesson on the right`, async ({ page }) => {
     const errors = await wire(page);
-    await page.goto(`${BASE}/${route}.html?legacy=1`);
-    await expect(page.locator('#app .t1-lesson').first()).toBeVisible();
-    const old = await overviewSnapshot(page);
-    const first = await page.locator('#app .t1-lesson').first().getAttribute('data-code');
-
     await page.goto(`${BASE}/app/${route}`);
     const side = page.locator('#ce-side');
     await expect(side.locator('.ce-sl').first()).toBeVisible();
     const now = await overviewSnapshot(page);
     expect(now.course).toBe(code);
-    expect(now.hero).toEqual(old.hero);
-    expect(now.progress).toEqual(old.progress);
-    // every lesson of the course is in the outline, in course order
+    expect(now.hero).toBeTruthy();
+    expect(now.progress).toMatch(/\d+\/\d+ buổi/);
+    // every lesson of the course is in the outline, once
     const codes = await side.locator('.ce-sl').evaluateAll((els) => els.map((e) => e.dataset.code));
-    expect(codes.length).toBe(old.lessons.length);
-    expect(codes[0]).toBe(first);
+    expect(codes.length).toBeGreaterThan(3);
+    expect(new Set(codes).size).toBe(codes.length);
+    const first = codes[0];
     // wide screen: one card per unit; the phone list stays hidden
-    await expect(page.locator('#ce-main .ce-unit')).toHaveCount(old.modules.length);
+    expect(await page.locator('#ce-main .ce-unit').count()).toBeGreaterThan(0);
     await expect(page.locator('#ce-main .ce-ov-mods')).toBeHidden();
     expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Inter/);
     await shot(page, `${route}-overview`);
 
-    await page.goto(`${BASE}/${route}.html?legacy=1&lesson=${first}`);
-    await expect(page.locator('#app .cx-lhead')).toBeVisible();
-    const oldL = await lessonSnapshot(page);
-    await page.goto(`${BASE}/app/${route}`);
     await side.locator(`.ce-sl[data-code="${first}"]`).click();
     await expect(page).toHaveURL(`${BASE}/app/${route}?lesson=${first}`);
     await expect(page.locator('#ce-main .cx-lhead')).toBeVisible();
-    expect(await lessonSnapshot(page)).toEqual(oldL);
+    const lesson = await lessonSnapshot(page);
+    expect(lesson.head).toBeTruthy();
+    expect(lesson.cards.length + lesson.steps).toBeGreaterThan(0);
     // the open lesson is marked and lists its steps
     await expect(side.locator('.ce-sl.is-active')).toHaveAttribute('data-code', first);
     expect(await side.locator('.ce-ss .ce-st').count()).toBeGreaterThan(0);

@@ -3,7 +3,7 @@
  * Test đầu vào on the React build (/app/entrance-test.html, shown as
  * /test-dau-vao) — real browser, real backend, in-memory MongoDB.
  *
- * Boots its own stack like entrance-test.spec.js: mongodb-memory-server, the
+ * Boots its own stack: mongodb-memory-server, the
  * backend Express app on a random port, a static server for frontend/ on
  * :3000 (an allowed CORS origin). The pages call the production API URL, so
  * every request to it is rerouted to the local backend with page.route().
@@ -11,7 +11,8 @@
  *
  * Covers: visitor (name + phone → guest session), a student's whole run with
  * Reading/Listening in the embedded frames, Speaking with a fake mic, the
- * pending and approved result, the landing next to ?legacy=1, old addresses.
+ * pending and approved result, the landing, old addresses (?legacy=1, the
+ * old static page, was retired on 2026-12-04 and lands on the app too).
  *
  * Run: npx playwright test e2e/student-app-entrance-test.spec.js --workers=1
  */
@@ -30,7 +31,7 @@ const breq = (m) => require(require.resolve(m, { paths: [BACKEND] }));
 
 let mongod, apiServer, staticServer, apiBase;
 let models, factories;
-let student, studentToken;
+let student, studentToken, admin, adminToken;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
@@ -43,6 +44,7 @@ function resolveFile(p) {
   if (p.endsWith('/')) tries.unshift(p + 'index.html');
   if (!path.extname(p)) tries.push(p.replace(/\/+$/, '') + '.html');
   if (/^\/app(\/|$)/.test(p)) tries.push('/app/index.html');
+  if (/^\/admin(\/|$)/.test(p)) tries.push('/admin/index.html');
   for (const t of tries) {
     const file = path.join(FRONTEND, t);
     if (file.startsWith(FRONTEND) && fs.existsSync(file) && fs.statSync(file).isFile()) return file;
@@ -126,6 +128,8 @@ test.beforeAll(async () => {
     EntranceTestAttempt: require(path.join(BACKEND, 'models', 'EntranceTestAttempt')),
     SpeakingQuestion: require(path.join(BACKEND, 'models', 'SpeakingQuestion')),
     User: require(path.join(BACKEND, 'models', 'User')),
+    WritingAttempt: require(path.join(BACKEND, 'models', 'WritingAttempt')),
+    Message: require(path.join(BACKEND, 'models', 'Message')),
   };
   factories = {
     user: require(path.join(BACKEND, 'tests', 'factories', 'userFactory')),
@@ -137,6 +141,8 @@ test.beforeAll(async () => {
   await seedContent();
   student = await factories.user.createStudent({ username: 'e2e_student' });
   studentToken = factories.user.signTokenFor(student);
+  admin = await factories.user.createAdmin({ username: 'e2e_admin' });
+  adminToken = factories.user.signTokenFor(admin);
 });
 
 test.afterAll(async () => {
@@ -222,20 +228,7 @@ async function frameShape(page, kind) {
   return { url: new URL(frame.url()), ...shape };
 }
 
-// The same frame on the old static page (?legacy=1&embed=entrance), then
-// back on the app: the parent page keeps hosting it.
-async function legacyFrameShape(page, kind) {
-  const app = `/app/${kind}?embed=entrance`;
-  await page.evaluate((u) => { document.getElementById('et-embed-frame').src = u; }, `/${kind}.html?legacy=1&embed=entrance`);
-  await page.waitForFunction(() => /legacy=1/.test(document.getElementById('et-embed-frame').contentWindow.location.search));
-  const old = await frameShape(page, kind);
-  await page.evaluate((u) => { document.getElementById('et-embed-frame').src = u; }, app);
-  await page.waitForFunction(() => /^\/app\//.test(document.getElementById('et-embed-frame').contentWindow.location.pathname));
-  await frameShape(page, kind);
-  return old;
-}
-
-test('old addresses land on the React page; ?legacy=1 keeps the static one', async ({ page }) => {
+test('old addresses land on the React page, ?legacy=1 too', async ({ page }) => {
   await wire(page, null, null);
   await page.goto('/test-dau-vao');
   await expect(page).toHaveURL(/\/test-dau-vao$/);
@@ -250,8 +243,8 @@ test('old addresses land on the React page; ?legacy=1 keeps the static one', asy
   await expect(page.locator('#root #et-landing')).toBeVisible();
 
   await page.goto('/entrance-test.html?legacy=1');
-  await expect(page.locator('#et-landing')).toBeVisible();
-  await expect(page.locator('#root')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/test-dau-vao$/);
+  await expect(page.locator('#root #et-landing')).toBeVisible();
 });
 
 test('visitor: name + phone → guest session, candidate bar, start button', async ({ page }) => {
@@ -329,39 +322,36 @@ test('guest: the Reading and Listening frames (the app pages) open with a guest 
   expect(pageErrors).toEqual([]);
 });
 
-test('landing matches the static page (visitor and student)', async ({ page, browser }) => {
+test('landing shows every part (visitor and student)', async ({ page, browser }) => {
   const sel = ['.et-hero', '#et-structure-table', '.et-card ul', '#et-guest-card', '.et-actions'];
   async function shape(p, url) {
     await p.goto(url);
     await expect(p.locator('#et-structure-table tr')).toHaveCount(6);
     await p.evaluate(() => document.fonts.ready);
-    await p.waitForFunction(() => [...document.images].every((i) => i.complete));
     await p.waitForTimeout(300);
-    return p.evaluate((sels) => sels.map((s) => {
+    return Object.fromEntries(await p.evaluate((sels) => sels.map((s) => {
       const el = document.querySelector(s);
       const r = el && el.getBoundingClientRect();
-      if (!r || !r.width) return [s, null]; // hidden or not rendered
-      return [s, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), el.innerText.replace(/\s+/g, ' ').trim()];
-    }), sel);
+      return [s, !!(r && r.width && r.height && el.innerText.trim())];
+    }), sel));
   }
   await wire(page, null, null);
-  const oldVisitor = await shape(page, '/entrance-test.html?legacy=1');
-  const newVisitor = await shape(page, '/test-dau-vao');
-  expect(newVisitor).toEqual(oldVisitor.map((r) => (r[0] === '#et-guest-card' && r[5]
-    ? [...r.slice(0, 5), r[5].replace('next=%2Fentrance-test.html', 'next=%2Ftest-dau-vao')] : r)));
+  const visitor = await shape(page, '/test-dau-vao');
+  // a visitor gets the name + phone form; the start buttons wait for it
+  expect(visitor).toEqual({ ...Object.fromEntries(sel.map((s) => [s, true])), '.et-actions': false });
+  expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
   const ctx = await browser.newContext({ baseURL: `http://localhost:${STATIC_PORT}`, viewport: { width: 1280, height: 900 } });
   const p2 = await ctx.newPage();
   await wire(p2, student, studentToken);
-  const oldStudent = await shape(p2, '/entrance-test.html?legacy=1');
-  const newStudent = await shape(p2, '/test-dau-vao');
-  expect(newStudent).toEqual(oldStudent);
+  const signedIn = await shape(p2, '/test-dau-vao');
+  expect(signedIn).toEqual({ ...visitor, '#et-guest-card': false, '.et-actions': true }); // no form: straight to the buttons
   // A logged-in student keeps the student nav, like before.
   await expect(p2.locator('body')).not.toHaveClass(/et-public/);
   await ctx.close();
 });
 
-test('student takes the whole test (frames for Reading/Listening), then sees the result', async ({ page }) => {
+test('student takes the whole test (frames for Reading/Listening), admin approves, student sees the result', async ({ page, browser }) => {
   test.setTimeout(180 * 1000);
   const { apiCalls, pageErrors } = await wire(page, student, studentToken);
 
@@ -392,16 +382,12 @@ test('student takes the whole test (frames for Reading/Listening), then sees the
   const rf = page.frameLocator('#et-embed-frame[data-kind=reading]');
   await expect(rf.locator('#retry-title')).toHaveText('Urban Beekeeping', { timeout: 20000 });
   await expect(page.locator('#et-embed-loading')).toBeHidden();
-  // The app's Reading page, the passage screen only (no nav, list, lock), laid out like the old frame
+  // The app's Reading page, the passage screen only (no nav, list, lock)
   const rdNew = await frameShape(page, 'reading');
   expect(rdNew.url.pathname).toBe('/app/reading');
   expect(rdNew.outside).toEqual([]);
   expect(await rf.locator('#tool-dict-rt').isVisible()).toBe(false);
-  const rdOld = await legacyFrameShape(page, 'reading');
-  expect(rdOld.url.pathname).toBe('/reading.html');
-  expect(rdOld.outside).toEqual([]);
   expect(rdNew.parts.filter((x) => x[1] === null)).toEqual([]);
-  expect(rdNew.parts).toEqual(rdOld.parts);
   await expect(rf.locator('#retry-title')).toHaveText('Urban Beekeeping');
   await rf.locator('.tfng-opt', { hasText: /^\s*TRUE\s*$/ }).first().click();
   await rf.locator('input.fill-input[data-qnum="15"]').fill('thriving');
@@ -416,11 +402,7 @@ test('student takes the whole test (frames for Reading/Listening), then sees the
   const lsNew = await frameShape(page, 'listening');
   expect(lsNew.url.pathname).toBe('/app/listening');
   expect(lsNew.outside).toEqual([]);
-  const lsOld = await legacyFrameShape(page, 'listening');
-  expect(lsOld.url.pathname).toBe('/listening.html');
-  expect(lsOld.outside).toEqual([]);
   expect(lsNew.parts.filter((x) => x[1] === null)).toEqual([]);
-  expect(lsNew.parts).toEqual(lsOld.parts);
   await expect(lf.locator('#lt-practice-questions-inner')).toContainText('What is the project about?');
   // The frame never asks for the vocab lock or the test lists
   expect(apiCalls.filter((c) => /\/vocabbook\/daily\/gate|\/reading\/tests|\/listening\/tests|\/practice\/list/.test(c))).toEqual([]);
@@ -479,11 +461,34 @@ test('student takes the whole test (frames for Reading/Listening), then sees the
   expect(attempt.sections.speaking.transcript).toMatch(/Da Lat/);
   expect(attempt.sections.speaking.durationSec).toBeGreaterThanOrEqual(2);
 
-  // ── The teacher approved it: the result shows from the history list ──
-  await models.EntranceTestAttempt.updateOne({ _id: attempt._id }, { $set: {
-    resultStatus: 'COMPLETED', overallBand: 6, 'review.adminNote': 'Xếp vào lớp 6.0+',
-    'sections.writing.band': 6, 'sections.speaking.band': 6.5,
-  } });
+  // The Writing AI grade lands (the background AI is off under NODE_ENV=test).
+  await models.WritingAttempt.updateOne({ userId: student._id }, { $set: { 'aiGrading.task1': { bandScore: 6 }, gradingStatus: 'ai_done' } });
+
+  // ── Admin SPA: review queue → approve (moved here from the retired
+  // static-page spec, e2e/entrance-test.spec.js) ──
+  const adminCtx = await browser.newContext({ baseURL: `http://localhost:${STATIC_PORT}` });
+  const adminPage = await adminCtx.newPage();
+  const adminWire = await wire(adminPage, admin, adminToken);
+  await adminPage.goto('/admin/entrance-test?tab=attempts');
+  const row = adminPage.locator('tr', { hasText: 'e2e_student' });
+  await expect(row).toContainText('Chờ duyệt', { timeout: 15000 });
+  await row.getByRole('button', { name: 'Duyệt' }).click();
+  const modal = adminPage.locator('.modal');
+  await expect(modal).toContainText('Speaking Part 2');
+  await expect(modal).toContainText('Da Lat');
+  await expect(modal.locator('audio')).toHaveAttribute('src', /entrance-speaking/);
+  await expect(modal).toContainText('The chart shows coffee sales');
+  const selects = modal.locator('select');
+  await expect(selects.nth(0)).toHaveValue('6.0'); // Writing = AI suggestion
+  await selects.nth(1).selectOption('6.5');        // Speaking — AI off here, set by hand
+  await modal.locator('textarea').fill('Xếp vào lớp 6.0+');
+  await modal.getByRole('button', { name: /Duyệt & gửi kết quả/ }).click();
+  await expect(modal).toContainText('Kết quả đã gửi');
+  expect(adminWire.pageErrors).toEqual([]);
+  await adminCtx.close();
+  expect(await models.Message.countDocuments({ toId: student._id })).toBe(1);
+
+  // ── The student sees the approved result from the history list ──
   await page.goto('/test-dau-vao');
   await expect(page.locator('#et-start-btn')).toContainText('Làm lại Test đầu vào');
   await page.locator('.et-history-view').first().click();

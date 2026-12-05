@@ -11,7 +11,6 @@
    All motion collapses under prefers-reduced-motion.
    ══════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Lilita+One&display=swap');
 
 :root {
   --pf-ink:       #1d1a16;

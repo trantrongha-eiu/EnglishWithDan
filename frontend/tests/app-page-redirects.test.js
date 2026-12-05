@@ -1,7 +1,8 @@
 'use strict';
 
 // BXH vocab, Cửa hàng lửa and Hộp thư moved to the React app. Old links and
-// bookmarks must land on the matching route; ?legacy=1 keeps the static page.
+// bookmarks must land on the matching route. The static versions (and their
+// ?legacy=1 fallback) were retired 2026-12-04: ?legacy=1 now lands in the app too.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -105,8 +106,11 @@ describe('static pages that moved to /app/', () => {
     expect(redirectOf(file, url)).toBe(to);
   });
 
-  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html', 'reading.html', 'listening.html', 'writing.html', 'speaking.html', 'writing-task1.html', 'writing-task2-course.html', 'speaking-course.html', 'mindset-0.html', 'mindset-1.html', 'mindset-2.html', 'mock-test.html'])('%s stays put with ?legacy=1', (file) => {
-    expect(redirectOf(file, `/${file}?legacy=1`)).toBeUndefined();
+  it.each(['vocab-leaderboard.html', 'shop.html', 'inbox.html', 'profile.html', 'tuition.html', 'review-history.html', 'dictation.html', 'shadowing.html', 'goal.html', 'essential-grammar.html', 'advanced-sentences.html', 'writing-practice.html', 'task1-practice.html', 'speaking-part2.html', 'task2-template.html', 'task2-practice.html', 'reading.html', 'listening.html', 'writing.html', 'speaking.html', 'writing-task1.html', 'writing-task2-course.html', 'speaking-course.html', 'mindset-0.html', 'mindset-1.html', 'mindset-2.html', 'mock-test.html', 'parent.html', 'task2-foundations.html', 'reading-listening-strategy.html'])('%s: an old ?legacy=1 link lands in the app too (without it)', (file) => {
+    const to = redirectOf(file, `/${file}`);
+    expect(to.startsWith('/app/')).toBe(true);
+    expect(redirectOf(file, `/${file}?legacy=1`)).toBe(to);
+    expect(redirectOf(file, `/${file}?legacy=1&x=2`)).toBe(redirectOf(file, `/${file}?x=2`));
   });
 
   // The Entrance Test iframe runs in the app now (an old page's frame lands there too)
@@ -115,6 +119,6 @@ describe('static pages that moved to /app/', () => {
     ['listening.html', '/app/listening?embed=entrance'],
   ])('%s?embed=entrance → %s', (file, to) => {
     expect(redirectOf(file, `/${file}?embed=entrance`)).toBe(to);
-    expect(redirectOf(file, `/${file}?legacy=1&embed=entrance`)).toBeUndefined();
+    expect(redirectOf(file, `/${file}?legacy=1&embed=entrance`)).toBe(to);
   });
 });

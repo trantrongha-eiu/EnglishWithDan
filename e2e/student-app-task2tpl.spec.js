@@ -1,13 +1,13 @@
 // @ts-check
 /**
- * Task 2 Templates in the React app (/app/task2-template) against its old
- * static page (task2-template.html?legacy=1).
+ * Task 2 Templates in the React app (/app/task2-template).
  *
  * The API is a mock (progress rows, homework, type guides from
  * backend/scripts/data/task2/typeGuides.js, history); the template text is
  * the real js/task2-generic-templates.js. Production is never touched. Each
- * screen is opened both ways with the same data and compared: the text, the
- * box and main styles of every element, and what each action sends.
+ * screen must render without errors and fit a phone; each action must send
+ * the requests recorded in e2e/fixtures/flow-requests/ (checked against the
+ * old static page before it was retired on 2026-12-04).
  *
  * Run: npx playwright test e2e/student-app-task2tpl.spec.js --workers=1
  *      E2E_FRONTEND=<dir> serves another build, E2E_SHOTS=<dir> saves screenshots.
@@ -16,6 +16,7 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const { expectRecordedRequests } = require('./helpers/flow-requests');
 
 const ROOT = path.join(__dirname, '..');
 const FRONTEND = path.resolve(process.env.E2E_FRONTEND || path.join(ROOT, 'frontend'));
@@ -23,6 +24,7 @@ const SHOTS = process.env.E2E_SHOTS || '';
 const PORT = 3140 + 100 * Number(process.env.TEST_PARALLEL_INDEX || 0); // one static server per worker
 const BASE = `http://localhost:${PORT}`;
 const GUIDES = require(path.join(ROOT, 'backend', 'scripts', 'data', 'task2', 'typeGuides.js'));
+const GUIDE_KEYS = ['recognise', 'outline', 'upgrade', 'language', 'essay', 'mistakes']; // student-src/src/pages/task2Template/guideQuizRules.js
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
@@ -116,6 +118,9 @@ async function open(page, url, state = {}) {
     }
     if (p.startsWith('/task2template/progress/')) return json({ success: true });
     if (p === '/task2template/history') return json({ success: true, attempts: state.history || [] });
+    // the guide's reading quizzes (2026-11-25): passed for every type unless a test says otherwise,
+    // so the 5-step path is open
+    if (p === '/task2template/guide-quiz') return json({ success: true, quiz: state.guideQuiz || GUIDES.map((g) => ({ typeId: g.typeId, sections: Object.fromEntries(GUIDE_KEYS.map((k) => [k, { best: 100, passedAt: T }])) })) });
     if (p === '/task2/type-guides') return json({ success: true, guides: GUIDES });
     if (p === '/assignments/mine') return json({ success: true, assignments: state.homework || [] });
     return json({ success: true });
@@ -127,47 +132,9 @@ async function open(page, url, state = {}) {
   return { log, errors };
 }
 
-// Every visible element under `sel`: its box (relative to the root) and looks
-function fingerprint(page, sel) {
-  return page.evaluate((s) => {
-    const root = document.querySelector(s);
-    const base = root.getBoundingClientRect();
-    const top = base.y + (getComputedStyle(root).position === 'fixed' ? 0 : window.scrollY);
-    const out = [{ k: 'ROOT', box: [base.width, base.x, top].map(Math.round) }];
-    const PROPS = ['color', 'backgroundColor', 'fontSize', 'fontWeight', 'borderTopWidth', 'borderTopLeftRadius', 'display', 'textAlign', 'paddingLeft', 'paddingTop'];
-    for (const el of root.querySelectorAll('*')) {
-      if (el.closest('.lh-mascot, .ews-react, .mascot-react') && !el.matches('.lh-mascot, .ews-react, .mascot-react')) continue;
-      if (el.closest('svg')) continue;
-      const cs = getComputedStyle(el);
-      if (cs.display === 'contents' || cs.display === 'none') continue;
-      const r = el.getBoundingClientRect();
-      if (!r.width && !r.height) continue;
-      out.push({
-        k: `${el.tagName.toLowerCase()}.${[...el.classList].sort().join('.')}`,
-        box: [r.x - base.x, r.y - base.y, r.width, r.height].map(Math.round),
-        css: PROPS.map((p) => cs[p]).join('|'),
-      });
-    }
-    return out;
-  }, sel);
-}
-
-function diffPrints(a, b) {
-  const out = [];
-  if (a.length !== b.length) out.push(`element count ${a.length} (old) vs ${b.length} (new)`);
-  for (let i = 0; i < Math.min(a.length, b.length) && out.length < 12; i++) {
-    const x = a[i]; const y = b[i];
-    if (x.k !== y.k) { out.push(`#${i} ${x.k} vs ${y.k}`); break; }
-    if (x.box.some((v, j) => Math.abs(v - y.box[j]) > 2)) out.push(`#${i} ${x.k} box ${x.box} vs ${y.box}`);
-    const looks = (e) => (/^(button|input|textarea)\./.test(e.k) ? e.css.split('|').slice(0, -2).join('|') : e.css);
-    if (looks(x) !== looks(y)) out.push(`#${i} ${x.k} css ${x.css} vs ${y.css}`);
-  }
-  return out;
-}
-
 const text = async (page, sel) => (await page.locator(sel).innerText()).replace(/\s+/g, ' ').replace(/\b(Lulu|Lumi) \S+ /g, 'Lulu ').replace(/⏱ \d\d:\d\d/g, '⏱ mm:ss').trim();
 
-// ── steps used on both versions ──
+// ── steps ──
 const ready = async (p) => { await p.locator('.pth-steps .pth-step').nth(4).waitFor(); await p.locator('.t2-guide').waitFor(); };
 const stepBtn = (p, i) => p.locator('.pth-steps .pth-step').nth(i).locator('.pth-btn');
 async function warmupOrder(p) {
@@ -349,44 +316,30 @@ const PAGES = {
   free: { url: '', patch: (s) => { s.user = FREE; }, ready: async (p) => { await p.locator('#um-overlay').waitFor(); await p.locator('#um-close').click(); } },
 };
 
-async function compare(browser, name, label, { viewport = { width: 1280, height: 900 }, patch = () => {} } = {}) {
+// Each screen renders in the app without errors and nothing scrolls sideways
+async function check(browser, name, label, { viewport = { width: 1280, height: 900 }, patch = () => {} } = {}) {
   test.setTimeout(120 * 1000); // the drill screens take many clicks
   const cfg = PAGES[name];
   const root = cfg.root || '.tpl-page';
-  const snap = async (url, tag) => {
-    const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
-    const page = await ctx.newPage();
-    const state = {};
-    cfg.patch?.(state);
-    patch(state);
-    const { errors } = await open(page, url, state);
-    await cfg.ready(page);
-    if (cfg.drop) await page.locator(cfg.drop).evaluateAll((els) => els.forEach((e) => e.remove()));
-    await page.mouse.move(0, 0);
-    // the step header is sticky: measure at the top of the page
-    await page.waitForTimeout(400);
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
-    const print = await fingerprint(page, root);
-    const words = await text(page, root);
-    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `t2tpl-${name}-${label}-${tag}.png`), fullPage: true });
-    await ctx.close();
-    return { print, words, errors };
-  };
-  const q = cfg.url ? '&' + cfg.url : '';
-  const old = await snap('/task2-template.html?legacy=1' + q, 'old');
-  const now = await snap('/app/task2-template' + (cfg.url ? '?' + cfg.url : ''), 'new');
-  expect(now.errors).toEqual([]);
-  let at = 0;
-  while (at < old.words.length && old.words[at] === now.words[at]) at += 1;
-  expect(now.words.slice(Math.max(0, at - 40), at + 60)).toBe(old.words.slice(Math.max(0, at - 40), at + 60));
-  expect(diffPrints(old.print, now.print)).toEqual([]);
+  const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const state = {};
+  cfg.patch?.(state);
+  patch(state);
+  const { errors } = await open(page, '/app/task2-template' + (cfg.url ? '?' + cfg.url : ''), state);
+  await cfg.ready(page);
+  await expect(page.locator(root)).toBeVisible();
+  expect((await text(page, root)).length).toBeGreaterThan(10);
+  expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `t2tpl-${name}-${label}.png`.replace(/\s+/g, '-')), fullPage: true });
+  await ctx.close();
+  expect(errors).toEqual([]);
 }
 
 for (const name of Object.keys(PAGES)) {
-  test(`${name} looks the same as the old page (desktop)`, ({ browser }) => compare(browser, name, 'desktop'));
-  test(`${name} looks the same as the old page (phone)`, ({ browser }) => compare(browser, name, 'phone', { viewport: { width: 390, height: 844 } }));
-  test(`${name} looks the same as the old page (dark)`, ({ browser }) => compare(browser, name, 'dark', { patch: (s) => { s.theme = 'dark'; } }));
+  test(`${name} renders (desktop)`, ({ browser }) => check(browser, name, 'desktop'));
+  test(`${name} renders and fits (phone)`, ({ browser }) => check(browser, name, 'phone', { viewport: { width: 390, height: 844 } }));
+  test(`${name} renders (dark)`, ({ browser }) => check(browser, name, 'dark', { patch: (s) => { s.theme = 'dark'; } }));
 }
 
 // ── what each action sends ──
@@ -448,7 +401,7 @@ const FLOWS = {
   },
 };
 for (const [name, f] of Object.entries(FLOWS)) {
-  test(`${name}: every action sends the same requests as the old page`, async ({ browser }) => {
+  test(`${name}: every action sends the recorded requests`, async ({ browser }) => {
     test.setTimeout(120 * 1000);
     const go = async (url) => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -461,10 +414,9 @@ for (const [name, f] of Object.entries(FLOWS)) {
       await ctx.close();
       return { log, errors };
     };
-    const old = await go('/task2-template.html?legacy=1' + (f.url ? '&' + f.url : ''));
     const now = await go('/app/task2-template' + (f.url ? '?' + f.url : ''));
     expect(now.errors).toEqual([]);
-    expect(now.log).toEqual(old.log);
+    expectRecordedRequests('student-app-task2tpl', name, now.log);
   });
 }
 

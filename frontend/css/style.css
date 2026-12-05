@@ -5,7 +5,7 @@
 }
 
 body {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Inter', sans-serif;
     background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
     min-height: 100vh;
     color: #1f2937;
@@ -114,7 +114,7 @@ body {
     border: 2px solid #e5e7eb;
     border-radius: 10px;
     font-size: 14px;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Inter', sans-serif;
     margin-bottom: 15px;
     transition: all 0.3s;
 }

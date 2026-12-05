@@ -46,13 +46,9 @@ describe('dashboard.html redirect', () => {
     expect(run(from).to).toBe(to);
   });
 
-  it('keeps the old page for ?legacy=1 and for the rest of that tab', () => {
-    const first = run('/dashboard.html?legacy=1');
-    expect(first.to).toBeUndefined();
-    expect(run('/dashboard.html', first.session).to).toBeUndefined();
-  });
-
-  it('?legacy=0 goes back to the new page', () => {
-    expect(run('/dashboard.html?legacy=0', { ews_legacy_dash: '1' }).to).toBe('/app/dashboard');
+  it('the old page is gone: ?legacy=1 lands in the app and clears the old per-tab flag', () => {
+    const r = run('/dashboard.html?legacy=1', { ews_legacy_dash: '1' });
+    expect(r.to).toBe('/app/dashboard');
+    expect(r.session).toEqual({});
   });
 });

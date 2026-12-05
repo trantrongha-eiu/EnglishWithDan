@@ -1,6 +1,6 @@
 /**
- * Lesson theory cards ("📘 Lý thuyết", js/shared/course-engine.js
- * renderTheory). Task 1 / Task 2 / Speaking lessons carry cards copied from
+ * Lesson theory cards ("📘 Lý thuyết", student-src/src/pages/course/engine.js
+ * renderTheory; was js/shared/course-engine.js). Task 1 / Task 2 / Speaking lessons carry cards copied from
  * the printed books (backend/scripts/bookTheory/buildBookTheory.js) as ordered
  * blocks — headings, boxes, tables, pictures; Mindset / Task 2 Phần C keep the
  * hand-written formula / usage / examples / notes cards.
@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { loadEsm } = require('./helpers/esm');
 
 const DATA = path.join(__dirname, '..', '..', 'backend', 'scripts', 'data');
 const lessonsOf = (dir) => fs.readdirSync(path.join(DATA, dir))
@@ -17,10 +18,7 @@ const lessonsOf = (dir) => fs.readdirSync(path.join(DATA, dir))
 
 let renderTheory;
 beforeAll(() => {
-  const code = fs.readFileSync(path.join(__dirname, '..', 'js', 'shared', 'course-engine.js'), 'utf8');
-  // eslint-disable-next-line no-eval
-  window.eval(code);
-  renderTheory = window.CourseEngine.renderTheory;
+  renderTheory = loadEsm('student-src/src/pages/course/engine.js').renderTheory;
 });
 
 const dom = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d; };

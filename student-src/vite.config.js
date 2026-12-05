@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { minifySync, parseSync } from 'rolldown/utils'
 
 const FRONTEND = path.resolve(import.meta.dirname, '../frontend')
 const SHARED_PREFIXES = ['/css/', '/js/', '/img/', '/sounds/', '/fonts/', '/manifest.json']
@@ -30,6 +31,9 @@ const PAGE_JS = [
   'shared/transcript-sync', 'listening-warmup', 'listening-tips', 'listening-tips-practice',
   'shared/phrase-lookup', 'shared/analysis-format',
   'speaking-audio-store', 'speaking-criteria', 'speaking-session-review', 'shared/speech-marks',
+  // were in index.html on every route; now only where used (PageCss js=…)
+  'shared/duel', 'shared/answer-match', 'shared/t1-chart', 'shared/task2-generic-tpl', 'shared/task2-highlight',
+  'shared/review-required-popup',
 ]
 
 // The app reuses the static site's CSS/JS/images (/css/tokens.css,
@@ -71,18 +75,72 @@ function stampSharedAssets() {
   }
 }
 
+// The site's classic scripts (/js/…: the app shell bundle, theme, nav, the
+// old pages' scripts in PAGE_JS) are plain, unminified files. At build time
+// every one an app page loads is minified into
+// /app/assets/js/<content hash>/<same name>.js — the file name stays the same
+// because the shell finds some scripts by name (script[src*="….js"]). Script
+// mode, top-level names kept: these files share globals with each other and
+// with inline onclick handlers, so a top-level name that would vanish fails
+// the build. Scripts that load further scripts (/js/shared/i18n-en.js, …)
+// keep loading the plain files; dev serves the plain files too.
+const minified = new Map() // '/js/x.js' → { url, fileName, code }
+const topLevelNames = (file, code) => parseSync(file, code, { sourceType: 'script' }).program.body.flatMap((n) => {
+  if (n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') return [n.id.name]
+  if (n.type === 'VariableDeclaration') return n.declarations.map((d) => d.id.name).filter(Boolean)
+  return []
+})
+function minifiedScript(rel) {
+  if (!minified.has(rel)) {
+    const name = path.basename(rel)
+    const src = fs.readFileSync(path.join(FRONTEND, rel), 'utf8')
+    const out = minifySync(name, src, { module: false, compress: { target: 'es2020' }, mangle: { toplevel: false } })
+    if (out.errors?.length) throw new Error(`minify ${rel}: ${out.errors.map((e) => e.message).join('; ')}`)
+    const kept = new Set(topLevelNames(name, out.code))
+    const lost = topLevelNames(name, src).filter((n) => !kept.has(n))
+    if (lost.length) throw new Error(`minify ${rel} dropped top-level names: ${lost.join(', ')}`)
+    const hash = crypto.createHash('sha256').update(out.code).digest('hex').slice(0, 10)
+    const fileName = `assets/js/${hash}/${name}`
+    minified.set(rel, { url: `/app/${fileName}`, fileName, code: out.code })
+  }
+  return minified.get(rel)
+}
+function minifyClassicScripts() {
+  let outDir
+  return {
+    name: 'minify-classic-scripts',
+    apply: 'build',
+    configResolved(c) { outDir = c.build.outDir },
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        return html.replace(/(<script\b[^>]*\ssrc=)(["'])(\/js\/[\w./-]+\.js)\2/g, (m, pre, q, rel) => (
+          fs.existsSync(path.join(FRONTEND, rel)) ? `${pre}${q}${minifiedScript(rel).url}${q}` : m
+        ))
+      },
+    },
+    closeBundle() {
+      for (const { fileName, code } of minified.values()) {
+        const file = path.join(outDir, fileName)
+        fs.mkdirSync(path.dirname(file), { recursive: true })
+        fs.writeFileSync(file, code)
+      }
+    },
+  }
+}
+
 // Public pages rendered at build time (src/site/ssr.jsx → scripts/prerender-site.mjs)
 const SITE_PAGES = fs.readdirSync(path.resolve(import.meta.dirname, 'site')).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5))
 
-export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), serveFrontendInDev(), stampSharedAssets()],
+export default defineConfig(({ command, isSsrBuild }) => ({
+  plugins: [react(), serveFrontendInDev(), stampSharedAssets(), ...(isSsrBuild ? [] : [minifyClassicScripts()])],
   base: '/app/',
   define: {
     __PAGE_CSS__: JSON.stringify(Object.fromEntries(
       PAGE_CSS.map(n => [n, `/css/${n}.css?v=${assetHash(`/css/${n}.css`)}`]),
     )),
     __PAGE_JS__: JSON.stringify(Object.fromEntries(
-      PAGE_JS.map(n => [n, `/js/${n}.js?v=${assetHash(`/js/${n}.js`)}`]),
+      PAGE_JS.map(n => [n, command === 'build' && !isSsrBuild ? minifiedScript(`/js/${n}.js`).url : `/js/${n}.js?v=${assetHash(`/js/${n}.js`)}`]),
     )),
   },
   build: {

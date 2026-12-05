@@ -103,7 +103,7 @@ function WordRow({ w, index, selected, flash, locked, onSelect, onStatus, onEdit
           <button className="btn-audio" onClick={() => speakWord(w.word)} title="Phát âm">🔊</button>
         </div>
         {w.phonetic && (
-          <div style={{ fontSize: 11, color: 'var(--text3)', fontFamily: "'JetBrains Mono',monospace" }}>{w.phonetic}</div>
+          <div style={{ fontSize: 11, color: 'var(--text3)', fontFamily: "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" }}>{w.phonetic}</div>
         )}
       </td>
       <td style={{ color: 'var(--text2)' }}>{w.meaning || '–'}</td>

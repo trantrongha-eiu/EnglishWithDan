@@ -4,8 +4,9 @@
  * against the REAL backend (in-memory MongoDB) with real exam sections
  * (e2e/fixtures/listening-sections.json: one 4-part test + two "Bài lẻ"
  * sections, from the Vol 1 seeding drafts) and a silent local audio file,
- * and compares it with the old static page (listening.html?legacy=1)
- * where both show the same thing.
+ * (the old static page and its ?legacy=1 fallback were retired on
+ * 2026-12-04, so the "same as the old page" comparisons became checks of
+ * the app on its own).
  *
  * Run: npx playwright test e2e/student-app-listening.spec.js --workers=1
  *      (own port 3143, allowed through the backend's FRONTEND_URL)
@@ -145,7 +146,6 @@ async function wire(page) {
 }
 
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false }); };
-const LEGACY = `${BASE}/listening.html?legacy=1&`;
 const APP = `${BASE}/app/listening?`;
 const go = async (page, route) => {
   await page.waitForFunction(() => typeof window.ewsNavigate === 'function');
@@ -184,7 +184,7 @@ async function submitExam(page) {
   await expect(page).toHaveURL(/[?&]review=/);
 }
 
-// What the list shows, for comparing the app with listening.html?legacy=1
+// What the list shows
 const listSnapshot = (page) => page.evaluate(() => ({
   title: document.getElementById('ls-mode-title')?.textContent.trim(),
   tabs: [...document.querySelectorAll('.rmode-tabs-bar button')].map((b) => [b.textContent.trim(), b.classList.contains('rmode-active')]),
@@ -209,27 +209,25 @@ async function box(page, sel) {
 }
 const noSideScroll = (page) => page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1);
 
-test('old links land on /app/listening; list matches the old page', async ({ page }) => {
+test('old links land on /app/listening; the list shows the bank', async ({ page }) => {
   const errors = await wire(page);
   for (const [from, to] of [
     ['/listening.html', '/app/listening?mode=full'],
     ['/listening.html?mode=single&part=3', '/app/listening?mode=single&part=3'],
+    ['/listening.html?legacy=1&mode=single', '/app/listening?mode=single'], // the retired fallback lands in the app too
   ]) {
     await page.goto(BASE + from);
     await expect(page).toHaveURL(BASE + to);
   }
-  for (const mode of ['full', 'single']) {
-    const sel = mode === 'full' ? '.test-card' : '.practice-card:not(.practice-card-sk)';
-    await page.goto(`${LEGACY}mode=${mode}`);
-    await expect(page.locator(sel).first()).toBeVisible();
-    const old = await listSnapshot(page);
-    const oldBox = await box(page, sel);
-    await page.goto(`${APP}mode=${mode}`);
-    await expect(page.locator(sel).first()).toBeVisible();
-    await expect.poll(() => listSnapshot(page)).toEqual(old);
-    expect(await box(page, sel)).toEqual(oldBox);
-    await shot(page, `list-${mode}`);
-  }
+  await page.goto(`${APP}mode=full`);
+  await expect(page.locator(`#tcard-${lsTest._id}`)).toBeVisible();
+  const full = await listSnapshot(page);
+  expect(full.tabs.filter(([, on]) => on)).toHaveLength(1);
+  await shot(page, 'list-full');
+  await page.goto(`${APP}mode=single`);
+  await expect(page.locator('.practice-card:not(.practice-card-sk)').first()).toBeVisible();
+  await expect.poll(async () => (await listSnapshot(page)).sections.length).toBeGreaterThan(0);
+  await shot(page, 'list-single');
   // Same font students saw on listening.html (Inter: Poppins was never loaded there)
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Inter/);
   // The account dock is the vocab home's only
@@ -411,23 +409,13 @@ test('a homework link opened later in the app still opens its section; gap-fill 
   expect(errors).toEqual([]);
 });
 
-test('Tips: a lesson reads the same as the old page; Back between lessons', async ({ page }) => {
+test('Tips: a lesson opens from its link; Back between lessons', async ({ page }) => {
   const errors = await wire(page);
-  const lessonView = (p) => p.evaluate(() => ({
-    title: document.querySelector('#lst-main-content .lst-hero-title')?.textContent.trim(),
-    body: document.querySelector('#lst-main-content .lst-content')?.innerText.replace(/\s+/g, ' ').trim(),
-    lessons: [...document.querySelectorAll('.lst-lesson-item')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()),
-    active: document.querySelector('.lst-lesson-item.active')?.textContent.replace(/\s+/g, ' ').trim(),
-    practice: !!document.getElementById('lst-practice-slot'),
-  }));
-  await page.goto(`${LEGACY}mode=tips&tip=keyword-highlighting`);
-  await expect(page.locator('#lst-main-content .lst-content')).toBeVisible();
-  const old = await lessonView(page);
-  expect(old.title).toContain('Highlight keyword');
-
   await page.goto(`${APP}mode=tips&tip=keyword-highlighting`);
   await expect(page.locator('#lst-main-content .lst-content')).toBeVisible();
-  expect(await lessonView(page)).toEqual(old);
+  await expect(page.locator('#lst-main-content .lst-hero-title')).toContainText('Highlight keyword');
+  await expect(page.locator('.lst-lesson-item.active')).toContainText(/keyword/i);
+  expect((await page.locator('#lst-main-content .lst-content').innerText()).trim().length).toBeGreaterThan(200);
 
   await page.locator('.lst-lesson-item', { hasText: 'Chiến thuật 30 giây' }).click();
   await expect(page).toHaveURL(/tip=30-second-strategy/);
@@ -435,7 +423,7 @@ test('Tips: a lesson reads the same as the old page; Back between lessons', asyn
   await expect(page).toHaveURL(/tip=keyword-highlighting/);
   await expect(page.locator('#lst-main-content .lst-hero-title')).toContainText('Highlight keyword');
   // 🎧 Luyện tập at the end of the tip
-  if (old.practice) {
+  if (await page.locator('#lst-practice-slot').count()) {
     await expect(page.locator('#lst-practice-slot')).toBeVisible();
     await expect(page.locator('#lst-practice-slot')).not.toBeEmpty();
   }
@@ -541,39 +529,27 @@ test('opened from a course (?returnTo=): exit says "Về khóa học" and goes b
   expect(errors).toEqual([]);
 });
 
-test('phone: list and a section look like the old page, nothing scrolls sideways', async ({ page }) => {
+test('phone: the list and a section fit the screen, nothing scrolls sideways', async ({ page }) => {
   const errors = await wire(page);
   await page.setViewportSize({ width: 390, height: 844 });
   for (const mode of ['full', 'single']) {
     const sel = mode === 'full' ? '.test-card' : '.practice-card:not(.practice-card-sk)';
-    await page.goto(`${LEGACY}mode=${mode}`);
-    await expect(page.locator(sel).first()).toBeVisible();
-    const old = await listSnapshot(page);
-    const oldBox = await box(page, sel);
     await page.goto(`${APP}mode=${mode}`);
     await expect(page.locator(sel).first()).toBeVisible();
-    await expect.poll(() => listSnapshot(page)).toEqual(old);
-    expect(await box(page, sel)).toEqual(oldBox);
+    const [x, , w] = await box(page, sel);
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x + w).toBeLessThanOrEqual(390);
     expect(await noSideScroll(page)).toBe(true);
     await shot(page, `phone-list-${mode}`);
   }
-  const practiceView = async (url) => {
-    await page.goto(url);
-    await pickPracticeIfAsked(page);
-    await expect(page.locator('#screen-practice')).toBeVisible();
-    await expect(practiceInput(page)).toBeVisible();
-    const view = {
-      bar: await box(page, '#practice-audio-bar'),
-      questions: await box(page, '#lt-practice-questions'),
-      side: await noSideScroll(page),
-    };
-    await page.locator('#screen-practice .exam-exit-btn').click();
-    await page.locator('#modal-lt-practice-exit .btn-danger').click();
-    return view;
-  };
-  const old = await practiceView(`${LEGACY}sectionId=${singles[3]._id}&exam=practice`);
-  const now = await practiceView(`${APP}sectionId=${singles[3]._id}&exam=practice`);
-  expect(now).toEqual(old);
-  expect(now.side).toBe(true);
+  await page.goto(`${APP}sectionId=${singles[3]._id}&exam=practice`);
+  await pickPracticeIfAsked(page);
+  await expect(page.locator('#screen-practice')).toBeVisible();
+  await expect(practiceInput(page)).toBeVisible();
+  await expect(page.locator('#practice-audio-bar')).toBeVisible();
+  await expect(page.locator('#lt-practice-questions')).toBeVisible();
+  expect(await noSideScroll(page)).toBe(true);
+  await page.locator('#screen-practice .exam-exit-btn').click();
+  await page.locator('#modal-lt-practice-exit .btn-danger').click();
   expect(errors).toEqual([]);
 });

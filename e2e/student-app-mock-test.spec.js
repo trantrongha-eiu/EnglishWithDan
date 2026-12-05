@@ -2,8 +2,8 @@
 /**
  * Full Mock Test moved to the React app: /app/mock-test (pages/MockTest.jsx,
  * was mock-test.html + js/dashboard-mocktest.js). Runs against the REAL
- * backend (in-memory MongoDB) and compares the page with the old static one
- * (?legacy=1). Only GET /mock-test/class and POST /mock-test/start are faked:
+ * backend (in-memory MongoDB); the old static page and its ?legacy=1
+ * fallback were retired on 2026-12-04. Only GET /mock-test/class and POST /mock-test/start are faked:
  * a real class mock / random bundle needs whole test banks.
  *
  * Run: npx playwright test e2e/student-app-mock-test.spec.js --workers=1
@@ -177,26 +177,19 @@ test('old links land on /app/mock-test; the break toast shows once and the URL i
   expect(errors).toEqual([]);
 });
 
-test('no run + a class mock: same content and layout as the old page', async ({ page }) => {
+test('no run + a class mock: the class card, rules and the random mock card', async ({ page }) => {
   const { errors } = await wire(page, { classMocks: [CLASS_MOCK] });
-  await page.goto(`${BASE}/mock-test.html?legacy=1`);
-  await ready(page);
-  await expect(page.locator('.cm-card')).toBeVisible();
-  const old = await snapshot(page);
-  const boxes = {};
-  for (const s of ['.et-hero', '.cm-card', '.cm-rules', '#mocktest-card', '#mocktest-btn', '.et-shell > .et-card:last-child']) boxes[s] = await box(page, s);
-  await expect(page.locator('.cm-start')).toBeDisabled();
-
   await page.goto(`${BASE}/app/mock-test`);
   await ready(page);
   await expect(page.locator('.cm-card')).toBeVisible();
   const now = await snapshot(page);
-  expect(now).toEqual(old);
   expect(now.card).toContain('Bắt đầu thi thử');
   expect(now.abandon).toBe(false);
   expect(now.classCards[0]).toContain('Điểm yêu cầu: Overall 6.0');
   expect(now.classCards[0]).toContain('Listening: Section 1, 2 · Reading: cả đề');
-  for (const [s, b] of Object.entries(boxes)) expect(await box(page, s), s).toEqual(b);
+  for (const sel of ['.et-hero', '.cm-card', '.cm-rules', '#mocktest-card', '#mocktest-btn', '.et-shell > .et-card:last-child']) {
+    await expect(page.locator(sel).first(), sel).toBeVisible();
+  }
   await expect(page.locator('.cm-start')).toBeDisabled();
   await page.locator('.cm-commit-box').check();
   await expect(page.locator('.cm-start')).toBeEnabled();
@@ -207,15 +200,10 @@ test('no run + a class mock: same content and layout as the old page', async ({ 
 test('an open run: "Tiếp tục" opens the next skill in mock mode; "Bỏ qua & làm lại" discards it', async ({ page }) => {
   const run = await MockTestAttempt().create({ userId: student._id, progress: 'reading', status: 'in-progress' });
   const { errors } = await wire(page);
-  await page.goto(`${BASE}/mock-test.html?legacy=1`);
+  await page.goto(`${BASE}/mock-test.html?legacy=1`); // the retired fallback lands in the app too
+  await expect(page).toHaveURL(`${BASE}/app/mock-test`);
   await expect(page.locator('#mocktest-title')).toHaveText('Đang thi thử — Bước 2/4');
-  const old = await snapshot(page);
-  const oldCard = await box(page, '#mocktest-card');
-
-  await page.goto(`${BASE}/app/mock-test`);
-  await expect(page.locator('#mocktest-title')).toHaveText('Đang thi thử — Bước 2/4');
-  expect(await snapshot(page)).toEqual(old);
-  expect(await box(page, '#mocktest-card')).toEqual(oldCard);
+  await expect(page.locator('#mocktest-abandon')).toBeVisible();
   await expect(page.locator('#mocktest-meta')).toHaveText('Lượt 1: Listening + Reading + Writing · tiếp theo: Reading');
   await page.locator('#mocktest-btn', { hasText: 'Tiếp tục — Reading' }).click();
   await expect(page).toHaveURL(`${BASE}/app/reading?mock=${run._id}&skill=reading`);

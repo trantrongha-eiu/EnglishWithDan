@@ -1,19 +1,18 @@
 // @ts-check
 /**
- * Two pages moved to the Vite build, each against its old static page
- * (?legacy=1), with the same mock API (production is never touched):
- *   - Phụ huynh: /app/parent.html (own entry, shown as /parent.html)
- *     vs parent.html?legacy=1 — mock of backend/routes/parent.js.
- *   - Task 2 – Nền tảng: /app/task2-foundations vs task2-foundations.html?legacy=1.
- * Each screen is opened both ways and compared: the text, the box and main
- * styles of every element, and what each action sends.
+ * Two pages of the Vite build, with a mock API (production is never touched):
+ *   - Phụ huynh: /app/parent.html (own entry, shown as /parent.html) — mock
+ *     of backend/routes/parent.js.
+ *   - Task 2 – Nền tảng: /app/task2-foundations.
+ * Each screen must render without errors and fit a phone. (Until 2026-12-04
+ * they were compared with the old static pages, ?legacy=1, since retired.)
  *
  * Run: npx playwright test e2e/student-app-parent-f2.spec.js --workers=1
  *      E2E_FRONTEND=<dir> serves another build, E2E_SHOTS=<dir> saves screenshots.
  */
 const { test, expect } = require('@playwright/test');
 const path = require('path');
-const { startStatic, fingerprint, diffPrints, text, firstTextDiff, QUIET_CSS } = require('./helpers/parity');
+const { startStatic, text, QUIET_CSS } = require('./helpers/parity');
 
 const ROOT = path.join(__dirname, '..');
 const FRONTEND = path.resolve(process.env.E2E_FRONTEND || path.join(ROOT, 'frontend'));
@@ -145,18 +144,19 @@ const PARENT_PAGES = {
   partFails: { state: { failPart: 'scores' }, ready: async (p) => { await p.locator('#phScores .ph-empty').waitFor(); await p.locator('#phTuition .ph-debt').waitFor(); } },
 };
 
-async function snapParent(browser, url, cfg, { viewport, theme }) {
+async function checkParent(browser, cfg, { viewport, theme }, shot) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'vi-VN' });
   const page = await ctx.newPage();
-  const { errors } = await open(page, url, { ...(cfg.state || {}), theme });
+  const { errors } = await open(page, '/app/parent.html', { ...(cfg.state || {}), theme });
   await cfg.ready(page);
-  await page.waitForTimeout(300);
-  await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement?.blur?.(); });
-  const parts = {};
-  for (const sel of ['.ph-header', '.ph-main']) parts[sel] = { print: await fingerprint(page, sel), words: await text(page, sel) };
-  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `parent-${url.includes('legacy') ? 'old' : 'new'}-${viewport.width}.png`), fullPage: true });
+  for (const sel of ['.ph-header', '.ph-main']) {
+    await expect(page.locator(sel)).toBeVisible();
+    expect((await text(page, sel)).length, sel).toBeGreaterThan(5);
+  }
+  expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `parent-${shot}.png`), fullPage: true });
   await ctx.close();
-  return { parts, errors };
+  expect(errors).toEqual([]);
 }
 
 const PHONE = { width: 390, height: 844 };
@@ -164,16 +164,9 @@ const DESK = { width: 1280, height: 900 };
 for (const [name, cfg] of Object.entries(PARENT_PAGES)) {
   for (const [label, viewport, theme] of [['desktop', DESK, ''], ['phone', PHONE, ''], ['dark', DESK, 'dark']]) {
     if (label !== 'desktop' && !['overview', 'secondKid'].includes(name)) continue;
-    test(`parent ${name} (${label}) looks the same`, async ({ browser }) => {
+    test(`parent ${name} (${label}) renders`, async ({ browser }) => {
       test.setTimeout(90 * 1000);
-      const old = await snapParent(browser, '/parent.html?legacy=1', cfg, { viewport, theme });
-      const now = await snapParent(browser, '/app/parent.html', cfg, { viewport, theme });
-      expect(now.errors).toEqual([]);
-      for (const sel of Object.keys(old.parts)) {
-        const [a, b] = firstTextDiff(old.parts[sel].words, now.parts[sel].words);
-        expect(b, sel).toBe(a);
-        expect(diffPrints(old.parts[sel].print, now.parts[sel].print), sel).toEqual([]);
-      }
+      await checkParent(browser, cfg, { viewport, theme }, `${name}-${label}`);
     });
   }
 }
@@ -263,41 +256,25 @@ test('parent: change password checks, sends, keeps the new token', async ({ page
 });
 
 // ── Task 2 – Nền tảng ──
-async function snapF2(browser, url, root, { viewport, openAll }) {
+async function checkF2(browser, { viewport, openAll }, label) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'vi-VN' });
   const page = await ctx.newPage();
-  const { errors } = await open(page, url, { user: STUDENT });
-  await page.locator(`${root} .f2-hero .lh-mascot`).waitFor();
-  if (openAll) await page.evaluate((r) => document.querySelectorAll(`${r} details`).forEach((d) => { d.open = true; }), root);
-  // Deliberate: the old page's i18n.js turned two English words of the
-  // article into Vietnamese at load (Result → Kết quả, Accuracy → Chính
-  // xác), losing the criterion names; the React page keeps the text as written.
-  await page.evaluate((r) => {
-    const w = document.createTreeWalker(document.querySelector(r), NodeFilter.SHOW_TEXT);
-    const fix = { 'Kết quả': 'Result', 'Chính xác': 'Accuracy' };
-    for (let n; (n = w.nextNode());) if (fix[n.textContent] && n.parentElement.matches('i, b')) n.textContent = fix[n.textContent];
-  }, root);
-  await page.waitForTimeout(400);
-  await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement?.blur?.(); });
-  const print = await fingerprint(page, root);
-  const words = await text(page, root);
-  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `f2-${root.slice(1)}-${viewport.width}${openAll ? '-open' : ''}.png`), fullPage: true });
+  const { errors } = await open(page, '/app/task2-foundations', { user: STUDENT });
+  await page.locator('#f2-app .f2-hero .lh-mascot').waitFor();
+  if (openAll) await page.evaluate(() => document.querySelectorAll('#f2-app details').forEach((d) => { d.open = true; }));
+  const words = await text(page, '#f2-app');
+  expect(words).toContain('PHẦN A — NỀN TẢNG · FOUNDATIONS');
+  expect(words.length).toBeGreaterThan(openAll ? 5000 : 500);
+  expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `f2-${label.replace(/\W+/g, '-')}.png`), fullPage: true });
   await ctx.close();
-  return { print, words, errors };
+  expect(errors).toEqual([]);
 }
 
 for (const [label, viewport, openAll] of [['desktop', DESK, false], ['all open', DESK, true], ['phone, all open', PHONE, true]]) {
-  test(`task2-foundations (${label}) looks the same`, async ({ browser }) => {
+  test(`task2-foundations (${label}) renders`, async ({ browser }) => {
     test.setTimeout(90 * 1000);
-    const old = await snapF2(browser, '/task2-foundations.html?legacy=1', '#app', { viewport, openAll });
-    const now = await snapF2(browser, '/app/task2-foundations', '#f2-app', { viewport, openAll });
-    expect(now.errors).toEqual([]);
-    const [a, b] = firstTextDiff(old.words, now.words);
-    expect(b).toBe(a);
-    // mobile.css asks for 'Poppins', 'Inter': the old page never loaded
-    // Poppins, so it showed Inter, which the app page asks for directly
-    const oldPrint = old.print.map((x) => (x.css ? { ...x, css: x.css.replace('Poppins, Inter, sans-serif', 'Inter, sans-serif') } : x));
-    expect(diffPrints(oldPrint, now.print)).toEqual([]);
+    await checkF2(browser, { viewport, openAll }, label);
   });
 }
 

@@ -2,8 +2,9 @@
 /**
  * Reading moved to the React app (/app/reading). Runs the new page against
  * the REAL backend (in-memory MongoDB) with real Cambridge-style passages
- * (backend/scripts/data/miniIeltsReading), and compares it with the old
- * static page (reading.html?legacy=1) where both show the same thing.
+ * (backend/scripts/data/miniIeltsReading). The old static page and its
+ * ?legacy=1 fallback were retired on 2026-12-04, so the "same as the old
+ * page" comparisons became checks of the app on its own.
  *
  * Run: npx playwright test e2e/student-app-reading.spec.js --workers=1
  *      (own port 3144, allowed through the backend's FRONTEND_URL)
@@ -118,7 +119,6 @@ async function wire(page) {
 
 
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false }); };
-const LEGACY = `${BASE}/reading.html?legacy=1&`;
 const APP = `${BASE}/app/reading?`;
 const go = async (page, route) => {
   await page.waitForFunction(() => typeof window.ewsNavigate === 'function'); // just after a page load
@@ -140,10 +140,10 @@ async function submitExam(page) {
   await expect(page).toHaveURL(/[?&]review=/);
 }
 
-// What a screen shows, for comparing the app with reading.html?legacy=1
+// What the list shows
 const listSnapshot = (page) => page.evaluate(() => ({
   title: document.getElementById('list-mode-title')?.textContent.trim(),
-  tabs: [...document.querySelectorAll('.rmode-tabs-bar button')].map((b) => [b.textContent.trim(), b.classList.contains('active')]),
+  tabs: [...document.querySelectorAll('.rmode-tabs-bar button')].map((b) => [b.textContent.trim(), b.classList.contains('rmode-active')]),
   // the old markup had whitespace between tags; React has none
   cards: [...document.querySelectorAll('.test-card')].map((c) => c.innerText.replace(/\s+/g, '')),
   passages: [...document.querySelectorAll('.practice-card[data-pid]')].map((c) => c.innerText.replace(/\s+/g, ' ').trim()).sort(),
@@ -165,26 +165,26 @@ async function box(page, sel) {
   return prev;
 }
 
-test('old links land on /app/reading; list matches the old page', async ({ page }) => {
+test('old links land on /app/reading; the list shows the bank', async ({ page }) => {
   const errors = await wire(page);
   for (const [from, to] of [
     ['/reading.html', '/app/reading?mode=full'],
     ['/reading.html?mode=single&category=passage2', '/app/reading?mode=single&category=passage2'],
+    ['/reading.html?legacy=1&mode=single', '/app/reading?mode=single'], // the retired fallback lands in the app too
   ]) {
     await page.goto(BASE + from);
     await expect(page).toHaveURL(BASE + to);
   }
-  for (const mode of ['full', 'single']) {
-    await page.goto(`${LEGACY}mode=${mode}`);
-    await expect(page.locator(mode === 'full' ? '.test-card' : '.practice-card[data-pid]').first()).toBeVisible();
-    const old = await listSnapshot(page);
-    const oldBox = await box(page, mode === 'full' ? '.test-card' : '.practice-card[data-pid]');
-    await page.goto(`${APP}mode=${mode}`);
-    await expect(page.locator(mode === 'full' ? '.test-card' : '.practice-card[data-pid]').first()).toBeVisible();
-    expect(await listSnapshot(page)).toEqual(old);
-    expect(await box(page, mode === 'full' ? '.test-card' : '.practice-card[data-pid]')).toEqual(oldBox);
-    await shot(page, `list-${mode}`);
-  }
+  await page.goto(`${APP}mode=full`);
+  await expect(page.locator(`#tcard-${readingTest._id}`)).toBeVisible();
+  const full = await listSnapshot(page);
+  expect(full.tabs.filter(([, on]) => on)).toHaveLength(1);
+  expect(full.cards.length).toBeGreaterThan(0);
+  await shot(page, 'list-full');
+  await page.goto(`${APP}mode=single`);
+  await expect(page.locator('.practice-card[data-pid]').first()).toBeVisible();
+  expect((await listSnapshot(page)).passages.length).toBeGreaterThan(0);
+  await shot(page, 'list-single');
   // Same font students saw on reading.html (Inter: Poppins was never loaded there)
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Inter/);
   // The account dock is the vocab home's only
@@ -310,23 +310,13 @@ async function pickPracticeIfAsked(page) {
 }
 const noSideScroll = (page) => page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1);
 
-test('Tips: a lesson reads the same as the old page, its practice starts', async ({ page }) => {
+test('Tips: a lesson opens from its link, Back works, its practice starts', async ({ page }) => {
   const errors = await wire(page);
-  const lessonView = (p) => p.evaluate(() => ({
-    title: document.querySelector('#rt-main-content .rt-hero-title')?.textContent.trim(),
-    body: document.querySelector('#rt-main-content .rt-content')?.innerText.replace(/\s+/g, ' ').trim(),
-    lessons: [...document.querySelectorAll('.rt-lesson-item')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()),
-    active: document.querySelector('.rt-lesson-item.active')?.textContent.replace(/\s+/g, ' ').trim(),
-    practice: !!document.getElementById('rt-practice-slot'),
-  }));
-  await page.goto(`${LEGACY}mode=tips&tip=matching-headings`);
-  await expect(page.locator('#rt-main-content .rt-content')).toBeVisible();
-  const old = await lessonView(page);
-  expect(old.title).toContain('Matching Headings');
-
   await page.goto(`${APP}mode=tips&tip=matching-headings`);
   await expect(page.locator('#rt-main-content .rt-content')).toBeVisible();
-  expect(await lessonView(page)).toEqual(old);
+  await expect(page.locator('#rt-main-content .rt-hero-title')).toContainText('Matching Headings');
+  await expect(page.locator('.rt-lesson-item.active')).toContainText('Matching Headings');
+  expect((await page.locator('#rt-main-content .rt-content').innerText()).trim().length).toBeGreaterThan(200);
 
   // Another lesson from the sidebar, then Back returns to Matching Headings
   await page.locator('.rt-lesson-item').filter({ hasNotText: 'Matching Headings' }).first().click();
@@ -336,7 +326,7 @@ test('Tips: a lesson reads the same as the old page, its practice starts', async
   await expect(page.locator('#rt-main-content .rt-hero-title')).toContainText('Matching Headings');
 
   // 🎯 Luyện tập at the end of the tip: built from the passages in the bank
-  if (old.practice) {
+  if (await page.locator('#rt-practice-slot').count()) {
     await page.locator('#rt-practice-slot [data-act="start"]').click();
     const panel = page.locator('#rtp-panel');
     await expect(panel).toBeVisible();
@@ -491,46 +481,28 @@ test('full mock test step 2/4: starts straight into the test, records Reading, o
   expect(errors).toEqual([]);
 });
 
-test('phone: list and a passage look like the old page, nothing scrolls sideways', async ({ page }) => {
+test('phone: the list and a passage fit the screen, nothing scrolls sideways', async ({ page }) => {
   const errors = await wire(page);
   await page.setViewportSize({ width: 390, height: 844 });
   for (const mode of ['full', 'single']) {
     const sel = mode === 'full' ? '.test-card' : '.practice-card[data-pid]';
-    await page.goto(`${LEGACY}mode=${mode}`);
-    await expect(page.locator(sel).first()).toBeVisible();
-    const old = await listSnapshot(page);
-    const oldBox = await box(page, sel);
     await page.goto(`${APP}mode=${mode}`);
     await expect(page.locator(sel).first()).toBeVisible();
-    expect(await listSnapshot(page)).toEqual(old);
-    // Same card size and x. y may sit up to 2px higher: the app loads Plus
-    // Jakarta Sans, so the wrapped "Giao diện giống thi thật 100%" pill
-    // (playful.css) gets its real font — reading.html fell back to Arial
-    const nb = await box(page, sel);
-    expect([nb[0], nb[2], nb[3]]).toEqual([oldBox[0], oldBox[2], oldBox[3]]);
-    expect(Math.abs(nb[1] - oldBox[1])).toBeLessThanOrEqual(2);
+    const [x, , w] = await box(page, sel);
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x + w).toBeLessThanOrEqual(390);
     expect(await noSideScroll(page)).toBe(true);
     await shot(page, `phone-list-${mode}`);
   }
-  const practiceView = async (url) => {
-    await page.goto(url);
-    await pickPracticeIfAsked(page);
-    await expect(page.locator('#screen-retry')).toBeVisible();
-    await expect(page.locator('#retry-passage-inner')).toContainText(singles[1].title.split(' ')[0]);
-    const view = {
-      bar: await box(page, '#screen-retry .exam-bar'),
-      footer: await box(page, '#retry-cd-footer'),
-      passage: await box(page, '#retry-passage'),
-      questions: await box(page, '#retry-questions'),
-      side: await noSideScroll(page),
-    };
-    await page.locator('#screen-retry .exam-exit-btn').click();
-    await page.locator('#modal-retry-exit .btn-danger').click();
-    return view;
-  };
-  const old = await practiceView(`${LEGACY}passageId=${singles[1]._id}&exam=practice`);
-  const now = await practiceView(`${APP}passageId=${singles[1]._id}&exam=practice`);
-  expect(now).toEqual(old);
-  expect(now.side).toBe(true);
+  await page.goto(`${APP}passageId=${singles[1]._id}&exam=practice`);
+  await pickPracticeIfAsked(page);
+  await expect(page.locator('#screen-retry')).toBeVisible();
+  await expect(page.locator('#retry-passage-inner')).toContainText(singles[1].title.split(' ')[0]);
+  for (const sel of ['#screen-retry .exam-bar', '#retry-cd-footer', '#retry-passage', '#retry-questions']) {
+    await expect(page.locator(sel).first()).toBeVisible();
+  }
+  expect(await noSideScroll(page)).toBe(true);
+  await page.locator('#screen-retry .exam-exit-btn').click();
+  await page.locator('#modal-retry-exit .btn-danger').click();
   expect(errors).toEqual([]);
 });

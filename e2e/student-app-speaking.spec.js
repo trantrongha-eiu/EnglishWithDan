@@ -148,7 +148,7 @@ async function wire(page) {
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false }); };
 const APP = `${BASE}/app/speaking`;
 
-test('old links land on /app/speaking; ?legacy=1 keeps the old page', async ({ page }) => {
+test('old links land on /app/speaking, ?legacy=1 too', async ({ page }) => {
   const errors = await wire(page);
   for (const [from, to] of [
     ['/speaking.html', '/app/speaking'],
@@ -158,9 +158,10 @@ test('old links land on /app/speaking; ?legacy=1 keeps the old page', async ({ p
     await page.goto(BASE + from);
     await expect(page).toHaveURL(new RegExp('^' + (BASE + to).replace(/[.?]/g, '\\$&')));
   }
+  // the old static page and its ?legacy=1 fallback were retired on 2026-12-04
   await page.goto(`${BASE}/speaking.html?legacy=1`);
+  await expect(page).toHaveURL(`${BASE}/app/speaking`);
   await expect(page.locator('#screen-home')).toBeVisible();
-  await expect(page).toHaveURL(`${BASE}/speaking.html?legacy=1`);
   expect(errors).toEqual([]);
 });
 

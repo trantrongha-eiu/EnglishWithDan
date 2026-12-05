@@ -1,12 +1,13 @@
 // @ts-check
 /**
- * Chiến lược luyện đề in the React app (/app/reading-listening-strategy)
- * against its old static page (reading-listening-strategy.html?legacy=1).
+ * Chiến lược luyện đề in the React app (/app/reading-listening-strategy).
+ * The old static page and its ?legacy=1 fallback were retired on 2026-12-04;
+ * the "same as the old page" comparisons became checks of the app alone.
  *
  * The API is a mock of /api/exam-timetable that answers like
  * backend/services/examTimetableService.js; production is never touched.
- * Each screen is opened both ways with the same data and compared: the
- * text, the box and main styles of every element, and what each action sends.
+ * Each screen state is opened and checked (no errors, nothing scrolls
+ * sideways), and each action's requests are counted.
  *
  * Run: npx playwright test e2e/student-app-strategy.spec.js --workers=1
  *      E2E_FRONTEND=<dir> serves another build, E2E_SHOTS=<dir> saves screenshots.
@@ -22,7 +23,6 @@ const SHOTS = process.env.E2E_SHOTS || '';
 const PORT = 3142 + 100 * Number(process.env.TEST_PARALLEL_INDEX || 0);
 const BASE = `http://localhost:${PORT}`;
 const APP = '/app/reading-listening-strategy';
-const OLD = '/reading-listening-strategy.html?legacy=1';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
@@ -116,35 +116,6 @@ async function open(page, url, state = {}) {
   return { log, errors, s };
 }
 
-function fingerprint(page, sel) {
-  return page.evaluate((q) => {
-    const root = document.querySelector(q);
-    const base = root.getBoundingClientRect();
-    const out = [{ k: 'ROOT', box: [base.width, base.x].map(Math.round) }];
-    const PROPS = ['color', 'backgroundColor', 'fontSize', 'fontWeight', 'borderTopWidth', 'borderTopLeftRadius', 'display', 'textAlign', 'paddingLeft', 'paddingTop'];
-    for (const el of root.querySelectorAll('*')) {
-      if (el.closest('.lh-mascot') && !el.matches('.lh-mascot')) continue;
-      if (el.closest('svg')) continue;
-      const cs = getComputedStyle(el);
-      if (cs.display === 'contents' || cs.display === 'none') continue;
-      const r = el.getBoundingClientRect();
-      if (!r.width && !r.height) continue;
-      out.push({ k: `${el.tagName.toLowerCase()}.${[...el.classList].sort().join('.')}`, box: [r.x - base.x, r.y - base.y, r.width, r.height].map(Math.round), css: PROPS.map((p) => cs[p]).join('|') });
-    }
-    return out;
-  }, sel);
-}
-function diffPrints(a, b) {
-  const out = [];
-  if (a.length !== b.length) out.push(`element count ${a.length} (old) vs ${b.length} (new)`);
-  for (let i = 0; i < Math.min(a.length, b.length) && out.length < 12; i++) {
-    const x = a[i]; const y = b[i];
-    if (x.k !== y.k) { out.push(`#${i} ${x.k} vs ${y.k}`); break; }
-    if (x.box.some((v, j) => Math.abs(v - y.box[j]) > 2)) out.push(`#${i} ${x.k} box ${x.box} vs ${y.box}`);
-    if (x.css !== y.css) out.push(`#${i} ${x.k} css ${x.css} vs ${y.css}`);
-  }
-  return out;
-}
 const text = async (page, sel) => (await page.locator(sel).innerText()).replace(/\s+/g, ' ').trim();
 
 const ready = async (p) => {
@@ -166,41 +137,29 @@ const PAGES = {
   mobileToc: { phoneOnly: true, ready: async (p) => { await loaded(p); await p.locator('.st-mob-toc > summary').click(); await p.locator('.st-mob-toc[open]').waitFor(); } },
 };
 
-async function compare(browser, name, label, { viewport = { width: 1280, height: 900 }, patch = () => {} } = {}) {
+async function check(browser, name, label, { viewport = { width: 1280, height: 900 }, patch = () => {} } = {}) {
   test.setTimeout(120 * 1000);
   const cfg = PAGES[name];
-  const snap = async (url, tag) => {
-    const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'vi-VN' });
-    const page = await ctx.newPage();
-    const state = {};
-    cfg.patch?.(state);
-    patch(state);
-    const { errors } = await open(page, url, state);
-    await cfg.ready(page);
-    await page.mouse.move(0, 0);
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForTimeout(500);
-    await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
-    const print = await fingerprint(page, '.st-layout');
-    const words = await text(page, '.st-layout');
-    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `strat-${name}-${label}-${tag}.png`), fullPage: true });
-    await ctx.close();
-    return { print, words, errors };
-  };
-  const old = await snap(OLD, 'old');
-  const now = await snap(APP, 'new');
-  expect(now.errors).toEqual([]);
-  let at = 0;
-  while (at < old.words.length && old.words[at] === now.words[at]) at += 1;
-  expect(now.words.slice(Math.max(0, at - 40), at + 60)).toBe(old.words.slice(Math.max(0, at - 40), at + 60));
-  expect(diffPrints(old.print, now.print)).toEqual([]);
+  const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce', locale: 'vi-VN' });
+  const page = await ctx.newPage();
+  const state = {};
+  cfg.patch?.(state);
+  patch(state);
+  const { errors } = await open(page, APP, state);
+  await cfg.ready(page);
+  await expect(page.locator('.st-layout')).toBeVisible();
+  expect((await text(page, '.st-layout')).length).toBeGreaterThan(500);
+  expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `strat-${name}-${label}.png`), fullPage: true });
+  await ctx.close();
+  expect(errors).toEqual([]);
 }
 
 const PHONE = { width: 390, height: 844 };
 for (const [name, cfg] of Object.entries(PAGES)) {
-  if (!cfg.phoneOnly) test(`${name} looks the same as the old page (desktop)`, ({ browser }) => compare(browser, name, 'desktop'));
-  test(`${name} looks the same as the old page (phone)`, ({ browser }) => compare(browser, name, 'phone', { viewport: PHONE }));
-  test(`${name} looks the same as the old page (dark)`, ({ browser }) => compare(browser, name, 'dark', { viewport: cfg.phoneOnly ? PHONE : undefined, patch: (s) => { s.theme = 'dark'; } }));
+  if (!cfg.phoneOnly) test(`${name} renders (desktop)`, ({ browser }) => check(browser, name, 'desktop'));
+  test(`${name} renders and fits (phone)`, ({ browser }) => check(browser, name, 'phone', { viewport: PHONE }));
+  test(`${name} renders (dark)`, ({ browser }) => check(browser, name, 'dark', { viewport: cfg.phoneOnly ? PHONE : undefined, patch: (s) => { s.theme = 'dark'; } }));
 }
 
 // ── what each action sends ──
@@ -264,7 +223,7 @@ const FLOWS = {
   },
 };
 for (const [name, f] of Object.entries(FLOWS)) {
-  test(`${name}: every action sends the same requests as the old page`, async ({ browser }) => {
+  test(`${name}: every action is saved`, async ({ browser }) => {
     test.setTimeout(120 * 1000);
     const go = async (url) => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'vi-VN' });
@@ -277,10 +236,9 @@ for (const [name, f] of Object.entries(FLOWS)) {
       await ctx.close();
       return { log, errors };
     };
-    const old = await go(OLD);
     const now = await go(APP);
     expect(now.errors).toEqual([]);
-    expect(now.log).toEqual(old.log);
+    expect(now.log.length).toBeGreaterThan(0); // the flow itself waits for its exact number of saves
   });
 }
 

@@ -1,130 +1,23 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html lang="vi">
 <head>
+  <meta charset="UTF-8">
   <script>
   /* This page now lives in the React app (/app/mock-test, source:
      student-src/src/pages/MockTest.jsx). Old links keep their query string
-     (?mockbreak=&mockvoid=). ?legacy=1 stays here. */
+     (?mockbreak=&mockvoid=).
+     The old static page and its ?legacy=1 fallback were retired on 2026-12-04.
+     Keep this file: Render never deletes a file it once served (docs/DEPLOYMENT.md §4). */
   (function () {
     var q = new URLSearchParams(location.search);
-    if (q.get('legacy') === '1') return;
+    q.delete('legacy');
     var qs = q.toString();
     location.replace('/app/mock-test' + (qs ? '?' + qs : '') + location.hash);
   })();
   </script>
-  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
-  <link rel="manifest" href="/manifest.json">
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Full Mock Test – EnglishWithDan</title>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/css/tokens.css?v=307c2602bb"/>
-  <link rel="stylesheet" href="/css/motion.css?v=cf232e2585"/>
-  <link rel="stylesheet" href="/css/components.css?v=bb5d514434"/>
-  <link rel="stylesheet" href="/css/mobile.css?v=1285106fee"/>
-  <script src="/js/theme.js?v=a2868e0698"></script>
-  <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>
-  <!-- .mocktest-card and friends are defined in dashboard.css — reused here
-       verbatim (via dashboard-mocktest.js's own #mocktest-* DOM ids) rather
-       than duplicated, since this page hosts exactly the same card, just
-       full-page instead of embedded in the dashboard's home screen. -->
-  <link rel="stylesheet" href="/css/dashboard.css?v=f69e79e085">
-  <link rel="stylesheet" href="/css/entrance-test.css?v=cc30835470">
-  <link rel="stylesheet" href="/css/playful.css?v=ff42ac5467"/>
-  <link rel="stylesheet" href="/css/pf-pages.css?v=a3514349ff"/>
-  <style>
-    /* Class mock card ("Bài thi Full Mock Test của lớp") */
-    .cm-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
-    .cm-card { background: var(--surface, #fff); border: 2px solid #7c3aed; border-radius: 16px; padding: 18px 20px; box-shadow: 0 6px 20px rgba(124, 58, 237, .12); }
-    .cm-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: #7c3aed; background: rgba(124, 58, 237, .1); padding: 4px 10px; border-radius: 999px; }
-    .cm-title { font-size: 19px; font-weight: 800; margin: 10px 0 4px; color: var(--text, #111827); line-height: 1.3; }
-    .cm-meta { font-size: 13px; color: var(--text2, #4b5563); display: flex; flex-wrap: wrap; gap: 6px 14px; }
-    .cm-meta b { color: var(--text, #111827); }
-    .cm-teacher-note { margin-top: 10px; font-size: 13.5px; color: var(--text, #111827); white-space: pre-line; background: var(--bg, #f9fafb); border-radius: 10px; padding: 10px 12px; }
-    .cm-rules { margin-top: 12px; border: 1.5px solid #f59e0b; background: rgba(245, 158, 11, .08); border-radius: 12px; padding: 12px 14px; }
-    .cm-rules-title { font-weight: 800; font-size: 14px; color: #b45309; margin-bottom: 6px; }
-    .cm-rules ul { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.75; color: var(--text, #111827); }
-    .cm-rules .cm-penalty { color: #dc2626; font-weight: 700; }
-    .cm-commit { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; color: var(--text, #111827); }
-    .cm-commit input { margin-top: 3px; width: 17px; height: 17px; flex-shrink: 0; }
-    .cm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
-    .cm-status { font-size: 13px; color: var(--text2, #4b5563); }
-    .cm-lock { margin-top: 12px; font-size: 13.5px; color: #b91c1c; font-weight: 600; }
-    .cm-practice-label { font-size: 13px; font-weight: 800; color: var(--text2, #4b5563); margin: 4px 2px 8px; }
-    @media (max-width: 560px) { .cm-card { padding: 14px; } .cm-title { font-size: 17px; } }
-  </style>
+  <meta name="robots" content="noindex">
+  <noscript><meta http-equiv="refresh" content="0;url=/app/mock-test"></noscript>
 </head>
-<body data-vocab-gate="Mock Test">
-<script src="/js/shared/auth-service.js?v=2d37935963"></script>
-<script src="/js/auth.js?v=dbf83081a3"></script>
-<script src="/js/nav.js?v=64b78a024d"></script>
-<script src="/js/shared/vocab-daily-gate.js?v=1a1ac248e6"></script>
-<script src="/js/shared/playful.js?v=17c4f56d20"></script>
-<script src="/js/shared/utils.js?v=77876c774d"></script>
-<script src="/js/shared/toast.js?v=08d12e7571"></script>
-<script src="/js/shared/api-client.js?v=5bb9a26ee8"></script>
-<script src="/js/shared/online-tracker.js?v=9649ddfc8d"></script>
-
-<div class="et-shell">
-  <div class="et-hero pf-hero pf-hero-purple">
-    <div class="pf-hero-body">
-    <h1>Full <span class="pf-tag">Mock Test</span></h1>
-    <p class="pf-hero-sub">Bài thi thử đầy đủ 4 kỹ năng IELTS (Listening, Reading, Writing, Speaking) với đề ngẫu nhiên,
-      làm trong 2 lượt (Listening+Reading+Writing liền mạch, sau đó Speaking) và có giám sát trong suốt quá trình làm bài.</p>
-    </div>
-  </div>
-  <!-- "Bài thi Full Mock Test của lớp" — the class mock(s) the teacher set up
-       in admin Lớp học (GET /api/mock-test/class), filled by
-       dashboard-mocktest.js's renderClassMocks(). Hidden when there is none. -->
-  <div id="class-mock-list" class="cm-list" style="display:none"></div>
-  <div class="et-card">
-    <!-- Same markup dashboard.html used to embed — js/dashboard-mocktest.js's
-         renderMockTestCard() drives it purely by these #mocktest-* ids, so
-         it works identically here, full-page. -->
-    <div class="mocktest-card" id="mocktest-card" style="display:none">
-      <div class="mocktest-icon"><i class="fas fa-graduation-cap"></i></div>
-      <div class="mocktest-info">
-        <div class="mocktest-label">IELTS Full Mock Test</div>
-        <div class="mocktest-title" id="mocktest-title">Thi thử 4 kỹ năng</div>
-        <div class="mocktest-meta" id="mocktest-meta">Đề ngẫu nhiên · Listening → Reading → Writing → Speaking</div>
-      </div>
-      <div class="mocktest-actions">
-        <button class="btn btn-primary" id="mocktest-btn">Bắt đầu thi thử</button>
-        <a class="mocktest-history-link" href="/app/review-history?view=mock">Lịch sử thi thử</a>
-        <button type="button" class="mocktest-abandon-link" id="mocktest-abandon" style="display:none">Bỏ qua &amp; làm lại</button>
-      </div>
-    </div>
-  </div>
-  <div class="et-card">
-    <div style="font-weight:800;font-size:14px;margin-bottom:6px"><i class="fas fa-shield-halved"></i> Quy định giám sát</div>
-    <ul style="margin:0;padding-left:20px;font-size:13px;color:var(--text2);line-height:1.8">
-      <li>Rời màn hình làm bài, chuyển tab / cửa sổ hoặc đóng / tải lại trang → tính <b>1 gậy</b>. Đủ <b>5 gậy</b> thì lượt thi thử bị huỷ, không tính kết quả và phải đợi khoảng 5 phút mới bắt đầu lượt mới.</li>
-      <li>Khi bị huỷ, bài làm của kỹ năng đang làm (tính đến lúc bị huỷ) vẫn được gửi cho giáo viên.</li>
-      <li>Trên máy tính, bạn phải <b>chia sẻ toàn bộ màn hình</b> trước mỗi kỹ năng. Mỗi lần vi phạm, hệ thống chụp 1 ảnh màn hình gửi cho giáo viên (không quay video).</li>
-      <li>Trong lúc làm bài, đừng bấm nút <b>"Ẩn"</b> / <b>"Dừng chia sẻ"</b> trên thanh chia sẻ màn hình của trình duyệt — bấm vào cũng bị tính 1 gậy. Muốn ẩn thanh đó thì bấm "Ẩn" trong 10 giây đầu ngay sau khi vừa chia sẻ.</li>
-      <li>Listening → Reading → Writing làm liền mạch, không dừng giữa chừng; Speaking làm sau.</li>
-    </ul>
-  </div>
-</div>
-
-<script src="/js/shared/proctor-capture.js?v=c6d9bf6e8c"></script>
-<script src="/js/shared/proctor-engine.js?v=6b9f48e4d8"></script>
-<script src="/js/shared/mock-test.js?v=ca6b3c9cac"></script>
-<script src="/js/dashboard-mocktest.js?v=cf63a84ca3"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    if (!window.AuthService || !window.AuthService.isLoggedIn()) {
-      var next = 'mock-test.html';
-      location.href = (window.AuthService && window.AuthService.buildLoginUrl) ? window.AuthService.buildLoginUrl(next) : 'login.html?next=' + encodeURIComponent(next);
-      return;
-    }
-    if (typeof window.renderClassMocks === 'function') window.renderClassMocks();
-    if (typeof window.renderMockTestCard === 'function') window.renderMockTestCard();
-  });
-</script>
-</body>
+<body></body>
 </html>

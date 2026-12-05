@@ -1,9 +1,8 @@
 // @ts-check
 /**
  * Writing moved to the React app (/app/writing). Runs the new page against
- * the REAL backend (in-memory MongoDB) with real Writing Tips lessons, and
- * compares it with the old static page (writing.html?legacy=1) where both
- * show the same thing.
+ * the REAL backend (in-memory MongoDB) with real Writing Tips lessons. The
+ * old static page and its ?legacy=1 fallback were retired on 2026-12-04.
  *
  * Run: npx playwright test e2e/student-app-writing.spec.js --workers=1
  *      (own port 3145, allowed through the backend's FRONTEND_URL)
@@ -147,7 +146,6 @@ async function wire(page) {
 
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false }); };
 const APP = `${BASE}/app/writing`;
-const LEGACY = `${BASE}/writing.html?legacy=1`;
 const go = async (page, route) => {
   await page.waitForFunction(() => typeof window.ewsNavigate === 'function');
   return page.evaluate((r) => window.ewsNavigate(r), route);
@@ -174,24 +172,27 @@ async function box(page, sel) {
   return prev;
 }
 
-test('old links land on /app/writing; home matches the old page', async ({ page }) => {
+test('old links land on /app/writing; the home shows its tiles', async ({ page }) => {
   const errors = await wire(page);
   for (const [from, to] of [
     ['/writing.html', '/app/writing'],
     ['/writing.html?taskType=1', '/app/writing?taskType=1'],
     ['/writing.html?view=samples', '/app/writing?view=samples'],
+    ['/writing.html?legacy=1', '/app/writing'], // the retired fallback lands in the app too
   ]) {
     await page.goto(BASE + from);
     await expect(page).toHaveURL(BASE + to);
   }
-  await page.goto(LEGACY);
-  await expect(page.locator('.pfw-main-tile')).toBeVisible();
-  const old = await homeSnapshot(page);
-  const oldBox = await box(page, '.pfw-main-tile');
   await page.goto(APP);
   await expect(page.locator('.pfw-main-tile')).toBeVisible();
-  expect(await homeSnapshot(page)).toEqual(old);
-  expect(await box(page, '.pfw-main-tile')).toEqual(oldBox);
+  const home = await homeSnapshot(page);
+  expect(home.hero).toBeTruthy();
+  expect(home.dan).toBe(true);
+  expect(home.main).toBeTruthy();
+  expect(home.tiles.length).toBeGreaterThan(1);
+  const [x, , w] = await box(page, '.pfw-main-tile');
+  expect(x).toBeGreaterThanOrEqual(0);
+  expect(w).toBeGreaterThan(200);
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Inter/);
   await shot(page, 'home');
   expect(errors).toEqual([]);

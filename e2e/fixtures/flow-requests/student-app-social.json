@@ -1,0 +1,83 @@
+{
+  "advSentences": [
+    "POST /adv-sentence/check {\"groupId\":\"ag1\",\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\"}",
+    "POST /adv-sentence/draft {\"groupId\":\"ag1\",\"groupName\":\"Mệnh đề quan hệ\",\"week\":1,\"mode\":\"practice\",\"sentenceIds\":[\"as1\",\"as2\",\"as3\"],\"currentIdx\":1,\"sessionAttempts\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\",\"isCorrect\":true,\"score\":100,\"modelAnswer\":\"The book is good.\",\"feedbackVi\":\"Chính xác, rất tốt!\",\"promptVi\":\"Cuốn sách mà tôi đọc rất hay.\"}],\"sentenceStatus\":[\"correct\",\"pending\",\"pending\"],\"sessionDone\":1,\"sessionCorrect\":1}",
+    "POST /adv-sentence/draft {\"groupId\":\"ag1\",\"groupName\":\"Mệnh đề quan hệ\",\"week\":1,\"mode\":\"practice\",\"sentenceIds\":[\"as1\",\"as2\",\"as3\",\"as2\"],\"currentIdx\":2,\"sessionAttempts\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\",\"isCorrect\":true,\"score\":100,\"modelAnswer\":\"The book is good.\",\"feedbackVi\":\"Chính xác, rất tốt!\",\"promptVi\":\"Cuốn sách mà tôi đọc rất hay.\"},{\"sentenceId\":\"as2\",\"userAnswer\":\"\",\"isCorrect\":false,\"score\":0,\"drillFailed\":true,\"modelAnswer\":\"He is a doctor.\",\"feedbackVi\":\"Bạn gõ sai từ “He” 3 lần nên câu này tính là sai. Xem kỹ đáp án mẫu nhé — câu này sẽ quay lại sau 3 câu để bạn làm lại 💪\",\"promptVi\":\"Người đàn ông sống ở đây là bác sĩ.\"}],\"sentenceStatus\":[\"correct\",\"wrong\",\"pending\",\"pending\"],\"sessionDone\":2,\"sessionCorrect\":1}",
+    "POST /adv-sentence/check {\"groupId\":\"ag1\",\"sentenceId\":\"as3\",\"userAnswer\":\"A wrong free answer\"}",
+    "POST /adv-sentence/draft {\"groupId\":\"ag1\",\"groupName\":\"Mệnh đề quan hệ\",\"week\":1,\"mode\":\"practice\",\"sentenceIds\":[\"as1\",\"as2\",\"as3\",\"as2\"],\"currentIdx\":3,\"sessionAttempts\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\",\"isCorrect\":true,\"score\":100,\"modelAnswer\":\"The book is good.\",\"feedbackVi\":\"Chính xác, rất tốt!\",\"promptVi\":\"Cuốn sách mà tôi đọc rất hay.\"},{\"sentenceId\":\"as2\",\"userAnswer\":\"\",\"isCorrect\":false,\"score\":0,\"drillFailed\":true,\"modelAnswer\":\"He is a doctor.\",\"feedbackVi\":\"Bạn gõ sai từ “He” 3 lần nên câu này tính là sai. Xem kỹ đáp án mẫu nhé — câu này sẽ quay lại sau 3 câu để bạn làm lại 💪\",\"promptVi\":\"Người đàn ông sống ở đây là bác sĩ.\"},{\"sentenceId\":\"as3\",\"userAnswer\":\"A wrong free answer\",\"isCorrect\":false,\"score\":30,\"modelAnswer\":\"Model answer here.\",\"feedbackVi\":\"Chưa đúng cấu trúc <which>.\",\"promptVi\":\"Câu tự do không có đáp án gõ.\"}],\"sentenceStatus\":[\"correct\",\"wrong\",\"wrong\",\"pending\"],\"sessionDone\":3,\"sessionCorrect\":1}",
+    "POST /adv-sentence/draft {\"groupId\":\"ag1\",\"groupName\":\"Mệnh đề quan hệ\",\"week\":1,\"mode\":\"practice\",\"sentenceIds\":[\"as1\",\"as2\",\"as3\",\"as2\"],\"currentIdx\":3,\"sessionAttempts\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\",\"isCorrect\":true,\"score\":100,\"modelAnswer\":\"The book is good.\",\"feedbackVi\":\"Chính xác, rất tốt!\",\"promptVi\":\"Cuốn sách mà tôi đọc rất hay.\"},{\"sentenceId\":\"as2\",\"userAnswer\":\"\",\"isCorrect\":false,\"score\":0,\"drillFailed\":true,\"modelAnswer\":\"He is a doctor.\",\"feedbackVi\":\"Bạn gõ sai từ “He” 3 lần nên câu này tính là sai. Xem kỹ đáp án mẫu nhé — câu này sẽ quay lại sau 3 câu để bạn làm lại 💪\",\"promptVi\":\"Người đàn ông sống ở đây là bác sĩ.\"},{\"sentenceId\":\"as3\",\"userAnswer\":\"A wrong free answer\",\"isCorrect\":false,\"score\":30,\"modelAnswer\":\"Model answer here.\",\"feedbackVi\":\"Chưa đúng cấu trúc <which>.\",\"promptVi\":\"Câu tự do không có đáp án gõ.\"}],\"sentenceStatus\":[\"correct\",\"wrong\",\"wrong\",\"pending\"],\"sessionDone\":3,\"sessionCorrect\":1}",
+    "POST /adv-sentence/exam/submit {\"answers\":[{\"groupId\":\"ag1\",\"sentenceId\":\"as1\",\"userAnswer\":\"The book I read is good.\"},{\"groupId\":\"ag2\",\"sentenceId\":\"as4\",\"userAnswer\":\"Not only he smart\"}]}",
+    "POST /adv-sentence/save-attempt {\"sessionType\":\"exam\",\"week\":1,\"groupName\":\"Thi thử Tuần 1\",\"sentencesAttempted\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book I read is good.\",\"isCorrect\":true,\"score\":100},{\"sentenceId\":\"as4\",\"userAnswer\":\"Not only he smart\",\"isCorrect\":false,\"score\":0}],\"totalQuestions\":2,\"correctCount\":1}"
+  ],
+  "dictation": [
+    "POST /listening/dictation/save-attempt {\"sectionId\":\"s1\",\"sectionTitle\":\"Cam 18 Test 1 Part 1\",\"partNumber\":1,\"answers\":[{\"sentenceIndex\":0,\"isCorrect\":true,\"matchedWords\":4,\"totalWords\":4,\"mistakes\":[{\"type\":\"wrong_word\",\"typed\":\"wrong\",\"word\":\"there\"},{\"type\":\"weak_form\",\"typed\":\"\",\"word\":\"my\"},{\"type\":\"missed\",\"typed\":\"\",\"word\":\"friend\"}]}]}"
+  ],
+  "goal tab save": [
+    "PUT /goals {\"currentBand\":5.5,\"targetBand\":7,\"examDate\":\"2030-01-15\",\"weeklyStudyMinutes\":90,\"preferredSessionMinutes\":60,\"studyDays\":[\"wed\",\"fri\"]}"
+  ],
+  "grammar": [
+    "POST /essential-grammar/g1/attempt {\"answers\":[{\"ref\":\"ex:13:0\",\"chosen\":1},{\"ref\":\"q:14:0\",\"chosen\":1},{\"ref\":\"q:14:1\",\"chosen\":1}],\"timeSpent\":1}"
+  ],
+  "inbox": [
+    "PATCH /user/messages/m0/read ",
+    "POST /user/messages/m0/reply {\"body\":\"Em cảm ơn thầy\"}",
+    "POST /user/messages/m0/claim ",
+    "PATCH /user/messages/m2/read ",
+    "DELETE /user/messages/m2 "
+  ],
+  "leaderboard": [
+    "POST /shop/cake {\"targetId\":\"u0\"}",
+    "POST /shop/lens {\"targetId\":\"u2\"}",
+    "POST /shop/duels {\"toId\":\"u5\",\"stake\":20}"
+  ],
+  "profile": [
+    "PUT /user/profile {\"firstName\":\"Sai\",\"lastName\":\"Trần\",\"bio\":\"Mỗi ngày một ít\",\"studyMotto\":\"Cố lên\",\"targetBand\":7,\"targetExamDate\":\"2027-01-04\"}",
+    "PUT /user/profile {\"firstName\":\"Bình\",\"lastName\":\"Trần\",\"bio\":\"Mỗi ngày một ít\",\"studyMotto\":\"Học đều\",\"targetBand\":7.5,\"targetExamDate\":\"2027-01-04\"}",
+    "PUT /user/change-password {\"currentPassword\":\"sai-mat-khau\",\"newPassword\":\"mat-khau-moi\"}",
+    "PUT /user/change-password {\"currentPassword\":\"mat-khau-cu\",\"newPassword\":\"mat-khau-moi\"}",
+    "POST /user/avatar",
+    "POST /shop/use {\"key\":\"towel\"}",
+    "POST /shop/sell {\"kind\":\"item\",\"key\":\"cake\"}",
+    "POST /user/streak/use-hammer ",
+    "PUT /shop/pet {\"petId\":\"\"}",
+    "POST /shop/gift {\"kind\":\"item\",\"key\":\"cake\",\"toId\":\"u9\",\"qty\":2}"
+  ],
+  "shadowing": [
+    "POST /shadowing/lessons/l0/attempt {\"mode\":\"dictation\",\"answers\":[{\"segmentIndex\":0,\"matchedWords\":4,\"totalWords\":4}],\"sessionId\":\"x\"}"
+  ],
+  "shop": [
+    "POST /shop/buy {\"kind\":\"item\",\"key\":\"cake\",\"qty\":3}",
+    "POST /shop/buy {\"kind\":\"pet\",\"key\":\"shiba\"}",
+    "POST /shop/pet-gift ",
+    "POST /shop/buy {\"kind\":\"item\",\"key\":\"towel\",\"qty\":1}",
+    "POST /shop/duels/d1/decline ",
+    "POST /shop/duels {\"toId\":\"u9\",\"stake\":10}"
+  ],
+  "t1Welcome": [
+    "POST /task1/check {\"exerciseId\":\"t1\",\"userAnswer\":\"The number of users rose.\"}",
+    "POST /task1/check {\"exerciseId\":\"t2\",\"userAnswer\":\"There was a wrong increase\"}",
+    "POST /task1/check {\"exerciseId\":\"t3\",\"userAnswer\":\"China topped the list\"}",
+    "POST /task1/check {\"exerciseId\":\"t5\",\"userAnswer\":\"1\"}",
+    "POST /task1/check {\"exerciseId\":\"t6\",\"userAnswer\":\"The number of people increased.\"}",
+    "POST /task1/check {\"exerciseId\":\"t4\",\"userAnswer\":\"from, to\"}",
+    "POST /task1/save-batch {\"attempts\":[{\"exerciseId\":\"t1\",\"userAnswer\":\"The number of users rose.\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"noun_phrase\",\"questionText\":\"Số người dùng tăng.\",\"instruction\":\"Dịch sang tiếng Anh:\",\"sampleAnswer\":\"The number of users rose.\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"translation\"},{\"exerciseId\":\"t2\",\"userAnswer\":\"There was a wrong increase\",\"isCorrect\":false,\"score\":0,\"xpEarned\":1,\"skillType\":\"data_description\",\"questionText\":\"Sales went up by 10%.\",\"instruction\":\"Viết lại câu:\",\"sampleAnswer\":\"There was an increase of 10%\",\"feedbackVi\":\"❌ Chưa đúng — xem đáp án mẫu bên dưới.\",\"type\":\"data_transform\"},{\"exerciseId\":\"t3\",\"userAnswer\":\"China topped the list\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"comparison\",\"questionText\":\"Trung Quốc đứng đầu.\",\"instruction\":\"\",\"sampleAnswer\":\"China topped the list\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"rearrange\"},{\"exerciseId\":\"t5\",\"userAnswer\":\"1\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"overview\",\"questionText\":\"Which sentence is the best overview?\",\"instruction\":\"Chọn câu overview tốt nhất:\",\"sampleAnswer\":\"Overall, sales rose steadily.\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"multiple_choice\"},{\"exerciseId\":\"t6\",\"userAnswer\":\"The number of people increased.\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"paraphrase\",\"questionText\":\"Viết lại câu đúng:\",\"instruction\":\"Sửa lỗi sai:\",\"sampleAnswer\":\"The number of people increased.\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"error_correction\"},{\"exerciseId\":\"t4\",\"userAnswer\":\"from, to\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"trend_language\",\"questionText\":\"\",\"instruction\":\"Điền giới từ\",\"sampleAnswer\":\"from, to\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"fill_blank\"}],\"sessionId\":\"x\"}",
+    "POST /task1/check {\"exerciseId\":\"t2\",\"userAnswer\":\"There was an increase of 10%\"}",
+    "POST /task1/save-batch {\"attempts\":[{\"exerciseId\":\"t2\",\"userAnswer\":\"There was an increase of 10%\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"data_description\",\"questionText\":\"Sales went up by 10%.\",\"instruction\":\"Viết lại câu:\",\"sampleAnswer\":\"There was an increase of 10%\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"data_transform\"}],\"sessionId\":\"x\"}",
+    "POST /task1/check-test {\"answers\":[{\"exerciseId\":\"t2\",\"userAnswer\":\"There was an increase of 10%\"},{\"exerciseId\":\"t3\",\"userAnswer\":\"China topped the list\"},{\"exerciseId\":\"t4\",\"userAnswer\":\"from, to\"},{\"exerciseId\":\"t5\",\"userAnswer\":\"1\"}]}",
+    "POST /task1/save-batch {\"attempts\":[{\"exerciseId\":\"t1\",\"userAnswer\":\"\",\"isCorrect\":false,\"score\":0,\"xpEarned\":1,\"skillType\":\"noun_phrase\",\"questionText\":\"Số người dùng tăng.\",\"instruction\":\"Dịch sang tiếng Anh:\",\"sampleAnswer\":\"The number of users rose.\",\"feedbackVi\":\"Bạn gõ sai từ “The” 3 lần nên câu này tính là sai. Xem kỹ đáp án mẫu nhé — câu này sẽ quay lại ở phía sau để bạn làm lại 💪\",\"type\":\"translation\"}],\"sessionId\":\"x\"}"
+  ],
+  "tuition": [
+    "POST /tuition/f1/notify "
+  ],
+  "wpDrill": [
+    "POST /writing-practice/check {\"exerciseId\":\"w1\",\"userAnswer\":\"I am a student.\"}",
+    "POST /writing-practice/check {\"exerciseId\":\"w2\",\"userAnswer\":\"I like wrong books\"}",
+    "POST /writing-practice/check {\"exerciseId\":\"w3\",\"userAnswer\":\"She plays tennis daily\"}",
+    "POST /writing-practice/check {\"exerciseId\":\"w5\",\"userAnswer\":\"I really like music a lot.\"}",
+    "POST /writing-practice/check {\"exerciseId\":\"w6\",\"userAnswer\":\"It rained, so we stayed home.\"}",
+    "POST /writing-practice/check {\"exerciseId\":\"w4\",\"userAnswer\":\"in\"}",
+    "POST /writing-practice/save-batch {\"attempts\":[{\"exerciseId\":\"w1\",\"userAnswer\":\"I am a student.\",\"xpEarned\":15,\"isCorrect\":true,\"sampleAnswer\":\"I am a student.\",\"question\":\"Tôi là học sinh.\",\"type\":\"translation\",\"grammarPoint\":\"To be\"},{\"exerciseId\":\"w2\",\"userAnswer\":\"I like wrong books\",\"xpEarned\":5,\"isCorrect\":false,\"sampleAnswer\":\"I like reading books.\",\"question\":\"Tôi thích đọc sách.\",\"type\":\"translation\",\"grammarPoint\":\"Hiện tại đơn\"},{\"exerciseId\":\"w3\",\"userAnswer\":\"She plays tennis daily\",\"xpEarned\":15,\"isCorrect\":true,\"sampleAnswer\":\"She plays tennis daily\",\"question\":\"Cô ấy chơi quần vợt mỗi ngày.\",\"type\":\"rearrange\",\"grammarPoint\":\"Trật tự từ\"},{\"exerciseId\":\"w5\",\"userAnswer\":\"I really like music a lot.\",\"xpEarned\":15,\"isCorrect\":true,\"sampleAnswer\":\"I really like pop music.\",\"question\":\"I like music.\",\"type\":\"expand\",\"grammarPoint\":\"Mở rộng\"},{\"exerciseId\":\"w6\",\"userAnswer\":\"It rained, so we stayed home.\",\"xpEarned\":15,\"isCorrect\":true,\"sampleAnswer\":\"It rained, so we stayed home.\",\"question\":\"It rained. + We stayed home.\",\"type\":\"combine\",\"grammarPoint\":\"Liên từ\"},{\"exerciseId\":\"w4\",\"userAnswer\":\"in\",\"xpEarned\":15,\"isCorrect\":true,\"sampleAnswer\":\"in\",\"question\":\"I live ___ Hanoi.\",\"type\":\"fill_blank\",\"grammarPoint\":\"Giới từ\"}]}",
+    "POST /writing-practice/check-test {\"answers\":[{\"exerciseId\":\"w2\",\"userAnswer\":\"I like reading books.\"},{\"exerciseId\":\"w3\",\"userAnswer\":\"She plays tennis daily\"},{\"exerciseId\":\"w4\",\"userAnswer\":\"in\"}]}",
+    "POST /writing-practice/save-batch {\"attempts\":[{\"exerciseId\":\"w1\",\"userAnswer\":\"\",\"xpEarned\":5,\"isCorrect\":false,\"sampleAnswer\":\"I am a student.\",\"question\":\"Tôi là học sinh.\",\"type\":\"translation\",\"grammarPoint\":\"To be\"}]}"
+  ]
+}

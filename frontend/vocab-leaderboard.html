@@ -1,157 +1,22 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="light">
+<html lang="vi">
 <head>
+  <meta charset="UTF-8">
   <script>
   /* This page now lives in the React app (/app/leaderboard, source:
      student-src/src/pages/Leaderboard.jsx). Old links keep their query string.
-     ?legacy=1 stays on this version as a fallback. */
+     The old static page and its ?legacy=1 fallback were retired on 2026-12-04.
+     Keep this file: Render never deletes a file it once served (docs/DEPLOYMENT.md §4). */
   (function () {
     var q = new URLSearchParams(location.search);
-    if (q.get('legacy') === '1') return;
+    q.delete('legacy');
     var qs = q.toString();
     location.replace('/app/leaderboard' + (qs ? '?' + qs : ''));
   })();
   </script>
-  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
-  <link rel="manifest" href="/manifest.json">
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>BXH Vocab – EnglishWithDan</title>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/css/tokens.css?v=307c2602bb"/>
-  <link rel="stylesheet" href="/css/motion.css?v=cf232e2585"/>
-  <link rel="stylesheet" href="/css/components.css?v=bb5d514434"/>
-  <link rel="stylesheet" href="/css/mobile.css?v=1285106fee"/>
-  <script src="/js/theme.js?v=a2868e0698"></script>
-  <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>
-  <!-- .dan-leaderboard-card / .dan-lb-* / .fire-legendary / .peer-* live in
-       dashboard.css (the boards used to sit on the dashboard home screen);
-       .et-shell / .et-hero are the same simple page shell as mock-test.html;
-       page-specific bits are in vocab-leaderboard.css. -->
-  <link rel="stylesheet" href="/css/dashboard.css?v=f69e79e085">
-  <link rel="stylesheet" href="/css/entrance-test.css?v=cc30835470">
-  <link rel="stylesheet" href="/css/vocab-leaderboard.css?v=1a0203928f">
-  <link rel="stylesheet" href="/css/pets.css?v=71a01e55f1">
-  <link rel="stylesheet" href="/css/duel.css?v=2699b0b08d">
-  <link rel="stylesheet" href="/css/playful.css?v=ff42ac5467"/>
-  <link rel="stylesheet" href="/css/pf-pages.css?v=a3514349ff"/>
+  <meta name="robots" content="noindex">
+  <noscript><meta http-equiv="refresh" content="0;url=/app/leaderboard"></noscript>
 </head>
-<body>
-<script src="/js/shared/auth-service.js?v=2d37935963"></script>
-<script src="/js/auth.js?v=dbf83081a3"></script>
-<script src="/js/nav.js?v=64b78a024d"></script>
-<script src="/js/shared/playful.js?v=17c4f56d20"></script>
-<script src="/js/shared/utils.js?v=77876c774d"></script>
-<script src="/js/shared/toast.js?v=08d12e7571"></script>
-<script src="/js/shared/api-client.js?v=5bb9a26ee8"></script>
-<script src="/js/shared/online-tracker.js?v=9649ddfc8d"></script>
-<script src="/js/shared/confirm-dialog.js?v=31541eaa53"></script>
-
-<div class="et-shell vlb-shell">
-  <div class="et-hero pf-hero pf-hero-teal" data-mascot="none">
-    <div class="pf-hero-body">
-      <h1>BXH <span class="pf-tag">Vocab</span></h1>
-      <p class="pf-hero-sub">Bảng xếp hạng chuỗi ngày học và điểm Quiz từ vựng. Bấm vào tên một bạn để xem hồ sơ hoặc nhắn tin.</p>
-    </div>
-    <div class="vlb-hero-icon" aria-hidden="true"><i class="fas fa-ranking-star"></i></div>
-  </div>
-
-  <!-- Cửa hàng lửa strip: ví lửa, active items, link to shop.html. -->
-  <div class="vlb-shop" id="vlb-shop" hidden></div>
-
-  <!-- Lulu comments on the student's standing (js/vocab-leaderboard.js). -->
-  <div class="vlb-lulu" id="vlb-lulu"></div>
-
-  <!-- Vị trí của bạn — filled from the boards' `me` field; stays hidden for
-       staff (they are never ranked). -->
-  <div class="vlb-me" id="vlb-me" hidden>
-    <div class="vlb-me-tile vlb-me-tile--streak">
-      <div class="vlb-me-icon"><i class="fas fa-fire"></i></div>
-      <div class="vlb-me-body">
-        <div class="vlb-me-label">Chuỗi học của bạn</div>
-        <div class="vlb-me-value" id="vlb-me-streak-value">—</div>
-        <div class="vlb-me-sub" id="vlb-me-streak-sub"></div>
-      </div>
-      <a class="btn btn-primary btn-sm" href="/dashboard.html"><i class="fas fa-book-open"></i> Học ngay</a>
-    </div>
-    <div class="vlb-me-tile vlb-me-tile--quiz">
-      <div class="vlb-me-icon"><i class="fas fa-stopwatch"></i></div>
-      <div class="vlb-me-body">
-        <div class="vlb-me-label">Quiz của bạn</div>
-        <div class="vlb-me-value" id="vlb-me-quiz-value">—</div>
-        <div class="vlb-me-sub" id="vlb-me-quiz-sub"></div>
-      </div>
-      <a class="btn btn-primary btn-sm" href="/dashboard.html?view=topics"><i class="fas fa-play"></i> Làm Quiz</a>
-    </div>
-  </div>
-
-  <div class="vlb-grid">
-    <div class="dan-leaderboard-card" id="dan-leaderboard-card">
-      <div class="dan-lb-title"><i class="fas fa-trophy"></i> Top 10 chuỗi học dài nhất</div>
-      <p class="vlb-board-sub">Số 🔥 của chuỗi học — mỗi ngày học ít nhất 1 bài để giữ chuỗi. 👻 = đang mặc Áo Tàng Hình.</p>
-      <div class="dan-lb-list" id="dan-lb-list" aria-busy="true"><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div></div>
-    </div>
-
-    <div class="dan-leaderboard-card quiz-leaderboard-card" id="quiz-leaderboard-card">
-      <div class="dan-lb-title"><i class="fas fa-stopwatch"></i> Top 10 Quiz điểm cao</div>
-      <p class="vlb-board-sub">Điểm TB Quiz từ vựng (từ 5 câu) — bằng điểm thì ai nhanh hơn xếp trên.</p>
-      <div class="dan-lb-list" id="quiz-lb-list" aria-busy="true"><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div><div class="vlb-skel"><span class="s-rank"></span><span class="s-av"></span><span class="s-name"></span><span class="s-val"></span></div></div>
-    </div>
-  </div>
-</div>
-
-<!-- ══ MODAL: Peer profile (click a name in a leaderboard) ══ -->
-<div class="modal-overlay hidden" id="modal-peer-profile">
-  <div class="modal-box modal-sm">
-    <div class="modal-header">
-      <h3><i class="fas fa-id-card"></i> Hồ sơ học sinh</h3>
-      <button class="modal-close" aria-label="Đóng" onclick="closePeerProfile()">✕</button>
-    </div>
-    <div class="modal-body" id="peer-profile-body"></div>
-  </div>
-</div>
-
-<!-- ══ MODAL: Peer chat (1-1 messaging between students) ══ -->
-<div class="modal-overlay hidden" id="modal-peer-chat">
-  <div class="modal-box modal-md peer-chat-box">
-    <div class="modal-header">
-      <h3><i class="fas fa-comment-dots"></i> <span id="peer-chat-name">...</span></h3>
-      <button class="modal-close" aria-label="Đóng" onclick="closePeerChat()">✕</button>
-    </div>
-    <div class="peer-chat-messages" id="peer-chat-messages"></div>
-    <div class="peer-chat-input-row">
-      <textarea id="peer-chat-input" class="peer-chat-input" placeholder="Nhắn gì đó..." rows="1"
-        onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendPeerChatMessage();}"></textarea>
-      <button id="peer-chat-send-btn" class="btn btn-primary" onclick="sendPeerChatMessage()" aria-label="Gửi"><i class="fas fa-paper-plane"></i></button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ MODAL: Report a student (from profile card or a specific chat message) ══ -->
-<div class="modal-overlay hidden" id="modal-peer-report">
-  <div class="modal-box modal-sm">
-    <div class="modal-header">
-      <h3 id="peer-report-title">Báo cáo</h3>
-      <button class="modal-close" aria-label="Đóng" onclick="closePeerReport()">✕</button>
-    </div>
-    <div class="modal-body">
-      <p style="font-size:13px;color:var(--text2);margin-bottom:10px">Báo cáo sẽ được gửi tới giáo viên để xem xét.</p>
-      <textarea id="peer-report-reason" class="peer-chat-input" style="width:100%;min-height:90px" placeholder="Mô tả lý do báo cáo..." maxlength="500"></textarea>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closePeerReport()">Hủy</button>
-      <button class="btn btn-danger" onclick="submitPeerReport()"><i class="fas fa-flag"></i> Gửi báo cáo</button>
-    </div>
-  </div>
-</div>
-
-<script src="/js/shared/peer-profile.js?v=0e3da35d36"></script>
-<script src="/js/shared/pets.js?v=cf01536311" id="ews-pets-js"></script>
-<script src="/js/shared/duel.js?v=06943e9ed7"></script>
-<script src="/js/vocab-leaderboard.js?v=5ff5a5f917"></script>
-</body>
+<body></body>
 </html>

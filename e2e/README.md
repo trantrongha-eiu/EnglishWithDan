@@ -18,20 +18,22 @@ Smoke/critical-path tests only, not exhaustive coverage.
   `ProtectedRoute.jsx` hard-redirects here.
 
 - **student-app-entrance-test.spec.js** — Test đầu vào on the React page
-  (/test-dau-vao = /app/entrance-test.html): old addresses + ?legacy=1,
-  visitor name + phone → guest session, landing next to the static page,
+  (/test-dau-vao = /app/entrance-test.html): old addresses (?legacy=1 too),
+  visitor name + phone → guest session, every landing part shown,
   and a student's whole run with Reading/Listening in their frames, fake
-  mic, pending → approved result. Same self-contained stack, port 3000.
+  mic, "chờ duyệt" → admin approves in the admin SPA → student sees the
+  result. **Self-contained**: boots its own in-memory MongoDB + backend +
+  static server (port 3000) and reroutes the hardcoded production API to
+  it, so nothing needs to be running and production is never touched.
+  `E2E_SHOTS=<dir>` saves screenshots of the key screens.
 
-- **entrance-test.spec.js** — (static page, written before the Reading /
-  Listening frames and the screen-share gate) the whole Test đầu vào in a real browser:
-  Grammar → Reading (Passage 2) → Listening (Part 3) → Writing (submit
-  overlay, exactly one WritingAttempt) → Speaking Part 2 (fake mic,
-  recording + typed transcript) → "chờ duyệt" → admin approves in the
-  admin SPA → student sees the result. **Self-contained**: boots its own
-  in-memory MongoDB + backend + static server and reroutes the hardcoded
-  production API to it, so nothing needs to be running and production is
-  never touched. `E2E_SHOTS=<dir>` saves screenshots of the key screens.
+- **student-app-*.spec.js** — each page of the React student app with a
+  mock API: every screen renders without errors and fits a phone; flows
+  check what each action sends against e2e/fixtures/flow-requests/*.json
+  (helpers/flow-requests.js). Until 2026-12-04 these compared each screen
+  with the old static page (?legacy=1); those pages are retired (redirect
+  stubs), and the recorded requests were checked against them first.
+  Re-record after an intended change: E2E_RECORD_FLOWS=1, then review the diff.
 
 ## Intentionally skipped / fixme
 

@@ -45,6 +45,12 @@ const Course = lazy(() => import('./pages/Course'));
 const MockTest = lazy(() => import('./pages/MockTest'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
+// Classic scripts a route needs (PageCss js=…), loaded only when it opens —
+// they used to be in index.html, on every page of the app
+const DUEL_JS = ['shared/duel'];
+const REVIEW_JS = ['shared/review-required-popup']; // review gate notice + Writing "viết lại" reminder
+const T2_TPL_JS = ['shared/task2-generic-tpl', 'shared/task2-highlight'];
+
 // Each list is the page's stylesheets in the old static page's order
 const LEADERBOARD_CSS = ['entrance-test', 'vocab-leaderboard', 'duel', 'pf-pages'];
 const SHOP_CSS = ['entrance-test', 'shop', 'duel', 'pf-pages', 'cosmetics'];
@@ -117,30 +123,30 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route path="paraphrase" element={<Browse key="paraphrase" kind="paraphrase" />} />
       </Route>
       <Route path="classroom" element={<Classroom />} />
-      <Route path="leaderboard" element={<PageCss names={LEADERBOARD_CSS}><Leaderboard /></PageCss>} />
-      <Route path="shop" element={<PageCss names={SHOP_CSS}><Shop /></PageCss>} />
+      <Route path="leaderboard" element={<PageCss names={LEADERBOARD_CSS} js={DUEL_JS}><Leaderboard /></PageCss>} />
+      <Route path="shop" element={<PageCss names={SHOP_CSS} js={DUEL_JS}><Shop /></PageCss>} />
       <Route path="inbox" element={<PageCss names={INBOX_CSS}><Inbox /></PageCss>} />
       <Route path="profile" element={<ProfileRoute />} />
       <Route path="tuition" element={<PageCss names={TUITION_CSS}><Tuition /></PageCss>} />
       <Route path="review-history" element={<PageCss names={REVIEW_HISTORY_CSS}><ReviewHistory /></PageCss>} />
       <Route path="dictation" element={<PageCss names={DICTATION_CSS}><VocabGate what="Dictation"><Dictation /></VocabGate></PageCss>} />
       <Route path="shadowing" element={<PageCss names={SHADOWING_CSS}><Shadowing /></PageCss>} />
-      <Route path="essential-grammar" element={<PageCss names={GRAMMAR_CSS}><EssentialGrammar /></PageCss>} />
+      <Route path="essential-grammar" element={<PageCss names={GRAMMAR_CSS} js={['shared/answer-match']}><EssentialGrammar /></PageCss>} />
       <Route path="advanced-sentences" element={<PageCss names={ADV_SENTENCES_CSS}><AdvancedSentences /></PageCss>} />
-      <Route path="writing-practice" element={<PageCss names={WRITING_PRACTICE_CSS}><WritingPractice /></PageCss>} />
-      <Route path="task1-practice" element={<PageCss names={TASK1_CSS}><Task1Grammar /></PageCss>} />
+      <Route path="writing-practice" element={<PageCss names={WRITING_PRACTICE_CSS} js={REVIEW_JS}><WritingPractice /></PageCss>} />
+      <Route path="task1-practice" element={<PageCss names={TASK1_CSS} js={['shared/t1-chart', ...REVIEW_JS]}><Task1Grammar /></PageCss>} />
       <Route path="speaking-part2" element={<PageCss names={SPEAKING_PART2_CSS}><SpeakingPart2 /></PageCss>} />
-      <Route path="task2-template" element={<PageCss names={TASK2_TEMPLATE_CSS}><Task2Template /></PageCss>} />
-      <Route path="task2-practice" element={<PageCss names={TASK2_PRACTICE_CSS}><Task2Practice /></PageCss>} />
-      <Route path="task2-practice/:topicId" element={<PageCss names={TASK2_PRACTICE_CSS}><Task2Practice /></PageCss>} />
+      <Route path="task2-template" element={<PageCss names={TASK2_TEMPLATE_CSS} js={T2_TPL_JS}><Task2Template /></PageCss>} />
+      <Route path="task2-practice" element={<PageCss names={TASK2_PRACTICE_CSS} js={['shared/task2-generic-tpl', ...REVIEW_JS]}><Task2Practice /></PageCss>} />
+      <Route path="task2-practice/:topicId" element={<PageCss names={TASK2_PRACTICE_CSS} js={['shared/task2-generic-tpl', ...REVIEW_JS]}><Task2Practice /></PageCss>} />
       <Route path="affiliate" element={<PageCss names={AFFILIATE_CSS}><Affiliate /></PageCss>} />
       <Route path="vocab-battle" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="vocab-battle/:id" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="reading-listening-strategy" element={<PageCss names={STRATEGY_CSS}><ReadingListeningStrategy /></PageCss>} />
       <Route path="task2-foundations" element={<PageCss names={F2_CSS}><Task2Foundations /></PageCss>} />
-      <Route path="reading" element={<PageCss names={READING_CSS} preload={bootReading}><VocabGate what="Reading"><Reading /></VocabGate></PageCss>} />
-      <Route path="listening" element={<PageCss names={LISTENING_CSS} preload={bootListening}><VocabGate what="Listening"><Listening /></VocabGate></PageCss>} />
-      <Route path="writing" element={<PageCss names={WRITING_CSS}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />
+      <Route path="reading" element={<PageCss names={READING_CSS} js={REVIEW_JS} preload={bootReading}><VocabGate what="Reading"><Reading /></VocabGate></PageCss>} />
+      <Route path="listening" element={<PageCss names={LISTENING_CSS} js={REVIEW_JS} preload={bootListening}><VocabGate what="Listening"><Listening /></VocabGate></PageCss>} />
+      <Route path="writing" element={<PageCss names={WRITING_CSS} js={[...T2_TPL_JS, ...REVIEW_JS]}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />
       <Route path="speaking" element={<PageCss names={SPEAKING_CSS}><VocabGate what="Speaking"><Speaking /></VocabGate></PageCss>} />
       <Route path="mock-test" element={<PageCss names={MOCK_TEST_CSS}><VocabGate what="Mock Test"><MockTest /></VocabGate></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />

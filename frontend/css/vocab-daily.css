@@ -106,7 +106,7 @@
 .vd-q-label{font-size:13px;color:var(--text3);font-weight:600}
 .vd-q-word{font-size:30px;font-weight:900;color:var(--text);margin:6px 0 2px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .vd-q-meaning{font-size:21px;font-weight:800;color:#2563eb;margin:8px 0 2px}
-.vd-q-hint{font-family:'JetBrains Mono',monospace;letter-spacing:2px;font-size:16px;color:var(--text3);margin-top:4px}
+.vd-q-hint{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;letter-spacing:2px;font-size:16px;color:var(--text3);margin-top:4px}
 .vd-listen{width:72px;height:72px;border-radius:50%;border:none;cursor:pointer;font-size:28px;color:#fff;margin:10px 0;
   background:linear-gradient(135deg,#38bdf8,#2563eb);box-shadow:0 6px 16px rgba(37,99,235,.3)}
 .vd-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}

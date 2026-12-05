@@ -1,98 +1,22 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <meta charset="UTF-8">
   <script>
   /* This page now lives in the React app (/app/inbox, source:
      student-src/src/pages/Inbox.jsx). Old links keep their query string.
-     ?legacy=1 stays on this version as a fallback. */
+     The old static page and its ?legacy=1 fallback were retired on 2026-12-04.
+     Keep this file: Render never deletes a file it once served (docs/DEPLOYMENT.md §4). */
   (function () {
     var q = new URLSearchParams(location.search);
-    if (q.get('legacy') === '1') return;
+    q.delete('legacy');
     var qs = q.toString();
     location.replace('/app/inbox' + (qs ? '?' + qs : ''));
   })();
   </script>
-  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hộp thư – EnglishWithDan</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/tokens.css?v=307c2602bb">
-  <link rel="stylesheet" href="/css/components.css?v=bb5d514434">
-  <link rel="stylesheet" href="/css/mobile.css?v=1285106fee">
-  <link rel="stylesheet" href="/css/dictionary-popup.css?v=dd9cf65aa3">
-  <script src="/js/theme.js?v=a2868e0698"></script>
-  <script src="/js/shared/site-guard.js?v=69a46f173e" defer></script>
-  <script src="/js/shared/visit-tracker.js?v=4b5e3beead" defer></script>
-  <link rel="stylesheet" href="/css/inbox.css?v=1e2d68206b">
-  <link rel="stylesheet" href="/css/playful.css?v=ff42ac5467"/>
-  <link rel="stylesheet" href="/css/pf-pages.css?v=a3514349ff"/>
+  <meta name="robots" content="noindex">
+  <noscript><meta http-equiv="refresh" content="0;url=/app/inbox"></noscript>
 </head>
-<body>
-  <script src="/js/bundles/app-shell.js?v=f879ba1377"></script>
-  <script src="/js/shared/confirm-dialog.js?v=31541eaa53"></script>
-  <script src="/js/shared/word-audio.js?v=1b7fe6e3b5"></script>
-  <script src="/js/shared/dictionary-lookup.js?v=ba60bd961d"></script>
-
-  <div class="inbox-layout">
-    <!-- Message list -->
-    <div class="msg-list-panel">
-      <div class="panel-head">
-        <h3><i class="fas fa-inbox"></i> Hộp thư đến</h3>
-        <span id="unreadBadge" class="badge-count" style="display:none"></span>
-      </div>
-      <div class="msg-list" id="msgList">
-        <div class="empty-state"><i class="fas fa-envelope-open"></i><p>Đang tải...</p></div>
-      </div>
-    </div>
-
-    <!-- Detail panel -->
-    <div class="msg-detail" id="msgDetail">
-      <div class="detail-placeholder">
-        <i class="fas fa-envelope-open-text"></i>
-        <p>Chọn một tin nhắn để đọc</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       DICTIONARY LOOKUP (double-click a word)
-  ═══════════════════════════════════════════ -->
-  <div id="dict-popup" class="dict-popup hidden">
-    <div class="dict-header">
-      <span class="dict-word" id="dict-word"></span>
-      <span class="dict-phonetic" id="dict-phonetic"></span>
-      <button class="dict-speak" onclick="speakDictWord()" title="Nghe phát âm"><i class="fas fa-volume-up"></i></button>
-      <button class="dict-close" onclick="closeDictPopup()"><i class="fas fa-times"></i></button>
-    </div>
-    <div id="dict-body" class="dict-body"></div>
-  </div>
-
-  <div id="dict-vocab-modal" class="dict-vocab-modal hidden">
-    <div class="dict-vocab-box">
-      <div class="dict-vocab-header">
-        <h3>📚 Lưu vào sổ từ vựng</h3>
-        <button class="dict-vocab-close" onclick="closeVocabPickerModal()"><i class="fas fa-times"></i></button>
-      </div>
-      <div class="dict-vocab-body">
-        <div id="dict-vocab-book-list"></div>
-        <div class="rd-vocab-new-section">
-          <div class="rd-vocab-new-label">Hoặc tạo sổ mới:</div>
-          <div style="display:flex;gap:8px">
-            <input id="dict-new-book-name" type="text" placeholder="Tên sổ mới..." maxlength="40"
-              class="rd-vocab-input"
-              onkeydown="if(event.key==='Enter') createDictBookAndSave()" />
-            <button onclick="createDictBookAndSave()" class="rd-vocab-create-btn">+ Tạo &amp; lưu</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="/js/inbox.js?v=fee83cfd55"></script>
-</body>
+<body></body>
 </html>

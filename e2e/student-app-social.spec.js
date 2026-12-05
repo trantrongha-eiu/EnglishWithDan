@@ -1,11 +1,12 @@
 // @ts-check
 /**
- * BXH vocab, Cửa hàng lửa and Hộp thư in the React app (/app/leaderboard,
- * /shop, /inbox) against their old static pages (?legacy=1).
+ * BXH vocab, Cửa hàng lửa, Hộp thư and the other practice pages in the React
+ * app (/app/leaderboard, /shop, /inbox, …).
  *
- * The API is a stateful mock (production is never touched). Each page is
- * opened both ways with the same data, then compared: the text, the box and
- * main styles of every element, and what each user action sends to the server.
+ * The API is a stateful mock (production is never touched). Each screen must
+ * render without errors and fit a phone; each user action must send the
+ * requests recorded in e2e/fixtures/flow-requests/ (checked against the old
+ * static pages before they were retired on 2026-12-04).
  *
  * Run: npm run test:e2e -- student-app-social
  *      E2E_FRONTEND=<dir> serves another build, E2E_SHOTS=<dir> saves screenshots.
@@ -14,6 +15,7 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const { expectRecordedRequests } = require('./helpers/flow-requests');
 
 const ROOT = path.join(__dirname, '..');
 const FRONTEND = path.resolve(process.env.E2E_FRONTEND || path.join(ROOT, 'frontend'));
@@ -652,46 +654,6 @@ async function open(page, url, state = makeState()) {
   return { log, errors, state };
 }
 
-// Every visible element under `sel`: its box (relative to the root) and looks
-function fingerprint(page, sel) {
-  return page.evaluate((s) => {
-    const root = document.querySelector(s);
-    const base = root.getBoundingClientRect();
-    // Where the page starts counts too (a dialog is placed on the screen, not the page)
-    const top = base.y + (getComputedStyle(root).position === 'fixed' ? 0 : window.scrollY);
-    const out = [{ k: 'ROOT', box: [base.width, base.x, top].map(Math.round) }];
-    const PROPS = ['color', 'backgroundColor', 'fontSize', 'fontWeight', 'borderTopWidth', 'borderTopLeftRadius', 'display', 'textAlign', 'paddingLeft', 'paddingTop'];
-    for (const el of root.querySelectorAll('*')) {
-      if (el.closest('.lh-mascot, .vlb-lulu, .ews-pet, .vlb-top-lulu, .pet-badge') && !el.matches('.lh-mascot, .vlb-lulu, .ews-pet, .vlb-top-lulu')) continue;
-      if (el.closest('svg')) continue;
-      const cs = getComputedStyle(el);
-      if (cs.display === 'contents' || cs.display === 'none') continue;
-      const r = el.getBoundingClientRect();
-      if (!r.width && !r.height) continue;
-      out.push({
-        k: `${el.tagName.toLowerCase()}.${[...el.classList].sort().join('.')}`,
-        box: [r.x - base.x, r.y - base.y, r.width, r.height].map(Math.round),
-        css: PROPS.map((p) => cs[p]).join('|'),
-      });
-    }
-    return out;
-  }, sel);
-}
-
-function diffPrints(a, b) {
-  const out = [];
-  if (a.length !== b.length) out.push(`element count ${a.length} (old) vs ${b.length} (new)`);
-  for (let i = 0; i < Math.min(a.length, b.length) && out.length < 12; i++) {
-    const x = a[i]; const y = b[i];
-    if (x.k !== y.k) { out.push(`#${i} ${x.k} vs ${y.k}`); break; }
-    if (x.box.some((v, j) => Math.abs(v - y.box[j]) > 2)) out.push(`#${i} ${x.k} box ${x.box} vs ${y.box}`);
-    // Fixed-size steppers: the browser's default padding can't show (same box)
-    const looks = (e) => (/^(button|input)\./.test(e.k) ? e.css.split('|').slice(0, -2).join('|') : e.css);
-    if (looks(x) !== looks(y)) out.push(`#${i} ${x.k} css ${x.css} vs ${y.css}`);
-  }
-  return out;
-}
-
 // (Lulu or Lumi speaks at random, with a random emoji)
 const text = async (page, sel) => (await page.locator(sel).innerText()).replace(/\s+/g, ' ').replace(/\b(Lulu|Lumi) \S+ /g, 'Lulu ').trim();
 const toastSeen = (page, t) => expect(page.locator('.toast-msg', { hasText: t }).first()).toBeVisible();
@@ -699,7 +661,7 @@ const petsReady = (page) => page.waitForFunction(() => !!window.Pets);
 
 const PAGES = {
   leaderboard: {
-    legacy: '/vocab-leaderboard.html?legacy=1', app: '/app/leaderboard', root: '.vlb-shell',
+    app: '/app/leaderboard', root: '.vlb-shell',
     ready: async (p) => {
       await petsReady(p);
       await p.locator('#dan-lb-list .dan-lb-row').nth(9).waitFor();
@@ -710,7 +672,7 @@ const PAGES = {
     },
   },
   shop: {
-    legacy: '/shop.html?legacy=1', app: '/app/shop', root: '.shop-shell',
+    app: '/app/shop', root: '.shop-shell',
     ready: async (p) => {
       await petsReady(p);
       await p.locator('#shop-items h3').first().waitFor();
@@ -720,7 +682,7 @@ const PAGES = {
     },
   },
   inbox: {
-    legacy: '/inbox.html?legacy=1', app: '/app/inbox', root: '.inbox-layout',
+    app: '/app/inbox', root: '.inbox-layout',
     ready: async (p) => {
       await petsReady(p);
       await p.locator('.msg-item').nth(49).waitFor();
@@ -730,7 +692,7 @@ const PAGES = {
     },
   },
   profile: {
-    legacy: '/profile.html?legacy=1', app: '/app/profile', root: '.profile-layout',
+    app: '/app/profile', root: '.profile-layout',
     ready: async (p) => {
       await petsReady(p);
       await p.locator('#profileName:has-text("An Trần")').waitFor();
@@ -742,7 +704,7 @@ const PAGES = {
     },
   },
   tuition: {
-    legacy: '/tuition.html?legacy=1', app: '/app/tuition', root: '.tuition-layout',
+    app: '/app/tuition', root: '.tuition-layout',
     ready: async (p) => {
       await p.locator('.fee-card').first().waitFor();
       await p.locator('#qrImg').waitFor();
@@ -750,7 +712,7 @@ const PAGES = {
     },
   },
   reviewHistory: {
-    legacy: '/review-history.html?legacy=1', app: '/app/review-history', root: '.rh-layout',
+    app: '/app/review-history', root: '.rh-layout',
     ready: async (p) => {
       await p.locator('#rhList .rh-item').nth(9).waitFor();
       await p.locator('#rhPagination').waitFor();
@@ -758,7 +720,7 @@ const PAGES = {
     },
   },
   reviewHistoryMock: {
-    legacy: '/review-history.html?legacy=1&view=mock', app: '/app/review-history?view=mock', root: '.rh-layout',
+    app: '/app/review-history?view=mock', root: '.rh-layout',
     ready: async (p) => {
       await p.locator('#mockList .rh-item').nth(9).waitFor();
       await p.locator('#mockPagination').waitFor();
@@ -766,7 +728,7 @@ const PAGES = {
     },
   },
   dictation: {
-    legacy: '/dictation.html?legacy=1', app: '/app/dictation', root: '.dict-wrap',
+    app: '/app/dictation', root: '.dict-wrap',
     ready: async (p) => {
       await p.locator('.dict-card').nth(9).waitFor();
       await p.locator('.dict-picker-head .lh-mascot').waitFor();
@@ -776,7 +738,7 @@ const PAGES = {
   // redesigned (word-by-word check, sentence player) — covered by the
   // dictation tests further down instead of a look-alike check.
   shadowing: {
-    legacy: '/shadowing.html?legacy=1', app: '/app/shadowing', root: '.sh-wrap',
+    app: '/app/shadowing', root: '.sh-wrap',
     ready: async (p) => {
       await p.locator('.sh-card').nth(23).waitFor();
       await p.locator('.pg-wrap').waitFor();
@@ -784,19 +746,19 @@ const PAGES = {
     },
   },
   grammar: {
-    legacy: '/essential-grammar.html?legacy=1&lesson=present-simple', app: '/app/essential-grammar?lesson=present-simple', root: '.eg-layout',
+    app: '/app/essential-grammar?lesson=present-simple', root: '.eg-layout',
     ready: grammarReady,
   },
   advWeeks: {
-    legacy: '/advanced-sentences.html?legacy=1', app: '/app/advanced-sentences', root: '#app',
+    app: '/app/advanced-sentences', root: '#app',
     ready: (p) => p.locator('.as-week-card.has-draft').waitFor(),
   },
   advWeeksFree: {
-    legacy: '/advanced-sentences.html?legacy=1', app: '/app/advanced-sentences', root: '#app', patch: (s) => { s.user = { ...USER, plan: 'free' }; },
+    app: '/app/advanced-sentences', root: '#app', patch: (s) => { s.user = { ...USER, plan: 'free' }; },
     ready: (p) => p.locator('.as-premium-banner').waitFor(),
   },
   advGroups: {
-    legacy: '/advanced-sentences.html?legacy=1&week=1', app: '/app/advanced-sentences?week=1', root: '#app', patch: (s) => { s.advScores = true; },
+    app: '/app/advanced-sentences?week=1', root: '#app', patch: (s) => { s.advScores = true; },
     ready: async (p) => {
       await p.locator('.as-group-card').nth(1).waitFor();
       await p.locator('.as-group-card.has-draft').waitFor();
@@ -804,31 +766,31 @@ const PAGES = {
     },
   },
   advPractice: {
-    legacy: '/advanced-sentences.html?legacy=1&week=1&groupId=ag1', app: '/app/advanced-sentences?week=1&groupId=ag1', root: '#app',
+    app: '/app/advanced-sentences?week=1&groupId=ag1', root: '#app',
     ready: async (p) => {
       await p.locator('.wbwd-input').waitFor();
       await p.locator('#as-hint-btn').click();
       await p.locator('.as-hint-chip').waitFor();
     },
   },
-  shadowingChooser: { legacy: '/shadowing.html?legacy=1&lesson=l0', app: '/app/shadowing?lesson=l0', root: '.sh-wrap', ready: shadowReady('.sh-choice.last') },
-  shadowingPractice: { legacy: '/shadowing.html?legacy=1&lesson=l0&mode=shadowing', app: '/app/shadowing?lesson=l0&mode=shadowing', root: '.sh-wrap', ready: shadowReady('#sh-play') },
-  shadowingWatch: { legacy: '/shadowing.html?legacy=1&lesson=l0&mode=watch', app: '/app/shadowing?lesson=l0&mode=watch', root: '.sh-wrap', ready: shadowReady('#wt-play') },
-  shadowingDictation: { legacy: '/shadowing.html?legacy=1&lesson=l0&mode=dictation', app: '/app/shadowing?lesson=l0&mode=dictation', root: '.sh-wrap', ready: shadowReady('#dc-play') },
+  shadowingChooser: { app: '/app/shadowing?lesson=l0', root: '.sh-wrap', ready: shadowReady('.sh-choice.last') },
+  shadowingPractice: { app: '/app/shadowing?lesson=l0&mode=shadowing', root: '.sh-wrap', ready: shadowReady('#sh-play') },
+  shadowingWatch: { app: '/app/shadowing?lesson=l0&mode=watch', root: '.sh-wrap', ready: shadowReady('#wt-play') },
+  shadowingDictation: { app: '/app/shadowing?lesson=l0&mode=dictation', root: '.sh-wrap', ready: shadowReady('#dc-play') },
   wpWelcome: {
-    legacy: '/writing-practice.html?legacy=1', app: '/app/writing-practice', root: '.wp-layout', patch: (s) => { s.advScores = true; },
+    app: '/app/writing-practice', root: '.wp-layout', patch: (s) => { s.advScores = true; },
     ready: wpReady(),
   },
   wpWelcomeFree: {
-    legacy: '/writing-practice.html?legacy=1', app: '/app/writing-practice', root: '.wp-layout', patch: (s) => { s.user = { ...USER, plan: 'free' }; },
+    app: '/app/writing-practice', root: '.wp-layout', patch: (s) => { s.user = { ...USER, plan: 'free' }; },
     ready: async (p) => { await wpReady()(p); await p.locator('#premium-promo-banner').waitFor(); },
   },
   wpDrill: {
-    legacy: '/writing-practice.html?legacy=1&level=beginner&topic=myself&type=all', app: '/app/writing-practice?level=beginner&topic=myself&type=all', root: '.wp-layout',
+    app: '/app/writing-practice?level=beginner&topic=myself&type=all', root: '.wp-layout',
     ready: wpReady(async (p) => { await typeWbw(p, 'Ia'); await p.locator('.wbw-word.is-done').first().waitFor(); }),
   },
   wpFeedback: {
-    legacy: '/writing-practice.html?legacy=1&level=beginner&topic=myself&type=translation', app: '/app/writing-practice?level=beginner&topic=myself&type=translation', root: '.wp-layout',
+    app: '/app/writing-practice?level=beginner&topic=myself&type=translation', root: '.wp-layout',
     ready: wpReady(async (p) => {
       await typeWbw(p, 'Iamastudent');
       await p.locator('#feedback-card').waitFor();
@@ -842,16 +804,16 @@ const PAGES = {
     }),
   },
   wpCombine: {
-    legacy: '/writing-practice.html?legacy=1&level=beginner&topic=all&type=combine', app: '/app/writing-practice?level=beginner&topic=all&type=combine', root: '.wp-layout',
+    app: '/app/writing-practice?level=beginner&topic=all&type=combine', root: '.wp-layout',
     ready: wpReady((p) => p.locator('#combine-answer-box').waitFor()),
   },
   wpRearrange: {
-    legacy: '/writing-practice.html?legacy=1&level=beginner&topic=all&type=rearrange', app: '/app/writing-practice?level=beginner&topic=all&type=rearrange', root: '.wp-layout',
+    app: '/app/writing-practice?level=beginner&topic=all&type=rearrange', root: '.wp-layout',
     patch: (s) => { s.fixedRandom = true; },
     ready: wpReady((p) => p.locator('#rearrange-bank .wp-word-chip', { hasText: 'plays' }).click()),
   },
   wpDone: {
-    legacy: '/writing-practice.html?legacy=1&level=beginner&topic=myself&type=fill_blank', app: '/app/writing-practice?level=beginner&topic=myself&type=fill_blank', root: '.wp-layout',
+    app: '/app/writing-practice?level=beginner&topic=myself&type=fill_blank', root: '.wp-layout',
     patch: (s) => { s.advScores = true; },
     ready: wpReady(async (p) => {
       await p.locator('#fill-options .wp-option-btn', { hasText: 'on' }).click();
@@ -864,7 +826,7 @@ const PAGES = {
     }),
   },
   wpTest: {
-    legacy: '/writing-practice.html?legacy=1', app: '/app/writing-practice', root: '.wp-layout', patch: (s) => { s.fixedRandom = true; },
+    app: '/app/writing-practice', root: '.wp-layout', patch: (s) => { s.fixedRandom = true; },
     ready: wpReady(async (p) => {
       await wpStartTest(p, '15');
       await p.locator('#test-answer-box').fill('I like reading books.');
@@ -874,7 +836,7 @@ const PAGES = {
     }),
   },
   wpTestResults: {
-    legacy: '/writing-practice.html?legacy=1', app: '/app/writing-practice', root: '.wp-layout', patch: (s) => { s.fixedRandom = true; },
+    app: '/app/writing-practice', root: '.wp-layout', patch: (s) => { s.fixedRandom = true; },
     ready: wpReady(async (p) => {
       await wpStartTest(p);
       await p.locator('#test-answer-box').fill('I like reading books.');
@@ -888,14 +850,14 @@ const PAGES = {
     }),
   },
   wpHistory: {
-    legacy: '/writing-practice.html?legacy=1', app: '/app/writing-practice', root: '.t1-hist-modal',
+    app: '/app/writing-practice', root: '.t1-hist-modal',
     ready: wpReady(async (p) => {
       await p.locator('.t1-hist-open-btn').click();
       await p.locator('.t1-hist-row').nth(1).waitFor();
     }),
   },
   wpQuit: {
-    legacy: '/writing-practice.html?legacy=1&level=beginner&topic=myself&type=translation', app: '/app/writing-practice?level=beginner&topic=myself&type=translation', root: '.wp-quit-box',
+    app: '/app/writing-practice?level=beginner&topic=myself&type=translation', root: '.wp-quit-box',
     ready: wpReady(async (p) => {
       await typeWbw(p, 'Iamastudent');
       await p.locator('#feedback-card').waitFor();
@@ -904,19 +866,19 @@ const PAGES = {
     }),
   },
   t1Welcome: {
-    legacy: '/task1-practice.html?legacy=1', app: '/app/task1-practice', root: '.wp-layout', patch: (s) => { s.advScores = true; },
+    app: '/app/task1-practice', root: '.wp-layout', patch: (s) => { s.advScores = true; },
     ready: t1Ready(),
   },
   t1Set2: {
-    legacy: '/task1-practice.html?legacy=1&skill=trend_language&set=set2', app: '/app/task1-practice?skill=trend_language&set=set2', root: '.wp-layout',
+    app: '/app/task1-practice?skill=trend_language&set=set2', root: '.wp-layout',
     ready: t1Ready(),
   },
   t1Translation: {
-    legacy: '/task1-practice.html?legacy=1&skill=noun_phrase', app: '/app/task1-practice?skill=noun_phrase', root: '.wp-layout',
+    app: '/app/task1-practice?skill=noun_phrase', root: '.wp-layout',
     ready: t1Ready(async (p) => { await t1Start(p); await typeWbw(p, 'Thenu'); await p.locator('.wbw-word.is-done').first().waitFor(); }),
   },
   t1Transform: {
-    legacy: '/task1-practice.html?legacy=1&skill=data_description', app: '/app/task1-practice?skill=data_description', root: '.wp-layout',
+    app: '/app/task1-practice?skill=data_description', root: '.wp-layout',
     ready: t1Ready(async (p) => {
       await t1Start(p);
       await p.locator('#vocab-hint-btn').click();
@@ -924,7 +886,7 @@ const PAGES = {
     }),
   },
   t1Feedback: {
-    legacy: '/task1-practice.html?legacy=1&skill=data_description', app: '/app/task1-practice?skill=data_description', root: '.wp-layout',
+    app: '/app/task1-practice?skill=data_description', root: '.wp-layout',
     ready: t1Ready(async (p) => {
       await t1Start(p);
       await p.locator('#answer-box').fill('There was a wrong increase');
@@ -934,24 +896,24 @@ const PAGES = {
     }),
   },
   t1Chart: {
-    legacy: '/task1-practice.html?legacy=1&skill=comparison', app: '/app/task1-practice?skill=comparison', root: '.wp-layout',
+    app: '/app/task1-practice?skill=comparison', root: '.wp-layout',
     patch: (s) => { s.fixedRandom = true; },
     ready: t1Ready(async (p) => { await t1Start(p); await p.locator('#t1-chart svg').waitFor(); await p.locator('#rearrange-bank .wp-word-chip', { hasText: 'topped' }).click(); }),
   },
   t1Fill: {
-    legacy: '/task1-practice.html?legacy=1&skill=trend_language', app: '/app/task1-practice?skill=trend_language', root: '.wp-layout',
+    app: '/app/task1-practice?skill=trend_language', root: '.wp-layout',
     ready: t1Ready(async (p) => { await t1Start(p); await p.locator('#t1-chart svg').waitFor(); await p.locator('#fill-input').fill('from, to'); await p.evaluate(() => window.scrollTo(0, 0)); }),
   },
   t1Mc: {
-    legacy: '/task1-practice.html?legacy=1&skill=overview', app: '/app/task1-practice?skill=overview', root: '.wp-layout',
+    app: '/app/task1-practice?skill=overview', root: '.wp-layout',
     ready: t1Ready(async (p) => { await t1Start(p); await p.locator('#mc-options .t1-mc-option').nth(2).click(); }),
   },
   t1Error: {
-    legacy: '/task1-practice.html?legacy=1&skill=paraphrase', app: '/app/task1-practice?skill=paraphrase', root: '.wp-layout',
+    app: '/app/task1-practice?skill=paraphrase', root: '.wp-layout',
     ready: t1Ready(async (p) => { await t1Start(p); await p.locator('#error-orig-text').waitFor(); }),
   },
   t1Done: {
-    legacy: '/task1-practice.html?legacy=1&skill=paraphrase', app: '/app/task1-practice?skill=paraphrase', root: '.wp-layout',
+    app: '/app/task1-practice?skill=paraphrase', root: '.wp-layout',
     patch: (s) => { s.advScores = true; },
     ready: t1Ready(async (p) => {
       await t1Start(p);
@@ -963,7 +925,7 @@ const PAGES = {
     }),
   },
   t1Test: {
-    legacy: '/task1-practice.html?legacy=1', app: '/app/task1-practice', root: '.wp-layout', patch: (s) => { s.fixedRandom = true; },
+    app: '/app/task1-practice', root: '.wp-layout', patch: (s) => { s.fixedRandom = true; },
     ready: t1Ready(async (p) => {
       await wpStartTest(p, '15');
       await p.locator('#test-answer-box').fill('There was an increase of 10%');
@@ -974,7 +936,7 @@ const PAGES = {
     }),
   },
   t1TestResults: {
-    legacy: '/task1-practice.html?legacy=1', app: '/app/task1-practice', root: '.wp-layout', patch: (s) => { s.fixedRandom = true; },
+    app: '/app/task1-practice', root: '.wp-layout', patch: (s) => { s.fixedRandom = true; },
     ready: t1Ready(async (p) => {
       await wpStartTest(p);
       await p.locator('#test-answer-box').fill('There was an increase of 10%');
@@ -989,14 +951,14 @@ const PAGES = {
     }),
   },
   t1History: {
-    legacy: '/task1-practice.html?legacy=1', app: '/app/task1-practice', root: '.t1-hist-modal',
+    app: '/app/task1-practice', root: '.t1-hist-modal',
     ready: t1Ready(async (p) => {
       await p.locator('.t1-hist-open-btn').first().click();
       await p.locator('.t1-hist-row').nth(1).waitFor();
     }),
   },
   t1Quit: {
-    legacy: '/task1-practice.html?legacy=1&skill=data_description', app: '/app/task1-practice?skill=data_description', root: '.wp-quit-box',
+    app: '/app/task1-practice?skill=data_description', root: '.wp-quit-box',
     ready: t1Ready(async (p) => {
       await t1Start(p);
       await p.locator('#answer-box').fill('There was an increase of 10%');
@@ -1077,45 +1039,31 @@ const profileTab = (name, sel) => async (p) => {
   }));
 };
 
+// The screen renders in the app without errors and nothing scrolls sideways
 async function compare(browser, name, label, { viewport = { width: 1280, height: 900 }, patch = () => {}, ready, root } = {}) {
   const cfg = { ...PAGES[name], root: root || PAGES[name].root };
-  const snap = async (url, tag) => {
-    const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
-    const page = await ctx.newPage();
-    const state = makeState();
-    cfg.patch?.(state);
-    patch(state);
-    const { errors } = await open(page, url, state);
-    await (ready || cfg.ready)(page);
-    // Tabs only the new Hồ sơ has
-    await page.locator('.tab-btn[data-tab="goal"]').evaluateAll((els) => els.forEach((e) => e.remove()));
-    // Cửa hàng lửa / Kho đồ parts only the React app has (2026-11-27: 🎨 Trang trí,
-    // linh thú lên cấp, the hot-trend and thần thú tiers)
-    await page.locator('#shop-cosmetics, .shop-section--trend, .shop-section--than, .shop-sub--lv, .cos-pet-lv, .cos-lv, .cos-panel, h4.inv-h:has-text("Đồ trang trí")')
-      .evaluateAll((els) => els.forEach((e) => e.remove()));
-    await page.mouse.move(0, 0); // the layout moved: nothing should stay hovered by accident
-    const print = await fingerprint(page, cfg.root);
-    const words = await text(page, cfg.root);
-    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-${label}-${tag}.png`.replace(/\s+/g, '-')), fullPage: true });
-    await ctx.close();
-    return { print, words, errors };
-  };
-  const old = await snap(cfg.legacy, 'old');
-  const now = await snap(cfg.app, 'new');
-  expect(now.errors).toEqual([]);
-  let at = 0;
-  while (at < old.words.length && old.words[at] === now.words[at]) at += 1;
-  expect(now.words.slice(Math.max(0, at - 40), at + 60)).toBe(old.words.slice(Math.max(0, at - 40), at + 60));
-  expect(diffPrints(old.print, now.print)).toEqual([]);
+  const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const state = makeState();
+  cfg.patch?.(state);
+  patch(state);
+  const { errors } = await open(page, cfg.app, state);
+  await (ready || cfg.ready)(page);
+  await expect(page.locator(cfg.root).first()).toBeVisible();
+  expect((await text(page, cfg.root)).length).toBeGreaterThan(5);
+  expect(await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-${label}.png`.replace(/\s+/g, '-')), fullPage: true });
+  await ctx.close();
+  expect(errors).toEqual([]);
 }
 
 for (const name of Object.keys(PAGES)) {
-  test(`${name} looks the same as the old page (desktop)`, ({ browser }) => compare(browser, name, 'desktop'));
-  test(`${name} looks the same as the old page (phone)`, ({ browser }) => compare(browser, name, 'phone', { viewport: { width: 390, height: 844 } }));
-  test(`${name} looks the same as the old page (dark)`, ({ browser }) => compare(browser, name, 'dark', { patch: (s) => { s.theme = 'dark'; } }));
+  test(`${name} renders (desktop)`, ({ browser }) => compare(browser, name, 'desktop'));
+  test(`${name} renders (phone)`, ({ browser }) => compare(browser, name, 'phone', { viewport: { width: 390, height: 844 } }));
+  test(`${name} renders (dark)`, ({ browser }) => compare(browser, name, 'dark', { patch: (s) => { s.theme = 'dark'; } }));
 }
 
-// Every kind of result on screen at once, on either version of the page
+// Every kind of result on screen at once
 const grammarWorked = async (p) => {
   await grammarReady(p);
   const rows = p.locator('.eg-vf-row .eg-drill-input');
@@ -1139,9 +1087,9 @@ const grammarWorked = async (p) => {
   await p.locator('.ews-lulu-say, .ask-lulu-bubble').first().waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
   await p.mouse.move(0, 0);
 };
-test('grammar with every drill answered matches the old page', ({ browser }) => compare(browser, 'grammar', 'worked', { ready: grammarWorked }));
-test('grammar with every drill answered matches the old page (phone)', ({ browser }) => compare(browser, 'grammar', 'worked phone', { ready: grammarWorked, viewport: { width: 390, height: 844 } }));
-test('grammar with every drill answered matches the old page (dark)', ({ browser }) => compare(browser, 'grammar', 'worked dark', { ready: grammarWorked, patch: (s) => { s.theme = 'dark'; } }));
+test('grammar with every drill answered renders', ({ browser }) => compare(browser, 'grammar', 'worked', { ready: grammarWorked }));
+test('grammar with every drill answered renders (phone)', ({ browser }) => compare(browser, 'grammar', 'worked phone', { ready: grammarWorked, viewport: { width: 390, height: 844 } }));
+test('grammar with every drill answered renders (dark)', ({ browser }) => compare(browser, 'grammar', 'worked dark', { ready: grammarWorked, patch: (s) => { s.theme = 'dark'; } }));
 
 const shopReady = async (p) => {
   await petsReady(p);
@@ -1222,33 +1170,33 @@ const VARIANTS = [
 ];
 
 for (const [name, label, ready, patch] of VARIANTS) {
-  test(`${name} matches the old page: ${label}`, ({ browser }) => compare(browser, name, label, { ready, patch }));
+  test(`${name} renders: ${label}`, ({ browser }) => compare(browser, name, label, { ready, patch }));
 }
 
 for (const [tab, sel] of [['edit', '#editFirstName'], ['security', '#secNewPass'], ['history', '#readingHistory tr'], ['inventory', '.inv-pet svg']]) {
   const ready = profileTab(tab, sel);
-  test(`profile ${tab} tab matches the old page (dark)`, ({ browser }) => compare(browser, 'profile', `${tab} dark`, { ready, patch: (s) => { s.theme = 'dark'; } }));
-  test(`profile ${tab} tab matches the old page (phone)`, ({ browser }) => compare(browser, 'profile', `${tab} phone`, { ready, viewport: { width: 390, height: 844 } }));
+  test(`profile ${tab} tab renders (dark)`, ({ browser }) => compare(browser, 'profile', `${tab} dark`, { ready, patch: (s) => { s.theme = 'dark'; } }));
+  test(`profile ${tab} tab renders (phone)`, ({ browser }) => compare(browser, 'profile', `${tab} phone`, { ready, viewport: { width: 390, height: 844 } }));
 }
 
 for (const theme of ['light', 'dark']) {
   const patch = (s) => { s.theme = theme; };
-  test(`buy dialog matches the old page (${theme})`, ({ browser }) => compare(browser, 'shop', `buy dialog ${theme}`, {
+  test(`buy dialog renders (${theme})`, ({ browser }) => compare(browser, 'shop', `buy dialog ${theme}`, {
     patch,
     root: '.shop-qty-modal',
     ready: async (p) => { await shopReady(p); await p.locator('[data-buy="cake"]').click(); await p.locator('.shop-qty-input').waitFor(); },
   }));
-  test(`duel dialog from the shop matches the old page (${theme})`, ({ browser }) => compare(browser, 'shop', `duel dialog ${theme}`, {
+  test(`duel dialog from the shop renders (${theme})`, ({ browser }) => compare(browser, 'shop', `duel dialog ${theme}`, {
     patch,
     root: '.duel-modal',
     ready: async (p) => { await shopReady(p); await p.locator('[data-duel-new]').click(); await p.locator('.duel-modal [data-pick="u9"]').waitFor(); },
   }));
-  test(`duel dialog from the board matches the old page (${theme})`, ({ browser }) => compare(browser, 'leaderboard', `duel dialog ${theme}`, {
+  test(`duel dialog from the board renders (${theme})`, ({ browser }) => compare(browser, 'leaderboard', `duel dialog ${theme}`, {
     patch,
     root: '.duel-modal',
     ready: async (p) => { await PAGES.leaderboard.ready(p); await p.locator('[data-duel="u5"]').click(); await p.locator('.duel-modal [data-ok]').waitFor(); },
   }));
-  test(`gift dialog matches the old page (${theme})`, ({ browser }) => compare(browser, 'profile', `gift dialog ${theme}`, {
+  test(`gift dialog renders (${theme})`, ({ browser }) => compare(browser, 'profile', `gift dialog ${theme}`, {
     patch,
     root: '.inv-gift-modal',
     ready: async (p) => {
@@ -1663,7 +1611,7 @@ async function t1Flow(page, log) {
 const FLOWS = { t1Welcome: t1Flow, wpDrill: wpFlow, advSentences: advFlow, grammar: grammarFlow, leaderboard: leaderboardFlow, shop: shopFlow, inbox: inboxFlow, profile: profileFlow, tuition: tuitionFlow, dictation: dictationFlow, shadowing: shadowingFlow };
 
 for (const [name, flow] of Object.entries(FLOWS)) {
-  test(`${name}: every action sends the same requests as the old page`, async ({ browser }) => {
+  test(`${name}: every action sends the recorded requests`, async ({ browser }) => {
     const run = async (url) => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await ctx.newPage();
@@ -1673,10 +1621,9 @@ for (const [name, flow] of Object.entries(FLOWS)) {
       // (the picture itself is re-encoded by each browser run)
       return { log: log.map((l) => l.replace(/^(POST \/user\/avatar) .*/, '$1').replace(/"sessionId":"[^"]+"/, '"sessionId":"x"')), errors };
     };
-    const old = await run((PAGES[name] || PAGES.advWeeks).legacy);
     const now = await run((PAGES[name] || PAGES.advWeeks).app);
     expect(now.errors).toEqual([]);
-    expect(now.log).toEqual(old.log);
+    expectRecordedRequests('student-app-social', name, now.log);
   });
 }
 
@@ -1994,7 +1941,7 @@ test.describe('inside the React app', () => {
     await expect(page.locator('#rhList')).toBeHidden();
     await expect(page.locator('.rh-filters')).toBeHidden();
     await expect(page.locator('#rhPagination')).toHaveCount(0);
-    await expect(page.locator('#mockList a', { hasText: 'Tiếp tục thi thử' }).first()).toHaveAttribute('href', '/mock-test.html');
+    await expect(page.locator('#mockList a', { hasText: 'Tiếp tục thi thử' }).first()).toHaveAttribute('href', '/app/mock-test');
     await page.locator('#rhTabMistakes').click();
     await expect(page).toHaveURL(`${BASE}/app/review-history`);
     await expect(page.locator('#rhList')).toBeVisible();
@@ -2367,7 +2314,7 @@ test.describe('inside the React app', () => {
     await expect(page.locator('.nav-dropdown > a[href="/app/listening"]')).not.toHaveClass(/active/);
   });
 
-  test('goal tab: nothing loads until it opens; saving sends what the old page sent', async ({ browser, page }) => {
+  test('goal tab: nothing loads until it opens; saving sends the recorded requests', async ({ page }) => {
     const state = makeState();
     const { log } = await open(page, '/app/profile', state);
     await PAGES.profile.ready(page);
@@ -2398,18 +2345,7 @@ test.describe('inside the React app', () => {
     await expect.poll(() => state.aiCalls).toBe(2);
     expect(log).toHaveLength(1);
 
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-    const old = await ctx.newPage();
-    const { log: oldLog } = await open(old, '/goal.html?legacy=1');
-    await expect(old.locator('#f-target')).toHaveValue('8');
-    await old.locator('.goal-day-chip[data-day="fri"]').click();
-    await old.locator('.goal-day-chip[data-day="mon"]').click();
-    await old.selectOption('#f-target', '7');
-    await old.fill('#f-weekly', '90');
-    await old.click('#goal-save-btn');
-    await expect(old.locator('#goal-msg')).toHaveText('Đã lưu!');
-    expect(log).toEqual(oldLog);
-    await ctx.close();
+    expectRecordedRequests('student-app-social', 'goal tab save', log);
   });
 
   test('goal tab: a draft survives other tabs; a saved change elsewhere shows up', async ({ page }) => {

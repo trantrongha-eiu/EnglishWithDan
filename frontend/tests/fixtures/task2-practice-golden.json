@@ -1,0 +1,520 @@
+{
+ "topics": [
+  {
+   "name": "Technology in Education",
+   "sha256": "d179f32a3944cb3413d2f879c64444a967ca1a67b3a6964dcdc132ec61377c0d"
+  },
+  {
+   "name": "Mobile Devices and Communication",
+   "sha256": "0ee90cd1f2e80936cc097526890e260423006c5e1e57f9ea54527041301422f5"
+  },
+  {
+   "name": "Influence of Social Media",
+   "sha256": "bc337aaa30fe29a6efa111881ebb2791008a0cbceef39d506b6a8c0fe4a4d4e7"
+  },
+  {
+   "name": "Wearable Health Technologies & AI Smart Devices",
+   "sha256": "62f5b4b7998b27f5be9b14c5371143da178bc2f6fbddfd4dab9ddd381c303442"
+  },
+  {
+   "name": "High Rates of University Dropout",
+   "sha256": "c193016864c40b9c86856475b5063ac2feb3e907ba53d0b9c132f4640dadf4e9"
+  },
+  {
+   "name": "Decline in STEM Course Enrolments",
+   "sha256": "d5c9191575ed855cefd07c724a6c04b22184f54cb3da490c8b738d09f929a35b"
+  },
+  {
+   "name": "Online Learning and Student Motivation",
+   "sha256": "f2f968f34b225cfc5a7e1f164c3ab7fba07d067a7a201e81cbe99a68162c91fa"
+  },
+  {
+   "name": "Dropout Rates in Higher Education",
+   "sha256": "de01ed32259d4336a75f7eb5cfb62dec2284037f107a225e45bee352dc4652e0"
+  },
+  {
+   "name": "Rise in Modern Mental Stress & Anxiety",
+   "sha256": "57ed4036ec3f0b8b329069476fa8792f19c5d6206186919e5f472c358e2b7b32"
+  },
+  {
+   "name": "Urban Sedentary Lifestyle",
+   "sha256": "49696e84189bad514ad81fae8d3648abaf7020aaaca0e9f236de482411352e95"
+  },
+  {
+   "name": "Growing Rates of Childhood Obesity",
+   "sha256": "d3e0f164dc8237cfe5833a7ff1bdee4fcf0532e09508b745af73c833c9a8354f"
+  },
+  {
+   "name": "Overreliance on Fast Food & Processed Foods",
+   "sha256": "ac78cc9480d18d92d3089c9cda7287c60836c2a5afbecf08ebadfc92bc780d41"
+  },
+  {
+   "name": "Severe Traffic Congestion in Urban Areas",
+   "sha256": "9a0279fd58f7a53b6edfc247711afbc57b4a51e418da43dd8b6b18a2d8648786"
+  },
+  {
+   "name": "Overreliance on Private Motor Vehicles",
+   "sha256": "b980d0f9b6fc1f348be28a1aef7140ae40c5847682174ba111644e703626aae4"
+  },
+  {
+   "name": "Rising Freight Transport by Heavy Trucks",
+   "sha256": "b64de61f6229b4f25e378b114bb935e070ebc9c382953e95460c86fd314ba307"
+  },
+  {
+   "name": "Decline in Walking and Cycling Habits",
+   "sha256": "1d75cb1b6b2d5a281ace952c56106af963409acec51818e3395204cc803b1fd0"
+  },
+  {
+   "name": "Shorter Work Week",
+   "sha256": "557a5c291590fec3d5114a3b7b1a0a30a7a8ad94c6c40a71d8153ebfd3b3186b"
+  },
+  {
+   "name": "Remote Work as the Future",
+   "sha256": "7935c1d12714d88c73cc900e2bf8c2895c907f5bb31d7c08dd11607c206e682e"
+  },
+  {
+   "name": "Job Satisfaction vs. Salary",
+   "sha256": "66e004f30d90e938c01ca89dc6172e7ae447424e0c52f0a94dff743fc6a72f08"
+  },
+  {
+   "name": "Unenjoyable Employment vs. Unemployment",
+   "sha256": "19d744b32fd90179978c3de040e70d80d05c0f13e010e13a64637bcf4f309068"
+  },
+  {
+   "name": "Public Health Promotion: Healthy Food Subsidies vs. Junk Food Taxes",
+   "sha256": "f106820bb8d51878f2814186e9c8b5fdbb6e084251928a1b1778c3596b2a2e3c"
+  },
+  {
+   "name": "Funding Priorities: Free Public Libraries vs. Internet Infrastructure",
+   "sha256": "266c930f80ec9e56d5742da17670be166edf85ceb6d41909e2a04742088cd4c1"
+  },
+  {
+   "name": "National Fitness Funding: Elite Athletes vs. Grassroots Sports",
+   "sha256": "7414fbd089eaa65ee458d6cdce8fa391749a3f2f9651aab65a2170256a5b264c"
+  },
+  {
+   "name": "Economic Support: Higher Education vs. Vocational Training",
+   "sha256": "070b6c87e4231828c852d55f3ebc7b41101f8802e26ed8bcc79fc88226f04bbd"
+  },
+  {
+   "name": "Rise in Eco-Tourism",
+   "sha256": "052335fc8f77ee4789766b693c6c12bf1f23e65dfd9ac9ba02a4935e1789efa7"
+  },
+  {
+   "name": "Transition to Electric Vehicles",
+   "sha256": "eccf59a28c2987102a93fe110e987473ed2152cb9e3f69f42361940a7ca05a00"
+  },
+  {
+   "name": "Growth of Renewable Energy Infrastructure",
+   "sha256": "3ab8bd0d9de5c77cf09be3e634bb2ea43f6647ff68f013cb98610ac7e236a2a2"
+  },
+  {
+   "name": "Conversion of Urban Spaces to Local Community Gardens",
+   "sha256": "2fc6b2206af3189b90648b7dd567d37cf896cde3ad85a38c806db3eedc1310ba"
+  },
+  {
+   "name": "Public vs. Private Healthcare",
+   "sha256": "1d475d3cf1e39f63889d6a4627594aa86d1390771bbf1aeff2720e3743723dda"
+  },
+  {
+   "name": "Consumerism and Society",
+   "sha256": "daec0f486024e0c9f5182673542a40f2d7a309913d4afaf66e6721cc92f1a527"
+  },
+  {
+   "name": "Government Funding for the Arts",
+   "sha256": "8206073406ba80ea1e2dd8d89238fde22ad8496badec791890bd08138577247f"
+  },
+  {
+   "name": "Youth Crime and Solutions",
+   "sha256": "516d4b1bb967a92ac8712f8910b3395db2d3da8b05ade9514e9e36fb0c120489"
+  },
+  {
+   "name": "Prison vs. Rehabilitation",
+   "sha256": "633d80412518fb0bea89af49e92fb940b0b80dbd8e819aff1be7a092ef9b9adf"
+  },
+  {
+   "name": "Dịch Câu - Môi Trường & Khí Hậu",
+   "sha256": "8f63abfc424f2de70908089fc4c8cab3e0ebcee90d3042f30597390f4574a9d3"
+  },
+  {
+   "name": "Dịch Câu - Công Nghệ & Truyền Thông",
+   "sha256": "31f266a6427c95f93847f0dc16e09a47bb498c110b0c05b4b591e817ffd3dabe"
+  },
+  {
+   "name": "Dịch Câu - Giáo Dục & Thanh Niên",
+   "sha256": "42d4ae60fcfd34feda32ddc4dd2a9a524cc330fcccd7cbe6d0581b501d1d5ffc"
+  },
+  {
+   "name": "Dịch Câu - Sức Khỏe & Đô Thị Hóa",
+   "sha256": "eddee40bc31156b85dc45071fc24b151870ad92bffde5129246c460b31fa867f"
+  },
+  {
+   "name": "Dịch Câu - Kinh Tế & Toàn Cầu Hóa",
+   "sha256": "dfc252570c355dfe309f34f9b2ab43e4403d360b2b455665879ca2af94a447a6"
+  }
+ ],
+ "conclusion": [
+  {
+   "text": "",
+   "agree": [
+    {
+     "ok": false,
+     "label": "Mở bằng In conclusion / To sum up"
+    },
+    {
+     "ok": false,
+     "label": "2–3 câu · 0 từ"
+    },
+    {
+     "ok": false,
+     "label": "Nêu ý kiến của bạn"
+    },
+    {
+     "ok": false,
+     "bonus": true,
+     "label": "Câu điều kiện loại 1/2"
+    }
+   ],
+   "causeSolution": [
+    {
+     "ok": false,
+     "label": "Mở bằng In conclusion / To sum up"
+    },
+    {
+     "ok": false,
+     "label": "2–3 câu · 0 từ"
+    },
+    {
+     "ok": false,
+     "bonus": true,
+     "label": "Câu điều kiện loại 1/2"
+    }
+   ]
+  },
+  {
+   "text": "In conclusion, I believe that remote work is beneficial. If companies invest, employees will benefit.",
+   "agree": [
+    {
+     "ok": true,
+     "label": "Mở bằng In conclusion / To sum up"
+    },
+    {
+     "ok": false,
+     "label": "2–3 câu · 15 từ"
+    },
+    {
+     "ok": true,
+     "label": "Nêu ý kiến của bạn"
+    },
+    {
+     "ok": true,
+     "bonus": true,
+     "label": "Câu điều kiện loại 1"
+    }
+   ],
+   "causeSolution": [
+    {
+     "ok": true,
+     "label": "Mở bằng In conclusion / To sum up"
+    },
+    {
+     "ok": false,
+     "label": "2–3 câu · 15 từ"
+    },
+    {
+     "ok": true,
+     "bonus": true,
+     "label": "Câu điều kiện loại 1"
+    }
+   ]
+  },
+  {
+   "text": "To sum up, both views have merit. Were governments to act, cities would be cleaner.",
+   "agree": [
+    {
+     "ok": true,
+     "label": "Mở bằng In conclusion / To sum up"
+    },
+    {
+     "ok": false,
+     "label": "2–3 câu · 15 từ"
+    },
+    {
+     "ok": false,
+     "label": "Nêu ý kiến của bạn"
+    },
+    {
+     "ok": true,
+     "bonus": true,
+     "label": "Câu điều kiện loại 2"
+    }
+   ],
+   "causeSolution": [
+    {
+     "ok": true,
+     "label": "Mở bằng In conclusion / To sum up"
+    },
+    {
+     "ok": false,
+     "label": "2–3 câu · 15 từ"
+    },
+    {
+     "ok": true,
+     "bonus": true,
+     "label": "Câu điều kiện loại 2"
+    }
+   ]
+  },
+  {
+   "text": "Overall, it would have been better. Personally, I think so.",
+   "agree": [
+    {
+     "ok": true,
+     "label": "Mở bằng In conclusion / To sum up"
+    },
+    {
+     "ok": false,
+     "label": "2–3 câu · 10 từ"
+    },
+    {
+     "ok": true,
+     "label": "Nêu ý kiến của bạn"
+    },
+    {
+     "ok": false,
+     "bonus": true,
+     "label": "Câu điều kiện loại 1/2"
+    }
+   ],
+   "causeSolution": [
+    {
+     "ok": true,
+     "label": "Mở bằng In conclusion / To sum up"
+    },
+    {
+     "ok": false,
+     "label": "2–3 câu · 10 từ"
+    },
+    {
+     "ok": false,
+     "bonus": true,
+     "label": "Câu điều kiện loại 1/2"
+    }
+   ]
+  }
+ ],
+ "guides": [
+  {
+   "typeId": "type01",
+   "chains": [
+    {
+     "label": "",
+     "steps": [
+      "IDEA",
+      "BECAUSE (tại sao)",
+      "RESULT (dẫn đến gì)",
+      "EXAMPLE (ví dụ cụ thể)"
+     ],
+     "note": ""
+    }
+   ],
+   "body1Html": "<span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>One of the most significant advantages of living close to one’s parents is that it provides substantial practical and emotional support.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>To begin with, this arrangement enables individuals to receive assistance with childcare, thereby improving work–life balance.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>Grandparents often help look after young children, allowing parents to maintain full-time employment or reduce financial pressure.</span> <span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>In addition, sharing a household can contribute to stronger family bonds, which plays a crucial role in fostering emotional stability.</span> <span class=\"t2-role r-ex\"><sup class=\"t2-role-n\">4</sup>For example, children who grow up in extended families may benefit from greater affection, guidance, and a stronger sense of cultural identity.</span> "
+  },
+  {
+   "typeId": "type02",
+   "chains": [
+    {
+     "label": "",
+     "steps": [
+      "VIEW",
+      "WHY? (tại sao họ nghĩ vậy)",
+      "RESULT",
+      "EXAMPLE"
+     ],
+     "note": ""
+    }
+   ],
+   "body1Html": "<span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>There are several convincing reasons why some people support organising international car-free days.</span> <span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>One major reason is that removing vehicles from the road directly lowers harmful gas emissions.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>This is largely because road transport accounts for a substantial share of urban air pollution.</span> <span class=\"t2-role r-result\"><sup class=\"t2-role-n\">3</sup>As a result, cities may experience clearer skies and measurable improvements in public health, even if only for a single day.</span> <span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>Furthermore, such initiatives often promote cycling, walking and public transport, which helps foster long-term behavioural change.</span> "
+  },
+  {
+   "typeId": "type03",
+   "chains": [
+    {
+     "label": "CAUSES",
+     "steps": [
+      "CAUSE",
+      "WHY?",
+      "RESULT",
+      "EXAMPLE"
+     ],
+     "note": ""
+    },
+    {
+     "label": "SOLUTIONS",
+     "steps": [
+      "SOLUTION",
+      "HOW IT HELPS",
+      "RESULT"
+     ],
+     "note": ""
+    }
+   ],
+   "body1Html": "<span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>There are several underlying factors contributing to this decline.</span> <span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>One of the primary reasons is the pervasive influence of technology on everyday routines.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>This can largely be attributed to the fact that people can now work, shop and socialise without leaving their homes.</span> <span class=\"t2-role r-ex\"><sup class=\"t2-role-n\">4</sup>For instance, in cities such as Ho Chi Minh City, delivery applications allow residents to obtain meals, groceries and medicine without walking further than their front door.</span> <span class=\"t2-role r-result\"><sup class=\"t2-role-n\">3</sup>This suggests that convenience has quietly replaced movement in daily life.</span> <span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>Another significant contributor is the length of the modern working day.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>Unlike in the past, when manual labour was common, most jobs today are sedentary and leave employees exhausted by the evening.</span> <span class=\"t2-role r-result\"><sup class=\"t2-role-n\">3</sup>If this pattern continues, rates of obesity and cardiovascular disease are likely to rise sharply.</span> "
+  },
+  {
+   "typeId": "type04",
+   "chains": [
+    {
+     "label": "EFFECTS",
+     "steps": [
+      "EFFECT",
+      "WHY?",
+      "RESULT",
+      "EXAMPLE"
+     ],
+     "note": ""
+    },
+    {
+     "label": "SOLUTIONS",
+     "steps": [
+      "SOLUTION",
+      "HOW?",
+      "RESULT"
+     ],
+     "note": ""
+    }
+   ],
+   "body1Html": "<span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>Two particularly alarming effects of sleep deprivation stand out.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>To begin with, reduced cognitive performance is a major concern.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>This is largely because the brain consolidates memory and restores attention during deep sleep, so when rest is cut short, concentration and decision-making decline noticeably.</span> <span class=\"t2-role r-result\"><sup class=\"t2-role-n\">3</sup>If this situation continues over months, it may lead to poor academic results and costly errors at work.</span> <span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>Another significant impact is on physical health.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>Numerous medical studies have linked long-term sleep deprivation to obesity, cardiovascular disease and weakened immunity.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>Over time, this places considerable pressure on public healthcare systems.</span> "
+  },
+  {
+   "typeId": "type05",
+   "chains": [
+    {
+     "label": "CAUSES",
+     "steps": [
+      "CAUSE",
+      "WHY?",
+      "EFFECT",
+      "EXAMPLE"
+     ],
+     "note": ""
+    },
+    {
+     "label": "EFFECTS",
+     "steps": [
+      "EFFECT",
+      "WHY?",
+      "RESULT",
+      "EXAMPLE"
+     ],
+     "note": "Câu mở đầu Body 2 nên nhắc lại nguyên nhân: \"These developments have had a marked effect on...\" — ghi điểm Coherence rất tốt."
+    }
+   ],
+   "body1Html": "<span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>The causes of this decline are both complex and multifaceted.</span> <span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>One primary factor is the sheer availability of digital entertainment, which competes directly for people’s limited free time.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>There is little doubt that a smartphone offers instant access to videos, games and social media, making it a far easier choice than a three-hundred-page novel at the end of a long day.</span> <span class=\"t2-role r-ex\"><sup class=\"t2-role-n\">4</sup>For example, a commuter in Hanoi who once carried a paperback now scrolls through short videos for the same twenty minutes.</span> <span class=\"t2-role r-ex\"><sup class=\"t2-role-n\">4</sup>Not only does this convenience displace reading, but it also gradually reshapes what people expect from entertainment: speed, novelty and constant stimulation.</span> <span class=\"t2-role r-ex\"><sup class=\"t2-role-n\">4</sup>A second contributing factor is the intensity of modern working and studying schedules, which leaves many adults with little mental energy for sustained concentration.</span> "
+  },
+  {
+   "typeId": "type06",
+   "chains": [
+    {
+     "label": "",
+     "steps": [
+      "REASON",
+      "BECAUSE",
+      "RESULT",
+      "EXAMPLE"
+     ],
+     "note": "Đồng ý một phần: Body 1 \"While it is true that (opposing point)...\", Body 2 \"However, I believe that (your main position)...\"."
+    }
+   ],
+   "body1Html": "<span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>One compelling reason for this position is that a large number of readers continue to value the tangible experience that physical books provide.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>This can be attributed to the fact that printed pages create a focused, distraction-free environment which screens rarely replicate.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>Many readers find that they retain information more effectively from paper, thereby reinforcing the view that print serves a purpose beyond nostalgia.</span> <span class=\"t2-role r-ex\"><sup class=\"t2-role-n\">4</sup>For instance, many universities still require students to work from printed course readers during examinations precisely because concentration is easier to sustain.</span> "
+  },
+  {
+   "typeId": "type07",
+   "chains": [
+    {
+     "label": "BODY 1",
+     "steps": [
+      "REASON",
+      "WHY?",
+      "RESULT",
+      "EXAMPLE"
+     ],
+     "note": ""
+    },
+    {
+     "label": "BODY 2",
+     "steps": [
+      "ADMIT",
+      "EXPLAIN",
+      "HOWEVER",
+      "LẬP TRƯỜNG"
+     ],
+     "note": ""
+    }
+   ],
+   "body1Html": "<span class=\"t2-role r-main\"><sup class=\"t2-role-n\">1</sup>The most compelling reason for regarding this trend as positive lies in the flexibility it grants employees.</span> <span class=\"t2-role r-why\"><sup class=\"t2-role-n\">2</sup>This is largely because staff are judged on output rather than on hours spent at a desk, which allows them to arrange work around family commitments.</span> <span class=\"t2-role r-result\"><sup class=\"t2-role-n\">3</sup>Consequently, many employees regain the two hours a day once lost to commuting, thereby improving both their productivity and their relationships at home.</span> <span class=\"t2-role r-result\"><sup class=\"t2-role-n\">3</sup>A clear illustration of this can be seen in large Vietnamese cities, where a worker living in an outer district may spend three hours a day travelling to and from a central office.</span> <span class=\"t2-role r-result\"><sup class=\"t2-role-n\">3</sup>A further consideration is the environmental benefit: fewer daily journeys mean lower emissions and less strain on transport infrastructure, which has the potential to reshape city planning in the long term.</span> "
+  }
+ ],
+ "gate": [
+  {
+   "total": 0,
+   "right": 0,
+   "legacy": false,
+   "progress": {
+    "total": 0,
+    "translated": 0,
+    "correct": 0,
+    "pct": 100,
+    "passed": true,
+    "need": 0,
+    "legacy": false
+   },
+   "message": "Cần đúng ≥ 70% ở bước 3 · đang 0/0 câu, thiếu 0 câu."
+  },
+  {
+   "total": 20,
+   "right": 13,
+   "legacy": false,
+   "progress": {
+    "total": 20,
+    "translated": 20,
+    "correct": 13,
+    "pct": 65,
+    "passed": false,
+    "need": 1,
+    "legacy": false
+   },
+   "message": "Cần đúng ≥ 70% ở bước 3 · đang 13/20 câu, thiếu 1 câu."
+  },
+  {
+   "total": 20,
+   "right": 14,
+   "legacy": true,
+   "progress": {
+    "total": 20,
+    "translated": 20,
+    "correct": 14,
+    "pct": 70,
+    "passed": true,
+    "need": 0,
+    "legacy": false
+   },
+   "message": "Cần đúng ≥ 70% ở bước 3 · đang 14/20 câu, thiếu 0 câu."
+  },
+  {
+   "total": 10,
+   "right": 10,
+   "legacy": true,
+   "progress": {
+    "total": 10,
+    "translated": 10,
+    "correct": 10,
+    "pct": 100,
+    "passed": true,
+    "need": 0,
+    "legacy": false
+   },
+   "message": "Cần đúng ≥ 70% ở bước 3 · đang 10/10 câu, thiếu 0 câu."
+  }
+ ]
+}
