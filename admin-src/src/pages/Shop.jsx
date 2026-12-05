@@ -170,7 +170,7 @@ export default function Shop() {
       <PageHeader
         title={tab === 'board' ? 'Bảng xếp hạng' : 'Cửa hàng lửa 🔥'}
         subtitle="“Nền kinh tế lửa” của học sinh: chuỗi 🔥, ví lửa, vật phẩm, linh thú, trận đấu — và phần quản lý: giá, sự kiện giảm giá, quà thật đổi bằng 🔥."
-        actions={<a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/${tab === 'board' ? 'vocab-leaderboard.html' : 'shop.html'}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
+        actions={<a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/app/${tab === 'board' ? 'leaderboard' : 'shop'}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
       />
       <div className="kpi-grid" style={{ marginBottom: 16 }}>
         <StatCard label="Học sinh có lửa / linh thú" value={st?.players} icon="🔥" tone="red" loading={loading} />

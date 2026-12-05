@@ -16,10 +16,10 @@ import SearchMatch from '../utils/searchMatch';
 // the seed data files, so there's no block editor here.
 
 const STUDENT_URL = {
-  reading:   key => `/reading.html?mode=tips&tip=${encodeURIComponent(key)}`,
-  listening: key => `/listening.html?mode=tips&tip=${encodeURIComponent(key)}`,
-  writing:   key => `/writing.html?view=writing-tips&tip=${encodeURIComponent(key)}`,
-  speaking:  key => `/speaking.html?tab=speaking-tips&tip=${encodeURIComponent(key)}`,
+  reading:   key => `/app/reading?mode=tips&tip=${encodeURIComponent(key)}`,
+  listening: key => `/app/listening?mode=tips&tip=${encodeURIComponent(key)}`,
+  writing:   key => `/app/writing?view=writing-tips&tip=${encodeURIComponent(key)}`,
+  speaking:  key => `/app/speaking?tab=speaking-tips&tip=${encodeURIComponent(key)}`,
 };
 
 function PreviewModal({ skill, tip, onClose }) {

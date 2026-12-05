@@ -375,13 +375,13 @@
      "kind": "grammar",
      "title": "Countable vs Uncountable",
      "note": "some, any, much, many",
-     "url": "/essential-grammar.html?lesson=countable-uncountable"
+     "url": "/app/essential-grammar?lesson=countable-uncountable"
     },
     {
      "kind": "grammar",
      "title": "Articles (a / an / the)",
      "note": "khi nào bỏ \"the\"",
-     "url": "/essential-grammar.html?lesson=articles"
+     "url": "/app/essential-grammar?lesson=articles"
     }
    ]
   },

@@ -395,13 +395,13 @@
      "kind": "grammar",
      "title": "Countable vs Uncountable",
      "note": "a/an, some/any, much/many/a lot of",
-     "url": "/essential-grammar.html?lesson=countable-uncountable"
+     "url": "/app/essential-grammar?lesson=countable-uncountable"
     },
     {
      "kind": "grammar",
      "title": "Articles (a / an / the)",
      "note": "mạo từ",
-     "url": "/essential-grammar.html?lesson=articles"
+     "url": "/app/essential-grammar?lesson=articles"
     }
    ]
   },

@@ -13,6 +13,7 @@
  *      E2E_FRONTEND=<dir> serves another build, E2E_SHOTS=<dir> saves screenshots.
  */
 const { test, expect } = require('@playwright/test');
+const { send404 } = require('./helpers/render404');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -35,7 +36,7 @@ test.beforeAll(async () => {
     if (p.endsWith('/')) p += 'index.html';
     if (p.startsWith('/app/') && !p.startsWith('/app/assets/')) p = '/app/index.html';
     const file = path.join(FRONTEND, p);
-    if (!file.startsWith(FRONTEND) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    if (!file.startsWith(FRONTEND) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { send404(res); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
@@ -254,7 +255,7 @@ test.describe('inside the React app', () => {
   test('the menu opens the page in place and marks it; the table of contents scrolls without leaving', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await open(page, '/app/tuition');
-    await page.locator('#debtBanner').waitFor();
+    await page.locator('#debtBanner, #emptyState').first().waitFor(); // no fees → only the empty state
     await page.evaluate(() => { window.__sameDocument = true; });
     const link = page.locator(`.nav-dropdown a[href="${APP}"]`).first();
     await expect(link).toHaveCount(1);

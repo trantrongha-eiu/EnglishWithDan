@@ -142,7 +142,7 @@ function buildUnit(lv, u) {
     }
     if (linkSpecs.length) {
       lesson.practiceLinks = linkSpecs.map((p) => {
-        if (p.grammar) return { kind: 'grammar', title: p.title, note: p.note || '', url: '/essential-grammar.html?lesson=' + p.grammar };
+        if (p.grammar) return { kind: 'grammar', title: p.title, note: p.note || '', url: '/app/essential-grammar?lesson=' + p.grammar };
         return { ref: p.ref, kind: p.ref.split(':')[0], title: p.title, note: p.note || '', step: p.step };
       });
     }

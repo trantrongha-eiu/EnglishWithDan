@@ -12,6 +12,7 @@
  *      E2E_FRONTEND=<dir> serves another build, E2E_SHOTS=<dir> saves screenshots.
  */
 const { test, expect } = require('@playwright/test');
+const { send404 } = require('./helpers/render404');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -80,7 +81,7 @@ test.beforeAll(async () => {
     if (p.startsWith('/app/') && !p.startsWith('/app/assets/')) p = '/app/index.html';
     const file = path.join(FRONTEND, p);
     if (!file.startsWith(FRONTEND) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.writeHead(404); res.end('not found'); return;
+      send404(res); return;
     }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
@@ -420,7 +421,7 @@ async function open(page, url, state = makeState()) {
     }
     if (p === '/goals') { state.goalCalls = (state.goalCalls || 0) + 1; return json({ success: true, goal: state.goal }); }
     if (p === '/goals/ai-plan') { state.aiCalls = (state.aiCalls || 0) + 1; return json({ success: true, aiPlan: 'Tuần đầu ôn từ vựng.\n\nTuần sau luyện đề.' }); }
-    if (p === '/learning/today') return json({ success: true, hasGoal: true, hasPlan: true, isStudyDay: true, totalMinutes: 30, sessions: [{ category: 'reading', minutes: 30, reason: 'Điểm yếu nhất', action: 'Luyện Reading', practiceUrl: 'reading.html' }] });
+    if (p === '/learning/today') return json({ success: true, hasGoal: true, hasPlan: true, isStudyDay: true, totalMinutes: 30, sessions: [{ category: 'reading', minutes: 30, reason: 'Điểm yếu nhất', action: 'Luyện Reading', practiceUrl: '/app/reading' }] });
     if (p === '/study-plan/current') return json({ success: true, hasPlan: true, weekStart: '2026-11-16', weekEnd: '2026-11-22', totalMinutes: 60, scheduledMinutes: 30, allocation: [{ category: 'reading', minutes: 30 }], sessions: [{ day: 'mon', date: '2026-11-16', totalMinutes: 30, items: [{ category: 'reading', reason: 'Điểm yếu', minutes: 30 }] }] });
     if (p === '/shop/gift-recipients') return json({ success: true, users: [{ _id: 'u9', name: 'Giang', username: 'giang' }] });
     if (p === '/shop/feed') return json({ success: true, feed: [], announce: [] });
@@ -2324,7 +2325,7 @@ test.describe('inside the React app', () => {
     await expect(page.locator('#f-target')).toHaveValue('8');
     await expect(page.locator('#f-target option:checked')).toContainText('8.0');
     await expect(page.locator('#ai-plan-content p')).toHaveCount(2);
-    await expect(page.locator('.today-start-btn')).toHaveAttribute('href', 'reading.html');
+    await expect(page.locator('.today-start-btn')).toHaveAttribute('href', '/app/reading');
     await expect(page.locator('#plan-content .goal-hint.warn')).toContainText('30/60');
     await expect(page.locator('#summary-stats .goal-stat')).toHaveCount(6);
     await expect(page.locator('#schedule-hint')).toContainText('2 ngày × 60 phút = 120 phút/tuần');

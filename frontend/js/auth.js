@@ -29,6 +29,7 @@
   // Every route of the React app is one private page, whatever its last segment
   // (but /app/entrance-test is Test đầu vào, open to visitors).
   const currentPage = /^\/app\/entrance-test(\.html)?\/?$/.test(window.location.pathname) ? 'entrance-test.html'
+    : /^\/app\/parent(\.html)?\/?$/.test(window.location.pathname) ? 'parent.html'
     : /^\/app(\/|$)/.test(window.location.pathname) ? 'app.html'
     : (window.location.pathname.replace(/\/+$/, '').split('/').pop() || 'index.html').replace(/^[^.]+$/, '$&.html');
 
@@ -67,7 +68,7 @@
   // ── Parent (phụ huynh): parent.html is their whole site — the API refuses
   // a parent token everywhere else (middleware/auth.js PARENT_ALLOWED). ──
   if (user && user.role === 'parent' && !isPublic && currentPage !== 'parent.html') {
-    window.location.replace('/parent.html');
+    window.location.replace('/app/parent.html');
     return;
   }
 

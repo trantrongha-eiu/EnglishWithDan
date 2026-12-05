@@ -152,7 +152,7 @@ export default function Sidebar({ mobileOpen, onClose, compact, onToggleCompact 
         <div className="sidebar-bottom">
           {/* Full page load (not a router Link): the student site lives outside /admin/. */}
           <a
-            href="/dashboard.html"
+            href="/app/dashboard"
             className="sidebar-student-btn"
             title="Mở giao diện học sinh để luyện tập"
           >

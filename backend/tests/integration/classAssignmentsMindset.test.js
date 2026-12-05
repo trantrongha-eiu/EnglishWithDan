@@ -24,9 +24,9 @@ async function mindsetLesson() {
   const lesson = await WT1Lesson.create({
     code: 'M1-U03-L2', moduleCode: 'M1-U03', order: 2, title: '📖 Reading: multiple-choice questions', published: true,
     practiceLinks: [
-      { kind: 'reading', title: 'Globalisation (Ex. 4, 7)', url: `/reading.html?passageId=${passage._id}&category=passage1&exam=practice`, step: 1 },
-      { kind: 'listening', title: 'A talk (Ex. 9)', url: `/listening.html?sectionId=${section._id}&exam=practice`, step: 2 },
-      { kind: 'grammar', title: 'Present Perfect', url: '/essential-grammar.html?lesson=present-perfect' },
+      { kind: 'reading', title: 'Globalisation (Ex. 4, 7)', url: `/app/reading?passageId=${passage._id}&category=passage1&exam=practice`, step: 1 },
+      { kind: 'listening', title: 'A talk (Ex. 9)', url: `/app/listening?sectionId=${section._id}&exam=practice`, step: 2 },
+      { kind: 'grammar', title: 'Present Perfect', url: '/app/essential-grammar?lesson=present-perfect' },
     ],
   });
   await WT1Exercise.create({ code: 'M1-U03-L2-E01', lessonCode: 'M1-U03-L2', type: 'mcq', title: 'Which paragraph? (Ex. 4)', published: true });

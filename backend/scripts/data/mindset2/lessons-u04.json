@@ -381,19 +381,19 @@
      "kind": "grammar",
      "title": "Past Simple",
      "note": "đã kết thúc",
-     "url": "/essential-grammar.html?lesson=past-simple"
+     "url": "/app/essential-grammar?lesson=past-simple"
     },
     {
      "kind": "grammar",
      "title": "Present Perfect",
      "note": "liên hệ với hiện tại",
-     "url": "/essential-grammar.html?lesson=present-perfect"
+     "url": "/app/essential-grammar?lesson=present-perfect"
     },
     {
      "kind": "grammar",
      "title": "Present Perfect Continuous",
      "note": "kéo dài đến nay",
-     "url": "/essential-grammar.html?lesson=present-perfect-continuous"
+     "url": "/app/essential-grammar?lesson=present-perfect-continuous"
     }
    ]
   },

@@ -12,14 +12,15 @@ const ReadingPracticeAttempt = require('../models/ReadingPracticeAttempt');
 const ListeningPracticeAttempt = require('../models/ListeningPracticeAttempt');
 const { COUNTABLE_ATTEMPT } = require('./attemptVisibility');
 
-// practiceLinks[] → [{ kind: 'reading'|'listening', id }] (grammar / other links skipped)
+// practiceLinks[] → [{ kind: 'reading'|'listening', id }] (grammar / other links skipped).
+// Seeded links are /app/reading?… now; rows seeded before 2026-12-05 still say /reading.html?…
 function practiceRefs(links) {
   const out = [];
   for (const p of links || []) {
     const url = String((p && p.url) || '');
-    let m = /^\/reading\.html\?(?:.*&)?passageId=([a-f0-9]{24})/i.exec(url);
+    let m = /^\/(?:app\/reading|reading\.html)\?(?:.*&)?passageId=([a-f0-9]{24})/i.exec(url);
     if (m) { out.push({ kind: 'reading', id: m[1] }); continue; }
-    m = /^\/listening\.html\?(?:.*&)?sectionId=([a-f0-9]{24})/i.exec(url);
+    m = /^\/(?:app\/listening|listening\.html)\?(?:.*&)?sectionId=([a-f0-9]{24})/i.exec(url);
     if (m) out.push({ kind: 'listening', id: m[1] });
   }
   return out;

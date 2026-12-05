@@ -3,26 +3,26 @@ import { studentPathFor, mockBundleUrls } from './assignmentLinks';
 
 describe('studentPathFor', () => {
   it('links id-keyed resources by resourceId', () => {
-    expect(studentPathFor({ resourceType: 'listening_gapfill', resourceId: 'abc' })).toBe('/listening.html?gapfillId=abc');
-    expect(studentPathFor({ resourceType: 'task2_practice', resourceId: 'abc' })).toBe('/writing.html?taskType=2&taskId=abc');
+    expect(studentPathFor({ resourceType: 'listening_gapfill', resourceId: 'abc' })).toBe('/app/listening?gapfillId=abc');
+    expect(studentPathFor({ resourceType: 'task2_practice', resourceId: 'abc' })).toBe('/app/writing?taskType=2&taskId=abc');
   });
 
   it('uses resourceCode for code/week-keyed pages', () => {
-    expect(studentPathFor({ resourceType: 'speaking_course_lesson', resourceId: 'x', resourceCode: 'SPK-A' })).toBe('/speaking-course.html?lesson=SPK-A');
-    expect(studentPathFor({ resourceType: 'task2', resourceId: 'x', resourceCode: '9' })).toBe('/task2-practice.html?week=9&topicId=x');
-    expect(studentPathFor({ resourceType: 'speaking_part2', resourceId: 'x', resourceCode: 'places' })).toBe('/speaking-part2.html?story=places');
-    expect(studentPathFor({ resourceType: 'task1_grammar_set2', resourceId: 'x', resourceCode: 'comparison' })).toBe('/task1-practice.html?skill=comparison&set=set2');
-    expect(studentPathFor({ resourceType: 'task1_grammar', resourceId: 'x', resourceCode: 'comparison' })).toBe('/task1-practice.html?skill=comparison');
+    expect(studentPathFor({ resourceType: 'speaking_course_lesson', resourceId: 'x', resourceCode: 'SPK-A' })).toBe('/app/speaking-course?lesson=SPK-A');
+    expect(studentPathFor({ resourceType: 'task2', resourceId: 'x', resourceCode: '9' })).toBe('/app/task2-practice?week=9&topicId=x');
+    expect(studentPathFor({ resourceType: 'speaking_part2', resourceId: 'x', resourceCode: 'places' })).toBe('/app/speaking-part2?story=places');
+    expect(studentPathFor({ resourceType: 'task1_grammar_set2', resourceId: 'x', resourceCode: 'comparison' })).toBe('/app/task1-practice?skill=comparison&set=set2');
+    expect(studentPathFor({ resourceType: 'task1_grammar', resourceId: 'x', resourceCode: 'comparison' })).toBe('/app/task1-practice?skill=comparison');
   });
 
   it('falls back to a catalog row _id (editor picker)', () => {
-    expect(studentPathFor({ resourceType: 'speaking', _id: 'q1' })).toBe('/speaking.html?questionId=q1');
-    expect(studentPathFor({ resourceType: 'speaking_topic', _id: 'q1' })).toBe('/speaking.html?topicSet=q1');
+    expect(studentPathFor({ resourceType: 'speaking', _id: 'q1' })).toBe('/app/speaking?questionId=q1');
+    expect(studentPathFor({ resourceType: 'speaking_topic', _id: 'q1' })).toBe('/app/speaking?topicSet=q1');
   });
 
   it('adds the assigned passages/sections of a full test', () => {
-    expect(studentPathFor({ resourceType: 'listening_test', resourceId: 't', parts: [1, 2, 4] })).toBe('/listening.html?testId=t&parts=1,2,4');
-    expect(studentPathFor({ resourceType: 'reading_test', resourceId: 't', parts: [] })).toBe('/reading.html?testId=t');
+    expect(studentPathFor({ resourceType: 'listening_test', resourceId: 't', parts: [1, 2, 4] })).toBe('/app/listening?testId=t&parts=1,2,4');
+    expect(studentPathFor({ resourceType: 'reading_test', resourceId: 't', parts: [] })).toBe('/app/reading?testId=t');
   });
 
   it('returns null for unknown types', () => {
@@ -33,9 +33,9 @@ describe('studentPathFor', () => {
 describe('mockBundleUrls', () => {
   it('links each skill of a fixed bundle', () => {
     const u = mockBundleUrls({ listeningTestId: 'l', readingTestId: 'r', writingExamId: 'w', speakingQuestionId: 's' });
-    expect(u.listeningTestId).toMatch(/\/listening\.html\?testId=l$/);
-    expect(u.writingExamId).toMatch(/\/writing\.html\?examId=w$/);
-    expect(u.speakingQuestionId).toMatch(/\/speaking\.html\?questionId=s$/);
+    expect(u.listeningTestId).toMatch(/\/app\/listening\?testId=l$/);
+    expect(u.writingExamId).toMatch(/\/app\/writing\?examId=w$/);
+    expect(u.speakingQuestionId).toMatch(/\/app\/speaking\?questionId=s$/);
   });
 
   it('carries the picked Listening sections / Reading passages', () => {

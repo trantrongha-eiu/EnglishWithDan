@@ -171,7 +171,7 @@ for (const [name, cfg] of Object.entries(PARENT_PAGES)) {
   }
 }
 
-test('parent: the address stays /parent.html, the old page forwards', async ({ page }) => {
+test('parent: the address stays /parent.html (the host serves /app/parent.html there)', async ({ page }) => {
   const { errors } = await open(page, '/parent.html');
   await page.locator('.ph-child-name').waitFor();
   expect(new URL(page.url()).pathname).toBe('/parent.html');

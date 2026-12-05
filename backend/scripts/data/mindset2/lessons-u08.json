@@ -352,13 +352,13 @@
      "kind": "grammar",
      "title": "First Conditional",
      "note": "có thể xảy ra",
-     "url": "/essential-grammar.html?lesson=first-conditional"
+     "url": "/app/essential-grammar?lesson=first-conditional"
     },
     {
      "kind": "grammar",
      "title": "Second Conditional",
      "note": "giả định",
-     "url": "/essential-grammar.html?lesson=second-conditional"
+     "url": "/app/essential-grammar?lesson=second-conditional"
     }
    ]
   },

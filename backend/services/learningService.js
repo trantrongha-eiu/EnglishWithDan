@@ -94,7 +94,7 @@ async function getTodayLearning(userId) {
       reason: item.reason,
       recommendationType: item.recommendationType || null,
       practiceType: item.category,
-      practiceUrl: item.action?.href || 'dashboard.html',
+      practiceUrl: item.action?.href || '/app/dashboard',
     })),
     goal: plan.goal,
   };

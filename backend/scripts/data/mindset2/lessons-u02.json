@@ -360,13 +360,13 @@
      "kind": "grammar",
      "title": "Past Simple",
      "note": "hành động ngắn, đã xong",
-     "url": "/essential-grammar.html?lesson=past-simple"
+     "url": "/app/essential-grammar?lesson=past-simple"
     },
     {
      "kind": "grammar",
      "title": "Past Continuous",
      "note": "hành động nền đang diễn ra",
-     "url": "/essential-grammar.html?lesson=past-continuous"
+     "url": "/app/essential-grammar?lesson=past-continuous"
     }
    ]
   },

@@ -18,7 +18,7 @@ export default function NotFound() {
         </p>
         <div className="notfound-actions">
           <a href="/index.html" className="btn btn-primary"><i className="fas fa-house"></i> Về trang chủ</a>{' '}
-          <a href="/dashboard.html" className="btn btn-outline"><i className="fas fa-layer-group"></i> Vào học ngay</a>
+          <a href="/app/dashboard" className="btn btn-outline"><i className="fas fa-layer-group"></i> Vào học ngay</a>
         </div>
       </main>
 

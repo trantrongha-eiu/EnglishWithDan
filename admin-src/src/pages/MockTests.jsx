@@ -13,7 +13,7 @@ import ReviewGradeModal from './submissionReviews/ReviewGradeModal';
 // MockTestAttempt and never surfaced anywhere in the admin panel — this is
 // the read-only view of GET /api/admin/mock-tests. Deep-links into the
 // per-skill reviews point at the STUDENT site (same origin in production),
-// mirroring frontend/review-history.html's mock rows.
+// mirroring frontend/app/review-history's mock rows.
 
 const PAGE_SIZE = 20;
 
@@ -51,8 +51,8 @@ function overallBadge(b) {
 function SkillCell({ skill, step }) {
   const b = step ? step.band : null;
   const href =
-    skill === 'listening' && step && step.attemptId ? `/listening.html?review=${step.attemptId}`
-    : skill === 'reading' && step && step.attemptId ? `/reading.html?review=${step.attemptId}`
+    skill === 'listening' && step && step.attemptId ? `/app/listening?review=${step.attemptId}`
+    : skill === 'reading' && step && step.attemptId ? `/app/reading?review=${step.attemptId}`
     : null;
   const manualMark = step && step.manual
     ? <span title="Điểm giáo viên nhập tay" style={{ fontSize: 10, color: 'var(--accent2)' }}> ✎</span>

@@ -420,13 +420,13 @@
      "kind": "grammar",
      "title": "Present Simple",
      "note": "bài giảng + bài luyện chia động từ, câu phủ định và câu hỏi",
-     "url": "/essential-grammar.html?lesson=present-simple"
+     "url": "/app/essential-grammar?lesson=present-simple"
     },
     {
      "kind": "grammar",
      "title": "Câu S + V cơ bản",
      "note": "viết câu hoàn chỉnh chủ ngữ + động từ (nền tảng cho phần Writing)",
-     "url": "/essential-grammar.html?lesson=sb-subject-verb"
+     "url": "/app/essential-grammar?lesson=sb-subject-verb"
     }
    ]
   },

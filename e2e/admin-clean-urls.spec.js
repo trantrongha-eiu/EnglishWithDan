@@ -7,6 +7,7 @@
  * Run: npm run test:e2e -- admin-clean-urls
  */
 const { test, expect } = require('@playwright/test');
+const { send404 } = require('./helpers/render404');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -24,7 +25,7 @@ test.beforeAll(async () => {
     if (p.endsWith('/')) p += 'index.html';
     if (p.startsWith('/admin/') && !p.startsWith('/admin/assets/')) p = '/admin/index.html';
     const file = path.join(FRONTEND, p);
-    if (!file.startsWith(FRONTEND) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    if (!file.startsWith(FRONTEND) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { send404(res); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });

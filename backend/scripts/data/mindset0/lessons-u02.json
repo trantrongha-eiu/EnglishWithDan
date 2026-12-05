@@ -394,19 +394,19 @@
      "kind": "grammar",
      "title": "Present Simple",
      "note": "khẳng định, phủ định (don't/doesn't), câu hỏi (Do/Does…?)",
-     "url": "/essential-grammar.html?lesson=present-simple"
+     "url": "/app/essential-grammar?lesson=present-simple"
     },
     {
      "kind": "grammar",
      "title": "Câu S + be + Adj/N",
      "note": "dùng \"be\" để mô tả: The bed is comfortable.",
-     "url": "/essential-grammar.html?lesson=sb-subject-be"
+     "url": "/app/essential-grammar?lesson=sb-subject-be"
     },
     {
      "kind": "grammar",
      "title": "Modal verbs (can)",
      "note": "can / can't + V nguyên mẫu",
-     "url": "/essential-grammar.html?lesson=modal-verbs"
+     "url": "/app/essential-grammar?lesson=modal-verbs"
     }
    ]
   },

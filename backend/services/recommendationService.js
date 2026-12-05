@@ -92,12 +92,12 @@ function buildVocabReviewCandidate(stats) {
     type: 'VOCAB_REVIEW',
     title: 'Ôn tập từ vựng',
     reason: `${n} từ đến hạn ôn tập.`,
-    // No standalone page for this action — it lives inside dashboard.html's
+    // No standalone page for this action — it lives inside /app/dashboard's
     // "Ôn tập hôm nay" flow (openReviewDueModal()). actionLevel is 'vocab-
     // review' rather than 'skill' since it isn't a generic skill page link.
     // label deliberately proposes the CAPPED session, not the full backlog
     // — see DEFAULT_SESSION_SIZE's comment above.
-    action: { label: `Ôn ${sessionSize} từ`, href: 'dashboard.html', actionLevel: 'vocab-review' },
+    action: { label: `Ôn ${sessionSize} từ`, href: '/app/dashboard', actionLevel: 'vocab-review' },
     metadata: { dueCount: n, recommendedSessionSize: sessionSize, sampleSize: n, confidence: 100, urgency, severity: 0 },
     score: scoreOf(TIER.VOCAB_REVIEW, { confidence: 100, urgency }),
   };
@@ -112,9 +112,9 @@ function buildVocabWeakCandidate(stats) {
     type: 'VOCAB_WEAK',
     title: 'Luyện từ hay sai',
     reason: `${n} từ trong sổ từ đã trả lời sai từ 3 lần trở lên.`,
-    // Lives inside dashboard.html's practiceWeakVocab() flow (GET
+    // Lives inside /app/dashboard's practiceWeakVocab() flow (GET
     // /vocabbook/weak), not a standalone page.
-    action: { label: `Luyện ${sessionSize} từ hay sai`, href: 'dashboard.html', actionLevel: 'vocab-weak' },
+    action: { label: `Luyện ${sessionSize} từ hay sai`, href: '/app/dashboard', actionLevel: 'vocab-weak' },
     metadata: { weakCount: n, recommendedSessionSize: sessionSize, sampleSize: n, confidence: 100, urgency: 0, severity },
     score: scoreOf(TIER.VOCAB_WEAK, { severity, confidence: 100 }),
   };
@@ -169,7 +169,7 @@ function buildGeneralReviewCandidate(hasAnyDataAtAll) {
       type: 'GENERAL_REVIEW',
       title: 'Bắt đầu luyện tập',
       reason: 'Làm vài bài luyện tập để nhận gợi ý riêng cho bạn.',
-      action: { label: 'Bắt đầu luyện', href: 'reading.html', actionLevel: 'skill' },
+      action: { label: 'Bắt đầu luyện', href: '/app/reading', actionLevel: 'skill' },
       metadata: { onboarding: true, sampleSize: 0, confidence: 0, urgency: 0, severity: 0 },
       score,
     };
@@ -178,7 +178,7 @@ function buildGeneralReviewCandidate(hasAnyDataAtAll) {
     type: 'GENERAL_REVIEW',
     title: 'Giữ các kỹ năng cân bằng',
     reason: 'Gần đây bạn không có điểm yếu nào nổi bật — tiếp tục luyện đều các kỹ năng nhé.',
-    action: { label: 'Luyện tập', href: 'dashboard.html', actionLevel: 'skill' },
+    action: { label: 'Luyện tập', href: '/app/dashboard', actionLevel: 'skill' },
     metadata: { onboarding: false, sampleSize: 0, confidence: 0, urgency: 0, severity: 0 },
     score,
   };
@@ -201,10 +201,10 @@ async function getRecommendations(userId) {
   const candidates = [
     buildVocabReviewCandidate(stats),
     buildVocabWeakCandidate(stats),
-    buildSkillTypeCandidate('READING_WEAK_TYPE', profile.reading[0], 'Reading', 'reading.html'),
-    buildSkillTypeCandidate('LISTENING_WEAK_TYPE', profile.listening[0], 'Listening', 'listening.html'),
-    buildCriterionCandidate('WRITING_WEAK_CRITERION', profile.writing, 'Writing', 'writing.html', WRITING_CRITERIA_LABELS),
-    buildCriterionCandidate('SPEAKING_WEAK_CRITERION', profile.speaking, 'Speaking', 'speaking.html', SPEAKING_CRITERIA_LABELS),
+    buildSkillTypeCandidate('READING_WEAK_TYPE', profile.reading[0], 'Reading', '/app/reading'),
+    buildSkillTypeCandidate('LISTENING_WEAK_TYPE', profile.listening[0], 'Listening', '/app/listening'),
+    buildCriterionCandidate('WRITING_WEAK_CRITERION', profile.writing, 'Writing', '/app/writing', WRITING_CRITERIA_LABELS),
+    buildCriterionCandidate('SPEAKING_WEAK_CRITERION', profile.speaking, 'Speaking', '/app/speaking', SPEAKING_CRITERIA_LABELS),
   ].filter(Boolean);
 
   candidates.sort((a, b) => b.score - a.score);

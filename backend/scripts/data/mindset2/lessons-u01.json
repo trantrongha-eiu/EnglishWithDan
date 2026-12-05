@@ -383,13 +383,13 @@
      "kind": "grammar",
      "title": "Present Simple",
      "note": "thói quen, sự thật, ý kiến",
-     "url": "/essential-grammar.html?lesson=present-simple"
+     "url": "/app/essential-grammar?lesson=present-simple"
     },
     {
      "kind": "grammar",
      "title": "Present Continuous",
      "note": "đang xảy ra, tạm thời",
-     "url": "/essential-grammar.html?lesson=present-continuous"
+     "url": "/app/essential-grammar?lesson=present-continuous"
     }
    ]
   },

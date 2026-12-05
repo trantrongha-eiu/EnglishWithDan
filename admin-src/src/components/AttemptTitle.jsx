@@ -9,16 +9,16 @@ import { isWt1Skill } from './SkillBadge';
 // history tab): the test name becomes the way in to what the student did.
 //  - Reading / Listening (full test + bài lẻ): the student's own review page
 //    on the main site, new tab — staff may open any student's attempt there
-//    (reading.html / listening.html ?review= / ?practiceReview=).
+//    (/app/reading / /app/listening ?review= / ?practiceReview=).
 //  - Writing / Speaking: the admin grading pages' ?viewAttempt= viewers.
 //  - WT1 courses: Wt1ReviewModal.
 //  - Everything else with saved answers: AttemptDetailModal.
 
 const SITE_REVIEW = {
-  'reading':            id => `/reading.html?review=${id}`,
-  'listening':          id => `/listening.html?review=${id}`,
-  'reading-practice':   id => `/reading.html?practiceReview=${id}`,
-  'listening-practice': id => `/listening.html?practiceReview=${id}`,
+  'reading':            id => `/app/reading?review=${id}`,
+  'listening':          id => `/app/listening?review=${id}`,
+  'reading-practice':   id => `/app/reading?practiceReview=${id}`,
+  'listening-practice': id => `/app/listening?practiceReview=${id}`,
 };
 const ADMIN_ROUTE = {
   'writing':  id => `/writing-grades?viewAttempt=${id}`,

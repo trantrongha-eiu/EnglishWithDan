@@ -172,11 +172,17 @@ were still answering 200 on ieltsthayha.com (`rndr-id` header, original
 clean-url-router only runs on a 404, so a stale file also wins over any
 router rule for its path.
 
-So **never just `git rm` a served file**:
+So **never just `git rm` a served file** without one of these:
 
-- **A page** (`*.html`) → replace it with a redirect stub (copy
-  `frontend/admin.html`: `noindex` + `location.replace()` to the page
-  that replaced it).
+- **A page** (`*.html`) → add its old address to `LEGACY` / `SAME` in
+  `frontend/js/shared/clean-url-router.js` (404.html's router), then delete
+  it and add its name to `RETIRED_PAGES` in
+  `frontend/tests/render-tombstones.test.js`. Render's stale copy (a
+  redirect stub, for every page retired so far) keeps answering until
+  Render drops it; after that the address falls to 404.html and the router
+  sends it to the same `/app/…` route. Every old static student page was
+  deleted this way on 2026-12-05; only the prerendered public/auth pages
+  and 404.html are left at the root.
 - **Anything else** (js/css/img/…) → truncate it to an empty file instead of
   deleting it (`: > frontend/js/old.js`) and add its path to the list in
   `frontend/tests/render-tombstones.test.js`, which checks every listed

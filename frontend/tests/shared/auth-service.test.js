@@ -291,10 +291,10 @@ describe('getPostLoginRedirect', () => {
     window.history.pushState({}, '', '/login.html' + qs);
   }
 
-  test('sends staff to /admin/ and students to dashboard.html when there is no ?next=', () => {
+  test('sends staff to /admin/ and students to /app/dashboard when there is no ?next=', () => {
     setSearch('');
     expect(window.AuthService.getPostLoginRedirect({ role: 'admin' })).toBe('/admin/');
-    expect(window.AuthService.getPostLoginRedirect({ role: 'student' })).toBe('/dashboard.html');
+    expect(window.AuthService.getPostLoginRedirect({ role: 'student' })).toBe('/app/dashboard');
   });
 
   test('honors a safe ?next= whose admin-ness matches the user role', () => {
@@ -304,12 +304,12 @@ describe('getPostLoginRedirect', () => {
 
   test('ignores ?next= when its admin-ness does NOT match the user role (student given an admin next)', () => {
     setSearch('?next=' + encodeURIComponent('/admin/#/students'));
-    expect(window.AuthService.getPostLoginRedirect({ role: 'student' })).toBe('/dashboard.html');
+    expect(window.AuthService.getPostLoginRedirect({ role: 'student' })).toBe('/app/dashboard');
   });
 
   test('ignores an unsafe ?next= (open-redirect attempt) and falls back to the default', () => {
     setSearch('?next=' + encodeURIComponent('https://evil.com'));
-    expect(window.AuthService.getPostLoginRedirect({ role: 'student' })).toBe('/dashboard.html');
+    expect(window.AuthService.getPostLoginRedirect({ role: 'student' })).toBe('/app/dashboard');
   });
 });
 

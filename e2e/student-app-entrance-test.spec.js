@@ -17,6 +17,7 @@
  * Run: npx playwright test e2e/student-app-entrance-test.spec.js --workers=1
  */
 const { test, expect } = require('@playwright/test');
+const { send404 } = require('./helpers/render404');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -56,7 +57,7 @@ function startStatic() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
       const file = resolveFile(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-      if (!file) { res.writeHead(404); res.end('not found'); return; }
+      if (!file) { send404(res); return; }
       res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
       fs.createReadStream(file).pipe(res);
     });

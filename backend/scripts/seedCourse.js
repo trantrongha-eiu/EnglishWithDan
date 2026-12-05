@@ -167,7 +167,7 @@ function tally(exercises) {
 const LESSON_OPTIONAL_FIELDS = ['vocabSave', 'practiceLinks', 'images'];
 
 // practiceLinks[].ref = 'reading:<courseRef>' | 'listening:<courseRef>' →
-// the reading.html / listening.html URL of the Passage / ListeningSection
+// the /app/reading / /app/listening URL of the Passage / ListeningSection
 // that scripts/seedMindsetMedia.js upserted under that courseRef.
 async function resolvePracticeLinks(lessons) {
   const Passage = require('../models/Passage');
@@ -182,8 +182,8 @@ async function resolvePracticeLinks(lessons) {
       const doc = await Model.findOne({ courseRef: ref }).select('_id category').lean();
       if (!doc) { missing.push(pl.ref); continue; }
       pl.url = kind === 'listening'
-        ? '/listening.html?sectionId=' + doc._id + '&exam=practice'
-        : '/reading.html?passageId=' + doc._id + '&category=' + (doc.category || 'passage1') + '&exam=practice';
+        ? '/app/listening?sectionId=' + doc._id + '&exam=practice'
+        : '/app/reading?passageId=' + doc._id + '&category=' + (doc.category || 'passage1') + '&exam=practice';
       if (!pl.kind) pl.kind = kind;
       delete pl.ref;
     }

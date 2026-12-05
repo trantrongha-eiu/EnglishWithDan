@@ -301,11 +301,11 @@
   function getPostLoginRedirect(user) {
     // A parent has exactly one page; a next= aimed anywhere else would just
     // bounce back off auth.js's parent guard.
-    if (getRole(user) === 'parent') return '/parent.html';
+    if (getRole(user) === 'parent') return '/app/parent.html';
     var staff = isStaff(user);
     var next = getSafeNext();
     if (next && next.admin === staff) return next.url;
-    return staff ? '/admin/' : '/dashboard.html';
+    return staff ? '/admin/' : '/app/dashboard';
   }
 
   // ── Page guards (callable, not auto-run — see file header) ──
@@ -332,7 +332,7 @@
     // A guest (no-login Entrance Test session) has no dashboard — leave them
     // on the home/login page so they can sign in with a real account.
     if (user.role === 'guest') return false;
-    window.location.href = user.role === 'parent' ? '/parent.html' : isStaff(user) ? '/admin/' : '/dashboard.html';
+    window.location.href = user.role === 'parent' ? '/app/parent.html' : isStaff(user) ? '/admin/' : '/app/dashboard';
     return true;
   }
 
@@ -605,6 +605,7 @@
   // Every route of the React app is one private page, whatever its last segment
   // (but /app/entrance-test is Test đầu vào, open to visitors).
   const currentPage = /^\/app\/entrance-test(\.html)?\/?$/.test(window.location.pathname) ? 'entrance-test.html'
+    : /^\/app\/parent(\.html)?\/?$/.test(window.location.pathname) ? 'parent.html'
     : /^\/app(\/|$)/.test(window.location.pathname) ? 'app.html'
     : (window.location.pathname.replace(/\/+$/, '').split('/').pop() || 'index.html').replace(/^[^.]+$/, '$&.html');
 
@@ -643,7 +644,7 @@
   // ── Parent (phụ huynh): parent.html is their whole site — the API refuses
   // a parent token everywhere else (middleware/auth.js PARENT_ALLOWED). ──
   if (user && user.role === 'parent' && !isPublic && currentPage !== 'parent.html') {
-    window.location.replace('/parent.html');
+    window.location.replace('/app/parent.html');
     return;
   }
 
@@ -1432,7 +1433,7 @@
     // instead of mid-dashboard.
     { href: 'app/mock-test',        icon: 'fa-graduation-cap', label: 'Mocktest',
       children: [
-        { href: 'test-dau-vao.html', icon: 'fa-door-open',   label: 'Test đầu vào' },
+        { href: '/test-dau-vao', icon: 'fa-door-open',   label: 'Test đầu vào' },
         { href: 'app/mock-test',     icon: 'fa-layer-group', label: 'Full Mock Test' },
       ]
     },
@@ -2371,7 +2372,7 @@
     banner.style.cssText = 'position:fixed;top:var(--nav-height,64px);left:0;right:0;z-index:997;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;font-size:13px;font-weight:600;color:#fff;background:' + bg + ';box-shadow:0 2px 8px rgba(0,0,0,.15)';
     banner.innerHTML =
       '<span style="flex:1;text-align:center">' + msg + '</span>' +
-      '<button type="button" onclick="if(window.openUpgradeModal)openUpgradeModal();else location.href=\'profile.html#plan\'" style="color:#fff;background:rgba(255,255,255,.25);border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap">Gia hạn</button>' +
+      '<button type="button" onclick="if(window.openUpgradeModal)openUpgradeModal();else location.href=\'/app/profile?focus=plan\'" style="color:#fff;background:rgba(255,255,255,.25);border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap">Gia hạn</button>' +
       '<button style="background:none;border:none;color:#fff;cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;flex-shrink:0" title="Đóng">&times;</button>';
     document.body.insertBefore(banner, document.getElementById('globalTopNav').nextSibling);
 

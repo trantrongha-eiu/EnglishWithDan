@@ -1,159 +1,27 @@
-# ══════════════════════════════════════════════════════════════════════
-# EnglishWithDan — URL routing (Phase 4)
+# EnglishWithDan — URL routing for hosts that honour _redirects.
 #
-# Rules are matched top-to-bottom, first match wins — most specific first,
-# the 404 catch-all must stay last. Netlify/Render redirect syntax:
-#   SOURCE  DESTINATION  STATUS
-#   200 = rewrite (browser URL stays on SOURCE, content served from DESTINATION)
-#   301/302 = real redirect (browser URL changes to DESTINATION)
-#   404 = rewrite + set response status to 404 (for the catch-all)
+# Render Static Site (production) IGNORES this file. There, any unknown path
+# gets 404.html, which runs js/shared/clean-url-router.js: the one table of
+# clean paths (/reading/test/:id, /test-dau-vao, /phu-huynh …) and of the old
+# static pages (/reading.html, /dashboard.html?view=… — deleted 2026-12-05)
+# → their /app/… route. Keep routing rules there, not here.
 #
-# See docs note at the bottom for which routes still need feature work
-# before a redirect rule for them would be honest to add.
-# ══════════════════════════════════════════════════════════════════════
+# On a host that does read this file, the same happens: the two SPA folders
+# are rewritten, everything else unknown falls to 404.html and its router.
 
-# ── Admin SPA (pre-existing, unchanged, + routing audit fix) ──────────
-# /admin/* only matches paths that already have the trailing slash, so a
-# bare "/admin" (very typeable, no trailing slash) fell through all the way
-# to the 404 catch-all before this rule was added.
-/admin.html /admin/ 301
 /admin      /admin/ 301
-/admin/* /admin/index.html 200
-/app/* /app/index.html 200
+/admin/*    /admin/index.html 200
+/app/*      /app/index.html 200
 
-# ── 2026-09-25: production does NOT read this file ────────────────────
-# Render Static Site ignores _redirects (verified live: /vocabulary and
-# /reading/test/<id> both answered 404). Unknown paths get 404.html, which
-# runs js/shared/clean-url-router.js and location.replace()s every route
-# below to its ?query= page — THAT table is what production uses; keep it
-# and this file in step. Rules here only matter on a host that honours them.
-#
-# Mode-specific start links (Practice vs Test Simulation) and per-lesson
-# Tips links — more specific than the /reading/test/* rewrite below, so
-# they must come first.
-/reading/test/:id/:mode      /reading.html?testId=:id&exam=:mode          302
-/reading/practice/:id/:mode  /reading.html?passageId=:id&exam=:mode       302
-/reading/tips/:tip           /reading.html?mode=tips&tip=:tip             302
-/reading/tips                /reading.html?mode=tips                      302
-/reading/single/:category    /reading.html?mode=single&category=:category 302
-/listening/test/:id/:mode    /listening.html?testId=:id&exam=:mode        302
-/listening/practice/:id/:mode /listening.html?sectionId=:id&exam=:mode    302
-/listening/review/:id        /listening.html?review=:id                   302
-/listening/tips/:tip         /listening.html?mode=tips&tip=:tip           302
-/listening/tips              /listening.html?mode=tips                    302
-/listening/single/:part      /listening.html?mode=single&part=:part       302
-/writing/task1/:id/:mode     /writing.html?taskType=1&taskId=:id&exam=:mode 302
-/writing/task2/:id/:mode     /writing.html?taskType=2&taskId=:id&exam=:mode 302
-/writing/exam/:mode          /writing.html?view=exam&exam=:mode           302
-/writing/tips/:tip           /writing.html?view=writing-tips&tip=:tip     302
-/writing/tips                /writing.html?view=writing-tips              302
-/speaking/tips/:tip          /speaking.html?tab=speaking-tips&tip=:tip    302
-/speaking/tips               /speaking.html?tab=speaking-tips             302
+# Public pages without the .html (Render serves /x as x.html itself)
+/about        /about.html        200
+/courses      /courses.html      200
+/contact      /contact.html      200
+/login        /login.html        200
+/register     /register.html     200
+/terms        /terms.html        200
+/privacy      /privacy.html      200
+/ban-quyen    /ban-quyen.html    200
+/de-thi-ielts /de-thi-ielts.html 200
 
-# ── Flagship persistent clean URLs ────────────────────────────────────
-# These are true rewrites: the browser's address bar keeps showing the
-# clean path forever (bookmarks/shares stay clean). This only works
-# because reading-v2.js / listening.html were updated to also read the ID
-# out of location.pathname, not just location.search — see js/shared/
-# route-params.js. Do not add more of these without doing the same
-# pathname-parsing work on the target page first (see migration notes).
-/reading/test/*      /reading.html    200
-/reading/review/*    /reading.html    200
-/listening/test/*    /listening.html  200
-
-# Added 2026-09-23 (routing audit — same treatment as the block above):
-# essential-grammar.html, writing-task1.html, writing-task2-course.html,
-# speaking-course.html and dictation.html now also read their id/lesson-key
-# out of location.pathname (RouteParams.match(), with a fromCleanPath guard
-# so the initial-load URL normalization doesn't immediately clobber the
-# clean path back into its ?query= form).
-/essential-grammar/*        /essential-grammar.html      200
-/writing/task1-course/*     /writing-task1.html          200
-/writing/task2-course/*     /writing-task2-course.html   200
-/writing/task1-grammar/:skill /task1-practice.html?skill=:skill 200
-/speaking/course/*          /speaking-course.html        200
-/mindset/0/*                /mindset-0.html              200
-/mindset/1/*                /mindset-1.html              200
-/mindset/2/*                /mindset-2.html              200
-/speaking/part2/:story      /speaking-part2.html?story=:story 200
-/dictation/*                /dictation.html              200
-/shadowing/*                /shadowing.html              200
-/task2-practice/*           /task2-practice.html         200
-
-# ── Dynamic resource links (redirect to the existing, working
-#    query-string URL — address bar normalizes after landing, but the
-#    link itself is permanent and always resolves correctly) ──────────
-/reading/practice/:id     /reading.html?passageId=:id           302
-/listening/practice/:id   /listening.html?sectionId=:id         302
-/writing/task1/:id        /writing.html?taskType=1&taskId=:id   302
-/writing/task2/:id        /writing.html?taskType=2&taskId=:id   302
-/writing/template/:type   /task2-template.html?type=:type       302
-/vocab/lesson/:id         /dashboard.html?view=lesson&lessonId=:id 302
-
-# "Task 1 Grammar" (task1-practice.html) used to 301 to the WT1 course
-# (2026-09-04). Reopened 2026-11-12 as its own practice page — do NOT
-# redirect it again (homework task1_skill links open it directly).
-
-# "Task 2 Nền tảng" (static reference) and "Viết câu nâng cao" (73
-# translation drills) were folded into the Task 2 Writing course as
-# Module 1 + Module 3 (2026-09) — one place, organized by module. Both
-# .html files still ship and production (which ignores this file) serves
-# them as-is; advanced-sentences.html?week=&groupId= is also the live target
-# of old "advanced_sentences" homework rows (js/dashboard-homework.js). The
-# 301s that used to sit here would have broken those links on any host that
-# honours _redirects, so they were dropped (routing audit 2026-11-14).
-
-# The standalone "Noun Phrase in Writing" course was folded into the
-# Task 1 and Task 2 Writing courses (2026-09-18) — Module NP-M1 spliced
-# into T1's Module 2 (after "Viết Overview"), NP-M2 became T2's Module 4
-# (after "12 Cấu trúc câu nâng band"). Keep old bookmarks/links working.
-/noun-phrase-writing.html /writing-task1.html                   301
-
-# ── Clean top-level aliases (simple static rewrites, no parameters) ──
-/                /index.html            200
-/about           /about.html            200
-/courses         /courses.html          200
-/contact         /contact.html          200
-/login           /login.html            200
-/register        /register.html         200
-/terms           /terms.html            200
-/privacy         /privacy.html          200
-/ban-quyen       /ban-quyen.html        200
-/dmca            /ban-quyen.html        200
-/de-thi-ielts    /de-thi-ielts.html     200
-/de-thi-ielts-vol /de-thi-ielts.html    200
-/recent-actual-tests /de-thi-ielts.html 200
-/dashboard       /dashboard.html        200
-/vocabulary      /dashboard.html        200
-/profile         /profile.html          200
-/inbox           /inbox.html            200
-/tuition         /tuition.html          200
-/classroom       /classroom.html        200
-/lop-hoc         /classroom.html        200
-/phu-huynh       /parent.html           200
-/reading         /reading.html          200
-/listening       /listening.html        200
-/writing         /writing.html          200
-/writing/practice /writing-practice.html 200
-/writing/templates /task2-template.html  200
-/writing/advanced-sentences /writing-task2-course.html 200
-/writing/task1-course /writing-task1.html   200
-/writing/task2-foundations /writing-task2-course.html 200
-/writing/task2-course /writing-task2-course.html 200
-/writing/task1-grammar /task1-practice.html 200
-/speaking        /speaking.html         200
-/speaking/course /speaking-course.html  200
-/mindset/0       /mindset-0.html        200
-/mindset/1       /mindset-1.html        200
-/mindset/2       /mindset-2.html        200
-/speaking/part2  /speaking-part2.html   200
-/essential-grammar /essential-grammar.html 200
-/entrance-test   /entrance-test.html    200
-/test-dau-vao    /entrance-test.html    200
-/test-dau-vao/ket-qua/:id /entrance-test.html?result=:id 200
-/dictation       /dictation.html        200
-/shadowing       /shadowing.html        200
-/task2-practice  /task2-practice.html   200
-
-# ── 404 fallback — must stay last ─────────────────────────────────────
 /*  /404.html  404

@@ -53,7 +53,7 @@ export default function VerifyEmail() {
         if (res.ok && data.success && data.token) {
           AS?.login(data.token, data.user);
           setView({ icon: 'fa-circle-check', cls: 've-ok', title: 'Xác minh thành công!', msg: 'Bản dùng thử miễn phí 1 ngày của bạn đã được kích hoạt. Đang chuyển đến trang học…' });
-          setTimeout(() => { window.location.href = '/dashboard.html'; }, 1600);
+          setTimeout(() => { window.location.href = '/app/dashboard'; }, 1600);
           return;
         }
         setView({ icon: 'fa-circle-xmark', cls: 've-bad', title: 'Liên kết không hợp lệ', msg: (data && data.message) || 'Liên kết xác minh không hợp lệ hoặc đã hết hạn. Nhập email để nhận liên kết mới.' });
@@ -102,7 +102,7 @@ export default function VerifyEmail() {
 
         <div className="ve-links">
           <a href="/login.html" id="ve-back" style={init.signedIn ? { display: 'none' } : undefined}>← Quay lại đăng nhập</a>{' '}
-          <a href="/dashboard.html" id="ve-continue" style={init.signedIn ? undefined : { display: 'none' }}>Tiếp tục vào trang học →</a>
+          <a href="/app/dashboard" id="ve-continue" style={init.signedIn ? undefined : { display: 'none' }}>Tiếp tục vào trang học →</a>
         </div>
       </div>
     </div>

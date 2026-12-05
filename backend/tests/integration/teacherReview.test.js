@@ -122,7 +122,7 @@ describe('course writing → teacher review queue', () => {
     expect(msg.subject).toContain('Writing: holiday email');
     expect(msg.body).toContain('Band giáo viên chấm: 6.0');
     expect(msg.body).toContain('Viết thêm cho đủ 150 từ');
-    expect(msg.body).toContain('mindset-0.html');
+    expect(msg.body).toContain('/app/mindset-0');
     expect(msg.body).toContain('Nhận xét chi tiết');
 
     // Out of the pending queue, into "đã chấm".

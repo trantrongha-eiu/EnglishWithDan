@@ -1,8 +1,8 @@
 import { FRONTEND_URL } from '../../utils/api';
 
 // Student-site page an assigned internal resource opens on — the SAME deep
-// links the student's homework card uses (frontend/js/dashboard-homework.js
-// hwResourceHref); keep the two in sync. Lets the teacher click a resource
+// links the student's homework card uses (student-src/src/utils/homework.js
+// resourceHref); keep the two in sync. Lets the teacher click a resource
 // name in the class's homework tab and see exactly what the class got.
 // `r` = { resourceType, resourceId, resourceCode } (Assignment.resources[] or
 // a catalog row picked in the editor, which has no resourceCode yet).
@@ -10,48 +10,48 @@ export function studentPathFor(r) {
   const id = r.resourceId || r._id;
   const code = r.resourceCode ? encodeURIComponent(r.resourceCode) : '';
   switch (r.resourceType) {
-    case 'reading_test':           return `/reading.html?testId=${id}${partsQs(r.parts)}${examQs(r.examMode)}`;
-    case 'reading_practice':       return `/reading.html?passageId=${id}${examQs(r.examMode)}`;
-    case 'listening_test':         return `/listening.html?testId=${id}${partsQs(r.parts)}${examQs(r.examMode)}`;
-    case 'listening_practice':     return `/listening.html?sectionId=${id}${examQs(r.examMode)}`;
-    case 'listening_gapfill':      return `/listening.html?gapfillId=${id}`;
-    case 'dictation':              return `/dictation.html?sectionId=${id}`;
-    case 'dictation_drill':        return code ? `/dictation.html?drill=${code}` : '/dictation.html';
-    case 'writing_exam':           return `/writing.html?examId=${id}${examQs(r.examMode)}`;
-    case 'task1_practice':         return `/writing.html?taskType=1&taskId=${id}`;
-    case 'task2_practice':         return `/writing.html?taskType=2&taskId=${id}`;
-    case 'task1_lesson':           return code ? `/writing-task1.html?lesson=${code}` : '/writing-task1.html';
-    case 'task2_course_lesson':    return code ? `/writing-task2-course.html?lesson=${code}` : '/writing-task2-course.html';
-    case 'speaking_course_lesson': return code ? `/speaking-course.html?lesson=${code}` : '/speaking-course.html';
+    case 'reading_test':           return `/app/reading?testId=${id}${partsQs(r.parts)}${examQs(r.examMode)}`;
+    case 'reading_practice':       return `/app/reading?passageId=${id}${examQs(r.examMode)}`;
+    case 'listening_test':         return `/app/listening?testId=${id}${partsQs(r.parts)}${examQs(r.examMode)}`;
+    case 'listening_practice':     return `/app/listening?sectionId=${id}${examQs(r.examMode)}`;
+    case 'listening_gapfill':      return `/app/listening?gapfillId=${id}`;
+    case 'dictation':              return `/app/dictation?sectionId=${id}`;
+    case 'dictation_drill':        return code ? `/app/dictation?drill=${code}` : '/app/dictation';
+    case 'writing_exam':           return `/app/writing?examId=${id}${examQs(r.examMode)}`;
+    case 'task1_practice':         return `/app/writing?taskType=1&taskId=${id}`;
+    case 'task2_practice':         return `/app/writing?taskType=2&taskId=${id}`;
+    case 'task1_lesson':           return code ? `/app/writing-task1?lesson=${code}` : '/app/writing-task1';
+    case 'task2_course_lesson':    return code ? `/app/writing-task2-course?lesson=${code}` : '/app/writing-task2-course';
+    case 'speaking_course_lesson': return code ? `/app/speaking-course?lesson=${code}` : '/app/speaking-course';
     case 'mindset_course_lesson': {
       const lv = /^M(\d)-/.exec(code || '');
-      return lv ? `/mindset-${lv[1]}.html?lesson=${code}` : '/mindset-0.html';
+      return lv ? `/app/mindset-${lv[1]}?lesson=${code}` : '/app/mindset-0';
     }
-    case 'task2':                  return code ? `/task2-practice.html?week=${code}&topicId=${id}` : '/task2-practice.html';
-    case 'advanced_sentences':     return code ? `/advanced-sentences.html?week=${code}&groupId=${id}` : '/advanced-sentences.html';
-    case 'speaking':               return `/speaking.html?questionId=${id}`;
-    case 'speaking_topic':         return `/speaking.html?topicSet=${id}`;
-    case 'speaking_full_mock':     return '/speaking.html?tab=fullmock';
-    case 'grammar':                return code ? `/essential-grammar.html?lesson=${code}` : '/essential-grammar.html';
-    case 'vocabulary_lesson':      return `/dashboard.html?view=lesson&lessonId=${id}`;
-    case 'mock_test':              return '/mock-test.html';
+    case 'task2':                  return code ? `/app/task2-practice?week=${code}&topicId=${id}` : '/app/task2-practice';
+    case 'advanced_sentences':     return code ? `/app/advanced-sentences?week=${code}&groupId=${id}` : '/app/advanced-sentences';
+    case 'speaking':               return `/app/speaking?questionId=${id}`;
+    case 'speaking_topic':         return `/app/speaking?topicSet=${id}`;
+    case 'speaking_full_mock':     return '/app/speaking?tab=fullmock';
+    case 'grammar':                return code ? `/app/essential-grammar?lesson=${code}` : '/app/essential-grammar';
+    case 'vocabulary_lesson':      return `/app/dashboard/lesson/${id}`;
+    case 'mock_test':              return '/app/mock-test';
     // resourceCode: shadowing = slug, tips = "lessonKey||category", vocab_unit
     // = unit number, task2_template = "typeId||level", writing_practice = topic key
-    case 'shadowing':              return code ? `/shadowing.html?lesson=${code}` : '/shadowing.html';
-    case 'listening_tip':          return `/listening.html?mode=tips${tipQs(r.resourceCode)}`;
-    case 'reading_tip':            return `/reading.html?mode=tips${tipQs(r.resourceCode)}`;
-    case 'writing_tip':            return `/writing.html?view=writing-tips${tipQs(r.resourceCode)}`;
-    case 'speaking_tip':           return `/speaking.html?tab=speaking-tips${tipQs(r.resourceCode)}`;
-    case 'vocab_unit':             return code ? `/dashboard.html?view=unit&unit=${code}` : '/dashboard.html?view=topics';
+    case 'shadowing':              return code ? `/app/shadowing?lesson=${code}` : '/app/shadowing';
+    case 'listening_tip':          return `/app/listening?mode=tips${tipQs(r.resourceCode)}`;
+    case 'reading_tip':            return `/app/reading?mode=tips${tipQs(r.resourceCode)}`;
+    case 'writing_tip':            return `/app/writing?view=writing-tips${tipQs(r.resourceCode)}`;
+    case 'speaking_tip':           return `/app/speaking?tab=speaking-tips${tipQs(r.resourceCode)}`;
+    case 'vocab_unit':             return code ? `/app/dashboard/unit/${code}` : '/app/dashboard/topics';
     case 'task2_template': {
       const [type, level] = String(r.resourceCode || '').split('||');
-      return type ? `/task2-template.html?type=${encodeURIComponent(type)}&level=${encodeURIComponent(level || 'band7')}` : '/task2-template.html';
+      return type ? `/app/task2-template?type=${encodeURIComponent(type)}&level=${encodeURIComponent(level || 'band7')}` : '/app/task2-template';
     }
-    case 'writing_practice':       return code ? `/writing-practice.html?topic=${code}` : '/writing-practice.html';
-    case 'task1_skill':            return code ? `/task1-practice.html?skill=${code}` : '/task1-practice.html';
-    case 'task1_grammar':          return `/task1-practice.html?skill=${code || 'all'}`;
-    case 'task1_grammar_set2':     return `/task1-practice.html?skill=${code || 'all'}&set=set2`;
-    case 'speaking_part2':         return code ? `/speaking-part2.html?story=${code}` : '/speaking-part2.html';
+    case 'writing_practice':       return code ? `/app/writing-practice?topic=${code}` : '/app/writing-practice';
+    case 'task1_skill':            return code ? `/app/task1-practice?skill=${code}` : '/app/task1-practice';
+    case 'task1_grammar':          return `/app/task1-practice?skill=${code || 'all'}`;
+    case 'task1_grammar_set2':     return `/app/task1-practice?skill=${code || 'all'}&set=set2`;
+    case 'speaking_part2':         return code ? `/app/speaking-part2?story=${code}` : '/app/speaking-part2';
     default:                       return null;
   }
 }

@@ -309,13 +309,13 @@
      "kind": "grammar",
      "title": "Past Simple",
      "note": "động từ có quy tắc / bất quy tắc, did / didn't",
-     "url": "/essential-grammar.html?lesson=past-simple"
+     "url": "/app/essential-grammar?lesson=past-simple"
     },
     {
      "kind": "grammar",
      "title": "Present Simple",
      "note": "so sánh với hiện tại đơn",
-     "url": "/essential-grammar.html?lesson=present-simple"
+     "url": "/app/essential-grammar?lesson=present-simple"
     }
    ]
   },

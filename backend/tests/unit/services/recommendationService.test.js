@@ -44,7 +44,7 @@ describe('recommendationService.getRecommendations', () => {
       expect(result.recommendations[0].priority).toBe(1);
       expect(result.recommendations[0].title).toBe('Ôn tập từ vựng');
       expect(result.recommendations[0].reason).toBe('12 từ đến hạn ôn tập.');
-      expect(result.recommendations[0].action).toEqual({ label: 'Ôn 12 từ', href: 'dashboard.html', actionLevel: 'vocab-review' });
+      expect(result.recommendations[0].action).toEqual({ label: 'Ôn 12 từ', href: '/app/dashboard', actionLevel: 'vocab-review' });
       expect(result.recommendations[0].metadata.dueCount).toBe(12);
       expect(result.recommendations[0].metadata.recommendedSessionSize).toBe(12); // dueCount < 20 -> use dueCount
     });
@@ -73,7 +73,7 @@ describe('recommendationService.getRecommendations', () => {
       expect(rec.metadata.questionType).toBe('sentence-completion');
       expect(rec.metadata.accuracy).toBe(0);
       expect(rec.reason).toBe('Bạn làm đúng 0% dạng "sentence-completion" trong 4 lần làm gần nhất.');
-      expect(rec.action).toEqual({ label: 'Luyện Reading', href: 'reading.html', actionLevel: 'skill' });
+      expect(rec.action).toEqual({ label: 'Luyện Reading', href: '/app/reading', actionLevel: 'skill' });
     });
 
     it('does NOT surface a reading recommendation once accuracy clears the 70% bar', async () => {
@@ -126,7 +126,7 @@ describe('recommendationService.getRecommendations', () => {
       const rec = result.recommendations.find(r => r.type === 'LISTENING_WEAK_TYPE');
       expect(rec).toBeTruthy();
       expect(rec.metadata.questionType).toBe('map-labelling');
-      expect(rec.action.href).toBe('listening.html');
+      expect(rec.action.href).toBe('/app/listening');
     });
   });
 
@@ -228,7 +228,7 @@ describe('recommendationService.getRecommendations', () => {
       const rec = result.recommendations.find(r => r.type === 'SPEAKING_WEAK_CRITERION');
       expect(rec).toBeTruthy();
       expect(rec.metadata.criterion).toBe('grammar');
-      expect(rec.action.href).toBe('speaking.html');
+      expect(rec.action.href).toBe('/app/speaking');
     });
   });
 

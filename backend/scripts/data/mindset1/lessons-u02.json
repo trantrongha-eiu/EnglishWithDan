@@ -359,13 +359,13 @@
      "kind": "grammar",
      "title": "Present Simple",
      "note": "mô tả, sự thật chung",
-     "url": "/essential-grammar.html?lesson=present-simple"
+     "url": "/app/essential-grammar?lesson=present-simple"
     },
     {
      "kind": "grammar",
      "title": "Past Simple",
      "note": "kể lại trải nghiệm",
-     "url": "/essential-grammar.html?lesson=past-simple"
+     "url": "/app/essential-grammar?lesson=past-simple"
     }
    ]
   },

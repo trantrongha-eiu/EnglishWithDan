@@ -3,9 +3,9 @@
 // Render's static site never removes files deleted from the repo — they kept
 // answering 200 on production (routing audit 2026-11-14, docs/DEPLOYMENT.md
 // "Deleting a file from frontend/"). Each path below is a tombstone: an EMPTY
-// file that overwrites the stale copy on deploy. Retired pages are redirect
-// stubs instead (REDIRECT_STUBS). Never delete these; add to the list when
-// you retire another served file.
+// file that overwrites the stale copy on deploy. Never delete these; add to
+// the list when you retire another served script/style/image. Retired PAGES
+// are deleted instead and resolved by the 404 router (RETIRED_PAGES below).
 const fs = require('fs');
 const path = require('path');
 
@@ -132,60 +132,63 @@ const TOMBSTONES = [
   'writing.css',
 ];
 
-const REDIRECT_STUBS = {
-  'admin.html': '/admin/',
-  'advanced-sentences.html': '/app/advanced-sentences',
-  'classroom.html': '/app/classroom',
-  'daniel.html': '/courses.html',
-  'dashboard.html': '/app',
-  'dictation.html': '/app/dictation',
-  'entrance-test.html': '/app/entrance-test.html',
-  'essential-grammar.html': '/app/essential-grammar',
-  'goal.html': '/app/profile?',
-  'inbox.html': '/app/inbox',
-  'listening.html': '/app/listening',
-  'mindset-0.html': '/app/mindset-0',
-  'mindset-1.html': '/app/mindset-1',
-  'mindset-2.html': '/app/mindset-2',
-  'mock-test.html': '/app/mock-test',
-  'noun-phrase-writing.html': '/writing-task1.html',
-  'parent.html': '/app/parent.html',
-  'profile.html': '/app/profile',
-  'reading-listening-strategy.html': '/app/reading-listening-strategy',
-  'reading.html': '/app/reading',
-  'review-history.html': '/app/review-history',
-  'shadowing.html': '/app/shadowing',
-  'shop.html': '/app/shop',
-  'speaking-course.html': '/app/speaking-course',
-  'speaking-part2.html': '/app/speaking-part2',
-  'speaking.html': '/app/speaking',
-  'task1-practice.html': '/app/task1-practice',
-  'task2-foundations.html': '/app/task2-foundations',
-  'task2-practice.html': '/app/task2-practice',
-  'task2-template.html': '/app/task2-template',
-  'team.html': '/about.html',
-  'test-dau-vao.html': '/app/entrance-test.html',
-  'testimonial.html': '/',
-  'tuition.html': '/app/tuition',
-  'vocab-leaderboard.html': '/app/leaderboard',
-  'vocab.html': '/dashboard.html',
-  'writing-practice.html': '/app/writing-practice',
-  'writing-task1.html': '/app/writing-task1',
-  'writing-task2-course.html': '/app/writing-task2-course',
-  'writing.html': '/app/writing',
-};
+// Retired static pages: their redirect stubs were deleted on 2026-12-05.
+// Render may still serve its last copy of one (it redirects to the same
+// place); otherwise the address falls to 404.html, whose router
+// (js/shared/clean-url-router.js) sends it to the /app route.
+const RETIRED_PAGES = [
+  'admin',
+  'advanced-sentences',
+  'classroom',
+  'daniel',
+  'dashboard',
+  'dictation',
+  'entrance-test',
+  'essential-grammar',
+  'goal',
+  'inbox',
+  'listening',
+  'mindset-0',
+  'mindset-1',
+  'mindset-2',
+  'mock-test',
+  'noun-phrase-writing',
+  'parent',
+  'profile',
+  'reading',
+  'reading-listening-strategy',
+  'review-history',
+  'shadowing',
+  'shop',
+  'speaking',
+  'speaking-course',
+  'speaking-part2',
+  'student',
+  'task1-practice',
+  'task2-foundations',
+  'task2-practice',
+  'task2-template',
+  'team',
+  'test-dau-vao',
+  'testimonial',
+  'tuition',
+  'vocab',
+  'vocab-leaderboard',
+  'writing',
+  'writing-practice',
+  'writing-task1',
+  'writing-task2-course',
+];
 
 test.each(TOMBSTONES)('%s is an empty tombstone', (rel) => {
   expect(fs.statSync(path.join(ROOT, rel)).size).toBe(0);
 });
 
-test.each(Object.entries(REDIRECT_STUBS))('%s redirects to %s', (rel, to) => {
-  const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-  expect(html).toContain(`location.replace('${to}'`);
-  expect(html).toContain('noindex');
-  // a stub only redirects: no page body, no page scripts or styles
-  expect(html).not.toMatch(/<script[^>]*\ssrc=|<link[^>]*stylesheet/);
-  expect(html).toMatch(/<body>\s*<\/body>/);
+test.each(RETIRED_PAGES)('%s.html is gone and the 404 router sends it on', (name) => {
+  expect(fs.existsSync(path.join(ROOT, name + '.html'))).toBe(false);
+  const { loadScript } = require('./helpers/loadScript');
+  if (!window.CleanUrlRouter) loadScript('clean-url-router.js');
+  expect(window.CleanUrlRouter.resolve('/' + name + '.html', '', '')).toBeTruthy();
 });
 
 test('no page or script references a tombstone', () => {

@@ -9,7 +9,7 @@
 // Reuses, never duplicates:
 //   - goalService.getGoal()            -> target/exam/availability
 //   - userService.getStats()           -> per-skill avgBand (already-
-//     computed, already used by profile.html's band chart)
+//     computed, already used by /app/profile's band chart)
 //   - weaknessService.getWeaknessProfile() -> per-skill weakest type/
 //     criterion + severity (same source recommendationService reads)
 //   - recommendationService.getRecommendations() -> ranked, ALREADY-scored
@@ -159,7 +159,7 @@ function allocateWeeklyMinutes(categories, totalMinutes, examUrgency) {
 const MIN_CHUNK_MINUTES = 10;
 const DAY_INDEX = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6 };
 const CATEGORY_LABEL = { reading: 'Reading', listening: 'Listening', writing: 'Writing', speaking: 'Speaking', vocabulary: 'Từ vựng' };
-const CATEGORY_HREF = { reading: 'reading.html', listening: 'listening.html', writing: 'writing.html', speaking: 'speaking.html', vocabulary: 'dashboard.html' };
+const CATEGORY_HREF = { reading: '/app/reading', listening: '/app/listening', writing: '/app/writing', speaking: '/app/speaking', vocabulary: '/app/dashboard' };
 
 function buildReason(key, info) {
   if (info.recommendation) return info.recommendation.reason;

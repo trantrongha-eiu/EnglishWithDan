@@ -21,9 +21,15 @@ function startStatic(root, port, overlay = '') {
     const exists = (x) => (overlay && at(overlay, x)) || at(root, x);
     if (p.startsWith('/app/') && !exists(p)) p = '/app/index.html';
     else if (!exists(p) && exists(p + '.html')) p += '.html';
-    if (!exists(p)) { res.writeHead(404); res.end('not found'); return; }
+    // Like Render: an unknown path gets 404.html, whose router (js/shared/clean-url-router.js)
+    // sends retired pages (/reading.html, /dashboard.html?view=…) on to /app.
+    let status = 200;
+    if (!exists(p)) {
+      if (!exists('/404.html')) { res.writeHead(404); res.end('not found'); return; }
+      p = '/404.html'; status = 404;
+    }
     const file = exists(p);
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    res.writeHead(status, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((r) => server.listen(port, () => r(server)));

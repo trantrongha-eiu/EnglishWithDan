@@ -36,7 +36,7 @@ describe('Sidebar', () => {
     for (const role of ['teacher', 'admin']) {
       mockUseAuth.mockReturnValue({ user: { username: 'x', role }, isAdmin: role === 'admin', logout: vi.fn() });
       const { unmount } = renderSidebar();
-      expect(screen.getByRole('link', { name: /Giao diện học sinh/ })).toHaveAttribute('href', '/dashboard.html');
+      expect(screen.getByRole('link', { name: /Giao diện học sinh/ })).toHaveAttribute('href', '/app/dashboard');
       unmount();
     }
   });
