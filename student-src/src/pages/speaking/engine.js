@@ -1349,6 +1349,27 @@ function readQuestion() {
 // ──────────────────────────────────────────────────────
 let _sampleAnswerText = '';
 
+// No reading the sample aloud while recording (2026-12-05): the instant a
+// recording starts the Sample Answer box closes and its button stays locked
+// until the recording ends (_finishRecordingUI / audio-only stop).
+function _isRecordingNow() {
+  return !!(state.isRecording || state._recordBusy || _audioOnlyRecording || _audioOnlyBusy);
+}
+const SAMPLE_BTN_TITLE = 'Xem câu trả lời mẫu';
+function _lockSampleAnswer(locked) {
+  const btn = document.getElementById('q-sample-btn');
+  if (locked) {
+    const box = document.getElementById('sample-answer-box');
+    if (box) box.style.display = 'none';
+    // Stop the "🔊 Nghe câu trả lời mẫu" read-aloud if it is what's playing.
+    if (_sampleSpeakSeq && _sampleSpeakSeq === _speakSeq) { _sampleSpeakSeq = 0; stopExaminerSpeech(); }
+  }
+  if (btn) {
+    btn.disabled = !!locked;
+    btn.title = locked ? 'Đang thu âm — dừng thu âm rồi mới xem câu trả lời mẫu' : SAMPLE_BTN_TITLE;
+  }
+}
+
 async function showSampleAnswer() {
   const q = state.currentQuestion;
   if (!q) return;
@@ -1357,6 +1378,12 @@ async function showSampleAnswer() {
   const textEl = document.getElementById('sample-answer-text');
   const btn    = document.getElementById('q-sample-btn');
   if (!box || !textEl || !btn) return;
+
+  if (_isRecordingNow()) {
+    _lockSampleAnswer(true);
+    showToast('Đang thu âm — dừng thu âm rồi mới xem câu trả lời mẫu nhé.', 'warn');
+    return;
+  }
 
   // Toggle closed if it's already showing an answer for this exact question.
   if (box.style.display === 'block' && box.dataset.forQuestion === q.question) {
@@ -1376,17 +1403,22 @@ async function showSampleAnswer() {
     });
     _sampleAnswerText = data.sampleAnswer || '';
     textEl.textContent = _sampleAnswerText;
+    // Recording started while the answer was loading — keep it hidden.
+    if (_isRecordingNow()) box.style.display = 'none';
   } catch (e) {
     console.error('showSampleAnswer:', e);
     showToast('Không thể tạo câu trả lời mẫu. Vui lòng thử lại.', 'error');
     box.style.display = 'none';
   } finally {
-    btn.disabled = false;
+    _lockSampleAnswer(_isRecordingNow());
   }
 }
 
+let _sampleSpeakSeq = 0;
 function replaySampleAnswer() {
-  if (_sampleAnswerText) speakText(_sampleAnswerText);
+  if (!_sampleAnswerText || _isRecordingNow()) return;
+  speakText(_sampleAnswerText);
+  _sampleSpeakSeq = _speakSeq;
 }
 
 // ──────────────────────────────────────────────────────
@@ -1452,6 +1484,7 @@ function resetPractice() {
   state._frozenDurationSeconds = 0;
   state._analyzing      = false;
   _audioOnlyRecording   = false;
+  _lockSampleAnswer(false);
   // A retry in mock mode must re-submit the NEW answer, not silently advance
   // with the previously-graded attempt id.
   state._mockSpeakingAttemptId = null;
@@ -1593,6 +1626,7 @@ function _finishRecordingUI() {
   state._frozenDurationSeconds = getElapsedSeconds();
   stopElapsedTimer();
   hideSpeakCountdown();
+  if (!_audioOnlyBusy) _lockSampleAnswer(false); // recording over — Sample Answer allowed again
 
   // Finalize the raw-audio capture exactly once per session, whatever ended
   // the recording — manual Stop already does this in toggleRecord(), but a
@@ -2079,6 +2113,7 @@ function _startRecordingGuarded() {
   const btnRecord = document.getElementById('btn-record');
   state._recordBusy = true;
   if (btnRecord) btnRecord.disabled = true;
+  _lockSampleAnswer(true); // hide the Sample Answer the moment recording starts
   try {
     state._micConflictAbort = false;
     state._userStoppedRecording = false;
@@ -2120,6 +2155,7 @@ function _startRecordingGuarded() {
   } catch (e) {
     state._recordBusy = false;
     if (btnRecord) btnRecord.disabled = false;
+    if (!state.isRecording) _lockSampleAnswer(false);
     // "recognition has already started" — a previous session's recognition is
     // still live because its onend never fired. Tear it down so the NEXT tap
     // works, instead of just erroring on every tap.
@@ -2181,6 +2217,7 @@ function _toggleAudioOnlyRecording() {
     }).finally(() => {
       _audioOnlyBusy = false;
       if (btnRecord) btnRecord.disabled = false;
+      if (!_isRecordingNow()) _lockSampleAnswer(false);
     });
     return;
   }
@@ -2188,6 +2225,7 @@ function _toggleAudioOnlyRecording() {
   _audioOnlyBusy = true;
   _audioOnlyRecording = true;
   state.isRecording = true;
+  _lockSampleAnswer(true); // hide the Sample Answer the moment recording starts
   _lastRecordingBlob = null;
   document.getElementById('btn-playback-recording')?.classList.add('hidden');
   if (recIcon)   recIcon.className = 'fas fa-stop rec-mic';
