@@ -33,14 +33,18 @@ const ClassGroup = require('../models/ClassGroup');
 const MockTestAttempt = require('../models/MockTestAttempt');
 const vocabBookService = require('./vocabBookService');
 const badgeService = require('./badgeService');
-const { LEVEL_KEYS, levelBookDef, bookKeyForBand } = require('../utils/levelVocabBooks');
+const { LEVEL_KEYS, levelBookDef, bookKeyForBand, levelWords, wordKey } = require('../utils/levelVocabBooks');
 const { isStaff } = require('../utils/roles');
+const { hasFullAccess } = require('../utils/plan');
 
 const { applyLevelAnswer, memLevel, ensureLevelBooks, LEVEL_NAMES } = vocabBookService;
 const HOUR = 3600e3;
 const VN_OFFSET = 7 * HOUR;
 const DUE_AHEAD_MS = 2 * HOUR; // golden time: due now or within 2 h
 const NO_WORK_SESSION = 20;    // book finished & nothing due: quick review size
+// A session started late in the evening can still be finished after midnight
+// (it counts for the day it was started); only older ones expire.
+const SESSION_GRACE_MS = 4 * HOUR;
 
 const vnDate = (t = Date.now()) => new Date(t + VN_OFFSET).toISOString().slice(0, 10);
 const vnDayStart = (t = Date.now()) => Math.floor((t + VN_OFFSET) / 864e5) * 864e5 - VN_OFFSET;
@@ -126,6 +130,9 @@ async function dailyState(user, settings, now = Date.now()) {
 // Writing/Speaking pages one after another).
 async function gateFor(user) {
   if (!user || isStaff(user) || user.role !== 'student') return { locked: false };
+  // the session itself needs full access (Premium / trial): a lock the
+  // student could never open would only shut them out of everything
+  if (!hasFullAccess(user)) return { locked: false };
   const settings = await getSettings();
   if (!settings.gateEnabled) return { locked: false };
   const state = await dailyState(user, settings);
@@ -308,6 +315,25 @@ function answerText(q, w) {
   return q.options[q.answerIdx];
 }
 
+// Word content (example, IPA, part of speech) as the site's list has it now
+// (data/levelBooks — same source as the book page, vocabBookService.
+// getLevelBookView): a fix there reaches every student at once, without
+// rewriting ~120 level books in the database. The meaning stays the
+// student's copy — the questions' options were built from it.
+const contentMaps = new Map();
+function contentFor(levelKey, word) {
+  if (!LEVEL_KEYS.includes(levelKey)) return null;
+  if (!contentMaps.has(levelKey)) contentMaps.set(levelKey, new Map(levelWords(levelKey).map((x) => [wordKey(x.word), x])));
+  return contentMaps.get(levelKey).get(wordKey(word)) || null;
+}
+function withContent(w, levelKey) {
+  const c = w && contentFor(levelKey, w.word);
+  if (!c) return w;
+  const out = { ...w };
+  for (const f of ['example', 'phonetic', 'partOfSpeech']) if (c[f]) out[f] = c[f];
+  return out;
+}
+
 const learnCard = (w) => ({
   wordId: w._id, word: w.word, meaning: w.meaning, example: w.example || '', phonetic: w.phonetic || '',
   partOfSpeech: w.partOfSpeech || '',
@@ -419,7 +445,7 @@ async function retryPool(book) {
 }
 
 function publicSession(s, book) {
-  const words = book ? book.words : [];
+  const words = (book ? book.words : []).map((w) => withContent(w, s.levelKey));
   const byId = new Map(words.map((w) => [idStr(w._id), w]));
   const qs = (s.questions || []).map((q) => publicQuestion(q, byId.get(idStr(q.wordId)) || { word: '?', meaning: '?' }));
   const firstAnswered = (s.questions || []).filter((q) => q.phase !== 'retry' && q.correct != null);
@@ -588,10 +614,10 @@ async function answer(user, id, { qid, choice, text } = {}, now = Date.now()) {
 
   // already answered: same result again (double click / replay)
   if (q.correct != null) {
-    return { status: 'ok', correct: q.correct, answer: answerText(q, word), question: publicQuestion(q, word), session: publicSession(s, book), repeat: true };
+    return { status: 'ok', correct: q.correct, answer: answerText(q, word), question: publicQuestion(q, withContent(word, s.levelKey)), session: publicSession(s, book), repeat: true };
   }
   if (s.status !== 'active') return { status: 'closed' };
-  if (s.studyDate !== vnDate(now)) {
+  if (s.studyDate !== vnDate(now) && now - new Date(s.startedAt || 0).getTime() > SESSION_GRACE_MS) {
     s.status = 'abandoned';
     await s.save();
     return { status: 'expired' };
@@ -658,15 +684,16 @@ async function answer(user, id, { qid, choice, text } = {}, now = Date.now()) {
   if (!wasMastered && word.status === 'da-thuoc') {
     newlyUnlocked = (await badgeService.checkAndAwardNewBadges(user._id).catch(() => ({ newlyUnlocked: [] }))).newlyUnlocked || [];
   }
+  const shown = withContent(word, s.levelKey);
   return {
     status: 'ok',
     correct,
     answer: answerText(q, word),
-    word: learnCard(word),
+    word: learnCard(shown),
     levelFrom: mv.from,
     levelTo: mv.to,
-    question: publicQuestion(q, word),
-    retry: retry ? publicQuestion(retry, word) : null,
+    question: publicQuestion(q, shown),
+    retry: retry ? publicQuestion(retry, shown) : null,
     completed,
     session: publicSession(s, book),
     newlyUnlocked,

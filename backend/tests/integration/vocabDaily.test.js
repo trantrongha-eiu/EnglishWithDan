@@ -253,12 +253,33 @@ describe('daily sessions', () => {
     expect(r.status).toBe(404);
   });
 
-  test('a day\'s session closes at midnight (Vietnam time)', async () => {
+  test('cards show the word content of data/levelBooks (IPA, example) even when the DB copy lacks it; book list tags the daily book', async () => {
+    const { student } = await classStudent({ targetBand: 6 });
+    const s = (await request(app).post('/api/vocabbook/daily/start').set(H(student)).send({})).body.session;
+    // wipe the student's copy: the session still shows the list's content
+    await VocabBook.updateOne({ _id: s.bookId }, { $unset: { 'words.$[].phonetic': '', 'words.$[].example': '' } });
+    const again = (await request(app).get(`/api/vocabbook/daily/session/${s._id}`).set(H(student))).body.session;
+    const list = new Map(levelWords(s.levelKey).map((w) => [w.word.toLowerCase(), w]));
+    const card = again.learn.find((c) => list.get(c.word.toLowerCase())?.phonetic);
+    expect(card).toBeTruthy();
+    expect(card.phonetic).toBe(list.get(card.word.toLowerCase()).phonetic);
+    const books = (await request(app).get('/api/vocabbook').set(H(student))).body.books;
+    const daily = books.filter((b) => b.dailyBook);
+    expect(daily).toHaveLength(1);
+    expect(daily[0]).toMatchObject({ levelBook: s.levelKey, dailyBook: 'class' });
+  });
+
+  test('a session started late can be finished after midnight (Vietnam time), up to 4 h after it started', async () => {
     const { student } = await classStudent();
     const s = (await request(app).post('/api/vocabbook/daily/start').set(H(student)).send({})).body.session;
-    await VocabDailySession.updateOne({ _id: s._id }, { $set: { studyDate: '2000-01-01' } });
-    await request(app).post(`/api/vocabbook/daily/session/${s._id}/seen`).set(H(student)).send({ wordIds: [s.learn[0].wordId] });
-    const r = await request(app).post(`/api/vocabbook/daily/session/${s._id}/answer`).set(H(student)).send({ qid: s.test[0].qid, choice: 0 });
+    await request(app).post(`/api/vocabbook/daily/session/${s._id}/seen`).set(H(student)).send({ wordIds: s.learn.map((c) => c.wordId) });
+    // started "yesterday" 30 min ago: still answerable
+    await VocabDailySession.updateOne({ _id: s._id }, { $set: { studyDate: '2000-01-01', startedAt: new Date(Date.now() - 30 * 60e3) } });
+    const ok = await request(app).post(`/api/vocabbook/daily/session/${s._id}/answer`).set(H(student)).send({ qid: s.test[0].qid, choice: 0 });
+    expect(ok.status).toBe(200);
+    // started 5 h ago on another day: closed
+    await VocabDailySession.updateOne({ _id: s._id }, { $set: { startedAt: new Date(Date.now() - 5 * 3600e3) } });
+    const r = await request(app).post(`/api/vocabbook/daily/session/${s._id}/answer`).set(H(student)).send({ qid: s.test[1].qid, choice: 0 });
     expect(r.body.code).toBe('expired');
     expect(svc.vnDate(Date.UTC(2026, 0, 1, 16, 59))).toBe('2026-01-01');
     expect(svc.vnDate(Date.UTC(2026, 0, 1, 17, 0))).toBe('2026-01-02');
@@ -272,6 +293,13 @@ describe('gate', () => {
     for (const u of [await createTeacher(), await createAdmin()]) {
       expect((await request(app).get('/api/vocabbook/daily/gate').set(H(u))).body.locked).toBe(false);
     }
+  });
+
+  test('a class student without full access (Premium / trial) is not locked — they could never open the session', async () => {
+    const { student } = await classStudent();
+    await student.constructor.updateOne({ _id: student._id }, { $set: { plan: 'free', planExpiresAt: null, emailVerified: false } });
+    const g = await request(app).get('/api/vocabbook/daily/gate').set(H(student));
+    expect(g.body.locked).toBe(false);
   });
 
   test('removed from the class / gate turned off → unlocked; settings are admin-only', async () => {

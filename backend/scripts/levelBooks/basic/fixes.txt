@@ -1,0 +1,7 @@
+# Hand fixes applied by enrichLevelBooks.js on top of buildLevelBooks.js output.
+# word | field | value      (field: example, meaning, phonetic, partOfSpeech; value "-" clears it)
+# Content only — the server shows it from data/levelBooks at once, no version bump.
+prey | example | Small birds and mice are prey for owls.
+prey | partOfSpeech | noun
+bowling | meaning | môn bowling
+procrastination | example | Procrastination is the main reason many students miss their deadlines.

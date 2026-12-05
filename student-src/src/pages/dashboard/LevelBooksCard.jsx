@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LevelBadge from '../../components/LevelBadge';
+import LevelStack from '../../components/LevelStack';
 import { hasPremiumAccess } from '../../utils/plan';
 import { openUpgrade } from '../../utils/shell';
 import { dailyApi, whenText } from '../../utils/vocabDaily';
@@ -33,18 +34,35 @@ export default function LevelBooksCard({ books }) {
   // no x/2 count, nothing owed. The daily routine (and its lock) is only for
   // students whose class assigned a book.
   if (!st || !st.assigned?.fromClass) {
+    const key = st?.assigned?.key;
+    const stat = key ? st.books.find(b => b.key === key) : null;
+    const book = key ? (levels.find(b => b.levelBook === key) || { levelBook: key, levelBadge: st.assigned.badge }) : null;
     return (
       <section className="level-home is-free" id="level-books-card">
         <div className="level-home-head">
           <span className="level-home-title">📘 Học từ vựng tự do</span>
           <span className="level-home-sub">
             Không bắt buộc — học sổ IELTS bao nhiêu tùy bạn, hệ thống tự nhắc ôn đúng “giờ vàng”.
-            {st?.assigned?.name
-              ? <> Sổ gợi ý{st.assigned.targetBand ? ` cho mục tiêu band ${st.assigned.targetBand}` : ''}: <b>{st.assigned.name}</b>.</>
-              : null}
           </span>
         </div>
-        <button type="button" className="btn btn-primary" onClick={go}><i className="fas fa-play" /> Vào học</button>
+        {book && stat ? (
+          <div className="level-home-row">
+            <button type="button" className={`level-home-item lvl-${key}`} onClick={go}>
+              <LevelBadge book={book} size="lg" />
+              <span className="level-home-body">
+                <span className="level-home-name">
+                  {st.assigned.name}
+                  <span className="level-home-tag is-suggested">{st.assigned.targetBand ? `Gợi ý cho band ${st.assigned.targetBand}` : 'Gợi ý'}</span>
+                </span>
+                <LevelStack byLevel={stat.byLevel} total={stat.total} />
+                <span className="level-home-meta"><b>{stat.started || 0}</b>/{stat.total || 0} từ đã học{stat.dueNow ? <> · ⏰ <b>{stat.dueNow}</b> từ cần ôn ngay</> : null}</span>
+              </span>
+              <span className="level-home-go"><i className="fas fa-play" /> Học</span>
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="btn btn-primary" onClick={go}><i className="fas fa-play" /> Vào học</button>
+        )}
       </section>
     );
   }
@@ -59,19 +77,26 @@ export default function LevelBooksCard({ books }) {
   else sub = `Đã xong phiên ${today.completed}. Phiên ${today.completed + 1} mở ${whenText(today.nextSessionAt)}.`;
 
   return (
-    <section className={`level-home${allDone ? ' is-done' : ''}`} id="level-books-card">
+    <section className={`level-home${allDone ? ' is-done' : ''}${today.locked ? ' is-locked' : ''}`} id="level-books-card">
       <div className="level-home-head">
-        <span className="level-home-title">📅 Học từ vựng hôm nay · {Math.min(today.completed, today.need)}/{today.need} phiên</span>
+        <span className="level-home-title">
+          📅 Học từ vựng hôm nay
+          <span className="level-home-sessions">
+            {Array.from({ length: today.need }, (_, i) => (
+              <span key={i} className={i < today.completed ? 'is-done' : ''} title={`Phiên ${i + 1}${i < today.completed ? ' — xong' : ''}`}>{i < today.completed ? '✓' : i + 1}</span>
+            ))}
+          </span>
+        </span>
         <span className="level-home-sub">{sub}</span>
-        {today.locked && <span className="level-home-sub" style={{ color: '#b91c1c', fontWeight: 700 }}><i className="fas fa-lock" /> Reading, Listening, Writing, Speaking, Mock Test đang khóa đến khi học xong phiên.</span>}
+        {today.locked && <span className="level-home-lock"><i className="fas fa-lock" /> Reading, Listening, Writing, Speaking, Mock Test đang khóa đến khi học xong phiên.</span>}
       </div>
       <div className="level-home-row">
         <button type="button" className={`level-home-item lvl-${assigned.key}`} onClick={go}>
           <LevelBadge book={book} size="lg" />
           <span className="level-home-body">
-            <span className="level-home-name">{assigned.name}<span className="level-home-done" style={{ color: 'var(--text2)', background: 'var(--surface2)' }}>{`lớp ${assigned.className}`}</span></span>
-            <span className="level-home-meta">⏰ Giờ vàng: <b>{mine.dueToday || 0}</b> từ đến hạn hôm nay · <b>{carryCount}</b> từ sai phiên trước</span>
-            <span className="level-home-meta">{mine.started || 0}/{mine.total || 0} từ đã học · L5 thuộc kỹ: <b>{(mine.byLevel || [])[4] || 0}</b></span>
+            <span className="level-home-name">{assigned.name}<span className="level-home-tag is-class">lớp {assigned.className}</span></span>
+            <LevelStack byLevel={mine.byLevel} total={mine.total} />
+            <span className="level-home-meta"><b>{mine.started || 0}</b>/{mine.total || 0} từ đã học · ⏰ <b>{mine.dueToday || 0}</b> đến hạn hôm nay · <b>{carryCount}</b> từ sai phiên trước</span>
           </span>
           <span className="level-home-go"><i className="fas fa-play" /> {allDone ? 'Xem' : 'Học'}</span>
         </button>

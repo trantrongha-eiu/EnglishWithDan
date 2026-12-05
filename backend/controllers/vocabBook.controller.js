@@ -23,7 +23,19 @@ const levelLocked = (res) => res.status(403).json({ success: false, levelBook: t
 const RESERVED_NAME_MSG = 'Tên này dành cho các sổ mặc định (Sổ Reading, Listening, Writing, Speaking, Tổng hợp, IELTS 0–4.0 / 4–6+ / 6–7+) — hãy đặt tên khác';
 
 exports.listBooks = guard(async (req, res) => {
-  const books = await vocabBookService.listBooks(req.user);
+  const [books, daily] = await Promise.all([
+    vocabBookService.listBooks(req.user),
+    // which IELTS book is the daily one: the class's (required) or the one
+    // the target band suggests (self-study) — the sidebar tags it
+    vocabDailyService.assignedFor(req.user).catch(() => null),
+  ]);
+  if (daily) {
+    for (const b of books) {
+      if (b.levelBook !== daily.key) continue;
+      b.dailyBook = daily.fromClass ? 'class' : 'suggested';
+      if (daily.className) b.dailyClassName = daily.className;
+    }
+  }
   res.json({ success: true, books });
 });
 

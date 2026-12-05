@@ -2338,18 +2338,29 @@ a.welcome-feat-card{display:block;text-decoration:none;color:inherit}
   border:1px solid rgba(249,115,22,.25)}
 .level-books-head{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#c2410c;padding:2px 6px 6px}
 .level-books-head i{color:#f59e0b;margin-right:4px}
-.level-book-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer;
+.level-book-item{position:relative;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;cursor:pointer;
   background:var(--surface);border:1.5px solid transparent;transition:transform .12s,border-color .15s,box-shadow .15s}
-.level-book-item + .level-book-item{margin-top:6px}
+.level-book-item + .level-book-item{margin-top:7px}
+.level-book-item.is-daily{margin-top:12px}
 .level-book-item:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.08)}
-.level-book-item:hover .book-menu-btn{opacity:1}
-.level-book-item.active.lvl-ielts4{border-color:#16a34a}
-.level-book-item.active.lvl-ielts6{border-color:#2563eb}
-.level-book-item.active.lvl-ielts7{border-color:#f97316}
-.level-book-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.level-book-name{font-size:14px;font-weight:800;color:var(--text)}
-.level-book-meta{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.level-book-bar{height:4px;border-radius:4px;background:var(--surface2);overflow:hidden;margin-top:2px}
+.level-book-item:hover .book-menu-btn,.level-book-item:focus-within .book-menu-btn{opacity:1}
+.level-book-item.active.lvl-ielts4,.level-book-item.is-daily.lvl-ielts4{border-color:#16a34a}
+.level-book-item.active.lvl-ielts6,.level-book-item.is-daily.lvl-ielts6{border-color:#2563eb}
+.level-book-item.active.lvl-ielts7,.level-book-item.is-daily.lvl-ielts7{border-color:#f97316}
+.level-book-item.is-daily{box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.level-book-item.active{box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+/* ribbon over the card's top edge: "Lớp giao" (required) / "Gợi ý" (band) */
+.level-book-ribbon{position:absolute;top:-8px;right:10px;font-size:9.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;
+  padding:2px 8px;border-radius:999px;color:#fff;line-height:1.4;box-shadow:0 1px 4px rgba(0,0,0,.15);pointer-events:auto}
+.level-book-ribbon.is-class{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.level-book-ribbon.is-suggested{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+.level-book-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.level-book-name{font-size:14px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
+.level-book-meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text3);white-space:nowrap}
+.level-book-meta b{color:var(--text2);font-weight:800}
+.level-book-due{font-size:10.5px;font-weight:800;color:#b45309;background:rgba(245,158,11,.16);padding:0 6px;border-radius:999px;line-height:1.6}
+.level-book-menu{position:absolute;top:50%;right:4px;transform:translateY(-50%);background:var(--surface)}
+.level-book-bar{height:5px;border-radius:5px;background:var(--surface2);overflow:hidden;margin-top:1px}
 .level-book-bar > span{display:block;height:100%;border-radius:4px}
 .lvl-ielts4 .level-book-bar > span{background:linear-gradient(90deg,#4ade80,#16a34a)}
 .lvl-ielts6 .level-book-bar > span{background:linear-gradient(90deg,#38bdf8,#2563eb)}
@@ -2390,6 +2401,25 @@ a.welcome-feat-card{display:block;text-decoration:none;color:inherit}
 .level-home-meta{font-size:12px;color:var(--text3)}
 .level-home-meta b{color:var(--text2)}
 .level-home-go{flex-shrink:0;font-size:12.5px;font-weight:700;color:#fff;padding:7px 12px;border-radius:999px;background:var(--brand,#e53935)}
+.level-home.is-locked{border-color:rgba(239,68,68,.4)}
+.level-home-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.level-home-sessions{display:inline-flex;gap:5px}
+.level-home-sessions span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;
+  background:var(--surface);border:1.5px dashed var(--border);color:var(--text3)}
+.level-home-sessions span.is-done{background:#22c55e;border:1.5px solid #22c55e;color:#fff}
+.level-home-lock{display:block;margin-top:6px;padding:7px 10px;border-radius:10px;font-size:12.5px;font-weight:700;color:#b91c1c;background:rgba(239,68,68,.09)}
+.level-home-tag{font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:999px;color:var(--text2);background:var(--surface2)}
+.level-home-tag.is-class{color:#b91c1c;background:rgba(239,68,68,.1)}
+.level-home-tag.is-suggested{color:#6d28d9;background:rgba(124,58,237,.1)}
+.level-home-body .lvl-stack-wrap{margin:3px 0 1px}
+/* L1–L5 stacked bar (components/LevelStack.jsx) */
+.lvl-stack-wrap{display:flex;flex-direction:column;gap:6px;width:100%}
+.lvl-stack{display:flex;height:7px;border-radius:7px;overflow:hidden;background:var(--surface2,#eef0f3)}
+.lvl-stack > span{display:block;height:100%;transition:width .4s}
+.lvl-stack-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--text3)}
+.lvl-stack-legend > span{display:inline-flex;align-items:center;gap:5px}
+.lvl-stack-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.lvl-stack-legend b{color:var(--text2)}
 .level-home-item.lvl-ielts4 .level-home-go{background:linear-gradient(135deg,#4ade80,#16a34a)}
 .level-home-item.lvl-ielts6 .level-home-go{background:linear-gradient(135deg,#38bdf8,#2563eb)}
 .level-home-item.lvl-ielts7 .level-home-go{background:linear-gradient(135deg,#fbbf24,#f97316)}

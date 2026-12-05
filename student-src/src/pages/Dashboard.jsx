@@ -39,22 +39,34 @@ function BookItem({ book, isActive, onClick, onMenu, drag }) {
   );
 }
 
-// IELTS 6+ / 7+ — the 2 site word lists every student has, pinned above
-// the other notebooks with their level badge and how far the student got.
+// IELTS 0–4.0 / 4–6+ / 6–7+ — the 3 site word lists every student has,
+// pinned above the other notebooks: level badge, words learnt, words due in
+// "giờ vàng", and a ribbon on the daily one (class-assigned or the band's
+// suggestion — backend vocabBook.controller listBooks `dailyBook`).
 function LevelBookItem({ book, isActive, onClick, onMenu }) {
   const total = book.totalWords || 0;
   const started = book.startedCount || 0;
   const pct = total ? Math.round((started / total) * 100) : 0;
+  const due = book.dueCount || 0;
+  const daily = book.dailyBook === 'class'
+    ? { cls: 'is-class', text: 'Lớp giao', title: `Sổ bắt buộc của lớp ${book.dailyClassName || ''} — học 2 phiên mỗi ngày` }
+    : book.dailyBook === 'suggested' ? { cls: 'is-suggested', text: 'Gợi ý', title: 'Sổ gợi ý theo band mục tiêu của bạn' } : null;
+  const tip = `${book.name}: đã học ${started}/${total} từ · ${book.daThucCount || 0} từ nhớ tốt (L4–L5)${due ? ` · ${due} từ đến giờ ôn` : ''}`;
   return (
-    <div className={`level-book-item lvl-${book.levelBook}${isActive ? ' active' : ''}`} onClick={() => onClick(book)} role="button" tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter') onClick(book); }} title={`${book.name}: đã học ${started}/${total} từ — luyện mỗi ngày`}>
+    <div className={`level-book-item lvl-${book.levelBook}${isActive ? ' active' : ''}${daily ? ` is-daily ${daily.cls}` : ''}`}
+      onClick={() => onClick(book)} role="button" tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter') onClick(book); }} title={tip}>
+      {daily && <span className={`level-book-ribbon ${daily.cls}`} title={daily.title}>{daily.text}</span>}
       <LevelBadge book={book} />
       <span className="level-book-body">
         <span className="level-book-name">{book.name}</span>
-        <span className="level-book-meta">{started}/{total} từ · {book.daThucCount || 0} đã thuộc</span>
+        <span className="level-book-meta">
+          <span><b>{started}</b>/{total} từ</span>
+          {due > 0 && <span className="level-book-due" title="Từ đến “giờ vàng” — cần ôn">⏰ {due}</span>}
+        </span>
         <span className="level-book-bar"><span style={{ width: `${Math.max(pct, started ? 2 : 0)}%` }} /></span>
       </span>
-      <button className="book-menu-btn" title="Tùy chọn" aria-label={`Tùy chọn ${book.name}`}
+      <button className="book-menu-btn level-book-menu" title="Thông tin sổ" aria-label={`Thông tin ${book.name}`}
         onClick={(e) => { e.stopPropagation(); onMenu(book); }}>⋯</button>
     </div>
   );

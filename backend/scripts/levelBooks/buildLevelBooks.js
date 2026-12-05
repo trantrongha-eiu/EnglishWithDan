@@ -2,7 +2,9 @@
 // Builds the word lists of the 3 fixed level notebooks every student gets
 // (utils/levelVocabBooks.js) into backend/data/levelBooks/<key>.json. The
 // server reads those files; re-run this, commit the JSON and bump
-// LEVEL_BOOKS[].version so existing students' books are re-laid.
+// LEVEL_BOOKS[].version so existing students' books are re-laid (only when
+// the word LIST changed: content-only fixes — examples, IPA — go through
+// enrichLevelBooks.js, run at the end of --write, and need no bump).
 //
 //   node scripts/levelBooks/buildLevelBooks.js            # dry run: counts + samples
 //   node scripts/levelBooks/buildLevelBooks.js --write
@@ -167,6 +169,8 @@ const lessonWord = (w) => ({ word: w.word, meaning: w.meaning, example: w.exampl
     fs.writeFileSync(path.join(OUT, 'ielts6.json'), JSON.stringify(six, null, 0).replace(/},{/g, '},\n{'));
     fs.writeFileSync(path.join(OUT, 'ielts7.json'), JSON.stringify(seven, null, 0).replace(/},{/g, '},\n{'));
     console.log('→ đã ghi', OUT);
+    // hand fixes (basic/fixes.txt) + IPA from basic/ipa-cache.tsv
+    require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'enrichLevelBooks.js'), '--write'], { stdio: 'inherit' });
   } else {
     console.log('(dry run — thêm --write để ghi file)');
   }

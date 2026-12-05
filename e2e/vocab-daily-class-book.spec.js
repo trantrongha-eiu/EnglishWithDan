@@ -220,3 +220,44 @@ test('student with no class: not required, can still start a session', async ({ 
   await expect(card).not.toContainText('/2 phiên');
   expect(errors).toEqual([]);
 });
+
+test('sidebar IELTS books (ribbon on the class book, nothing cut off), ?book= opens that book, learn card → question', async ({ page }) => {
+  const errors = await wire(page, classStudent);
+  const cls = await ClassGroup().findOne({ name: 'Lớp E2E từ vựng' }).lean();
+  await page.goto(`${BASE}/app/dashboard`);
+  await expect(page.locator('.level-book-item')).toHaveCount(3);
+  const daily = page.locator('.level-book-item.is-daily');
+  await expect(daily).toHaveCount(1);
+  await expect(daily).toHaveClass(new RegExp(`lvl-${cls.vocabLevelKey}`));
+  await expect(daily.locator('.level-book-ribbon')).toHaveText('Lớp giao');
+  for (const meta of await page.locator('.level-book-meta').all()) {
+    expect(await meta.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  }
+  await shot(page, 'vd-sidebar');
+
+  // a book page's "Vào phiên học" for another book: that book comes first
+  const other = ['ielts4', 'ielts6', 'ielts7'].find((k) => k !== cls.vocabLevelKey);
+  await page.goto(`${BASE}/app/vocab-daily?book=${other}`);
+  await expect(page.locator('.vd-focus')).toContainText('Học thêm sổ');
+  await expect(page.locator(`.vd-book.lvl-${other}.is-focus`)).toHaveCount(1);
+  await shot(page, 'vd-focus');
+
+  await page.goto(`${BASE}/app/vocab-daily`);
+  await page.locator('.vd-go').click();
+  const learn = page.locator('.vd-learn');
+  await expect(learn).toBeVisible();
+  await expect(learn.locator('.vd-ipa')).toBeVisible(); // IPA from data/levelBooks
+  await shot(page, 'vd-learn');
+  for (let i = 0; i < 80 && !(await page.locator('.vd-q').count()); i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(80);
+  }
+  await expect(page.locator('.vd-q')).toBeVisible();
+  await expect(page.locator('.vd-steps li.is-now')).toContainText('Kiểm tra');
+  await shot(page, 'vd-question');
+  await page.keyboard.press('1');
+  await expect(page.locator('.vd-feedback')).toBeVisible();
+  await expect(page.locator('.vd-answer-card')).toBeVisible();
+  await shot(page, 'vd-feedback');
+  expect(errors).toEqual([]);
+});
