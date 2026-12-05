@@ -138,7 +138,21 @@ function normalizeFeedback(result, taskType) {
   return result;
 }
 
+// Same tokeniser as writingService.countWords / the editor counter.
+function countEssayWords(s) {
+  return String(s || '').trim().split(/\s+/).filter(Boolean).length;
+}
+
+// A sentence in an AI comment claiming the essay is under the minimum length.
+const UNDER_LENGTH_CLAIM_RE = /[^.!?\n]*(dưới mức tối thiểu|(chưa|không) đủ \d+ (từ|chữ)|thiếu \d+ (từ|chữ)|under (150|250) words|fewer than (150|250) words)[^.!?\n]*[.!?]?\s*/gi;
+
 async function gradeTaskWithAI(taskType, prompt, answer, wordCount, imageUrl = '', chartData = '') {
+  answer = String(answer || '');
+  // Count from the essay itself — the stored wordCount1/2 can be 0 or stale
+  // (older attempts, drafts), and the old prompt always carried the
+  // "Under 150 words … Em chỉ viết N từ, dưới mức tối thiểu" line, so the AI
+  // docked TA/TR for length on a 177-word Task 1.
+  wordCount = countEssayWords(answer);
   const minWords      = taskType === 1 ? 150 : 250;
   const isUnderLength = wordCount < minWords;
   const isIncomplete  = answer.trim().length > 0 && !answer.trim().match(/[.!?]["']?\s*$/);
@@ -158,7 +172,9 @@ Band 4: Attempts to address the task but does not cover all key features; tenden
 Band 3: Does not address the task or completely misunderstood. Presents limited relevant key features only.
 
 MANDATORY PENALTIES (enforce strictly — these override the content score):
-• Under 150 words (this essay: ${wordCount} words): TA score MUST be capped at Band 5 maximum. State in Vietnamese comment: "Em chỉ viết ${wordCount} từ, dưới mức tối thiểu 150 từ — bài bị giới hạn tối đa Band 5 cho tiêu chí này."
+${isUnderLength
+  ? `• Under 150 words (this essay: ${wordCount} words): TA score MUST be capped at Band 5 maximum. State in Vietnamese comment: "Em chỉ viết ${wordCount} từ, dưới mức tối thiểu 150 từ — bài bị giới hạn tối đa Band 5 cho tiêu chí này."`
+  : `• Word count: this essay has ${wordCount} words, which MEETS the 150-word minimum. Do NOT apply any word-count penalty and do NOT say the essay is too short or under 150 words.`}
 • No overview anywhere in the essay: TA score MUST be capped at Band 5 maximum. Mention absence of overview in comment.
 • Essay cut off mid-sentence (no ending .!?): TA score MUST be capped at Band 4 maximum. Mention in comment.${canCheckData ? `
 • DATA ACCURACY: any number, trend, comparison, or ranking the student states that CLEARLY contradicts the data is a factual error, not a style issue. Two or more CLEAR contradictions cap TA at Band 5 maximum; one significant contradiction (e.g. claiming a value rose when it fell, or naming the wrong highest/lowest item) should lower the TA score. Cite the correct figure in the Vietnamese comment when this penalty applies.
@@ -175,7 +191,9 @@ Band 4: Responds to the task only minimally or tangentially; format may be inapp
 Band 3: Does not adequately address any part. No clear position. Few ideas, largely undeveloped or irrelevant.
 
 MANDATORY PENALTIES (enforce strictly — these override the content score):
-• Under 250 words (this essay: ${wordCount} words): IDP rules require TR score to be REDUCED. Apply: if content merits Band 6 → award Band 5; if content merits Band 5 → award Band 4; etc. (reduce by at least 1 band). You MUST include this sentence in the Vietnamese tr comment: "Em chỉ viết ${wordCount} từ, dưới mức tối thiểu 250 từ theo quy định IDP — điểm Task Response bị trừ một band."
+${isUnderLength
+  ? `• Under 250 words (this essay: ${wordCount} words): IDP rules require TR score to be REDUCED. Apply: if content merits Band 6 → award Band 5; if content merits Band 5 → award Band 4; etc. (reduce by at least 1 band). You MUST include this sentence in the Vietnamese tr comment: "Em chỉ viết ${wordCount} từ, dưới mức tối thiểu 250 từ theo quy định IDP — điểm Task Response bị trừ một band."`
+  : `• Word count: this essay has ${wordCount} words, which MEETS the 250-word minimum. Do NOT apply any word-count penalty and do NOT say the essay is too short or under 250 words.`}
 • Essay cut off mid-sentence (no ending .!?): TR MUST be capped at Band 4 maximum. Mention in comment.
 • No identifiable position or opinion anywhere in essay: TR MUST be capped at Band 4 maximum. Mention in comment.`;
 
@@ -219,7 +237,7 @@ STRICT RULE: When in doubt between two adjacent bands, choose the LOWER one. Do 
   // ─── Build context string (essay injected by geminiService) ───────────────
   const wordCountLine = isUnderLength
     ? `\n⚠️ WORD COUNT ALERT: This essay has only ${wordCount} words (minimum ${minWords}). Apply mandatory penalty to ${taLabel} score as specified in the descriptors above.`
-    : `\nWord count: ${wordCount} words (meets minimum ${minWords}).`;
+    : `\nWord count: ${wordCount} words — this MEETS the minimum of ${minWords} words. There is NO word-count penalty: never lower ${taLabel} for length and never tell the student the essay is under ${minWords} words.`;
   const incompleteLine = isIncomplete
     ? `\n⚠️ INCOMPLETE ESSAY: Essay does not end with a complete sentence (no .!? at end). Apply mandatory cap: ${taLabel} ≤ Band 4.`
     : '';
@@ -306,6 +324,23 @@ CRITICAL RULES:
   // same trust model already applied to every other qualitative rule here
   // (LR/CC/GRA, "no clear position" cap, etc.) that has no numeric baseline
   // to independently re-verify either.
+  // The essay meets the minimum but the model still wrote "dưới mức tối
+  // thiểu 150 từ" (or similar) — drop that false claim so the student isn't
+  // told a long-enough essay is too short.
+  if (!isUnderLength) {
+    const strip = (t) => String(t).replace(UNDER_LENGTH_CLAIM_RE, '').trim();
+    for (const k of ['ta', 'cc', 'lr', 'gra']) {
+      if (result[k] && typeof result[k].comment === 'string') result[k].comment = strip(result[k].comment);
+    }
+    if (typeof result.overallFeedback === 'string') result.overallFeedback = strip(result.overallFeedback);
+    if (Array.isArray(result.draft2Plan)) {
+      result.draft2Plan = result.draft2Plan.filter(x => !new RegExp(UNDER_LENGTH_CLAIM_RE.source, 'i').test(String(x)));
+    }
+    if (Array.isArray(result.logicFeedback)) {
+      result.logicFeedback = result.logicFeedback.filter(l => !new RegExp(UNDER_LENGTH_CLAIM_RE.source, 'i').test(`${l.problem} ${l.suggestion}`));
+    }
+  }
+
   if (result.ta) {
     if (isIncomplete && result.ta.score > 4) {
       result.ta.score = 4;

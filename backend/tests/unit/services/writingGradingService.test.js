@@ -7,8 +7,48 @@ const { gradeTaskWithAI } = require('../../../services/writingGradingService');
 jest.mock('../../../services/geminiService');
 const { checkEssay } = require('../../../services/geminiService');
 
+// An essay of exactly n words — gradeTaskWithAI counts words from the text.
+const words = (n) => Array(n).fill('word').join(' ');
+
 afterEach(() => {
   jest.clearAllMocks();
+});
+
+// 2026-12-05: a 177-word Task 1 was marked "dưới mức tối thiểu 150 từ" and
+// lost TA — the prompt always carried the under-length penalty line, and the
+// stored wordCount could be 0/stale.
+describe('writingGradingService.gradeTaskWithAI — word count comes from the essay', () => {
+  test('a 177-word Task 1 with a stored count of 0: prompt says it meets 150, no cap', async () => {
+    checkEssay.mockResolvedValue({ ta: { score: 7 }, cc: { score: 6 }, lr: { score: 6 }, gra: { score: 6 } });
+    const result = await gradeTaskWithAI(1, 'prompt', words(177) + '.', 0);
+    expect(result.ta.score).toBe(7);
+    const prompt = checkEssay.mock.calls[0][0];
+    expect(prompt).toContain('177 words');
+    expect(prompt).toMatch(/MEETS the (minimum of )?150/);
+    expect(prompt).not.toContain('dưới mức tối thiểu');
+    expect(prompt).not.toContain('WORD COUNT ALERT');
+  });
+
+  test('an under-length Task 2 still gets the penalty instruction', async () => {
+    checkEssay.mockResolvedValue({ ta: { score: 6 }, cc: { score: 6 }, lr: { score: 6 }, gra: { score: 6 } });
+    await gradeTaskWithAI(2, 'prompt', words(180) + '.', 400);
+    const prompt = checkEssay.mock.calls[0][0];
+    expect(prompt).toContain('WORD COUNT ALERT');
+    expect(prompt).toContain('dưới mức tối thiểu 250 từ');
+  });
+
+  test('a false "under 150 words" claim is stripped from the comments when the essay is long enough', async () => {
+    checkEssay.mockResolvedValue({
+      ta: { score: 5, comment: 'Em chỉ viết 177 từ, dưới mức tối thiểu 150 từ — bài bị giới hạn tối đa Band 5 cho tiêu chí này. Overview của em rõ ràng.' },
+      cc: { score: 6 }, lr: { score: 6 }, gra: { score: 6 },
+      overallFeedback: 'Bài viết tốt. Bài chưa đủ 150 từ nên bị trừ điểm.',
+      draft2Plan: ['Viết thêm cho đủ 150 từ, hiện em dưới mức tối thiểu.', 'Thêm số liệu so sánh.'],
+    });
+    const result = await gradeTaskWithAI(1, 'prompt', words(177) + '.', 177);
+    expect(result.ta.comment).toBe('Overview của em rõ ràng.');
+    expect(result.overallFeedback).toBe('Bài viết tốt.');
+    expect(result.draft2Plan).toEqual(['Thêm số liệu so sánh.']);
+  });
 });
 
 describe('writingGradingService.gradeTaskWithAI — bandScore rounding', () => {
@@ -17,7 +57,7 @@ describe('writingGradingService.gradeTaskWithAI — bandScore rounding', () => {
       bandScore: 9, // deliberately wrong self-report — server must ignore it
       ta: { score: 6 }, cc: { score: 6 }, lr: { score: 6 }, gra: { score: 6 },
     });
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(260) + '.', 260);
+    const result = await gradeTaskWithAI(2, 'prompt', words(260) + '.', 260);
     expect(result.bandScore).toBe(6);
   });
 
@@ -27,7 +67,7 @@ describe('writingGradingService.gradeTaskWithAI — bandScore rounding', () => {
     checkEssay.mockResolvedValue({
       ta: { score: 6 }, cc: { score: 6 }, lr: { score: 6 }, gra: { score: 5 },
     });
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(260) + '.', 260);
+    const result = await gradeTaskWithAI(2, 'prompt', words(260) + '.', 260);
     expect(result.bandScore).toBe(5.5);
   });
 
@@ -36,7 +76,7 @@ describe('writingGradingService.gradeTaskWithAI — bandScore rounding', () => {
     checkEssay.mockResolvedValue({
       ta: { score: 7 }, cc: { score: 7 }, lr: { score: 7 }, gra: { score: 6 },
     });
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(260) + '.', 260);
+    const result = await gradeTaskWithAI(2, 'prompt', words(260) + '.', 260);
     expect(result.bandScore).toBe(6.5);
   });
 
@@ -45,7 +85,7 @@ describe('writingGradingService.gradeTaskWithAI — bandScore rounding', () => {
     checkEssay.mockResolvedValue({
       ta: { score: 7 }, cc: { score: 7 }, lr: { score: 6 }, gra: { score: 6 },
     });
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(260) + '.', 260);
+    const result = await gradeTaskWithAI(2, 'prompt', words(260) + '.', 260);
     expect(result.bandScore).toBe(6.5);
   });
 });
@@ -63,66 +103,66 @@ describe('writingGradingService.gradeTaskWithAI — under-length penalty is task
 
   test('Task 1, severely under length (50/150 words), AI score 7 -> hard-capped to 5', async () => {
     mockAi(7);
-    const result = await gradeTaskWithAI(1, 'prompt', 'a'.repeat(50) + '.', 50);
+    const result = await gradeTaskWithAI(1, 'prompt', words(50) + '.', 50);
     expect(result.ta.score).toBe(5);
   });
 
   test('Task 1, severely under length, AI score already <=5 -> left unchanged (cap never raises a score)', async () => {
     mockAi(4);
-    const result = await gradeTaskWithAI(1, 'prompt', 'a'.repeat(50) + '.', 50);
+    const result = await gradeTaskWithAI(1, 'prompt', words(50) + '.', 50);
     expect(result.ta.score).toBe(4);
   });
 
   test('Task 1, normal length (200/150 words) -> no cap applied regardless of score', async () => {
     mockAi(9);
-    const result = await gradeTaskWithAI(1, 'prompt', 'a'.repeat(200) + '.', 200);
+    const result = await gradeTaskWithAI(1, 'prompt', words(200) + '.', 200);
     expect(result.ta.score).toBe(9);
   });
 
   test('Task 1, boundary: exactly the 150-word minimum -> not treated as under length', async () => {
     mockAi(8);
-    const result = await gradeTaskWithAI(1, 'prompt', 'a'.repeat(150) + '.', 150);
+    const result = await gradeTaskWithAI(1, 'prompt', words(150) + '.', 150);
     expect(result.ta.score).toBe(8);
   });
 
   test('Task 2, severely under length (100/250 words), AI score 7 -> NOT capped to 5 (the bug)', async () => {
     mockAi(7);
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(100) + '.', 100);
+    const result = await gradeTaskWithAI(2, 'prompt', words(100) + '.', 100);
     expect(result.ta.score).toBe(7);
   });
 
   test('Task 2, severely under length, AI score 6 -> left unchanged (relative reduction is the AI\'s own responsibility per the prompt, not a server hard cap)', async () => {
     mockAi(6);
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(100) + '.', 100);
+    const result = await gradeTaskWithAI(2, 'prompt', words(100) + '.', 100);
     expect(result.ta.score).toBe(6);
   });
 
   test('Task 2, normal length (300/250 words) -> no cap applied regardless of score', async () => {
     mockAi(9);
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(300) + '.', 300);
+    const result = await gradeTaskWithAI(2, 'prompt', words(300) + '.', 300);
     expect(result.ta.score).toBe(9);
   });
 
   test('Task 2, boundary: exactly the 250-word minimum -> not treated as under length', async () => {
     mockAi(8);
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(250) + '.', 250);
+    const result = await gradeTaskWithAI(2, 'prompt', words(250) + '.', 250);
     expect(result.ta.score).toBe(8);
   });
 
   test('incomplete essay penalty (cap at Band 4) still applies identically to both Task 1 and Task 2', async () => {
     mockAi(7);
     // no trailing punctuation -> isIncomplete
-    const t1 = await gradeTaskWithAI(1, 'prompt', 'a'.repeat(200), 200);
+    const t1 = await gradeTaskWithAI(1, 'prompt', words(200), 200);
     expect(t1.ta.score).toBe(4);
 
     mockAi(7);
-    const t2 = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(300), 300);
+    const t2 = await gradeTaskWithAI(2, 'prompt', words(300), 300);
     expect(t2.ta.score).toBe(4);
   });
 
   test('incomplete essay penalty never raises a score already at or below 4', async () => {
     mockAi(3);
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(300), 300);
+    const result = await gradeTaskWithAI(2, 'prompt', words(300), 300);
     expect(result.ta.score).toBe(3);
   });
 });
@@ -238,7 +278,7 @@ describe('writingGradingService.normalizeFeedback — detailed error feedback', 
   test('gradeTaskWithAI asks for the larger token/time budget and normalizes the answer', async () => {
     checkEssay.mockResolvedValue({ ta: { score: 6 }, cc: { score: 6 }, lr: { score: 6 }, gra: { score: 6 },
       sentenceFeedback: [{ type: 'issue', original: 'Ok.', errors: [] }] });
-    const result = await gradeTaskWithAI(2, 'prompt', 'a'.repeat(260) + '.', 260);
+    const result = await gradeTaskWithAI(2, 'prompt', words(260) + '.', 260);
     expect(checkEssay.mock.calls[0][3]).toMatchObject({ maxOutputTokens: expect.any(Number), timeoutMs: expect.any(Number) });
     expect(result.sentenceFeedback[0].type).toBe('ok');
     expect(result.logicFeedback).toEqual([]);
