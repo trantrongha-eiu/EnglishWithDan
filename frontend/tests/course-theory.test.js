@@ -62,6 +62,30 @@ describe('book cards render in book order', () => {
     expect(d.querySelectorAll('.t1-th-sec')).toHaveLength(4);
     expect(d.querySelector('.t1-theory-src')).toBeNull();
   });
+
+  test('"Nghĩa & cách dùng từng từ" rows: word, meaning, usage, example + translation', () => {
+    const d = dom(renderTheory([{ title: 'Câu phức', formula: ['f'], usage: ['u'],
+      words: [{ w: 'unless', vi: 'trừ khi', use: '= **if … not**', ex: '**Unless** they act, …', exVi: 'Trừ khi …' }] }]));
+    const secs = [...d.querySelectorAll('.t1-th-lbl')].map((x) => x.textContent);
+    expect(secs).toEqual(['🧮 Công thức', '📖 Nghĩa & cách dùng từng từ', '🎯 Dùng trong bài viết']);
+    const row = d.querySelector('.t1-th-w');
+    expect(row.querySelector('.w').textContent).toBe('unless');
+    expect(row.querySelector('.vi').textContent).toBe('trừ khi');
+    expect(row.querySelector('.use b').textContent).toBe('if … not');
+    expect(row.querySelector('.ex b').textContent).toBe('Unless');
+    expect(row.querySelector('.exvi').textContent).toBe('Trừ khi …');
+  });
+
+  test('Task 2 Buổi 5–10: each of the 12 structures explains its words (meaning + usage + example)', () => {
+    const cards = lessonsOf('writingTask2').filter((l) => /^T2-L1[2-7]$/.test(l.code)).flatMap((l) => l.theory.filter((t) => !t.src));
+    expect(cards).toHaveLength(12);
+    for (const c of cards) {
+      expect(c.words.length).toBeGreaterThanOrEqual(5);
+      for (const w of c.words) for (const k of ['w', 'vi', 'use', 'ex', 'exVi']) expect(w[k]).toBeTruthy();
+    }
+    const words = cards.flatMap((c) => c.words.map((w) => w.w)).join(' | ');
+    for (const w of ['unless', 'although', 'despite', 'however', 'whereas']) expect(words).toContain(w);
+  });
 });
 
 describe('course data (Task 1, Task 2, Speaking) has the book theory', () => {

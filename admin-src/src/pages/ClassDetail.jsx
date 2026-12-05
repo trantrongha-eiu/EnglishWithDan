@@ -52,7 +52,9 @@ const RESOURCE_CATS = [
   { type: 'task1_practice', label: 'Đề Task 1 (Đề lẻ)' },
   { type: 'task2_practice', label: 'Đề Task 2 (Đề lẻ)' },
   { type: 'task2', label: 'Task 2 Luyện đề tuần' },
-  { type: 'advanced_sentences', label: 'Viết câu nâng cao' },
+  // The 12 structures are taught in the Task 2 Writing course (Buổi 5–11)
+  // since 2026-12 — give a task2_course_lesson instead. Kept for old rows.
+  { type: 'advanced_sentences', label: 'Viết câu nâng cao (cũ)' },
   { type: 'speaking_topic', label: 'Speaking forecast (Theo topic · Part 1 / Part 2+3)' },
   // Old one-question items — no longer offered in the picker (speaking_topic
   // replaced it), kept so assignments made before still show their label.
@@ -89,9 +91,10 @@ const RES_GROUPS = [
     types: ['listening_test', 'listening_practice', 'listening_gapfill', 'dictation', 'dictation_drill', 'shadowing', 'listening_tip'] },
   { key: 'writing', label: '✍️ WRITING', icon: '✍️', color: '#c2410c', bg: '#fff7ed',
     types: ['writing_exam', 'task1_lesson', 'task2_course_lesson', 'task1_practice', 'task2_practice', 'task2',
-      'task1_skill', 'task1_grammar', 'task2_template', 'advanced_sentences', 'writing_practice', 'writing_tip'],
-    // Bộ 2 on its own was merged into task1_grammar (2026-11-14).
-    legacy: ['task1_grammar_set2'] },
+      'task1_skill', 'task1_grammar', 'task2_template', 'writing_practice', 'writing_tip'],
+    // Bộ 2 on its own was merged into task1_grammar (2026-11-14); "Viết câu
+    // nâng cao" = Task 2 course Buổi 5–11 (2026-12-05).
+    legacy: ['task1_grammar_set2', 'advanced_sentences'] },
   { key: 'speaking', label: '🗣️ SPEAKING', icon: '🗣️', color: '#7c3aed', bg: '#f5f3ff',
     types: ['speaking_course_lesson', 'speaking_part2', 'speaking_topic', 'speaking_full_mock', 'speaking_tip'], legacy: ['speaking'] },
   { key: 'vocab', label: '📚 TỪ VỰNG & NGỮ PHÁP', icon: '📚', color: '#be185d', bg: '#fdf2f8',

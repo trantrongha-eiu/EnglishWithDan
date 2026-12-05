@@ -5,7 +5,7 @@
       "lessonCode": "T1-PLD1",
       "order": 1,
       "type": "mcq",
-      "title": "D.6. PRACTICE 1 — Choose the correct word",
+      "title": "D.6. Practice 1 — Choose the correct word",
       "instruction": "Choose the correct option.",
       "source": "book",
       "skillTags": [
@@ -120,7 +120,7 @@
       "lessonCode": "T1-PLD1",
       "order": 2,
       "type": "sentence_transform",
-      "title": "D.7. PRACTICE 2 — Paraphrase the subject",
+      "title": "D.7. Practice 2 — Paraphrase the subject",
       "instruction": "Rewrite each phrase in two different ways (separate them with “/”).",
       "source": "book",
       "skillTags": [
@@ -187,7 +187,7 @@
       "lessonCode": "T1-PLD1",
       "order": 3,
       "type": "sentence_writing",
-      "title": "D.8. HOMEWORK — Part 1",
+      "title": "D.8. Homework — Part 1",
       "instruction": "Write 6 English sentences comparing data between any two countries and two age groups. Each sentence must refer to the subject in a different way — no repetition.",
       "source": "book",
       "skillTags": [
@@ -227,7 +227,7 @@
       "lessonCode": "T1-PLD2",
       "order": 1,
       "type": "sentence_transform",
-      "title": "D.18. PRACTICE 1 — Rewrite without repeating words",
+      "title": "D.18. Practice 1 — Rewrite without repeating words",
       "instruction": "Rewrite each sentence in a different way, keeping the same meaning.",
       "source": "book",
       "skillTags": [
@@ -312,7 +312,7 @@
       "lessonCode": "T1-PLD2",
       "order": 2,
       "type": "sentence_writing",
-      "title": "D.19. PRACTICE 2 — Three ways to report one figure",
+      "title": "D.19. Practice 2 — Three ways to report one figure",
       "instruction": "For each figure, write three different English sentences that express the same idea (write all three in that figure’s box).",
       "source": "book",
       "skillTags": [
@@ -368,7 +368,7 @@
       "lessonCode": "T1-PLD2",
       "order": 3,
       "type": "sentence_writing",
-      "title": "D.20. HOMEWORK — Part 2",
+      "title": "D.20. Homework — Part 2",
       "instruction": "Choose any 5 items from Part 2 (D.9–D.17). For each item, write two English sentences using two different paraphrasing methods (one item per box, with the item name at the start).",
       "source": "book",
       "skillTags": [
@@ -406,7 +406,7 @@
       "lessonCode": "T1-TESTD",
       "order": 1,
       "type": "mcq",
-      "title": "PART A1 — Multiple choice (10 points)",
+      "title": "Part A1 — Multiple choice (10 points)",
       "instruction": "Choose the correct answer. 1 point each.",
       "source": "book",
       "skillTags": [
@@ -664,7 +664,7 @@
       "lessonCode": "T1-TESTD",
       "order": 2,
       "type": "gap_fill",
-      "title": "PART A2 — Fill in the blanks (10 points)",
+      "title": "Part A2 — Fill in the blanks (10 points)",
       "instruction": "Fill in: per capita / turnover / senior citizens / expenditure / commuters / joblessness / adolescents / poverty line / the aging population / males. 1 point each.",
       "source": "book",
       "skillTags": [
@@ -815,7 +815,7 @@
       "lessonCode": "T1-TESTD",
       "order": 3,
       "type": "sentence_transform",
-      "title": "PART A3 — Rewrite the sentences (30 points)",
+      "title": "Part A3 — Rewrite the sentences (30 points)",
       "instruction": "Rewrite each sentence in a different way, keeping the same meaning. 3 points each.",
       "source": "book",
       "skillTags": [
@@ -913,7 +913,7 @@
       "lessonCode": "T1-TESTD",
       "order": 4,
       "type": "full_task1",
-      "title": "PART B — Task 1 (choose one of the two tasks)",
+      "title": "Part B — Task 1 (choose one of the two tasks)",
       "instruction": "The table below shows the unemployment rate among people aged 16–24 and the poverty rate in four countries in 2010 and 2020 (hypothetical data). Write at least 150 words in 20 minutes. Goal: refer to the subjects in at least 4 different ways.",
       "source": "book",
       "skillTags": [
@@ -994,7 +994,7 @@
       "lessonCode": "T1-TESTD",
       "order": 5,
       "type": "full_task1",
-      "title": "PART B — Task 2 (choose one of the two tasks)",
+      "title": "Part B — Task 2 (choose one of the two tasks)",
       "instruction": "The table below shows average yearly spending per person on three items in four countries in 2015 (hypothetical data, US dollars). Write at least 150 words in 20 minutes. Goal: refer to the subjects in at least 4 different ways.",
       "source": "book",
       "skillTags": [

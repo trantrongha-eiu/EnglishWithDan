@@ -2776,7 +2776,7 @@
       "lessonCode": "T1-TEST2",
       "order": 1,
       "type": "sentence_transform",
-      "title": "PART A1 — Trend vocabulary",
+      "title": "Part A1 — Trend vocabulary",
       "instruction": "Write a verb and a matching noun for each degree of change (format: verb / noun). 2 points each.",
       "source": "added",
       "skillTags": [
@@ -2861,7 +2861,7 @@
       "lessonCode": "T1-TEST2",
       "order": 2,
       "type": "gap_fill",
-      "title": "PART A2 — Prepositions",
+      "title": "Part A2 — Prepositions",
       "instruction": "Fill in a suitable preposition. 1 point each.",
       "source": "added",
       "skillTags": [
@@ -3043,7 +3043,7 @@
       "lessonCode": "T1-TEST2",
       "order": 3,
       "type": "sentence_transform",
-      "title": "PART A3 — Rewrite the sentences",
+      "title": "Part A3 — Rewrite the sentences",
       "instruction": "Rewrite each sentence using the word in brackets, keeping the same meaning. 2 points each.",
       "source": "added",
       "skillTags": [
@@ -3124,7 +3124,7 @@
       "lessonCode": "T1-TEST2",
       "order": 4,
       "type": "sentence_transform",
-      "title": "PART A4 — Link two trends",
+      "title": "Part A4 — Link two trends",
       "instruction": "Link each pair of trends into ONE sentence, using a different structure each time (followed by / before V-ing / but later + V / Starting at …). 2.5 points each.",
       "source": "added",
       "skillTags": [
@@ -3199,7 +3199,7 @@
       "lessonCode": "T1-TEST2",
       "order": 5,
       "type": "full_task1",
-      "title": "PART B — Full essay",
+      "title": "Part B — Full essay",
       "instruction": "The table below shows the number of visitors to three museums in London between 2005 and 2020 (millions). Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.",
       "source": "original",
       "skillTags": [

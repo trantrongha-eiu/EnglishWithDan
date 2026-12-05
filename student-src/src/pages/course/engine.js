@@ -239,10 +239,16 @@ function restoreHighlights(el) {
       var ex = (t.examples && t.examples.length) ? '<ul class="t1-th-ex">' + t.examples.map(function (e) {
         return '<li><div class="en">' + fmt(e.en || '') + '</div>' + (e.vi ? '<div class="vi">' + fmt(e.vi) + '</div>' : '') + '</li>';
       }).join('') + '</ul>' : '';
+      var words = (t.words && t.words.length) ? '<div class="t1-th-words">' + t.words.map(function (w) {
+        return '<div class="t1-th-w"><div class="t1-th-w-hd"><span class="w">' + escT(w.w || '') + '</span>' +
+          (w.vi ? '<span class="vi">' + fmt(w.vi) + '</span>' : '') + '</div>' +
+          (w.use ? '<div class="use">' + fmt(w.use) + '</div>' : '') +
+          (w.ex ? '<div class="ex">' + fmt(w.ex) + (w.exVi ? '<span class="exvi">' + fmt(w.exVi) + '</span>' : '') + '</div>' : '') + '</div>';
+      }).join('') + '</div>' : '';
       var notes = (t.notes && t.notes.length) ? '<ul class="t1-th-notes">' + t.notes.map(function (x) { return '<li>' + fmt(x) + '</li>'; }).join('') + '</ul>' : '';
       var body = (t.blocks && t.blocks.length)
         ? '<div class="bk">' + renderBlocks(fmt, t.blocks) + '</div>'
-        : sec('🧮', 'Công thức', formula) + sec('🎯', 'Cách dùng', ul(t.usage)) + sec('✍️', 'Ví dụ', ex) + sec('⚠️', 'Lưu ý khi dùng', notes);
+        : sec('🧮', 'Công thức', formula) + sec('📖', 'Nghĩa & cách dùng từng từ', words) + sec('🎯', 'Dùng trong bài viết', ul(t.usage)) + sec('✍️', 'Ví dụ', ex) + sec('⚠️', 'Lưu ý khi dùng', notes);
       return '<details class="t1-th"' + (i === 0 ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span>' + escT(t.title || '') +
         (t.titleEn ? ' <span class="en">' + escT(t.titleEn) + '</span>' : '') + '</summary><div class="t1-th-body">' + body + '</div></details>';
     }).join('');

@@ -30,6 +30,23 @@
 [data-theme="dark"] .t1-th-notes { background: #2a1a0b; }
 .t1-th-notes b { color: #c2410c; }
 [data-theme="dark"] .t1-th-notes b { color: #fdba74; }
+/* "📖 Nghĩa & cách dùng từng từ" — one compact row per connector/pattern */
+.t1-th-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.t1-th-w { border: 1px solid var(--border,#e5e7eb); border-radius: 10px; padding: 8px 10px; background: #fafaff; font-size: 13px; line-height: 1.55; }
+[data-theme="dark"] .t1-th-w { background: #16162a; }
+.t1-th-w-hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 3px; }
+.t1-th-w-hd .w { font-weight: 800; color: #4338ca; background: #eef2ff; border-radius: 6px; padding: 1px 7px; font-size: 13px; }
+[data-theme="dark"] .t1-th-w-hd .w { color: #c7d2fe; background: #1e1b4b; }
+.t1-th-w-hd .vi { font-weight: 700; color: #047857; font-size: 12.8px; }
+[data-theme="dark"] .t1-th-w-hd .vi { color: #6ee7b7; }
+.t1-th-w .use { color: var(--text2,#374151); }
+.t1-th-w .use b { color: #c2410c; }
+[data-theme="dark"] .t1-th-w .use b { color: #fdba74; }
+.t1-th-w .ex { margin-top: 4px; border-left: 3px solid #a5b4fc; padding-left: 8px; font-size: 12.8px; }
+.t1-th-w .ex b { color: #4f46e5; }
+[data-theme="dark"] .t1-th-w .ex b { color: #a5b4fc; }
+.t1-th-w .exvi { display: block; color: var(--text3,#6b7280); font-style: italic; font-size: 12.3px; }
+@media (max-width: 480px) { .t1-th-words { grid-template-columns: 1fr; } }
 .t1-theory-src { font-size: 11.5px; font-weight: 600; color: var(--text3,#9ca3af); margin-left: 6px; }
 
 /* ── book cards ── */

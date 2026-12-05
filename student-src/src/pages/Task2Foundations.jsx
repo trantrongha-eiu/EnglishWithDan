@@ -19,7 +19,7 @@ export default function Task2Foundations() {
           <div className="pf-hero-body">
             <h1 className="f2-h1">Task 2 — <span className="pf-tag">Nền tảng &amp; Ngữ pháp nâng band</span></h1>
             <p className="f2-sub pf-hero-sub">Trích từ <b>Task 2 Template Bank</b> (Thầy Dan). Đọc phần này một lần thật kỹ trước khi luyện
-              {' '}<a href="/app/task2-template">Template</a> và <a href="/app/advanced-sentences">Viết câu nâng cao (73 câu dịch)</a>.</p>
+              {' '}<a href="/app/task2-template">Template</a> và <a href="/app/writing-task2-course?lesson=T2-L12">12 cấu trúc câu nâng band (khoá Task 2, Buổi 5–11)</a>.</p>
           </div>
         </div>
 
@@ -290,9 +290,9 @@ export default function Task2Foundations() {
         <div className="f2-cta">
           <div style={{ fontSize: '22px' }}>✍️</div>
           <div className="t"><b>Sẵn sàng luyện tay?</b>
-            <span>Học theo khoá 11 buổi (nền tảng + 7 dạng đề), luyện 73 câu dịch cho 12 cấu trúc, hoặc drill khung bài.</span></div>
+            <span>Học theo khoá Task 2: nền tảng, 12 cấu trúc câu nâng band (kèm 73 câu dịch) và 7 dạng đề.</span></div>
           <a href="/app/writing-task2-course">Vào khoá Task 2 Writing</a>
-          <a href="/app/advanced-sentences" style={{ background: '#8b5cf6' }}>Viết câu nâng cao</a>
+          <a href="/app/writing-task2-course?lesson=T2-L12" style={{ background: '#8b5cf6' }}>12 cấu trúc nâng band</a>
         </div>
       </div>
     </div>

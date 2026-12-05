@@ -68,6 +68,78 @@
             "Nhượng bộ: **Although / Even though / While / Whereas**",
             "Nguyên nhân: **Because / Since / As** · Điều kiện: **If / Unless / Provided that** · Mục đích: **so that**"
           ],
+          "words": [
+            {
+              "w": "although / even though",
+              "vi": "mặc dù",
+              "use": "+ **mệnh đề (S + V)**. Even though nhấn mạnh hơn although. Mệnh đề phụ đứng trước → có dấu phẩy. KHÔNG thêm \"but\" ở vế sau.",
+              "ex": "**Although** online courses are cheap, many learners fail to complete them.",
+              "exVi": "Mặc dù các khoá học trực tuyến rẻ, nhiều người học không hoàn thành chúng."
+            },
+            {
+              "w": "despite / in spite of",
+              "vi": "mặc dù, bất chấp",
+              "use": "+ **danh từ / cụm danh từ / V-ing** (không + mệnh đề). Muốn + mệnh đề thì dùng **despite the fact that + S + V**.",
+              "ex": "**Despite** their high cost, electric cars are becoming increasingly popular.",
+              "exVi": "Mặc dù giá cao, xe điện ngày càng trở nên phổ biến."
+            },
+            {
+              "w": "while / whereas",
+              "vi": "trong khi (đối lập hai vế)",
+              "use": "+ mệnh đề, đặt hai ý trái ngược cạnh nhau. **Whereas** chỉ mang nghĩa đối lập, thường đứng giữa câu sau dấu phẩy; **while** còn có nghĩa \"trong lúc\" (thời gian).",
+              "ex": "Some people prefer living in cities, **whereas** others value the peace of the countryside.",
+              "exVi": "Một số người thích sống ở thành phố, trong khi những người khác coi trọng sự yên bình của nông thôn."
+            },
+            {
+              "w": "because",
+              "vi": "bởi vì",
+              "use": "+ mệnh đề. Nhấn mạnh lý do (thông tin mới), thường đứng sau mệnh đề chính. KHÔNG dùng \"because … so\" trong cùng một câu.",
+              "ex": "Many graduates move abroad **because** salaries at home remain low.",
+              "exVi": "Nhiều sinh viên tốt nghiệp ra nước ngoài vì lương trong nước vẫn thấp."
+            },
+            {
+              "w": "since / as",
+              "vi": "vì, bởi vì (lý do đã rõ)",
+              "use": "+ mệnh đề, thường đứng **đầu câu** khi lý do người đọc đã biết hoặc dễ chấp nhận. Trang trọng hơn because khi mở câu.",
+              "ex": "**Since** most jobs now require digital skills, schools should teach basic coding.",
+              "exVi": "Vì hầu hết công việc hiện nay cần kỹ năng số, trường học nên dạy lập trình cơ bản."
+            },
+            {
+              "w": "because of / due to / owing to",
+              "vi": "vì, do",
+              "use": "+ **danh từ / V-ing** (không + mệnh đề). Due to hay đứng sau \"be\": \"The delay **was due to** …\".",
+              "ex": "**Due to** rapid urbanisation, housing prices have soared.",
+              "exVi": "Do đô thị hoá nhanh, giá nhà đã tăng vọt."
+            },
+            {
+              "w": "if",
+              "vi": "nếu",
+              "use": "+ mệnh đề điều kiện. Mệnh đề If **không dùng will** (xem Buổi 6 — Câu điều kiện).",
+              "ex": "**If** governments invest in public transport, traffic congestion will ease.",
+              "exVi": "Nếu chính phủ đầu tư vào giao thông công cộng, tắc đường sẽ giảm."
+            },
+            {
+              "w": "unless",
+              "vi": "trừ khi; nếu … không",
+              "use": "= **if … not**. + mệnh đề **khẳng định** — bản thân unless đã mang nghĩa phủ định, không thêm \"not\".",
+              "ex": "**Unless** stricter laws are introduced, plastic waste will keep rising.",
+              "exVi": "Trừ khi có luật nghiêm hơn, rác thải nhựa sẽ tiếp tục tăng."
+            },
+            {
+              "w": "provided that / as long as",
+              "vi": "miễn là, với điều kiện là",
+              "use": "+ mệnh đề. Đặt một điều kiện bắt buộc — nghe chắc chắn, trang trọng hơn \"if\".",
+              "ex": "Remote working can boost productivity, **provided that** employees are well organised.",
+              "exVi": "Làm việc từ xa có thể tăng năng suất, miễn là nhân viên biết tổ chức tốt."
+            },
+            {
+              "w": "so that",
+              "vi": "để (mà)",
+              "use": "+ **S + can / could / will + V** — nêu mục đích bằng mệnh đề. Khác **in order to / so as to + V** (không có chủ ngữ).",
+              "ex": "Cities should build more cycle lanes **so that** commuters can leave their cars at home.",
+              "exVi": "Các thành phố nên làm thêm làn xe đạp để người đi làm có thể để ô tô ở nhà."
+            }
+          ],
           "usage": [
             "📍 Dùng ở đâu trong bài (sách): Câu paraphrase ở Introduction, câu nhượng bộ ở Body 2, và câu tóm tắt ở Conclusion (\"Although X offers..., it also entails...\").",
             "Nối một ý chính với một ý phụ (lý do, điều kiện, nhượng bộ, thời gian) trong cùng một câu — giám khảo chấm \"a mix of simple and complex sentence forms\" cho Band 6, \"a wide range of structures\" cho Band 7.",
@@ -112,6 +184,78 @@
             "Mệnh đề độc lập **, and / but / or / so / yet** mệnh đề độc lập",
             "Mệnh đề độc lập **; however, / therefore, / moreover, / nevertheless,** mệnh đề độc lập",
             "Mệnh đề độc lập **;** mệnh đề độc lập   (hai ý liên quan chặt)"
+          ],
+          "words": [
+            {
+              "w": "and",
+              "vi": "và (bổ sung)",
+              "use": "Nối hai ý cùng chiều. Hai mệnh đề đầy đủ → \", and\"; chỉ hai động từ cùng chủ ngữ → không cần phẩy.",
+              "ex": "Technology saves time, **and** it also reduces costs.",
+              "exVi": "Công nghệ tiết kiệm thời gian, và nó cũng giảm chi phí."
+            },
+            {
+              "w": "but",
+              "vi": "nhưng (đối lập)",
+              "use": "Nối hai ý trái ngược: \", but\". Không mở đầu câu bằng But trong văn học thuật — dùng However.",
+              "ex": "The policy is well intended, **but** it is difficult to enforce.",
+              "exVi": "Chính sách có ý tốt, nhưng khó thực thi."
+            },
+            {
+              "w": "yet",
+              "vi": "vậy mà, tuy vậy",
+              "use": "Đối lập mang tính **bất ngờ**, trang trọng hơn but: \", yet\".",
+              "ex": "Public transport is cheap, **yet** many commuters still prefer private cars.",
+              "exVi": "Giao thông công cộng rẻ, vậy mà nhiều người vẫn thích xe riêng."
+            },
+            {
+              "w": "or",
+              "vi": "hoặc, hay",
+              "use": "Đưa ra lựa chọn thay thế: \", or\". Câu phủ định dùng \"or\" thay \"and\" (\"not … or …\").",
+              "ex": "Students can study online, **or** they can attend evening classes.",
+              "exVi": "Học sinh có thể học trực tuyến, hoặc có thể đi học lớp buổi tối."
+            },
+            {
+              "w": "so",
+              "vi": "vì vậy, nên (kết quả)",
+              "use": "Vế sau là kết quả của vế trước: \", so\". KHÔNG dùng chung với \"because\" trong một câu.",
+              "ex": "Housing prices in cities have soared, **so** many families are moving to the suburbs.",
+              "exVi": "Giá nhà ở thành phố tăng vọt, nên nhiều gia đình chuyển ra ngoại ô."
+            },
+            {
+              "w": "however",
+              "vi": "tuy nhiên",
+              "use": "**Trạng từ nối, không phải liên từ**: \"; however,\" hoặc \". However,\" — KHÔNG nối hai mệnh đề bằng \", however\".",
+              "ex": "Online courses are affordable; **however**, their completion rates remain low.",
+              "exVi": "Khoá học trực tuyến có giá phải chăng; tuy nhiên, tỉ lệ hoàn thành vẫn thấp."
+            },
+            {
+              "w": "therefore / consequently / as a result",
+              "vi": "do đó, vì vậy, kết quả là",
+              "use": "Trạng từ nối chỉ kết quả, học thuật hơn \"so\": \"; therefore,\" hoặc \". As a result,\".",
+              "ex": "Fewer people are having children; **as a result**, the workforce is shrinking.",
+              "exVi": "Ngày càng ít người sinh con; kết quả là lực lượng lao động đang thu hẹp."
+            },
+            {
+              "w": "moreover / furthermore / in addition",
+              "vi": "hơn nữa, ngoài ra",
+              "use": "Thêm một ý cùng chiều, mạnh hơn ý trước. Đứng đầu câu, theo sau là dấu phẩy.",
+              "ex": "Cycling is good for health. **Moreover**, it produces no emissions.",
+              "exVi": "Đạp xe tốt cho sức khoẻ. Hơn nữa, nó không thải khí độc."
+            },
+            {
+              "w": "nevertheless / nonetheless",
+              "vi": "dù vậy, tuy thế",
+              "use": "Thừa nhận ý trước nhưng vẫn giữ quan điểm — dùng ở câu nhượng bộ: \"; nevertheless,\".",
+              "ex": "The project is expensive; **nevertheless**, its long-term benefits justify the cost.",
+              "exVi": "Dự án tốn kém; dù vậy, lợi ích lâu dài xứng đáng với chi phí."
+            },
+            {
+              "w": "on the other hand / in contrast",
+              "vi": "mặt khác / ngược lại",
+              "use": "Chuyển sang phía đối lập. **On the other hand** = mặt còn lại của cùng vấn đề; **in contrast** = hai đối tượng khác hẳn nhau.",
+              "ex": "Cities offer more jobs. **On the other hand**, the cost of living there is much higher.",
+              "exVi": "Thành phố có nhiều việc làm hơn. Mặt khác, chi phí sinh hoạt ở đó cao hơn nhiều."
+            }
           ],
           "usage": [
             "Nối hai ý ngang hàng (bổ sung, đối lập, kết quả) để câu văn trôi chảy hơn hai câu đơn rời rạc.",
@@ -185,6 +329,71 @@
             "Loại 3 (giả định quá khứ): **If + S + had + V3, S + would have + V3**",
             "**Unless** = if … not · **Provided that / As long as** = miễn là · Rút gọn: **If implemented / If left unchecked, …**"
           ],
+          "words": [
+            {
+              "w": "if (loại 1)",
+              "vi": "nếu (có thể xảy ra)",
+              "use": "**If + hiện tại đơn, S + will / may / can + V** — điều kiện thực tế ở hiện tại/tương lai. Dạng hay dùng nhất trong Task 2.",
+              "ex": "**If** people use public transport more, air quality **will** improve.",
+              "exVi": "Nếu mọi người đi phương tiện công cộng nhiều hơn, chất lượng không khí sẽ cải thiện."
+            },
+            {
+              "w": "if (loại 2)",
+              "vi": "nếu (giả định, khó xảy ra)",
+              "use": "**If + quá khứ đơn (be → were), S + would / could + V** — giả định trái với hiện tại, dùng để đề xuất một kịch bản.",
+              "ex": "**If** university **were** free, more young people **would** pursue higher education.",
+              "exVi": "Nếu đại học miễn phí, nhiều người trẻ sẽ học lên cao hơn."
+            },
+            {
+              "w": "if (loại 3)",
+              "vi": "nếu (trái với quá khứ)",
+              "use": "**If + had + V3, S + would have + V3** — điều đã không xảy ra. Ít dùng trong Task 2, chủ yếu khi nêu ví dụ quá khứ.",
+              "ex": "**If** the city **had invested** earlier, the flooding **would have been** less severe.",
+              "exVi": "Nếu thành phố đầu tư sớm hơn, lũ lụt đã không nghiêm trọng như vậy."
+            },
+            {
+              "w": "unless",
+              "vi": "trừ khi; nếu … không",
+              "use": "= **if … not**, + mệnh đề **khẳng định**. SAI \"Unless they don't act\" → ĐÚNG \"Unless they act\".",
+              "ex": "**Unless** governments act now, climate change will become irreversible.",
+              "exVi": "Trừ khi chính phủ hành động ngay, biến đổi khí hậu sẽ không thể đảo ngược."
+            },
+            {
+              "w": "provided (that) / providing (that)",
+              "vi": "với điều kiện là",
+              "use": "Điều kiện bắt buộc, trang trọng. Theo sau là mệnh đề chia như loại 1 (hiện tại đơn).",
+              "ex": "Tourism benefits local communities, **provided that** it is properly managed.",
+              "exVi": "Du lịch có lợi cho cộng đồng địa phương, với điều kiện được quản lý đúng cách."
+            },
+            {
+              "w": "as long as",
+              "vi": "miễn là, chừng nào mà",
+              "use": "Giống provided that nhưng tự nhiên hơn, ít trang trọng hơn một chút.",
+              "ex": "Video games are harmless **as long as** children play them in moderation.",
+              "exVi": "Trò chơi điện tử vô hại miễn là trẻ chơi có chừng mực."
+            },
+            {
+              "w": "even if",
+              "vi": "ngay cả khi, dù cho",
+              "use": "Kết quả vẫn xảy ra bất kể điều kiện. Khác **even though** (sự thật có thật) — even if là giả định.",
+              "ex": "**Even if** fuel prices fall, people should still reduce car use.",
+              "exVi": "Ngay cả khi giá xăng giảm, mọi người vẫn nên hạn chế đi ô tô."
+            },
+            {
+              "w": "otherwise",
+              "vi": "nếu không thì",
+              "use": "Trạng từ nối: nêu hậu quả nếu điều phía trước không xảy ra: \"; otherwise,\" / \". Otherwise,\".",
+              "ex": "Governments must regulate social media; **otherwise**, misinformation will spread unchecked.",
+              "exVi": "Chính phủ phải quản lý mạng xã hội; nếu không, tin giả sẽ lan tràn không kiểm soát."
+            },
+            {
+              "w": "If + V3 (rút gọn)",
+              "vi": "nếu được…",
+              "use": "**If implemented / If left unchecked / If used properly, …** — rút gọn mệnh đề bị động khi cùng chủ ngữ với mệnh đề chính. Rất \"Band 7\".",
+              "ex": "**If left unchecked**, air pollution could cause serious health problems.",
+              "exVi": "Nếu không được kiểm soát, ô nhiễm không khí có thể gây ra nhiều vấn đề sức khoẻ nghiêm trọng."
+            }
+          ],
           "usage": [
             "📍 Dùng ở đâu trong bài (sách): Cực kỳ hiệu quả ở **cuối Body 1 của dạng Cause hoặc Effect** (\"If this trend continues, it could lead to...\") và ở **Body 2 của dạng Solution** (\"If implemented on a large scale, this measure could...\").",
             "Cảnh báo hệ quả cuối đoạn Body: \"If this trend continues, …\" — biến lập luận thành hậu quả cụ thể.",
@@ -239,6 +448,57 @@
             "Hoàn thành: **S + have / has been + V3**",
             "Mẫu khách quan: **It is widely believed / argued / acknowledged that + mệnh đề**",
             "Hoặc: **S + is believed / thought + to V / to have V3**"
+          ],
+          "words": [
+            {
+              "w": "be + V3",
+              "vi": "được / bị …",
+              "use": "\"be\" chia theo thì và chủ ngữ; V3 giữ nguyên. Dùng khi hành động quan trọng hơn người làm.",
+              "ex": "Millions of tonnes of plastic **are dumped** into the ocean every year.",
+              "exVi": "Hàng triệu tấn nhựa bị đổ ra biển mỗi năm."
+            },
+            {
+              "w": "modal + be + V3",
+              "vi": "nên / phải / có thể được …",
+              "use": "**should / must / can / could + be + V3** — dạng đề xuất phổ biến nhất trong bài giải pháp.",
+              "ex": "Stricter penalties **should be imposed** on drink drivers.",
+              "exVi": "Nên áp dụng hình phạt nghiêm hơn với người lái xe khi say rượu."
+            },
+            {
+              "w": "have / has been + V3",
+              "vi": "đã được / đã bị …",
+              "use": "Bị động hiện tại hoàn thành — mô tả thay đổi đến nay (hợp với mở bài, \"In recent years…\").",
+              "ex": "Many traditional jobs **have been replaced** by automation.",
+              "exVi": "Nhiều công việc truyền thống đã bị thay thế bởi tự động hoá."
+            },
+            {
+              "w": "by + tác nhân",
+              "vi": "bởi …",
+              "use": "Chỉ thêm khi người/vật thực hiện là thông tin quan trọng. Bỏ khi tác nhân chung chung (people, someone, they).",
+              "ex": "The decision was **made by** local residents, not the government.",
+              "exVi": "Quyết định do người dân địa phương đưa ra, không phải chính phủ."
+            },
+            {
+              "w": "It is (widely) believed / argued that",
+              "vi": "người ta (nhiều người) tin / cho rằng …",
+              "use": "**It is + V3 + that + mệnh đề** — giọng khách quan, rất hợp để giới thiệu quan điểm ở mở bài hoặc Body.",
+              "ex": "**It is widely argued that** social media harms young people's mental health.",
+              "exVi": "Nhiều người cho rằng mạng xã hội gây hại cho sức khoẻ tinh thần của giới trẻ."
+            },
+            {
+              "w": "S + is thought / said + to V",
+              "vi": "… được cho là …",
+              "use": "Biến thể của mẫu trên, đưa chủ ngữ thật lên đầu câu. Việc đã xảy ra → **to have + V3**.",
+              "ex": "Exercise **is thought to reduce** the risk of heart disease.",
+              "exVi": "Tập thể dục được cho là giúp giảm nguy cơ bệnh tim."
+            },
+            {
+              "w": "be expected / required to + V",
+              "vi": "được dự đoán sẽ / bị yêu cầu phải …",
+              "use": "Hai cụm bị động rất học thuật: expected (dự đoán), required (bắt buộc).",
+              "ex": "Employees **are increasingly required to** work outside office hours.",
+              "exVi": "Nhân viên ngày càng bị yêu cầu làm việc ngoài giờ hành chính."
+            }
           ],
           "usage": [
             "📍 Dùng ở đâu trong bài (sách): Ở **đoạn giải pháp**, câu bị động với modal (\"measures should be taken\", \"funding could be allocated\") nghe khách quan và học thuật hơn nhiều so với \"the government should do...\".",
@@ -319,6 +579,71 @@
             "Không xác định (có phẩy): **N, who/which + V…,**",
             "Mở rộng ý cả câu: **Mệnh đề, which + V…**   ← mẹo nâng band nhanh nhất"
           ],
+          "words": [
+            {
+              "w": "who",
+              "vi": "người mà (làm chủ ngữ)",
+              "use": "Thay cho **người**, đứng ngay sau danh từ chỉ người, theo sau là động từ.",
+              "ex": "Students **who** study abroad often become more independent.",
+              "exVi": "Những sinh viên du học thường trở nên tự lập hơn."
+            },
+            {
+              "w": "whom",
+              "vi": "người mà (làm tân ngữ)",
+              "use": "Thay cho người làm **tân ngữ**, theo sau là S + V; bắt buộc sau giới từ (**to whom, for whom**). Trang trọng.",
+              "ex": "Teachers are the people **from whom** children learn most outside the family.",
+              "exVi": "Giáo viên là những người mà trẻ học được nhiều nhất ngoài gia đình."
+            },
+            {
+              "w": "which",
+              "vi": "cái mà, điều mà",
+              "use": "Thay cho **vật / sự việc**. Dùng được trong cả mệnh đề có phẩy và sau giới từ (**in which, of which**).",
+              "ex": "Fast food, **which** is high in fat and sugar, contributes to obesity.",
+              "exVi": "Đồ ăn nhanh, vốn nhiều chất béo và đường, góp phần gây béo phì."
+            },
+            {
+              "w": ", which (cả câu)",
+              "vi": "điều này …",
+              "use": "Bình luận cho **cả mệnh đề phía trước** — luôn có dấu phẩy, động từ chia số ít. Mẹo nâng band nhanh nhất.",
+              "ex": "Many people now work from home, **which** reduces traffic congestion.",
+              "exVi": "Nhiều người giờ làm việc ở nhà, điều này giúp giảm tắc đường."
+            },
+            {
+              "w": "that",
+              "vi": "người / cái mà",
+              "use": "Thay cho người hoặc vật **chỉ trong mệnh đề xác định** (không phẩy). KHÔNG dùng sau dấu phẩy, KHÔNG dùng sau giới từ.",
+              "ex": "The skills **that** employers value most are communication and teamwork.",
+              "exVi": "Những kỹ năng mà nhà tuyển dụng coi trọng nhất là giao tiếp và làm việc nhóm."
+            },
+            {
+              "w": "whose",
+              "vi": "mà … của người/vật đó",
+              "use": "**whose + danh từ** — chỉ sở hữu, dùng cho cả người và vật.",
+              "ex": "Children **whose** parents read to them develop better language skills.",
+              "exVi": "Những đứa trẻ được bố mẹ đọc sách cho nghe phát triển ngôn ngữ tốt hơn."
+            },
+            {
+              "w": "where",
+              "vi": "nơi mà",
+              "use": "= **in / at which**, sau danh từ chỉ nơi chốn, theo sau là mệnh đề đầy đủ (S + V).",
+              "ex": "People prefer neighbourhoods **where** they can walk to shops and parks.",
+              "exVi": "Mọi người thích khu dân cư nơi họ có thể đi bộ tới cửa hàng và công viên."
+            },
+            {
+              "w": "when",
+              "vi": "khi mà, lúc mà",
+              "use": "= **in / on which**, sau danh từ chỉ thời gian (a time, an era, the day).",
+              "ex": "We live in an era **when** information is available instantly.",
+              "exVi": "Chúng ta sống trong thời đại mà thông tin có sẵn ngay lập tức."
+            },
+            {
+              "w": "why (the reason why)",
+              "vi": "lý do tại sao",
+              "use": "Chỉ đi sau **the reason**: \"The reason why + S + V + is that …\".",
+              "ex": "Cost is **the reason why** many students choose to study online.",
+              "exVi": "Chi phí là lý do tại sao nhiều sinh viên chọn học trực tuyến."
+            }
+          ],
           "usage": [
             "Gộp hai câu đơn về cùng một danh từ thành một câu, giúp bài gọn và liên kết hơn.",
             "Định nghĩa/giới hạn danh từ: \"Students who work part-time…\" (chỉ nhóm sinh viên đó).",
@@ -367,6 +692,64 @@
             "**Never before + have/has + S + V3**",
             "**Only by + V-ing / N + trợ động từ + S + V**",
             "**Rarely / Seldom / Under no circumstances + trợ động từ + S + V**"
+          ],
+          "words": [
+            {
+              "w": "Not only … but (also)",
+              "vi": "không những … mà còn",
+              "use": "**Not only + trợ động từ + S + V, but + S + also + V**. Chỉ đảo khi Not only đứng đầu câu.",
+              "ex": "**Not only does** recycling reduce waste, **but** it **also** saves energy.",
+              "exVi": "Tái chế không những giảm rác thải mà còn tiết kiệm năng lượng."
+            },
+            {
+              "w": "Never (before)",
+              "vi": "chưa bao giờ (trước đây)",
+              "use": "**Never before + have/has + S + V3** — nhấn mạnh sự thay đổi chưa từng có. Hợp với mở bài.",
+              "ex": "**Never before have** people had such easy access to information.",
+              "exVi": "Chưa bao giờ con người tiếp cận thông tin dễ dàng như vậy."
+            },
+            {
+              "w": "Rarely / Seldom",
+              "vi": "hiếm khi",
+              "use": "**Rarely / Seldom + trợ động từ + S + V**. Động từ chính trở về nguyên mẫu.",
+              "ex": "**Rarely do** young people consider the long-term cost of debt.",
+              "exVi": "Người trẻ hiếm khi nghĩ đến cái giá lâu dài của nợ."
+            },
+            {
+              "w": "Only by + V-ing / N",
+              "vi": "chỉ bằng cách …",
+              "use": "**Only by + V-ing + trợ động từ + S + V** — nhấn mạnh giải pháp duy nhất. Rất hợp với câu đề xuất.",
+              "ex": "**Only by investing** in renewable energy **can** we cut emissions significantly.",
+              "exVi": "Chỉ bằng cách đầu tư vào năng lượng tái tạo, chúng ta mới cắt giảm khí thải đáng kể."
+            },
+            {
+              "w": "Only when / if + mệnh đề",
+              "vi": "chỉ khi …",
+              "use": "Mệnh đề sau Only when/if giữ nguyên; **đảo ở mệnh đề chính**.",
+              "ex": "**Only when** prices rise **do** consumers change their habits.",
+              "exVi": "Chỉ khi giá tăng, người tiêu dùng mới thay đổi thói quen."
+            },
+            {
+              "w": "Under no circumstances",
+              "vi": "trong bất kỳ hoàn cảnh nào cũng không",
+              "use": "**Under no circumstances + trợ động từ + S + V** — phủ định rất mạnh, dùng cho quan điểm dứt khoát.",
+              "ex": "**Under no circumstances should** children be left unsupervised online.",
+              "exVi": "Trong bất kỳ hoàn cảnh nào cũng không nên để trẻ lên mạng mà không có người giám sát."
+            },
+            {
+              "w": "Not until",
+              "vi": "mãi đến khi … mới",
+              "use": "**Not until + mốc / mệnh đề + trợ động từ + S + V**.",
+              "ex": "**Not until** the 1990s **did** the internet become widely available.",
+              "exVi": "Mãi đến những năm 1990, internet mới trở nên phổ biến."
+            },
+            {
+              "w": "Should / Were / Had (đảo điều kiện)",
+              "vi": "nếu …",
+              "use": "Bỏ \"If\", đảo trợ động từ lên đầu: **Should + S + V** (loại 1), **Were + S + to V** (loại 2), **Had + S + V3** (loại 3). Rất trang trọng.",
+              "ex": "**Should** the government raise fuel taxes, public transport use would increase.",
+              "exVi": "Nếu chính phủ tăng thuế nhiên liệu, việc sử dụng phương tiện công cộng sẽ tăng."
+            }
           ],
           "usage": [
             "Nhấn mạnh một ý quan trọng, tạo câu \"đắt giá\" chứng tỏ độ đa dạng ngữ pháp (Band 7+).",
@@ -432,6 +815,50 @@
             "**What + S + V + is / was + thành phần cần nhấn mạnh**",
             "Biến thể: **The main reason why … is that …** · **The reason … is not X but Y**"
           ],
+          "words": [
+            {
+              "w": "It is … that",
+              "vi": "chính … mà",
+              "use": "**It is + thành phần cần nhấn mạnh + that + phần còn lại** — nhấn mạnh một danh từ, cụm trạng ngữ hoặc lý do.",
+              "ex": "**It is** education **that** gives children the best chance of escaping poverty.",
+              "exVi": "Chính giáo dục mới mang lại cho trẻ cơ hội tốt nhất để thoát nghèo."
+            },
+            {
+              "w": "It is … who",
+              "vi": "chính (người) … mà",
+              "use": "Khi thành phần được nhấn mạnh là **người** thì dùng who (that cũng được nhưng who tự nhiên hơn).",
+              "ex": "**It is** parents **who** play the biggest role in shaping children's values.",
+              "exVi": "Chính cha mẹ là người đóng vai trò lớn nhất trong việc hình thành giá trị của trẻ."
+            },
+            {
+              "w": "What … is / was",
+              "vi": "điều mà … là",
+              "use": "**What + S + V + is + thành phần nhấn mạnh**. Động từ \"is\" chia **số ít** dù phía sau là danh từ số nhiều.",
+              "ex": "**What** young people need most **is** practical work experience.",
+              "exVi": "Điều mà người trẻ cần nhất là kinh nghiệm làm việc thực tế."
+            },
+            {
+              "w": "The (main) reason why … is that",
+              "vi": "lý do (chính) … là vì",
+              "use": "Nhấn mạnh nguyên nhân. Sau \"is\" dùng **that + mệnh đề**, không dùng \"because\".",
+              "ex": "**The main reason why** people move to cities **is that** rural areas offer few jobs.",
+              "exVi": "Lý do chính khiến người ta chuyển lên thành phố là vì nông thôn có ít việc làm."
+            },
+            {
+              "w": "All … is",
+              "vi": "tất cả những gì … là",
+              "use": "**All + S + V + is + (to) V / N** — nhấn mạnh rằng chỉ cần một điều.",
+              "ex": "**All** the government needs to do **is** enforce existing laws.",
+              "exVi": "Tất cả những gì chính phủ cần làm là thực thi các luật hiện có."
+            },
+            {
+              "w": "It is not X but Y that",
+              "vi": "không phải X mà chính Y",
+              "use": "Bác bỏ một ý và khẳng định ý khác trong cùng một câu — hợp với câu phản biện.",
+              "ex": "**It is not** the cost **but** the lack of time **that** stops adults from studying.",
+              "exVi": "Không phải chi phí mà chính sự thiếu thời gian khiến người lớn không đi học."
+            }
+          ],
           "usage": [
             "📍 Dùng ở đâu trong bài (sách): Rất hiệu quả ở **câu chủ đề của Body** hoặc **câu cuối Conclusion**, khi bạn muốn nhấn mạnh yếu tố quan trọng nhất.",
             "Tách một yếu tố (nguyên nhân, đối tượng, giải pháp) ra để nhấn mạnh — \"chính là…\".",
@@ -472,6 +899,64 @@
             "**A, B and C** — cả ba cùng dạng: N, N and N · V, V and V · V-ing, V-ing and V-ing",
             "**not only A but also B** · **both A and B** · **either A or B** · **neither A nor B**",
             "**rather than / as well as / instead of** — hai vế cùng dạng"
+          ],
+          "words": [
+            {
+              "w": "A, B and C",
+              "vi": "liệt kê",
+              "use": "Các vế phải **cùng dạng**: N, N and N · to V, V and V · V-ing, V-ing and V-ing.",
+              "ex": "Exercise improves **sleep**, **mood** and **concentration**.",
+              "exVi": "Tập thể dục cải thiện giấc ngủ, tâm trạng và khả năng tập trung."
+            },
+            {
+              "w": "not only A but also B",
+              "vi": "không những A mà còn B",
+              "use": "A và B cùng loại từ (adj–adj, V–V, N–N). Đứng giữa câu → không đảo ngữ.",
+              "ex": "Public transport is **not only cheaper but also greener** than driving.",
+              "exVi": "Phương tiện công cộng không những rẻ hơn mà còn xanh hơn so với lái xe."
+            },
+            {
+              "w": "both A and B",
+              "vi": "cả A và B",
+              "use": "Hai vế cùng dạng; làm chủ ngữ thì động từ chia **số nhiều**.",
+              "ex": "**Both** governments **and** individuals **are** responsible for protecting the environment.",
+              "exVi": "Cả chính phủ và cá nhân đều có trách nhiệm bảo vệ môi trường."
+            },
+            {
+              "w": "either A or B",
+              "vi": "hoặc A hoặc B",
+              "use": "Chọn một trong hai; làm chủ ngữ thì động từ chia theo **danh từ gần nhất (B)**.",
+              "ex": "Students should **either** take a gap year **or** start working part-time.",
+              "exVi": "Sinh viên nên hoặc nghỉ một năm hoặc bắt đầu đi làm bán thời gian."
+            },
+            {
+              "w": "neither A nor B",
+              "vi": "không A cũng không B",
+              "use": "Mang nghĩa phủ định sẵn — không thêm \"not\". Động từ chia theo **danh từ gần nhất**.",
+              "ex": "**Neither** the government **nor** private companies **have** solved the housing crisis.",
+              "exVi": "Cả chính phủ lẫn các công ty tư nhân đều chưa giải quyết được khủng hoảng nhà ở."
+            },
+            {
+              "w": "rather than",
+              "vi": "thay vì, hơn là",
+              "use": "Hai vế cùng dạng (V–V, N–N, V-ing–V-ing).",
+              "ex": "Governments should **invest** in prevention **rather than treat** diseases later.",
+              "exVi": "Chính phủ nên đầu tư vào phòng bệnh thay vì chữa bệnh về sau."
+            },
+            {
+              "w": "as well as",
+              "vi": "cũng như, cùng với",
+              "use": "Thêm ý phụ. Làm chủ ngữ thì động từ chia theo **chủ ngữ đứng đầu**. Sau as well as dùng **V-ing** khi nối với động từ.",
+              "ex": "Cycling saves money **as well as improving** fitness.",
+              "exVi": "Đạp xe giúp tiết kiệm tiền cũng như cải thiện thể lực."
+            },
+            {
+              "w": "instead of",
+              "vi": "thay vì",
+              "use": "Giới từ → + **danh từ / V-ing** (không + V nguyên mẫu).",
+              "ex": "Many people shop online **instead of visiting** physical stores.",
+              "exVi": "Nhiều người mua sắm trực tuyến thay vì đến cửa hàng."
+            }
           ],
           "usage": [
             "Liệt kê nhiều lợi ích, tác hại, giải pháp trong một câu mà vẫn rõ ràng, nhịp nhàng.",
@@ -540,6 +1025,71 @@
             "Khả năng / dự đoán thận trọng: **may, might, could, can** · **be likely to + V**",
             "Kết quả giả định: **would** · Quá khứ: **could have / should have + V3**"
           ],
+          "words": [
+            {
+              "w": "must",
+              "vi": "phải (bắt buộc, rất mạnh)",
+              "use": "Nghĩa vụ tuyệt đối hoặc khẳng định chắc chắn. Dùng ít — chỉ khi thật sự bắt buộc.",
+              "ex": "Companies **must** be held accountable for the pollution they cause.",
+              "exVi": "Các công ty phải chịu trách nhiệm về ô nhiễm họ gây ra."
+            },
+            {
+              "w": "should / ought to",
+              "vi": "nên",
+              "use": "Lời khuyên, đề xuất — modal \"an toàn\" nhất cho câu giải pháp. Ought to trang trọng hơn một chút, nghĩa như should.",
+              "ex": "Schools **should** teach financial literacy from an early age.",
+              "exVi": "Trường học nên dạy kiến thức tài chính từ sớm."
+            },
+            {
+              "w": "need to / have to",
+              "vi": "cần phải / buộc phải",
+              "use": "**need to** = cần thiết; **have to** = bắt buộc do hoàn cảnh, luật lệ. Cả hai đều có \"to\" và chia theo chủ ngữ (has to, needs to).",
+              "ex": "Many students **have to** work part-time to cover their living costs.",
+              "exVi": "Nhiều sinh viên buộc phải làm thêm để trang trải chi phí sinh hoạt."
+            },
+            {
+              "w": "can",
+              "vi": "có thể (năng lực, khả năng chung)",
+              "use": "Điều chung là có thể xảy ra / ai đó có khả năng làm. Tương lai dùng **will be able to** (không \"will can\").",
+              "ex": "Technology **can** make education accessible to remote communities.",
+              "exVi": "Công nghệ có thể giúp vùng xa tiếp cận giáo dục."
+            },
+            {
+              "w": "could",
+              "vi": "có thể (khả năng, thận trọng)",
+              "use": "Dự đoán thận trọng, đề xuất nhẹ nhàng. Ưu tiên could thay will khi dự đoán tương lai.",
+              "ex": "A sugar tax **could** reduce obesity rates among children.",
+              "exVi": "Thuế đường có thể làm giảm tỉ lệ béo phì ở trẻ em."
+            },
+            {
+              "w": "may / might",
+              "vi": "có lẽ, có thể",
+              "use": "Khả năng thấp hơn could (might < may). Dùng để nêu rủi ro mà không khẳng định quá mức (hedging).",
+              "ex": "Excessive screen time **may** affect children's sleep.",
+              "exVi": "Dùng màn hình quá nhiều có thể ảnh hưởng đến giấc ngủ của trẻ."
+            },
+            {
+              "w": "would",
+              "vi": "sẽ (kết quả giả định)",
+              "use": "Kết quả của một tình huống giả định (câu điều kiện loại 2) hoặc nêu quan điểm lịch sự (\"I would argue that…\").",
+              "ex": "Free public transport **would** encourage more people to leave their cars at home.",
+              "exVi": "Giao thông công cộng miễn phí sẽ khuyến khích nhiều người để xe ở nhà hơn."
+            },
+            {
+              "w": "be likely to + V",
+              "vi": "có khả năng sẽ",
+              "use": "Dự đoán có căn cứ, thay cho \"will\" để nghe khách quan.",
+              "ex": "Remote work **is likely to** remain common in the future.",
+              "exVi": "Làm việc từ xa có khả năng sẽ vẫn phổ biến trong tương lai."
+            },
+            {
+              "w": "should have / could have + V3",
+              "vi": "lẽ ra nên / lẽ ra đã có thể",
+              "use": "Nói về quá khứ: điều đã không làm (should have) hoặc khả năng đã bỏ lỡ (could have).",
+              "ex": "The authorities **should have acted** sooner to prevent the crisis.",
+              "exVi": "Chính quyền lẽ ra nên hành động sớm hơn để ngăn khủng hoảng."
+            }
+          ],
           "usage": [
             "Chọn đúng sắc thái: should (khuyên nên) < must (bắt buộc) — dùng ở câu giải pháp, đề xuất.",
             "may / might / could để rào đón (hedging) khi nêu hậu quả, dự đoán — giọng học thuật luôn thận trọng.",
@@ -580,6 +1130,64 @@
             "Càng… càng…: **The + so sánh hơn + S + V, the + so sánh hơn + S + V**",
             "So sánh bằng phủ định: **not nearly as / not as … as** · **twice / three times as … as**",
             "So sánh nhất: **the most + adj / the adj-est (+ N)** · **one of the + so sánh nhất + N số nhiều**"
+          ],
+          "words": [
+            {
+              "w": "adj-er / more adj + than",
+              "vi": "hơn",
+              "use": "Tính từ 1 âm tiết (và 2 âm tiết tận cùng -y) → **-er**; còn lại → **more + adj**. Không dùng cả hai (\"more cheaper\").",
+              "ex": "Living in the countryside is **cheaper than** living in the city.",
+              "exVi": "Sống ở nông thôn rẻ hơn sống ở thành phố."
+            },
+            {
+              "w": "far / much / significantly + so sánh hơn",
+              "vi": "hơn nhiều, hơn hẳn",
+              "use": "Nhấn mạnh mức độ chênh lệch. KHÔNG dùng \"very\" trước so sánh hơn.",
+              "ex": "Electric cars are **far more efficient than** petrol vehicles.",
+              "exVi": "Xe điện hiệu quả hơn nhiều so với xe chạy xăng."
+            },
+            {
+              "w": "slightly / a little + so sánh hơn",
+              "vi": "hơi … hơn một chút",
+              "use": "Chênh lệch nhỏ — hữu ích cho cả Task 1.",
+              "ex": "Women now earn **slightly less than** men in most sectors.",
+              "exVi": "Phụ nữ hiện kiếm được ít hơn nam giới một chút ở hầu hết các ngành."
+            },
+            {
+              "w": "The + so sánh hơn …, the + so sánh hơn …",
+              "vi": "càng … càng …",
+              "use": "Hai mệnh đề đầy đủ, ngăn bằng dấu phẩy.",
+              "ex": "**The more** time children spend online, **the less** they exercise.",
+              "exVi": "Trẻ càng dành nhiều thời gian trên mạng thì càng ít vận động."
+            },
+            {
+              "w": "as … as / not as (so) … as",
+              "vi": "bằng / không bằng",
+              "use": "**as + adj/adv + as**. Phủ định: **not as / not nearly as … as** (không bằng / kém xa).",
+              "ex": "Online friendships are **not nearly as** meaningful **as** face-to-face ones.",
+              "exVi": "Tình bạn qua mạng kém xa ý nghĩa so với tình bạn ngoài đời."
+            },
+            {
+              "w": "twice / three times as … as",
+              "vi": "gấp đôi / gấp ba",
+              "use": "**số lần + as + adj + as** — hay dùng trong Task 1 và khi so sánh số liệu.",
+              "ex": "Housing in the capital is **twice as expensive as** in other cities.",
+              "exVi": "Nhà ở thủ đô đắt gấp đôi các thành phố khác."
+            },
+            {
+              "w": "the most / the adj-est",
+              "vi": "nhất",
+              "use": "So sánh nhất, luôn có **the**. **one of the + so sánh nhất + danh từ số nhiều**.",
+              "ex": "Air pollution is **one of the most serious problems** facing big cities.",
+              "exVi": "Ô nhiễm không khí là một trong những vấn đề nghiêm trọng nhất mà các thành phố lớn phải đối mặt."
+            },
+            {
+              "w": "compared with / to",
+              "vi": "so với",
+              "use": "+ danh từ. So sánh đúng đối tượng — dùng **that / those** để tránh lặp danh từ.",
+              "ex": "**Compared with** traditional classes, online lessons offer far more flexibility.",
+              "exVi": "So với lớp học truyền thống, học trực tuyến linh hoạt hơn nhiều."
+            }
           ],
           "usage": [
             "So sánh hai lựa chọn trong dạng Discuss Both Views, Advantages > Disadvantages, Agree/Disagree.",
@@ -647,6 +1255,64 @@
             "Hành động xảy ra trước: **Having + V3, S + V …**",
             "Chủ động: **V-ing …, S + V** · Bị động: **V3 …, S + V**"
           ],
+          "words": [
+            {
+              "w": "V-ing … (chủ động)",
+              "vi": "khi / vì / sau khi (chủ ngữ tự làm)",
+              "use": "Rút gọn mệnh đề chủ động khi **cùng chủ ngữ** với mệnh đề chính.",
+              "ex": "**Using** online platforms, students can learn at their own pace.",
+              "exVi": "Sử dụng các nền tảng trực tuyến, học sinh có thể học theo tốc độ của mình."
+            },
+            {
+              "w": "V3 … (bị động)",
+              "vi": "được / bị … (chủ ngữ chịu tác động)",
+              "use": "Rút gọn mệnh đề bị động khi cùng chủ ngữ.",
+              "ex": "**Used** properly, social media can be a valuable learning tool.",
+              "exVi": "Nếu được sử dụng đúng cách, mạng xã hội có thể là công cụ học tập giá trị."
+            },
+            {
+              "w": "Having + V3",
+              "vi": "sau khi đã …",
+              "use": "Hành động xảy ra **trước** hành động ở mệnh đề chính; cùng chủ ngữ.",
+              "ex": "**Having gained** work experience, graduates find it easier to get promoted.",
+              "exVi": "Sau khi đã có kinh nghiệm làm việc, sinh viên tốt nghiệp dễ được thăng tiến hơn."
+            },
+            {
+              "w": "Once + V3",
+              "vi": "một khi đã được …",
+              "use": "**Once + V3** (không viết \"Once being + V3\"). Điều kiện xảy ra trước rồi mới có kết quả.",
+              "ex": "**Once implemented**, the policy could cut emissions by half.",
+              "exVi": "Một khi được thực thi, chính sách có thể cắt giảm một nửa lượng khí thải."
+            },
+            {
+              "w": ", thereby + V-ing",
+              "vi": "qua đó, nhờ đó …",
+              "use": "Nêu **hệ quả trực tiếp** của mệnh đề phía trước. Sau thereby là V-ing, không phải mệnh đề.",
+              "ex": "Governments could tax sugary drinks, **thereby reducing** obesity rates.",
+              "exVi": "Chính phủ có thể đánh thuế đồ uống có đường, qua đó giảm tỉ lệ béo phì."
+            },
+            {
+              "w": ", allowing / enabling + O + to V",
+              "vi": "cho phép / giúp ai làm gì",
+              "use": "Nêu kết quả mở ra cơ hội cho một đối tượng.",
+              "ex": "Remote working cuts commuting time, **allowing** employees **to spend** more time with their families.",
+              "exVi": "Làm việc từ xa cắt giảm thời gian đi lại, giúp nhân viên dành nhiều thời gian hơn cho gia đình."
+            },
+            {
+              "w": ", resulting in / leading to + N",
+              "vi": "dẫn đến, gây ra",
+              "use": "+ **danh từ / V-ing** — nêu hậu quả. Thay thế cho \", which leads to …\".",
+              "ex": "Many factories release waste into rivers, **resulting in** serious water pollution.",
+              "exVi": "Nhiều nhà máy xả thải ra sông, dẫn đến ô nhiễm nước nghiêm trọng."
+            },
+            {
+              "w": "When / While + V-ing",
+              "vi": "khi / trong khi đang …",
+              "use": "Giữ liên từ để rõ nghĩa thời gian, vẫn rút gọn chủ ngữ.",
+              "ex": "**When choosing** a career, young people should consider job security.",
+              "exVi": "Khi chọn nghề, người trẻ nên cân nhắc sự ổn định của công việc."
+            }
+          ],
           "usage": [
             "Gộp hai câu ngắn (hành động + hệ quả) thành một câu gọn — dấu hiệu rõ của Band 7.",
             "\", thereby + V-ing\" là cụm hiệu quả nhất, dùng được ở mọi dạng đề để nêu kết quả.",
@@ -686,6 +1352,43 @@
             "**Present Perfect** — xu hướng từ quá khứ đến nay (mở bài): S + have/has + V3",
             "**Past Simple** — ví dụ, sự kiện đã kết thúc: S + V2/ed",
             "**Future / will / be going to** — dự đoán, hệ quả: S + will + V"
+          ],
+          "words": [
+            {
+              "w": "Present Simple",
+              "vi": "hiện tại đơn",
+              "use": "Sự thật chung, ý kiến, lập luận — thì chính của cả bài Task 2. Chủ ngữ số ít → V-s/es.",
+              "ex": "Regular exercise **reduces** the risk of many diseases.",
+              "exVi": "Tập thể dục thường xuyên giảm nguy cơ mắc nhiều bệnh."
+            },
+            {
+              "w": "Present Perfect",
+              "vi": "hiện tại hoàn thành",
+              "use": "**have / has + V3** — xu hướng, thay đổi từ quá khứ đến nay. Tín hiệu: **in recent years, over the past decade, since**. Hợp với mở bài.",
+              "ex": "**In recent years**, the number of people working from home **has risen** sharply.",
+              "exVi": "Trong những năm gần đây, số người làm việc tại nhà đã tăng mạnh."
+            },
+            {
+              "w": "Past Simple",
+              "vi": "quá khứ đơn",
+              "use": "Ví dụ hoặc sự kiện đã kết thúc, có mốc thời gian cụ thể (**in 2010, last year, ago**) — không dùng Present Perfect với mốc này.",
+              "ex": "Singapore **introduced** a congestion charge in 1975.",
+              "exVi": "Singapore áp dụng phí chống ùn tắc vào năm 1975."
+            },
+            {
+              "w": "Present Continuous",
+              "vi": "hiện tại tiếp diễn",
+              "use": "Chỉ cho **xu hướng đang diễn ra** (thường kèm increasingly / more and more). Không dùng cho sự thật chung.",
+              "ex": "More and more people **are choosing** to live alone.",
+              "exVi": "Ngày càng nhiều người chọn sống một mình."
+            },
+            {
+              "w": "will / be likely to",
+              "vi": "tương lai (sẽ)",
+              "use": "Dự đoán hệ quả, thường trong câu điều kiện loại 1 và kết bài. Muốn thận trọng hơn → **could / be likely to**.",
+              "ex": "Without action, sea levels **will** continue to rise.",
+              "exVi": "Nếu không hành động, mực nước biển sẽ tiếp tục dâng."
+            }
           ],
           "usage": [
             "Present Simple chiếm phần lớn bài: luận điểm, giải thích, ý kiến cá nhân.",

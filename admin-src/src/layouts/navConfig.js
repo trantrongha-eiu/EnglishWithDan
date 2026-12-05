@@ -57,7 +57,6 @@ export const NAV_GROUPS = [
     { to: '/essential-grammar', icon: '🎓', label: 'Essential Grammar', student: 'essential-grammar.html' },
     { to: '/task1-exercises', icon: '📉', label: 'Task 1 Grammar', student: 'task1-practice.html' },
     { to: '/writing-practice', icon: '💬', label: 'Viết câu giao tiếp', student: 'writing-practice.html' },
-    { to: '/advanced-sentences', icon: '🧩', label: 'Viết câu nâng cao', student: 'advanced-sentences.html' },
   ] },
   { id: 'speaking', label: 'Speaking', items: [
     { to: '/speaking', icon: '🎤', label: 'Speaking forecast', student: 'speaking.html' },
@@ -113,6 +112,9 @@ const EXTRA_TITLES = [
   ['/reading-stats', 'Thống kê Reading', 'students'],
   ['/listening-stats', 'Thống kê Listening', 'students'],
   ['/vocab-activity', 'Hoạt động từ vựng', 'students'],
+  // "12 cấu trúc nâng band" now lives in the Task 2 Writing course
+  // (Buổi 5–11) — the old standalone editor stays reachable by URL only.
+  ['/advanced-sentences', 'Viết câu nâng cao (cũ)', 'grammar'],
 ];
 
 function splitTo(to) {

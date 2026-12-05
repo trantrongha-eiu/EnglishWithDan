@@ -2177,7 +2177,7 @@
       "lessonCode": "T1-TEST1",
       "order": 1,
       "type": "mcq",
-      "title": "PART A1 — Multiple choice",
+      "title": "Part A1 — Multiple choice",
       "instruction": "Choose the correct answer. 1 point each.",
       "source": "original",
       "skillTags": [
@@ -2435,7 +2435,7 @@
       "lessonCode": "T1-TEST1",
       "order": 2,
       "type": "gap_fill",
-      "title": "PART A2 — Fill in the blanks",
+      "title": "Part A2 — Fill in the blanks",
       "instruction": "Fill in number / amount / percentage / figure / proportion. 1 point each.",
       "source": "original",
       "skillTags": [
@@ -2585,7 +2585,7 @@
       "lessonCode": "T1-TEST1",
       "order": 3,
       "type": "error_correction",
-      "title": "PART A3 — Error correction",
+      "title": "Part A3 — Error correction",
       "instruction": "Find and correct the mistake in each sentence. 2 points each.",
       "source": "original",
       "skillTags": [
@@ -2655,7 +2655,7 @@
       "lessonCode": "T1-TEST1",
       "order": 4,
       "type": "sentence_transform",
-      "title": "PART A4 — Rewrite the sentences",
+      "title": "Part A4 — Rewrite the sentences",
       "instruction": "Rewrite each sentence using the word in brackets, keeping the same meaning. 2 points each.",
       "source": "original",
       "skillTags": [
@@ -2744,7 +2744,7 @@
       "lessonCode": "T1-TEST1",
       "order": 5,
       "type": "full_task1",
-      "title": "PART B — Describe the table",
+      "title": "Part B — Describe the table",
       "instruction": "The table below shows the number of international students studying in four countries in 2005 and the amount of money each country earned from them (hypothetical data). Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words. You should spend about 20 minutes on this part.",
       "source": "original",
       "skillTags": [

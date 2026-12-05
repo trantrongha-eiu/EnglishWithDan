@@ -23,6 +23,10 @@ const WT1LessonSchema = new Schema(
       title: String,
       titleEn: String,
       formula: [String],
+      // "📖 Nghĩa & cách dùng" — one row per connector / pattern of the
+      // structure (Task 2 Buổi 5–10): w = word, vi = meaning, use = how to
+      // use it, ex / exVi = example + translation.
+      words: [{ _id: false, w: String, vi: String, use: String, ex: String, exVi: String }],
       usage: [String],
       examples: [{ _id: false, en: String, vi: String }],
       notes: [String],
