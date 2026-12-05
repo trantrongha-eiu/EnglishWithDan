@@ -161,4 +161,55 @@ describe('IELTS level books', () => {
     for (const w of ['aspiration', 'detrimental', 'alleviate', 'exacerbate']) expect(has('ielts7', w)).toBe(true);
     for (const w of ['analyse', 'significant', 'hypothesis', 'allocate']) expect(has('ielts6', w) || has('ielts7', w)).toBe(true);
   });
+  // GET /vocabbook/:id of a level book: progress from the DB, word content
+  // from the static list (the DB copy is never shipped whole)
+  test('book page: level book content comes from the list, progress from the DB', async () => {
+    const { student, six } = await setup();
+    const list = levelWords('ielts6');
+    await VocabBook.updateOne({ _id: six._id }, { $set: { 'words.1.status': 'nho-so-so', 'words.1.srsBox': 2, 'words.1.lastPracticedAt': new Date(), 'words.1.note': 'mine' } });
+    // a practised word no longer on the list keeps its own content
+    await VocabBook.updateOne({ _id: six._id }, { $push: { words: { word: 'zzqword', meaning: 'nghĩa riêng', example: 'ví dụ riêng', status: 'nho-so-so', lastPracticedAt: new Date() } } });
+    const res = await request(app).get(`/api/vocabbook/${six._id}`).set(authH(student));
+    expect(res.status).toBe(200);
+    const ws = res.body.book.words;
+    expect(ws.length).toBe(six.words.length + 1);
+    expect(res.body.book.levelBook).toBe('ielts6');
+    for (const k of [0, 1, 50]) {
+      expect(ws[k]).toMatchObject({ word: list[k].word, meaning: list[k].meaning });
+      if (list[k].example) expect(ws[k].example).toBe(list[k].example);
+    }
+    expect(ws[0].status).toBe('chua-thuoc');
+    expect(ws[1]).toMatchObject({ status: 'nho-so-so', srsBox: 2, note: 'mine' });
+    expect(ws[1].lastPracticedAt).toBeTruthy();
+    expect(ws[0].source).toBeUndefined();
+    expect(ws[ws.length - 1]).toMatchObject({ word: 'zzqword', meaning: 'nghĩa riêng', example: 'ví dụ riêng' });
+  });
+
+  // homework "học N từ" checks: a level book brings only the words that can
+  // count (practised since the goal, or on a class list) + its size — never
+  // its ~2000 words (Atlas free-tier transfer, 2026-12-05)
+  test('loadBooksForGoal: level books ship only practised/listed words, keep their size', async () => {
+    const { student, six } = await setup();
+    const vgs = require('../../services/vocabGoalService');
+    const since = new Date(Date.now() - 3600e3);
+    const [a, b, c] = six.words;
+    await VocabBook.updateOne({ _id: six._id }, { $set: {
+      [`words.0.lastPracticedAt`]: new Date(), [`words.0.lastPracticeCorrect`]: true,
+      [`words.1.lastPracticedAt`]: new Date(Date.now() - 864e5),
+    } });
+    const books = await vgs.loadBooksForGoal(student._id, null, { since, listWords: [{ word: ` ${c.word.toUpperCase()} ` }] });
+    const lb = books.find((x) => String(x._id) === String(six._id));
+    expect(lb.size).toBe(six.words.length);
+    expect(lb.words.map((w) => w.word).sort()).toEqual([a.word, c.word].sort());
+    expect(lb.words.some((w) => w.word === b.word)).toBe(false);
+    expect(Object.keys(lb.words[0]).sort()).toEqual(expect.arrayContaining(['_id', 'word']));
+    expect(lb.words[0].meaning).toBeUndefined();
+    // quota mode still sees the full book size
+    const r = vgs.evaluateBooks([{ ...lb, slot: null }], since, 1);
+    expect(r).toMatchObject({ mode: 'quota', completed: true, practiced: 1, bookSize: six.words.length });
+    // ordinary books are unchanged: every word
+    const own = await createVocabBook({ userId: student._id, name: 'Own', words: [{ word: 'apple', meaning: 'táo' }, { word: 'pear', meaning: 'lê' }] });
+    const again = await vgs.loadBooksForGoal(student._id, null, { since });
+    expect(again.find((x) => String(x._id) === String(own._id)).words.map((w) => w.word)).toEqual(['apple', 'pear']);
+  });
 });

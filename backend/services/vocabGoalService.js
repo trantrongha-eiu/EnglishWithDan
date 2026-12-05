@@ -23,6 +23,7 @@
 //     "50+ words, practise the whole book = pass" shortcut is gone). The
 //     dashboard tells the student how many words to save.
 
+const mongoose = require('mongoose');
 const VocabBook = require('../models/VocabBook');
 const { PASS_PERCENT } = require('./resourceCompletionService');
 const { canonicalName, assignDefaultSlots } = require('../utils/defaultVocabBooks');
@@ -51,9 +52,10 @@ function reachedAtOf(words, sinceMs, wordCount, needCorrect) {
   return null;
 }
 
-function evaluateBook(words, since, wordCount) {
+// `size` = the book's word count when `words` holds only part of it (level
+// books arrive with just their practised words — loadBooksForGoal).
+function evaluateBook(words, since, wordCount, size = words.length) {
   const sinceMs = since ? new Date(since).getTime() : 0;
-  const size = words.length;
   let practiced = 0, correct = 0;
   for (const w of words) {
     if (!w.lastPracticedAt || new Date(w.lastPracticedAt).getTime() < sinceMs) continue;
@@ -96,7 +98,7 @@ function evaluateBooks(books, since, wordCount) {
   let best = null;
   for (const b of books || []) {
     const r = {
-      ...evaluateBook(b.words || [], since, wordCount),
+      ...evaluateBook(b.words || [], since, wordCount, b.size ?? (b.words || []).length),
       bookId: b._id, bookName: b.name || '', bookEmoji: b.emoji || '', bookSlot: b.slot ?? null,
     };
     if (!best || better(r, best, wordCount)) best = r;
@@ -166,11 +168,35 @@ function evaluateList(listWords, books, since) {
 // the deploy) still maps to the right slot — without a write on this read
 // path. Every other book (own books, "Từ của lớp") has slot null.
 // `bookSlot` given = just that default book.
-async function loadBooksForGoal(studentId, bookSlot = null) {
-  const docs = await VocabBook.find({ userId: studentId })
-    .select('name emoji isDefault defaultSlot classBook words._id words.word words.lastPracticedAt words.lastPracticeCorrect')
-    .sort({ _id: 1 })
-    .lean();
+//
+// IELTS level books hold ~2000 words each: only their words practised since
+// `since` (the earliest open goal's start) or named by a "Bộ từ của lớp"
+// list (`listWords`) leave the database, plus their size — shipping the
+// whole books on every homework check used up the free Atlas tier's weekly
+// transfer and slowed the whole site (2026-12-05).
+async function loadBooksForGoal(studentId, bookSlot = null, { since = null, listWords = [] } = {}) {
+  const sinceDate = since ? new Date(since) : new Date(0);
+  const keys = [...new Set((listWords || []).map((w) => wordKey(w.word || w)).filter(Boolean))];
+  const all = { $ifNull: ['$words', []] };
+  const slim = (input) => ({ $map: { input, as: 'w', in: {
+    _id: '$$w._id', word: '$$w.word', lastPracticedAt: '$$w.lastPracticedAt', lastPracticeCorrect: '$$w.lastPracticeCorrect',
+  } } });
+  const docs = await VocabBook.aggregate([
+    { $match: { userId: new mongoose.Types.ObjectId(String(studentId)) } },
+    { $sort: { _id: 1 } },
+    { $project: {
+      name: 1, emoji: 1, isDefault: 1, defaultSlot: 1, classBook: 1, levelBook: 1,
+      size: { $size: all },
+      words: { $cond: [
+        { $eq: [{ $type: '$levelBook' }, 'string'] },
+        slim({ $filter: { input: all, as: 'w', cond: { $or: [
+          { $gte: ['$$w.lastPracticedAt', sinceDate] },
+          { $in: [{ $toLower: { $trim: { input: { $ifNull: ['$$w.word', ''] } } } }, keys] },
+        ] } } }),
+        slim(all),
+      ] },
+    } },
+  ]);
   const { bySlot } = assignDefaultSlots(docs.filter((d) => d.isDefault));
   const slotOf = new Map();
   for (const [slot, b] of bySlot) slotOf.set(String(b._id), slot);

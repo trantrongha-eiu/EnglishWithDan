@@ -37,6 +37,7 @@
   var PROBE_TIMEOUT_MS = 3000;
   var DICT_TIMEOUT_MS = 1500; // dictionaryapi.dev is often slow / down (5xx)
   var LOOKUP_BUDGET_MS = 1200; // longest a tap waits for a recording before TTS
+  var START_MS = 3000;        // a found recording that hasn't started by then → TTS
   var PREFETCH_CONCURRENCY = 3, PREFETCH_QUEUE_MAX = 80;
   // TTS below ~0.75 drags and slurs the sounds (worst on phrases, which
   // always go through TTS), so "slow" is only a mild slow-down.
@@ -385,20 +386,30 @@
     });
   }
 
-  // Resolves true once the recording finished, false if it couldn't play.
-  function playUrl(url, slow) {
+  // Resolves true once the recording finished, false if it couldn't play,
+  // 'slow' if it hadn't started after `startMs` (slow / stalled network): the
+  // caller speaks with TTS instead, but keeps the URL — the file is fine.
+  // Without this a stalled download kept the learner waiting for many seconds.
+  function playUrl(url, slow, startMs) {
     var a = el();
     return new Promise(function (resolve) {
       var settled = false;
+      var startTimer = setTimeout(function () {
+        if (settled) return;
+        try { a.pause(); } catch (e) {}
+        finish('slow');
+      }, startMs || START_MS);
       function finish(ok) {
         if (settled) return;
         settled = true;
+        clearTimeout(startTimer);
         if (_cancelPlay === cancel) _cancelPlay = null;
         endedAudio();
         resolve(ok);
       }
       function cancel() { finish(true); }
       _cancelPlay = cancel;
+      a.onplaying = function () { a.onplaying = null; clearTimeout(startTimer); };
       a.onended = function () { finish(true); };
       a.onerror = function () { finish(false); };
       a.src = url;
@@ -453,8 +464,8 @@
   function playSynth(w, slow, id) {
     function fromUrl(url) {
       return playUrl(url, slow).then(function (ok) {
-        if (ok || id !== _seq) return;
-        forgetNeural(w);
+        if (ok === true || id !== _seq) return;
+        if (ok === false) forgetNeural(w);
         return playTts(w, slow);
       });
     }
@@ -497,11 +508,11 @@
         try { el().pause(); } catch (e) {}
         if (_cancelPlay) _cancelPlay();
       }, 8000 + t.length * 120);
-      return playUrl(url, false).then(function (ok) {
+      return playUrl(url, false, 8000 + t.length * 120).then(function (ok) {
         clearTimeout(watchdog);
         if (id !== _seq) return 'stopped';
-        if (!ok) forgetNeural(t, voice);
-        return ok ? 'played' : 'failed';
+        if (ok === false) forgetNeural(t, voice);
+        return ok === true ? 'played' : 'failed';
       });
     });
   }
@@ -526,7 +537,9 @@
       if (id !== _seq) return;           // a newer word was requested meanwhile
       if (!url) return playSynth(w, slow, id);
       return playUrl(url, slow).then(function (ok) {
-        if (ok || id !== _seq) return;
+        if (ok === true || id !== _seq) return;
+        // too slow to start: the browser voice now, no second download wait
+        if (ok === 'slow') return playTts(w, slow);
         forget(key);                     // stale / broken recording → TTS now
         return playSynth(w, slow, id);
       });

@@ -23,6 +23,7 @@ class FakeAudio {
   play() {
     const src = this.src;
     plays.push(src);
+    if (remote[src] === 'stall') return Promise.resolve(); // download never gets going
     const ok = src.startsWith('data:') || remote[src] === 'ok';
     setTimeout(() => { if (this.src === src) this.emit(ok ? 'ended' : 'error'); }, 0);
     return Promise.resolve();
@@ -135,6 +136,17 @@ test('a stored recording that no longer plays falls back to TTS and is forgotten
   await WA.speak('vanish');
   expect(spoken).toEqual(['vanish']);
   expect(JSON.parse(localStorage.getItem('ews_word_audio_v1')).vanish).toBeUndefined();
+});
+
+test('a recording that does not start within 3 s → browser voice, and the recording is kept', async () => {
+  remote[OX('slowpoke', 'us')] = 'stall';
+  const WA = load({ slowpoke: OX('slowpoke', 'us') });
+  const t0 = Date.now();
+  await WA.speak('slowpoke');
+  expect(Date.now() - t0).toBeLessThan(4500);
+  expect(plays).toContain(OX('slowpoke', 'us'));
+  expect(spoken).toEqual(['slowpoke']);
+  expect(JSON.parse(localStorage.getItem('ews_word_audio_v1')).slowpoke).toBe(OX('slowpoke', 'us'));
 });
 
 test('phrases go straight to TTS without any lookup', async () => {

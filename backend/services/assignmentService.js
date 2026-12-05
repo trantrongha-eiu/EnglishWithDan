@@ -104,7 +104,11 @@ async function resolveVocabGoals(studentId, assignments, storedByAssignment, now
   }
   if (!pending.length) return out;
 
-  const books = await vgs.loadBooksForGoal(studentId); // every book; narrowed per goal below
+  // every book (narrowed per goal below); level books only bring the words
+  // that can count: practised since the earliest open goal, or listed
+  const since = pending.reduce((min, { a }) => (!min || a.createdAt < min ? a.createdAt : min), null);
+  const listWords = pending.flatMap(({ r }) => (r.kind === 'vocab_list' ? r.words || [] : []));
+  const books = await vgs.loadBooksForGoal(studentId, null, { since, listWords });
   const newlyDone = [];
   for (const { a, r } of pending) {
     let res;

@@ -286,7 +286,12 @@ function SessionRunner({ initial, onExit }) {
   const [final, setFinal] = useState(null);
   useLeaveWarning(s.status === 'active');
 
-  useEffect(() => { prefetchAudio(s.learn.map(c => c.word)); }, [s._id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // every word this session will read aloud, review questions first (they
+  // come first) — so no 🔊 waits on a dictionary lookup mid-session
+  useEffect(() => {
+    const said = (q) => q.audio || q.word;
+    prefetchAudio([...s.review.map(said), ...s.learn.map(c => c.word), ...s.test.map(said)].filter(Boolean));
+  }, [s._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const all = [...s.review, ...s.test, ...s.retry];
   const answered = all.filter(q => q.answered).length + (s.seenIds?.length || 0);

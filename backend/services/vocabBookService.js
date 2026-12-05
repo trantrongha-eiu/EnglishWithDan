@@ -650,9 +650,52 @@ async function recordPracticeResults(userId, results, sid = null) {
 // default cost ~15× the CPU and twice the bytes), without the practice
 // session bookkeeping only the server reads.
 async function getBook(id, userId) {
+  const head = await VocabBook.findOne({ _id: id, userId }).select('levelBook').lean();
+  if (!head) return null;
+  if (head.levelBook) return getLevelBookView(head._id, head.levelBook);
   return VocabBook.findOne({ _id: id, userId })
     .select('-words.practiceSid -words.practicePrevBox')
     .lean();
+}
+
+// An IELTS level book (~2000 words, ~500 KB) as the book page shows it. The
+// word content (meaning, example, phonetic, part of speech) is the same for
+// every student and lives in data/levelBooks — only the student's progress
+// comes out of the database (the free Atlas tier caps weekly transfer and
+// slows every query once it's over, 2026-12-05). A word no longer on the
+// list (kept because it was practised) brings its own content.
+const LEVEL_CONTENT = ['meaning', 'example', 'phonetic', 'partOfSpeech'];
+async function getLevelBookView(bookId, key) {
+  const [book] = await VocabBook.aggregate([
+    { $match: { _id: bookId } },
+    { $set: { words: { $map: { input: { $ifNull: ['$words', []] }, as: 'w', in: {
+      _id: '$$w._id', word: '$$w.word',
+      status: { $cond: [{ $eq: ['$$w.status', 'chua-thuoc'] }, '$$REMOVE', '$$w.status'] },
+      srsBox: '$$w.srsBox', lastPracticedAt: '$$w.lastPracticedAt', nextReviewAt: '$$w.nextReviewAt',
+      lastPracticeCorrect: '$$w.lastPracticeCorrect', wrongCount: '$$w.wrongCount', note: '$$w.note',
+    } } } } },
+  ]);
+  if (!book) return null;
+  const content = new Map(levelWords(key).map((w) => [levelWordKey(w.word), w]));
+  const missing = [];
+  for (const w of book.words) {
+    if (!w.status) w.status = 'chua-thuoc';
+    const c = content.get(levelWordKey(w.word));
+    if (!c) { missing.push(w._id); continue; }
+    for (const f of LEVEL_CONTENT) if (c[f]) w[f] = c[f];
+  }
+  if (missing.length) {
+    const [extra] = await VocabBook.aggregate([
+      { $match: { _id: bookId } },
+      { $project: { words: { $filter: { input: '$words', as: 'w', cond: { $in: ['$$w._id', missing] } } } } },
+    ]);
+    const byId = new Map((extra?.words || []).map((w) => [String(w._id), w]));
+    for (const w of book.words) {
+      const d = byId.get(String(w._id));
+      if (d) for (const f of LEVEL_CONTENT) if (d[f]) w[f] = d[f];
+    }
+  }
+  return book;
 }
 
 // ("📚 Từ của lớp" — classBook — is not counted.)

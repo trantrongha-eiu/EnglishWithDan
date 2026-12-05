@@ -253,6 +253,29 @@ function buildQuestion(words, idx, phase, kind) {
   return { ...q, ...makeOptions(words, idx, field) };
 }
 
+// Same question, distractors drawn from `near` (the word's own neighbours in
+// the book) first, then from `rest` (other loaded words) if those run short.
+function buildQuestionFrom(w, near, rest, phase, kind) {
+  if (kind === 'type' && !typable(w.word)) kind = 'word';
+  const q = { wordId: w._id, phase, kind, options: [], answerIdx: null };
+  if (kind === 'type') return q;
+  const field = kind === 'word' ? 'word' : 'meaning';
+  const right = String(w[field] || '').trim();
+  const seen = new Set([right.toLowerCase()]);
+  const picks = [];
+  for (const list of [shuffle([...near]), shuffle([...rest])]) {
+    for (const x of list) {
+      if (picks.length >= 3) break;
+      const v = String((x && x[field]) || '').trim();
+      if (!v || seen.has(v.toLowerCase()) || idStr(x._id) === idStr(w._id)) continue;
+      seen.add(v.toLowerCase());
+      picks.push(v);
+    }
+  }
+  const options = shuffle([right, ...picks]);
+  return { ...q, options, answerIdx: options.indexOf(right) };
+}
+
 // review/due: harder formats as the word climbs; test: recognition first.
 function kindFor(phase, level, i) {
   if (phase === 'test') return i % 3 === 2 ? 'listen' : 'meaning';
@@ -299,9 +322,75 @@ function stepOf(s) {
   return 'retry';
 }
 
-async function loadBookWords(bookId) {
-  const book = await VocabBook.collection.findOne({ _id: new mongoose.Types.ObjectId(idStr(bookId)) }, { projection: { words: 1, levelBook: 1, name: 1 } });
-  return book;
+// Starting a session never ships the whole book (~2000 words, ~500 KB) out of
+// the database: the free Atlas tier caps transfer per week and slows every
+// query once it's over (2026-12-05 — a full book took 5 s to read). Step 1
+// lets MongoDB pick the session's words and return only their positions;
+// step 2 fetches those words plus a few random neighbours as distractors.
+const DISTRACTOR_WINDOW = 150; // distractors come from this far around the word (same difficulty band)
+const DISTRACTOR_CANDIDATES = 8;
+
+async function pickSessionPlan(bookId, carryIds, settings, now) {
+  const carryOids = carryIds.filter((x) => mongoose.isValidObjectId(x)).map((x) => new mongoose.Types.ObjectId(x));
+  const ahead = new Date(now + DUE_AHEAD_MS);
+  const epoch = new Date(0);
+  const [r] = await VocabBook.collection.aggregate([
+    { $match: { _id: new mongoose.Types.ObjectId(idStr(bookId)) } },
+    { $project: { items: { $map: {
+      input: { $range: [0, { $size: { $ifNull: ['$words', []] } }] },
+      as: 'i',
+      in: { $let: { vars: { w: { $arrayElemAt: ['$words', '$$i'] } }, in: {
+        i: '$$i',
+        id: '$$w._id',
+        p: { $gt: ['$$w.lastPracticedAt', null] },
+        t: { $ifNull: ['$$w.nextReviewAt', epoch] },
+        lvl: { $min: [5, { $max: [1, { $ifNull: ['$$w.srsBox', 1] }] }] },
+      } } },
+    } } } },
+    { $project: {
+      n: { $size: '$items' },
+      carry: { $filter: { input: '$items', as: 'x', cond: { $in: ['$$x.id', carryOids] } } },
+      fresh: { $slice: [{ $filter: { input: '$items', as: 'x', cond: { $not: ['$$x.p'] } } }, Math.max(0, settings.newPerSession)] },
+      due: { $slice: [{ $sortArray: { input: { $filter: { input: '$items', as: 'x', cond: { $and: [
+        '$$x.p', { $lte: ['$$x.t', ahead] }, { $not: [{ $in: ['$$x.id', carryOids] }] },
+      ] } } }, sortBy: { lvl: 1, t: 1 } } }, Math.max(0, settings.maxReviewPerSession)] },
+      soonest: { $slice: [{ $sortArray: { input: '$items', sortBy: { t: 1 } } }, NO_WORK_SESSION] },
+    } },
+    { $project: { n: 1, 'carry.i': 1, 'carry.id': 1, 'fresh.i': 1, 'due.i': 1, 'due.lvl': 1, 'soonest.i': 1, 'soonest.lvl': 1 } },
+  ]).toArray();
+  return r || null;
+}
+
+// Full words at `mainIdx` + {_id, word, meaning} at `poolIdx`, in that order.
+async function loadWordsAt(bookId, mainIdx, poolIdx) {
+  const [r] = await VocabBook.collection.aggregate([
+    { $match: { _id: new mongoose.Types.ObjectId(idStr(bookId)) } },
+    { $project: {
+      levelBook: 1, name: 1,
+      main: { $map: { input: mainIdx, as: 'i', in: { $arrayElemAt: ['$words', '$$i'] } } },
+      pool: { $map: { input: poolIdx, as: 'i', in: { $let: { vars: { w: { $arrayElemAt: ['$words', '$$i'] } }, in: {
+        _id: '$$w._id', word: '$$w.word', meaning: '$$w.meaning',
+      } } } } },
+    } },
+  ]).toArray();
+  return r || null;
+}
+
+// Random positions near each picked word, for its distractors.
+function neighbourIdx(picked, n) {
+  const out = new Map(); // picked idx -> [neighbour idx]
+  for (const idx of picked) {
+    const lo = Math.max(0, idx - DISTRACTOR_WINDOW);
+    const hi = Math.min(n, idx + DISTRACTOR_WINDOW + 1);
+    const want = Math.min(DISTRACTOR_CANDIDATES, hi - lo - 1);
+    const set = new Set();
+    for (let tries = 0; tries < want * 6 && set.size < want; tries++) {
+      const j = lo + Math.floor(Math.random() * (hi - lo));
+      if (j !== idx) set.add(j);
+    }
+    out.set(idx, [...set]);
+  }
+  return out;
 }
 
 // Only the words a session asks about (~30–60, in the book's order) — not the
@@ -404,50 +493,50 @@ async function start(user, { book: wantKey, extra = false } = {}, now = Date.now
 
   const ref = await getLevelBookDoc(user._id, key);
   if (!ref) return { status: 'no_book' };
-  const book = await loadBookWords(ref._id);
-  const words = book.words || [];
-  const idx = new Map(words.map((w, i) => [idStr(w._id), i]));
-
   // ① last session's mistakes
   const last = await VocabDailySession.findOne({ userId: user._id, levelKey: key, status: { $ne: 'active' } })
     .sort({ createdAt: -1 }).lean();
-  const carry = (last ? carryOf(last) : []).filter((id) => idx.has(id));
-  const carrySet = new Set(carry);
+  const carryIds = last ? carryOf(last) : [];
 
-  // ① golden time: due now / within 2 h — lowest level first, then most overdue
-  const dueCands = [];
-  words.forEach((w, i) => {
-    if (!w.lastPracticedAt || carrySet.has(idStr(w._id))) return;
-    const t = w.nextReviewAt ? new Date(w.nextReviewAt).getTime() : 0;
-    if (t <= now + DUE_AHEAD_MS) dueCands.push({ i, t, level: memLevel(w) });
-  });
-  dueCands.sort((a, b) => a.level - b.level || a.t - b.t);
-  let due = dueCands.slice(0, settings.maxReviewPerSession).map((d) => d.i);
-
-  // ② new words, in the book's order
-  const fresh = [];
-  for (let i = 0; i < words.length && fresh.length < settings.newPerSession; i++) {
-    if (!words[i].lastPracticedAt) fresh.push(i);
-  }
-
+  // MongoDB picks the words (see pickSessionPlan): ① carried mistakes (in
+  // the carry order), ① golden time — due now / within 2 h, lowest level
+  // first, then most overdue — and ② the next new words in the book's order.
+  const plan = await pickSessionPlan(ref._id, carryIds, settings, now);
+  if (!plan) return { status: 'no_book' };
+  const carryPos = new Map((plan.carry || []).map((x) => [idStr(x.id), x.i]));
+  const carry = carryIds.filter((id) => carryPos.has(id)).map((id) => carryPos.get(id));
+  let due = (plan.due || []).map((x) => ({ i: x.i, lvl: x.lvl }));
+  const fresh = (plan.fresh || []).map((x) => x.i);
   if (!carry.length && !due.length && !fresh.length) {
     // whole book learnt and nothing due — a short review of the soonest ones
-    due = words.map((w, i) => ({ i, t: new Date(w.nextReviewAt || 0).getTime() }))
-      .sort((a, b) => a.t - b.t).slice(0, NO_WORK_SESSION).map((d) => d.i);
+    due = (plan.soonest || []).map((x) => ({ i: x.i, lvl: x.lvl }));
   }
 
+  const picked = [...new Set([...carry, ...due.map((d) => d.i), ...fresh])];
+  const near = neighbourIdx(picked, plan.n);
+  const pickedSet = new Set(picked);
+  const poolIdx = [...new Set([...near.values()].flat())].filter((j) => !pickedSet.has(j));
+  const book = await loadWordsAt(ref._id, picked, poolIdx);
+  if (!book) return { status: 'no_book' };
+  const at = new Map();
+  picked.forEach((i, k) => at.set(i, book.main[k]));
+  poolIdx.forEach((i, k) => { if (!at.has(i)) at.set(i, book.pool[k]); });
+  const all = [...book.main, ...book.pool].filter(Boolean);
+  const question = (i, phase, kind) => buildQuestionFrom(at.get(i), (near.get(i) || []).map((j) => at.get(j)).filter(Boolean), all, phase, kind);
+
   const questions = [];
-  carry.forEach((id, n) => questions.push(buildQuestion(words, idx.get(id), 'review', kindFor('review', 0, n))));
-  due.forEach((i, n) => questions.push(buildQuestion(words, i, 'due', kindFor('due', memLevel(words[i]), n))));
-  fresh.forEach((i, n) => questions.push(buildQuestion(words, i, 'test', kindFor('test', 0, n))));
+  carry.forEach((i, n) => questions.push(question(i, 'review', kindFor('review', 0, n))));
+  due.forEach((d, n) => questions.push(question(d.i, 'due', kindFor('due', d.lvl, n))));
+  fresh.forEach((i, n) => questions.push(question(i, 'test', kindFor('test', 0, n))));
 
   const doc = {
     userId: user._id, bookId: ref._id, levelKey: key, studyDate, counted, sessionNumber,
-    reviewWordIds: carry.map((id) => words[idx.get(id)]._id),
-    dueWordIds: due.map((i) => words[i]._id),
-    newWordIds: fresh.map((i) => words[i]._id),
+    reviewWordIds: carry.map((i) => at.get(i)._id),
+    dueWordIds: due.map((d) => at.get(d.i)._id),
+    newWordIds: fresh.map((i) => at.get(i)._id),
     questions, startedAt: new Date(now),
   };
+  book.words = book.main; // publicSession reads the session's words only
   let s;
   try {
     s = await VocabDailySession.create(doc);
