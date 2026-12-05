@@ -162,7 +162,13 @@ describe('POST /api/speaking/analyze — multi-question session', () => {
     }
     expect(job).toBeTruthy();
     expect(job.session).toBe(true);
-    const a = await SpeakingAttempt.findById(res.body.attemptId).lean();
+    // speakingGradeQueueService creates the job FIRST, then flags the attempt
+    // — wait for the second write too (it raced on CI).
+    let a = null;
+    for (let i = 0; i < 80 && !(a && a.gradingQueued); i++) {
+      a = await SpeakingAttempt.findById(res.body.attemptId).lean();
+      if (!a.gradingQueued) await new Promise(r => setTimeout(r, 50));
+    }
     expect(a.status).toBe('pending');
     expect(a.gradingQueued).toBe(true);
   });
