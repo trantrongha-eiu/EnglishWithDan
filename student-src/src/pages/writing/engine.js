@@ -3266,7 +3266,15 @@ function renderPracticeWriteScreen(taskType, task) {
     const sections = task.sampleSections.filter(s => s.content?.trim());
     const hl = window.T2Highlight && T2Highlight.hasAny(sections);
     panel.classList.toggle('t2hl-root', !!hl);
-    panel.innerHTML = (hl ? T2Highlight.legend(sections) : '') + sections.map((s, i) => `
+    // Admin/teacher only: the sample (prompt + colour legend + highlighted
+    // paragraphs) as one PNG, to paste into a class group chat.
+    const staffBar = _isStaffUser() ? `
+      <div class="pw-sample-staff">
+        <span class="pw-sample-staff-note"><i class="fas fa-user-shield"></i> Chỉ admin / giáo viên thấy</span>
+        <button type="button" class="pw-copy-btn" onclick="copySampleImage(this,'copy')" title="Copy ảnh bài mẫu (kèm highlight) để dán vào nhóm"><i class="fas fa-image"></i> Copy ảnh</button>
+        <button type="button" class="pw-copy-btn" onclick="copySampleImage(this,'download')" title="Tải ảnh bài mẫu (.png)"><i class="fas fa-download"></i> Tải ảnh</button>
+      </div>` : '';
+    panel.innerHTML = staffBar + (hl ? T2Highlight.legend(sections) : '') + sections.map((s, i) => `
       <div class="pw-sample-section">
         <div class="pw-sample-section-title">
           <span>${escHtml(s.title)}</span>
@@ -3498,6 +3506,136 @@ function copySampleSection(btn, idx) {
     btn.disabled = true;
     setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 1800);
   }).catch(() => showToast('Không copy được', 'error'));
+}
+
+// ── "Copy ảnh" bài mẫu (admin / teacher) ─────────────
+// The open prompt's model answer as a PNG: prompt, colour legend and the
+// highlighted paragraphs, always with highlights on and in the light theme.
+// html-to-image (SVG foreignObject) rather than html2canvas, because
+// html2canvas paints a highlight that wraps onto two lines as one solid block.
+// Web fonts are skipped (CSP connect-src can't fetch Google Fonts), so the
+// box sets a system font stack to keep the layout the same everywhere.
+// Images are fetched by html-to-image too, so the Task 1 chart goes in as a
+// data URL drawn through <img crossorigin> (left out if it isn't CORS-served).
+function _imgDataUrl(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const url = new URL(src, location.href);
+    if (url.origin !== location.origin) img.crossOrigin = 'anonymous';
+    const done = v => { clearTimeout(t); resolve(v); };
+    const t = setTimeout(() => done(''), 8000);
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        done(c.toDataURL('image/png'));
+      } catch (_) { done(''); }
+    };
+    img.onerror = () => done('');
+    img.src = url.href;
+  });
+}
+
+async function _sampleImageBlob() {
+  const task = practiceState.task;
+  const panel = document.getElementById('pw-sample-panel');
+  if (!task || !panel) throw new Error('Chưa mở bài mẫu');
+  const { toBlob } = await import('html-to-image');
+  const chart = practiceState.taskType === 1 && task.imageUrl ? await _imgDataUrl(task.imageUrl) : '';
+
+  const box = document.createElement('div');
+  box.setAttribute('aria-hidden', 'true');
+  box.className = 'pw-sample-panel pw-sample-shot' + (panel.classList.contains('t2hl-root') ? ' t2hl-root' : '');
+  box.style.cssText = "position:fixed;left:-10000px;top:0;width:900px;display:flex;padding:24px 28px 26px;background:#ffffff;color:#1f2937;box-sizing:border-box;overflow:visible;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+  const head = document.createElement('div');
+  head.className = 'pw-shot-head';
+  head.innerHTML = `
+    <div class="pw-shot-brand">ENGLISH WITH DAN · BÀI MẪU TASK ${practiceState.taskType || ''}</div>
+    ${task.prompt ? `<div class="pw-shot-prompt">${escHtml(task.prompt)}</div>` : ''}
+    ${chart ? `<img class="pw-shot-chart" src="${chart}" alt="" />` : ''}`;
+  box.appendChild(head);
+  // The legend + paragraphs exactly as rendered, minus the controls and the
+  // "Vì sao đạt Band 7.5+" notes.
+  panel.querySelectorAll(':scope > .t2hl-legend, :scope > .pw-sample-section').forEach(el => box.appendChild(el.cloneNode(true)));
+  box.querySelectorAll('.pw-copy-btn, .t2hl-toggle').forEach(el => el.remove());
+  document.body.appendChild(box);
+  try {
+    await Promise.all([...box.querySelectorAll('img')].map(img => img.complete ? null
+      : new Promise(r => { img.onload = img.onerror = r; })));
+    const opts = {
+      pixelRatio: 2,
+      backgroundColor: '#ffffff',
+      skipFonts: true,
+      cacheBust: false,
+      width: box.offsetWidth,
+      height: box.scrollHeight,
+      style: { left: '0', top: '0', position: 'static' },
+    };
+    // Light theme even when the site is dark: the [data-theme="dark"] rules
+    // key off <html>, so switch it for the snapshot only.
+    const root = document.documentElement;
+    const theme = root.getAttribute('data-theme');
+    if (theme === 'dark') root.setAttribute('data-theme', 'light');
+    try {
+      // Safari sometimes draws the first foreignObject pass without its
+      // styles; a throwaway pass first makes the real one reliable.
+      if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) await toBlob(box, opts).catch(() => null);
+      const blob = await toBlob(box, opts);
+      if (!blob) throw new Error('Không tạo được ảnh');
+      return blob;
+    } finally {
+      if (theme === 'dark') root.setAttribute('data-theme', theme);
+    }
+  } finally {
+    box.remove();
+  }
+}
+
+function _sampleImageName() {
+  const p = String(practiceState.task?.prompt || '').replace(/[^\p{L}\p{N} ]+/gu, ' ').trim().split(/\s+/).slice(0, 6).join('-');
+  return `bai-mau-task${practiceState.taskType || ''}${p ? '-' + p : ''}.png`;
+}
+
+async function copySampleImage(btn, mode) {
+  if (!_isStaffUser()) return;
+  const orig = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tạo ảnh...'; }
+  const flash = html => {
+    if (!btn) return;
+    btn.innerHTML = html;
+    setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 1800);
+  };
+  try {
+    if (mode === 'copy' && navigator.clipboard?.write && window.ClipboardItem) {
+      // ClipboardItem gets the promise (not the blob) so Safari still counts
+      // the click as the user gesture while the image is being drawn.
+      const blobP = _sampleImageBlob();
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobP })]);
+        flash('<i class="fas fa-check"></i> Đã copy — dán vào nhóm');
+        return;
+      } catch (e) {
+        // Clipboard refused (permission / old browser): share sheet on
+        // phones, else download — the image is already drawn.
+        const blob = await blobP;
+        const file = new File([blob], _sampleImageName(), { type: 'image/png' });
+        if (navigator.canShare?.({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); flash('<i class="fas fa-check"></i> Đã chia sẻ'); return; } catch (_) { /* cancelled */ }
+        }
+        _saveBlob(blob, _sampleImageName());
+        showToast('Trình duyệt không cho copy ảnh — đã tải ảnh về máy', 'info');
+        flash('<i class="fas fa-check"></i> Đã tải ảnh');
+        return;
+      }
+    }
+    const blob = await _sampleImageBlob();
+    _saveBlob(blob, _sampleImageName());
+    flash('<i class="fas fa-check"></i> Đã tải ảnh');
+  } catch (e) {
+    showToast('Lỗi tạo ảnh: ' + (e?.message || e), 'error');
+    if (btn) { btn.innerHTML = orig; btn.disabled = false; }
+  }
 }
 
 let _practiceSaveDebounce = null;
@@ -4007,7 +4145,7 @@ let _restoreGlobals = null;
 // Called from the markup built as HTML strings (onclick="viewAttempt('…')"),
 // exactly as on the old page.
 const INLINE_HANDLERS = {
-  closeReviewModal, copySampleSection, discardPracticeAutoSave, downloadAttemptById,
+  closeReviewModal, copySampleImage, copySampleSection, discardPracticeAutoSave, downloadAttemptById,
   filterByEssayType, goToTaskPage, openRewrite, openSamplePdf, pickPracticeTemplate,
   restorePracticeWrite, savePracticeVocab, setPracticeTemplateLevel, setSampleFilter,
   speakPracticeVocab, startPracticeTask, toggleAnalysisPanel, togglePracticeTemplate,

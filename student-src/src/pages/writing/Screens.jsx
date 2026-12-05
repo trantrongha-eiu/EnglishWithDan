@@ -7,6 +7,15 @@ import * as E from './engine';
 
 // writing.html's inline <style> for the rewrite modal (same rules)
 const REWRITE_CSS = `
+  .pw-sample-staff{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+  .pw-sample-staff-note{margin-right:auto;font-size:11.5px;color:#6b7280}
+  [data-theme="dark"] .pw-sample-staff-note{color:#9ca3af}
+  .pw-sample-shot .t2hl-legend{position:static!important;box-shadow:none!important}
+  .pw-sample-shot .pw-sample-section-body{font-size:15px;line-height:1.85}
+  .pw-shot-head{border-bottom:2px solid #e53935;padding-bottom:12px;margin-bottom:2px}
+  .pw-shot-brand{font-size:12px;font-weight:800;letter-spacing:.08em;color:#e53935}
+  .pw-shot-prompt{margin-top:8px;font-size:15.5px;line-height:1.65;font-weight:600;color:#111827;white-space:pre-wrap}
+  .pw-shot-chart{display:block;max-width:100%;margin-top:10px;border:1px solid #e5e7eb;border-radius:8px}
   #rewrite-modal-overlay{padding:0}
   #rewrite-modal-overlay .review-modal{max-width:none;width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0}
   .rw-split{display:flex;gap:22px;align-items:flex-start}
