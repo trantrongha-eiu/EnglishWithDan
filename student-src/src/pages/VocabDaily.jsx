@@ -423,8 +423,8 @@ const PHASE_LABEL = { review: 'Từ sai phiên trước', due: 'Giờ vàng · �
 function QuestionCard({ q, result, sending, onSubmit, onNext }) {
   const [text, setText] = useState('');
   const [picked, setPicked] = useState(null); // option clicked, shown at once while the server checks it
+  // `picked` only shows while `sending`, and every pick() sets it first, so it never needs resetting.
   const pick = (i) => { if (result || sending) return; setPicked(i); onSubmit({ choice: i }); };
-  useEffect(() => { if (!sending && !result) setPicked(null); }, [sending, result]);
   const inputRef = useRef(null);
   const nextRef = useRef(null);
 
