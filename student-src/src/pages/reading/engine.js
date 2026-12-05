@@ -465,6 +465,7 @@ async function init() {
       const mtParts = mt.bundle.readingParts && mt.bundle.readingParts.length ? mt.bundle.readingParts : null;
       await _doStartExam(tid, 'practice', mtParts);
     } catch (e) {
+      if (window.MockTest.startFailed) { _mockStartFailed((e && e.body && e.body.message) || 'Lỗi mở bài thi thử'); return; }
       showVocabToast('Lỗi mở bài thi thử', 'error');
       location.href = '/app/dashboard';
     }
@@ -718,6 +719,14 @@ function _onSimulationDisqualified() {
   location.href = '/app/reading';
 }
 
+// The mock run's Reading test could not be opened: stop the proctor and say
+// so (js/shared/mock-test.js), keeping the ?mock= URL.
+function _mockStartFailed(message) {
+  store.set({ startingTestId: null });
+  if (window.MockTest && window.MockTest.startFailed) window.MockTest.startFailed('reading', message);
+  else { showVocabToast(message || 'Lỗi mở bài thi thử', 'error'); location.href = '/app/mock-test'; }
+}
+
 // parts: passage numbers to do ("Chọn phần làm") — null = the whole test.
 async function _doStartExam(testId, mode = 'practice', parts = null) {
   // The test card's Luyện tập / Thi thật buttons (.tid-act): disabled + a
@@ -730,6 +739,7 @@ async function _doStartExam(testId, mode = 'practice', parts = null) {
       body: JSON.stringify({ testId, mode, ...(parts ? { parts } : {}) })
     });
     if (!res.success) {
+      if (_mockMode) { _mockStartFailed(res.message); return; }
       showVocabToast(res.message || 'Không thể bắt đầu bài thi', 'error');
       hReplace({ screen: 'list', mode: 'full' }, '', '?mode=full');
       setLoading(false);
@@ -738,6 +748,9 @@ async function _doStartExam(testId, mode = 'practice', parts = null) {
     _stampExamMode(mode, res.parts || parts);
     startExam(res);
   } catch (e) {
+    // Full Mock Test: no list to fall back on (it was never loaded) — the
+    // old path left a frozen skeleton list with the proctor still armed.
+    if (_mockMode) { _mockStartFailed(e && e.body && e.body.message); return; }
     hReplace({ screen: 'list', mode: 'full' }, '', '?mode=full');
     setLoading(false);
     // Test Simulation cooldown after a 5-strike disqualification.

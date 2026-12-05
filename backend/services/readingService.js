@@ -17,6 +17,7 @@ const { bandScoreTable } = require('../utils/bandScore');
 const reviewService = require('./reviewService');
 const badgeService = require('./badgeService');
 const examSimulationService = require('./examSimulationService');
+const readingTestHealth = require('./readingTestHealth');
 const { sanitizeHighlights, tooLarge } = require('./attemptHighlightService');
 const { REAL_ATTEMPT, COUNTABLE_ATTEMPT } = require('./attemptVisibility');
 const { disqualifiedAnswerFilter } = require('./proctorPolicy');
@@ -206,7 +207,12 @@ async function listTestsForUser(userId) {
     // meaningful within a fixed-size series like "Cam 20" and is otherwise
     // an arbitrary/default value) so "Test 2" sorts before "Test 10" instead
     // of lexicographically, matching what students expect to see.
-    testListCache.get('all', () => ReadingTest.find({ isActive: true }).collation({ locale: 'en', numericOrdering: true }).sort({ name: 1 }).lean()),
+    // A fixed test whose pinned passage was hidden can't be started — not listed.
+    testListCache.get('all', async () => {
+      const broken = await readingTestHealth.brokenFixedTestIds();
+      return ReadingTest.find({ isActive: true, ...(broken.length ? { _id: { $nin: broken } } : {}) })
+        .collation({ locale: 'en', numericOrdering: true }).sort({ name: 1 }).lean();
+    }),
     // Only whole-test attempts mark a card done — a P1-only run isn't the test.
     TestAttempt.find({ userId, status: 'completed', parts: { $exists: false } })
       .select('testId bandScore correctCount wrongCount skippedCount totalQuestions endTime duration').lean()

@@ -322,6 +322,41 @@
 
   function stopProctor() { _engine.stop(); }
 
+  // A skill page could not open its assigned test (its /start refused —
+  // e.g. the Reading test lost a passage, 2026-12-05). Before: a toast, then
+  // a blank list screen with the proctor still armed, so every try to get
+  // out counted as a strike until the run was voided. Now: stop the proctor
+  // and say what happened, with the way back to the Mocktest page (the run
+  // stays on this step; earlier skills are already saved).
+  function startFailed(skill, message) {
+    stopProctor();
+    window.onbeforeunload = null;
+    if (document.getElementById('mock-start-failed')) return;
+    var box = document.createElement('div');
+    box.id = 'mock-start-failed';
+    box.setAttribute('role', 'alertdialog');
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px';
+    var card = document.createElement('div');
+    card.style.cssText = 'background:#fff;color:#1f2937;border-radius:16px;max-width:480px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);font:15px/1.5 inherit';
+    var title = document.createElement('div');
+    title.style.cssText = 'font-size:19px;font-weight:800;margin-bottom:10px';
+    title.textContent = '⚠️ Chưa mở được đề ' + (SKILL_LABEL[skill] || skill) + ' của bài thi thử';
+    var msg = document.createElement('div');
+    msg.style.cssText = 'margin-bottom:8px';
+    msg.textContent = message || 'Lỗi kết nối server.';
+    var note = document.createElement('div');
+    note.style.cssText = 'opacity:.8;font-size:14px;margin-bottom:18px';
+    note.textContent = 'Bài làm các phần trước đã được lưu và không bị tính vi phạm. Quay lại trang Mocktest rồi bấm "Tiếp tục" để thử lại — nếu vẫn lỗi, hãy báo giáo viên.';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Về trang Mocktest';
+    btn.style.cssText = 'background:#2563eb;color:#fff;border:0;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;font-size:15px';
+    btn.onclick = function () { location.href = '/app/mock-test'; };
+    card.appendChild(title); card.appendChild(msg); card.appendChild(note); card.appendChild(btn);
+    box.appendChild(card);
+    document.body.appendChild(box);
+  }
+
   window.MockTest = {
     params: params,
     active: active,
@@ -334,6 +369,7 @@
     showBanner: showBanner,
     startProctor: startProctor,
     stopProctor: stopProctor,
+    startFailed: startFailed,
     ready: ready,
     SKILL_PAGE: SKILL_PAGE,
     SKILL_LABEL: SKILL_LABEL,

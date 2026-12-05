@@ -181,3 +181,23 @@ describe('MockTest.flushPendingAdvance', () => {
     expect(localStorage.getItem(PENDING_KEY)).toBeNull();
   });
 });
+
+// 2026-12-05: the Reading step's /start was refused (the class mock's Reading
+// test had a hidden passage) — the page froze on a skeleton list while the
+// proctor kept counting each way out.
+describe('MockTest.startFailed', () => {
+  test('stops the proctor, shows the server message and a way back to the Mocktest page', async () => {
+    window.onbeforeunload = () => 'x';
+    await withMockLocation('?mock=m1&skill=reading', async (loc) => {
+      window.MockTest.startFailed('reading', 'Bộ đề này đang thiếu bài đọc');
+      const box = document.getElementById('mock-start-failed');
+      expect(box).not.toBeNull();
+      expect(box.textContent).toMatch(/Reading/);
+      expect(box.textContent).toMatch(/thiếu bài đọc/);
+      expect(window.onbeforeunload).toBeNull();
+      box.querySelector('button').click();
+      expect(loc.href).toBe('/app/mock-test');
+    });
+    document.getElementById('mock-start-failed').remove();
+  });
+});

@@ -299,6 +299,7 @@ function _initRoute() {
         if (window.MockTest.ready) await window.MockTest.ready();
         await startExam();
       } catch (e) {
+        if (window.MockTest.startFailed) { window.MockTest.startFailed('writing', (e && e.body && e.body.message) || 'Lỗi mở bài thi thử'); return; }
         showToast('Lỗi mở bài thi thử', 'error');
         location.href = '/app/';
       }
@@ -488,6 +489,7 @@ async function startExam(mode, preferred = null) {
     });
 
     if (!data.success) {
+      if (_mockMode && window.MockTest?.startFailed) { window.MockTest.startFailed('writing', data.message); return; }
       showToast(data.message || 'Không thể tải bài thi', 'error');
       return;
     }
@@ -506,6 +508,7 @@ async function startExam(mode, preferred = null) {
     _setWritingExamUrl(state.mode);
     launchExam();
   } catch (e) {
+    if (_mockMode && window.MockTest?.startFailed) { window.MockTest.startFailed('writing', e?.body?.message || e?.message); return; }
     if (e && e.status === 429 && e.body && e.body.code === 'SIMULATION_COOLDOWN') {
       showToast(e.body.message || 'Vui lòng đợi trước khi bắt đầu Test Simulation mới', 'error');
       return;

@@ -34,6 +34,7 @@ const NEXT = { listening: 'reading', reading: 'writing', writing: 'speaking', sp
 const proctorPolicy = require('./proctorPolicy');
 const { normalizeParts } = require('../utils/partSelection');
 const { composePart1 } = require('../utils/speakingPart1Plan');
+const readingTestHealth = require('./readingTestHealth');
 const { MAX_VIOLATIONS, PROCTOR_TYPES, PROCTOR_EVENT_CAP } = proctorPolicy;
 const DQ_COOLDOWN_SECONDS = 300; // 5 minutes
 
@@ -242,12 +243,17 @@ async function resolveMockBundle(picks = {}, { exclude = {} } = {}) {
       if (!mongoose.isValidObjectId(id)) throw new ValidationError(`Đề ${label} không hợp lệ`);
       const doc = await model.findOne({ _id: id, isActive: true, ...filter }).lean();
       if (!doc) throw new ValidationError(`Đề ${label} không tồn tại hoặc đã bị ẩn`);
+      if (key === 'readingTestId' && !(await readingTestHealth.isStartable(doc))) {
+        throw new ValidationError(`Đề ${label} "${doc.name}" đang thiếu bài đọc (có passage bị ẩn) — học sinh không làm được. Hãy chọn đề khác.`);
+      }
       if (splitListening && !listeningService.testPartsPickable(doc, audioKeys)) {
         throw new ValidationError(`Đề ${label} "${doc.name}" chưa có audio riêng cho từng Section — không giao lẻ Section được. Hãy giao cả đề hoặc chọn đề khác.`);
       }
       return doc;
     }
-    const used = (exclude && exclude[key]) || [];
+    let used = (exclude && exclude[key]) || [];
+    // A Reading test pinning a hidden passage can't be started — never drawn.
+    if (key === 'readingTestId') used = [...used, ...(await readingTestHealth.brokenFixedTestIds())];
     let doc;
     if (splitListening) {
       const usedSet = new Set(used.map(String));
@@ -320,6 +326,17 @@ async function startMockTest(userId, { assigned = null } = {}) {
 
   if (assigned) {
     const b = assigned.bundle;
+    // The teacher's Reading test lost a passage since the homework was given
+    // (hidden as incomplete) — refuse now, before the student sits Listening,
+    // rather than leave them stuck on a Reading page that can't open.
+    if (b.readingTestId && !(await readingTestHealth.isStartable(b.readingTestId))) {
+      const err = new AppError(
+        `Đề Reading của bài thi này ("${b.readingTestName || 'Reading'}") đang thiếu bài đọc nên chưa làm được. Hãy báo giáo viên để đổi đề.`,
+        409
+      );
+      err.code = 'MOCK_BUNDLE_BROKEN';
+      throw err;
+    }
     const doc = await MockTestAttempt.create({
       userId,
       assignmentId: assigned.assignmentId,
@@ -344,7 +361,8 @@ async function startMockTest(userId, { assigned = null } = {}) {
 
   const [lt, rt, we, sq] = await Promise.all([
     randomActive(ListeningTest),
-    randomActive(ReadingTest),
+    readingTestHealth.brokenFixedTestIds()
+      .then(broken => randomActive(ReadingTest, broken.length ? { _id: { $nin: broken } } : {})),
     randomActive(WritingExam, { isCustom: { $ne: true } }),
     randomActive(SpeakingQuestion, { part: 2 })
   ]);

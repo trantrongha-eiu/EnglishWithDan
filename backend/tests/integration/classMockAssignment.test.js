@@ -275,3 +275,56 @@ describe('students taking the class mock test', () => {
     expect(row.resources[0].completed).toBe(true);
   });
 });
+
+// 2026-12-05: a class mock pointed at "Vol 4 - Test 9", whose Passage 3 is
+// hidden (incomplete) — /reading/start refused it, so students finished
+// Listening and were stuck on a blank Reading page.
+describe('a Reading test with a hidden passage', () => {
+  const { createPassage } = require('../factories/contentFactory');
+  const ReadingTest = require('../../models/ReadingTest');
+  async function brokenReadingTest() {
+    const ps = [
+      await createPassage({ category: 'passage1' }),
+      await createPassage({ category: 'passage2' }),
+      await createPassage({ category: 'passage3', isActive: false }),
+    ];
+    return createReadingTest({ passageIds: ps.map((p) => p._id) });
+  }
+
+  test('cannot be picked for a class mock and is never drawn at random', async () => {
+    const pools = await seedPools(1);
+    const bad = await brokenReadingTest();
+    const { teacher, cls } = await setup(0);
+    const picked = await assignMock(teacher, cls, { readingTestId: String(bad._id) });
+    expect(picked.status).toBe(400);
+    expect(picked.body.message).toMatch(/thiếu bài đọc/);
+    for (let i = 0; i < 4; i++) {
+      const b = await mockTestService.resolveMockBundle({});
+      expect(String(b.readingTestId)).toBe(String(pools.rt[0]._id));
+    }
+  });
+
+  test('a class mock whose Reading test broke after assigning refuses to start (before Listening)', async () => {
+    await seedPools(1);
+    const bad = await brokenReadingTest();
+    const { teacher, cls, students: [s] } = await setup(1);
+    const asg = (await assignMock(teacher, cls)).body.assignment;
+    await Assignment.updateOne({ _id: asg._id }, { $set: { 'resources.0.mockBundle.readingTestId': bad._id } });
+    const res = await request(app).post('/api/mock-test/start').set(authH(s)).send({ assignmentId: asg._id, itemId: asg.resources[0]._id });
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('MOCK_BUNDLE_BROKEN');
+    expect(await MockTestAttempt.countDocuments({ userId: s._id })).toBe(0);
+  });
+
+  test('is left out of the student Reading list', async () => {
+    const good = await createReadingTest();
+    const bad = await brokenReadingTest();
+    const { students: [s] } = await setup(1);
+    const res = await request(app).get('/api/reading/tests').set(authH(s));
+    expect(res.status).toBe(200);
+    const ids = (res.body.tests || res.body.data || []).map((t) => String(t._id));
+    expect(ids).toContain(String(good._id));
+    expect(ids).not.toContain(String(bad._id));
+    expect(await ReadingTest.countDocuments({ _id: bad._id, isActive: true })).toBe(1);
+  });
+});

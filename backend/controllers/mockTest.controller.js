@@ -20,7 +20,7 @@ exports.start = catchAsync(async (req, res) => {
     const { resumed, attempt } = await mockTestService.startMockTest(req.user._id, { assigned });
     res.status(resumed ? 200 : 201).json({ success: true, resumed, attempt });
   } catch (e) {
-    if (e && e.code === 'MOCK_OPEN_OTHER') {
+    if (e && (e.code === 'MOCK_OPEN_OTHER' || e.code === 'MOCK_BUNDLE_BROKEN')) {
       return res.status(409).json({ success: false, code: e.code, message: e.message });
     }
     // Proctoring cooldown after a disqualified run — surface a machine-

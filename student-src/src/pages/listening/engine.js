@@ -522,6 +522,7 @@ async function init() {
             const mtParts = mt.bundle.listeningParts && mt.bundle.listeningParts.length ? mt.bundle.listeningParts : null;
             await startTest(tid, 'practice', mtParts);
         } catch (e) {
+            if (window.MockTest.startFailed) { window.MockTest.startFailed('listening', (e && e.body && e.body.message) || 'Lỗi mở bài thi thử'); return; }
             toast('Lỗi mở bài thi thử', 'error');
             location.href = '/app/dashboard';
         }
@@ -1122,6 +1123,12 @@ async function startTest(testId, mode = 'practice', parts = null) {
         }
     } catch (err) {
         if (testId !== state.pendingTestId) return; // superseded — don't surface a stale error
+        // Full Mock Test: stop the proctor and say so — a toast alone left a
+        // blank page that counted every way out as a strike.
+        if (_mockMode && window.MockTest && window.MockTest.startFailed) {
+            window.MockTest.startFailed('listening', (err.body && err.body.message) || err.message);
+            return;
+        }
         if (err.status === 429 && err.body && err.body.code === 'SIMULATION_COOLDOWN') {
             toast(err.body.message || 'Vui lòng đợi trước khi bắt đầu Test Simulation mới', 'error');
         } else if (err.body && err.body.code === 'REVIEW_REQUIRED') {
