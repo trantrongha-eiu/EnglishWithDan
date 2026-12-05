@@ -912,22 +912,25 @@ function gotoAdjacentTopic(delta) {
 // cue card → Part 3 on its topic, fixed server-side on first open
 // (GET /api/mock-test/current/speaking-queue), run on the same multi-question
 // engine and graded as a session. The examiner starts after one tap (the
-// browser only lets audio/mic start from a click). Falls back to the old
-// single cue card if the queue can't be loaded.
+// browser only lets audio/mic start from a click). Always all 3 parts:
+// the old single-cue-card fallback is gone (2026-12-05) — if the queue
+// can't be loaded the student gets "Thử lại" instead of a Part 2-only test.
 async function startSpeakingMockSession() {
   _mockMode = true;
   state.practiceInited = true; // keep initPractice()/loadTopics() from running
   if (window.MockTest) window.MockTest.showBanner('speaking');
   let queue = [];
+  let errMsg = '';
   try {
     const d = await apiFetch('/api/mock-test/current/speaking-queue');
     queue = (d.questions || []).filter(q => q && q.question);
   } catch (e) {
     console.error('startSpeakingMockSession:', e);
+    errMsg = e && e.message ? e.message : '';
   }
-  if (!queue.length) { await startSpeakingMockQuestion(); return; }
-
   const counts = [1, 2, 3].map(p => queue.filter(q => q.part === p).length);
+  if (counts.some(n => !n)) { _showSpeakingMockLoadError(errMsg); return; }
+
   showScreen('screen-sequential');
   document.getElementById('seq-body')?.style.setProperty('display', 'none');
   const gate = document.createElement('div');
@@ -950,59 +953,35 @@ async function startSpeakingMockSession() {
   }, { once: true });
 }
 
-// Full mock test — Speaking step (fallback). Loads the one assigned Part 2 cue card
-// and drops the student straight into the recording UI, with the question
-// browser/filters hidden so they can't swap questions mid-exam.
-async function startSpeakingMockQuestion() {
-  _mockMode = true;
-  state.practiceInited = true; // keep initPractice()/loadTopics() from running
-  showScreen('screen-practice');
-  if (window.MockTest) window.MockTest.showBanner('speaking');
-
-  ['.practice-sidebar', '.mob-change-q-btn'].forEach(sel => {
-    const el = document.querySelector(sel);
-    if (el) el.style.display = 'none';
-  });
-  // .practice-layout is a 300px + 1fr grid — collapse the (now hidden)
-  // sidebar column so the practice area isn't shoved 300px to the right.
-  const layout = document.querySelector('.practice-layout');
-  if (layout) layout.style.gridTemplateColumns = '1fr';
-
-  try {
-    const mt = await window.MockTest.fetchCurrent();
-    const qid = mt && mt.bundle && mt.bundle.speakingQuestionId;
-    if (!qid) throw new Error('no assigned question');
-    const data = await apiFetch(`/api/speaking/questions?questionId=${encodeURIComponent(qid)}`);
-    const q = data.question || (data.questions && data.questions[0]);
-    if (!q) throw new Error('question not found');
-
-    setQuestion(q);
-    resetPractice();
-    document.getElementById('topic-feed').style.display       = 'none';
-    document.getElementById('practice-content').style.display = 'block';
-    if (q.part === 2) {
-      setTimeout(() => { if (state.currentQuestion === q) startPrepTimer(); }, 100);
-    }
-
-    // No SpeechRecognition (Firefox / Safari / iOS): tell the student they
-    // can still record — the teacher will grade from the recording.
-    if (!state.recognition) {
-      const rs = document.getElementById('rec-status');
-      if (rs) rs.textContent = 'Trình duyệt này không tạo phụ đề tự động — bạn vẫn bấm để ghi âm, giáo viên sẽ chấm từ bản ghi.';
-    }
-    // The "finish Speaking" button is available from the start — a dead
-    // recognition service or a failed AI grade must never trap the student
-    // on this screen unable to complete the mock.
-    _ensureSpeakingMockFinish();
-  } catch (e) {
-    console.error('startSpeakingMockQuestion:', e);
-    showToast('Không mở được câu Speaking của bài thi thử', 'error');
-    location.href = '/app/';
-  }
+// Full mock test — Speaking step could not be loaded with all 3 parts
+// (network error, or the bank is missing a Part): say so and offer a retry —
+// never fall back to a lone Part 2 cue card. The run stays on its Speaking
+// step, so "Về trang chủ" keeps it for later.
+function _showSpeakingMockLoadError(msg) {
+  showScreen('screen-sequential');
+  document.getElementById('seq-body')?.style.setProperty('display', 'none');
+  document.getElementById('mock-speaking-gate')?.remove();
+  const gate = document.createElement('div');
+  gate.className = 'ssr';
+  gate.id = 'mock-speaking-gate';
+  gate.innerHTML = `<section class="ssr-card ssr-wait" style="max-width:620px;margin:40px auto">
+      <div style="font-size:40px">⚠️</div>
+      <h2 class="ssr-wait-title">Chưa tải được đề Speaking (Part 1 · 2 · 3)</h2>
+      <p class="ssr-wait-text">${escHtml(msg || 'Lỗi mạng hoặc máy chủ. Hãy thử lại.')}<br>Bài thi thử của bạn vẫn được giữ ở phần Speaking.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+        <button type="button" class="ssr-next-btn" id="mock-speaking-retry">Thử lại</button>
+        <a class="ssr-next-btn" href="/app/" style="background:#64748b;text-decoration:none">Về trang chủ</a>
+      </div>
+    </section>`;
+  document.getElementById('screen-sequential')?.prepend(gate);
+  document.getElementById('mock-speaking-retry')?.addEventListener('click', () => {
+    gate.remove();
+    startSpeakingMockSession();
+  }, { once: true });
 }
 
 // The single "finish the Speaking step / whole mock" affordance. Idempotent
-// — created once by startSpeakingMockQuestion() and just relabelled once an
+// — created once the mock's Speaking run is submitted and just relabelled once an
 // AI grade lands. A floating pill bottom-centre, nudged up off the peer-chat
 // FAB.
 function _ensureSpeakingMockFinish() {
@@ -3044,7 +3023,15 @@ async function composeFullMockQueue() {
   const cuePool = eligibleCues.length ? eligibleCues : p2;
   const cue = cuePool[Math.floor(Math.random() * cuePool.length)];
   // Real Part 3 is ~4-5 follow-ups, not the topic's whole bank (some have 10+).
-  const part3Queue = pickRandomSubsetInOrder(p3.filter(q => q.topic === cue.topic), Math.random() < 0.5 ? 4 : 5);
+  // A bank with no card that has its own Part 3 borrows another topic's, so
+  // the test always has all 3 parts (mirrors mockTestService.composePart3).
+  let p3OfCue = p3.filter(q => q.topic === cue.topic);
+  if (!p3OfCue.length && p3Topics.size) {
+    const t = [...p3Topics][Math.floor(Math.random() * p3Topics.size)];
+    p3OfCue = p3.filter(q => q.topic === t);
+  }
+  const part3Queue = pickRandomSubsetInOrder(p3OfCue, Math.random() < 0.5 ? 4 : 5);
+  if (!part1Queue.length || !part3Queue.length) return [];
 
   return [...part1Queue, cue, ...part3Queue];
 }

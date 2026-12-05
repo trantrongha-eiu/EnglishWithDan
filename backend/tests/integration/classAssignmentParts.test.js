@@ -10,7 +10,7 @@ beforeEach(async () => {
   VocabDailySettings.clearCache();
 });
 const { createStudent, createTeacher, signTokenFor } = require('../factories/userFactory');
-const { createReadingTest, createListeningSection, createListeningTest, createWritingExam, createSpeakingQuestion } = require('../factories/contentFactory');
+const { createReadingTest, createListeningSection, createListeningTest, createWritingExam, createCueCardWithPart3 } = require('../factories/contentFactory');
 const { createClassGroup, enrollStudent } = require('../factories/classFactory');
 const TestAttempt = require('../../models/TestAttempt');
 const ListeningAttempt = require('../../models/ListeningAttempt');
@@ -144,7 +144,7 @@ describe('mock test given with only some sections / passages', () => {
   async function pools() {
     return {
       we: await createWritingExam(),
-      sq: await createSpeakingQuestion({ part: 2, cueCard: 'Describe a place' }),
+      sq: await createCueCardWithPart3({ cueCard: 'Describe a place' }),
       rt: await createReadingTest(),
     };
   }

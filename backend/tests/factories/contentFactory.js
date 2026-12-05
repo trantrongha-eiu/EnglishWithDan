@@ -315,6 +315,17 @@ async function createSpeakingQuestion(overrides = {}) {
   });
 }
 
+// A Part 2 cue card + Part 3 questions on its topic — what a full 3-part
+// mock Speaking step needs (mockTestService refuses a hand-picked card
+// without Part 3).
+async function createCueCardWithPart3(overrides = {}, part3Count = 2) {
+  const cue = await createSpeakingQuestion({ ...overrides, part: 2 });
+  for (let i = 1; i <= part3Count; i++) {
+    await createSpeakingQuestion({ part: 3, topic: cue.topic, question: `${cue.topic} discussion ${i}?` });
+  }
+  return cue;
+}
+
 async function createEssentialGrammarLesson(overrides = {}) {
   return EssentialGrammarLesson.create({
     category:   overrides.category || 'Tenses',
@@ -437,7 +448,7 @@ module.exports = {
   createListeningSection, createListeningTest,
   createWritingTask1, createWritingTask2, createWritingExam,
   createVocabUnit, createVocabBook,
-  createCourse, createTuitionFee, createUpgradeRequest, createSpeakingQuestion,
+  createCourse, createTuitionFee, createUpgradeRequest, createSpeakingQuestion, createCueCardWithPart3,
   createCompletedTestAttempt, createReadingPracticeAttempt,
   createListeningAttempt, createWritingAttempt, createSpeakingAttempt,
   createEssentialGrammarLesson,

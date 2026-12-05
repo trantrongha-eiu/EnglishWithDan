@@ -74,3 +74,67 @@ test('404 when the run is not on its Speaking step', async () => {
   const res = await request(app).get('/api/mock-test/current/speaking-queue').set('Authorization', `Bearer ${token}`);
   expect(res.status).toBe(404);
 });
+
+// 2026-12-05: the Speaking step is ALWAYS the full test — never a lone cue card.
+describe('full 3 parts everywhere', () => {
+  const mockTestService = require('../../services/mockTestService');
+  const SpeakingQuestion = require('../../models/SpeakingQuestion');
+
+  test('a hand-picked cue card without Part 3 on its topic is refused', async () => {
+    await seed();
+    const lonely = await createSpeakingQuestion({ part: 2, topic: 'Lonely', cueCard: 'Describe a lonely place.' });
+    await expect(mockTestService.resolveMockBundle({ speakingQuestionId: String(lonely._id) }))
+      .rejects.toThrow(/Part 3/);
+  });
+
+  test('random draws only land on a cue card that has Part 3', async () => {
+    await seed(); // "Buildings" has Part 3
+    for (let i = 0; i < 5; i++) await createSpeakingQuestion({ part: 2, topic: `NoP3 ${i}`, cueCard: `Describe thing ${i}.` });
+    for (let i = 0; i < 8; i++) {
+      const b = await mockTestService.resolveMockBundle({});
+      expect(b.speakingTopic).toBe('Buildings');
+    }
+  });
+
+  test('a run whose cue card lost its Part 3 borrows another topic\'s Part 3', async () => {
+    await seed();
+    await SpeakingQuestion.updateMany({ part: 3, topic: 'Buildings' }, { $set: { isActive: false } });
+    const token = await startAtSpeaking(await createPremiumStudent());
+    const res = await request(app).get('/api/mock-test/current/speaking-queue').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect([1, 2, 3].map(p => res.body.questions.filter(q => q.part === p).length).every(n => n > 0)).toBe(true);
+    expect(res.body.questions.filter(q => q.part === 3).every(q => q.topic === 'Other')).toBe(true);
+  });
+
+  test('no Part 1 in the bank → 400 instead of a partial test', async () => {
+    await seed();
+    await SpeakingQuestion.updateMany({ part: 1 }, { $set: { isActive: false } });
+    const token = await startAtSpeaking(await createPremiumStudent());
+    const res = await request(app).get('/api/mock-test/current/speaking-queue').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/Part 1/);
+  });
+
+  test('admin run detail lists the 3 parts asked + the speaking attempt to grade', async () => {
+    const { createTeacher } = require('../factories/userFactory');
+    const { createSpeakingAttempt } = require('../factories/contentFactory');
+    await seed();
+    const student = await createPremiumStudent();
+    const token = await startAtSpeaking(student);
+    await request(app).get('/api/mock-test/current/speaking-queue').set('Authorization', `Bearer ${token}`);
+    const run = await MockTestAttempt.findOne({ userId: student._id });
+    const sa = await createSpeakingAttempt({ userId: student._id, extra: {
+      sessionAnswers: [{ index: 0, part: 1, question: 'Q?', transcript: 'A.' }, { index: 1, part: 2, question: 'Describe.', transcript: 'B.' }],
+    } });
+    run.steps.speaking = { attemptId: sa._id, completedAt: new Date() };
+    await run.save();
+    const res = await request(app).get(`/api/admin/mock-tests/${run._id}`).set('Authorization', `Bearer ${signTokenFor(await createTeacher())}`);
+    expect(res.status).toBe(200);
+    const sp = res.body.attempt.speaking;
+    expect(sp.part1.length).toBeGreaterThan(0);
+    expect(sp.part2.topic).toBe('Buildings');
+    expect(sp.part3.length >= 4).toBe(true);
+    expect(sp.attempt._id).toBe(String(sa._id));
+    expect(sp.attempt.parts).toEqual([1, 2]);
+  });
+});

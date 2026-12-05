@@ -212,7 +212,11 @@ function bundleFrom(lt, rt, we, sq) {
 // Homework "giao bài thi thử full" — fix the ONE bundle a whole class takes.
 // `picks` may name a specific test per skill; any skill left empty is drawn
 // at random right here, ONCE, so every student gets the identical set.
-// Speaking is always a Part 2 cue card (same pool as a self-started mock).
+// Speaking = a full 3-part test anchored on a Part 2 cue card: the card is
+// stored here, Part 1 + Part 3 (that card's topic) are drawn when the
+// student opens the step (speakingQueue). So a cue card must have Part 3
+// questions on its topic — hand-picked ones are refused without, random
+// draws only land on one that has them (see randomCueCard).
 const BUNDLE_SKILLS = [
   { key: 'listeningTestId', label: 'Listening', model: ListeningTest, filter: {} },
   { key: 'readingTestId', label: 'Reading', model: ReadingTest, filter: {} },
@@ -221,6 +225,20 @@ const BUNDLE_SKILLS = [
   { key: 'writingExamId', label: 'Writing', model: WritingExam, filter: {}, randomFilter: { isCustom: { $ne: true } } },
   { key: 'speakingQuestionId', label: 'Speaking', model: SpeakingQuestion, filter: { part: 2 } },
 ];
+
+// Topics with at least one active Part 3 question.
+function part3Topics() {
+  return SpeakingQuestion.distinct('topic', { isActive: true, part: 3 });
+}
+
+// A random active Part 2 cue card that makes a full 3-part test (its topic
+// has Part 3 questions). Only a bank with no such card at all falls back to
+// any cue card — speakingQueue then borrows another topic's Part 3.
+async function randomCueCard(extra = {}) {
+  const topics = await part3Topics();
+  const full = topics.length ? await randomActive(SpeakingQuestion, { ...extra, part: 2, topic: { $in: topics } }) : null;
+  return full || randomActive(SpeakingQuestion, { ...extra, part: 2 });
+}
 // `exclude` (optional): { listeningTestId: [ids], readingTestId: [...], ... }
 // — tests this class was already given; a random draw never lands on one.
 // A test the teacher picks by hand is still allowed (the picker labels it
@@ -249,6 +267,10 @@ async function resolveMockBundle(picks = {}, { exclude = {} } = {}) {
       if (splitListening && !listeningService.testPartsPickable(doc, audioKeys)) {
         throw new ValidationError(`Đề ${label} "${doc.name}" chưa có audio riêng cho từng Section — không giao lẻ Section được. Hãy giao cả đề hoặc chọn đề khác.`);
       }
+      if (key === 'speakingQuestionId'
+          && !(await SpeakingQuestion.exists({ isActive: true, part: 3, topic: doc.topic }))) {
+        throw new ValidationError(`Cue card Speaking "${doc.topic || doc.question}" chưa có câu Part 3 cùng chủ đề — bài Speaking thi thử phải đủ 3 phần (Part 1 + Part 2 + Part 3). Hãy chọn cue card khác hoặc thêm câu Part 3 cho chủ đề này.`);
+      }
       return doc;
     }
     let used = (exclude && exclude[key]) || [];
@@ -267,7 +289,10 @@ async function resolveMockBundle(picks = {}, { exclude = {} } = {}) {
       return doc;
     }
     const pool = { ...filter, ...randomFilter };
-    doc = await randomActive(model, used.length ? { ...pool, _id: { $nin: used } } : pool);
+    const notUsed = used.length ? { _id: { $nin: used } } : {};
+    doc = key === 'speakingQuestionId'
+      ? await randomCueCard(notUsed)
+      : await randomActive(model, { ...pool, ...notUsed });
     if (!doc) {
       throw new ValidationError(used.length
         ? `Lớp đã được giao hết các đề ${label} hiện có — không còn đề mới để bốc ngẫu nhiên. Hãy chọn tay 1 đề ${label}.`
@@ -364,7 +389,7 @@ async function startMockTest(userId, { assigned = null } = {}) {
     readingTestHealth.brokenFixedTestIds()
       .then(broken => randomActive(ReadingTest, broken.length ? { _id: { $nin: broken } } : {})),
     randomActive(WritingExam, { isCustom: { $ne: true } }),
-    randomActive(SpeakingQuestion, { part: 2 })
+    randomCueCard()
   ]);
 
   const missing = [];
@@ -423,14 +448,24 @@ function pickInOrder(rand, arr, n) {
 
 const SPEAKING_Q_FIELDS = '_id part topic question cueCard';
 
+// Part 3 = 4-5 questions on the cue card's topic. A card whose topic has
+// none (an old bundle, or its Part 3 hidden since) borrows a seeded-random
+// other topic's Part 3, so the test still has all 3 parts.
+async function composePart3(rand, cue) {
+  const find = (topic) => SpeakingQuestion.find({ isActive: true, part: 3, topic }).select(SPEAKING_Q_FIELDS).sort({ _id: 1 }).lean();
+  let p3 = cue && cue.topic ? await find(cue.topic) : [];
+  if (!p3.length) {
+    const topics = (await part3Topics()).sort();
+    if (topics.length) p3 = await find(topics[Math.floor(rand() * topics.length)]);
+  }
+  return pickInOrder(rand, p3, rand() < 0.5 ? 4 : 5);
+}
+
 async function composeSpeakingParts(cue, seed) {
   const rand = seededRandom(seed);
-  const [p1, p3] = await Promise.all([
-    SpeakingQuestion.find({ isActive: true, part: 1 }).select(SPEAKING_Q_FIELDS).sort({ topic: 1, _id: 1 }).lean(),
-    cue ? SpeakingQuestion.find({ isActive: true, part: 3, topic: cue.topic }).select(SPEAKING_Q_FIELDS).sort({ _id: 1 }).lean() : [],
-  ]);
+  const p1 = await SpeakingQuestion.find({ isActive: true, part: 1 }).select(SPEAKING_Q_FIELDS).sort({ topic: 1, _id: 1 }).lean();
   const part1 = composePart1(rand, p1);
-  const part3 = pickInOrder(rand, p3, rand() < 0.5 ? 4 : 5);
+  const part3 = await composePart3(rand, cue);
   return { part1, part3 };
 }
 
@@ -454,6 +489,12 @@ async function speakingQueue(userId) {
     const byId = new Map(found.map(q => [String(q._id), q]));
     part1 = b.speakingPart1Ids.map(id => byId.get(String(id))).filter(Boolean);
     part3 = (b.speakingPart3Ids || []).map(id => byId.get(String(id))).filter(Boolean);
+    // Stored before every run had to have a Part 3 (or its questions deleted
+    // since): draw one now and keep it.
+    if (!part3.length) {
+      part3 = await composePart3(seededRandom(`${doc.assignmentItemId || doc._id}:p3`), cue);
+      if (part3.length) await MockTestAttempt.updateOne({ _id: doc._id }, { $set: { 'bundle.speakingPart3Ids': part3.map(q => q._id) } });
+    }
   } else {
     ({ part1, part3 } = await composeSpeakingParts(cue, String(doc.assignmentItemId || doc._id)));
     await MockTestAttempt.updateOne({ _id: doc._id }, { $set: {
@@ -466,7 +507,11 @@ async function speakingQueue(userId) {
     ? { _id: b.speakingQuestionId || null, part: 2, topic: b.speakingTopic || '', question: b.speakingCueCard, cueCard: b.speakingCueCard }
     : null);
   const questions = [...part1, ...(cueItem ? [cueItem] : []), ...part3];
-  if (!questions.length) throw new ValidationError('Chưa có câu hỏi Speaking cho bài thi thử. Vui lòng liên hệ giáo viên.');
+  // The Speaking step is always the full test — never a lone cue card.
+  const missing = [[1, part1.length], [2, cueItem ? 1 : 0], [3, part3.length]].filter(([, n]) => !n).map(([p]) => `Part ${p}`);
+  if (missing.length) {
+    throw new ValidationError(`Đề Speaking của bài thi thử chưa đủ 3 phần (thiếu ${missing.join(', ')}). Vui lòng báo giáo viên.`);
+  }
   return { mockId: String(doc._id), questions };
 }
 
@@ -920,13 +965,53 @@ async function getAdminHistoryDetail(id) {
     .populate('userId', 'username firstName lastName className');
   if (!doc) return null;
   await refreshGrades(doc);
-  return shapeAdmin(doc);
+  const shape = shapeAdmin(doc);
+  shape.speaking = await adminSpeakingInfo(doc);
+  return shape;
+}
+
+// Admin run detail → the Speaking step as asked: Part 1 / Part 2 (cue card)
+// / Part 3 questions (null until the student opened the step — Part 1 and 3
+// are drawn then) and the student's SpeakingAttempt (grading state), so a
+// teacher can open the grading modal (copy prompt AI + transcript).
+async function adminSpeakingInfo(doc) {
+  const b = doc.bundle || {};
+  const ids = [...(b.speakingPart1Ids || []), ...(b.speakingPart3Ids || [])];
+  const found = ids.length ? await SpeakingQuestion.find({ _id: { $in: ids } }).select('question topic').lean() : [];
+  const byId = new Map(found.map(q => [String(q._id), q]));
+  const list = arr => (arr || []).map(id => byId.get(String(id))).filter(Boolean).map(q => ({ topic: q.topic || '', question: q.question || '' }));
+  const drawn = Array.isArray(b.speakingPart1Ids) && b.speakingPart1Ids.length > 0;
+  const step = doc.steps && doc.steps.speaking;
+  let attempt = null;
+  if (step && step.attemptId) {
+    const a = await SpeakingAttempt.findById(step.attemptId)
+      .select('status aiFeedback.overallBand teacherReview.reviewedAt teacherReview.band sessionAnswers.part transcript audioClips.url audioUrl').lean();
+    if (a) {
+      const parts = [...new Set((a.sessionAnswers || []).map(x => Number(x.part)).filter(Boolean))].sort();
+      attempt = {
+        _id: String(a._id),
+        status: a.status,
+        aiBand: numericBand(a.aiFeedback && a.aiFeedback.overallBand),
+        teacherBand: a.teacherReview && a.teacherReview.reviewedAt ? numericBand(a.teacherReview.band) : null,
+        teacherReviewed: !!(a.teacherReview && a.teacherReview.reviewedAt),
+        parts,
+        hasTranscript: !!String(a.transcript || '').trim(),
+        hasAudio: !!(a.audioUrl || (a.audioClips && a.audioClips.length)),
+      };
+    }
+  }
+  return {
+    part1: drawn ? list(b.speakingPart1Ids) : null,
+    part2: { topic: b.speakingTopic || '', cueCard: b.speakingCueCard || '' },
+    part3: drawn ? list(b.speakingPart3Ids) : null,
+    attempt,
+  };
 }
 
 module.exports = {
   startMockTest, resolveMockBundle, getCurrent, speakingQueue, abandonCurrent, recordViolation,
   advance, attachDisqualifiedStep, getHistory, getHistoryDetail, hasActiveMockStep,
-  getAdminHistory, getAdminHistoryDetail, setManualScores, deleteRun,
+  getAdminHistory, getAdminHistoryDetail, setManualScores, deleteRun, part3Topics,
   // exported for tests
   roundOverall, randomActive, SKILL_ORDER, MAX_VIOLATIONS, DQ_COOLDOWN_SECONDS
 };

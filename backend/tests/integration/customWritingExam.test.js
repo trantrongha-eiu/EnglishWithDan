@@ -9,7 +9,7 @@ const WritingExam = require('../../models/WritingExam');
 const WritingAttempt = require('../../models/WritingAttempt');
 const mockTestService = require('../../services/mockTestService');
 const { createStudent, createTeacher, signTokenFor } = require('../factories/userFactory');
-const { createWritingTask1, createWritingTask2, createWritingExam, createListeningTest, createReadingTest, createSpeakingQuestion } = require('../factories/contentFactory');
+const { createWritingTask1, createWritingTask2, createWritingExam, createListeningTest, createReadingTest, createCueCardWithPart3 } = require('../factories/contentFactory');
 const { createClassGroup, enrollStudent, createAssignment } = require('../factories/classFactory');
 
 const authH = (u) => ({ Authorization: `Bearer ${signTokenFor(u)}` });
@@ -78,7 +78,7 @@ describe('starting a custom exam', () => {
   test('mock bundle: random Writing skips custom pairs, a hand-picked one is allowed', async () => {
     const lt = await createListeningTest();
     const rt = await createReadingTest();
-    const sq = await createSpeakingQuestion({ part: 2 });
+    const sq = await createCueCardWithPart3();
     const normal = await createWritingExam({ name: 'Normal exam' });
     const custom = await WritingExam.create({ name: 'Custom pair', isCustom: true });
     const picks = { listeningTestId: lt._id, readingTestId: rt._id, speakingQuestionId: sq._id };

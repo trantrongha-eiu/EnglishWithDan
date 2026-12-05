@@ -309,14 +309,14 @@ function archivedAndSettled(a, prog) {
 // "🎯 Thi thật · ⏱ 60 phút" on the student's homework: how long the
 // Simulation the teacher required actually runs, same rules as the test
 // pages — Reading 20 min per passage (readingService / examSimulationService),
-// Listening = the real audio + the 30 s check at the end (listening.js
+// Listening = the real audio + the 2-minute check at the end (listening engine.js
 // SIMULATION_REVIEW_SECONDS). Some sections of a Listening test play each
 // section's own stand-alone audio (listeningService.findPartAudios — same
 // title + partNumber rule), so those lengths are summed; a part without one
 // falls back to an even share of the whole test (approx: true).
 const READING_SIM_SEC_PER_PASSAGE = 20 * 60;
 const WRITING_EXAM_SEC = 60 * 60; // full Task 1 + Task 2 exam (WritingExam.duration)
-const LISTENING_SIM_REVIEW_SEC = 30;
+const LISTENING_SIM_REVIEW_SEC = 2 * 60;
 const READING_TEST_PASSAGES = 3;
 const LISTENING_TEST_SECTIONS = 4;
 async function simulationTimes(resources) {

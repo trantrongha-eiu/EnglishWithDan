@@ -41,6 +41,7 @@ const WT1Lesson = require('../models/WT1Lesson');
 const WT1Module = require('../models/WT1Module');
 const WT1Course = require('../models/WT1Course');
 const SpeakingAttempt = require('../models/SpeakingAttempt');
+const SpeakingQuestion = require('../models/SpeakingQuestion');
 const User = require('../models/User');
 const Message = require('../models/Message');
 const wt1Service = require('./wt1Service');
@@ -533,12 +534,49 @@ Rules for highlights:
 - Order the items as they appear in the answer. Up to 25 items; include every error that matters for the band, then the most noticeable unnatural phrases. Use [] only if the answer is genuinely error-free and natural.
 - Ignore speech-to-text artefacts that are clearly not the candidate's fault (missing punctuation, capitalisation).`;
 
-function speakingExternalPrompt(question, transcript, part, durationSec) {
+// A full test (Part 1 + 2 + 3 in one run — the 4-skill mock's Speaking
+// step, the Speaking page's "Thi thử đầy đủ"): grade it as ONE test.
+const FULL_TEST_NOTE = `═══════════════════════════════════════════
+FULL SPEAKING TEST
+This is a complete IELTS Speaking test — Part 1 (interview), Part 2 (long turn on the cue card, shown under its question line) and Part 3 (discussion). Grade it the way an examiner grades a whole test: ONE set of criterion bands for the entire performance, judging every answer against its own Part's expectations (short natural answers in Part 1, a sustained ~2-minute turn in Part 2, developed and justified opinions in Part 3). Fill "partAnalysis" with one comment per Part.`;
+
+function speakingExternalPrompt(question, transcript, part, durationSec, { fullTest = false } = {}) {
   const body = geminiService.buildSpeakingGradingPrompt(question, transcript, part, false, durationSec, { compact: true }) || '';
   return [
-    geminiService.SPEAKING_SYSTEM || '', body, HIGHLIGHT_INSTRUCTIONS,
+    geminiService.SPEAKING_SYSTEM || '', body, fullTest ? FULL_TEST_NOTE : '', HIGHLIGHT_INSTRUCTIONS,
     'Write every feedback/comment/note string in Vietnamese (quotes and fixes stay in English). Reply with the JSON only, inside one ```json code block.',
   ].filter(Boolean).join('\n\n');
+}
+
+// A multi-question run (Part 1 topic, Part 2 + 3, a full 3-part test):
+// every question with the student's answer, Part by Part, the Part 2 cue
+// card's bullet points under its question — so the outside AI sees the
+// whole test, not one Part. null = a single-question attempt.
+async function sessionPromptParts(a) {
+  const answers = (Array.isArray(a.sessionAnswers) ? a.sessionAnswers : [])
+    .filter((x) => x && String(x.question || '').trim())
+    .sort((x, y) => (Number(x.index) || 0) - (Number(y.index) || 0));
+  if (answers.length < 2) return null;
+  const cueIds = answers.filter((x) => Number(x.part) === 2 && mongoose.isValidObjectId(x.questionId)).map((x) => x.questionId);
+  const cues = cueIds.length ? await SpeakingQuestion.find({ _id: { $in: cueIds } }).select('cueCard').lean() : [];
+  const cueById = new Map(cues.map((q) => [String(q._id), String(q.cueCard || '').trim()]));
+  const parts = [...new Set(answers.map((x) => Number(x.part) || 1))].sort();
+  const said = answers.some((x) => String(x.transcript || '').trim());
+  const transcript = said
+    ? answers.map((x, i) => {
+      const n = (Number(x.index) || i) + 1;
+      const q = String(x.question).trim();
+      const cue = cueById.get(String(x.questionId)) || '';
+      const cueLines = cue && cue !== q ? `\n${cue.replace(/^/gm, '   ')}` : '';
+      return `Q${n} (Part ${Number(x.part) || 1}): ${q}${cueLines}\nA${n}: ${String(x.transcript || '').trim() || '(không trả lời)'}`;
+    }).join('\n\n')
+    : String(a.transcript || '');
+  const fullTest = parts.length === 3;
+  const label = a.question || a.topic || '';
+  const question = [label, fullTest
+    ? `Full IELTS Speaking test — Part 1, Part 2, Part 3 (${answers.length} questions; each question is in the transcript above its answer).`
+    : `${answers.length} questions (Part ${parts.join(' + ')}); each question is in the transcript above its answer.`].filter(Boolean).join('\n');
+  return { question, transcript, part: parts.join(' + '), fullTest };
 }
 
 async function externalPrompt(source, id) {
@@ -567,8 +605,16 @@ async function externalPrompt(source, id) {
     }
     return { kind: 'speaking', prompt: speakingExternalPrompt(question, transcript, part, sub.timeSpentSeconds || 0), question, transcript };
   }
-  const a = await SpeakingAttempt.findById(id).select('question topic part transcript duration').lean();
+  const a = await SpeakingAttempt.findById(id).select('question topic part transcript duration sessionAnswers').lean();
   if (!a) throw new NotFoundError('Không tìm thấy bài làm (lịch sử chỉ lưu 3 tháng)');
+  const session = await sessionPromptParts(a);
+  if (session) {
+    return {
+      kind: 'speaking', fullTest: session.fullTest,
+      prompt: speakingExternalPrompt(session.question, session.transcript, session.part, a.duration || 0, { fullTest: session.fullTest }),
+      question: session.question, transcript: session.transcript,
+    };
+  }
   const question = a.question || a.topic || '';
   return {
     kind: 'speaking', prompt: speakingExternalPrompt(question, a.transcript || '', a.part || 1, a.duration || 0),

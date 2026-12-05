@@ -11,7 +11,7 @@ beforeEach(async () => {
   VocabDailySettings.clearCache();
 });
 const { createStudent, createTeacher, signTokenFor } = require('../factories/userFactory');
-const { createReadingTest, createListeningTest, createWritingExam, createSpeakingQuestion } = require('../factories/contentFactory');
+const { createReadingTest, createListeningTest, createWritingExam, createSpeakingQuestion, createCueCardWithPart3 } = require('../factories/contentFactory');
 const { createClassGroup, enrollStudent } = require('../factories/classFactory');
 const Assignment = require('../../models/Assignment');
 const MockTestAttempt = require('../../models/MockTestAttempt');
@@ -26,7 +26,7 @@ async function seedPools(n = 4) {
     pools.lt.push(await createListeningTest());
     pools.rt.push(await createReadingTest());
     pools.we.push(await createWritingExam());
-    pools.sq.push(await createSpeakingQuestion({ part: 2, cueCard: `Describe thing ${i}` }));
+    pools.sq.push(await createCueCardWithPart3({ cueCard: `Describe thing ${i}` }));
   }
   return pools;
 }

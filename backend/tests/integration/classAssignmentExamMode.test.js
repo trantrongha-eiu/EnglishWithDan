@@ -141,9 +141,9 @@ describe('Reading / Listening homework pinned to one exam mode', () => {
       { seconds: 3600, approx: false },  // 3 passages × 20 phút
       { seconds: 1200, approx: false },  // Passage 1 only
       { seconds: 1200, approx: false },
-      { seconds: 440, approx: false },   // audio + 30 s check
-      { seconds: 1830, approx: false },
-      { seconds: 810, approx: false },   // Section 1 + 2's own audio + 30 s
+      { seconds: 530, approx: false },   // audio + 2-minute check
+      { seconds: 1920, approx: false },
+      { seconds: 900, approx: false },   // Section 1 + 2's own audio + 2 min
       null,                              // Luyện tập — no exam clock
     ]);
   });

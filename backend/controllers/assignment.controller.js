@@ -458,6 +458,9 @@ exports.getResourceCatalog = async (req, res) => {
     if (type === 'speaking') {
       if (part && ['1', '2', '3'].includes(String(part))) extraFilters.part = Number(part);
       if (topic && topic.trim()) extraFilters.topic = topic.trim();
+      // withPart3=1: the class mock's Speaking picker — only cue cards whose
+      // topic has Part 3 questions (a full 3-part test, see mockTestService).
+      else if (req.query.withPart3 === '1') extraFilters.topic = { $in: await mockTestService.part3Topics() };
     }
     // speaking_topic: '1' = Part 1 topics, '2' = Part 2 cards (+ their Part 3).
     if (type === 'speaking_topic' && ['1', '2'].includes(String(part))) extraFilters.part = Number(part);

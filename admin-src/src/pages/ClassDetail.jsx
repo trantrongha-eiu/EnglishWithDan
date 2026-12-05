@@ -1394,7 +1394,7 @@ const MOCK_SKILLS = [
   { key: 'listeningTestId', nameKey: 'listeningTestName', type: 'listening_test', label: 'Listening', short: 'L', partsKey: 'listeningParts' },
   { key: 'readingTestId', nameKey: 'readingTestName', type: 'reading_test', label: 'Reading', short: 'R', partsKey: 'readingParts' },
   { key: 'writingExamId', nameKey: 'writingExamName', type: 'writing_exam', label: 'Writing', short: 'W' },
-  { key: 'speakingQuestionId', nameKey: 'speakingTopic', type: 'speaking', label: 'Speaking (Part 2)', short: 'S' },
+  { key: 'speakingQuestionId', nameKey: 'speakingTopic', type: 'speaking', label: 'Speaking (Part 1 + 2 + 3)', short: 'S' },
 ];
 
 // "type:id" → every earlier assignment of this class that already gave that
@@ -1455,7 +1455,8 @@ function MockBundlePicker({ current, onPick, assignedIndex }) {
     let alive = true;
     for (const s of MOCK_SKILLS) {
       const qs = new URLSearchParams({ type: s.type, limit: '2000' });
-      if (s.type === 'speaking') qs.set('part', '2');
+      // cue cards only, and only those with Part 3 on their topic (full test)
+      if (s.type === 'speaking') { qs.set('part', '2'); qs.set('withPart3', '1'); }
       apiFetch(`/classes/resources/catalog?${qs}`)
         .then((d) => { if (alive) { setLists((l) => ({ ...l, [s.key]: d.items || [] })); setLoadState((x) => ({ ...x, [s.key]: 'ok' })); } })
         .catch(() => { if (alive) setLoadState((x) => ({ ...x, [s.key]: 'error' })); });
@@ -1513,6 +1514,12 @@ function MockBundlePicker({ current, onPick, assignedIndex }) {
             })}
           </select>
         </label>
+        {s.type === 'speaking' && (
+          <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', gap: 8, fontSize: 12, color: 'var(--text3)' }}>
+            <span />
+            <span>Đủ 3 phần như thi thật: chọn <b>cue card Part 2</b> → Part 1 (Study → Accommodation → 2 chủ đề khác) và 4–5 câu Part 3 cùng chủ đề cue card được bốc khi học sinh mở phần Speaking (cả lớp chung đề). Chỉ hiện cue card đã có câu Part 3.</span>
+          </div>
+        )}
         {s.type === 'writing_exam' && (
           <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', alignItems: 'start', gap: 8, fontSize: 12 }}>
             <span />

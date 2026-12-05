@@ -262,6 +262,29 @@ describe('speaking → recordings kept + manual grading', () => {
     expect(prompt.body.prompt).toMatch(/unnatural/);
   });
 
+  test('ai-prompt of a full 3-part Speaking test: every Part, the cue card, full-test note', async () => {
+    const { createSpeakingQuestion } = require('../factories/contentFactory');
+    const student = await createPremiumStudent();
+    const teacher = await createTeacher();
+    const cue = await createSpeakingQuestion({ part: 2, topic: 'Buildings', question: 'Describe a building you like.', cueCard: 'You should say:\n- where it is\n- what it looks like' });
+    const a = await createSpeakingAttempt({ userId: student._id, question: 'Bài thi thử Speaking đầy đủ — Part 1 + 2 + 3 (3 câu hỏi)', extra: {
+      sessionAnswers: [
+        { index: 0, part: 1, question: 'Do you work or study?', transcript: 'I am student.' },
+        { index: 1, part: 2, questionId: String(cue._id), question: 'Describe a building you like.', transcript: 'The building I like is the opera house.' },
+        { index: 2, part: 3, question: 'Why do cities need parks?', transcript: '' },
+      ],
+    } });
+    const res = await request(app).get(`/api/admin/submission-reviews/speaking/${a._id}/ai-prompt`).set(bearer(teacher));
+    expect(res.status).toBe(200);
+    expect(res.body.fullTest).toBe(true);
+    expect(res.body.transcript).toContain('Q1 (Part 1): Do you work or study?\nA1: I am student.');
+    expect(res.body.transcript).toContain('Q2 (Part 2): Describe a building you like.\n   You should say:');
+    expect(res.body.transcript).toContain('A3: (không trả lời)');
+    expect(res.body.prompt).toContain('FULL SPEAKING TEST');
+    // (geminiService is auto-mocked here, so the rubric body itself is empty)
+    expect(res.body.prompt).toContain('"highlights"');
+  });
+
   test('sidebar badge: course writing + only the speaking the AI could not grade', async () => {
     const student = await createPremiumStudent();
     const teacher = await createTeacher();

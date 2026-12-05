@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import Pagination from '../components/Pagination';
 import ProctorPanel from '../components/ui/ProctorPanel';
 import SearchMatch from '../utils/searchMatch';
+import ReviewGradeModal from './submissionReviews/ReviewGradeModal';
 
 // Admin monitoring for the full 4-skill mock test. Before this page the run
 // history + proctoring log ("gậy" = tab-switch count) were written to
@@ -68,19 +69,75 @@ function SkillCell({ skill, step }) {
   );
 }
 
+const SPK_STATUS = { pending: 'AI đang chấm', analyzed: 'AI đã chấm', error: 'AI chấm lỗi' };
+
+// The run's Speaking step = a full 3-part test: the questions asked (Part 1
+// and 3 are drawn when the student opens the step) + the grading entry
+// point — ReviewGradeModal, whose "Chấm bằng AI bên ngoài" copies the
+// grading prompt + the whole transcript (every Part) for ChatGPT/Claude/…
+function SpeakingStepPanel({ sp, onGrade }) {
+  const a = sp?.attempt;
+  const qList = (items) => (
+    <ol style={{ margin: '4px 0 0', paddingLeft: 20 }}>
+      {items.map((q, i) => <li key={i}>{q.question}{q.topic && <span style={{ color: 'var(--text3)' }}> · {q.topic}</span>}</li>)}
+    </ol>
+  );
+  return (
+    <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, marginBottom: 16, fontSize: 12.5 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+        <strong style={{ fontSize: 13 }}>🗣️ Speaking — đủ 3 Part</strong>
+        {a ? (
+          <button type="button" className="btn btn-primary btn-sm" onClick={onGrade}
+            title="Mở phiếu chấm: copy prompt AI + transcript cả 3 Part để gửi ChatGPT/Claude/Gemini, dán kết quả rồi gửi cho học sinh">
+            🧑‍🏫 {a.teacherReviewed ? 'Sửa chấm Speaking' : 'Chấm Speaking'} · copy prompt AI + transcript
+          </button>
+        ) : <span style={{ color: 'var(--text3)' }}>Học sinh chưa nộp phần Speaking</span>}
+      </div>
+      {a && (
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', color: 'var(--text2)', marginBottom: 8 }}>
+          <span>{SPK_STATUS[a.status] || a.status}{a.aiBand != null && <> · AI <b>{a.aiBand.toFixed(1)}</b></>}</span>
+          {a.teacherReviewed && <span>· GV <b>{a.teacherBand != null ? a.teacherBand.toFixed(1) : '✓'}</b></span>}
+          {a.parts?.length > 0 && <span>· đã trả lời Part {a.parts.join(', ')}</span>}
+          {!a.hasTranscript && <span style={{ color: 'var(--accent2)' }}>· không có transcript{a.hasAudio ? ' (nghe bản ghi âm)' : ''}</span>}
+        </div>
+      )}
+      {sp?.part1 ? (
+        <>
+          <div><b>Part 1</b> ({sp.part1.length} câu){qList(sp.part1)}</div>
+          <div style={{ marginTop: 6 }}><b>Part 2</b> · {sp.part2?.topic || '–'}
+            {sp.part2?.cueCard && <div style={{ whiteSpace: 'pre-wrap', color: 'var(--text2)', marginTop: 2 }}>{sp.part2.cueCard}</div>}</div>
+          <div style={{ marginTop: 6 }}><b>Part 3</b> ({sp.part3?.length || 0} câu){sp.part3?.length ? qList(sp.part3) : null}</div>
+        </>
+      ) : (
+        <div style={{ color: 'var(--text3)' }}>
+          Part 2: <b style={{ color: 'var(--text2)' }}>{sp?.part2?.topic || '–'}</b> — Part 1 và Part 3 (cùng chủ đề cue card) được bốc khi học sinh mở phần Speaking.
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ProctorModal({ id, onClose, onSaved }) {
   const toast = useToast();
   const [attempt, setAttempt] = useState(null);
   const [loading, setLoading] = useState(true);
   const [edit, setEdit] = useState(null);   // { listening, reading, writing, speaking, note } while editing
   const [saving, setSaving] = useState(false);
+  const [grading, setGrading] = useState(false); // ReviewGradeModal open on the Speaking attempt
 
-  useEffect(() => {
-    apiFetch(`/admin/mock-tests/${id}`)
-      .then(d => setAttempt(d.attempt))
-      .catch(e => toast(e.message, 'error'))
-      .finally(() => setLoading(false));
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reload = useCallback(() => apiFetch(`/admin/mock-tests/${id}`)
+    .then(d => setAttempt(d.attempt))
+    .catch(e => toast(e.message, 'error'))
+    .finally(() => setLoading(false)), [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { reload(); }, [reload]);
+
+  if (grading && attempt?.speaking?.attempt) {
+    return (
+      <ReviewGradeModal source="speaking" id={attempt.speaking.attempt._id}
+        onClose={() => { setGrading(false); reload(); }}
+        onSaved={() => { setGrading(false); reload(); onSaved?.(); }} />
+    );
+  }
 
   const p = attempt?.proctor;
   const SKILLS = MOCK_SKILLS;
@@ -194,7 +251,7 @@ function ProctorModal({ id, onClose, onSaved }) {
                     const name = s === 'listening' ? attempt.bundle.listeningTestName
                       : s === 'reading' ? attempt.bundle.readingTestName
                       : s === 'writing' ? attempt.bundle.writingExamName
-                      : attempt.bundle.speakingTopic;
+                      : (attempt.bundle.speakingTopic ? `Part 1 + 2 + 3 · ${attempt.bundle.speakingTopic}` : 'Part 1 + 2 + 3');
                     return (
                       <tr key={s}>
                         <td>{l}</td>
@@ -214,6 +271,8 @@ function ProctorModal({ id, onClose, onSaved }) {
                   <strong>Ghi chú:</strong> {attempt.adminNote}
                 </div>
               )}
+
+              {!edit && attempt.speaking && <SpeakingStepPanel sp={attempt.speaking} onGrade={() => setGrading(true)} />}
 
               <ProctorPanel proctor={p} />
             </>

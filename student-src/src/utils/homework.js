@@ -61,7 +61,7 @@ export function examChip(r) {
   const time = min ? ` · ⏱ ${r.simTime.approx ? '≈ ' : ''}${min} phút` : '';
   const why = !min ? '' : String(r.resourceType).startsWith('reading') ? ' — 20 phút cho mỗi passage, hết giờ tự nộp'
     : r.resourceType === 'writing_exam' ? ' — 60 phút cho cả Task 1 + Task 2, hết giờ tự nộp'
-    : ' — nghe audio 1 lần (không dừng, không tua) + 30 giây kiểm tra, hết giờ tự nộp';
+    : ' — nghe audio 1 lần (không dừng, không tua) + 2 phút kiểm tra đáp án, hết giờ tự nộp';
   return {
     label: label + time,
     cls: `hw-res-mode hw-res-mode--${r.examMode}`,

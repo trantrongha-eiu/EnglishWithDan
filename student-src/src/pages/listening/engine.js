@@ -2889,12 +2889,13 @@ function confirmSubmit() { updateFooter(); openModal('modal-submit'); }
 
 // "Check your answers" window after the audio finishes, then a
 // forced auto-submit — mirrors reading-v2.js's time's-up auto-submit
-// for the 60-minute Reading clock. Full Mock Test gets 2 minutes,
-// Test Simulation (full test and "lẻ" part) 30 seconds; Practice has
-// no timer. A manual submit at any point short-circuits straight to
+// for the 60-minute Reading clock. Every exam mode gets the real
+// computer-delivered IELTS window of 2 minutes — Full Mock Test and Test
+// Simulation (full test and "lẻ" part) alike (Simulation was 30 s until
+// 2026-12-05); Practice has no timer. A manual submit at any point short-circuits straight to
 // submitExam()/submitLTPractice(), which clear this timer themselves.
 const LISTENING_REVIEW_SECONDS = 2 * 60;
-const SIMULATION_REVIEW_SECONDS = 30;
+const SIMULATION_REVIEW_SECONDS = LISTENING_REVIEW_SECONDS;
 let _reviewTimer = null;
 
 function _startListeningReviewCountdown(seconds, onTimeUp) {
@@ -4029,7 +4030,7 @@ function _enterLTPracticeScreen(section, partNum, sectionId, mode = 'practice', 
     audio.load();
     const prBtn = document.getElementById('play-btn-pr');
     if (prBtn) prBtn.innerHTML = '<i class="fas fa-play"></i>';
-    // Test Simulation: 30s to check answers once the audio ends, then
+    // Test Simulation: 2 minutes to check answers once the audio ends, then
     // auto-submit (same banner as the full test — see
     // _startListeningReviewCountdown). Practice just gets a nudge.
     audio.onended = mode === 'simulation'

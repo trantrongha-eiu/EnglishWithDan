@@ -1464,7 +1464,7 @@
     'Hết 3 phút — ghi âm đã dừng.': '3 minutes up — recording stopped.',
     'Hết 2 phút — tự động chuyển câu tiếp theo.': '2 minutes up — moving to the next question automatically.',
     'Hết 3 phút — tự động chuyển câu tiếp theo.': '3 minutes up — moving to the next question automatically.',
-    'hết audio 30 giây là tự động nộp bài': 'the test is submitted automatically 30 seconds after the audio ends',
+    'hết audio có 2 phút kiểm tra đáp án, rồi tự động nộp bài': 'when the audio ends you have 2 minutes to check your answers, then the test is submitted automatically',
     'Hết giờ Test Simulation — tự động nộp bài.': 'Test Simulation time\'s up — submitting automatically.',
     'Hết giờ tự động nộp bài': 'Auto-submit when time is up',
     'Hết giờ! Tự động nộp bài.': 'Time\'s up! Submitting automatically.',

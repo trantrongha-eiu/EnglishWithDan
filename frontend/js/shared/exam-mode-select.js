@@ -277,7 +277,7 @@
 
     var simTime = document.getElementById('ews-ms-sim-time');
     var simTimeText = opts.skill === 'reading' ? '<b>Hết giờ tự động nộp bài</b>'
-      : opts.skill === 'listening' ? 'Audio tự phát liên tục — <b>hết audio 30 giây là tự động nộp bài</b>'
+      : opts.skill === 'listening' ? 'Audio tự phát liên tục — <b>hết audio có 2 phút kiểm tra đáp án, rồi tự động nộp bài</b>'
       : '';
     simTime.innerHTML = simTimeText;
     simTime.hidden = !simTimeText;
