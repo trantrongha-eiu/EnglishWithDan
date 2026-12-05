@@ -5,3 +5,7 @@ prey | example | Small birds and mice are prey for owls.
 prey | partOfSpeech | noun
 bowling | meaning | môn bowling
 procrastination | example | Procrastination is the main reason many students miss their deadlines.
+come to sb's rescue | example | When I got lost in the city, a kind stranger came to my rescue.
+viable company | example | After two difficult years, the shop finally became a viable company.
+give lie to | example | The rising number of tourists gives the lie to claims that the town is unpopular.
+Vancouver, Vienna, Norway | example | Places such as Vancouver, Vienna and Norway often top lists of the best places to live.

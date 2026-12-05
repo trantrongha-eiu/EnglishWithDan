@@ -1,7 +1,8 @@
 'use strict';
 // Finishes the level books' word lists (data/levelBooks/*.json) after
 // buildLevelBooks.js, without the database:
-//   1. basic/fixes.txt — hand fixes, "word | field | value" (example,
+//   1. basic/filled.txt (Gemini-filled part of speech / examples from
+//      fillLevelBooksAI.js), then basic/fixes.txt — hand fixes, "word | field | value" (example,
 //      meaning, phonetic, partOfSpeech); `-` as value clears the field.
 //   2. IPA (British style) for every word / short phrase that has none, from
 //      basic/ipa-cache.tsv ("word<TAB>ipa"); `--cmu <cmudict.dict>` fills the
@@ -27,12 +28,17 @@ const KEYS = ['ielts4', 'ielts6', 'ielts7'];
 const FIELDS = new Set(['example', 'meaning', 'phonetic', 'partOfSpeech']);
 const key = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/[’']/g, "'");
 
+// filled.txt (Gemini, fillLevelBooksAI.js) first, then fixes.txt — hand fixes win
 function readFixes() {
-  const file = path.join(BASIC, 'fixes.txt');
+  return ['filled.txt', 'fixes.txt'].flatMap(readFixFile);
+}
+
+function readFixFile(name) {
+  const file = path.join(BASIC, name);
   if (!fs.existsSync(file)) return [];
   return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith('#')).map((l) => {
     const [word, field, ...rest] = l.split('|').map((x) => x.trim());
-    if (!FIELDS.has(field)) throw new Error(`fixes.txt: trường lạ "${field}" (${l})`);
+    if (!FIELDS.has(field)) throw new Error(`${name}: trường lạ "${field}" (${l})`);
     return { word: key(word), field, value: rest.join('|').trim() };
   });
 }
