@@ -417,6 +417,9 @@ const PHASE_LABEL = { review: 'Từ sai phiên trước', due: 'Giờ vàng · �
 
 function QuestionCard({ q, result, sending, onSubmit, onNext }) {
   const [text, setText] = useState('');
+  const [picked, setPicked] = useState(null); // option clicked, shown at once while the server checks it
+  const pick = (i) => { if (result || sending) return; setPicked(i); onSubmit({ choice: i }); };
+  useEffect(() => { if (!sending && !result) setPicked(null); }, [sending, result]);
   const inputRef = useRef(null);
   const nextRef = useRef(null);
 
@@ -435,7 +438,7 @@ function QuestionCard({ q, result, sending, onSubmit, onNext }) {
   useEffect(() => {
     const onKey = (e) => {
       if (result) { if (e.key === 'Enter') { e.preventDefault(); onNext(); } return; }
-      if (q.kind !== 'type' && /^[1-4]$/.test(e.key) && q.options[Number(e.key) - 1] != null) onSubmit({ choice: Number(e.key) - 1 });
+      if (q.kind !== 'type' && /^[1-4]$/.test(e.key) && q.options[Number(e.key) - 1] != null) pick(Number(e.key) - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -457,7 +460,7 @@ function QuestionCard({ q, result, sending, onSubmit, onNext }) {
         <form className="vd-type" onSubmit={(e) => { e.preventDefault(); if (!result && text.trim()) onSubmit({ text }); }}>
           <input ref={inputRef} value={result ? (result.question.given || '') : text} onChange={(e) => setText(e.target.value)} disabled={!!result || sending}
             autoComplete="off" autoCapitalize="off" spellCheck="false" placeholder="Gõ từ…" />
-          {!result && <button type="submit" className="btn btn-primary" disabled={sending || !text.trim()}>Kiểm tra</button>}
+          {!result && <button type="submit" className="btn btn-primary" disabled={sending || !text.trim()}>{sending ? <><i className="fas fa-spinner fa-spin" /> Đang chấm…</> : 'Kiểm tra'}</button>}
         </form>
       ) : (
         <div className="vd-options">
@@ -466,10 +469,10 @@ function QuestionCard({ q, result, sending, onSubmit, onNext }) {
             if (result) {
               if (o === right) cls = ' is-right';
               else if (o === result.question.given) cls = ' is-wrong';
-            }
+            } else if (sending && picked === i) cls = ' is-picked';
             return (
-              <button type="button" key={i} className={`vd-opt${cls}`} disabled={!!result || sending} onClick={() => onSubmit({ choice: i })}>
-                <span className="vd-opt-key">{i + 1}</span>{o}
+              <button type="button" key={i} className={`vd-opt${cls}`} disabled={!!result || sending} onClick={() => pick(i)}>
+                <span className="vd-opt-key">{sending && picked === i ? <i className="fas fa-spinner fa-spin" /> : i + 1}</span>{o}
               </button>
             );
           })}

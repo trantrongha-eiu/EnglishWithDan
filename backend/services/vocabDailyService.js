@@ -304,6 +304,31 @@ async function loadBookWords(bookId) {
   return book;
 }
 
+// Only the words a session asks about (~30–60, in the book's order) — not the
+// whole ~2000-word book. Reading + parsing the full book on every answer made
+// the ✅/❌ come back noticeably late (2026-12-04).
+async function loadSessionWords(s) {
+  const ids = new Set();
+  for (const k of ['reviewWordIds', 'dueWordIds', 'newWordIds']) for (const x of s[k] || []) ids.add(idStr(x));
+  for (const q of s.questions || []) ids.add(idStr(q.wordId));
+  const oids = [...ids].filter((x) => mongoose.isValidObjectId(x)).map((x) => new mongoose.Types.ObjectId(x));
+  const [book] = await VocabBook.collection.aggregate([
+    { $match: { _id: new mongoose.Types.ObjectId(idStr(s.bookId)) } },
+    { $project: { levelBook: 1, name: 1, words: { $filter: { input: '$words', as: 'w', cond: { $in: ['$$w._id', oids] } } } } },
+  ]).toArray();
+  return book || null;
+}
+
+// Distractor pool for a retry question: the session's own words (same
+// stretch of the book) — the whole book's word/meaning only when the session
+// is too small to give 3 distinct wrong options.
+const RETRY_POOL_MIN = 12;
+async function retryPool(book) {
+  if ((book.words || []).length >= RETRY_POOL_MIN) return book.words;
+  const full = await VocabBook.collection.findOne({ _id: book._id }, { projection: { 'words._id': 1, 'words.word': 1, 'words.meaning': 1 } });
+  return full?.words?.length ? full.words : book.words;
+}
+
 function publicSession(s, book) {
   const words = book ? book.words : [];
   const byId = new Map(words.map((w) => [idStr(w._id), w]));
@@ -360,7 +385,7 @@ async function start(user, { book: wantKey, extra = false } = {}, now = Date.now
   const open = await VocabDailySession.find({ userId: user._id, levelKey: key, status: 'active' }).sort({ createdAt: -1 });
   for (const s of open) {
     if (s.studyDate === studyDate) {
-      const book = await loadBookWords(s.bookId);
+      const book = await loadSessionWords(s);
       return { status: 'ok', session: publicSession(s, book) };
     }
     s.status = 'abandoned';
@@ -439,7 +464,7 @@ async function getSession(user, id) {
   if (!mongoose.isValidObjectId(id)) return null;
   const s = await VocabDailySession.findOne({ _id: id, userId: user._id });
   if (!s) return null;
-  const book = await loadBookWords(s.bookId);
+  const book = await loadSessionWords(s);
   return publicSession(s, book);
 }
 
@@ -468,7 +493,7 @@ async function answer(user, id, { qid, choice, text } = {}, now = Date.now()) {
   const q = s.questions.id(qid);
   if (!q) return { status: 'not_found' };
 
-  const book = await loadBookWords(s.bookId);
+  const book = await loadSessionWords(s);
   const word = (book?.words || []).find((w) => idStr(w._id) === idStr(q.wordId));
   if (!word) return { status: 'not_found' };
 
@@ -510,11 +535,12 @@ async function answer(user, id, { qid, choice, text } = {}, now = Date.now()) {
   const mv = applyLevelAnswer(word, correct, idStr(s._id), now);
   q.levelFrom = mv.from;
   q.levelTo = mv.to;
+  let wordWrite = null;
   if (mv.changed) {
     const set = {};
     for (const f of ['srsBox', 'nextReviewAt', 'lastReviewedAt', 'lastPracticedAt', 'lastPracticeCorrect', 'status',
       'practiceSid', 'practicePrevBox', 'correctCount', 'wrongCount']) set[`words.$.${f}`] = word[f] ?? null;
-    await VocabBook.collection.updateOne({ _id: book._id, 'words._id': word._id }, { $set: set });
+    wordWrite = VocabBook.collection.updateOne({ _id: book._id, 'words._id': word._id }, { $set: set });
   }
 
   if (q.phase !== 'retry') {
@@ -523,8 +549,9 @@ async function answer(user, id, { qid, choice, text } = {}, now = Date.now()) {
   }
   let retry = null;
   if (!correct) {
-    const wIdx = book.words.findIndex((w) => idStr(w._id) === idStr(word._id));
-    s.questions.push(buildQuestion(book.words, wIdx, 'retry', retryKind(q.kind)));
+    const pool = await retryPool(book);
+    const wIdx = pool.findIndex((w) => idStr(w._id) === idStr(word._id));
+    s.questions.push(buildQuestion(pool, wIdx, 'retry', retryKind(q.kind)));
     retry = s.questions[s.questions.length - 1];
   }
 
@@ -535,7 +562,8 @@ async function answer(user, id, { qid, choice, text } = {}, now = Date.now()) {
     s.carryWordIds = carryOf({ ...s.toObject(), status: 'active' });
     completed = true;
   }
-  await s.save();
+  // the word's level and the session are separate documents — write both at once
+  await Promise.all([s.save(), wordWrite]);
 
   let newlyUnlocked = [];
   if (!wasMastered && word.status === 'da-thuoc') {
