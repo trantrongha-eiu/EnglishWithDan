@@ -826,9 +826,9 @@
      follow the pointer. Filled into any [data-skill-cards] container.
      ══════════════════════════════════════════════════════════════════ */
   var SKILLS = [
-    { key: 'listening', href: 'listening.html', icon: 'fa-headphones', title: 'Listening', badge: 'Full đề',
+    { key: 'listening', href: '/app/listening', icon: 'fa-headphones', title: 'Listening', badge: 'Full đề',
       desc: 'Đề Cambridge giao diện như thi máy thật, audio phát 1 lần.' },
-    { key: 'reading', href: 'reading.html', icon: 'fa-book-open', title: 'Reading', badge: 'Full đề',
+    { key: 'reading', href: '/app/reading', icon: 'fa-book-open', title: 'Reading', badge: 'Full đề',
       desc: '3 passages, 60 phút, chấm band ngay sau khi nộp.' },
     { key: 'speaking', href: '/app/speaking', icon: 'fa-comment-dots', title: 'Speaking', badge: 'Forecast',
       desc: 'Luyện nói theo forecast mới, ghi âm và nghe lại.' },
@@ -836,7 +836,7 @@
       desc: 'Viết Task 1 & Task 2, nhận chữa bài chi tiết.' },
     { key: 'mock', href: '/app/mock-test', icon: 'fa-graduation-cap', title: 'Mock Test', badge: '4 kỹ năng',
       desc: 'Thi thử trọn bộ 4 kỹ năng như ngày thi thật.' },
-    { key: 'vocab', href: 'vocab-leaderboard.html', icon: 'fa-ranking-star', title: 'BXH Vocab', badge: 'Top 10',
+    { key: 'vocab', href: '/app/leaderboard', icon: 'fa-ranking-star', title: 'BXH Vocab', badge: 'Top 10',
       desc: 'Đua top chuỗi lửa và quiz từ vựng cùng cả lớp.' },
   ];
 
@@ -974,9 +974,19 @@
   function watchAskIcons() {
     fillAskIcons();
     if (!window.MutationObserver || !document.body) return;
-    new MutationObserver(function () {
+    // One scan per frame at most: the callback fires on every DOM change, and
+    // timers / live scores / karaoke re-render many times a second during
+    // tests and Đấu trường — each used to re-query the whole document.
+    var queued = false;
+    function scan() {
+      queued = false;
       fillAskIcons();
       try { decorateHeaders(); } catch (e) {}
+    }
+    new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      (window.requestAnimationFrame || setTimeout)(scan);
     }).observe(document.body, { childList: true, subtree: true });
   }
 

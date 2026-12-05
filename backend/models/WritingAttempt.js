@@ -144,4 +144,10 @@ WritingAttemptSchema.index({ userId: 1, gradingStatus: 1, 'rewrite.done': 1 });
 // the personal saved-word notebooks, which have no expiry).
 WritingAttemptSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 
+// Admin sidebar violations badge (routes/admin/sidebarBadges.js, polled every
+// 60s): only flagged runs are indexed, so the count no longer scans every attempt.
+WritingAttemptSchema.index({ mode: 1 }, { partialFilterExpression: { 'proctor.violated': true } });
+// Same badge: essays waiting for a grade (gradingStatus pending / ai_done).
+WritingAttemptSchema.index({ gradingStatus: 1 });
+
 module.exports = mongoose.model('WritingAttempt', WritingAttemptSchema);

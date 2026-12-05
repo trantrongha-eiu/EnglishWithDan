@@ -41,4 +41,12 @@ TuitionFeeSchema.index(
 // query doesn't start with studentId, so it can't use the index above.
 TuitionFeeSchema.index({ month: 1, year: 1, isPaid: 1 });
 
+// "My fees" / "my unpaid fees" (getMyFees, getMySummary — the latter rides the
+// nav summary on every student page load). The unique index above is partial
+// (monthly only), so these studentId queries couldn't use it and scanned the
+// whole collection.
+TuitionFeeSchema.index({ studentId: 1, isPaid: 1 });
+// Admin sidebar badge: distinct('studentId', { isPaid: false }) every 60s.
+TuitionFeeSchema.index({ isPaid: 1, studentId: 1 });
+
 module.exports = mongoose.model('TuitionFee', TuitionFeeSchema);

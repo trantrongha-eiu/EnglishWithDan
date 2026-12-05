@@ -4,6 +4,7 @@ import { apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useAuth } from '../contexts/AuthContext';
+import { useAdminData } from '../contexts/AdminDataContext';
 import Pagination from '../components/Pagination';
 import StudentPicker from './tuition/StudentPicker';
 
@@ -13,6 +14,7 @@ export default function Messages() {
   const toast = useToast();
   const confirm = useConfirm();
   const { isAdmin } = useAuth();
+  const { reloadBadges } = useAdminData();
   const [searchParams] = useSearchParams();
 
   // Compose state — toId/showCompose read the ?to=userId URL param once,
@@ -144,6 +146,7 @@ export default function Messages() {
     setReceived(list => list.map(x => (x._id === m._id ? { ...x, isRead: true } : x)));
     try {
       await apiFetch(`/admin/messages/received/${m._id}/read`, { method: 'PATCH' });
+      reloadBadges(); // sidebar "Hộp thư" count drops now, not at the next 60s poll
     } catch { /* not critical — the message is still readable */ }
   }
 
@@ -153,6 +156,7 @@ export default function Messages() {
         await apiFetch(`/admin/messages/received/${id}`, { method: 'DELETE' });
         toast('Đã xóa');
         loadReceived(receivedPage);
+        reloadBadges();
       } catch (e) { toast(e.message, 'error'); }
     });
   }
@@ -175,6 +179,7 @@ export default function Messages() {
         toast('Đã xóa toàn bộ thư đã nhận');
         setReceivedPage(1);
         loadReceived(1);
+        reloadBadges();
       } catch (e) { toast(e.message, 'error'); }
     });
   }
@@ -389,17 +394,19 @@ export default function Messages() {
                       </td>
                       <td style={{ fontSize: 12 }}>
                         {m.isBroadcast
-                          ? <span style={{ color: (m.readBy?.length || 0) > 0 ? 'var(--green)' : 'var(--text3)' }}>
-                              👁 {m.readBy?.length || 0} đã đọc
+                          ? <span style={{ color: m.readCount > 0 ? 'var(--green)' : 'var(--text3)' }}>
+                              👁 {m.readCount || 0} đã đọc
                             </span>
                           : m.isRead
                             ? <span style={{ color: 'var(--green)' }}>✓ Đã đọc</span>
                             : <span style={{ color: 'var(--text3)' }}>○ Chưa đọc</span>}
                       </td>
                       <td style={{ fontSize: 12, color: 'var(--text3)' }}>{formatDate(m.createdAt)}</td>
-                      <td style={{ display: 'flex', gap: 6 }}>
-                        <button className="btn btn-ghost btn-sm" onClick={() => startEdit(m)} title="Sửa">✏️</button>
-                        {isAdmin && <button className="btn btn-danger btn-sm" onClick={() => deleteMsg(m._id)}>🗑</button>}
+                      <td>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button className="btn btn-ghost btn-sm" onClick={() => startEdit(m)} title="Sửa">✏️</button>
+                          {isAdmin && <button className="btn btn-danger btn-sm" onClick={() => deleteMsg(m._id)}>🗑</button>}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -443,11 +450,13 @@ export default function Messages() {
                         {m.body}
                       </td>
                       <td style={{ fontSize: 12, color: 'var(--text3)' }}>{formatDate(m.createdAt)}</td>
-                      <td style={{ display: 'flex', gap: 6 }} onClick={e => e.stopPropagation()}>
-                        {m.fromId?._id && (
-                          <button className="btn btn-ghost btn-sm" onClick={() => replyTo(m.fromId._id)} title="Trả lời">↩️</button>
-                        )}
-                        {isAdmin && <button className="btn btn-danger btn-sm" onClick={() => deleteReceived(m._id)}>🗑</button>}
+                      <td onClick={e => e.stopPropagation()}>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          {m.fromId?._id && (
+                            <button className="btn btn-ghost btn-sm" onClick={() => replyTo(m.fromId._id)} title="Trả lời">↩️</button>
+                          )}
+                          {isAdmin && <button className="btn btn-danger btn-sm" onClick={() => deleteReceived(m._id)}>🗑</button>}
+                        </div>
                       </td>
                     </tr>
                   ))}

@@ -398,6 +398,8 @@ img { max-width: 100%; height: auto; }
 .nav-search-item:hover,.nav-search-item.is-active{background:var(--surface2,#f8f9fb)}
 @media(max-width:480px){
   .nav-search-panel{position:fixed;top:var(--nav-height,64px);right:8px;left:8px;width:auto;max-width:none;max-height:70vh}
+  /* < 16px makes iOS Safari zoom the whole page on focus */
+  .nav-search-input{font-size:16px}
 }
 
 /* ── Nav utility-icon unread badge (nav.js) — the red count dot on the

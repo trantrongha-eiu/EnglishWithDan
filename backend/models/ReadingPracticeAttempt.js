@@ -76,4 +76,8 @@ ReadingPracticeAttemptSchema.index(
 // saved-word notebooks, which have no expiry).
 ReadingPracticeAttemptSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 
+// Admin sidebar violations badge (routes/admin/sidebarBadges.js, polled every
+// 60s): only flagged runs are indexed, so the count no longer scans every attempt.
+ReadingPracticeAttemptSchema.index({ mode: 1 }, { partialFilterExpression: { 'proctor.violated': true } });
+
 module.exports = mongoose.model('ReadingPracticeAttempt', ReadingPracticeAttemptSchema);

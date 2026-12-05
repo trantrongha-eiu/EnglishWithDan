@@ -12,20 +12,28 @@ const User = require('../models/User');
 const MAX_STUDENT_BODY = 4000;
 const validId = (id) => mongoose.isValidObjectId(id);
 
-async function getUnreadCount(uid) {
-  // Feeds the "Hộp thư" nav badge, so it needs to reflect every kind of
-  // message a student can receive — teacher/admin personal + broadcast, AND
-  // peer (student-to-student) chat. Peer messages were previously excluded
-  // entirely here (they're deliberately excluded from listMessages(), which
-  // is the teacher inbox view, but that exclusion had leaked into this count
-  // too) — a student with unread peer messages saw no badge at all unless
-  // they also had an unread teacher message.
-  const [personal, broadcast, peer] = await Promise.all([
-    Message.countDocuments({ toId: uid, isBroadcast: false, isPeer: { $ne: true }, isRead: false, deletedBy: { $ne: uid } }),
-    Message.countDocuments({ isBroadcast: true, readBy: { $ne: uid }, deletedBy: { $ne: uid } }),
-    Message.countDocuments({ toId: uid, isPeer: true, isRead: false, deletedBy: { $ne: uid } })
+const asObjectId = (id) => (id instanceof mongoose.Types.ObjectId ? id : new mongoose.Types.ObjectId(String(id)));
+
+// Feeds the "Hộp thư" nav badge (polled every 20s on every student page), so
+// it covers every kind of message a student can receive — teacher/admin
+// personal + broadcast AND peer (student-to-student) chat — plus the unread
+// must-read count for nav.js's popup. Two queries instead of four: personal
+// and peer messages are both "toId = me, not a broadcast", so one $group over
+// the {toId, isBroadcast, isRead} index counts them and the must-read ones.
+async function getBadgeCounts(uid) {
+  const me = asObjectId(uid);
+  const [direct, broadcast] = await Promise.all([
+    Message.aggregate([
+      { $match: { toId: me, isBroadcast: false, isRead: false, deletedBy: { $ne: me } } },
+      { $group: { _id: null, count: { $sum: 1 }, mustRead: { $sum: { $cond: ['$mustRead', 1, 0] } } } },
+    ]),
+    Message.countDocuments({ isBroadcast: true, readBy: { $ne: me }, deletedBy: { $ne: me } }),
   ]);
-  return personal + broadcast + peer;
+  return { count: (direct[0]?.count || 0) + broadcast, mustReadCount: direct[0]?.mustRead || 0 };
+}
+
+async function getUnreadCount(uid) {
+  return (await getBadgeCounts(uid)).count;
 }
 
 // Unread must-read messages (class "Nhắn tin") for nav.js's popup — it keeps
@@ -35,28 +43,36 @@ async function listMustRead(uid) {
     .select('fromName subject createdAt').sort({ createdAt: -1 }).limit(20).lean();
 }
 
-function countMustRead(uid) {
-  return Message.countDocuments({ toId: uid, isBroadcast: false, mustRead: true, isRead: false, deletedBy: { $ne: uid } });
-}
-
 async function listMessages(uid, page, limit) {
   // isPeer excluded — student-to-student chat (services/peerService.js)
   // lives in the same collection but has its own thread/conversation-list
   // views, kept out of the teacher "Hộp thư" inbox.
+  const me = asObjectId(uid);
   const filter = {
-    $or: [{ toId: uid, isBroadcast: false, isPeer: { $ne: true } }, { isBroadcast: true }],
-    deletedBy: { $ne: uid }
+    $or: [{ toId: me, isBroadcast: false, isPeer: { $ne: true } }, { isBroadcast: true }],
+    deletedBy: { $ne: me }
   };
+  // readBy / claimedBy / deletedBy of a broadcast hold one id per student who
+  // read / claimed / hid it: they were shipped whole on every inbox load (a
+  // few hundred ids per broadcast, and other students' ids at that). The
+  // server works out "me" in the query and drops the arrays.
   const [messages, total] = await Promise.all([
-    Message.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    Message.aggregate([
+      { $match: filter },
+      { $sort: { createdAt: -1 } },
+      { $skip: (page - 1) * limit },
+      { $limit: limit },
+      { $addFields: {
+        readByMe: { $in: [me, { $ifNull: ['$readBy', []] }] },
+        giftClaimed: { $in: [me, { $ifNull: ['$claimedBy', []] }] },
+      } },
+      { $project: { readBy: 0, claimedBy: 0, deletedBy: 0, __v: 0 } },
+    ]),
     Message.countDocuments(filter)
   ]);
-  const result = messages.map(m => ({
+  const result = messages.map(({ readByMe, ...m }) => ({
     ...m,
-    isRead: m.isBroadcast
-      ? (m.readBy || []).some(id => id.toString() === uid.toString())
-      : m.isRead,
-    giftClaimed: (m.claimedBy || []).some(id => id.toString() === uid.toString()),
+    isRead: m.isBroadcast ? readByMe : m.isRead,
     ...shopService.describeGift(m), // giftItem / giftPet (Kho đồ → 🎁 Tặng)
   }));
   return { messages: result, total };
@@ -209,4 +225,4 @@ async function sendFeedbackToAdmins(student, fromName, { type, message, pageUrl 
   return { status: 'ok' };
 }
 
-module.exports = { MAX_STUDENT_BODY, getUnreadCount, countMustRead, listMustRead, listMessages, markRead, deleteMessage, replyToMessage, claimGift, sendFeedbackToAdmins };
+module.exports = { MAX_STUDENT_BODY, getBadgeCounts, getUnreadCount, listMustRead, listMessages, markRead, deleteMessage, replyToMessage, claimGift, sendFeedbackToAdmins };

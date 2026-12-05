@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { API, apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useAdminData } from '../contexts/AdminDataContext';
 import { useConfirm } from '../components/ConfirmDialog';
 import Pagination from '../components/Pagination';
 import StudentPicker from './tuition/StudentPicker';
@@ -14,6 +15,7 @@ export default function Tuition() {
   const toast   = useToast();
   const confirm = useConfirm();
   const { isAdmin } = useAuth();
+  const { reloadBadges } = useAdminData();
   const [activeTab, setActiveTab] = useState('fees');
 
   // ── Fee list state ──
@@ -79,7 +81,9 @@ export default function Tuition() {
   // ── Student unpaid warning (when creating new fee) ──
   const [studentUnpaid, setStudentUnpaid] = useState(null); // { count, total }
 
-  useEffect(() => { loadStudents(); }, []);
+  // Settings too: "➕ Tạo học phí" pre-fills settings.defaultMonthlyFee, which
+  // stayed blank unless the Cài đặt tab had been opened first.
+  useEffect(() => { loadStudents(); loadSettings(); }, []);
 
   // Adjust-during-render (not an effect): reset to page 1 whenever the fee
   // filters (or switching into the fees tab) change, in the same render
@@ -220,21 +224,24 @@ export default function Tuition() {
         const newFilter = formData.feeType === 'monthly'
           ? { ...filter, month: String(formData.month), year: String(formData.year) }
           : { ...filter, month: '', year: '' };
-        setFilter(newFilter);
-        loadFees(1, newFilter); // pass new filter directly to bypass stale closure
+        setFilter(newFilter); // the [filter] effect reloads the list (a second, manual load doubled every request)
+        reloadBadges();
       }
     } catch (err) { toast(err.message, 'error'); }
     finally { setSaving(false); }
   }
 
   async function togglePaid(fee) {
+    // The tick flips at once; the reload below brings the server's paidDate / totals
+    setFees(list => list.map(f => (f._id === fee._id ? { ...f, isPaid: !fee.isPaid } : f)));
     try {
       await apiFetch(`/tuition/${fee._id}`, {
         method: 'PUT',
         body: JSON.stringify({ isPaid: !fee.isPaid }),
       });
-      loadFees(page); // reload từ server để đảm bảo dữ liệu chính xác
+      reloadBadges(); // sidebar "chưa đóng" count
     } catch (e) { toast(e.message, 'error'); }
+    loadFees(page); // reload từ server để đảm bảo dữ liệu chính xác (also undoes a failed tick)
   }
 
   async function deleteFee(id) {
@@ -243,6 +250,7 @@ export default function Tuition() {
         await apiFetch(`/tuition/${id}`, { method: 'DELETE' });
         toast('Đã xóa');
         loadFees(page);
+        reloadBadges();
       } catch (e) { toast(e.message, 'error'); }
     });
   }

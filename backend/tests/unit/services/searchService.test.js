@@ -24,7 +24,7 @@ describe('searchService.search', () => {
 
     expect(results).toHaveLength(1);
     expect(results[0]).toMatchObject({ category: 'Reading', label: 'Orange Test 20' });
-    expect(results[0].url).toMatch(/^reading\.html\?testId=/);
+    expect(results[0].url).toMatch(/^\/app\/reading\?testId=/);
   });
 
   it('finds a Listening test by its name field (not a nested section title)', async () => {
@@ -35,7 +35,7 @@ describe('searchService.search', () => {
 
     expect(results).toHaveLength(1);
     expect(results[0]).toMatchObject({ category: 'Listening', label: 'Cambridge 18 Test 3' });
-    expect(results[0].url).toMatch(/^listening\.html\?testId=/);
+    expect(results[0].url).toMatch(/^\/app\/listening\?testId=/);
   });
 
   it('finds a Vocab Paraphrase unit by title', async () => {
@@ -63,7 +63,7 @@ describe('searchService.search', () => {
     const results = await searchService.search('skimming', student);
 
     expect(results).toHaveLength(1);
-    expect(results[0]).toMatchObject({ category: 'Reading Tips', label: 'Skimming for gist', url: 'reading.html?mode=tips' });
+    expect(results[0]).toMatchObject({ category: 'Reading Tips', label: 'Skimming for gist', url: '/app/reading?mode=tips' });
   });
 
   it('finds a standalone Listening section ("bài lẻ") by title, linking to its sectionId/part', async () => {
@@ -74,7 +74,7 @@ describe('searchService.search', () => {
 
     expect(results).toHaveLength(1);
     expect(results[0]).toMatchObject({ category: 'Listening · Bài lẻ', label: 'Booking Flights' });
-    expect(results[0].url).toMatch(/^listening\.html\?sectionId=.+&part=1$/);
+    expect(results[0].url).toMatch(/^\/app\/listening\?sectionId=.+&part=1$/);
   });
 
   it('finds a Writing Task 1 by prompt text, truncating a long prompt for the label', async () => {
@@ -88,7 +88,7 @@ describe('searchService.search', () => {
     expect(results[0].category).toBe('Writing Task 1');
     expect(results[0].label.length).toBeLessThan(longPrompt.length);
     expect(results[0].label.endsWith('…')).toBe(true);
-    expect(results[0].url).toMatch(/^writing\.html\?taskType=1&taskId=/);
+    expect(results[0].url).toMatch(/^\/app\/writing\?taskType=1&taskId=/);
   });
 
   it('finds a Writing Task 2 by prompt text', async () => {
@@ -99,7 +99,7 @@ describe('searchService.search', () => {
 
     expect(results).toHaveLength(1);
     expect(results[0].category).toBe('Writing Task 2');
-    expect(results[0].url).toMatch(/^writing\.html\?taskType=2&taskId=/);
+    expect(results[0].url).toMatch(/^\/app\/writing\?taskType=2&taskId=/);
   });
 
   it('finds a Speaking topic, deduplicating across multiple questions on the same topic', async () => {
@@ -111,7 +111,7 @@ describe('searchService.search', () => {
 
     expect(results).toHaveLength(1);
     expect(results[0]).toMatchObject({ category: 'Speaking', label: 'A memorable holiday' });
-    expect(results[0].url).toBe('speaking.html?tab=practice&topic=A%20memorable%20holiday');
+    expect(results[0].url).toBe('/app/speaking?tab=practice&topic=A%20memorable%20holiday');
   });
 
   it('excludes an inactive Speaking question from topic results', async () => {
@@ -213,9 +213,9 @@ describe('searchService.search', () => {
 
       const [passage] = await searchService.search('dinosaur', student);
       expect(passage).toMatchObject({ category: 'Reading · Bài lẻ', label: 'The Dinosaur Museum' });
-      expect(passage.url).toMatch(/^reading\.html\?passageId=/);
+      expect(passage.url).toMatch(/^\/app\/reading\?passageId=/);
       expect(await searchService.search('present perfect', student)).toEqual([
-        { category: 'Ngữ pháp', label: 'Present perfect', url: 'essential-grammar.html?lesson=present-perfect' },
+        { category: 'Ngữ pháp', label: 'Present perfect', url: '/app/essential-grammar?lesson=present-perfect' },
       ]);
     });
   });

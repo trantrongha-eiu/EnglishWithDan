@@ -133,4 +133,47 @@ describe('userMessageService.listMessages', () => {
     expect(total).toBe(5);
     expect(messages[0].createdAt.getTime()).toBeGreaterThanOrEqual(messages[2].createdAt.getTime());
   });
+
+  test('a broadcast is read / claimed per student, and other students\' ids are not sent', async () => {
+    const teacher = await createTeacher();
+    const me = await createStudent();
+    const other = await createStudent();
+    await Message.create({
+      fromId: teacher._id, fromName: teacher.username, toId: null, isBroadcast: true, body: 'Quà', giftHammers: 1,
+      readBy: [other._id, me._id], claimedBy: [other._id], deletedBy: [],
+    });
+
+    const [m] = (await userMessageService.listMessages(me._id, 1, 30)).messages;
+    expect(m.isRead).toBe(true);
+    expect(m.giftClaimed).toBe(false);
+    expect(m).not.toHaveProperty('readBy');
+    expect(m).not.toHaveProperty('claimedBy');
+    expect(m).not.toHaveProperty('deletedBy');
+    expect(m).not.toHaveProperty('readByMe');
+
+    const [o] = (await userMessageService.listMessages(String(other._id), 1, 30)).messages;
+    expect(o.giftClaimed).toBe(true);
+  });
+});
+
+describe('userMessageService.getBadgeCounts', () => {
+  test('counts unread personal + peer + broadcast, and must-read on its own', async () => {
+    const teacher = await createTeacher();
+    const me = await createStudent();
+    const peer = await createStudent();
+    const base = { fromId: teacher._id, fromName: teacher.username };
+    await Message.create([
+      { ...base, toId: me._id, body: 'riêng, chưa đọc' },
+      { ...base, toId: me._id, body: 'phải đọc', mustRead: true },
+      { ...base, toId: me._id, body: 'đã đọc', mustRead: true, isRead: true },
+      { ...base, toId: me._id, body: 'đã xoá', deletedBy: [me._id] },
+      { fromId: peer._id, fromName: peer.username, toId: me._id, body: 'chat', isPeer: true },
+      { ...base, toId: null, isBroadcast: true, body: 'chung, chưa đọc' },
+      { ...base, toId: null, isBroadcast: true, body: 'chung, đã đọc', readBy: [me._id] },
+      { ...base, toId: peer._id, body: 'của bạn khác' },
+    ]);
+
+    expect(await userMessageService.getBadgeCounts(me._id)).toEqual({ count: 4, mustReadCount: 1 });
+    expect(await userMessageService.getUnreadCount(String(me._id))).toBe(4);
+  });
 });

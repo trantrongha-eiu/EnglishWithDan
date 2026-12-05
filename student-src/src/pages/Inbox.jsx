@@ -142,7 +142,7 @@ export default function Inbox() {
   const [loadingMore, setLoadingMore] = useState(false);
 
   // Latest values for the async steps (paging until ?msg= is found, a slow "read")
-  const live = useRef({ messages: [], total: 0, page: 1, deleted: 0, selected: null, loadingMore: false });
+  const live = useRef({ messages: [], total: 0, page: 1, deleted: 0, loadingMore: false });
 
   const putMessages = useCallback((next) => {
     live.current.messages = next;
@@ -187,12 +187,15 @@ export default function Inbox() {
   }, [putMessages]);
 
   const select = useCallback(async (id) => {
-    const l = live.current;
-    l.selected = id;
-    setSelectedId(id);
-    const msg = l.messages.find((m) => m._id === id);
+    const msg = live.current.messages.find((m) => m._id === id);
     if (!msg) return;
-    // Shown as read only once the server agreed: a failed request used to look
+    setSelectedId(id);
+    // The message opens at once; the "read" request runs behind it (opening
+    // used to wait a full round trip on every unread message).
+    setDetailId(id);
+    setDetailOpen(true);
+    scrollOnPhone('msgDetail');
+    // Marked read only once the server agreed: a failed request used to look
     // read here while the "Bạn có tin nhắn mới" popup kept coming back.
     if (!msg.isRead) {
       try {
@@ -201,10 +204,6 @@ export default function Inbox() {
         window.refreshInboxBadge?.();
       } catch { /* retried on the next open */ }
     }
-    if (l.selected !== id) return; // another message was opened meanwhile
-    setDetailId(id);
-    setDetailOpen(true);
-    scrollOnPhone('msgDetail');
   }, [patchMessage]);
 
   function backToList() {
@@ -283,7 +282,6 @@ export default function Inbox() {
         l.total = Math.max(0, l.total - 1);
         l.deleted += 1;
         setTotal(l.total);
-        l.selected = null;
         setSelectedId(null);
         setDetailId(null);
         setDetailOpen(false);
@@ -309,11 +307,14 @@ export default function Inbox() {
           {status === 'error' && <div className="empty-state"><i className="fas fa-exclamation-circle" /><p>{error}</p></div>}
           {status === 'ready' && !messages.length && <div className="empty-state"><i className="fas fa-envelope-open" /><p>Hộp thư trống</p></div>}
           {messages.map((m) => (
-            <div key={m._id} className={`msg-item${m.isRead ? '' : ' unread'}${m._id === selectedId ? ' selected' : ''}`} data-id={m._id} onClick={() => select(m._id)}>
+            <div key={m._id} className={`msg-item${m.isRead ? '' : ' unread'}${m._id === selectedId ? ' selected' : ''}`} data-id={m._id}
+              role="button" tabIndex={0} aria-current={m._id === selectedId || undefined}
+              onClick={() => select(m._id)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(m._id); } }}>
               <div className="msg-sender">
                 {!m.isRead && <span className="dot-unread" />}
-                {senderOf(m)}
-                <span className="msg-time" style={{ marginLeft: 'auto' }}>{timeAgo(m.createdAt)}</span>
+                <span className="msg-from">{senderOf(m)}</span>
+                <span className="msg-time">{timeAgo(m.createdAt)}</span>
               </div>
               <div className="msg-subject">{subjectOf(m)}{hasAnyGift(m) && !m.giftClaimed && <> <span className="gift-tag">🎁 Có quà</span></>}</div>
               <div className="msg-preview">{(m.body || '').slice(0, 80)}</div>

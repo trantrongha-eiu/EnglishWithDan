@@ -1894,8 +1894,8 @@ test.describe('inside the React app', () => {
     state.failTuition = false;
     state.fees = [];
     await page.locator('#debtBanner button').click();
-    await expect(page.locator('#emptyState')).toBeVisible();
-    await expect(page.locator('#debtBanner')).toContainText('Không có thông tin học phí nào');
+    await expect(page.locator('#emptyState')).toContainText('Chưa có thông tin học phí');
+    await expect(page.locator('#debtBanner')).toHaveCount(0); // said once, not twice
   });
 
   test('tuition reminder: never on the tuition page; its link opens the page in place', async ({ page }) => {

@@ -92,7 +92,7 @@ function _handleQuotaError(e) {
     confirmDialog(
       'Cần nâng cấp Premium',
       e.body.message || 'Nâng cấp Premium để dùng không giới hạn.',
-      () => { if (window.openUpgradeModal) openUpgradeModal(); else location.href = 'profile.html#plan'; },
+      () => { if (window.openUpgradeModal) openUpgradeModal(); else location.href = '/app/profile'; },
       { confirmLabel: 'Nâng cấp ngay', confirmClass: 'btn-primary' }
     );
     return true;

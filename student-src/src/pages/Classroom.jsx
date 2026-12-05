@@ -167,9 +167,22 @@ function Schedule({ c }) {
   );
 }
 
+// A best-effort part that failed: retry it here, not with a full page reload
+function LoadFailed({ what, reload }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="cr-note cr-note--error">
+      Chưa tải được {what}.
+      <button type="button" className="se-btn" disabled={busy} onClick={() => { setBusy(true); reload().finally(() => setBusy(false)); }}>
+        {busy ? 'Đang tải…' : 'Thử lại'}
+      </button>
+    </div>
+  );
+}
+
 function Speaking({ c, se, reload }) {
   const sc = se?.classes?.find((x) => String(x.classId) === String(c.classId));
-  if (!sc) return <div className="cr-note">Chưa tải được lịch thi Speaking. Hãy tải lại trang để thử lại.</div>;
+  if (!sc) return <LoadFailed what="lịch thi Speaking" reload={reload} />;
   const canAct = sc.booking || sc.openSlots?.length;
   return (
     <>
@@ -314,7 +327,7 @@ export default function Classroom() {
           {tab === 'schedule' && <Schedule c={c} />}
           {tab === 'homework' && (homework
             ? <HomeworkCard homework={{ data: homework, stale: false }} reload={reload} />
-            : <div className="cr-note">Chưa tải được bài tập. Hãy tải lại trang để thử lại.</div>)}
+            : <LoadFailed what="bài tập" reload={reload} />)}
           {tab === 'speaking' && <Speaking c={c} se={se} reload={reload} />}
         </div>
       </>

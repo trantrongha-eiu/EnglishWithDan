@@ -66,31 +66,34 @@ async function loadCatalog() {
   ]);
 
   const items = [];
+  // Absolute /app/… routes: nav.js opens them inside the React app without a
+  // page load. The old relative "reading.html?…" links resolved to
+  // /app/reading.html from any /app page — the app's "Trang không tìm thấy".
   // `text` = what is matched (may include extra keywords); `label` = shown.
   const add = (category, label, url, text, extra) => {
     if (!label) return;
     items.push({ category, label, url, p: SearchMatch.prepare(text || label), ...extra });
   };
-  reading.forEach(t => add('Reading', t.name, `reading.html?testId=${t._id}`));
-  listening.forEach(t => add('Listening', t.name, `listening.html?testId=${t._id}`));
-  passages.forEach(p => add('Reading · Bài lẻ', p.title, `reading.html?passageId=${p._id}`,
+  reading.forEach(t => add('Reading', t.name, `/app/reading?testId=${t._id}`));
+  listening.forEach(t => add('Listening', t.name, `/app/listening?testId=${t._id}`));
+  passages.forEach(p => add('Reading · Bài lẻ', p.title, `/app/reading?passageId=${p._id}`,
     [p.title, p.isActualTest ? 'actual test' : PASSAGE_CAT[p.category] || '']));
-  listeningSections.forEach(s => add('Listening · Bài lẻ', s.title, `listening.html?sectionId=${s._id}&part=${s.partNumber}`,
+  listeningSections.forEach(s => add('Listening · Bài lẻ', s.title, `/app/listening?sectionId=${s._id}&part=${s.partNumber}`,
     [s.title, s.isActualTest ? 'actual test' : `part ${s.partNumber}`]));
-  writingTask1.forEach(t => t.prompt && add('Writing Task 1', truncatePrompt(t.prompt), `writing.html?taskType=1&taskId=${t._id}`, t.prompt));
-  writingTask2.forEach(t => t.prompt && add('Writing Task 2', truncatePrompt(t.prompt), `writing.html?taskType=2&taskId=${t._id}`, t.prompt));
-  speakingTopics.forEach(topic => add('Speaking', topic, `speaking.html?tab=practice&topic=${encodeURIComponent(topic)}`));
-  vocabLessons.forEach(l => add('Vocab · Bài giao', l.title, `dashboard.html?view=lesson&lessonId=${l._id}`, null,
+  writingTask1.forEach(t => t.prompt && add('Writing Task 1', truncatePrompt(t.prompt), `/app/writing?taskType=1&taskId=${t._id}`, t.prompt));
+  writingTask2.forEach(t => t.prompt && add('Writing Task 2', truncatePrompt(t.prompt), `/app/writing?taskType=2&taskId=${t._id}`, t.prompt));
+  speakingTopics.forEach(topic => add('Speaking', topic, `/app/speaking?tab=practice&topic=${encodeURIComponent(topic)}`));
+  vocabLessons.forEach(l => add('Vocab · Bài giao', l.title, `/app/dashboard/lesson/${l._id}`, null,
     { targetClass: l.targetClass || '' }));
-  vocabUnits.forEach(u => add('Vocab · Paraphrase', u.title, `dashboard.html?view=unit&unit=${u._id}`));
-  grammar.forEach(g => add('Ngữ pháp', g.title, `essential-grammar.html?lesson=${encodeURIComponent(g.lessonKey)}`,
+  vocabUnits.forEach(u => add('Vocab · Paraphrase', u.title, `/app/dashboard/unit/${u._id}`));
+  grammar.forEach(g => add('Ngữ pháp', g.title, `/app/essential-grammar?lesson=${encodeURIComponent(g.lessonKey)}`,
     [g.title, g.category]));
-  shadowing.forEach(s => add('Shadowing', s.title, `shadowing.html?lesson=${encodeURIComponent(s.slug)}`,
+  shadowing.forEach(s => add('Shadowing', s.title, `/app/shadowing?lesson=${encodeURIComponent(s.slug)}`,
     [s.title, s.sourceTitle]));
-  readingTips.forEach(t => add('Reading Tips', t.title, 'reading.html?mode=tips'));
-  listeningTips.forEach(t => add('Listening Tips', t.title, 'listening.html?mode=tips'));
-  writingTips.forEach(t => add('Writing Tips', t.title, 'writing.html?view=writing-tips'));
-  speakingTips.forEach(t => add('Speaking Tips', t.title, 'speaking.html?tab=speaking-tips'));
+  readingTips.forEach(t => add('Reading Tips', t.title, '/app/reading?mode=tips'));
+  listeningTips.forEach(t => add('Listening Tips', t.title, '/app/listening?mode=tips'));
+  writingTips.forEach(t => add('Writing Tips', t.title, '/app/writing?view=writing-tips'));
+  speakingTips.forEach(t => add('Speaking Tips', t.title, '/app/speaking?tab=speaking-tips'));
   return items;
 }
 

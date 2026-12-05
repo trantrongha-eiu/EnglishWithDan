@@ -126,10 +126,7 @@ function messageGuard(handler) {
 exports.getUnreadMessageCount = messageGuard(async (req, res) => {
   // mustReadCount rides along on this 20s nav poll so nav.js can raise the
   // "Bạn có tin nhắn mới" popup without a second polled request.
-  const [count, mustReadCount] = await Promise.all([
-    userMessageService.getUnreadCount(req.user._id),
-    userMessageService.countMustRead(req.user._id),
-  ]);
+  const { count, mustReadCount } = await userMessageService.getBadgeCounts(req.user._id);
   res.json({ success: true, count, mustReadCount });
 });
 

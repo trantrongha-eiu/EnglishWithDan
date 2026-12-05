@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { apiFetch, formatDate, API } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
@@ -256,15 +256,22 @@ export default function ClassDetail() {
   // A slow server (Render cold start) or a dropped request used to land on
   // "Không tìm thấy lớp" exactly like a real 404 — retry a cold start once
   // on its own, and only call it "not found" when the server says so.
+  // Switching classes quickly: a late reply for the previous class is dropped
+  // (it used to set loadedFor to the old id and leave "Đang tải…" for good).
+  const latestId = useRef(id);
   const loadClass = (retried = false) => apiFetch(`/classes/${id}`)
-    .then((d) => { setCls(d.class); setRoster(d.roster || []); setProgress(d.progress || null); setLoadError(null); setLoadedFor(id); })
+    .then((d) => {
+      if (latestId.current !== id) return;
+      setCls(d.class); setRoster(d.roster || []); setProgress(d.progress || null); setLoadError(null); setLoadedFor(id);
+    })
     .catch((e) => {
+      if (latestId.current !== id) return;
       if (e.coldStart && !retried) return loadClass(true);
       setLoadError(e);
       setLoadedFor(id);
       toast(e.message, 'error');
     });
-  useEffect(() => { loadClass(); }, [id]);
+  useEffect(() => { latestId.current = id; loadClass(); }, [id]);
   const reload = () => loadClass();
 
   if (loadedFor !== id) return <div className="route-loading">Đang tải…</div>;

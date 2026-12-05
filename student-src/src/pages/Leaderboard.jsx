@@ -189,12 +189,16 @@ export default function Leaderboard() {
     });
   }, [canShop]);
 
-  const reloadAll = useCallback(() => loadShop().then(() => {
-    loadBoard('streak');
-    loadBoard('quiz');
-  }), [loadShop, loadBoard]);
+  // All three at once (the boards used to wait for /shop: one more round trip
+  // before anything showed). The shop state decides which buttons the rows
+  // get, so on the first load the boards stay "loading" until it is in too.
+  const [shopSettled, setShopSettled] = useState(!canShop);
+  const reloadAll = useCallback(() => Promise.all([
+    loadShop().catch(() => {}).finally(() => setShopSettled(true)),
+    loadBoard('streak'),
+    loadBoard('quiz'),
+  ]), [loadShop, loadBoard]);
 
-  // The shop state first: it decides which buttons the rows get
   useEffect(() => { reloadAll(); }, [reloadAll]);
 
   // Wiped from the shop-feed.js cake popup: take the 🎂 off my row
@@ -207,7 +211,7 @@ export default function Leaderboard() {
   // A challenge dialog does not outlive the page
   useEffect(() => () => document.querySelectorAll('.duel-modal').forEach((m) => m.remove()), []);
 
-  const { streak, quiz } = boards;
+  const { streak, quiz } = shopSettled ? boards : { streak: LOADING, quiz: LOADING };
   const bothDone = streak.status !== 'loading' && quiz.status !== 'loading';
   const lulu = useMemo(() => (bothDone ? JSON.stringify(luluLine(streak.me, quiz.me)) : ''), [bothDone, streak.me, quiz.me]);
   useEffect(() => {

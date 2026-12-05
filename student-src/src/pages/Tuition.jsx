@@ -13,17 +13,8 @@ const periodLabel = (fee) => (fee.feeType === 'monthly'
   : fee.courseName || 'Khóa học');
 
 function DebtBanner({ fees, unpaid, paid }) {
-  if (!fees.length) {
-    return (
-      <div className="debt-banner no-debt" id="debtBanner">
-        <div className="debt-icon">🎉</div>
-        <div className="debt-info">
-          <div className="debt-label">Không có thông tin học phí nào</div>
-          <div className="debt-amount" style={{ fontSize: 18 }}>Liên hệ giáo viên</div>
-        </div>
-      </div>
-    );
-  }
+  // No fees at all: the empty state below says so (the banner used to repeat it)
+  if (!fees.length) return null;
   if (!unpaid.length) {
     return (
       <div className="debt-banner no-debt" id="debtBanner">
@@ -80,7 +71,8 @@ function FeeCard({ fee, sending, onNotify }) {
 }
 
 function copyAccount(num) {
-  navigator.clipboard.writeText(num)
+  // No clipboard API (older in-app browsers): show the number instead of throwing
+  (navigator.clipboard ? navigator.clipboard.writeText(num) : Promise.reject(new Error('no clipboard')))
     .then(() => siteToastTitled('success', 'Đã sao chép', 'Số tài khoản đã được sao chép vào clipboard', 2000))
     .catch(() => siteToastTitled('info', 'Số tài khoản', num, 4000));
 }

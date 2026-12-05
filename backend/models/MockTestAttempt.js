@@ -153,4 +153,8 @@ MockTestAttemptSchema.index({ assignmentItemId: 1, userId: 1 },
 // SpeakingAttempt). The sub-attempts expire on their own identical TTL.
 MockTestAttemptSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 
+// Admin sidebar violations badge (routes/admin/sidebarBadges.js, polled every
+// 60s): only flagged runs are indexed, so the count no longer scans every attempt.
+MockTestAttemptSchema.index({ status: 1 }, { partialFilterExpression: { 'proctor.violated': true } });
+
 module.exports = mongoose.model('MockTestAttempt', MockTestAttemptSchema);

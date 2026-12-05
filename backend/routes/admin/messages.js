@@ -33,15 +33,20 @@ function paging(q, defLimit = 20) {
 router.get('/messages', auth, teacherOnly, async (req, res) => {
   try {
     const { limit, skip } = paging(req.query);
-    const [messages, total] = await Promise.all([
-      Message.find({ fromId: req.user._id })
-        .populate('toId', 'username')
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .lean(),
+    // A broadcast's readBy / claimedBy / deletedBy hold one id per student:
+    // the table only shows how many read it, so send the count, not the ids.
+    const [rows, total] = await Promise.all([
+      Message.aggregate([
+        { $match: { fromId: req.user._id } },
+        { $sort: { createdAt: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+        { $addFields: { readCount: { $size: { $ifNull: ['$readBy', []] } } } },
+        { $project: { readBy: 0, claimedBy: 0, deletedBy: 0, __v: 0 } },
+      ]),
       Message.countDocuments({ fromId: req.user._id })
     ]);
+    const messages = await Message.populate(rows, { path: 'toId', select: 'username' });
     res.json({ success: true, messages, total });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -103,12 +108,8 @@ router.patch('/messages/received/:id/read', auth, teacherOnly, async (req, res) 
 // DELETE /api/admin/messages/received/:id – xóa thư đã nhận (soft-delete cho người xem này)
 router.delete('/messages/received/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const msg = await Message.findOne({ _id: req.params.id, toId: req.user._id });
-    if (!msg) return res.status(404).json({ success: false, message: 'Không tìm thấy tin nhắn' });
-    if (!msg.deletedBy.some(id => id.toString() === req.user._id.toString())) {
-      msg.deletedBy.push(req.user._id);
-      await msg.save();
-    }
+    const r = await Message.updateOne({ _id: req.params.id, toId: req.user._id }, { $addToSet: { deletedBy: req.user._id } });
+    if (!r.matchedCount) return res.status(404).json({ success: false, message: 'Không tìm thấy tin nhắn' });
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

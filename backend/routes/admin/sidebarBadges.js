@@ -58,7 +58,12 @@ router.get('/sidebar-badges', auth, teacherOnly, async (req, res) => {
       dictationReports,
     ] = await Promise.all([
       User.find({ lastSeen: { $gte: onlineSince } }).select('username role lastSeen').lean(),
-      WritingAttempt.aggregate([{ $match: REAL_ATTEMPT }, { $group: { _id: '$gradingStatus', count: { $sum: 1 } } }]),
+      // Only the two statuses the badge adds up — it used to group every
+      // writing attempt in the collection on each 60s poll.
+      WritingAttempt.aggregate([
+        { $match: { ...REAL_ATTEMPT, gradingStatus: { $in: ['pending', 'ai_done'] } } },
+        { $group: { _id: '$gradingStatus', count: { $sum: 1 } } },
+      ]),
       Message.countDocuments({ toId: req.user._id, isRead: false, deletedBy: { $ne: req.user._id } }),
       MockTestAttempt.countDocuments({ status: { $nin: MOCK_EXCLUDED }, 'proctor.violated': true }),
       Promise.all([

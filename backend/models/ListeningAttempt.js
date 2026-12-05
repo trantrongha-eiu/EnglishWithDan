@@ -85,4 +85,8 @@ ListeningAttemptSchema.index({ testId: 1, submittedAt: -1 });
 // personal saved-word notebooks, which have no expiry).
 ListeningAttemptSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 
+// Admin sidebar violations badge (routes/admin/sidebarBadges.js, polled every
+// 60s): only flagged runs are indexed, so the count no longer scans every attempt.
+ListeningAttemptSchema.index({ mode: 1 }, { partialFilterExpression: { 'proctor.violated': true } });
+
 module.exports = mongoose.model('ListeningAttempt', ListeningAttemptSchema);

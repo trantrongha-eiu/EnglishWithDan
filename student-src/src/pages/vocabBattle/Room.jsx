@@ -46,17 +46,18 @@ export default function Room({ id }) {
   }, []);
 
   const again = useRef(false);    // asked for while one was out → one more after it
+  const haveRules = useRef(false); // the labels come once, not with every poll
   const load = useCallback(function read() {
     if (inFlight.current) { again.current = true; return; }
     inFlight.current = true;
     again.current = false;
     const sentAt = Date.now();
-    battleApi('GET', `/${id}`).then((d) => {
+    battleApi('GET', `/${id}${haveRules.current ? '?rules=0' : ''}`).then((d) => {
       inFlight.current = false;
       if (d.success) {
         take(d.battle, sentAt);
         setError('');
-        if (d.rules) setRules((cur) => cur || d.rules);
+        if (d.rules) { haveRules.current = true; setRules((cur) => cur || d.rules); }
         if (d.best !== undefined) setBest(d.best);
       } else if (d.code === 'gone') setError(d.message);
       if (again.current) read();
@@ -69,16 +70,19 @@ export default function Room({ id }) {
   const soloDone = !!b && b.solo && b.status === 'done';
   useEffect(() => { if (soloDone && best === null) load(); }, [soloDone, best, load]);
 
-  // Poll: 1 s in a Nối chữ game, 2 s in a lobby or a quiz run, 5 s while
-  // just waiting for the others' quiz runs. Paused in a hidden tab, caught
-  // up the moment it's shown again.
+  // Poll: 1 s in a Nối chữ game, 2 s in a lobby, 5 s while just waiting for
+  // the others' quiz runs. During the player's own quiz run the scoreboard is
+  // hidden and every answer already returns the room, so only a slow safety
+  // poll (10 s; none alone vs nobody). Paused in a hidden tab, caught up the
+  // moment it's shown again.
   const live = b && (b.status === 'open' || b.status === 'playing');
   const meNow = b?.players.find((p) => p.me);
   let every = 2000;
   if (b?.kind === 'chain' && b.status === 'playing') every = 1000;
-  else if (b?.kind === 'quiz' && !playing && (meNow?.finished || meNow?.state === 'invited')) every = 5000;
+  else if (b?.kind === 'quiz' && playing) every = b.solo ? 0 : 10000;
+  else if (b?.kind === 'quiz' && (meNow?.finished || meNow?.state === 'invited')) every = 5000;
   useEffect(() => {
-    if (!live) return undefined;
+    if (!live || !every) return undefined;
     const t = setInterval(() => { if (!document.hidden) load(); }, every);
     const onShow = () => { if (!document.hidden) load(); };
     document.addEventListener('visibilitychange', onShow);

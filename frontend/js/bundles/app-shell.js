@@ -1797,7 +1797,7 @@
   if (!document.getElementById('ews-pets-js')) {
     var petScript = document.createElement('script');
     petScript.id = 'ews-pets-js';
-    petScript.src = '/js/shared/pets.js?v=cf01536311';
+    petScript.src = '/js/shared/pets.js?v=56b8dfa4e2';
     document.body.appendChild(petScript);
   }
 
@@ -1952,6 +1952,7 @@
     var _t = null;
     dd.addEventListener('mouseenter', function () {
       clearTimeout(_t);
+      if (!dd.classList.contains('nav-dd-open')) dd._hoverOpened = true;
       dd.classList.add('nav-dd-open');
     });
     dd.addEventListener('mouseleave', function () {
@@ -1972,8 +1973,14 @@
   if (utilDropdown && utilTrigger) {
     utilTrigger.addEventListener('click', function (e) {
       e.stopPropagation();
-      var open = utilDropdown.classList.toggle('nav-dd-open');
+      // With a mouse, hovering already opened it: the click that follows
+      // (the natural "click the gear") used to toggle it straight shut.
+      // (A tap on a phone fires the same mouseenter first, so it opens too.)
+      var justHovered = !!utilDropdown._hoverOpened;
+      utilDropdown._hoverOpened = false;
+      var open = justHovered || utilDropdown.classList.toggle('nav-dd-open');
       utilTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) closeSearchPanel(); // one nav panel at a time
     });
     document.addEventListener('click', function (e) {
       if (utilDropdown.contains(e.target)) return;
@@ -2013,6 +2020,7 @@
     searchResults.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">' + html + '</div>';
   }
   function openSearchPanel() {
+    if (utilDropdown) { utilDropdown.classList.remove('nav-dd-open'); utilTrigger.setAttribute('aria-expanded', 'false'); }
     searchPanel.classList.add('open');
     searchBtn.setAttribute('aria-expanded', 'true');
     searchInput.focus();
@@ -2043,7 +2051,8 @@
     });
     searchResults.innerHTML = order.map(function (cat) {
       var items = byCategory[cat].map(function (r) {
-        return '<a href="' + _escAttn(r.url).replace(/"/g, '&quot;') + '" class="nav-search-item">' + _escAttn(r.label) + '</a>';
+        var label = _escAttn(r.label);
+        return '<a href="' + _escAttn(r.url).replace(/"/g, '&quot;') + '" class="nav-search-item" title="' + label.replace(/"/g, '&quot;') + '">' + label + '</a>';
       }).join('');
       return '<div class="nav-search-group"><div class="nav-search-group-label">' + _escAttn(cat) + '</div>' + items + '</div>';
     }).join('');
@@ -2103,8 +2112,16 @@
       var cur = items.findIndex(function (a) { return a.classList.contains('is-active'); });
       if (e.key === 'ArrowDown') { e.preventDefault(); _setSearchCursor((cur + 1) % items.length); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); _setSearchCursor((cur - 1 + items.length) % items.length); }
-      else if (e.key === 'Enter') { e.preventDefault(); location.href = items[Math.max(0, cur)].href; }
+      // .click(), not location.href: inside /app the router takes the click
+      // (App.jsx) and switches page without reloading the whole app.
+      else if (e.key === 'Enter') { e.preventDefault(); items[Math.max(0, cur)].click(); }
     });
+    // A result opened inside the app changes route without a page load, so
+    // the panel has to close itself (it used to stay open over the new page).
+    searchResults.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.nav-search-item')) closeSearchPanel();
+    });
+    window.addEventListener('ews:route', closeSearchPanel);
     document.addEventListener('click', function (e) {
       if (!searchPanel.classList.contains('open')) return;
       if (searchPanel.contains(e.target) || searchBtn.contains(e.target)) return;
@@ -2756,8 +2773,8 @@
       '<span style="flex:1 1 260px;text-align:center">🎉 <strong>Cửa hàng lửa 🔥 chính thức ra mắt!</strong> Dùng ví lửa đổi Búa, Khiên Băng, Vương Miện Lửa, linh thú… rồi cùng <strong>đua top BXH</strong> nào! 🏆' +
         (daysLeft > 1 ? ' <span style="opacity:.85;font-weight:500">(còn ' + daysLeft + ' ngày khai trương)</span>' : '') + '</span>' +
       '<span style="display:flex;align-items:center;gap:8px;flex-shrink:0">' +
-        '<a href="shop.html" style="color:#be123c;background:#fff;border-radius:6px;padding:4px 10px;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap">Vào cửa hàng</a>' +
-        '<a href="vocab-leaderboard.html" style="color:#fff;background:rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;text-decoration:none;font-size:12px;white-space:nowrap">Xem BXH</a>' +
+        '<a href="/app/shop" style="color:#be123c;background:#fff;border-radius:6px;padding:4px 10px;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap">Vào cửa hàng</a>' +
+        '<a href="/app/leaderboard" style="color:#fff;background:rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;text-decoration:none;font-size:12px;white-space:nowrap">Xem BXH</a>' +
         '<button type="button" style="background:none;border:none;color:#fff;cursor:pointer;font-size:16px;line-height:1;padding:2px 4px" title="Đóng">&times;</button>' +
       '</span>';
     var shown = document.querySelectorAll('[id^="nav-"][id$="-banner"]');
@@ -3675,9 +3692,9 @@
      follow the pointer. Filled into any [data-skill-cards] container.
      ══════════════════════════════════════════════════════════════════ */
   var SKILLS = [
-    { key: 'listening', href: 'listening.html', icon: 'fa-headphones', title: 'Listening', badge: 'Full đề',
+    { key: 'listening', href: '/app/listening', icon: 'fa-headphones', title: 'Listening', badge: 'Full đề',
       desc: 'Đề Cambridge giao diện như thi máy thật, audio phát 1 lần.' },
-    { key: 'reading', href: 'reading.html', icon: 'fa-book-open', title: 'Reading', badge: 'Full đề',
+    { key: 'reading', href: '/app/reading', icon: 'fa-book-open', title: 'Reading', badge: 'Full đề',
       desc: '3 passages, 60 phút, chấm band ngay sau khi nộp.' },
     { key: 'speaking', href: '/app/speaking', icon: 'fa-comment-dots', title: 'Speaking', badge: 'Forecast',
       desc: 'Luyện nói theo forecast mới, ghi âm và nghe lại.' },
@@ -3685,7 +3702,7 @@
       desc: 'Viết Task 1 & Task 2, nhận chữa bài chi tiết.' },
     { key: 'mock', href: '/app/mock-test', icon: 'fa-graduation-cap', title: 'Mock Test', badge: '4 kỹ năng',
       desc: 'Thi thử trọn bộ 4 kỹ năng như ngày thi thật.' },
-    { key: 'vocab', href: 'vocab-leaderboard.html', icon: 'fa-ranking-star', title: 'BXH Vocab', badge: 'Top 10',
+    { key: 'vocab', href: '/app/leaderboard', icon: 'fa-ranking-star', title: 'BXH Vocab', badge: 'Top 10',
       desc: 'Đua top chuỗi lửa và quiz từ vựng cùng cả lớp.' },
   ];
 
@@ -3823,9 +3840,19 @@
   function watchAskIcons() {
     fillAskIcons();
     if (!window.MutationObserver || !document.body) return;
-    new MutationObserver(function () {
+    // One scan per frame at most: the callback fires on every DOM change, and
+    // timers / live scores / karaoke re-render many times a second during
+    // tests and Đấu trường — each used to re-query the whole document.
+    var queued = false;
+    function scan() {
+      queued = false;
       fillAskIcons();
       try { decorateHeaders(); } catch (e) {}
+    }
+    new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      (window.requestAnimationFrame || setTimeout)(scan);
     }).observe(document.body, { childList: true, subtree: true });
   }
 
@@ -5690,7 +5717,7 @@
       } else {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        window.location.href = 'login.html';
+        window.location.href = '/login.html';
       }
       throw new Error('Unauthorized');
     }

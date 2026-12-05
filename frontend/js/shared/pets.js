@@ -1255,10 +1255,17 @@
       if (e.target.closest('.ews-pet-rest')) self.rest();
       else if (e.target.closest('.ews-pet-feed')) self.feed();
     });
-    if (!REDUCED) this.raf = requestAnimationFrame(function (t) { self.tick(t); });
-    else this.setState('sit');
-    this.vis = setInterval(function () { self.layer.style.display = examActive() ? 'none' : ''; }, 600);
-    this.layer.style.display = examActive() ? 'none' : '';
+    if (REDUCED) this.setState('sit');
+    // Hidden during tests / Đấu trường: the walk loop stops too, instead of
+    // waking the page 60 times a second for nothing; it resumes on return.
+    var syncVisible = function () {
+      var hidden = examActive();
+      self.layer.style.display = hidden ? 'none' : '';
+      if (hidden && self.raf) { cancelAnimationFrame(self.raf); self.raf = 0; }
+      else if (!hidden && !self.raf && !REDUCED) { self.last = 0; self.raf = requestAnimationFrame(function (t) { self.tick(t); }); }
+    };
+    this.vis = setInterval(syncVisible, 600);
+    syncVisible();
     this.syncGift();
   };
   Walker.prototype.syncGift = function () {
@@ -1371,18 +1378,17 @@
     var self = this;
     var dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0;
     this.last = now;
-    if (this.layer.style.display !== 'none') {
-      if (this.state === 'walk') {
-        this.t += (SPEED[this.id] || 45) * dt * this.dir;
-        if ((this.dir > 0 && this.t >= this.target) || (this.dir < 0 && this.t <= this.target)) {
-          this.t = this.target;
-          this.pickNext(now);
-        }
-        this.place();
-      } else if (now >= this.until) {
+    if (this.layer.style.display === 'none') { this.raf = 0; return; } // syncVisible restarts it
+    if (this.state === 'walk') {
+      this.t += (SPEED[this.id] || 45) * dt * this.dir;
+      if ((this.dir > 0 && this.t >= this.target) || (this.dir < 0 && this.t <= this.target)) {
+        this.t = this.target;
         this.pickNext(now);
-        this.place();
       }
+      this.place();
+    } else if (now >= this.until) {
+      this.pickNext(now);
+      this.place();
     }
     this.raf = requestAnimationFrame(function (t) { self.tick(t); });
   };

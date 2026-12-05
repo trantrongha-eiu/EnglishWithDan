@@ -101,4 +101,8 @@ TestAttemptSchema.methods.calculateBandScore = function () {
   return bandScoreTable('reading', this.correctCount);
 };
 
+// Admin sidebar violations badge (routes/admin/sidebarBadges.js, polled every
+// 60s): only flagged runs are indexed, so the count no longer scans every attempt.
+TestAttemptSchema.index({ mode: 1 }, { partialFilterExpression: { 'proctor.violated': true } });
+
 module.exports = mongoose.model('TestAttempt', TestAttemptSchema);

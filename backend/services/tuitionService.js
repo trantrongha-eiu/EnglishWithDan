@@ -605,7 +605,8 @@ const PAYMENT_DUE_DAY = 8;
 const PAYMENT_DEADLINE_DAY = 10;
 
 async function getMySummary(studentId, now = new Date()) {
-  const fees = await TuitionFee.find({ studentId, isPaid: false }).lean();
+  const fees = await TuitionFee.find({ studentId, isPaid: false })
+    .select('amount studentNotified feeType month year createdAt').lean();
   const totalUnpaid = fees.reduce((sum, f) => sum + (f.amount || 0), 0);
   // Unpaid fees the student already self-reported as transferred — nav.js's
   // tuition popup switches to "waiting for admin confirmation" wording when

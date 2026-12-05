@@ -4,6 +4,18 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); }
 /* Layout */
 .inbox-layout { max-width: 960px; margin: 0 auto; padding: 24px 16px; display: grid; grid-template-columns: 300px 1fr; gap: 20px; min-height: calc(100vh - var(--nav-height, 64px)); }
 .mobile-back-btn { display: none; }
+/* Desktop: both panels stay in view and scroll on their own. The list used to
+   grow with the page (50 rows ≈ 4000px), so a message picked near the bottom
+   opened at the top of the right panel, out of sight. */
+@media (min-width: 681px) {
+  .inbox-layout { align-items: start; }
+  .msg-list-panel, .msg-detail {
+    position: sticky; top: calc(var(--nav-height, 64px) + 16px);
+    max-height: calc(100vh - var(--nav-height, 64px) - 48px);
+  }
+  .msg-list { min-height: 0; overscroll-behavior: contain; }
+  .msg-detail { overflow-y: auto; min-height: 360px; }
+}
 @media (max-width: 680px) {
   .inbox-layout { grid-template-columns: 1fr; }
   .msg-detail { display: none; }
@@ -27,7 +39,10 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); }
 .msg-item.selected { background: var(--brand-light); }
 .msg-item.unread .msg-sender { font-weight: 700; }
 .msg-item.unread .msg-preview { font-weight: 600; color: var(--text); }
-.msg-sender { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.msg-item:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.msg-sender { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; min-width: 0; }
+.msg-from { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-sender .msg-time { margin-left: auto; flex-shrink: 0; }
 .msg-preview { font-size: 12px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg-subject { font-size: 12px; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg-time { font-size: 11px; color: var(--text3); }
@@ -37,12 +52,12 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); }
 
 /* Detail panel */
 .msg-detail { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
-.detail-placeholder { display: flex; align-items: center; justify-content: center; color: var(--text3); flex-direction: column; gap: 12px; }
+.detail-placeholder { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--text3); flex-direction: column; gap: 12px; }
 .detail-placeholder i { font-size: 48px; }
 .detail-head { border-bottom: 1px solid var(--border); padding-bottom: 16px; }
-.detail-subject { font-size: 18px; font-weight: 700; color: var(--text); margin: 0 0 8px; }
+.detail-subject { font-size: 18px; font-weight: 700; color: var(--text); margin: 0 0 8px; overflow-wrap: anywhere; }
 .detail-meta { font-size: 13px; color: var(--text3); display: flex; gap: 16px; flex-wrap: wrap; }
-.detail-body { font-size: 15px; line-height: 1.7; color: var(--text); white-space: pre-wrap; flex: 1; }
+.detail-body { font-size: 15px; line-height: 1.7; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; }
 .reply-box { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 16px; }
 .reply-box textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 70px; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; color: var(--text); background: var(--bg); outline: none; transition: border-color .15s; }
 .reply-box textarea:focus { border-color: var(--brand); }

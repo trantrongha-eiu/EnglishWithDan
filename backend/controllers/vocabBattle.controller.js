@@ -96,8 +96,9 @@ exports.create = catchAsync(async (req, res) => {
 });
 exports.get = catchAsync(async (req, res) => {
   const out = await svc.get(req.user._id, id(req));
-  // The room page needs the labels too (and no longer loads the whole list for them)
-  send(res, out.status === 'ok' ? { ...out, rules: svc.rules() } : out);
+  // The room page needs the labels too (and no longer loads the whole list for
+  // them) — once: its 1–2 s polls send ?rules=0 after the first reply.
+  send(res, out.status === 'ok' && req.query.rules !== '0' ? { ...out, rules: svc.rules() } : out);
 });
 exports.accept = catchAsync(async (req, res) => send(res, await svc.respond(req.user._id, id(req), true)));
 exports.decline = catchAsync(async (req, res) => send(res, await svc.respond(req.user._id, id(req), false)));
