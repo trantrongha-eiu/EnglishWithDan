@@ -243,6 +243,19 @@ function normEssayPrompt(s) {
   return (s || '').toLowerCase().replace(/\s+/g, ' ').replace(/[."'’,\s]+$/g, '').trim();
 }
 
+// Task2Topic.essayType → WritingTask2.essayType (the 7 groups on the Task 2
+// list of writing.html), so a weekly prompt added to the bank lands in the
+// right filter button instead of being guessed from its wording.
+const TOPIC_TYPE_TO_GROUP = {
+  advantages_disadvantages: 'type01',
+  discuss_both_views: 'type02',
+  cause_solution: 'type03',
+  effect_solution: 'type04',
+  cause_effect: 'type05',
+  agree_disagree: 'type06',
+  positive_or_negative_development: 'type07',
+};
+
 async function ensureTopicEssayLinks(topics) {
   const unlinked = topics.filter(t => !t.writingTask2Id && (t.prompt || '').trim());
   if (!unlinked.length) return;
@@ -260,6 +273,7 @@ async function ensureTopicEssayLinks(topics) {
         if (!wtId) {
           const created = await WritingTask2.create({
             prompt: t.prompt, instructions: T2_ESSAY_INSTRUCTIONS, isActive: true,
+            essayType: TOPIC_TYPE_TO_GROUP[t.essayType] || null,
           });
           wtId = created._id;
           byPrompt.set(key, wtId);
@@ -273,6 +287,16 @@ async function ensureTopicEssayLinks(topics) {
   } catch (e) {
     console.error('[task2Practice] ensureTopicEssayLinks:', e.message);
   }
+}
+
+// Every weekly prompt belongs in the Task 2 practice bank (writing.html's
+// "Luyện đề lẻ" list) right away — not only once a student opens its week.
+// Called after the startup seed and after an admin creates/edits a topic.
+async function linkAllTopicEssays() {
+  const topics = await Task2Topic.find({ isActive: true, writingTask2Id: null })
+    .select('_id prompt essayType writingTask2Id').lean();
+  await ensureTopicEssayLinks(topics);
+  return topics.filter(t => t.writingTask2Id).length;
 }
 
 async function listTopicsForWeek(week) {
@@ -955,6 +979,7 @@ async function syncVocabProgress(userId, items) {
 
 module.exports = {
   listTemplates, listTypeGuides, listWeeks, listTopicsForWeek, getTopicQuestions, getVocabulary,
+  ensureTopicEssayLinks, linkAllTopicEssays,
   checkAnswer, getExam, submitExam, saveAttempt, getHistory, getAttemptDetail, getProgress, getWrongQuestions,
   getTopicPracticeStats, saveDraft, getDraft, deleteDraft, listDrafts,
   listSessions, getLessonWork, saveLessonWork, listLessonProgress, syncVocabProgress,

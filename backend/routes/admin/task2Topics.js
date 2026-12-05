@@ -17,6 +17,7 @@ const { teacherOnly } = require('./_shared');
 
 const Task2Topic = require('../../models/Task2Topic');
 const WritingTask2 = require('../../models/WritingTask2');
+const task2PracticeService = require('../../services/task2PracticeService');
 const Task2Attempt = require('../../models/Task2Attempt');
 const Task2LessonWork = require('../../models/Task2LessonWork');
 const Task2VocabProgress = require('../../models/Task2VocabProgress');
@@ -79,6 +80,25 @@ function pick(body, fields) {
   return out;
 }
 const badId = (res, msg) => res.status(404).json({ success: false, message: msg });
+
+// A weekly topic's prompt goes into the Task 2 practice bank (writing.html
+// "Luyện đề lẻ") as soon as it is saved: linked to the WritingTask2 with the
+// same prompt, or a new one. An edited prompt that no longer matches its
+// linked essay is relinked. Best-effort — never fails the save.
+async function addToPracticeBank(topic) {
+  try {
+    if (!topic || !topic.isActive || !(topic.prompt || '').trim()) return;
+    if (topic.writingTask2Id) {
+      const w = await WritingTask2.findById(topic.writingTask2Id).select('prompt').lean();
+      if (w && normPrompt(w.prompt) === normPrompt(topic.prompt)) return;
+    }
+    const plain = { _id: topic._id, prompt: topic.prompt, essayType: topic.essayType, writingTask2Id: null };
+    await task2PracticeService.ensureTopicEssayLinks([plain]);
+    if (plain.writingTask2Id) topic.writingTask2Id = plain.writingTask2Id;
+  } catch (e) {
+    console.error('[admin task2] addToPracticeBank:', e.message);
+  }
+}
 
 // ══════════════════════════════════════════════════
 // TASK 2 TOPICS CRUD
@@ -269,6 +289,7 @@ router.post('/task2/topics', auth, teacherOnly, async (req, res) => {
   try {
     const topic = new Task2Topic(pick(req.body, TOPIC_FIELDS));
     await topic.save();
+    await addToPracticeBank(topic);
     res.status(201).json({ success: true, topic });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
@@ -282,6 +303,7 @@ router.put('/task2/topics/:id', auth, teacherOnly, async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) return badId(res, 'Không tìm thấy topic');
     const topic = await Task2Topic.findByIdAndUpdate(req.params.id, pick(req.body, TOPIC_FIELDS), { returnDocument: 'after', runValidators: true });
     if (!topic) return badId(res, 'Không tìm thấy topic');
+    await addToPracticeBank(topic);
     res.json({ success: true, topic });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });

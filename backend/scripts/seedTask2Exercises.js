@@ -20594,13 +20594,31 @@ async function runSeed() {
   console.log(`[Task2Seed] augment: +${_aug.questionsAdded} questions across ${_aug.topicsAugmented} topics (brainstorm + evidence + conclusion + short_writing)`);
   console.log(`[Task2Seed] rearrange promptVi attached to ${_rearrangeViHits} questions`);
 
+  // replaceOne used to wipe writingTask2Id (the topic's essay in the Task 2
+  // practice bank) on every startup: carry the existing link over.
+  const links = new Map(
+    (await Task2Topic.find({ writingTask2Id: { $ne: null } }).select('week orderIndex writingTask2Id').lean())
+      .map(d => [`${d.week}:${d.orderIndex}`, d.writingTask2Id])
+  );
+
   // Use week+orderIndex as unique key
-  const ops = topics.map(t => ({
-    replaceOne: { filter: { week: t.week, orderIndex: t.orderIndex }, replacement: t, upsert: true }
-  }));
+  const ops = topics.map(t => {
+    const link = links.get(`${t.week}:${t.orderIndex}`);
+    return {
+      replaceOne: { filter: { week: t.week, orderIndex: t.orderIndex }, replacement: link ? { ...t, writingTask2Id: link } : t, upsert: true }
+    };
+  });
 
   const result = await Task2Topic.bulkWrite(ops);
   console.log(`[Task2Seed] upserted ${result.upsertedCount}, modified ${result.modifiedCount} Task 2 topics`);
+
+  // Every weekly prompt → the Task 2 "Luyện đề lẻ" bank (matched by prompt, else created).
+  try {
+    const linked = await require('../services/task2PracticeService').linkAllTopicEssays();
+    if (linked) console.log(`[Task2Seed] linked ${linked} topics to the Task 2 practice bank`);
+  } catch (e) {
+    console.error('[Task2Seed] linkAllTopicEssays:', e.message);
+  }
 }
 
 // Re-seed only week 12: delete all week-12 docs then insert fresh from seed data

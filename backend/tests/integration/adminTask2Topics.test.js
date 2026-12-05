@@ -93,6 +93,34 @@ describe('POST /api/admin/task2/topics', () => {
       .send({ week: 1, block: 'A' }); // missing topicName/essayType/prompt
     expect(res.status).toBe(400);
   });
+
+  test('a new weekly prompt lands in the Task 2 practice bank at once (with its essay group)', async () => {
+    const WritingTask2 = require('../../models/WritingTask2');
+    const token = await authedTeacher();
+    const prompt = 'Some people think cities should ban cars from their centres. Discuss both views and give your opinion.';
+    const res = await request(app)
+      .post('/api/admin/task2/topics')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ week: 5, block: 'B', topicName: 'Car-free centres', essayType: 'discuss_both_views', prompt });
+    expect(res.status).toBe(201);
+    const saved = await Task2Topic.findById(res.body.topic._id).lean();
+    expect(saved.writingTask2Id).toBeTruthy();
+    const wt = await WritingTask2.findById(saved.writingTask2Id).lean();
+    expect(wt.prompt).toBe(prompt);
+    expect(wt.isActive).toBe(true);
+    expect(wt.essayType).toBe('type02');
+
+    // Editing the prompt relinks to an essay with the new prompt; same prompt again reuses it.
+    const res2 = await request(app)
+      .put(`/api/admin/task2/topics/${saved._id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ prompt: prompt + ' (edited)' });
+    expect(res2.status).toBe(200);
+    const after = await Task2Topic.findById(saved._id).lean();
+    expect(String(after.writingTask2Id)).not.toBe(String(saved.writingTask2Id));
+    expect((await WritingTask2.findById(after.writingTask2Id).lean()).prompt).toBe(prompt + ' (edited)');
+    expect(await WritingTask2.countDocuments()).toBe(2);
+  });
 });
 
 describe('PUT /api/admin/task2/topics/:id', () => {
