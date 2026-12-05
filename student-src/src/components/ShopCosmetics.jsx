@@ -14,7 +14,8 @@ export function Price({ entry }) {
 export function LevelChip({ lv }) {
   if (!lv) return null;
   const cls = lv.level >= 10 ? ' is-max' : lv.level >= 5 ? ' is-evo' : '';
-  const label = lv.level >= 10 ? 'Thức tỉnh' : lv.level >= 5 ? 'Tiến hóa' : '';
+  // Same steps as the walker's look (pets.js LV_TIERS)
+  const label = lv.level >= 10 ? 'Thức tỉnh' : lv.level >= 7 ? 'Mọc cánh' : lv.level >= 5 ? 'Tiến hóa' : lv.level >= 3 ? 'Lấp lánh' : '';
   return <span className={`cos-lv${cls}`} title={label || undefined}>Lv {lv.level}{label ? ` · ${label}` : ''}</span>;
 }
 

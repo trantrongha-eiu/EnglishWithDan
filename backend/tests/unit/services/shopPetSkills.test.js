@@ -54,6 +54,16 @@ describe('🎁 Quà linh thú', () => {
     expect((await User.findById(u._id).lean()).shopItems.cake).toBe(1);
   });
 
+  test('pet state carries the 🍪 Bánh Thưởng count for the walker\'s "Thả bánh"', async () => {
+    const u = await player({ pets: ['meo'], activePet: 'meo' });
+    expect((await shopService.getPetState(u._id)).treats).toBe(0);
+    await User.updateOne({ _id: u._id }, { $set: { 'shopItems.petTreat': 3 } });
+    expect((await shopService.getPetState(u._id)).treats).toBe(3);
+    const r = await shopService.useItem(u._id, 'petTreat');
+    expect(r).toMatchObject({ status: 'ok', owned: 2, xpGain: 10 });
+    expect((await shopService.getPetState(u._id)).treats).toBe(2);
+  });
+
   test('no pet out → no gift', async () => {
     const u = await player();
     expect((await shopService.claimPetGift(u._id)).status).toBe('no_pet');

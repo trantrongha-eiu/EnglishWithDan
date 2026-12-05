@@ -908,6 +908,13 @@
      from everyone). mouth = where it forms, in viewBox units. */
   var MOUTH = { vi3: [63, 42], vi5: [62, 37], vi6: [64, 44], vi10: [54, 46], cut: [50, 32], rong: [64, 34], cao: [64, 33],
     capy: [64, 33], axo: [61, 35], panda: [61, 33], duck: [65, 27], kimquy: [66, 37], giong: [66, 31], phuong: [60, 26], kylan: [65, 34] };
+  // 🍪 Where each pet's mouth is (viewBox units) — the walker drops a
+  // Bánh Thưởng there and opens/chews it (Walker.feed, pets.css .ews-pet-eat*).
+  var EAT = { meo: [51, 37], shiba: [57, 35], cut: [46, 33], cao: [59, 35], rong: [60, 36], vi1: [47, 37], vi2: [47, 36],
+    vi3: [53, 41], vi4: [47, 37], vi5: [55, 38], vi6: [53, 44], vi7: [48, 37], vi8: [47, 38], vi9: [47, 36], vi10: [33, 40],
+    su1: [32, 25], su2: [32, 25], su3: [32, 25], su4: [32, 25], su5: [32, 25], capy: [60, 36], axo: [52, 34], panda: [56, 36],
+    duck: [60, 28], kimquy: [62, 39], giong: [62, 30], phuong: [57, 26], kylan: [51, 35] };
+  function eatPos(id) { var m = EAT[id] || [55, 36]; return [((m[0] + 2) / 70 * 100).toFixed(1), ((m[1] + 3) / 70 * 100).toFixed(1)]; }
   function tailsOf(id) { var m = /^vi(\d+)$/.exec(id || ''); return m ? +m[1] : 0; }
   // px = diameter on a 58px pet; bits = the chakra specks streaming in.
   function bombSpec(id) {
@@ -1038,17 +1045,67 @@
       + art + '</g></g>';
   }
 
-  /* ── Linh thú lên cấp: Lv 5+ "Tiến hóa" — twinkling stars; Lv 10
-     "Thức tỉnh" — a golden halo at the feet, more (gold) stars, and the
-     .pt-lv10 glow (pets.css). */
+  /* ── Linh thú lên cấp — the look changes at each LV_TIERS step:
+     Lv 3 "Lấp lánh" — a soft pink glow at the feet + pink outline glow;
+     Lv 5 "Tiến hóa" — twinkling stars + cyan glow;
+     Lv 7 "Mọc cánh" — little feathered wings on its back;
+     Lv 10 "Thức tỉnh" — golden wings, a golden halo at the feet, more
+     (gold) stars and the .pt-lv10 glow (pets.css). On top of that the
+     walker grows a little with every level (lvScale). */
+  var LV_TIERS = [
+    { lv: 3, name: 'Lấp lánh', note: 'người bé phát sáng hồng lấp lánh' },
+    { lv: 5, name: 'Tiến hóa', note: 'có sao lấp lánh bay quanh' },
+    { lv: 7, name: 'Mọc cánh', note: 'mọc một đôi cánh nhỏ trên lưng' },
+    { lv: 10, name: 'Thức tỉnh', note: 'cánh vàng, hào quang vàng chói lóa' },
+  ];
+  function lvTier(lv) {
+    var t = null;
+    LV_TIERS.forEach(function (x) { if (lv >= x.lv) t = x; });
+    return t;
+  }
+  // Walker size multiplier: +3% per level (Lv 10 = +27%).
+  function lvScale(lv) { return 1 + 0.03 * (Math.min(10, Math.max(1, +lv || 1)) - 1); }
   function sparkle(x, y, r, fill, delay) {
     return '<path class="pt-lv-star" style="animation-delay:' + delay + 's" d="M' + x + ' ' + (y - r) + ' Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y
       + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + ' Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + ' Z" fill="' + fill + '"/>';
   }
-  function lvBack(lv) {
-    if (lv < 10) return '';
-    return '<g class="pt-lv-halo"><ellipse cx="32" cy="58.5" rx="24" ry="4" fill="#fde047" fill-opacity=".28"/>'
-      + '<ellipse cx="32" cy="58.5" rx="24" ry="4" fill="none" stroke="#facc15" stroke-width="1.1" stroke-opacity=".8"/></g>';
+  // Lv 7+ wings: rooted on the pet's back (WING[id] = [x, y, scale]; sym =
+  // a front-facing pet, wings out to both sides), drawn behind the body.
+  var WING = { cut: [33, 30, 1, 1], vi10: [33, 22, 1.4, 1], su1: [32, 22, 1.3, 1], su2: [32, 22, 1.3, 1], su3: [32, 22, 1.3, 1],
+    su4: [32, 22, 1.3, 1], su5: [32, 22, 1.3, 1], vi3: [32, 30, 1], kimquy: [36, 30, 1], vi6: [32, 38, 0.9], axo: [30, 38, 0.85],
+    capy: [32, 34, 1], duck: [30, 34, 0.95], giong: [28, 34, 1], phuong: [28, 34, 0.9], kylan: [30, 36, 1], vi5: [28, 40, 0.95],
+    vi7: [26, 36, 0.9], vi8: [28, 38, 0.95] };
+  var WING_PATH = 'M0 0 C-2 -6 -9 -12 -17 -13 C-15.5 -10.5 -15 -9 -15.4 -7.4 C-13.2 -7 -12.2 -5.6 -12.4 -3.8'
+    + ' C-10.4 -3.4 -9.4 -2 -9.6 -.4 C-7 -.4 -5 .4 -3.6 2 Z';
+  function wingOne(gold, far) {
+    var fill = gold ? (far ? '#fbbf24' : '#fde68a') : (far ? '#bfdbfe' : '#eff6ff');
+    var line = gold ? '#b45309' : '#3b82f6';
+    return '<path d="' + WING_PATH + '" fill="' + fill + '" stroke="' + line + '" stroke-width=".7" stroke-linejoin="round"/>'
+      + '<path d="M-4 -1.6 C-7 -3.4 -10 -5 -13 -6 M-5.4 -4.2 C-8 -6.8 -11 -9 -14.4 -10.4" stroke="' + line + '" stroke-width=".45" fill="none" stroke-linecap="round" opacity=".7"/>';
+  }
+  function wings(id, gold) {
+    var w = WING[id] || [30, 32, 1], s = (w[2] || 1) * 1.15;
+    var g = '<g class="pt-lv-wings" transform="translate(' + w[0] + ' ' + w[1] + ') scale(' + s + ')">';
+    if (w[3]) {
+      // front-facing: one wing out to each side
+      return g + '<g class="pt-lv-wing" transform="translate(-4 0) rotate(-8)">' + wingOne(gold) + '</g>'
+        + '<g class="pt-lv-wing pt-lv-wing-r" transform="translate(4 0) scale(-1 1) rotate(-8)">' + wingOne(gold) + '</g></g>';
+    }
+    // side view: a far wing a little higher/back, the near one in front
+    return g + '<g class="pt-lv-wing pt-lv-wing-far" transform="translate(3 -1) rotate(14)">' + wingOne(gold, true) + '</g>'
+      + '<g class="pt-lv-wing" transform="rotate(-4)">' + wingOne(gold) + '</g></g>';
+  }
+  function lvBack(lv, id) {
+    if (lv < 3) return '';
+    var out = '';
+    if (lv >= 7) out += wings(id, lv >= 10);
+    if (lv >= 10) {
+      out += '<g class="pt-lv-halo"><ellipse cx="32" cy="58.5" rx="24" ry="4" fill="#fde047" fill-opacity=".28"/>'
+        + '<ellipse cx="32" cy="58.5" rx="24" ry="4" fill="none" stroke="#facc15" stroke-width="1.1" stroke-opacity=".8"/></g>';
+    } else {
+      out += '<g class="pt-lv-halo"><ellipse cx="32" cy="58.5" rx="20" ry="3.2" fill="' + (lv >= 5 ? '#a5f3fc' : '#fbcfe8') + '" fill-opacity=".45"/></g>';
+    }
+    return out;
   }
   function lvFront(lv) {
     if (lv < 5) return '';
@@ -1063,12 +1120,12 @@
     if (!ART[id]) return '';
     o = o || {};
     var lv = +o.lv || 1;
-    var lvCls = lv >= 10 ? ' pt-lv10' : lv >= 5 ? ' pt-lv5' : '';
+    var lvCls = lv >= 10 ? ' pt-lv10' : lv >= 7 ? ' pt-lv5 pt-lv7' : lv >= 5 ? ' pt-lv5' : lv >= 3 ? ' pt-lv3' : '';
     var glow = VI_AURA[id] || THAN_AURA[id];
     var su = SU[id] ? ' pt-su" style="--su:' + SU[id].rgb + ';--sul:' + SU[id].lrgb
       : glow ? ' pt-vi" style="--vg:' + glow[0] + ';--vk:' + (THAN_AURA[id] ? 0.9 : 0.25 + tailsOf(id) * 0.07).toFixed(2) : '';
     return '<svg class="pt-svg pt-' + id + (cls ? ' ' + cls : '') + lvCls + su + '" viewBox="-2 0 70 64" aria-hidden="true" focusable="false">'
-      + lvBack(lv) + ART[id]() + accSvg(id, o.acc) + lvFront(lv) + '</svg>';
+      + lvBack(lv, id) + ART[id]() + accSvg(id, o.acc) + lvFront(lv) + '</svg>';
   }
   function badge(id, o) {
     if (!ART[id]) return '';
@@ -1082,7 +1139,7 @@
   function ensureCss() {
     if (document.getElementById('ews-pets-css')) return;
     var l = document.createElement('link');
-    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=d0daac08fa';
+    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=71a01e55f1';
     document.head.appendChild(l);
   }
   try { ensureCss(); } catch (e) {}
@@ -1101,6 +1158,9 @@
   var giftState = 'none';
   // The walking pet's 🎀 phụ kiện + level (GET /api/shop/pet: acc, lv).
   var look = { acc: '', lv: 1 };
+  // 🍪 Bánh Thưởng the student owns (GET /api/shop/pet: treats) — a click
+  // on the walker offers "Thả bánh" when there is at least one.
+  var treats = 0, treatsAt = 0;
   var EXAM_PAGES = /^(mock-test|entrance-test|test-dau-vao|login|register|verify-email|auth-callback)(\.html)?$/;
   // Reading / Listening (incl. Dictation) practice: no pet at all on these
   // pages — matched on the whole path so clean URLs (/reading/test/<id>)
@@ -1140,7 +1200,7 @@
   // corner, clockwise on screen); geometry() maps it to x/y + rotation.
   function Walker(id) {
     this.id = id;
-    this.size = walkSize(id);
+    this.size = Math.round(walkSize(id) * lvScale(look.lv));
     this.t = 0; this.target = 0; this.dir = 1; this.rot = 0;
     this.state = 'idle'; this.until = 0; this.last = 0; this.idleCount = 0;
     this.build();
@@ -1193,6 +1253,7 @@
     });
     this.bubble.addEventListener('click', function (e) {
       if (e.target.closest('.ews-pet-rest')) self.rest();
+      else if (e.target.closest('.ews-pet-feed')) self.feed();
     });
     if (!REDUCED) this.raf = requestAnimationFrame(function (t) { self.tick(t); });
     else this.setState('sit');
@@ -1389,16 +1450,27 @@
   };
   Walker.prototype.poke = function () {
     var self = this;
+    if (this.eating) return;
     this.el.classList.remove('is-hop'); void this.el.offsetWidth; this.el.classList.add('is-hop');
     if (giftState === 'ready') { this.openGift(); return; }
     var lines = LINES[this.id] || ['♥'];
     var line = giftState === 'study' && Math.random() < 0.5
       ? 'Học 1 bài kiếm 🔥 là mình mang quà về cho cậu nha 🎁'
       : lines[Math.floor(Math.random() * lines.length)];
-    this.bubble.innerHTML = '<span>' + line + '</span>'
+    this.bubble.innerHTML = '<span>' + line + '</span>' + feedBtn()
       + '<button type="button" class="ews-pet-rest">💤 Cho nghỉ hôm nay</button>';
     this.bubble.hidden = false;
     this.placeBubble();
+    // The count may be stale (bought more in the shop on another tab):
+    // recheck, then fix the button if the bubble is still up.
+    if (Date.now() - treatsAt > 30000) {
+      fetchPet(function () {
+        var b = self.bubble.querySelector('.ews-pet-feed');
+        if (self.bubble.hidden || self.eating) return;
+        if (b) b.outerHTML = feedBtn() || '';
+        else if (treats > 0) self.bubble.querySelector('span').insertAdjacentHTML('afterend', feedBtn());
+      });
+    }
     var heart = document.createElement('span');
     heart.className = 'ews-pet-heart'; heart.textContent = '❤';
     this.el.appendChild(heart);
@@ -1409,7 +1481,166 @@
     this.until = performance.now() + 4000;
     if (tailsOf(this.id) && Math.random() < 0.45) this.bomb();
     clearTimeout(this.bubbleT);
-    this.bubbleT = setTimeout(function () { self.bubble.hidden = true; }, 4200);
+    this.bubbleT = setTimeout(function () { self.bubble.hidden = true; }, treats > 0 ? 6000 : 4200);
+  };
+
+  /* ── 🍪 Thả bánh: a Bánh Thưởng drops from above onto the pet's mouth
+     (EAT table); the pet opens wide while it falls, chomps it, chews with
+     crumbs flying, then shows the XP it got — and a level-up flash with
+     the new look when the cake took it over a level. The cookie hovers at
+     the mouth until POST /api/shop/use answers; a refusal poofs it. */
+  function feedBtn() {
+    return treats > 0 ? '<button type="button" class="ews-pet-feed">🍪 Thả bánh cho bé ăn <small>(còn ' + treats + ')</small></button>' : '';
+  }
+  function xpBar(lv) {
+    if (!lv || !lv.level) return '';
+    if (lv.next == null) return '<span class="ews-pet-xp is-max"><i style="width:100%"></i></span><small class="ews-pet-gift-note">Lv ' + lv.level + ' · cấp tối đa · ' + lv.xp + ' XP</small>';
+    var pct = Math.max(4, Math.min(100, Math.round((lv.xp - lv.from) / Math.max(1, lv.next - lv.from) * 100)));
+    return '<span class="ews-pet-xp"><i style="width:' + pct + '%"></i></span><small class="ews-pet-gift-note">Lv ' + lv.level + ' · '
+      + lv.xp + '/' + lv.next + ' XP — còn ' + (lv.next - lv.xp) + ' XP lên cấp ' + (lv.level + 1) + '</small>';
+  }
+  Walker.prototype.feed = function () {
+    var self = this;
+    if (this.eating || this.bombing || this.opening) return;
+    this.eating = true;
+    this.bubble.hidden = true;
+    clearTimeout(this.bubbleT);
+    this.setState('sit');
+    this.idleCount = 0;
+    this.until = performance.now() + 60000;
+    var pos = eatPos(this.id), size = this.size;
+    var fx = document.createElement('div');
+    fx.className = 'ews-pet-eat';
+    fx.setAttribute('aria-hidden', 'true');
+    fx.style.left = pos[0] + '%';
+    fx.style.top = pos[1] + '%';
+    fx.style.setProperty('--m', Math.round(Math.max(10, size * 0.2)) + 'px');
+    fx.style.setProperty('--k', Math.round(Math.max(15, size * 0.3)) + 'px');
+    fx.style.setProperty('--fall', Math.round(size * 1.2) + 'px');
+    fx.innerHTML = '<span class="ews-pet-mouth"></span><span class="ews-pet-cookie">🍪</span>';
+    this.flip.appendChild(fx);
+    this.fx = fx;
+    void fx.offsetWidth; // commit the start (above the head) so the fall animates
+    fx.classList.add('is-drop');
+    this.el.classList.add('is-eating');
+    // Mouth opens wide while the cake is on its way down.
+    setTimeout(function () { fx.classList.add('is-open'); }, REDUCED ? 0 : 300);
+    var t0 = performance.now();
+    fetch(API + '/shop/use', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, window.AuthService.authHeader()),
+      body: JSON.stringify({ key: 'petTreat' }),
+    })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .catch(function () { return null; })
+      .then(function (d) {
+        var wait = Math.max(0, (REDUCED ? 0 : 720) - (performance.now() - t0));
+        setTimeout(function () {
+          if (!self.layer.isConnected) return;
+          if (d && d.success) self.chomp(fx, d);
+          else self.feedFail(fx, d);
+        }, wait);
+      });
+  };
+  Walker.prototype.crumbs = function (fx, n) {
+    if (REDUCED) return;
+    for (var i = 0; i < n; i++) {
+      var c = document.createElement('i');
+      c.className = 'ews-pet-crumb';
+      // spill forward/down out of the mouth
+      var a = (-40 + Math.random() * 130) * Math.PI / 180, dist = 8 + Math.random() * 14;
+      c.style.setProperty('--x', Math.round(Math.cos(a) * dist) + 'px');
+      c.style.setProperty('--y', Math.round(Math.sin(a) * dist + 6) + 'px');
+      c.style.setProperty('--c', ['#b45309', '#d97706', '#78350f', '#fbbf24'][i % 4]);
+      fx.appendChild(c);
+      (function (el) { setTimeout(function () { el.remove(); }, 700); })(c);
+    }
+  };
+  Walker.prototype.chomp = function (fx, d) {
+    var self = this;
+    // Snap: the cake goes in, the mouth shuts on it.
+    fx.classList.remove('is-open');
+    fx.classList.add('is-bite');
+    this.crumbs(fx, 7);
+    setTimeout(function () { fx.classList.add('is-chew'); self.el.classList.add('is-chewing'); }, REDUCED ? 0 : 200);
+    var n = 0, iv = setInterval(function () { if (++n > 3) clearInterval(iv); else self.crumbs(fx, 3); }, 380);
+    setTimeout(function () {
+      clearInterval(iv);
+      fx.remove();
+      self.fx = null;
+      self.el.classList.remove('is-eating', 'is-chewing');
+      self.eating = false;
+      self.until = performance.now() + 3000;
+      treats = Math.max(0, +d.owned || 0);
+      treatsAt = Date.now();
+      var lv = d.lv || null, before = look.lv;
+      if (lv && lv.level && lv.level !== look.lv) self.relook(lv.level);
+      saveCache();
+      self.pop('+' + (d.xpGain || 0) + ' XP', 'is-xp');
+      var heart = document.createElement('span');
+      heart.className = 'ews-pet-heart'; heart.textContent = '😋';
+      self.el.appendChild(heart);
+      setTimeout(function () { heart.remove(); }, 1100);
+      var html;
+      if (d.leveledUp && lv) {
+        self.levelUp();
+        var tier = null;
+        LV_TIERS.forEach(function (x) { if (before < x.lv && lv.level >= x.lv) tier = x; });
+        html = '<span>🎉 <b>' + esc(NAMES[self.id]) + ' lên cấp ' + lv.level + '!</b></span>'
+          + (tier ? '<span class="ews-pet-evo">✨ ' + esc(tier.name) + ': bé ' + esc(tier.note) + '!</span>' : '');
+      } else {
+        html = '<span>😋 Ngon quá! Cảm ơn cậu nha — <b>+' + (d.xpGain || 0) + ' XP</b></span>';
+      }
+      // After the "+XP" / "LEVEL UP!" have floated up clear of where the bubble goes.
+      clearTimeout(self.bubbleT);
+      self.bubbleT = setTimeout(function () {
+        if (self.eating) return;
+        self.bubble.innerHTML = html + xpBar(lv) + feedBtn();
+        self.bubble.hidden = false;
+        self.placeBubble();
+        self.bubbleT = setTimeout(function () { self.bubble.hidden = true; }, d.leveledUp ? 7000 : 5000);
+      }, REDUCED ? 0 : (d.leveledUp ? 1300 : 900));
+      try { document.dispatchEvent(new CustomEvent('ews:pet-fed', { detail: d })); } catch (e) {}
+    }, REDUCED ? 0 : 1750);
+  };
+  Walker.prototype.feedFail = function (fx, d) {
+    var self = this;
+    fx.classList.remove('is-open');
+    fx.classList.add('is-poof');
+    setTimeout(function () { fx.remove(); }, 450);
+    this.fx = null;
+    this.el.classList.remove('is-eating');
+    this.eating = false;
+    this.until = performance.now() + 2500;
+    var code = d && d.code;
+    if (code === 'none_left') { treats = 0; treatsAt = Date.now(); saveCache(); }
+    this.say('<span>' + esc((d && d.message) || 'Chưa cho bé ăn được, thử lại sau nhé!') + '</span>');
+  };
+  // A word floating up from the pet (+10 XP, LEVEL UP!).
+  Walker.prototype.pop = function (text, cls) {
+    var sp = document.createElement('span');
+    sp.className = 'ews-pet-pop ' + (cls || '');
+    sp.textContent = text;
+    this.el.appendChild(sp);
+    setTimeout(function () { sp.remove(); }, 1500);
+  };
+  // Redraw at a new level: new look (wings, glow…) and size.
+  Walker.prototype.relook = function (level) {
+    look = { acc: look.acc, lv: level };
+    this.flip.innerHTML = svg(this.id, '', look);
+    this.resize();
+  };
+  Walker.prototype.resize = function () {
+    this.size = Math.round(walkSize(this.id) * lvScale(look.lv));
+    this.el.style.width = this.el.style.height = this.size + 'px';
+    this.place();
+  };
+  Walker.prototype.levelUp = function () {
+    var el = this.el;
+    el.classList.remove('is-levelup'); void el.offsetWidth; el.classList.add('is-levelup');
+    setTimeout(function () { el.classList.remove('is-levelup'); }, 1600);
+    this.pop('LEVEL UP!', 'is-lvup');
+    this.burst();
   };
   Walker.prototype.rest = function () {
     lsSet(REST_KEY, todayStr());
@@ -1653,7 +1884,7 @@
     });
   }
   var cachedId = '';
-  function saveCache() { lsSet(CACHE_KEY, { id: cachedId, u: uid(), t: Date.now(), gift: giftState, day: todayStr(), acc: look.acc, lv: look.lv }); }
+  function saveCache() { lsSet(CACHE_KEY, { id: cachedId, u: uid(), t: Date.now(), gift: giftState, day: todayStr(), acc: look.acc, lv: look.lv, treats: treats }); }
 
   // Fresh enough to skip GET /api/shop/pet? The gift status is per day, and
   // a "not studied yet" pet rechecks after STUDY_CACHE_MS.
@@ -1671,8 +1902,12 @@
         if (!d || !d.success) return;
         cachedId = d.activePet || '';
         giftState = d.gift || 'none';
+        var lvChanged = walker && walker.id === cachedId && (+d.lv || 1) !== look.lv;
         look = { acc: d.acc || '', lv: +d.lv || 1 };
+        treats = Math.max(0, +d.treats || 0);
+        treatsAt = Date.now();
         saveCache();
+        if (lvChanged && !walker.eating) walker.relook(look.lv);
         then(cachedId);
       })
       .catch(function () {});
@@ -1688,7 +1923,12 @@
       var inApp = /^\/app(\/|$)/.test(location.pathname);
       if (EXAM_PAGES.test(location.pathname.split('/').pop()) || (!inApp && NO_PET_PATHS.test(location.pathname))) return;
       var cached = lsGet(CACHE_KEY);
-      if (cacheFresh(cached)) { cachedId = cached.id; giftState = cached.gift; look = { acc: cached.acc || '', lv: +cached.lv || 1 }; show(cached.id); return; }
+      if (cacheFresh(cached)) {
+        cachedId = cached.id; giftState = cached.gift; look = { acc: cached.acc || '', lv: +cached.lv || 1 };
+        treats = Math.max(0, +cached.treats || 0);
+        show(cached.id);
+        return;
+      }
       fetchPet(show);
     } catch (e) {}
   }
@@ -1726,8 +1966,19 @@
     setLook: function (o) {
       look = { acc: (o && o.acc) || '', lv: (o && +o.lv) || 1 };
       saveCache();
-      if (walker && walker.flip) walker.flip.innerHTML = svg(walker.id, '', look);
+      if (walker && walker.flip && !walker.eating) { walker.flip.innerHTML = svg(walker.id, '', look); walker.resize(); }
     },
+    // The shop / Kho đồ knows how many 🍪 Bánh Thưởng the student has now
+    // (bought or fed one there) — keeps the walker's "Thả bánh" in step.
+    setTreats: function (n) {
+      n = Math.max(0, +n || 0);
+      if (n === treats) return;
+      treats = n;
+      treatsAt = Date.now();
+      saveCache();
+    },
+    // Level look helpers for the shop/Kho đồ (tiers + names).
+    tiers: LV_TIERS,
     // The shop / Kho đồ opened today's gift with their own button.
     giftOpened: function () {
       giftState = 'claimed';

@@ -9,8 +9,11 @@ const { PETS, petPower, petLevel, PET_MAX_LEVEL } = require('../constants/shop')
 
 const PET_NAME = Object.fromEntries(PETS.map(p => [p.id, p.name]));
 
+// Lv 3/5/7/10 change how the pet looks (pets.js LV_TIERS).
 const LEVEL_NOTES = {
+  3: 'Người bé giờ **phát sáng hồng lấp lánh** rồi đó 💖',
   5: 'Bé đã **tiến hóa** — trông rực rỡ hơn hẳn rồi đó ✨',
+  7: 'Bé đã **mọc một đôi cánh** nhỏ trên lưng 🪽',
   [PET_MAX_LEVEL]: 'Bé đã **thức tỉnh** ở cấp tối đa — hào quang vàng chói lóa 🌟',
 };
 

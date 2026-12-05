@@ -431,12 +431,14 @@ async function activePetView(u) {
 
 // GET /api/shop/pet (pets.js): which pet walks, and whether it carries a 🎁.
 async function getPetState(userId) {
-  const u = await User.findById(userId).select('activePet petGiftDay petXp cosmetics equipped').lean();
-  if (!u) return { activePet: '', gift: 'none', acc: '', lv: 1 };
+  const u = await User.findById(userId).select('activePet petGiftDay petXp cosmetics equipped shopItems').lean();
+  if (!u) return { activePet: '', gift: 'none', acc: '', lv: 1, treats: 0 };
   return {
     activePet: u.activePet || '', gift: await petGiftStatus(u),
     // pets.js draws the 🎀 phụ kiện and the level look on the walker.
     acc: equippedOf(u).petAcc, lv: u.activePet ? levelOf(u, u.activePet) : 1,
+    // 🍪 Bánh Thưởng owned: a click on the walker offers "Thả bánh".
+    treats: (u.shopItems && u.shopItems.petTreat) || 0,
   };
 }
 

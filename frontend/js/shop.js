@@ -309,6 +309,7 @@
     document.addEventListener('ews:cake-wiped', function () { if (state) load(); });
     // Opened by clicking the walking pet (pets.js) — refresh wallet + panel.
     document.addEventListener('ews:pet-gift', function () { if (state) load(); });
+    document.addEventListener('ews:pet-fed', function () { if (state) load(); });
 
     // 🎁 Mở quà hôm nay — same as clicking the walking pet.
     document.addEventListener('click', function (e) {

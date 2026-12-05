@@ -227,13 +227,22 @@ export default function InventoryTab({ active, canPlay }) {
 
   useEffect(() => { if (canPlay) load(); }, [canPlay, load]);
 
-  // Wiped from the cake popup: the Khăn Lau card changes
+  // Wiped from the cake popup: the Khăn Lau card changes; fed a 🍪 from
+  // the walking pet: the Bánh Thưởng card + XP bar change
   useEffect(() => {
     if (!canPlay) return undefined;
     const reload = () => load();
     document.addEventListener('ews:cake-wiped', reload);
-    return () => document.removeEventListener('ews:cake-wiped', reload);
+    document.addEventListener('ews:pet-fed', reload);
+    return () => {
+      document.removeEventListener('ews:cake-wiped', reload);
+      document.removeEventListener('ews:pet-fed', reload);
+    };
   }, [canPlay, load]);
+
+  // The walking pet's "Thả bánh" button follows the 🍪 count here
+  const treatsOwned = data?.items?.find((i) => i.key === 'petTreat')?.owned;
+  useEffect(() => { if (treatsOwned != null) window.Pets?.setTreats?.(treatsOwned); }, [treatsOwned]);
 
   function after(d, okMsg) {
     busy.current = false;

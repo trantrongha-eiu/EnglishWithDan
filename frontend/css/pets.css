@@ -510,13 +510,19 @@
 }
 .pt-svg .pt-lv-halo { animation: pt-lv-halo 1.8s ease-in-out infinite alternate; }
 @keyframes pt-lv-halo { from { opacity: .55; } to { opacity: 1; } }
+.pt-svg.pt-lv3:not(.pt-vi):not(.pt-su) { filter: drop-shadow(0 0 2px rgba(244, 114, 182, .7)); }
 .pt-svg.pt-lv5:not(.pt-vi):not(.pt-su) { filter: drop-shadow(0 0 2px rgba(103, 232, 249, .75)); }
+/* Lv 7+ wings (pets.js wings()): a gentle flap from the root */
+.pt-svg .pt-lv-wing { transform-box: fill-box; transform-origin: 100% 100%; }
+.pt-svg .pt-lv-wing > * { transform-box: fill-box; transform-origin: 85% 95%; animation: pt-lv-flap 1.5s ease-in-out infinite; }
+.pt-svg .pt-lv-wing-far > * { animation-delay: -.2s; }
+@keyframes pt-lv-flap { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
 .pt-svg.pt-lv10:not(.pt-vi):not(.pt-su) { filter: drop-shadow(0 0 2px rgba(250, 204, 21, .95)) drop-shadow(0 0 6px rgba(250, 204, 21, .55)); }
 /* 🎀 Phụ kiện: the halo floats */
 .pt-svg .pt-acc-halo { animation: pt-acc-halo 1.6s ease-in-out infinite alternate; }
 @keyframes pt-acc-halo { from { transform: translateY(0); } to { transform: translateY(-1.2px); } }
 @media (prefers-reduced-motion: reduce) {
-  .pt-svg .pt-lv-star, .pt-svg .pt-lv-halo, .pt-svg .pt-acc-halo { animation: none !important; }
+  .pt-svg .pt-lv-star, .pt-svg .pt-lv-halo, .pt-svg .pt-acc-halo, .pt-svg .pt-lv-wing > * { animation: none !important; }
 }
 
 /* ── 🎨 Đồ trang trí (constants/shop.js COSMETICS) ──────────────────
@@ -615,3 +621,107 @@
   animation: cos-spin 8s linear infinite;
 }
 .cos-name--nm_tet { background-image: linear-gradient(90deg, #dc2626, #f59e0b, #facc15, #dc2626); animation-duration: 2.6s; }
+
+/* ── 🍪 Thả bánh (pets.js Walker.feed): the cake falls from above onto
+   the mouth (.ews-pet-eat sits at the EAT spot inside the flip box;
+   --fall how far above it starts, --k cookie size, --m mouth width), the
+   mouth opens (.is-open), snaps shut on it (.is-bite) and chews
+   (.is-chew + .ews-pet.is-chewing) with crumbs; .is-poof = refused. */
+.ews-pet-eat { position: absolute; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.ews-pet-mouth {
+  position: absolute; left: calc(var(--m) / -2); top: calc(var(--m) * -.42);
+  width: var(--m); height: calc(var(--m) * .85); border-radius: 46% 46% 50% 50%;
+  background: radial-gradient(ellipse 62% 46% at 50% 90%, #fb7185 0 96%, transparent 100%), #4c0519;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, .35), 0 0 0 1px rgba(60, 10, 20, .6);
+  transform: scale(0); transition: transform .18s cubic-bezier(.3, 1.5, .5, 1);
+}
+.ews-pet-eat.is-open .ews-pet-mouth { transform: scale(1); }
+.ews-pet-eat.is-bite .ews-pet-mouth { transform: scale(.8, .14); transition-duration: .1s; }
+.ews-pet-eat.is-chew .ews-pet-mouth { animation: pt-chew-mouth .2s ease-in-out infinite alternate; }
+.ews-pet-cookie {
+  position: absolute; left: 0; top: 0; font-size: var(--k); line-height: 1;
+  opacity: 0; transform: translate(-50%, calc(-50% - var(--fall))) rotate(-60deg);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25));
+}
+.ews-pet-eat.is-drop .ews-pet-cookie {
+  animation: pt-cookie-drop .7s cubic-bezier(.45, 0, .85, .5) forwards, pt-cookie-hover .45s .7s ease-in-out infinite alternate;
+}
+.ews-pet-eat.is-bite .ews-pet-cookie { animation: pt-cookie-bite .2s ease-in forwards; }
+.ews-pet-eat.is-poof .ews-pet-cookie { animation: pt-cookie-poof .4s ease-out forwards; }
+.ews-pet-crumb {
+  position: absolute; left: 0; top: 0; width: 3px; height: 3px; border-radius: 1px;
+  background: var(--c); animation: pt-crumb .65s cubic-bezier(.2, .6, .6, 1) forwards;
+}
+/* The pet leans up to the falling cake, then chews (squash & stretch). */
+.ews-pet.is-eating .pt-svg { transform-origin: 50% 100%; transform: rotate(-4deg) scale(1.03); transition: transform .3s ease; }
+.ews-pet.is-chewing .pt-svg { animation: pt-chew-body .2s ease-in-out infinite alternate; }
+/* "+10 XP" / "LEVEL UP!" floating up (outside the rotating box: upright). */
+.ews-pet-pop {
+  position: absolute; left: 50%; top: -4px; z-index: 4; white-space: nowrap; pointer-events: none;
+  font-size: 13px; font-weight: 800; color: #f97316;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 1px 3px rgba(0, 0, 0, .25);
+  animation: pt-pop-up 1.45s ease-out forwards;
+}
+.ews-pet-pop.is-lvup { top: -22px; font-size: 15px; color: #eab308; letter-spacing: .02em; text-shadow: 0 0 2px #7c2d12, 0 0 6px rgba(250, 204, 21, .9); }
+/* Level up: a golden flash ring + the pet springs up glowing. */
+.ews-pet.is-levelup::before {
+  content: ''; position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(253, 224, 71, .75) 0 30%, rgba(250, 204, 21, .35) 52%, rgba(250, 204, 21, 0) 70%);
+  animation: pt-lvup-ring 1.4s ease-out forwards;
+}
+.ews-pet.is-levelup .pt-svg { animation: pt-lvup 1s cubic-bezier(.3, 1.4, .5, 1); }
+/* Bubble bits: "Thả bánh" button, XP bar, tier line. */
+.ews-pet-feed {
+  display: block; width: 100%; margin-top: 7px; padding: 5px 10px; border: none; border-radius: 999px;
+  background: linear-gradient(135deg, #fbbf24, #f97316); color: #fff;
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(249, 115, 22, .35);
+}
+.ews-pet-feed:hover { filter: brightness(1.06); }
+.ews-pet-feed:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+.ews-pet-feed small { font-weight: 600; opacity: .9; }
+.ews-pet-bubble .ews-pet-xp { display: block; height: 6px; margin: 7px 0 2px; border-radius: 999px; overflow: hidden; background: var(--surface2, #f3f4f6); }
+.ews-pet-xp i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #fbbf24, #f97316); animation: pt-xp-fill .7s ease-out; }
+.ews-pet-xp.is-max i { background: linear-gradient(90deg, #fde047, #eab308); }
+.ews-pet-bubble .ews-pet-evo { margin-top: 3px; font-size: 12px; color: #a855f7; }
+
+@keyframes pt-cookie-drop {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% - var(--fall))) rotate(-60deg); }
+  15% { opacity: 1; }
+  82% { transform: translate(-22%, -96%) rotate(-6deg); }
+  91% { transform: translate(-22%, -122%) rotate(4deg); }
+  100% { opacity: 1; transform: translate(-22%, -112%) rotate(0deg); }
+}
+@keyframes pt-cookie-hover { from { opacity: 1; transform: translate(-22%, -112%) rotate(0deg); } to { opacity: 1; transform: translate(-22%, -124%) rotate(-5deg); } }
+@keyframes pt-cookie-bite {
+  from { opacity: 1; transform: translate(-22%, -112%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(.15); }
+}
+@keyframes pt-cookie-poof {
+  from { opacity: 1; transform: translate(-22%, -112%) scale(1); filter: none; }
+  to { opacity: 0; transform: translate(-22%, -150%) scale(1.6); filter: blur(3px); }
+}
+@keyframes pt-chew-mouth { from { transform: scale(.75, .12); } to { transform: scale(.7, .5); } }
+@keyframes pt-chew-body { from { transform: scale(1.035, .955); } to { transform: scale(.985, 1.025); } }
+@keyframes pt-crumb {
+  from { opacity: 1; transform: translate(-50%, -50%); }
+  to { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(200deg); }
+}
+@keyframes pt-pop-up {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); }
+  18% { opacity: 1; transform: translate(-50%, -4px) scale(1.1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(1); }
+}
+@keyframes pt-lvup-ring { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes pt-lvup {
+  0% { transform: scale(.75); filter: brightness(2.2); }
+  45% { transform: translateY(-14px) scale(1.18); filter: brightness(1.6); }
+  100% { transform: none; filter: none; }
+}
+@keyframes pt-xp-fill { from { transform: translateX(-100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ews-pet-eat .ews-pet-cookie { opacity: 1; transform: translate(-22%, -112%); }
+  .ews-pet-eat.is-bite .ews-pet-cookie, .ews-pet-eat.is-poof .ews-pet-cookie { opacity: 0; }
+  .ews-pet.is-eating .pt-svg { transform: none; }
+}

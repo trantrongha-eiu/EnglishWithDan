@@ -190,8 +190,9 @@ PET_POWERS.vi9.seeHidden = true;
 // 1 XP per base 🔥 its owner earns from studying (utils/petXp.js, ×xpBoost
 // for Capybara), plus 🍪 Bánh Thưởng. PET_LEVEL_XP[i] = total XP for level
 // i + 1. Every 3 levels the daily gift grows by 1 🔥 at both ends, and
-// each level adds PET_LEVEL_DROP to the drop chance. Lv 5 "Tiến hóa" and
-// Lv 10 "Thức tỉnh" change how the pet looks (pets.js .pt-lv5 / .pt-lv10).
+// each level adds PET_LEVEL_DROP to the drop chance. The look changes at
+// Lv 3 "Lấp lánh", 5 "Tiến hóa", 7 "Mọc cánh", 10 "Thức tỉnh" (pets.js
+// LV_TIERS) and the walker grows a little every level.
 const PET_LEVEL_XP = [0, 15, 35, 60, 100, 150, 210, 280, 360, 450];
 const PET_MAX_LEVEL = PET_LEVEL_XP.length;
 const PET_LEVEL_DROP = 0.015;

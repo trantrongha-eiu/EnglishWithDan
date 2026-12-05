@@ -407,16 +407,23 @@ export default function Shop() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Wiped from the cake popup, or the walking pet's 🎁 was opened
+  // Wiped from the cake popup, or the walking pet's 🎁 was opened / it
+  // was fed a 🍪 by clicking it
   useEffect(() => {
     const reload = () => load();
     document.addEventListener('ews:cake-wiped', reload);
     document.addEventListener('ews:pet-gift', reload);
+    document.addEventListener('ews:pet-fed', reload);
     return () => {
       document.removeEventListener('ews:cake-wiped', reload);
       document.removeEventListener('ews:pet-gift', reload);
+      document.removeEventListener('ews:pet-fed', reload);
     };
   }, [load]);
+
+  // The walking pet's "Thả bánh" button follows the 🍪 count here
+  const treatsOwned = data?.items?.find((i) => i.key === 'petTreat')?.owned;
+  useEffect(() => { if (treatsOwned != null) window.Pets?.setTreats?.(treatsOwned); }, [treatsOwned]);
 
   // A challenge dialog does not outlive the page
   useEffect(() => () => document.querySelectorAll('.duel-modal').forEach((m) => m.remove()), []);
