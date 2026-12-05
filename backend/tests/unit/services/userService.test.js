@@ -123,12 +123,13 @@ describe('userService.getStats — averages computed over full history, not just
 describe('userService.updateProfile — targetExamDate', () => {
   it('sets targetExamDate from an ISO date string', async () => {
     const student = await createStudent();
-    const examDate = '2026-12-05';
+    // A date in the future (past dates are refused): a fixed date broke CI the day it passed
+    const examDate = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
 
     const result = await userService.updateProfile(student._id, { targetExamDate: examDate });
 
     expect(result.status).toBe('ok');
-    expect(new Date(result.user.targetExamDate).toISOString().slice(0, 10)).toBe('2026-12-05');
+    expect(new Date(result.user.targetExamDate).toISOString().slice(0, 10)).toBe(examDate);
   });
 
   it('clears targetExamDate when set to an empty string', async () => {
