@@ -11,7 +11,9 @@ const multer  = require('multer');
 // transcribed. 2 MB is ~1 min of opus/aac, far above one sentence.
 const clipUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } });
 const withClip = (req, res, next) => clipUpload.single('audio')(req, res, (err) => {
-  if (err) return res.status(413).json({ success: false, message: 'Bản ghi âm quá dài — hãy nói từng câu một.' });
+  if (err && err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ success: false, message: 'Bản ghi âm quá dài — hãy nói từng câu một.' });
+  // Any other upload error (wrong field name, broken multipart) is not "too long"
+  if (err) return res.status(400).json({ success: false, message: 'Không đọc được bản ghi âm — thử ghi lại nhé.' });
   next();
 });
 // A whole frame is ~30 sentences with retries — generous, but caps loops.

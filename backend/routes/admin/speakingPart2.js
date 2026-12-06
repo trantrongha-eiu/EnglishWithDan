@@ -32,7 +32,7 @@ router.get('/speaking-part2/overview', auth, teacherOnly, async (req, res) => {
       if (!u || u.role !== 'student') continue;
       const s = svc.adminSummary(d);
       if (!s) continue;
-      rows.push({ ...s, userId: d.userId, name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username, email: u.email });
+      rows.push({ ...s, userId: d.userId, name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username, username: u.username, email: u.email });
     }
 
     const stories = svc.STORIES.map((st) => {

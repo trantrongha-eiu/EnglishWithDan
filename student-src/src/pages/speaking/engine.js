@@ -4699,11 +4699,19 @@ function sstMarkRead(key) {
   localStorage.setItem(SST_READ_KEY, JSON.stringify([...sstRead]));
 }
 
+// A load still on its way when the student leaves the page (or the page is
+// opened again) is dropped: it used to write into the new visit's state and
+// throw on the panel that was no longer there.
+let _sstReq = 0;
+
 async function initSpeakingTips() {
   if (sstLoaded) { _sstSyncFromUrl(); return; }
   sstLoaded = true;
+  const req = ++_sstReq;
+  const stale = () => req !== _sstReq || !_alive || !document.getElementById('sst-main-content');
   try {
     const data = await apiFetch('/api/speaking-tips/lessons');
+    if (stale()) return;
     if (!data.success) throw new Error('load failed');
     sstLessons = data.lessons || [];
     sstCategories = [...new Set(sstLessons.map(l => l.category))];
@@ -4719,6 +4727,7 @@ async function initSpeakingTips() {
     if (sstCurrentKey) sstSelectLesson(sstCurrentKey, { history: 'replace' });
     else document.getElementById('sst-main-content').innerHTML = '<div class="sst-loading">Chưa có nội dung.</div>';
   } catch (err) {
+    if (stale()) return;
     sstLoaded = false; // allow a retry (e.g. transient network error) next time the screen opens
     document.getElementById('sst-main-content').innerHTML =
       '<div class="sst-loading"><div class="sst-loading-icon">⚠️</div>Không tải được nội dung. Vui lòng thử lại sau.</div>';
@@ -4919,6 +4928,7 @@ function _resetState() {
   sstCategories = [];
   sstCurrentKey = null;
   sstLoaded = false;
+  _sstReq++; // a Tips load from the last visit lands nowhere
   sstCollapsed = new Set(_sstSafeParse(localStorage.getItem(SST_COLLAPSED_KEY), []));
   sstRead = new Set(_sstSafeParse(localStorage.getItem(SST_READ_KEY), []));
 }

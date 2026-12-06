@@ -47,7 +47,7 @@ function LessonModal({ lessonId, onClose, onSaved }) {
   return (
     <Modal title={lesson ? `🗣️ ${lesson.title}` : 'Bài Shadowing'} onClose={onClose} width={900} busy={saving}
       footer={<>
-        {lesson?.isPublished && <a className="btn btn-ghost" href={`${FRONTEND_URL}/shadowing.html?lesson=${encodeURIComponent(lesson.slug)}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
+        {lesson?.isPublished && <a className="btn btn-ghost" href={`${FRONTEND_URL}/app/shadowing?lesson=${encodeURIComponent(lesson.slug)}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
         <button type="button" className="btn btn-ghost" onClick={onClose} disabled={saving}>Đóng</button>
         <button type="button" className="btn btn-primary" onClick={save} disabled={!draft || saving}>{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button>
       </>}>
@@ -173,8 +173,8 @@ export default function Shadowing() {
         onSaved={l => setPatch(p => ({ ...p, [l._id]: { title: l.title, level: l.level, order: l.order, description: l.description, isPublished: l.isPublished } }))} />}
       <PageHeader
         title="Shadowing (Video)"
-        subtitle="Bài nghe-nói theo đoạn video YouTube (trang shadowing.html, 2 chế độ Shadowing + Dictation). Ẩn một bài hoặc cả chủ đề để gỡ khỏi trang học sinh; số lượt luyện tính trong 90 ngày gần nhất."
-        actions={<a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/shadowing.html`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
+        subtitle="Bài nghe-nói theo đoạn video YouTube (trang Shadowing (Video), 3 chế độ: Xem video, Shadowing, Dictation; điểm chỉ tính ở Shadowing + Dictation). Ẩn một bài hoặc cả chủ đề để gỡ khỏi trang học sinh; số lượt luyện tính trong 90 ngày gần nhất."
+        actions={<a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/app/shadowing`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
       />
 
       <div className="kpi-grid" style={{ marginBottom: 16 }}>

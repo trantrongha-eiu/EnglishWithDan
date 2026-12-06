@@ -2301,6 +2301,16 @@ test.describe('inside the React app', () => {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ews_shadowing_prefs'))?.tipsClosed)).toBe(true);
   });
 
+  test('shadowing: a list that failed to load comes back with "Thử lại"', async ({ page }) => {
+    const state = makeState();
+    state.failShadowList = true;
+    await open(page, '/app/shadowing', state);
+    await expect(page.locator('#sh-retry')).toBeVisible();
+    state.failShadowList = false;
+    await page.locator('#sh-retry').click();
+    await expect(page.locator('.sh-card')).toHaveCount(24);
+  });
+
   test('the spelling videos listed on Dictation open in Shadowing, in place', async ({ page }) => {
     await open(page, '/app/dictation');
     await page.locator('.dict-chip[data-part="spell"]').click();

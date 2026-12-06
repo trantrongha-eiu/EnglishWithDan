@@ -28,7 +28,8 @@ function PreviewModal({ skill, tip, onClose }) {
   return (
     <Modal title={`${tip.icon || '💡'} ${tip.title}`} onClose={onClose} width={760}
       footer={<>
-        {tip.isActive && <a className="btn btn-ghost" href={`${FRONTEND_URL}${STUDENT_URL[skill](tip.lessonKey)}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
+        {/* tcat: the same lessonKey can sit in two nhóm — without it the link opened the first one */}
+        {tip.isActive && <a className="btn btn-ghost" href={`${FRONTEND_URL}${STUDENT_URL[skill](tip.lessonKey)}&tcat=${encodeURIComponent(tip.category || '')}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
         <button type="button" className="btn btn-primary" onClick={onClose}>Đóng</button>
       </>}>
       {loading && <Skeleton height={200} />}

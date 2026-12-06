@@ -83,17 +83,21 @@ export function diffWords(refWords, saidWords) {
   return { refHit, saidHit };
 }
 
-// The IFrame API script, loaded once for the whole app
+// The IFrame API script, loaded once for the whole app. A script that can't
+// load (ad blocker, school network, offline) rejects and the next lesson
+// opened tries again — it used to wait forever, so every player button
+// silently did nothing.
 let ytApi = null;
 function loadYouTubeApi() {
   if (ytApi) return ytApi;
-  ytApi = new Promise((resolve) => {
+  ytApi = new Promise((resolve, reject) => {
     if (window.YT?.Player) { resolve(); return; }
     const before = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => { before?.(); resolve(); };
     const s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
     s.async = true;
+    s.onerror = () => { s.remove(); ytApi = null; reject(new Error('YouTube API unavailable')); };
     document.head.appendChild(s);
   });
   return ytApi;
@@ -160,7 +164,7 @@ export function createShadowing({ lesson, onModeChange }) {
   let isPlaying = false;
 
   const ready = async () => {
-    const p = await playerReady;
+    const p = await playerReady.catch(() => null);
     return attached ? p : null;
   };
 
@@ -267,6 +271,9 @@ export function createShadowing({ lesson, onModeChange }) {
       });
       player = p;
     }));
+    playerReady.catch(() => {
+      if (attached) siteToast('Không tải được trình phát YouTube — kiểm tra mạng (hoặc tắt chặn quảng cáo) rồi mở lại bài.', 'error');
+    });
   }
 
   function run(p, from) {
@@ -370,6 +377,7 @@ export function createShadowing({ lesson, onModeChange }) {
       return;
     }
     const ref = tokens(segs[view.idx].text);
+    if (!ref.length) { set({ interim: '' }); return; } // a caption with no words (♪): nothing to grade
     const { refHit } = diffWords(ref, tokens(said));
     const pct = Math.round((refHit.size / ref.length) * 100);
     const cls = scoreClass(pct);
@@ -508,6 +516,7 @@ export function createShadowing({ lesson, onModeChange }) {
     let typed = tokens((ui.input?.()?.value || '').trim(), !!seg.answer);
     if (!typed.length) return;
     const ref = tokens(dictRef(seg), !!seg.answer);
+    if (!ref.length) return;
     // A name / number also counts when only the spacing differs
     const compact = (ws) => ws.map(normWord).join('');
     if (seg.answer && compact(typed) === compact(ref)) typed = ref.slice();
@@ -651,9 +660,11 @@ export function createShadowing({ lesson, onModeChange }) {
       const answers = Object.entries(view.answers[m]).map(([i, a]) => ({ segmentIndex: Number(i), matchedWords: a.matched, totalWords: a.total }));
       if (!answers.length) continue;
       dirty[m] = false;
+      // A failed save (offline, server waking up) stays dirty, so the next
+      // one (tab hidden, leaving the lesson) sends it again — it was dropped.
       pending.push(apiFetch(`/shadowing/lessons/${encodeURIComponent(lesson.slug)}/attempt`, {
         method: 'POST', keepalive: true, body: JSON.stringify({ mode: m, answers, sessionId }),
-      }).catch(() => {}));
+      }).catch(() => { dirty[m] = true; }));
     }
     return Promise.all(pending);
   }
@@ -690,7 +701,8 @@ export function createShadowing({ lesson, onModeChange }) {
       onView = listener;
       attached = true;
       document.addEventListener('keydown', onKey);
-      document.addEventListener('pagehide', save);
+      // pagehide is fired on window: the old document listener never ran
+      window.addEventListener('pagehide', save);
       document.addEventListener('visibilitychange', onHidden);
       createPlayer();
       onModeChange(view.mode);
@@ -704,7 +716,7 @@ export function createShadowing({ lesson, onModeChange }) {
       attached = false;
       onView = null;
       document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pagehide', save);
+      window.removeEventListener('pagehide', save);
       document.removeEventListener('visibilitychange', onHidden);
       stopPoll();
       stopAt = null;

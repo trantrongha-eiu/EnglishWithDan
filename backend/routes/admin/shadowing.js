@@ -93,6 +93,10 @@ router.put('/shadowing/lessons/:id', auth, teacherOnly, async (req, res) => {
       if (b.segments.length !== lesson.segments.length) {
         return res.status(400).json({ success: false, message: 'Số câu không khớp — chỉ sửa được nội dung từng câu, không thêm/bớt câu' });
       }
+      // A null / string row used to throw mid-loop ("Cannot read properties of null")
+      if (b.segments.some(s => !s || typeof s !== 'object' || Array.isArray(s))) {
+        return res.status(400).json({ success: false, message: 'Dữ liệu câu không hợp lệ' });
+      }
       b.segments.forEach((s, i) => {
         const seg = lesson.segments[i];
         if (typeof s.text === 'string' && s.text.trim()) seg.text = s.text.trim();

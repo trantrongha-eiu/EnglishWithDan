@@ -448,7 +448,14 @@ export default function Shadowing() {
 
         <div id="sh-grid" className="sh-grid">
           {list.status === 'loading' && <div className="sh-loading"><i className="fas fa-spinner fa-spin" />Đang tải danh sách...</div>}
-          {list.status === 'error' && <div className="sh-empty"><i className="fas fa-triangle-exclamation" />Không tải được danh sách. Vui lòng thử lại.</div>}
+          {list.status === 'error' && (
+            <div className="sh-empty"><i className="fas fa-triangle-exclamation" />Không tải được danh sách.
+              <button type="button" className="sh-btn sh-btn-primary" id="sh-retry" style={{ marginTop: 12 }}
+                onClick={() => { setList((l) => ({ ...l, status: 'loading' })); setListVersion((n) => n + 1); }}>
+                <i className="fas fa-rotate-right" /> Thử lại
+              </button>
+            </div>
+          )}
           {ready && !shown.length && <div className="sh-empty"><i className="fas fa-video" />Chưa có bài nào trong mục này.</div>}
           {ready && shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((l) => <LessonCard key={l.slug} l={l} onOpen={openCard} />)}
         </div>

@@ -45,17 +45,17 @@ export default function SpeakingPart2() {
     const q = search.trim().toLowerCase();
     return (data?.rows || []).filter(r => (!story || r.storyId === story)
       && (!state || (state === 'mastered' ? r.masteredAt : state === 'completed' ? r.completedAt : !r.masteredAt))
-      && (!q || SearchMatch.matches([r.name, r.email], q)));
+      && (!q || SearchMatch.matches([r.name, r.username, r.email], q)));
   }, [data, story, search, state]);
 
   return (
     <>
       <PageHeader
         title="Part 2 · 7 câu chuyện gốc"
-        subtitle={`Tiến độ học sinh ở trang speaking-part2.html. Một câu chuyện "đạt" khi học được ≥ ${pass}% (nhại + dịch từng câu) — đây cũng là mốc qua bài tập về nhà. Nội dung câu chuyện nằm trong code (backend/data/speakingPart2.js), từ vựng mỗi chuyện là các bài "IELTS Speaking – …" ở Học Vocab Topics.`}
+        subtitle={`Tiến độ học sinh ở trang Part 2 · 7 câu chuyện gốc (/app/speaking-part2). Một câu chuyện "đạt" khi học được ≥ ${pass}% (nhại + dịch từng câu) — đây cũng là mốc qua bài tập về nhà. Nội dung câu chuyện nằm trong code (backend/data/speakingPart2.js), từ vựng mỗi chuyện là các bài "IELTS Speaking – …" ở Học Vocab Topics.`}
         actions={<>
           <Link className="btn btn-ghost btn-sm" to="/vocabulary-lessons">Từ vựng của chuyện →</Link>
-          <a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/speaking-part2.html`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>
+          <a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/app/speaking-part2`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>
         </>}
       />
 
@@ -96,7 +96,7 @@ export default function SpeakingPart2() {
         <table className="table">
           <thead><tr><th>HỌC SINH</th><th>CÂU CHUYỆN</th><th>ĐÃ HỌC</th><th>CÁC BƯỚC</th><th>ĐẠT</th><th>CẬP NHẬT</th></tr></thead>
           <TableBody loading={loading} colSpan={6}
-            empty={!loading && rows.length === 0 ? <EmptyState icon="📖" title="Chưa có học sinh nào học">Học sinh mở speaking-part2.html và bắt đầu một câu chuyện thì tiến độ hiện ở đây.</EmptyState> : null}>
+            empty={!loading && rows.length === 0 ? <EmptyState icon="📖" title="Chưa có học sinh nào học">Học sinh mở trang Part 2 · 7 câu chuyện gốc và bắt đầu một câu chuyện thì tiến độ hiện ở đây.</EmptyState> : null}>
             {rows.map(r => (
               <tr key={`${r.userId}-${r.storyId}`}>
                 <td>
