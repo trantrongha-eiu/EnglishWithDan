@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { entranceTest as ctl, SECTION_LABEL, fmtClock } from './controller';
 
 const countWords = (text) => String(text || '').trim().split(/\s+/).filter(Boolean).length;
@@ -7,7 +7,9 @@ const countWords = (text) => String(text || '').trim().split(/\s+/).filter(Boole
 // Inputs keep their own value (uncontrolled): a re-sync from the server
 // never wipes what the student is typing. Radios save at once, text boxes
 // half a second after the last keystroke.
-export function Grammar({ section }) {
+// The runner re-renders every second (its timer): memo keeps these sections —
+// every grammar question, the frames, the essay box — out of it when nothing of theirs changed.
+function GrammarView({ section }) {
   const saved = {};
   (section.answers || []).forEach((a) => { saved[a.questionId] = a.userAnswer; });
   const save = (qid, answer) => ctl.saveAnswer({ section: 'grammar', questionId: qid, answer });
@@ -41,7 +43,7 @@ export function Grammar({ section }) {
 // The same split-screen view, question renderers and highlighter as "lẻ"
 // practice, with dictionary/translation blocked. This page keeps the timer,
 // submit, autosave, proctoring and the locked Listening audio.
-export function Embed({ kind, ready }) {
+function EmbedView({ kind, ready }) {
   const page = kind === 'reading' ? '/app/reading' : '/app/listening';
   return (
     <div className="et-embed-wrap">
@@ -128,20 +130,20 @@ function LockedAudio({ src }) {
   );
 }
 
-export function Listening({ section, ready }) {
+function ListeningView({ section, ready }) {
   return (
     <div className="et-listening-layout">
       {section.audioUrlSnapshot
         ? <LockedAudio src={section.audioUrlSnapshot} />
         : <div className="et-warning">Không tìm thấy file âm thanh.</div>}
-      <Embed kind="listening" ready={ready} />
+      <EmbedView kind="listening" ready={ready} />
     </div>
   );
 }
 
 // ── Writing ──────────────────────────────────────────────────────────
 // Split screen (prompt + chart left, answer right) like the Writing exam.
-export function Writing({ section }) {
+function WritingView({ section }) {
   const prompt = section.prompt || {};
   const [words, setWords] = useState(() => countWords(section.writingAnswer));
   const taRef = useRef(null);
@@ -229,3 +231,8 @@ export function Speaking({ section, sp }) {
     </div>
   );
 }
+
+export const Grammar = memo(GrammarView);
+export const Embed = memo(EmbedView);
+export const Listening = memo(ListeningView);
+export const Writing = memo(WritingView);

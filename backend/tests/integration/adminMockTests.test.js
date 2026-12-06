@@ -71,6 +71,21 @@ describe('GET /api/admin/mock-tests', () => {
     expect(flagged.body.items[0].proctor.violationCount).toBe(3);
   });
 
+  test('?search= finds a student on any page (full name, any order, no accents)', async () => {
+    const an = await createStudent({ firstName: 'Ân', lastName: 'Nguyễn' });
+    await seedRun(an, { createdAt: new Date(Date.now() - 86400000) }); // oldest: not on page 1
+    const other = await createStudent({ firstName: 'Binh', lastName: 'Tran' });
+    for (let i = 0; i < 3; i++) await seedRun(other);
+
+    const teacher = authed(await createTeacher());
+    const res = await teacher.get('/api/admin/mock-tests?limit=2&search=nguyen%20an');
+    expect(res.body.total).toBe(1);
+    expect(res.body.items[0].user._id).toBe(String(an._id));
+
+    const none = await teacher.get('/api/admin/mock-tests?search=zzzz');
+    expect(none.body.total).toBe(0);
+  });
+
   test('abandoned runs are excluded', async () => {
     const s = await createStudent();
     await seedRun(s, { status: 'abandoned' });

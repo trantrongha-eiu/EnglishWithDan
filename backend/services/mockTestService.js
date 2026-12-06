@@ -35,6 +35,7 @@ const proctorPolicy = require('./proctorPolicy');
 const { normalizeParts } = require('../utils/partSelection');
 const { composePart1 } = require('../utils/speakingPart1Plan');
 const readingTestHealth = require('./readingTestHealth');
+const { userIdsMatching, USER_FIELDS } = require('../utils/userSearch');
 const { MAX_VIOLATIONS, PROCTOR_TYPES, PROCTOR_EVENT_CAP } = proctorPolicy;
 const DQ_COOLDOWN_SECONDS = 300; // 5 minutes
 
@@ -705,15 +706,17 @@ const REGRADABLE = new Set(['writing', 'speaking']);
 async function refreshGrades(doc) {
   let changed = false;
   const userId = doc.userId && doc.userId._id ? doc.userId._id : doc.userId;
-  for (const skill of SKILL_ORDER) {
+  // A manually-entered band is authoritative — never re-read over it.
+  const toRead = SKILL_ORDER.filter((skill) => {
     const step = doc.steps[skill];
-    // A manually-entered band is authoritative — never re-read over it.
-    if (step && !step.manual && step.completedAt && step.attemptId
-        && (numericBand(step.band) === null || REGRADABLE.has(skill))) {
-      const band = await readBand(skill, step.attemptId, userId);
-      if (band !== null && band !== step.band) { step.band = band; changed = true; }
-    }
-  }
+    return step && !step.manual && step.completedAt && step.attemptId
+      && (numericBand(step.band) === null || REGRADABLE.has(skill));
+  });
+  const bands = await Promise.all(toRead.map((skill) => readBand(skill, doc.steps[skill].attemptId, userId)));
+  toRead.forEach((skill, i) => {
+    const step = doc.steps[skill];
+    if (bands[i] !== null && bands[i] !== step.band) { step.band = bands[i]; changed = true; }
+  });
   if (changed) {
     recomputeOverall(doc);
     await doc.save();
@@ -729,12 +732,10 @@ async function getHistory(userId, { page = 1, limit = 10 } = {}) {
     MockTestAttempt.find(histFilter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
     MockTestAttempt.countDocuments(histFilter)
   ]);
-  const items = [];
-  for (const doc of docs) {
-    await refreshGrades(doc);
-    items.push(publicShape(doc));
-  }
-  return { items, total, page, limit };
+  // Each run re-reads up to 4 sub-attempt bands: refresh the page's runs in
+  // parallel, not one after another (10 runs = up to 40 round-trips in a row).
+  await Promise.all(docs.map((doc) => refreshGrades(doc)));
+  return { items: docs.map(publicShape), total, page, limit };
 }
 
 async function getHistoryDetail(userId, id) {
@@ -936,13 +937,17 @@ async function deleteRun(id, actorId) {
   return { deleted: true, id: String(doc._id) };
 }
 
-async function getAdminHistory({ page = 1, limit = 20, userId = null, status = null, violatedOnly = false } = {}) {
+async function getAdminHistory({ page = 1, limit = 20, userId = null, status = null, violatedOnly = false, search = '' } = {}) {
   page = Math.max(1, Number(page) || 1);
   limit = Math.min(50, Math.max(1, Number(limit) || 20));
   const filter = { status: { $nin: LIST_EXCLUDED_STATUSES } };
   if (userId && mongoose.isValidObjectId(userId)) filter.userId = userId;
   if (status && ['in-progress', 'awaiting-grading', 'completed', 'disqualified'].includes(status)) filter.status = status;
   if (violatedOnly) filter['proctor.violated'] = true;
+  // Name / username / email / class typed in the admin search box — across
+  // every page, not just the one on screen.
+  const ids = await userIdsMatching(String(search || '').slice(0, 80), { fields: [...USER_FIELDS, 'className'] });
+  if (ids) filter.userId = filter.userId ? { $in: ids.filter((x) => String(x) === String(filter.userId)) } : { $in: ids };
 
   const [docs, total, violatedTotal] = await Promise.all([
     MockTestAttempt.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit)
@@ -951,12 +956,8 @@ async function getAdminHistory({ page = 1, limit = 20, userId = null, status = n
     MockTestAttempt.countDocuments({ status: { $nin: LIST_EXCLUDED_STATUSES }, 'proctor.violated': true })
   ]);
 
-  const items = [];
-  for (const doc of docs) {
-    await refreshGrades(doc);
-    items.push(shapeAdmin(doc));
-  }
-  return { items, total, page, limit, violatedTotal };
+  await Promise.all(docs.map((doc) => refreshGrades(doc)));
+  return { items: docs.map(shapeAdmin), total, page, limit, violatedTotal };
 }
 
 async function getAdminHistoryDetail(id) {

@@ -297,6 +297,15 @@ export default function MockTests() {
   const [status, setStatus] = useState('');
   const [violatedOnly, setViolatedOnly] = useState(false);
   const [search, setSearch] = useState('');
+  // What the server searches (every page, not only the rows on screen): the typed text, once it settles
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const next = search.trim();
+      if (next !== query) { setQuery(next); setPage(1); }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(true);
   const [detailId, setDetailId] = useState(null);
 
@@ -305,6 +314,7 @@ export default function MockTests() {
     if (userId) q.set('userId', userId);
     if (status) q.set('status', status);
     if (violatedOnly) q.set('violatedOnly', '1');
+    if (query) q.set('search', query);
     return apiFetch(`/admin/mock-tests?${q}`)
       .then(d => {
         setRows(d.items || []);
@@ -313,12 +323,12 @@ export default function MockTests() {
       })
       .catch(e => toast(e.message, 'error'))
       .finally(() => setLoading(false));
-  }, [page, userId, status, violatedOnly]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page, userId, status, violatedOnly, query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Same synchronous loading-flip pattern as ReadingStats.jsx / Task2Topics.jsx.
-  const [prevQuery, setPrevQuery] = useState([page, status, violatedOnly]);
-  if (prevQuery[0] !== page || prevQuery[1] !== status || prevQuery[2] !== violatedOnly) {
-    setPrevQuery([page, status, violatedOnly]);
+  const [prevQuery, setPrevQuery] = useState([page, status, violatedOnly, query]);
+  if (prevQuery[0] !== page || prevQuery[1] !== status || prevQuery[2] !== violatedOnly || prevQuery[3] !== query) {
+    setPrevQuery([page, status, violatedOnly, query]);
     setLoading(true);
   }
 

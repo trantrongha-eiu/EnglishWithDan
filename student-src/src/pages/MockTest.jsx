@@ -18,6 +18,8 @@ const SKILL_LABEL = { listening: 'Listening', reading: 'Reading', writing: 'Writ
 const STEP_INDEX = { listening: 1, reading: 2, writing: 3, speaking: 4 };
 const SKILL_PAGE = { listening: '/app/listening', reading: '/app/reading', writing: '/app/writing', speaking: '/app/speaking' };
 const DEFAULT_CARD = { title: 'Thi thử 4 kỹ năng', meta: 'Đề ngẫu nhiên · Listening → Reading → Writing → Speaking', btnLabel: 'Bắt đầu thi thử', open: null };
+// Shown while the open run is looked up, so the page doesn't jump when it lands
+const LOADING_CARD = { ...DEFAULT_CARD, btnLabel: 'Đang tải…', loading: true };
 
 const pageForSkill = (skill, mockId) => `${SKILL_PAGE[skill] || SKILL_PAGE.listening}?mock=${encodeURIComponent(mockId)}&skill=${skill}`;
 const toast = (msg, type, ms) => (window.toast ? window.toast(msg, type, ms) : window.alert(msg));
@@ -157,7 +159,7 @@ function useReturnToast() {
 
 export default function MockTest() {
   useReturnToast();
-  const [card, setCard] = useState(null);
+  const [card, setCard] = useState(LOADING_CARD);
   const [classMocks, setClassMocks] = useState([]);
   const [busy, setBusy] = useState('');
 
@@ -222,7 +224,7 @@ export default function MockTest() {
               <div className="mocktest-meta" id="mocktest-meta">{card.meta}</div>
             </div>
             <div className="mocktest-actions">
-              <button className="btn btn-primary" id="mocktest-btn" disabled={busy === 'start'}
+              <button className="btn btn-primary" id="mocktest-btn" disabled={busy === 'start' || card.loading}
                 onClick={card.open ? () => goExam(card.open) : startNew}>{busy === 'start' ? 'Đang tạo đề…' : card.btnLabel}</button>
               <Link className="mocktest-history-link" to="/review-history?view=mock">Lịch sử thi thử</Link>
               {card.open && (

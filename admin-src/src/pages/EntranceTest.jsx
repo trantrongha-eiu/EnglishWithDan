@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
+import { useAdminData } from '../contexts/AdminDataContext';
 import Pagination from '../components/Pagination';
 import SpeakingCriteriaTable from '../components/SpeakingCriteriaTable';
 import ProctorPanel from '../components/ui/ProctorPanel';
@@ -597,6 +598,7 @@ function AttemptDetailModal({ id, onClose, onChanged }) {
 
 function AttemptsTab() {
   const toast = useToast();
+  const { reloadBadges } = useAdminData();
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [pendingReview, setPendingReview] = useState(0);
@@ -689,7 +691,7 @@ function AttemptsTab() {
         <Pagination page={page} total={total} pageSize={PAGE_SIZE} onPage={setPage} />
       </div>
 
-      {detailId && <AttemptDetailModal id={detailId} onClose={() => setDetailId(null)} onChanged={load} />}
+      {detailId && <AttemptDetailModal id={detailId} onClose={() => setDetailId(null)} onChanged={() => { load(); reloadBadges(); }} />}
     </>
   );
 }

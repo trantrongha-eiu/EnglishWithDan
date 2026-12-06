@@ -5,6 +5,8 @@ const mockTestService = require('../services/mockTestService');
 const { STAFF_NO_STRIKE } = require('../services/proctorPolicy');
 const { isStaff } = require('../utils/roles');
 const assignmentService = require('../services/assignmentService');
+const ClassEnrollment = require('../models/ClassEnrollment');
+const Assignment = require('../models/Assignment');
 
 // POST /api/mock-test/start   body (optional): { assignmentId, itemId }
 // With a homework item → the class's fixed bundle (same tests for every
@@ -41,6 +43,14 @@ exports.start = catchAsync(async (req, res) => {
 // Full Mock Test của lớp" above the self-practice random mock. Done ones drop
 // off unless their run is still open (Speaking left). Read-only.
 exports.classMocks = catchAsync(async (req, res) => {
+  // Most students have no class mock at all: say so from two small queries
+  // instead of the full homework computation below (every /app/mock-test open).
+  const classIds = await ClassEnrollment.distinct('classId', { studentId: req.user._id, removedAt: null });
+  const anyMock = classIds.length && await Assignment.exists({
+    classId: { $in: classIds }, status: { $in: ['active', 'archived'] },
+    resources: { $elemMatch: { resourceType: 'mock_test', 'mockBundle.listeningTestId': { $ne: null } } },
+  });
+  if (!anyMock) return res.json({ success: true, mocks: [] });
   const { assignments } = await assignmentService.getStudentAssignments(req.user._id, new Date(), { readOnly: true });
   const mocks = [];
   for (const a of assignments || []) {

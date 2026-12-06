@@ -27,7 +27,8 @@ router.get('/mock-tests', auth, teacherOnly, async (req, res) => {
       limit: req.query.limit,
       userId: req.query.userId || null,
       status: req.query.status || null,
-      violatedOnly: req.query.violatedOnly === '1' || req.query.violatedOnly === 'true'
+      violatedOnly: req.query.violatedOnly === '1' || req.query.violatedOnly === 'true',
+      search: typeof req.query.search === 'string' ? req.query.search : '',
     });
     res.json({ success: true, ...data });
   } catch (err) {
