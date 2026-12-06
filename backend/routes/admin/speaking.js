@@ -16,6 +16,16 @@ const { loadBankIndex, warnAboutExisting, buildImportOps } = require('../../serv
 
 const router = express.Router();
 
+// A malformed :id is "not found" (404), not a Mongo CastError 500.
+const badId = (req, res) => {
+  if (mongoose.isValidObjectId(req.params.id)) return false;
+  res.status(404).json({ success: false, message: 'Không tìm thấy' });
+  return true;
+};
+// Student name for the history rows / detail (User has firstName/lastName,
+// no `name` — the table used to show only the username).
+const STUDENT_FIELDS = 'username email plan firstName lastName';
+
 // ══════════════════════════════════════════════════
 // SPEAKING – QUESTIONS
 // ══════════════════════════════════════════════════
@@ -28,7 +38,10 @@ router.get('/speaking/questions', auth, teacherOnly, async (req, res) => {
     // on the next reload/refetch (e.g. after adding a new one).
     // the cached AI sample answers / hints are most of the payload and the
     // admin page never shows them
-    const questions = await SpeakingQuestion.find({ isActive: { $ne: false } })
+    // ?hidden=1 → only the hidden ones, so the teacher can find and show a
+    // question again (once hidden it used to vanish from this page for good).
+    const hidden = req.query.hidden === '1';
+    const questions = await SpeakingQuestion.find({ isActive: hidden ? false : { $ne: false } })
       .select('-sampleAnswer -hints').sort({ topic: 1, part: 1, createdAt: -1 }).lean();
     res.json({ success: true, questions });
   } catch (err) {
@@ -78,7 +91,9 @@ router.put('/speaking/questions/:id', auth, teacherOnly, async (req, res) => {
 // DELETE /api/admin/speaking/questions/:id  (soft delete)
 router.delete('/speaking/questions/:id', auth, teacherOnly, async (req, res) => {
   try {
-    await SpeakingQuestion.findByIdAndUpdate(req.params.id, { isActive: false });
+    if (badId(req, res)) return;
+    const q = await SpeakingQuestion.findByIdAndUpdate(req.params.id, { isActive: false });
+    if (!q) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, message: 'Đã ẩn câu hỏi' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -88,7 +103,9 @@ router.delete('/speaking/questions/:id', auth, teacherOnly, async (req, res) => 
 // DELETE /api/admin/speaking/questions/:id/permanent  (hard delete)
 router.delete('/speaking/questions/:id/permanent', auth, teacherOnly, async (req, res) => {
   try {
-    await SpeakingQuestion.findByIdAndDelete(req.params.id);
+    if (badId(req, res)) return;
+    const q = await SpeakingQuestion.findByIdAndDelete(req.params.id);
+    if (!q) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, message: 'Đã xóa vĩnh viễn câu hỏi' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -216,6 +233,7 @@ router.post('/speaking/materials', auth, teacherOnly, async (req, res) => {
 // PUT /api/admin/speaking/materials/:id
 router.put('/speaking/materials/:id', auth, teacherOnly, async (req, res) => {
   try {
+    if (badId(req, res)) return;
     const m = await SpeakingMaterial.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!m) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, material: m });
@@ -227,7 +245,9 @@ router.put('/speaking/materials/:id', auth, teacherOnly, async (req, res) => {
 // DELETE /api/admin/speaking/materials/:id  (soft delete)
 router.delete('/speaking/materials/:id', auth, teacherOnly, async (req, res) => {
   try {
-    await SpeakingMaterial.findByIdAndUpdate(req.params.id, { isActive: false });
+    if (badId(req, res)) return;
+    const m = await SpeakingMaterial.findByIdAndUpdate(req.params.id, { isActive: false });
+    if (!m) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, message: 'Đã ẩn tài liệu' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -237,7 +257,9 @@ router.delete('/speaking/materials/:id', auth, teacherOnly, async (req, res) => 
 // DELETE /api/admin/speaking/materials/:id/permanent  (hard delete)
 router.delete('/speaking/materials/:id/permanent', auth, teacherOnly, async (req, res) => {
   try {
-    await SpeakingMaterial.findByIdAndDelete(req.params.id);
+    if (badId(req, res)) return;
+    const m = await SpeakingMaterial.findByIdAndDelete(req.params.id);
+    if (!m) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, message: 'Đã xóa vĩnh viễn tài liệu' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -247,7 +269,9 @@ router.delete('/speaking/materials/:id/permanent', auth, teacherOnly, async (req
 // GET /api/admin/speaking/history  — tất cả lượt luyện của học sinh
 router.get('/speaking/history', auth, teacherOnly, async (req, res) => {
   try {
-    const { userId, part, search } = req.query;
+    const { userId, part } = req.query;
+    // ?search=a&search=b arrives as an array — used to 500 on search.trim()
+    const search = typeof req.query.search === 'string' ? req.query.search : '';
     // Clamped: limit=0 / page=abc used to 500 (NaN skip) or report pages: Infinity.
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 40));
@@ -277,7 +301,7 @@ router.get('/speaking/history', auth, teacherOnly, async (req, res) => {
       // row fields only (aiFeedback is ~10KB a row) — the detail modal
       // loads the whole attempt from /speaking/attempts/:id
       SpeakingAttempt.find(filter)
-        .populate('userId', 'username email plan')
+        .populate('userId', STUDENT_FIELDS)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -301,7 +325,7 @@ router.get('/speaking/history', auth, teacherOnly, async (req, res) => {
 router.get('/speaking/attempts/:id', auth, teacherOnly, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Không tìm thấy bài làm' });
-    const attempt = await SpeakingAttempt.findById(req.params.id).populate('userId', 'username email plan');
+    const attempt = await SpeakingAttempt.findById(req.params.id).populate('userId', STUDENT_FIELDS);
     if (!attempt) return res.status(404).json({ success: false, message: 'Không tìm thấy bài làm' });
     res.json({ success: true, attempt });
   } catch (err) {

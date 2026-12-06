@@ -337,11 +337,28 @@ function writeView(view) {
   window.history.replaceState(window.history.state, '', url.pathname + url.search);
 }
 
+// An answer still being graded ("Đang chấm") used to stay that way until the
+// student reloaded the page — the list now re-reads itself every 20 s while
+// one is waiting (for up to 15 min: a queued re-grade can take longer, and
+// the inbox tells the student when it lands).
+const GRADING_POLL_MS = 20 * 1000;
+const GRADING_POLL_MAX_MS = 15 * 60 * 1000;
+function useRefreshWhileGrading(snap) {
+  const waiting = snap.status === 'ready' && snap.attempts.some((a) => a.status === 'pending');
+  const [since] = useState(() => Date.now());
+  useEffect(() => {
+    if (!waiting || Date.now() - since > GRADING_POLL_MAX_MS) return undefined;
+    const t = setTimeout(() => { if (!document.hidden) historyStore.load({ force: true }); }, GRADING_POLL_MS);
+    return () => clearTimeout(t);
+  }, [waiting, snap.loadedAtMs, since]);
+}
+
 export function HistoryScreen() {
   const snap = useHistory();
   const [view, setView] = useState(() => (new URLSearchParams(window.location.search).get('view') === 'errors' ? 'errors' : 'attempts'));
   useEffect(() => onHistoryView(setView), []);
   useEffect(() => { writeView(view); }, [view]);
+  useRefreshWhileGrading(snap);
   const errCount = useMemo(() => snap.attempts.reduce((n, a) => n + errorsOf(a).length, 0), [snap.attempts]);
   const first = snap.status === 'loading' && !snap.attempts.length;
   return (
@@ -397,6 +414,7 @@ export function HistoryScreen() {
 export function RecentHistory() {
   const snap = useHistory();
   useEffect(() => { historyStore.load(); }, []);
+  useRefreshWhileGrading(snap);
   if (snap.status !== 'loading' && !snap.attempts.length) return null;
   const recent = snap.attempts.slice(0, 5);
   const errs = snap.attempts.reduce((n, a) => n + errorsOf(a).length, 0);

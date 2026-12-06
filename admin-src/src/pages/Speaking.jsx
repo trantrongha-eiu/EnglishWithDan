@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch, formatDate, API } from '../utils/api';
+import { displayName } from '../utils/format';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useAuth } from '../contexts/AuthContext';
@@ -63,7 +64,7 @@ ${attempt.transcript}`)
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
             <div style={{ fontWeight:600, fontSize:14, color:'var(--text,#111)' }}>
-              👤 {user.username || '—'} <span style={{ fontSize:12, fontWeight:400, color:'var(--text3,#888)' }}>{user.email}</span>
+              👤 {displayName(user)} <span style={{ fontSize:12, fontWeight:400, color:'var(--text3,#888)' }}>{user.username ? `@${user.username} · ` : ''}{user.email}</span>
             </div>
             <div style={{ marginLeft:'auto', display:'flex', gap:8, flexWrap:'wrap' }}>
               {attempt.transcript && <button type="button" className="btn btn-ghost btn-sm" onClick={copyTranscript}>📋 Copy transcript</button>}
@@ -392,6 +393,9 @@ export default function Speaking() {
   const [materials, setMaterials] = useState([]);
   const [search, setSearch] = useState('');
   const [partFilter, setPartFilter] = useState('');
+  // false: the questions students see · true: the hidden ones ("Ẩn" / "Ẩn
+  // tất cả" / unticked "Hiển thị"), so one can be shown again
+  const [showHidden, setShowHidden] = useState(false);
   const [editQuestion, setEditQuestion] = useState(null);
   const [showQModal, setShowQModal] = useState(false);
   const [editMaterial, setEditMaterial] = useState(null);
@@ -408,7 +412,16 @@ export default function Speaking() {
   const [gradingId, setGradingId] = useState(null); // SpeakingAttempt id open in ReviewGradeModal
   const histLoaded = useRef(false);
 
-  const loadQ = () => apiFetch('/admin/speaking/questions').then(d => setQuestions(d.questions || [])).catch(e => toast(e.message, 'error'));
+  const loadQ = (hidden = showHidden) => apiFetch(`/admin/speaking/questions${hidden ? '?hidden=1' : ''}`).then(d => setQuestions(d.questions || [])).catch(e => toast(e.message, 'error'));
+  const switchHidden = (v) => { setShowHidden(v); setQuestions([]); loadQ(v); };
+
+  async function unhideQ(q) {
+    try {
+      await apiFetch(`/admin/speaking/questions/${q._id}`, { method: 'PUT', body: JSON.stringify({ isActive: true }) });
+      toast('Đã hiện lại câu hỏi');
+      setQuestions(a => a.filter(x => x._id !== q._id));
+    } catch (e) { toast(e.message, 'error'); }
+  }
   const loadM = () => apiFetch('/admin/speaking/materials').then(d => setMaterials(d.materials || [])).catch(e => toast(e.message, 'error'));
 
   const loadHistory = async (page = 1) => {
@@ -532,7 +545,7 @@ export default function Speaking() {
   return (
     <>
       {(showQModal || editQuestion) && (
-        <QuestionModal key={editQuestion?._id ?? 'new'} question={editQuestion} onClose={() => { setShowQModal(false); setEditQuestion(null); }} onSaved={loadQ} />
+        <QuestionModal key={editQuestion?._id ?? 'new'} question={editQuestion} onClose={() => { setShowQModal(false); setEditQuestion(null); }} onSaved={() => loadQ()} />
       )}
       {(showMModal || editMaterial) && (
         <MaterialModal key={editMaterial?._id ?? 'new'} material={editMaterial} onClose={() => { setShowMModal(false); setEditMaterial(null); }} onSaved={loadM} />
@@ -548,7 +561,7 @@ export default function Speaking() {
 
       <div className="section-header">
         <h2 className="section-title">Speaking forecast</h2>
-        {tab === 'questions' && (
+        {tab === 'questions' && !showHidden && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button className="btn btn-ghost" onClick={() => navigate('/speaking/import')}>📥 Import đề</button>
             {isAdmin && (
@@ -583,6 +596,13 @@ export default function Speaking() {
             {PARTS.map(p => <option key={p} value={String(p)}>Part {p}</option>)}
           </select>
         )}
+        {tab === 'questions' && (
+          <select className="form-input" value={showHidden ? 'hidden' : 'shown'} onChange={e => switchHidden(e.target.value === 'hidden')}
+            style={{ width: 150 }} aria-label="Câu đang hiện / đã ẩn">
+            <option value="shown">Đang hiển thị</option>
+            <option value="hidden">🙈 Đã ẩn</option>
+          </select>
+        )}
         {tab !== 'history' ? (
           <input className="form-input search-input" placeholder={tab === 'questions' ? 'Lọc topic, câu hỏi...' : 'Tìm tiêu đề, chủ đề...'}
             value={search} onChange={e => setSearch(e.target.value)} style={{ maxWidth: 280 }} />
@@ -605,7 +625,7 @@ export default function Speaking() {
             </thead>
             <tbody>
               {filteredQ.length === 0
-                ? <tr><td colSpan={6} className="table-empty">Không có câu hỏi</td></tr>
+                ? <tr><td colSpan={6} className="table-empty">{showHidden ? 'Không có câu hỏi nào đang ẩn' : 'Không có câu hỏi'}</td></tr>
                 : filteredQ.map(q => (
                   <tr key={q._id}>
                     <td><span className="badge badge-blue">Part {q.part}</span></td>
@@ -617,8 +637,9 @@ export default function Speaking() {
                     <td style={{ fontSize: 12 }}>{formatDate(q.createdAt).split(' ')[0]}</td>
                     <td>
                       <div className="row-actions">
+                        {showHidden && <button className="btn btn-ghost btn-sm" onClick={() => unhideQ(q)} title="Học sinh lại thấy câu này">👁 Hiện lại</button>}
                         <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setEditQuestion(q)} title="Sửa">✏️</button>
-                        {isAdmin && <button className="btn btn-danger btn-sm btn-icon" onClick={() => delQ(q._id, q.question)}>🗑</button>}
+                        {isAdmin && !showHidden && <button className="btn btn-danger btn-sm btn-icon" onClick={() => delQ(q._id, q.question)}>🗑</button>}
                       </div>
                     </td>
                   </tr>
@@ -689,8 +710,8 @@ export default function Speaking() {
                       return (
                         <tr key={a._id} style={{ cursor:'pointer' }} onClick={() => openAttempt(a._id)}>
                           <td>
-                            <div style={{ fontWeight:600, fontSize:13 }}>{user.username || '—'}</div>
-                            <div style={{ fontSize:11, color:'var(--text3,#888)' }}>{user.email}</div>
+                            <div style={{ fontWeight:600, fontSize:13 }}>{displayName(user)}</div>
+                            <div style={{ fontSize:11, color:'var(--text3,#888)' }}>{user.username ? `@${user.username}` : user.email}</div>
                           </td>
                           <td><span className="badge badge-blue">Part {a.part}</span></td>
                           <td style={{ fontSize:12, color:'var(--text2,#555)', maxWidth:100, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{a.topic || '—'}</td>

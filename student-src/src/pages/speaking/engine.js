@@ -4288,9 +4288,13 @@ function setTopicFilter(t, el) {
   loadMaterials();
 }
 
+// Clicking two filter chips quickly: the slower (older) answer used to land
+// last and show the wrong quarter/topic's documents under the active chips.
+let _materialsSeq = 0;
 async function loadMaterials() {
   const list = document.getElementById('materials-list');
   if (!list) return;
+  const seq = ++_materialsSeq;
   list.innerHTML = '<div class="spinner"></div>';
 
   const { quarter, topic } = state.materialFilter;
@@ -4301,6 +4305,7 @@ async function loadMaterials() {
 
   try {
     const data      = await apiFetch(`/api/speaking/materials${qs}`);
+    if (seq !== _materialsSeq) return;
     const materials = data.materials || [];
 
     if (!materials.length) {
@@ -4322,6 +4327,7 @@ async function loadMaterials() {
       list.appendChild(card);
     });
   } catch (e) {
+    if (seq !== _materialsSeq) return;
     list.innerHTML = '<div class="materials-empty">Lỗi tải tài liệu.</div>';
     console.error('loadMaterials:', e);
   }

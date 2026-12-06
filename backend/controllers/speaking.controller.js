@@ -84,7 +84,7 @@ exports.analyze = catchAsync(async (req, res) => {
   if (![1, 2, 3].includes(partNum)) {
     return res.status(400).json({ success: false, message: 'Part không hợp lệ' });
   }
-  const questionText = question || 'General speaking practice';
+  const questionText = (typeof question === 'string' && question.trim()) || 'General speaking practice';
 
   // Optional: the student's real recording (multipart 'audio' field) — lets
   // Gemini grade Pronunciation from what it actually hears instead of a
@@ -199,7 +199,7 @@ exports.analyze = catchAsync(async (req, res) => {
 async function analyzeSession(req, res, audioClips) {
   const { question, topic, part, duration, sessionQuestionIds, answeredQuestionIds } = req.body;
   const partNum = [1, 2, 3].includes(Number(part)) ? Number(part) : 1;
-  const questionText = question || 'Speaking session';
+  const questionText = (typeof question === 'string' && question.trim()) || 'Speaking session';
   const durationSec = Number(duration) || 0;
   // Mock test step: the attempt must survive even when nothing was said
   // (the mock advances with its id; the teacher can still grade by ear).
@@ -288,7 +288,7 @@ exports.clip = catchAsync(async (req, res) => {
 exports.mockSubmit = catchAsync(async (req, res) => {
   const { transcript, question, questionId, topic, part, duration } = req.body || {};
   const partNum = [1, 2, 3].includes(Number(part)) ? Number(part) : 2;
-  const questionText = question || 'IELTS Speaking mock';
+  const questionText = (typeof question === 'string' && question.trim()) || 'IELTS Speaking mock';
   const cleanTranscript = typeof transcript === 'string' ? transcript.trim() : '';
 
   const attemptId = await speakingService.createPendingAttempt(req.user._id, {
@@ -335,7 +335,7 @@ exports.mockSubmit = catchAsync(async (req, res) => {
 // — see speakingService.getSampleAnswer for the cache-aside logic.
 exports.sampleAnswer = catchAsync(async (req, res) => {
   const { questionId, question, part, cueCard } = req.body;
-  if (!question || !question.trim()) {
+  if (typeof question !== 'string' || !question.trim()) {
     return res.status(400).json({ success: false, message: 'Thiếu câu hỏi' });
   }
 
@@ -345,7 +345,7 @@ exports.sampleAnswer = catchAsync(async (req, res) => {
   }
 
   try {
-    const data = await speakingService.getSampleAnswer(questionId || null, question.trim(), partNum, cueCard || '');
+    const data = await speakingService.getSampleAnswer(questionId || null, question.trim(), partNum, typeof cueCard === 'string' ? cueCard : '');
     res.json({ success: true, sampleAnswer: data.sampleAnswer });
   } catch (aiErr) {
     console.error('[Speaking] sampleAnswer Gemini error:', aiErr.message);
@@ -363,7 +363,7 @@ exports.sampleAnswer = catchAsync(async (req, res) => {
 // cache-aside logic (never returns the sample-answer text itself).
 exports.hints = catchAsync(async (req, res) => {
   const { questionId, question, part, cueCard } = req.body;
-  if (!question || !question.trim()) {
+  if (typeof question !== 'string' || !question.trim()) {
     return res.status(400).json({ success: false, message: 'Thiếu câu hỏi' });
   }
 
@@ -373,7 +373,7 @@ exports.hints = catchAsync(async (req, res) => {
   }
 
   try {
-    const data = await speakingService.getSpeakingHints(questionId || null, question.trim(), partNum, cueCard || '');
+    const data = await speakingService.getSpeakingHints(questionId || null, question.trim(), partNum, typeof cueCard === 'string' ? cueCard : '');
     res.json({ success: true, hints: data.hints });
   } catch (aiErr) {
     console.error('[Speaking] hints Gemini error:', aiErr.message);
@@ -391,7 +391,7 @@ exports.hints = catchAsync(async (req, res) => {
 // recording, only to the ones a student actually wants to see improved.
 exports.improveAnswer = catchAsync(async (req, res) => {
   const { question, part, transcript } = req.body;
-  if (!transcript || !transcript.trim()) {
+  if (typeof transcript !== 'string' || !transcript.trim()) {
     return res.status(400).json({ success: false, message: 'Transcript trống' });
   }
 
@@ -401,7 +401,7 @@ exports.improveAnswer = catchAsync(async (req, res) => {
   }
 
   try {
-    const data = await speakingService.getImprovedAnswer(question || 'General speaking practice', partNum, transcript.trim());
+    const data = await speakingService.getImprovedAnswer((typeof question === 'string' && question.trim()) || 'General speaking practice', partNum, transcript.trim());
     res.json({ success: true, improvedAnswer: data.improvedAnswer });
   } catch (aiErr) {
     console.error('[Speaking] improveAnswer Gemini error:', aiErr.message);

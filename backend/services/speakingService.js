@@ -38,8 +38,7 @@ const SPEAKING_GROUPS = [
 // added before someone assigns it a group still shows up rather than
 // silently disappearing from the grouped view).
 async function listTopics(part) {
-  const filter = { isActive: true };
-  if (part && part !== 'all') filter.part = Number(part);
+  const filter = applyPartFilter({ isActive: true }, part);
   const topics = await SpeakingQuestion.distinct('topic', filter);
   topics.sort();
 
@@ -75,10 +74,34 @@ async function listTopics(part) {
 // listing paths were ever a leak.
 const LISTING_EXCLUDED_FIELDS = '-sampleAnswer -hints';
 
+// ?part= from the query string: 1/2/3, or absent/'all' (no filter). Anything
+// else (?part=abc) matches nothing — Number('abc') used to reach Mongo as
+// NaN and 500 the topic list, the question list and "Câu ngẫu nhiên".
+function applyPartFilter(filter, part) {
+  if (part == null || part === '' || part === 'all') return filter;
+  const n = Number(part);
+  filter.part = [1, 2, 3].includes(n) ? n : -1;
+  return filter;
+}
+
+// What the client sends with an answer, made safe to store: a malformed
+// duration ("abc") or questionId used to fail the attempt's save — the
+// student still got a band, but nothing reached History or homework, and the
+// mock test's Speaking step got attemptId null and could not move on.
+function cleanDuration(d) {
+  const n = Number(d);
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 24 * 3600) : 0;
+}
+function cleanQuestionId(id) {
+  if (!id || !mongoose.isValidObjectId(id)) return null;
+  return String(new mongoose.Types.ObjectId(String(id))) === String(id) ? id : null;
+}
+const asText = (v) => (typeof v === 'string' ? v : '');
+
 async function getRandomQuestion({ topic, part }) {
   const filter = { isActive: true };
   if (topic && topic !== 'all') filter.topic = topic;
-  if (part && part !== 'all') filter.part = Number(part);
+  applyPartFilter(filter, part);
 
   const count = await SpeakingQuestion.countDocuments(filter);
   if (count === 0) return null;
@@ -191,7 +214,7 @@ function cleanSessionIds(sessionQuestionIds, answeredQuestionIds) {
 async function listQuestions({ topic, part, group, userId }) {
   const filter = { isActive: true };
   if (topic && topic !== 'all') filter.topic = topic;
-  if (part && part !== 'all') filter.part = Number(part);
+  applyPartFilter(filter, part);
   if (group && group !== 'all') filter.group = group;
   const questions = await SpeakingQuestion.find(filter).select(LISTING_EXCLUDED_FIELDS).sort({ part: 1, topic: 1, _id: 1 }).lean();
 
@@ -571,7 +594,10 @@ function _attachSessionReview(fb, session, rawAnswers, rawSummary, heard) {
 // The same generation call also returns `vocab` (see buildSampleAnswerPrompt)
 // — cached alongside the sample so getSpeakingHints below never needs its
 // own separate AI call.
-async function getSampleAnswer(questionId, questionText, partNum, cueCard) {
+async function getSampleAnswer(questionIdIn, questionText, partNum, cueCard) {
+  // A malformed id is just "no cached copy" — it used to throw a CastError
+  // that the controller reported as "AI không thể tạo câu trả lời mẫu".
+  const questionId = cleanQuestionId(questionIdIn);
   if (questionId) {
     const cached = await SpeakingQuestion.findById(questionId).select('sampleAnswer').lean();
     if (cached?.sampleAnswer) return { sampleAnswer: cached.sampleAnswer };
@@ -611,7 +637,8 @@ async function getImprovedAnswer(questionText, partNum, transcript) {
 // button too. A question whose sampleAnswer was cached before vocab
 // existed on this schema self-heals here (one extra generation, then
 // cached forever), same pattern as authService's createdAt self-heal.
-async function getSpeakingHints(questionId, questionText, partNum, cueCard) {
+async function getSpeakingHints(questionIdIn, questionText, partNum, cueCard) {
+  const questionId = cleanQuestionId(questionIdIn); // see getSampleAnswer
   let cached = null;
   if (questionId) {
     cached = await SpeakingQuestion.findById(questionId).select('sampleAnswer hints').lean();
@@ -709,16 +736,16 @@ async function saveAttempt(user, { questionId, topic, part, questionText, transc
   try {
     const attempt = new SpeakingAttempt({
       userId: user._id,
-      questionId: questionId || null,
+      questionId: cleanQuestionId(questionId),
       ...cleanSessionIds(sessionQuestionIds, answeredQuestionIds),
       ...(source ? { source } : {}),
       ...(audioUrl ? { audioUrl } : {}),
       ...(audioClips && audioClips.length ? { audioClips } : {}),
-      topic: topic || '',
+      topic: asText(topic),
       part,
-      question: questionText,
-      transcript,
-      duration: duration || 0,
+      question: asText(questionText),
+      transcript: asText(transcript),
+      duration: cleanDuration(duration),
       status: 'analyzed',
       aiFeedback: mapFeedbackToAiFeedback(feedback)
     });
@@ -852,15 +879,15 @@ async function createPendingAttempt(userId, { questionId, topic, part, questionT
   try {
     const attempt = new SpeakingAttempt({
       userId,
-      questionId: questionId || null,
+      questionId: cleanQuestionId(questionId),
       ...cleanSessionIds(sessionQuestionIds, answeredQuestionIds),
       ...(audioClips && audioClips.length ? { audioClips } : {}),
       ...(sessionAnswers && sessionAnswers.length ? { sessionAnswers } : {}),
-      topic: topic || '',
+      topic: asText(topic),
       part,
-      question: questionText,
-      transcript,
-      duration: duration || 0,
+      question: asText(questionText),
+      transcript: asText(transcript),
+      duration: cleanDuration(duration),
       status: 'pending'
     });
     await attempt.save();
