@@ -537,3 +537,15 @@ Actual Mocktest 23/24/27). Thiếu: 10, 11, 12, 13, 14, 18, 19.
 - **Quýt 13 xong**: 12 bài mới (bật, ảnh bìa CC0/PD `web/volcam13/covers.json`), đề full Quýt 13 - Test 1…4 bật. pw_mini 12/12, pw_full_tests 4/4.
   Sửa chữ nguồn ghi ở đầu từng spec. Kiểm từng bước: vr_build (key/trích dẫn/→ đáp án) → pw_mini → import → covers → `--activate` → vr_tests → pw_full_tests.
 - Mạng nhà: DNS cục bộ từ chối SRV/A của Atlas → chạy script với preload đổi DNS sang 8.8.8.8 (scratch `dnsfix.js`, `NODE_OPTIONS=-r …`).
+
+## Bài lẻ thầy gửi ảnh — 2026-12-04
+Thầy gửi ảnh 4 bài: "seed luôn …, bài nào trùng với trên web thì không lấy thêm". Chống trùng bằng dump mới (`dump_reading.js`,
+618 bài; DNS cục bộ hay làm rớt kết nối → preload `dns.setServers(['8.8.8.8'])` qua `NODE_OPTIONS=-r …`).
+- **Đã có, bỏ qua** (cùng bài đọc + cùng câu hỏi + cùng key): "A new look for Talbot Park" (Vol 5 - Test 8 P2),
+  "200 Years of Australian Landscapes at the Royal Academy in London" (Vol 9 - Test 8 P3).
+- **Mới, đã bật** (`specs/volx/romanriver.*` = t5p1, `specs/volx/brassicas.*` = t6p1; tags `extra-reported`, P1 Q1–13, ảnh bìa CC0/PD
+  `web/volx/covers3.json`): "A river reveals its Roman past" và "Brassicas". Ảnh không có key, mạng cũng không → key tự làm theo bài,
+  soát từng câu. Brassicas: ảnh trang 1 có câu chèn sai ("…stem, was known in late-nineteenth-century Germany. Brussels sprouts … mid-
+  nineteenth century.") rồi trang 2 bắt đầu giữa câu "fifteenth-century northern Europe…" → nối lại theo nguồn gốc của bài (Oxford
+  Plants 400 "Brassica oleracea": kohlrabi do Mattioli mô tả 1554) — ghi ở đầu spec. `vr_build.js` nay nhận `spec.tags`.
+  Kiểm: vr_build 0 cảnh báo, pw_mini 2/2, pw_admin 2/2, pw_grade 2/2 100%.

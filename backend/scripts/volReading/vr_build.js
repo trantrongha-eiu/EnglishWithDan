@@ -102,7 +102,7 @@ function build(specPath) {
   const start = spec.start || { 1: 1, 2: 14, 3: 27 }[P];
   const end = Math.max(...nums);
   const doc = { title: spec.title, category: cat, content, questionGroups: groups, questions: [], questionRange: { start, end },
-    difficulty: 'medium', tags: spec.book ? ['cambridge', `cam-${spec.book}`] : [`vol-${spec.vol}`, 'vol-original-exams'], isActive: false, isActualTest: true, thumbnailUrl: '' };
+    difficulty: 'medium', tags: spec.tags || (spec.book ? ['cambridge', `cam-${spec.book}`] : [`vol-${spec.vol}`, 'vol-original-exams']), isActive: false, isActualTest: true, thumbnailUrl: '' };
   // Cambridge books (spec.book, vol "camN"): the bài lẻ card shows Passage.source "Cam N - Test M" (renameCamReadingTests.js)
   if (spec.book) doc.source = `Quýt ${spec.book} - Test ${spec.test}`; // the "Cam N" label became "Quýt N" on 2026-11-26
 

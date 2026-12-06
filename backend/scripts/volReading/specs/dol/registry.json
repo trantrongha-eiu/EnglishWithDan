@@ -1,0 +1,92 @@
+{
+ "68942bfa1e013f6871e8dba4": {
+  "slug": "space-clean-up",
+  "test": 1,
+  "src": "RT2025_R5_P3",
+  "title": "Space clean-up"
+ },
+ "68a5404d3b27054ce2b4a3c4": {
+  "slug": "sleeping-on-the-job",
+  "test": 2,
+  "src": "RT2025_R20_P1",
+  "title": "Sleeping on the Job"
+ },
+ "6aca2edc7fde5b538ee37cb8": {
+  "slug": "the-sense-of-flavour",
+  "test": 3,
+  "src": "RT2026Q4_R1_P1",
+  "title": "The Sense of Flavour"
+ },
+ "6acb6ef692c7456722884928": {
+  "slug": "rewilding",
+  "test": 4,
+  "src": "RT2026Q4_R4_P3",
+  "title": "REWILDING"
+ },
+ "6aca25aa7fde5b538ee37c04": {
+  "slug": "seaweeds-of-new-zealand",
+  "test": 5,
+  "src": "RT2026Q3_R4_P2",
+  "title": "Seaweeds of New Zealand"
+ },
+ "6ae5c42d8095e53576d72d77": {
+  "slug": "fungi-new-sustainable-alternatives",
+  "test": 6,
+  "src": "FC2026Q3_R1_P1",
+  "title": "Fungi: new sustainable alternatives"
+ },
+ "6ae70c638095e53576d742ea": {
+  "slug": "the-changing-face-of-farming-in-the-cant",
+  "test": 7,
+  "src": "FC2026Q4_R1_P2",
+  "title": "The Changing Face of Farming in the Canterbury Region of New Zealand"
+ },
+ "6ae5dd568095e53576d72f62": {
+  "slug": "manage-your-energy-not-your-time",
+  "test": 8,
+  "src": "FC2026Q3_R1_P3",
+  "title": "Manage Your Energy, Not Your Time"
+ },
+ "6ae5e040e6ea195e5e525e58": {
+  "slug": "james-hargreaves-and-the-spinning-jenny",
+  "test": 9,
+  "src": "FC2026Q3_R2_P1",
+  "title": "James Hargreaves and the Spinning Jenny"
+ },
+ "6ae6d6798095e53576d73dd1": {
+  "slug": "building-a-new-future",
+  "test": 10,
+  "src": "FC2026Q3_R4_P1",
+  "title": "Building a New Future"
+ },
+ "6ae5dc788095e53576d72f4c": {
+  "slug": "a-great-leap-forward",
+  "test": 11,
+  "src": "FC2026Q3_R1_P2",
+  "title": "A great leap forward"
+ },
+ "6ae6d3961b7eee6ac215efe6": {
+  "slug": "keeping-an-eye-on-shoppers",
+  "test": 12,
+  "src": "FC2026Q3_R2_P2",
+  "title": "Keeping an eye on shoppers"
+ },
+ "6aca19f77ddec702488683e0": {
+  "slug": "mark-strizic-a-career-of-an-australian-p",
+  "test": 13,
+  "src": "RT2026Q3_R1_P3",
+  "title": "Mark Strizic: A career of an Australian photographer"
+ },
+ "6acb71289d26b43a87a5c288": {
+  "slug": "sign-baby-sign",
+  "test": 14,
+  "src": "RT2026Q4_R5_P3",
+  "title": "Sign, baby, sign!"
+ },
+ "6a45c6661c62266205343e1d": {
+  "slug": "war-of-the-plants",
+  "test": 15,
+  "src": "RT2026Q2_R1_P2",
+  "title": "War of the Plants"
+ }
+}
