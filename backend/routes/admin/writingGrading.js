@@ -71,12 +71,19 @@ router.post('/writing-attempts/:id/ai-grade', auth, teacherOnly, aiGradeLimiter,
 // PUT /api/admin/writing-attempts/:id/confirm-grade
 router.put('/writing-attempts/:id/confirm-grade', auth, teacherOnly, async (req, res) => {
   try {
-    const { task1, task2, overallBand, adminNote } = req.body;
+    const { task1, task2, adminNote } = req.body;
+    // The band lands in the student's e-mail (HTML) and every history view:
+    // a real IELTS band only (0–9, steps of 0.5), never free text.
+    const overallBand = Number(req.body.overallBand);
+    if (req.body.overallBand === '' || req.body.overallBand == null || !Number.isFinite(overallBand)
+      || overallBand < 0 || overallBand > 9 || Math.round(overallBand * 2) !== overallBand * 2) {
+      return res.status(400).json({ success: false, message: 'Band tổng phải từ 0 đến 9 (bước 0.5)' });
+    }
     const confirmedBy = req.user.username || req.user._id.toString();
     const confirmedAt = new Date();
 
     const attempt = await WritingAttempt.findByIdAndUpdate(req.params.id, {
-      grading: { task1, task2, overallBand, adminNote: adminNote || '', confirmedAt, confirmedBy },
+      grading: { task1, task2, overallBand, adminNote: String(adminNote || ''), confirmedAt, confirmedBy },
       gradingStatus: 'confirmed',
       feedbackRead: false
     }, { returnDocument: 'before' }); // get the original to read userId + examName
@@ -134,7 +141,7 @@ router.put('/writing-attempts/:id/confirm-grade', auth, teacherOnly, async (req,
     </div>` : ''}
 
     <div style="text-align:center;margin-top:8px">
-      <a href="${frontendUrl}/writing.html"
+      <a href="${frontendUrl}/app/writing"
         style="display:inline-block;background:#e53935;color:#fff;text-decoration:none;padding:12px 32px;border-radius:10px;font-size:14px;font-weight:700">
         📋 Xem bài làm & Feedback chi tiết
       </a>

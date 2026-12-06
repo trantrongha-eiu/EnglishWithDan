@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
@@ -44,7 +44,16 @@ export default function WritingGrades() {
   const [statusFilter, setStatusFilter]   = useState('');
   const [typeFilter, setTypeFilter]       = useState('');
   const [rewriteFilter, setRewriteFilter] = useState('');
+  // What the box shows vs. what the list is filtered by: the list follows
+  // 350 ms after the last keystroke (it used to fetch on every letter, and
+  // a slow early answer could land after a later one and show stale rows).
+  const [searchInput, setSearchInput]     = useState('');
   const [search, setSearch]               = useState('');
+  const loadSeq = useRef(0);
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput.trim()), 350);
+    return () => clearTimeout(t);
+  }, [searchInput]);
   const [selectedId, setSelectedId]       = useState(null);
   const [searchParams, setSearchParams]   = useSearchParams();
   // Deep link from Dashboard's "Bài nộp gần nhất" table (and anywhere else
@@ -71,8 +80,10 @@ export default function WritingGrades() {
     if (statusFilter) params.set('status', statusFilter);
     if (typeFilter) params.set('type', typeFilter);
     if (rewriteFilter) params.set('rewrite', rewriteFilter);
+    const seq = ++loadSeq.current;
     return apiFetch(`/admin/writing-history?${params}`)
       .then(d => {
+        if (seq !== loadSeq.current) return; // a newer filter/page is loading
         const t = d.total || 0;
         setTotal(t);
         // Deleting/confirming the last row on the last page (or narrowing a
@@ -83,8 +94,8 @@ export default function WritingGrades() {
         if (p > maxPage) { setPage(maxPage); return; }
         setAttempts(d.attempts || []);
       })
-      .catch(e => toast(e.message, 'error'))
-      .finally(() => setLoading(false));
+      .catch(e => { if (seq === loadSeq.current) toast(e.message, 'error'); })
+      .finally(() => { if (seq === loadSeq.current) setLoading(false); });
   }
 
   function loadCounts() {
@@ -132,6 +143,7 @@ export default function WritingGrades() {
   const pending = counts.pending || 0;
   const aiDone  = counts.ai_done || 0;
   const rewritePending = counts.rewritePending || 0;
+  const disqualified = counts.disqualified || 0;
 
   return (
     <>
@@ -149,6 +161,7 @@ export default function WritingGrades() {
             {aiDone > 0 && <span style={{ color: 'var(--blue)' }}>{aiDone} AI đã chấm, chờ xác nhận</span>}
             {pending === 0 && aiDone === 0 && <span>Tất cả đã xác nhận ✓</span>}
             {rewritePending > 0 && <span style={{ color: 'var(--yellow, #d97706)' }}>{(pending || aiDone) ? ' · ' : ''}{rewritePending} bài chưa viết lại</span>}
+            {disqualified > 0 && <span style={{ color: 'var(--text3)' }}> · {disqualified} bài bị huỷ (vi phạm, không cần chấm)</span>}
           </div>
         </div>
         <button className="btn btn-ghost btn-sm" onClick={refresh} disabled={loading}>
@@ -158,12 +171,13 @@ export default function WritingGrades() {
 
       <div className="filter-bar" style={{ marginBottom: 16, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <input className="form-input search-input" placeholder="Tìm học sinh, tên đề..."
-          value={search} onChange={e => setSearch(e.target.value)} style={{ maxWidth: 260 }} />
+          value={searchInput} onChange={e => setSearchInput(e.target.value)} style={{ maxWidth: 260 }} />
         <select className="form-input" value={statusFilter} onChange={e => setStatusFilter(e.target.value)} style={{ width: 180 }}>
           <option value="">Tất cả trạng thái</option>
           <option value="pending">⏳ Chờ chấm</option>
           <option value="ai_done">🤖 AI đã chấm</option>
           <option value="confirmed">✅ Đã xác nhận</option>
+          <option value="disqualified">🚫 Bị huỷ (vi phạm)</option>
         </select>
         <select className="form-input" value={typeFilter} onChange={e => setTypeFilter(e.target.value)} style={{ width: 160 }}>
           <option value="">Tất cả loại</option>
@@ -219,7 +233,11 @@ export default function WritingGrades() {
                       <td>{isPracticeT2 ? dash : wcBadge(a.wordCount1, 150)}</td>
                       <td>{isPracticeT1 ? dash : wcBadge(a.wordCount2, 250)}</td>
                       <td>{bandBadge(a.grading?.overallBand)}</td>
-                      <td><span className={`badge ${st.cls}`}><span className="dot" />{st.label}</span></td>
+                      <td>
+                        {a.status === 'disqualified'
+                          ? <span className="badge badge-gray" title="Test Simulation bị huỷ vì vi phạm — bài được giữ để xem, không cần chấm">🚫 Bị huỷ</span>
+                          : <span className={`badge ${st.cls}`}><span className="dot" />{st.label}</span>}
+                      </td>
                       <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
                         {a.gradingStatus !== 'confirmed'
                           ? dash

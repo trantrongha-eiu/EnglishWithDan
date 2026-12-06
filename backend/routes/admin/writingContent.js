@@ -13,7 +13,7 @@ const WritingTask1   = require('../../models/WritingTask1');
 const WritingTask2   = require('../../models/WritingTask2');
 const WritingAttempt = require('../../models/WritingAttempt');
 const { REWRITE_CUTOFF } = require('../../services/writingService');
-const { REAL_ATTEMPT } = require('../../services/attemptVisibility');
+const { REAL_ATTEMPT, COUNTABLE_ATTEMPT } = require('../../services/attemptVisibility');
 const { isValidCoverUrl } = require('../../utils/cardThumbnail');
 
 const router = express.Router();
@@ -109,7 +109,14 @@ router.get('/writing-history', auth, teacherOnly, async (req, res) => {
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 30));
     // Simulation placeholders (started, never submitted) aren't essays to grade.
     const and = [REAL_ATTEMPT];
-    if (status) and.push({ gradingStatus: status });
+    // A run the proctor voided ('disqualified') keeps the essay for the
+    // teacher to read, but it is never graded (cron/writingAutoGrade skips
+    // it) — so it sat under "Chờ chấm" forever. It has its own filter now.
+    if (status === 'disqualified') and.push({ status: 'disqualified' });
+    else if (['pending', 'ai_done', 'confirmed'].includes(status)) {
+      and.push({ gradingStatus: status });
+      if (status !== 'confirmed') and.push({ status: { $ne: 'disqualified' } });
+    }
     // Rewrite-monitoring filter: 'pending' = confirmed essay (from the
     // cutoff onward) the student hasn't rewritten yet; 'done' = rewritten.
     if (rewrite === 'pending') and.push({ gradingStatus: 'confirmed', 'grading.confirmedAt': { $gte: REWRITE_CUTOFF }, 'rewrite.done': { $ne: true } });
@@ -158,11 +165,13 @@ router.get('/writing-history', auth, teacherOnly, async (req, res) => {
 // counting it showed "N chờ chấm" while the Chờ chấm filter listed nothing.
 router.get('/writing-history/counts', auth, teacherOnly, async (req, res) => {
   try {
-    const [rows, rewritePending] = await Promise.all([
-      WritingAttempt.aggregate([{ $match: REAL_ATTEMPT }, { $group: { _id: '$gradingStatus', count: { $sum: 1 } } }]),
-      WritingAttempt.countDocuments({ $and: [REAL_ATTEMPT, { gradingStatus: 'confirmed', 'grading.confirmedAt': { $gte: REWRITE_CUTOFF }, 'rewrite.done': { $ne: true } }] }),
+    const [rows, rewritePending, disqualified] = await Promise.all([
+      // COUNTABLE_ATTEMPT: voided (disqualified) runs are not "waiting to be graded"
+      WritingAttempt.aggregate([{ $match: COUNTABLE_ATTEMPT }, { $group: { _id: '$gradingStatus', count: { $sum: 1 } } }]),
+      WritingAttempt.countDocuments({ $and: [COUNTABLE_ATTEMPT, { gradingStatus: 'confirmed', 'grading.confirmedAt': { $gte: REWRITE_CUTOFF }, 'rewrite.done': { $ne: true } }] }),
+      WritingAttempt.countDocuments({ status: 'disqualified' }),
     ]);
-    const counts = { pending: 0, ai_done: 0, confirmed: 0, rewritePending };
+    const counts = { pending: 0, ai_done: 0, confirmed: 0, rewritePending, disqualified };
     rows.forEach(r => { if (r._id in counts) counts[r._id] = r.count; });
     res.json({ success: true, counts });
   } catch (err) {

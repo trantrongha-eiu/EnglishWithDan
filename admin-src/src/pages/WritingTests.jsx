@@ -563,7 +563,7 @@ export default function WritingTests() {
   const loadT2 = () => apiFetch('/admin/writing-task2').then(d => setTask2(d.tasks || [])).catch(e => toast(e.message, 'error'));
 
   function copyPracticeLink(taskType, id) {
-    const url = `${FRONTEND_URL}/writing.html?taskType=${taskType}&taskId=${id}`;
+    const url = `${FRONTEND_URL}/app/writing?taskType=${taskType}&taskId=${id}`;
     navigator.clipboard.writeText(url)
       .then(() => toast('Đã copy link chia sẻ ✓'))
       .catch(() => toast(`Link: ${url}`, 'info'));
@@ -738,7 +738,7 @@ export default function WritingTests() {
       {tab === 'exams' && (
         <>
           <div style={{ fontSize: 13, color: 'var(--text2)', background: 'var(--surface2)', borderRadius: 8, padding: '10px 14px', marginBottom: 14, lineHeight: 1.6 }}>
-            <strong>Đề thi Writing</strong> là container gắn với access key. Mỗi lần thi, hệ thống tự ghép 1 prompt Task 1 + 1 prompt Task 2 ngẫu nhiên từ pool. Cần ít nhất 1 đề đang kích hoạt để học sinh có thể bắt đầu.
+            <strong>Đề thi Writing</strong>: mỗi lần thi, hệ thống ghép ngẫu nhiên 1 prompt Task 1 + 1 prompt Task 2 từ pool. Cần ít nhất 1 đề đang kích hoạt để học sinh có thể bắt đầu. Đề <strong>🧩 Tự ghép</strong> (tạo ở Lớp học → giao bài) luôn ra đúng cặp Task 1 + Task 2 đã chọn và chỉ dùng cho bài tập của lớp — ẩn đề này không làm hỏng link bài tập đã giao.
           </div>
           <ListFilterBar list={examsList} searchPlaceholder="Tìm tên đề..." />
           <div className="table-wrap">
@@ -749,7 +749,10 @@ export default function WritingTests() {
                   ? <tr><td colSpan={5} className="table-empty">{exams.length === 0 ? 'Chưa có đề nào – nhấn "+ Thêm đề thi"' : 'Không tìm thấy đề phù hợp'}</td></tr>
                   : examsList.paged.map(ex => (
                     <tr key={ex._id}>
-                      <td><strong>{ex.name}</strong></td>
+                      <td>
+                        <strong>{ex.name}</strong>
+                        {ex.isCustom && <span className="badge badge-blue" style={{ marginLeft: 6, fontSize: 11 }} title="Đề tự ghép của lớp: cặp Task 1 + Task 2 cố định">🧩 Tự ghép</span>}
+                      </td>
                       <td style={{ fontSize: 13 }}>{ex.duration} phút</td>
                       <td>
                         <span className={`badge ${ex.isActive !== false ? 'badge-green' : 'badge-gray'}`}>

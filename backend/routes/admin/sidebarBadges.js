@@ -11,7 +11,7 @@
 const express = require('express');
 const auth = require('../../middleware/auth');
 const { teacherOnly } = require('./_shared');
-const { REAL_ATTEMPT } = require('../../services/attemptVisibility');
+const { COUNTABLE_ATTEMPT } = require('../../services/attemptVisibility');
 
 const User = require('../../models/User');
 const Message = require('../../models/Message');
@@ -61,7 +61,8 @@ router.get('/sidebar-badges', auth, teacherOnly, async (req, res) => {
       // Only the two statuses the badge adds up — it used to group every
       // writing attempt in the collection on each 60s poll.
       WritingAttempt.aggregate([
-        { $match: { ...REAL_ATTEMPT, gradingStatus: { $in: ['pending', 'ai_done'] } } },
+        // COUNTABLE: a voided (disqualified) run is never graded — it kept the badge lit forever
+        { $match: { ...COUNTABLE_ATTEMPT, gradingStatus: { $in: ['pending', 'ai_done'] } } },
         { $group: { _id: '$gradingStatus', count: { $sum: 1 } } },
       ]),
       Message.countDocuments({ toId: req.user._id, isRead: false, deletedBy: { $ne: req.user._id } }),

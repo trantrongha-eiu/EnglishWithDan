@@ -8,6 +8,7 @@
 // the slim version is a safe, output-identical simplification (unlike the
 // grading-logic cases elsewhere, this was incidental over-fetching, not
 // divergent business logic).
+const mongoose = require('mongoose');
 const WritingExam = require('../models/WritingExam');
 const WritingTask1 = require('../models/WritingTask1');
 const WritingTask2 = require('../models/WritingTask2');
@@ -42,6 +43,20 @@ function countWords(s) {
   return String(s || '').trim().split(/\s+/).filter(Boolean).length;
 }
 
+// Request-body hygiene (debug pass 2026-12-06). An essay must never be lost
+// to a junk field: a non-numeric timeTaken used to fail the Number cast and
+// throw away the whole attempt (500), a non-string answer did the same.
+// Answers are capped far above any real essay (~5,000 words).
+const MAX_ANSWER_CHARS = 30000;
+const isId = (v) => v != null && mongoose.isValidObjectId(v);
+function cleanAnswer(v) {
+  return (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, MAX_ANSWER_CHARS);
+}
+function cleanSeconds(v) {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 24 * 3600) : 0;
+}
+
 function buildTask1Snapshot(t1) {
   return t1 ? { imageUrl: t1.imageUrl || '', instructions: t1.instructions || '', prompt: t1.prompt || '' } : {};
 }
@@ -65,7 +80,13 @@ function buildTask2Snapshot(t2) {
 async function startExam(examId, userId, mode = 'practice') {
   if (mode === 'simulation') await examSimulationService.assertNotOnCooldown(userId);
 
-  let exam = examId ? await WritingExam.findOne({ _id: examId, isActive: true }).lean() : null;
+  // A teacher's "đề tự ghép" opens by its id even after it was hidden in
+  // admin Full đề Writing: it is homework-only (never listed to students),
+  // and falling back to the default exam sent the student to a different
+  // pair that never ticked the homework.
+  let exam = isId(examId)
+    ? await WritingExam.findOne({ _id: examId, $or: [{ isActive: true }, { isCustom: true }] }).lean()
+    : null;
   // The no-examId default never lands on a teacher's custom pair ("đề tự ghép").
   const NOT_CUSTOM = { isCustom: { $ne: true } };
   if (!exam) exam = await WritingExam.findOne({ isActive: true, ...NOT_CUSTOM }).sort({ createdAt: -1 }).lean();
@@ -99,14 +120,20 @@ async function startExam(examId, userId, mode = 'practice') {
 // to advance the streak below, same convention as reading/listeningService.
 async function submitExam(user, body) {
   const {
-    examId, task1Id, task2Id, task1Answer = '', task2Answer = '',
-    timeTaken = 0, status = 'completed',
+    examId, task1Id: rawT1Id, task2Id: rawT2Id,
+    timeTaken: rawTimeTaken = 0, status = 'completed',
     // Test Simulation mode only — the placeholder row's _id from
     // startExam(). When present this UPDATES that same in-progress row
     // instead of inserting a second one. Practice/exam mode never sends
     // this, so the branch below is unreachable for them.
     attemptId: simulationAttemptId
   } = body; // wordCount1/2 from the client are ignored — recomputed below
+  if (!isId(examId)) return null;
+  const task1Id = isId(rawT1Id) ? rawT1Id : null;
+  const task2Id = isId(rawT2Id) ? rawT2Id : null;
+  const task1Answer = cleanAnswer(body.task1Answer);
+  const task2Answer = cleanAnswer(body.task2Answer);
+  const timeTaken = cleanSeconds(rawTimeTaken);
   // The client only ever ends an exam as 'completed' or 'timeout'. Anything
   // else ('cancelled', 'in-progress' …) would hide a real essay from every
   // history view (HISTORY_VISIBLE_STATUSES) or leave it looking unsubmitted.
@@ -130,18 +157,23 @@ async function submitExam(user, body) {
 
   let attempt;
   if (simulationAttemptId) {
+    if (!isId(simulationAttemptId)) return null;
     // Atomic claim, same pattern as Reading/Listening's own Simulation
     // submit path — a late strike report flipping status to 'disqualified'
     // right before this lands makes the update match nothing, so a voided
     // run can't still be submitted for a real result.
+    // 'cancelled' is claimable too: a run left via "Thoát" (older clients
+    // cancelled it there) or swept by cron/attemptTimeoutSweep after 2h is
+    // still on the student's device for "Tiếp tục" — refusing it lost the
+    // essay at submit (409). Only 'disqualified' stays final.
     attempt = await WritingAttempt.findOneAndUpdate(
       disqualified
         ? { _id: simulationAttemptId, userId: user._id, ...disqualifiedAnswerFilter() }
-        : { _id: simulationAttemptId, userId: user._id, status: 'in-progress', mode: 'simulation' },
+        : { _id: simulationAttemptId, userId: user._id, status: { $in: ['in-progress', 'cancelled'] }, mode: 'simulation' },
       {
         task1Answer, task2Answer,
         wordCount1: countWords(task1Answer), wordCount2: countWords(task2Answer),
-        timeTaken: Math.max(0, Math.floor(Number(timeTaken))),
+        timeTaken,
         submittedAt: new Date(),
         ...(disqualified
           ? { status: 'disqualified', 'proctor.answersSavedAt': new Date() }
@@ -157,7 +189,7 @@ async function submitExam(user, body) {
       task1Snapshot: buildTask1Snapshot(t1), task2Snapshot: buildTask2Snapshot(t2),
       task1Answer, task2Answer,
       wordCount1: countWords(task1Answer), wordCount2: countWords(task2Answer),
-      timeTaken: Math.max(0, Math.floor(Number(timeTaken))),
+      timeTaken,
       submittedAt: new Date(),
       ...(disqualified
         ? { status: 'disqualified', proctor: { answersSavedAt: new Date() } }
@@ -236,7 +268,7 @@ async function startPracticeSimulation(user, { taskType, taskId }) {
   await examSimulationService.assertNotOnCooldown(user._id);
   const tNum = taskType;
   const Model = tNum === 1 ? WritingTask1 : WritingTask2;
-  const task = taskId ? await Model.findById(taskId).lean() : null;
+  const task = isId(taskId) ? await Model.findById(taskId).lean() : null;
   if (!task) return { status: 'not_found' };
 
   const attempt = await WritingAttempt.create({
@@ -257,7 +289,7 @@ async function startPracticeSimulation(user, { taskType, taskId }) {
 // (submitted, timed out, disqualified) or never existed — a stray/late
 // cancel call racing a submit must never clobber a real result.
 async function cancelSimulationAttempt(userId, attemptId) {
-  if (!attemptId) return { status: 'ok' };
+  if (!isId(attemptId)) return { status: 'ok' };
   await WritingAttempt.updateOne(
     { _id: attemptId, userId, status: 'in-progress', mode: 'simulation' },
     { status: 'cancelled' }
@@ -265,11 +297,14 @@ async function cancelSimulationAttempt(userId, attemptId) {
   return { status: 'ok' };
 }
 
-async function submitPractice(user, { taskType, taskId, answer, attemptId: simulationAttemptId, disqualified: dqFlag }) {
+async function submitPractice(user, { taskType, taskId: rawTaskId, answer: rawAnswer, attemptId: simulationAttemptId, disqualified: dqFlag }) {
   // The proctor just voided this attempt — see submitExam()'s `disqualified`.
   const disqualified = dqFlag === true && !!simulationAttemptId;
+  if (simulationAttemptId && !isId(simulationAttemptId)) return null;
   const tNum = taskType;
   const Model = tNum === 1 ? WritingTask1 : WritingTask2;
+  const taskId = isId(rawTaskId) ? rawTaskId : null;
+  const answer = cleanAnswer(rawAnswer);
   const task = taskId ? await Model.findById(taskId).lean() : null;
   const wc = countWords(answer); // server-side, not the client's wordCount
 
@@ -349,11 +384,21 @@ async function getDrafts(userId) {
 // next visit. Skip the write entirely in that case, and delete any earlier
 // draft for this exact task that's now been emptied out, instead of upserting
 // blank content over it.
-async function saveDraft(userId, { taskType, task, answer = '', wordCount = 0, seconds = 0 }) {
-  const taskId = String(task._id);
+// The draft keeps a copy of the task (the restore banner renders from it);
+// capped so a client can't park megabytes per draft.
+const MAX_DRAFT_TASK_BYTES = 256 * 1024;
+async function saveDraft(userId, { taskType: rawType, task, answer: rawAnswer = '', wordCount: rawWc = 0, seconds: rawSec = 0 }) {
+  const taskType = Number(rawType);
+  if (taskType !== 1 && taskType !== 2) return { status: 'bad_request' };
+  if (!task || typeof task !== 'object' || Array.isArray(task) || task._id == null) return { status: 'bad_request' };
+  const taskId = String(task._id).slice(0, 64);
+  if (Buffer.byteLength(JSON.stringify(task)) > MAX_DRAFT_TASK_BYTES) return { status: 'too_large' };
+  const answer = cleanAnswer(rawAnswer);
+  const wordCount = Math.min(cleanSeconds(rawWc), 100000);
+  const seconds = cleanSeconds(rawSec);
   if (!wordCount && !answer.trim()) {
     await WritingDraft.deleteOne({ userId, taskType, taskId });
-    return;
+    return { status: 'ok' };
   }
   await WritingDraft.findOneAndUpdate(
     { userId, taskType, taskId },
@@ -366,10 +411,11 @@ async function saveDraft(userId, { taskType, task, answer = '', wordCount = 0, s
     const staleIds = drafts.slice(2).map(d => d._id);
     await WritingDraft.deleteMany({ _id: { $in: staleIds } });
   }
+  return { status: 'ok' };
 }
 
 async function deleteDraft(userId, taskType, taskId) {
-  await WritingDraft.deleteOne({ userId, taskType, taskId: String(taskId) });
+  await WritingDraft.deleteOne({ userId, taskType: Number(taskType) || 0, taskId: String(taskId) });
 }
 
 async function getUnreadFeedbackCount(userId) {
@@ -402,6 +448,7 @@ async function getPracticeNavCounts(userId) {
 }
 
 async function markFeedbackRead(attemptId, userId) {
+  if (!isId(attemptId)) return { status: 'not_found' };
   const attempt = await WritingAttempt.findById(attemptId).select('userId gradingStatus').lean();
   if (!attempt) return { status: 'not_found' };
   if (attempt.userId.toString() !== userId.toString()) return { status: 'forbidden' };
@@ -421,6 +468,7 @@ async function getMyHistory(userId) {
 }
 
 async function getAttempt(attemptId, requestingUser) {
+  if (!isId(attemptId)) return { status: 'not_found' };
   const attempt = await WritingAttempt.findById(attemptId).lean();
   if (!attempt) return { status: 'not_found' };
   const isOwner = attempt.userId.toString() === requestingUser._id.toString();
@@ -445,6 +493,7 @@ async function getAttempt(attemptId, requestingUser) {
 // The task is found by task1Id/task2Id, falling back to the prompt text
 // (older/custom attempts without the id).
 async function getRewriteSamples(attemptId, requestingUser) {
+  if (!isId(attemptId)) return { status: 'not_found' };
   const attempt = await WritingAttempt.findById(attemptId)
     .select('userId gradingStatus grading task1Id task2Id task1Snapshot.prompt task2Snapshot.prompt').lean();
   if (!attempt) return { status: 'not_found' };
@@ -531,8 +580,8 @@ async function submitRewrite(userId, attemptId, { task1 = '', task2 = '' } = {})
   if (attempt.gradingStatus !== 'confirmed') return { status: 'not_confirmed' };
 
   const graded = gradedTasksOf(attempt);
-  const t1 = String(task1 || '').trim();
-  const t2 = String(task2 || '').trim();
+  const t1 = cleanAnswer(task1).trim();
+  const t2 = cleanAnswer(task2).trim();
   const wc1 = countWords(t1);
   const wc2 = countWords(t2);
 
@@ -574,4 +623,5 @@ module.exports = {
   getPracticeHistory, getDrafts, saveDraft, deleteDraft, getUnreadFeedbackCount, getPracticeNavCounts, markFeedbackRead,
   getMyHistory, getAttempt, listSamples, getSampleFilters,
   getPendingRewrites, submitRewrite, getRewriteSamples, MAX_PENDING_REWRITES, REWRITE_MIN_WORDS, REWRITE_CUTOFF,
+  MAX_ANSWER_CHARS,
 };

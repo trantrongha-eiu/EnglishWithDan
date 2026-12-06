@@ -75,7 +75,8 @@ exports.getPracticeTask = guard(async (req, res) => {
 });
 
 exports.submitPractice = guard(async (req, res) => {
-  const { taskType, taskId, answer = '', attemptId } = req.body; // wordCount ignored — server counts it
+  const { taskType, taskId, attemptId } = req.body; // wordCount ignored — server counts it
+  const answer = typeof req.body.answer === 'string' ? req.body.answer : '';
   const disqualified = req.body.disqualified === true;
   const tNum = parseInt(taskType);
   if (tNum !== 1 && tNum !== 2) return res.status(400).json({ success: false, message: 'taskType phải là 1 hoặc 2' });
@@ -130,7 +131,9 @@ exports.getDrafts = guard(async (req, res) => {
 exports.saveDraft = guard(async (req, res) => {
   const { taskType, task } = req.body;
   if (!task || !task._id || !taskType) return res.status(400).json({ success: false, message: 'Thiếu dữ liệu' });
-  await writingService.saveDraft(req.user._id, req.body);
+  const r = await writingService.saveDraft(req.user._id, req.body);
+  if (r && r.status === 'bad_request') return res.status(400).json({ success: false, message: 'Dữ liệu nháp không hợp lệ' });
+  if (r && r.status === 'too_large') return res.status(413).json({ success: false, message: 'Bản nháp quá lớn' });
   res.json({ success: true });
 });
 

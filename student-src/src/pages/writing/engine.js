@@ -41,6 +41,12 @@ function hReplace(st, _title, url) {
 // delimiter around it — same pattern as dashboard.js's escH().
 function escJsAttr(s) { return (s || '').replace(/\\/g, '\\\\').replace(/&/g, '&amp;').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 
+// An attempt id is a Mongo ObjectId. ?rewrite=<id> comes straight from the
+// address bar and went unescaped into the "Thử lại" button's onclick (and
+// into the API path) — a crafted link could run script on the page. Every
+// entry point that takes an id now checks it first.
+const _isAttemptId = (id) => /^[a-f0-9]{24}$/i.test(String(id || ''));
+
 // ──────────────────────────────────────────────────────
 // Auth helpers
 // ──────────────────────────────────────────────────────
@@ -589,13 +595,21 @@ function launchExam() {
 // ──────────────────────────────────────────────────────
 // Timer
 // ──────────────────────────────────────────────────────
+// Deadline-based: a background tab (browsers slow its timers to one a
+// minute) or a phone that froze the page used to stop the clock, so an
+// exam left in another tab for 20 minutes still had 20 minutes on it.
+// secondsLeft is now read off a fixed end time on every tick.
+let _examDeadline = 0;
+let _lastTimerSave = 0;
 function startTimer() {
   clearInterval(state.timerInterval);
+  _examDeadline = Date.now() + Math.max(0, state.secondsLeft || 0) * 1000;
+  _lastTimerSave = Date.now();
   renderTimer();
   state.timerInterval = setInterval(() => {
-    state.secondsLeft--;
+    state.secondsLeft = Math.max(0, Math.ceil((_examDeadline - Date.now()) / 1000));
     renderTimer();
-    if (state.secondsLeft % 30 === 0) saveToStorage(); // auto-save every 30s
+    if (Date.now() - _lastTimerSave >= 30000) { _lastTimerSave = Date.now(); saveToStorage(); } // auto-save every 30s
     if (state.secondsLeft <= 0) {
       clearInterval(state.timerInterval);
       submitExam('timeout');
@@ -821,6 +835,16 @@ function closeConfirmModal() {
   document.getElementById('confirm-modal-overlay').classList.remove('open');
 }
 
+// A hand-in that failed (server waking up, network) left the exam on screen
+// with its clock stopped — no time limit any more and no 30-s autosave.
+// Restart it (and the leave-page guard) unless time had already run out:
+// then the student just presses Nộp bài again.
+function _resumeClockAfterFailedSubmit(status) {
+  if (!state.exam || status === 'timeout' || !(state.secondsLeft > 0)) return;
+  startTimer();
+  window.onbeforeunload = e => { if (state.exam) { e.preventDefault(); e.returnValue = ''; } };
+}
+
 async function submitExam(statusOverride) {
   if (state.isSubmitting) return;
   state.isSubmitting = true;
@@ -920,6 +944,7 @@ async function submitExam(statusOverride) {
       }
     } else {
       state.isSubmitting = false;
+      _resumeClockAfterFailedSubmit(status);
       showToast('Lỗi nộp bài: ' + (data.message || 'Vui lòng thử lại'), 'error');
     }
   } catch (e) {
@@ -929,9 +954,10 @@ async function submitExam(statusOverride) {
     // /api/writing/submit is now full-access gated (BUG-A02) like /start and
     // /practice/submit — handle a mid-exam trial expiry the same way they do
     // (upgrade prompt, not a bare error toast).
-    if (e?.status === 403 && e.body?.code === 'REWRITE_REQUIRED') { _openRewriteGate(e.body); return; }
+    if (e?.status === 403 && e.body?.code === 'REWRITE_REQUIRED') { _resumeClockAfterFailedSubmit(status); _openRewriteGate(e.body); return; }
     const aborted = e && (e.name === 'AbortError' || /abort/i.test(e.message || ''));
     if (aborted || e?.coldStart || e?.status === 502 || e?.status === 503) {
+      _resumeClockAfterFailedSubmit(status);
       showToast('Nộp bài quá lâu — server có thể đang khởi động. Bài của bạn vẫn được lưu tự động; hãy thử nộp lại sau vài giây.', 'error', 8000);
       return;
     }
@@ -955,6 +981,7 @@ async function submitExam(statusOverride) {
       location.href = next;
       return;
     }
+    _resumeClockAfterFailedSubmit(status);
     if (!_handleQuotaError(e)) showToast('Lỗi nộp bài: ' + e.message, 'error');
   }
 }
@@ -1083,6 +1110,7 @@ async function loadHistory() {
 let _currentViewData = null;
 
 async function viewAttempt(id) {
+  if (!_isAttemptId(id)) { showToast('Không tìm thấy bài làm', 'error'); return; }
   document.getElementById('review-modal-overlay').classList.add('open');
   document.getElementById('review-modal-body').innerHTML = '<div class="spinner"></div>';
   document.getElementById('review-modal-title').textContent = 'Đang tải...';
@@ -1333,6 +1361,7 @@ function _rwCheckRepeats(n, text) {
 }
 
 async function openRewrite(attemptId) {
+  if (!_isAttemptId(attemptId)) { showToast('Không tìm thấy bài cần viết lại', 'error'); return; }
   document.getElementById('review-modal-overlay')?.classList.remove('open');
   const overlay = document.getElementById('rewrite-modal-overlay');
   const body = document.getElementById('rewrite-modal-body');
@@ -1869,6 +1898,7 @@ function downloadAttempt() {
 }
 
 async function downloadAttemptById(id) {
+  if (!_isAttemptId(id)) return;
   try {
     const data = await apiFetch(`/api/writing/attempt/${id}`);
     if (!data.success) throw new Error(data.message);
@@ -2342,16 +2372,12 @@ function forceExit() {
   // "Thoát" kept the badge, violation counting and nav-lock armed
   // indefinitely (BUG-108).
   if (state.mode === 'simulation' && window.ExamProctor) window.ExamProctor.stop();
-  // BUG-109: the Simulation placeholder attempt (created at start, so a
-  // strike has somewhere to attach) stayed 'in-progress' forever if the
-  // student exited instead of submitting — gradingStatus defaults to
-  // 'pending' regardless of `status`, so it then showed up in "Lịch sử
-  // luyện tập" looking exactly like a real 0-word submission stuck at
-  // "Chờ chấm". Cancel it server-side, fire-and-forget — nothing here
-  // needs to wait for the response.
-  if (state.mode === 'simulation' && state.simAttemptId) {
-    apiFetch('/api/writing/cancel-simulation', { method: 'POST', body: JSON.stringify({ attemptId: state.simAttemptId }) }).catch(() => {});
-  }
+  // The exit modal promises "tiếp tục sau", and the autosave below keeps
+  // the run for the restore banner — so the Simulation placeholder is NOT
+  // cancelled here any more (cancelling it made the resumed run's hand-in
+  // fail with 409 and the essay could not be submitted). It is left exactly
+  // like a closed tab: history lists already hide 'in-progress' rows, and
+  // "Bỏ qua" on the restore banner (discardSaved) cancels it.
   closeExitModal();
   // Thoát fullscreen nếu đang bật
   if (document.fullscreenElement) document.exitFullscreen();
@@ -3681,18 +3707,22 @@ function onPracticeInput() {
 function startPracticeStopwatch(startSeconds = 0, limitSec) {
   clearInterval(practiceState.stopwatchInterval);
   practiceState.seconds = startSeconds;
+  // Wall-clock based, same reason as the exam's startTimer()
+  const t0 = Date.now() - startSeconds * 1000;
   // Render immediately
   const el = document.getElementById('pw-stopwatch');
   if (el) el.textContent = `${String(Math.floor(practiceState.seconds / 60)).padStart(2,'0')}:${String(practiceState.seconds % 60).padStart(2,'0')}`;
 
   practiceState.stopwatchInterval = setInterval(() => {
-    practiceState.seconds++;
+    const prev = practiceState.seconds;
+    practiceState.seconds = Math.max(prev, Math.floor((Date.now() - t0) / 1000));
+    const crossed = (n) => Math.floor(prev / n) !== Math.floor(practiceState.seconds / n);
     const m = String(Math.floor(practiceState.seconds / 60)).padStart(2, '0');
     const s = String(practiceState.seconds % 60).padStart(2, '0');
     const el = document.getElementById('pw-stopwatch');
     if (el) el.textContent = `${m}:${s}`;
-    if (practiceState.seconds % 30 === 0) savePracticeToStorage();
-    if (practiceState.seconds % 300 === 0) saveDraftToServer();
+    if (crossed(30)) savePracticeToStorage();
+    if (crossed(300)) saveDraftToServer();
     if (limitSec && practiceState.seconds >= limitSec) {
       clearInterval(practiceState.stopwatchInterval);
       showToast('Hết giờ Test Simulation — tự động nộp bài.', 'warning', 4000);
@@ -3916,6 +3946,11 @@ function restoreExam() {
 }
 
 function discardSaved() {
+  // Dropping a saved Simulation run: cancel its server placeholder (BUG-109)
+  const saved = loadFromStorage();
+  if (saved && saved.mode === 'simulation' && saved.simAttemptId) {
+    apiFetch('/api/writing/cancel-simulation', { method: 'POST', body: JSON.stringify({ attemptId: saved.simAttemptId }) }).catch(() => {});
+  }
   clearAutoSave();
   document.getElementById('restore-banner').style.display = 'none';
 }

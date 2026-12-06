@@ -270,7 +270,7 @@ describe('PUT /api/admin/writing-attempts/:id/confirm-grade (teacherOnly)', () =
       const sendMailMock = lastResult.value.sendMail;
       expect(sendMailMock).toHaveBeenCalledTimes(1);
       const html = sendMailMock.mock.calls[0][0].html;
-      expect(html).toContain('https://ieltsthayha.com/writing.html');
+      expect(html).toContain('https://ieltsthayha.com/app/writing'); // old pages deleted 2026-12-05
       expect(html).not.toContain('englishwithdan.onrender.com');
     } finally {
       process.env.EMAIL_USER = prevEmailUser;

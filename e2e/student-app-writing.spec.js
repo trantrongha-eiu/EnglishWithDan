@@ -352,6 +352,19 @@ test('history: graded essay, feedback, rewrite modal', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// 2026-12-06: a crafted ?rewrite= id went unescaped into the "Thử lại"
+// button's onclick — it must now be refused before anything is rendered.
+test('?rewrite= with a crafted id is refused, no script runs', async ({ page }) => {
+  await wire(page);
+  await page.addInitScript(() => { window.__pwned = 0; });
+  const evil = `x');window.__pwned=1;//" autofocus onfocus="window.__pwned=2`;
+  await page.goto(`${APP}?rewrite=${encodeURIComponent(evil)}`);
+  await expect(page.locator('.toast', { hasText: 'Không tìm thấy bài cần viết lại' }).first()).toBeVisible();
+  await expect(page.locator('#rewrite-modal-overlay')).not.toHaveClass(/open/);
+  await expect(page.locator('#rewrite-modal-body button', { hasText: 'Thử lại' })).toHaveCount(0);
+  expect(await page.evaluate(() => window.__pwned)).toBe(0);
+});
+
 test('Writing Tips: lessons, ?tip= URL, a second visit is not empty', async ({ page }) => {
   const errors = await wire(page);
   await page.goto(`${APP}?view=writing-tips`);
