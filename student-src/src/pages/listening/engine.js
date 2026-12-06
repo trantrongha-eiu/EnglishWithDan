@@ -1021,7 +1021,7 @@ async function startTest(testId, mode = 'practice', parts = null) {
     state.pendingTestId = testId;
     try {
         clearExamStorage(); // clear any previous in-progress exam
-        const res = await _fetchRetryTransient(`${API}/listening/tests/${testId}/start${_mockMode ? '?purpose=mocktest' : ''}`, {
+        const res = await _fetchRetryTransient(`${API}/listening/tests/${encodeURIComponent(testId)}/start${_mockMode ? '?purpose=mocktest' : ''}`, {
             method: 'POST', headers: authH(),
             body: JSON.stringify({ mode, ...(parts ? { parts } : {}) })
         });
@@ -2900,10 +2900,13 @@ let _reviewTimer = null;
 
 function _startListeningReviewCountdown(seconds, onTimeUp) {
     if (_reviewTimer) return;
-    let secondsLeft = seconds;
-    _renderReviewBanner(secondsLeft);
+    // Counted down to a fixed end time — a tab in the background or a
+    // locked phone gets few or no ticks, and counting ticks stretched the
+    // 2 minutes for as long as the student stayed away.
+    const end = Date.now() + seconds * 1000;
+    _renderReviewBanner(seconds);
     _reviewTimer = setInterval(() => {
-        secondsLeft--;
+        const secondsLeft = Math.ceil((end - Date.now()) / 1000);
         if (secondsLeft <= 0) {
             _cancelListeningReviewCountdown();
             onTimeUp();
@@ -3438,7 +3441,7 @@ async function reviewFromHistory(attemptId) {
     closeModal('modal-history');
     toast('Đang tải kết quả...', 'info');
     try {
-        const res = await fetch(`${API}/listening/history/${attemptId}`, { headers: authH() });
+        const res = await fetch(`${API}/listening/history/${encodeURIComponent(attemptId)}`, { headers: authH() });
         const data = await safeJson(res);
         if (!data.success) throw new Error(data.message);
         state.reviewResult = data.result;
@@ -3889,7 +3892,7 @@ async function startPracticeSection(sectionId, partNum, _silent = false, mode = 
     // The clicked card shows "⏳ Đang tải...", the others dim (ListScreen.jsx)
     store.set({ loadingSectionId: String(sectionId) });
     try {
-        const res  = await fetch(`${API}/listening/practice/by-id/${sectionId}`, { headers: authH() });
+        const res  = await fetch(`${API}/listening/practice/by-id/${encodeURIComponent(sectionId)}`, { headers: authH() });
         const data = await safeJson(res);
         if (!data.success || !data.section) { toast('Không tải được bài luyện tập', 'error'); return; }
 
@@ -4173,7 +4176,7 @@ async function startGapFillSection(sectionId) {
     // The card's Gap-fill button shows "⏳ Đang tải..." (ListScreen.jsx)
     store.set({ gapfillLoadingId: String(sectionId) });
     try {
-        const res  = await fetch(`${API}/listening/gapfill/section/${sectionId}`, { headers: authH() });
+        const res  = await fetch(`${API}/listening/gapfill/section/${encodeURIComponent(sectionId)}`, { headers: authH() });
         const data = await safeJson(res);
         if (!_alive) return;
         if (!data.success || !data.section) { toast('Không tải được bài Gap-fill', 'error'); return; }
@@ -4339,7 +4342,7 @@ async function _gfLoadGlossary(sectionId) {
     _gfGlossLoading = true;
     _gfRenderWordBank();
     try {
-        const res  = await fetch(`${API}/listening/gapfill/section/${sectionId}/glossary`, { headers: authH() });
+        const res  = await fetch(`${API}/listening/gapfill/section/${encodeURIComponent(sectionId)}/glossary`, { headers: authH() });
         const data = await safeJson(res);
         if (_gfSection && String(_gfSection._id) === String(sectionId) && data.success && Array.isArray(data.wordBank)) {
             _gfSection.wordBank = data.wordBank;
@@ -5039,7 +5042,7 @@ function showLTPracticeHistoryModal() { return window.showHistoryModal(); }
 async function loadLTPracticeReview(attemptId) {
     closeModal('modal-history');
     try {
-        const res  = await fetch(`${API}/listening/practice/history/${attemptId}`, { headers: authH() });
+        const res  = await fetch(`${API}/listening/practice/history/${encodeURIComponent(attemptId)}`, { headers: authH() });
         const data = await safeJson(res);
         if (!data.success || !data.section) { toast('Không tải được bài đã làm.', 'error'); return; }
         const { attempt, section } = data;

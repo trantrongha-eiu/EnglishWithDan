@@ -54,6 +54,10 @@ const { toStudentWarmUp } = warmUpUtil;
 const PRACTICE_SECTION_SAFE_FIELDS =
   '-questionGroups.questions.correctAnswer -questionGroups.questions.explanation';
 
+// Ids from the URL/body: a malformed one made Mongoose throw a CastError,
+// which every route turned into a 500 instead of a "not found".
+const isId = (v) => mongoose.isValidObjectId(v);
+
 function normalizeGapFillAnswer(s) {
   return String(s || '')
     .toLowerCase()
@@ -386,6 +390,10 @@ async function updateTranscript(id, sectionTranscripts) {
 // avgBand/avgCorrect and inflating totalAttempts/the admin attempts list
 // with sessions nobody ever actually finished.
 async function listAdminAttempts({ testId, userId, page = 1, limit = 50 }) {
+  // ?page=abc / a malformed id reached Mongo as NaN / a CastError → 500.
+  if ((testId && !isId(testId)) || (userId && !isId(userId))) return { attempts: [], total: 0 };
+  const pg = Math.max(parseInt(page, 10) || 1, 1);
+  const lim = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 200);
   const filter = { status: 'completed' };
   if (testId) filter.testId = testId;
   if (userId) filter.userId = userId;
@@ -394,8 +402,8 @@ async function listAdminAttempts({ testId, userId, page = 1, limit = 50 }) {
       .populate('userId', 'firstName lastName username email')
       .populate('testId', 'name testNumber')
       .sort({ submittedAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(Number(limit))
+      .skip((pg - 1) * lim)
+      .limit(lim)
       .select('-sectionsSnapshot -highlights'),
     ListeningAttempt.countDocuments(filter)
   ]);
@@ -508,6 +516,8 @@ async function loadPracticeSectionCards(key) {
 }
 
 async function getPracticeSectionById(id) {
+  // A malformed id threw a CastError → 500 instead of "not found".
+  if (!isId(id)) return null;
   // Same intent as startTest()'s manual field mapping above ("correctAnswer
   // intentionally omitted") — this is the pre-submission fetch (starting or
   // resuming an in-progress practice attempt), never the post-submission
@@ -539,6 +549,7 @@ function dropStaleTiming(section) {
 // is done by finding the paraphrase in it. Answers never leave the server
 // (toStudentWarmUp) — teachers read them from the admin endpoint.
 async function getWarmUpSectionById(id) {
+  if (!isId(id)) throw new NotFoundError('Bài này chưa có Warm-up');
   const section = await ListeningSection.findOne({ _id: id, isActive: true, warmUpPublished: true })
     .select('_id title partNumber transcript +warmUp')
     .lean();
@@ -585,6 +596,8 @@ async function listDictationSections() {
 // together share one call.
 const _dictationViInFlight = new Map();
 async function getDictationTranslations(id) {
+  // A malformed id threw a CastError → 500 instead of "not found".
+  if (!isId(id)) return null;
   const section = await ListeningSection.findOne({ _id: id, isActive: true })
     .select('_id dictationSentences dictationVi')
     .lean();
@@ -695,7 +708,7 @@ async function saveDictationAttempt({ sectionId, drillSlug, sectionTitle, partNu
   }
   if (!section) return null;
 
-  const safeAnswers = (answers || []).map(a => ({
+  const safeAnswers = (Array.isArray(answers) ? answers : []).filter(a => a && typeof a === 'object').map(a => ({
     sentenceIndex: Number(a.sentenceIndex),
     isCorrect: a.isCorrect === true,
     matchedWords: Number(a.matchedWords) || 0,
@@ -789,6 +802,8 @@ async function gapFillSectionIdsFor(resourceType, resourceId, onlyParts = null) 
 }
 
 async function getGapFillSectionById(id) {
+  // A malformed id threw a CastError → 500 instead of "not found".
+  if (!isId(id)) return null;
   const section = await ListeningSection.findOne({ _id: id, isActive: true, gapFillPublished: true })
     .select('_id title partNumber audioUrl audioDuration gapFillTemplate gapFillAnswers gapFillGlossary transcript +transcriptTiming')
     .lean();
@@ -830,6 +845,8 @@ function buildGapFillWordBank(answers, glossary) {
 // first opens of the same section share one in-flight call.
 const _glossaryInFlight = new Map();
 async function getGapFillGlossary(id) {
+  // A malformed id threw a CastError → 500 instead of "not found".
+  if (!isId(id)) return null;
   const section = await ListeningSection.findOne({ _id: id, isActive: true, gapFillPublished: true })
     .select('_id transcript gapFillAnswers gapFillGlossary')
     .lean();
@@ -855,14 +872,16 @@ async function getGapFillGlossary(id) {
 }
 
 async function saveGapFillAttempt({ sectionId, sectionTitle, partNumber, answers }, userId) {
+  if (!isId(sectionId)) return null;
   const section = await ListeningSection.findOne({ _id: sectionId, gapFillPublished: true })
     .select('_id title partNumber gapFillAnswers')
     .lean();
   if (!section) return null;
 
   const correctAnswers = section.gapFillAnswers || [];
-  const safeAnswers = (answers || [])
-    .map(a => ({ blankIndex: Number(a.blankIndex), userAnswer: String(a.userAnswer || '') }))
+  const safeAnswers = (Array.isArray(answers) ? answers : [])
+    .filter(a => a && typeof a === 'object')
+    .map(a => ({ blankIndex: Number(a.blankIndex), userAnswer: String(a.userAnswer == null ? '' : a.userAnswer).slice(0, 200) }))
     .filter(a => Number.isInteger(a.blankIndex) && a.blankIndex >= 0 && a.blankIndex < correctAnswers.length);
   if (!safeAnswers.length) return null;
 
@@ -1030,6 +1049,7 @@ async function listAdminSections() {
 }
 
 async function getAdminSection(id) {
+  if (!isId(id)) return null;
   return ListeningSection.findById(id);
 }
 
@@ -1189,6 +1209,7 @@ async function listStudentTests(userId) {
 // picked part has no audio of its own.
 async function startTest(id, userId, mode = 'practice', rawParts = null) {
   if (mode === 'simulation') await examSimulationService.assertNotOnCooldown(userId);
+  if (!isId(id)) return null;
 
   const test = await ListeningTest.findOne({ _id: id, isActive: true });
   if (!test) return null;
@@ -1263,8 +1284,12 @@ async function startTest(id, userId, mode = 'practice', rawParts = null) {
 // given so far (graded, so the teacher sees the score), but leave it
 // 'disqualified' with no streak/badge/review side effects. One time only —
 // see proctorPolicy.disqualifiedAnswerFilter.
-async function submitTest(id, { answers = {}, startTime: startTimeRaw, attemptId }, user, { disqualified = false } = {}) {
+async function submitTest(id, { answers: rawAnswers, startTime: startTimeRaw, attemptId }, user, { disqualified = false } = {}) {
   if (disqualified && !attemptId) return null;
+  // Malformed ids → "not found"; answers must be the { [questionNumber]: text }
+  // map (null crashed the grader → 500 and the paper was lost).
+  if (!isId(id) || (attemptId != null && attemptId !== '' && !isId(attemptId))) return null;
+  const answers = rawAnswers && typeof rawAnswers === 'object' && !Array.isArray(rawAnswers) ? rawAnswers : {};
   const test = await ListeningTest.findById(id);
   if (!test) return null;
 
@@ -1346,7 +1371,13 @@ async function submitTest(id, { answers = {}, startTime: startTimeRaw, attemptId
     attempt = await ListeningAttempt.findOneAndUpdate(
       disqualified
         ? { _id: attemptId, userId: fields.userId, ...disqualifiedAnswerFilter() }
-        : { _id: attemptId, userId: fields.userId, status: 'in-progress' },
+        // 'timeout' = the 2-hour sweep (cron/attemptTimeoutSweep) closed a
+        // row still open — a Practice run has no clock and can be paused,
+        // so a long one still in its tab must hand in, not 404 on every
+        // retry while the local backup keeps offering it back. Once in it
+        // is 'completed', so it still goes in only once; 'disqualified'
+        // stays out.
+        : { _id: attemptId, userId: fields.userId, status: { $in: ['in-progress', 'timeout'] } },
       fields,
       { returnDocument: 'after' }
     );
@@ -1420,6 +1451,7 @@ async function getHistory(userId, limit = 50) {
 // userId === null means "don't scope by owner" — the teacher/admin
 // mock-test-monitor review deep link (see the controller's comment).
 async function getHistoryDetail(attemptId, userId) {
+  if (!isId(attemptId)) return { status: 'attempt_not_found' };
   // Never an 'in-progress' row: it has no answers yet and no snapshot, so
   // the live test's correctAnswer filled every question — the answer key of
   // the exam being taken, mid-exam. It also fooled listening.js's submit
@@ -1481,6 +1513,8 @@ async function getHistoryDetail(attemptId, userId) {
 // exactly as before, it just fetches the key at submit-time instead of
 // already having it in hand from the moment practice started.
 async function getSectionAnswerKey(id) {
+  // A malformed id threw a CastError → 500 instead of "not found".
+  if (!isId(id)) return null;
   const section = await ListeningSection.findOne({ _id: id, isActive: true })
     .select('questionGroups.questions.questionNumber questionGroups.questions.correctAnswer questionGroups.questions.explanation')
     .lean();
@@ -1500,6 +1534,7 @@ async function getSectionAnswerKey(id) {
 // attach to. Practice mode never calls this.
 async function startPracticeSimulation(sectionId, sectionTitle, partNumber, userId) {
   await examSimulationService.assertNotOnCooldown(userId);
+  if (!isId(sectionId)) return { status: 'not_found' };
   const section = await ListeningSection.findById(sectionId).select('_id title partNumber').lean();
   if (!section) return { status: 'not_found' };
 
@@ -1516,6 +1551,7 @@ async function startPracticeSimulation(sectionId, sectionTitle, partNumber, user
 async function savePractice({ sectionId, sectionTitle, partNumber, answers, timeTaken, clientKey, attemptId: simulationAttemptId, highlights: rawHighlights, disqualified: dqFlag }, userId) {
   // The proctor just voided this attempt — see submitTest()'s opts.disqualified.
   const disqualified = dqFlag === true && !!simulationAttemptId;
+  if (!isId(sectionId) || (simulationAttemptId && !isId(simulationAttemptId))) return null;
   const section = await ListeningSection.findById(sectionId).lean();
   if (!section) return null;
   // Highlights made while practising (no attempt id to PUT them to until
@@ -1535,7 +1571,15 @@ async function savePractice({ sectionId, sectionTitle, partNumber, answers, time
   }
 
   const uaMap = {};
-  for (const a of answers) uaMap[a.questionNumber] = (a.userAnswer || '').trim();
+  // null rows / number answers crashed .trim() → 500, the run unsaved
+  for (const a of answers) {
+    if (!a || typeof a !== 'object') continue;
+    const ua = a.userAnswer;
+    uaMap[a.questionNumber] = (typeof ua === 'string' ? ua : (typeof ua === 'number' ? String(ua) : '')).slice(0, 500).trim();
+  }
+  // seconds; a text value failed the save (CastError → 500)
+  const secs = Math.round(Number(timeTaken));
+  const timeSecs = Number.isFinite(secs) && secs > 0 ? Math.min(secs, 6 * 60 * 60) : 0;
   const getUserAnswer = num => uaMap[num] || '';
   const { correct, skipped: _skipped, wrong: _wrong, reviewed } = gradeQuestionGroups(section.questionGroups || [], getUserAnswer);
   const gradedAnswers = reviewed.map(r => ({ questionNumber: r.questionNumber, userAnswer: r.userAnswer, correctAnswer: r.correctAnswer, isCorrect: r.isCorrect }));
@@ -1548,13 +1592,15 @@ async function savePractice({ sectionId, sectionTitle, partNumber, answers, time
     attempt = await ListeningPracticeAttempt.findOneAndUpdate(
       disqualified
         ? { _id: simulationAttemptId, userId, ...disqualifiedAnswerFilter() }
-        : { _id: simulationAttemptId, userId, status: 'in-progress', mode: 'simulation' },
+        // 'abandoned' = the 2-hour sweep closed the placeholder of a run
+        // still open in its tab — it hands in instead of a 409.
+        : { _id: simulationAttemptId, userId, status: { $in: ['in-progress', 'abandoned'] }, mode: 'simulation' },
       {
         sectionTitle: sectionTitle || section.title || '',
         partNumber: partNumber || section.partNumber || 1,
         answers: gradedAnswers, totalQuestions: gradedAnswers.length,
         correctCount: correct, wrongCount: _wrong, skippedCount: _skipped,
-        timeTaken: timeTaken || 0, submittedAt: new Date(),
+        timeTaken: timeSecs, submittedAt: new Date(),
         ...(disqualified
           ? { status: 'disqualified', 'proctor.answersSavedAt': new Date() }
           : { status: 'completed' }),
@@ -1576,7 +1622,7 @@ async function savePractice({ sectionId, sectionTitle, partNumber, answers, time
         correctCount: correct,
         wrongCount: _wrong,
         skippedCount: _skipped,
-        timeTaken: timeTaken || 0,
+        timeTaken: timeSecs,
         submittedAt: new Date(),
         ...(key ? { clientKey: key } : {}),
         ...(highlights ? { highlights } : {}),
@@ -1616,6 +1662,7 @@ async function getPracticeHistory(userId) {
 // /practice/answer-key/:id, which is itself requirePremium-gated.
 // (audioUrl is still proxied via protectListeningAudio in the controller.)
 async function getPracticeHistoryDetail(attemptId, userId) {
+  if (!isId(attemptId)) return null;
   // userId null = staff (admin "Lịch sử làm bài" → Xem bài) — any student's attempt.
   const attempt = await ListeningPracticeAttempt.findOne({ _id: attemptId, ...(userId ? { userId } : {}) }).lean();
   if (!attempt) return null;

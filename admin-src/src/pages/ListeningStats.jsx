@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
@@ -35,19 +35,25 @@ export default function ListeningStats() {
     apiFetch('/admin/listening/tests').then(d => setTests(d.tests || [])).catch(() => {});
   }, []);
 
+  // A newer test/page choice wins: switching from "Tất cả đề" (the slow
+  // aggregate) to one test let the older answer land last and show the
+  // wrong numbers under the new choice.
+  const loadSeq = useRef(0);
   const load = useCallback(() => {
+    const seq = ++loadSeq.current;
     const testQuery = testId ? `&testId=${testId}` : '';
     return Promise.all([
       apiFetch(`/admin/listening/attempts/stats${testId ? `?testId=${testId}` : ''}`),
       apiFetch(`/admin/listening/attempts?page=${page}&limit=${PAGE_SIZE}${testQuery}`),
     ])
       .then(([s, a]) => {
+        if (seq !== loadSeq.current) return;
         setStats(s);
         setAttempts(a.attempts || []);
         setTotal(a.total || 0);
       })
-      .catch(e => toast(e.message, 'error'))
-      .finally(() => setLoading(false));
+      .catch(e => { if (seq === loadSeq.current) toast(e.message, 'error'); })
+      .finally(() => { if (seq === loadSeq.current) setLoading(false); });
   }, [testId, page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Same set-state-in-render pattern as ReadingStats.jsx/Task2Topics.jsx —
