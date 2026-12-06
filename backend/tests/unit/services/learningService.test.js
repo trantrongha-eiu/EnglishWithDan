@@ -105,7 +105,7 @@ describe('learningService.getTodayLearning', () => {
     const readingItem = result.sessions.find(s => s.category === 'reading');
     expect(readingItem).toBeTruthy();
     expect(readingItem.recommendationType).toBe('READING_WEAK_TYPE');
-    expect(readingItem.reason).toBe('Bạn làm đúng 0% dạng "sentence-completion" trong 4 lần làm gần nhất.');
+    expect(readingItem.reason).toBe('Bạn làm đúng 0% câu dạng "Sentence Completion" (0/4 câu gần đây).');
   });
 
   it('Test G — no matching recommendation: a safe category-level action, never a fabricated weakness claim', async () => {
