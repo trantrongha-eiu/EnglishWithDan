@@ -62,3 +62,17 @@ backend/scripts/data/audioR2Backup/work/
 
 # Transcript highlight timing (alignTranscriptTiming.js): local whisper word timestamps, ~30MB, rebuildable
 backend/scripts/data/transcriptAsr/
+
+# Local-only (repo is PUBLIC): data backups made by fix/migration scripts, and
+# the source books / course material (large + copyrighted), like /VOL */ above
+backend/backups/
+backend/scripts/data/*Backup/
+backend/scripts/dolListening/shots/covers_1.png
+backend/scripts/dolListening/shots/covers_7.png
+/Mindset curriculum/
+/Vocab for ielts/
+/speaking/
+/writing/
+/task 1 grammar/
+/IELTS_Speaking_Part2_Master_Framework_v3.docx
+/Mindset_L2_67.mp3
