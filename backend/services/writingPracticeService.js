@@ -6,6 +6,7 @@
 // $sample used elsewhere in the codebase — left as-is here since fixing
 // it would change which questions get selected (a behavior change), not
 // just where the code lives; flagged in the migration report instead.
+const mongoose = require('mongoose');
 const WPExercise = require('../models/WPExercise');
 const WPTopic = require('../models/WPTopic');
 const WritingPracticeAttempt = require('../models/WritingPracticeAttempt');
@@ -44,8 +45,17 @@ function sanitizeExerciseForClient(ex, opts = {}) {
   return rest;
 }
 
+// Plain-string query filters only: ?level[$ne]=x arrived as an object.
+const strParam = (v) => (typeof v === 'string' ? v : undefined);
+// What a student typed, as text: numbers/objects/null used to crash
+// normalize() (500, and a whole batch lost).
+const answerText = (v) => (typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : '')).slice(0, 2000);
+const TEST_MAX = 50;
+const BATCH_MAX = 200;
+const PAGE_MAX = 500;
+
 function normalize(str) {
-  return str
+  return String(str == null ? '' : str)
     .toLowerCase().trim()
     .replace(/\bi'm\b/g,        'i am')
     .replace(/\bi've\b/g,       'i have')
@@ -162,12 +172,16 @@ function localCheck(exercise, userAnswer) {
 
 async function listExercises({ level, topic, type, limit = 100, skip = 0 }) {
   const query = { isActive: true };
+  level = strParam(level); topic = strParam(topic); type = strParam(type);
   if (level && level !== 'all') query.level = level;
   if (topic && topic !== 'all') query.topicKey = topic;
   if (type && type !== 'all') query.type = type;
+  // ?limit=abc / ?skip=-1 reached Mongo as NaN / a negative skip → 500.
+  const lim = Math.min(Math.max(parseInt(limit, 10) || 100, 1), PAGE_MAX);
+  const sk = Math.max(parseInt(skip, 10) || 0, 0);
 
   const [exercises, total] = await Promise.all([
-    WPExercise.find(query).sort({ orderIndex: 1, createdAt: 1 }).skip(Number(skip)).limit(Number(limit)).lean(),
+    WPExercise.find(query).sort({ orderIndex: 1, createdAt: 1 }).skip(sk).limit(lim).lean(),
     WPExercise.countDocuments(query)
   ]);
   const safe = exercises.map(ex => sanitizeExerciseForClient(ex, { includeAnswer: true }));
@@ -176,9 +190,12 @@ async function listExercises({ level, topic, type, limit = 100, skip = 0 }) {
 
 async function getTestQuestions({ level, count = 10 }) {
   const query = { isActive: true };
+  level = strParam(level);
   if (level && level !== 'all') query.level = level;
   const all = await WPExercise.find(query).lean();
-  const shuffled = all.sort(() => Math.random() - 0.5).slice(0, Number(count));
+  // ?count=abc gave slice(0, NaN) = an empty test; capped like Task 1.
+  const n = Math.min(Math.max(parseInt(count, 10) || 10, 1), TEST_MAX);
+  const shuffled = all.sort(() => Math.random() - 0.5).slice(0, n);
   const safe = shuffled.map(sanitizeExerciseForClient);
   return { exercises: safe, total: safe.length };
 }
@@ -211,6 +228,8 @@ async function listTopics() {
 }
 
 async function checkAnswer(exerciseId, userAnswer) {
+  // A malformed id threw a CastError → 500 instead of "not found".
+  if (!mongoose.isValidObjectId(exerciseId)) return null;
   const exercise = await WPExercise.findById(exerciseId).lean();
   if (!exercise) return null;
   const feedback = localCheck(exercise, userAnswer);
@@ -223,16 +242,21 @@ async function checkTest(answers) {
   let correct = 0;
 
   // Batch-load all exercises in one query instead of one findById per answer
-  // (same $in-batching pattern as saveBatch() below).
-  const ids = [...new Set(answers.map(a => a.exerciseId).filter(Boolean))];
-  const exercises = await WPExercise.find({ _id: { $in: ids } }).lean();
+  // (same $in-batching pattern as saveBatch() below). One malformed id threw
+  // a CastError and failed the whole test (500); a null entry or a
+  // non-string answer crashed the loop. Capped like the test size.
+  const list = answers.filter(a => a && typeof a === 'object').slice(0, TEST_MAX);
+  const ids = [...new Set(list.map(a => a.exerciseId).filter(id => mongoose.isValidObjectId(id)).map(String))];
+  const exercises = ids.length ? await WPExercise.find({ _id: { $in: ids } }).lean() : [];
   const exMap = Object.fromEntries(exercises.map(e => [e._id.toString(), e]));
 
-  for (const { exerciseId, userAnswer } of answers) {
-    const exercise = exMap[String(exerciseId)];
+  for (const a of list) {
+    const { exerciseId } = a;
+    const userAnswer = answerText(a.userAnswer);
+    const exercise = mongoose.isValidObjectId(exerciseId) ? exMap[String(exerciseId)] : null;
     if (!exercise) { results.push({ exerciseId, error: 'not found' }); continue; }
 
-    const check = localCheck(exercise, (userAnswer || '').trim());
+    const check = localCheck(exercise, userAnswer.trim());
     const isRight = check.isCorrect === true;
     if (isRight) correct++;
 
@@ -261,7 +285,7 @@ async function checkTest(answers) {
 // Same xpEarned formula as checkAnswer() — never trust a client-supplied
 // xpEarned (security audit finding: fed teacher-facing stats/XP totals).
 function xpFor(exercise, userAnswer) {
-  const feedback = localCheck(exercise, userAnswer || '');
+  const feedback = localCheck(exercise, answerText(userAnswer));
   return feedback.isCorrect === true ? 15 : feedback.isCorrect === null ? 8 : 5;
 }
 
@@ -273,12 +297,16 @@ function xpFor(exercise, userAnswer) {
 // correct/total for the topic" behavior (audit finding, 2026-08-02) — was
 // previously one raw per-sentence row per attempt.
 async function saveBatch(studentId, attempts) {
-  const ids = [...new Set(attempts.map(a => a.exerciseId).filter(Boolean))];
-  const exercises = await WPExercise.find({ _id: { $in: ids } }).lean();
+  // One malformed id used to throw a CastError and lose the whole batch
+  // (the valid answers too); a null entry crashed the loop.
+  const list = (Array.isArray(attempts) ? attempts : [])
+    .filter(a => a && mongoose.isValidObjectId(a.exerciseId)).slice(0, BATCH_MAX);
+  const ids = [...new Set(list.map(a => String(a.exerciseId)))];
+  const exercises = ids.length ? await WPExercise.find({ _id: { $in: ids } }).lean() : [];
   const exMap = Object.fromEntries(exercises.map(e => [e._id.toString(), e]));
 
   const groups = {};
-  for (const a of attempts) {
+  for (const a of list) {
     const ex = exMap[String(a.exerciseId)];
     if (!ex) continue;
     const key = `${ex.topicKey}::${ex.level}`;
@@ -297,6 +325,7 @@ async function saveBatch(studentId, attempts) {
 }
 
 async function saveSingle(studentId, { exerciseId, userAnswer }) {
+  if (!mongoose.isValidObjectId(exerciseId)) return null;
   const exercise = await WPExercise.findById(exerciseId).lean();
   if (!exercise) return null;
 

@@ -186,7 +186,15 @@ const PAGES = {
     url: 'type=type02', root: '#tpl-guide-area',
     ready: async (p) => {
       await ready(p);
-      await p.locator('.t2-guide > summary').click();
+      // The guide starts open while the quiz results load, then closes once
+      // they say all 6 are passed (and the screen can re-mount once more as
+      // progress lands) — a click in that window got undone. Open until it
+      // stays open.
+      await p.locator('.t2-guide .t2-g-prog.is-ok').waitFor({ state: 'attached' });
+      await expect(async () => {
+        if (!(await p.locator('.t2-guide').evaluate((d) => d.open))) await p.locator('.t2-guide > summary').click();
+        await expect(p.locator('.t2-g-sec > summary').first()).toBeVisible({ timeout: 1500 });
+      }).toPass({ timeout: 30000 });
       for (const s of await p.locator('.t2-g-sec > summary').all()) await s.click();
     },
   },

@@ -520,7 +520,17 @@ export default function Task1Exercises() {
   const [moduleFilter, setModuleFilter] = useState('');
   const [chartFilter, setChartFilter] = useState('');
   const [activeFilter, setActiveFilter] = useState('');
+  // What the box shows vs. what the list is filtered by: the list follows
+  // 350 ms after the last keystroke instead of reloading on every letter.
+  const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const v = searchInput.trim();
+      if (v !== search) { setSearch(v); setPage(1); }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [searchInput]); // eslint-disable-line react-hooks/exhaustive-deps
   const [sort, setSort] = useState('');
   const [answersEx, setAnswersEx] = useState(null);
   const [editEx, setEditEx] = useState(null);
@@ -625,7 +635,7 @@ export default function Task1Exercises() {
   const anyFilter = levelFilter || skillFilter || typeFilter || setFilter || moduleFilter || chartFilter || activeFilter || search;
   function clearFilters() {
     setLevelFilter(''); setSkillFilter(''); setTypeFilter(''); setSetFilter(''); setModuleFilter('');
-    setChartFilter(''); setActiveFilter(''); setSearch(''); setPage(1);
+    setChartFilter(''); setActiveFilter(''); setSearchInput(''); setSearch(''); setPage(1);
   }
 
   return (
@@ -660,8 +670,8 @@ export default function Task1Exercises() {
         <input
           className="form-input search-input"
           placeholder="Tìm hướng dẫn, câu, đáp án…"
-          value={search}
-          onChange={filterChange(setSearch)}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
           style={{ maxWidth: 240 }}
         />
         <select className="form-input" value={setFilter} onChange={filterChange(setSetFilter)} style={{ width: 120 }} aria-label="Lọc bộ bài">

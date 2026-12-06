@@ -14,9 +14,15 @@ function guard(handler) {
 }
 
 exports.saveAttempt = guard(async (req, res) => {
-  const { templateType, templateName, totalItems, correctItems, mode, isExam, timeTakenSec, level } = req.body;
+  const { templateType, templateName, totalItems, correctItems, mode, isExam, timeTakenSec, level } = req.body || {};
   if (!templateType || totalItems == null || correctItems == null)
     return res.status(400).json({ success: false, message: 'Thiếu thông tin' });
+  // Wrong types (a text count, an unknown mode, an object for the type)
+  // used to fail Mongoose validation → 500.
+  const total = Number(totalItems), correct = Number(correctItems);
+  if (typeof templateType !== 'string' || !Number.isFinite(total) || total < 1 || !Number.isFinite(correct) || correct < 0
+    || (mode != null && !task2TemplateService.ATTEMPT_MODES.includes(mode)))
+    return res.status(400).json({ success: false, message: 'Dữ liệu không hợp lệ' });
   await task2TemplateService.saveAttempt({ userId: req.user._id, templateType, templateName, totalItems, correctItems, mode, isExam, timeTakenSec, level });
   res.json({ success: true });
 });

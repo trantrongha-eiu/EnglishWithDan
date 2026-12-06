@@ -202,9 +202,15 @@ async function listExercises({ level = 'all', skillType = 'all', module: mod = '
   // tag = an exercise set, e.g. 'set2' (Task 1 Grammar Bộ 2 — homework
   // links task1-practice.html?set=set2). Plain string only.
   if (typeof tag === 'string' && /^[a-z0-9:_-]{1,30}$/.test(tag)) query.tags = tag;
-  if (level !== 'all') query.level = level;
-  if (skillType !== 'all') query.skillType = skillType;
-  if (mod !== 'all') query.module = parseInt(mod);
+  // Plain strings only (?level[$ne]=x arrived as an object), and
+  // ?module=abc reached Mongo as module: NaN → CastError → 500.
+  if (typeof level === 'string' && level !== 'all') query.level = level;
+  if (typeof skillType === 'string' && skillType !== 'all') query.skillType = skillType;
+  if (mod !== 'all') {
+    const m = parseInt(mod, 10);
+    if (!Number.isInteger(m)) return { exercises: [], total: 0 };
+    query.module = m;
+  }
 
   const exercises = await Task1Exercise.find(query)
     .select('-sampleAnswers -correctOptionIndex')

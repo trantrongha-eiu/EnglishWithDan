@@ -47,12 +47,13 @@ exports.listTopics = async (req, res) => {
 };
 
 exports.checkAnswer = async (req, res) => {
-  const { exerciseId, userAnswer } = req.body;
-  if (!exerciseId || !userAnswer?.trim())
+  const { exerciseId, userAnswer } = req.body || {};
+  // A non-string answer (number, object, array) crashed .trim() → 500.
+  if (!exerciseId || typeof userAnswer !== 'string' || !userAnswer.trim())
     return res.status(400).json({ success: false, message: 'Thiếu exerciseId hoặc câu trả lời' });
 
   try {
-    const result = await writingPracticeService.checkAnswer(exerciseId, userAnswer.trim());
+    const result = await writingPracticeService.checkAnswer(String(exerciseId), userAnswer.slice(0, 2000).trim());
     if (!result) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     res.json({ success: true, ...result });
   } catch (err) {
@@ -62,7 +63,7 @@ exports.checkAnswer = async (req, res) => {
 };
 
 exports.checkTest = async (req, res) => {
-  const { answers } = req.body;
+  const { answers } = req.body || {};
   if (!Array.isArray(answers) || !answers.length)
     return res.status(400).json({ success: false, message: 'Không có câu trả lời' });
 
@@ -77,7 +78,7 @@ exports.checkTest = async (req, res) => {
 
 exports.saveBatch = async (req, res) => {
   try {
-    const { attempts } = req.body;
+    const { attempts } = req.body || {};
     if (!Array.isArray(attempts) || !attempts.length)
       return res.status(400).json({ success: false, message: 'Không có dữ liệu' });
     const saved = await writingPracticeService.saveBatch(req.user._id, attempts);
@@ -90,7 +91,7 @@ exports.saveBatch = async (req, res) => {
 
 exports.saveSingle = async (req, res) => {
   try {
-    const { exerciseId, userAnswer, xpEarned } = req.body;
+    const { exerciseId, userAnswer, xpEarned } = req.body || {};
     const saved = await writingPracticeService.saveSingle(req.user._id, { exerciseId, userAnswer, xpEarned });
     if (!saved) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     res.json({ success: true });

@@ -700,7 +700,17 @@ export default function Task2Topics() {
   const [weekFilter, setWeekFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [activeFilter, setActiveFilter] = useState('all');
+  // What the box shows vs. what the list is filtered by: the list follows
+  // 350 ms after the last keystroke instead of reloading on every letter.
+  const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const v = searchInput.trim();
+      if (v !== search) { setSearch(v); setPage(1); }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [searchInput]); // eslint-disable-line react-hooks/exhaustive-deps
   const [tick, setTick] = useState(0);
   const [topicModal, setTopicModal] = useState(undefined); // undefined closed · null new · object edit
   const [openId, setOpenId] = useState(null);
@@ -798,7 +808,7 @@ export default function Task2Topics() {
       />
 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '12px 0', alignItems: 'center' }}>
-        <input className="form-input search-input" placeholder="Tìm tên topic hoặc đề…" value={search} onChange={filterChange(setSearch)} style={{ maxWidth: 240 }} />
+        <input className="form-input search-input" placeholder="Tìm tên topic hoặc đề…" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} style={{ maxWidth: 240 }} />
         <select className="form-input" value={weekFilter} onChange={filterChange(setWeekFilter)} style={{ width: 130 }} aria-label="Lọc tuần">
           <option value="all">Tất cả tuần</option>
           {WEEKS.map(w => <option key={w} value={w}>Tuần {w}</option>)}

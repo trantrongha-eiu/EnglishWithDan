@@ -65,8 +65,12 @@ export function ExamRun({ run, ctx }) {
   useEffect(() => { ctx.onRunState({ view: phase === 'done' ? 'examDone' : 'exam' }); }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const stop = () => { clearInterval(timer.current); timer.current = 0; };
+  const sending = useRef(false);
   async function submitAll() {
     stop();
+    // the last Enter and the clock running out could both hand the paper in
+    if (sending.current) return;
+    sending.current = true;
     setPhase('grading');
     try {
       const d = await apiFetch('/task2/exam/submit', { method: 'POST', timeout: 45000, body: JSON.stringify({ answers: answers.current }) });
@@ -78,27 +82,39 @@ export function ExamRun({ run, ctx }) {
         ? 'Chấm bài quá lâu — server có thể đang khởi động. Bài làm của bạn vẫn còn, hãy thử chấm lại.'
         : 'Lỗi chấm bài: ' + (e.message || ''));
       setPhase('error');
+    } finally {
+      sending.current = false;
     }
   }
-  // The clock: shows the time, then counts down; at 0 the test goes in by itself
+  // The clock: counts down to a fixed end time; at 0 the test goes in by
+  // itself. Read off the real clock, not counted in ticks — a tab in the
+  // background or a locked phone gets few or no ticks, and the old tick
+  // counter gave that time back.
   useEffect(() => {
-    let n = total;
-    timer.current = setInterval(() => {
-      n--;
-      if (n <= 0) {
-        setLeft(0);
-        stop();
-        siteToast('Hết giờ! Tự động nộp bài.', 'warn', 4000);
-        submitAll();
-        return;
-      }
+    const end = Date.now() + total * 1000;
+    const tick = () => {
+      const n = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       setLeft(n);
-    }, 1000);
-    return stop;
+      if (n > 0) return;
+      stop();
+      siteToast('Hết giờ! Tự động nộp bài.', 'warn', 4000);
+      // the question on screen counts too when something was typed/picked
+      const q = run.questions[idxRef.current];
+      const a = current.current;
+      if (q && (a || a === '0') && answers.current.length === idxRef.current) {
+        answers.current.push({ topicId: q.topicId || t._id, questionId: qid(q), userAnswer: a });
+      }
+      submitAll();
+    };
+    timer.current = setInterval(tick, 1000);
+    // back on the tab: the right time (or the hand-in) at once
+    const onShow = () => { if (!document.hidden && timer.current) tick(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => { stop(); document.removeEventListener('visibilitychange', onShow); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function next() {
-    if (phase !== 'run') return;
+    if (phase !== 'run' || sending.current) return;
     const q = run.questions[idxRef.current];
     const answer = current.current;
     if (!answer && answer !== '0') { siteToast('Vui lòng trả lời câu hỏi trước khi tiếp tục!', 'warn', 2500); return; }

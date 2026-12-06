@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, Fragment } from 'react';
+import { useState, useEffect, useCallback, useRef, Fragment } from 'react';
 import { apiFetch } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../components/ConfirmDialog';
@@ -329,7 +329,16 @@ export default function Task2Templates() {
   const [tab, setTab] = useState('content'); // 'content' | 'attempts'
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading]     = useState(false);
+  // What the box shows vs. what the list is filtered by: the list follows
+  // 350 ms after the last keystroke (it fetched on every letter, and a slow
+  // early answer could land after a later one and show stale rows).
+  const [searchInput, setSearchInput] = useState('');
   const [search, setSearch]       = useState('');
+  const loadSeq = useRef(0);
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput.trim()), 350);
+    return () => clearTimeout(t);
+  }, [searchInput]);
   const [tick, setTick]           = useState(0);
   const [activeId, setActiveId]   = useState(null);
   const [activeTpl, setActiveTpl] = useState(null);
@@ -347,11 +356,13 @@ export default function Task2Templates() {
   const confirm   = useConfirm();
   const { isAdmin } = useAuth();
 
-  const load = useCallback(() => apiFetch(`/admin/task2/templates${search ? `?search=${encodeURIComponent(search)}` : ''}`)
-    .then(data => setTemplates(data.templates || []))
-    .catch(e => showToast(e.message, 'error'))
-    .finally(() => setLoading(false)),
-  [search, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const load = useCallback(() => {
+    const seq = ++loadSeq.current;
+    return apiFetch(`/admin/task2/templates${search ? `?search=${encodeURIComponent(search)}` : ''}`)
+      .then(data => { if (seq === loadSeq.current) setTemplates(data.templates || []); })
+      .catch(e => { if (seq === loadSeq.current) showToast(e.message, 'error'); })
+      .finally(() => { if (seq === loadSeq.current) setLoading(false); });
+  }, [search, tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Flip loading=true synchronously during render (not in an effect) the
   // moment the query changes — the effect below then runs load(), which
@@ -536,8 +547,8 @@ export default function Task2Templates() {
       {tab === 'content' && <>
       {/* Search */}
       <div className="filter-bar" style={{ marginBottom: 16 }}>
-        <input className="filter-search" placeholder="Tìm template..." value={search}
-          onChange={e => setSearch(e.target.value)} style={{ flex: 1 }} />
+        <input className="filter-search" placeholder="Tìm template..." value={searchInput}
+          onChange={e => setSearchInput(e.target.value)} style={{ flex: 1 }} />
         <button className="btn btn-ghost" onClick={reload}>Tìm</button>
       </div>
 
