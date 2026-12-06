@@ -433,6 +433,13 @@ test('task 2 templates: ① and ② saved on the server, a mock test in the hist
   await page.addInitScript(() => { localStorage.setItem('ews_onboarding_tour_v1_task2-template.html', '1'); });
   const guide = require(path.join(BACKEND, 'scripts', 'data', 'task2', 'typeGuides.js')).find((g) => g.typeId === 'type05');
   await model('Task2TypeGuide').create(guide);
+  // Since 2026-11-25 path step ① stays locked until all 6 "Hướng dẫn dạng bài"
+  // quizzes are passed (task2GuideQuizService) — this student already has.
+  const passed = { best: 100, tries: 1, passedAt: new Date() };
+  await model('Task2GuideQuiz').create({
+    userId: student._id, typeId: 'type05',
+    sections: Object.fromEntries(['recognise', 'outline', 'upgrade', 'language', 'essay', 'mistakes'].map((k) => [k, passed])),
+  });
   await page.goto(`${BASE}/app/task2-template?type=type05`);
   // the menu's vocab-goal nudge would sit over the buttons
   await page.addStyleTag({ content: '#nav-vocab-goal-nudge{display:none!important}' });
