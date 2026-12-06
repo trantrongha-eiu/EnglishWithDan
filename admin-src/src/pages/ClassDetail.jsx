@@ -211,6 +211,9 @@ function EssayTypeBadge({ type }) {
 }
 // How each type auto-ticks as done — mirrors backend
 // services/resourceCompletionService.js (scoreGate / passPercent / pass).
+// Shadowing chủ đề of the IELTS Speaking videos (ShadowingLesson.category)
+const SPEAKING_VIDEO_CATS = new Set(['ielts-part1', 'ielts-part2', 'ielts-part3', 'ielts-mock-test']);
+
 const RES_RULE = {
   writing_exam: 'Đề Full Writing 60 phút (Task 1 + Task 2). Bấm "🧩 Tự ghép đề" để tự chọn 1 đề Task 1 + 1 đề Task 2. Chọn Luyện tập / Thi thật ở mục "Phần & chế độ làm bài" bên dưới. Tự tick khi học viên nộp đủ Task 1 ≥150 từ và Task 2 ≥250 từ (đúng chế độ đã giao).',
   reading_practice: 'Tự tick khi học viên đạt ≥50% số câu đúng.',
@@ -223,7 +226,7 @@ const RES_RULE = {
   speaking_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
   mindset_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi, các bài trắc nghiệm/điền từ đạt trung bình ≥70% VÀ mỗi bài Reading/Listening của buổi đạt ≥70% (lấy lần làm tốt nhất). Đã học xong từ trước khi giao cũng tính.',
   vocabulary_lesson: 'Tự tick khi đạt ≥70%.', advanced_sentences: 'Tự tick khi học viên làm ≥80% số câu của cấu trúc trong 1 lượt và đúng ≥70%.',
-  shadowing: 'Tự tick khi học viên bấm vào mở video.',
+  shadowing: 'Tự tick khi điểm Shadowing (nói theo) của cả bài đạt ≥70% — mỗi câu lấy lần nói tốt nhất, câu chưa nói tính 0, cộng dồn các lần luyện. Bài giao trước 06/12/2026 vẫn tick khi mở video.',
   listening_tip: 'Tự tick khi học viên mở bài giảng.', reading_tip: 'Tự tick khi học viên mở bài giảng.',
   writing_tip: 'Tự tick khi học viên mở bài giảng.', speaking_tip: 'Tự tick khi học viên mở bài giảng.',
   vocab_unit: 'Tự tick khi học viên mở Unit.',
@@ -1721,6 +1724,9 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
   // Essential Grammar: lesson group (Tenses, Writing Foundation, …) — the
   // catalog row's meta. '' = every lesson, so "Chọn tất cả" assigns them all.
   const [grammarGroup, setGrammarGroup] = useState('');
+  // Shadowing (Video): 'speaking' = the IELTS Speaking videos (Part 1/2/3 +
+  // Mock test), '' = every video, else one chủ đề (catalog row .category)
+  const [shadowCat, setShadowCat] = useState('speaking');
   // "🧩 Tự ghép đề Writing" panel (Full đề Writing only)
   const [wxBuilder, setWxBuilder] = useState(false);
 
@@ -1827,6 +1833,8 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
   const visibleCatalog = catalog
     .filter((item) => !essayFilter || cat !== 'task2' || item.essayType === essayFilter)
     .filter((item) => !grammarGroup || !GROUP_FILTER_TYPES.has(cat) || item.meta === grammarGroup)
+    .filter((item) => cat !== 'shadowing' || !shadowCat
+      || (shadowCat === 'speaking' ? SPEAKING_VIDEO_CATS.has(item.category) : item.category === shadowCat))
     .filter((item) => !assignedFilter || (assignedFilter === 'done' ? !!assignedFor(item) : !assignedFor(item)));
   function togglePick(item) {
     const k = keyOf(cat, item._id);
@@ -1988,6 +1996,14 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
                   title={cat === 'grammar' ? 'Lọc theo nhóm bài ngữ pháp' : 'Lọc theo quyển và unit'}>
                   <option value="">{cat === 'grammar' ? 'Tất cả nhóm' : 'Tất cả quyển & unit'}</option>
                   {[...new Set(catalog.map((i) => i.meta).filter(Boolean))].map((g) => <option key={g} value={g}>{g}</option>)}
+                </select>
+              )}
+              {cat === 'shadowing' && (
+                <select className="form-input" style={{ width: 230 }} value={shadowCat} onChange={(e) => setShadowCat(e.target.value)} title="Lọc video theo chủ đề">
+                  <option value="speaking">🎤 Video Speaking (Part 1/2/3 + Mock)</option>
+                  <option value="">Tất cả video</option>
+                  {[...new Map(catalog.map((i) => [i.category, String(i.meta || '').split(' · ')[0]])).entries()]
+                    .filter(([k]) => k).map(([k, label]) => <option key={k} value={k}>{label || k}</option>)}
                 </select>
               )}
               {cat === 'task2_template' && (

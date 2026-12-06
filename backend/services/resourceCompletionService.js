@@ -171,7 +171,40 @@ async function checkSpeakingTopicSets(studentId, ids, since) {
 function viewAttempt(type) {
   return { model: ContentView, userField: 'userId', idField: 'resourceId', filter: { resourceType: type } };
 }
+// Types whose page reports "opened" (POST /assignments/viewed, ContentView).
+// `shadowing` is still recorded but no longer ticks on its own — see
+// checkShadowing; the views only keep the old rule for homework given before.
 const VIEW_TYPES = ['shadowing', 'listening_tip', 'reading_tip', 'writing_tip', 'speaking_tip', 'vocab_unit'];
+
+// Shadowing (Video) homework — owner 2026-12-06: "học sinh làm phải đạt 70%
+// mới tick". Done once the lesson's Shadowing score (best per sentence over
+// the whole lesson, shadowingService.homeworkCompletion) is >= 70%. Homework
+// given before SHADOWING_SCORE_RULE_FROM keeps the old rule (opened since the
+// assignment = done), carried on the hit as legacyCompleted + legacyUntil
+// (see hitPasses).
+const SHADOWING_SCORE_RULE_FROM = new Date('2026-12-06T01:45:00Z'); // 08:45 +07
+async function checkShadowing(studentId, ids, since) {
+  const shadowingService = require('./shadowingService'); // lazy: shadowingService → streak services
+  const viewQ = { userId: studentId, resourceType: 'shadowing', resourceId: { $in: ids } };
+  if (since) viewQ.createdAt = { $gte: since };
+  const [scores, views] = await Promise.all([
+    shadowingService.homeworkCompletion(studentId, ids),
+    ContentView.find(viewQ).select('resourceId createdAt').sort({ createdAt: -1 }).lean().catch(() => []),
+  ]);
+  const out = new Map();
+  for (const id of ids.map(String)) {
+    const s = scores.get(id);
+    const view = views.find((v) => String(v.resourceId) === id);
+    if (!s && !view) continue;
+    out.set(id, {
+      completed: !!(s && s.completed),
+      completedAt: s && s.completed ? s.completedAt : (view ? view.createdAt : s.completedAt),
+      ...(s ? { scorePercent: s.scorePercent } : { scorePercent: 0 }),
+      ...(view ? { legacyCompleted: true, legacyUntil: SHADOWING_SCORE_RULE_FROM } : {}),
+    });
+  }
+  return out;
+}
 
 // Tips lessons are unique by (category, lessonKey) — the student pages take
 // ?tip=<lessonKey>&tcat=<category>, so both go in the deep-link key.
@@ -727,14 +760,17 @@ const REGISTRY = {
     // answering just that one posts a 1/1 = 100% attempt otherwise.
     coverage: { model: SentenceStructureGroup, arrayField: 'sentences', field: 'totalQuestions', minRatio: 0.8 },
   },
-  // ── "Mở xem là xong" — opened = done (VIEW_TYPES) ──
+  // Shadowing (Video) — Shadowing score of the whole lesson >= 70%
+  // (checkShadowing; opened = done for homework given before 2026-12-06).
+  // `category` lets the admin picker filter to the Speaking videos.
   shadowing: {
     label: 'Shadowing (Video)',
     catalog: { select: 'title category level slug', model: ShadowingLesson, filter: { isPublished: true }, sort: { order: 1, createdAt: 1 },
-      shape: (d) => ({ _id: d._id, label: d.title, meta: [ShadowingLesson.CATEGORY_LABELS[d.category] || d.category, d.level].filter(Boolean).join(' · ') }),
+      shape: (d) => ({ _id: d._id, label: d.title, category: d.category, meta: [ShadowingLesson.CATEGORY_LABELS[d.category] || d.category, d.level].filter(Boolean).join(' · ') }),
       deepLinkKey: (d) => d.slug },
-    attempt: viewAttempt('shadowing'),
+    attempt: { check: checkShadowing, priorCounts: true },
   },
+  // ── "Mở xem là xong" — opened = done (VIEW_TYPES) ──
   listening_tip: { label: 'Listening Tips (Bài giảng)', catalog: tipCatalog(ListeningTip), attempt: viewAttempt('listening_tip') },
   reading_tip:   { label: 'Reading Tips (Bài giảng)',   catalog: tipCatalog(ReadingTip),   attempt: viewAttempt('reading_tip') },
   writing_tip:   { label: 'Writing Tips (Bài giảng)',   catalog: tipCatalog(WritingTip),   attempt: viewAttempt('writing_tip') },
@@ -833,8 +869,11 @@ const COURSE_SCORE_RULE_FROM = new Date('2026-11-11T08:23:36Z'); // 15:23:36 +07
 function hitPasses(hit, resourceType, assignmentCreatedAt) {
   if (!hit) return false;
   const created = new Date(assignmentCreatedAt);
-  const passes = hit.completed || (hit.legacyCompleted && created < COURSE_SCORE_RULE_FROM);
+  const passes = hit.completed || (hit.legacyCompleted && created < (hit.legacyUntil || COURSE_SCORE_RULE_FROM));
   if (!passes) return false;
+  // Old-rule pass of Shadowing (opened): still only an opening since the
+  // assignment counts, as before (the score rule itself counts prior practice).
+  if (!hit.completed && hit.legacyUntil && new Date(hit.completedAt) < created) return false;
   return countsPriorCompletion(resourceType) || new Date(hit.completedAt) >= created;
 }
 
@@ -1527,7 +1566,7 @@ async function checkCompleted(studentId, internalItems, since = null) {
 }
 
 module.exports = {
-  REGISTRY, TYPES, VIEW_TYPES, isValidType, countsPriorCompletion, hitPasses, COURSE_SCORE_RULE_FROM, PASS_PERCENT, PRACTICE_PASS_PERCENT,
+  REGISTRY, TYPES, VIEW_TYPES, isValidType, countsPriorCompletion, hitPasses, COURSE_SCORE_RULE_FROM, SHADOWING_SCORE_RULE_FROM, PASS_PERCENT, PRACTICE_PASS_PERCENT,
   GAPFILL_MIN_CORRECT, MIN_SPEAKING_WORDS,
   groupEquivalentDocs, normalizePrompt,
   listCatalog, resourceExists, labelFor, deepLinkKeyFor, refreshResourceSnapshots, missingResourceItemIds, resourceKey, checkCompleted,

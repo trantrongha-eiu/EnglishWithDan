@@ -1,5 +1,5 @@
 // Homework types added so every section of the student site can be assigned:
-// "opened = done" (shadowing video, Tips lessons, Vocab/Paraphrase units) and
+// "opened = done" (Tips lessons, Vocab/Paraphrase units; shadowing until 2026-12-06) and
 // the score-based Task 2 Templates / writing practice / Task 1 practice skill.
 const request = require('supertest');
 const app = require('../../app');
@@ -48,20 +48,21 @@ async function itemOf(s, asgId) {
   return mine.body.assignments.find((a) => a._id === String(asgId)).resources[0];
 }
 
-test('shadowing: opening the video ticks it', async () => {
+// Shadowing (Video) — owner 2026-12-06: ticks at a Shadowing score >= 70% of
+// the whole lesson; opening it no longer counts (tests/integration/shadowingHomework.test.js).
+test('shadowing: catalog lists the video with its chủ đề; opening alone does not tick', async () => {
   const { t, s, cls } = await setup();
-  const lesson = await ShadowingLesson.create({ slug: 'sh-1', title: 'Clip 1', youtubeId: 'abc', category: 'fun-shorts', clipStart: 0, clipEnd: 30 });
-  const cat = await request(app).get(`/api/classes/resources/catalog?type=shadowing`).set(authH(t));
-  expect(cat.body.items.map((i) => i.label)).toContain('Clip 1');
+  const lesson = await ShadowingLesson.create({ slug: 'sh-1', title: 'Clip 1', youtubeId: 'abc', category: 'ielts-part1', clipStart: 0, clipEnd: 30,
+    segments: [{ start: 0, end: 3, text: 'I live in a big city.' }] });
+  const cat = await request(app).get('/api/classes/resources/catalog?type=shadowing').set(authH(t));
+  expect(cat.body.items.find((i) => i.label === 'Clip 1')).toMatchObject({ category: 'ielts-part1', resourceCode: 'sh-1' });
 
   const asg = await assign(t, cls, [{ kind: 'internal', resourceType: 'shadowing', resourceId: lesson._id }]);
-  let item = await itemOf(s, asg._id);
-  expect(item.completed).toBe(false);
-  expect(item.resourceCode).toBe('sh-1');
-
   expect((await request(app).get('/api/shadowing/lessons/sh-1').set(authH(s))).status).toBe(200);
-  item = await eventually(() => itemOf(s, asg._id), (it) => it.completed);
-  expect(item.completed).toBe(true);
+  await new Promise((r) => setTimeout(r, 150)); // the view is recorded fire-and-forget
+  const item = await itemOf(s, asg._id);
+  expect(item.resourceCode).toBe('sh-1');
+  expect(item.completed).toBe(false);
 });
 
 test('tips + vocab unit: the page beacon / unit open ticks them; bogus ids are refused', async () => {

@@ -4,7 +4,7 @@ import { apiFetch } from '../utils/api';
 import { hasPremiumAccess } from '../utils/plan';
 import { bindDict, openUpgrade, siteToast } from '../utils/shell';
 import {
-  createShadowing, hasSpeechRecognition, hintText, loadPrefs, maskText, savePrefs, scoreClass, SPEEDS,
+  canScoreSpeech, createShadowing, hintText, loadPrefs, maskText, savePrefs, scoreClass, SPEEDS,
 } from './shadowing/controller';
 
 // 🎬 Luyện Shadowing — /app/shadowing?lesson=<slug>&mode=watch|dictation. Each
@@ -107,6 +107,7 @@ function Practice({ lesson, onModeChange, onBack, onLeave }) {
   const last = v.idx === count - 1;
   const vi = v.vi ? seg.vi || '' : '';
   const done = v.answers[v.mode] || {};
+  const shLesson = ctrl.lessonScore('shadowing'); // recomputed on every view change
   const burned = !!lesson.burnedInCaptions;
   const watching = v.mode === 'watch';
   const subtitleOn = watching && v.sub && !v.subGap && (!burned || !!vi);
@@ -184,9 +185,10 @@ function Practice({ lesson, onModeChange, onBack, onLeave }) {
             </div>
 
             <div id="pane-shadowing" style={v.mode === 'shadowing' ? undefined : { display: 'none' }}>
-              <div className={`sh-notice${hasSpeechRecognition() ? '' : ' show'}`} id="sh-sr-notice">
-                <i className="fas fa-circle-info" /> Trình duyệt này không hỗ trợ nhận diện giọng nói nên không chấm điểm được — bạn vẫn có thể ghi âm và tự nghe lại để so sánh. Hãy dùng <b>Chrome</b> hoặc <b>Edge</b> để được chấm điểm.
+              <div className={`sh-notice${canScoreSpeech() ? '' : ' show'}`} id="sh-sr-notice">
+                <i className="fas fa-circle-info" /> Trình duyệt này không ghi âm được nên không chấm điểm được. Hãy mở bằng <b>Chrome</b>, <b>Edge</b> hoặc <b>Safari</b> để được chấm điểm.
               </div>
+              <LessonScore score={shLesson} count={count} hw={v.hw} pass={v.homeworkPass} />
               <div className={`sh-sentence${v.hide && !v.spoken ? ' masked' : ''}`} id="sh-sentence">
                 {v.spoken ? <Words words={v.spoken} /> : v.hide ? maskText(seg.text) : seg.text}
               </div>
@@ -194,8 +196,8 @@ function Practice({ lesson, onModeChange, onBack, onLeave }) {
               <div className="sh-interim" id="sh-interim">{v.interim}</div>
               <div className="sh-actions">
                 <button className="sh-btn sh-btn-primary" id="sh-play" title="Nghe câu (Space)" onClick={ctrl.playSegment}>{playLabel}</button>
-                <button className={`sh-btn sh-btn-rec${v.recording ? ' recording' : ''}`} id="sh-rec" title="Nói theo (R)" onClick={ctrl.toggleRecord}>
-                  {v.recording ? <><i className="fas fa-stop" /> Dừng</> : <><i className="fas fa-microphone" /> Nói theo</>}
+                <button className={`sh-btn sh-btn-rec${v.recording ? ' recording' : ''}`} id="sh-rec" title="Nói theo (R)" disabled={v.grading} onClick={ctrl.toggleRecord}>
+                  {v.grading ? <><i className="fas fa-spinner fa-spin" /> Đang chấm…</> : v.recording ? <><i className="fas fa-stop" /> Dừng</> : <><i className="fas fa-microphone" /> Nói theo</>}
                 </button>
                 <button className="sh-btn sh-btn-ghost" id="sh-mine" disabled={!v.hasMine} title="Nghe lại giọng của bạn" onClick={ctrl.playMine}><i className="fas fa-user" /> Giọng của tôi</button>
                 <button className="sh-btn sh-btn-primary" id="sh-nextbtn" disabled={last} title="Sang câu sau và nghe luôn (→)" onClick={() => ctrl.step(1)}>Câu tiếp <i className="fas fa-arrow-right" /></button>
@@ -263,6 +265,17 @@ function Practice({ lesson, onModeChange, onBack, onLeave }) {
           <button className="sh-chooser-back" type="button" onClick={onBack}><i className="fas fa-arrow-left" /> Chọn bài khác</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+// 'Cả bài: x%' under Shadowing — the % the card and the homework use
+function LessonScore({ score, count, hw, pass }) {
+  const ok = score.pct >= pass;
+  return (
+    <div className={`sh-lesson-score${ok ? ' ok' : ''}`} id="sh-lesson-score">
+      <span>🎙️ Cả bài: <b>{score.pct}%</b> · đã nói {score.tried}/{count} câu</span>
+      {hw && <span className="sh-lesson-hw">{ok ? `✅ Bài tập về nhà đã đạt (≥ ${pass}%)` : `📌 Bài tập về nhà: cần ≥ ${pass}% cả bài`}</span>}
     </div>
   );
 }

@@ -638,7 +638,7 @@ async function open(page, url, state = makeState()) {
       const l = state.shadowLessons.find((x) => x.slug === m[1]);
       if (!l) return json({ success: false, message: 'Không có' }, 404);
       return json({ success: true, lesson: {
-        ...l, clipStart: 10, sourceTitle: 'Video gốc A', burnedInCaptions: false,
+        ...l, clipStart: 10, sourceTitle: 'Video gốc A', burnedInCaptions: false, homeworkPass: 70, myBest: state.shadowMyBest,
         segments: [
           { text: 'Hello there, my friend.', vi: 'Xin chào bạn tôi.', start: 10, end: 11 },
           { text: 'It is a lovely day.', vi: 'Hôm nay trời đẹp.', start: 11.2, end: 12 },
@@ -2262,6 +2262,29 @@ test.describe('inside the React app', () => {
     expect(log[0]).toContain('"mode":"shadowing"');
     expect(await page.evaluate(() => window.__yt[0].destroyed)).toBe(true);
     await page.locator('.sh-card').first().waitFor();
+  });
+
+  test('shadowing homework (?hw=1): Cả bài counts earlier sessions, reaching 70% saves at once', async ({ page }) => {
+    const state = makeState();
+    state.fakeSpeech = true;
+    state.shadowMyBest = { shadowing: { 1: 100 }, dictation: {} };
+    const { log } = await open(page, '/app/shadowing?lesson=l0&hw=1', state);
+    await page.waitForFunction(() => window.__yt?.length === 1);
+    // the picker puts Shadowing first for a homework link
+    await expect(page.locator('.sh-choice.last')).toHaveAttribute('data-mode', 'shadowing');
+    await page.locator('.sh-choice[data-mode="shadowing"]').click();
+    await expect(page.locator('#sh-lesson-score')).toContainText('Cả bài: 33%');
+    await expect(page.locator('#sh-lesson-score')).toContainText('cần ≥ 70% cả bài');
+    await page.locator('#sh-rec').click();
+    await expect(page.locator('#sh-score')).toContainText('100%', { timeout: 4000 });
+    await expect(page.locator('#sh-lesson-score')).toContainText('Cả bài: 67%');
+    await page.locator('#sh-next').click();
+    await page.locator('#sh-next').click();
+    await page.locator('#sh-rec').click();
+    await expect(page.locator('#sh-lesson-score')).toContainText('✅ Bài tập về nhà đã đạt', { timeout: 4000 });
+    // saved straight away, still on the lesson
+    await expect.poll(() => log.some((l) => l.includes('"segmentIndex":2') && l.includes('"mode":"shadowing"'))).toBe(true);
+    expect(new URL(page.url()).searchParams.get('hw')).toBe('1');
   });
 
   test('shadowing: dictation mode covers the video, Enter checks then moves on', async ({ page }) => {

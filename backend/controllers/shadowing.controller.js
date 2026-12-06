@@ -10,7 +10,7 @@ exports.listLessons = catchAsync(async (req, res) => {
 
 // ── GET /api/shadowing/lessons/:slug ─────────────────────────
 exports.getLesson = catchAsync(async (req, res) => {
-  const lesson = await shadowingService.getLesson(req.params.slug);
+  const lesson = await shadowingService.getLesson(req.params.slug, req.user._id);
   // Opening the video is what a "shadowing" homework item asks for.
   contentViewService.recordView(req.user._id, 'shadowing', lesson._id).catch(() => {});
   res.json({ success: true, lesson });

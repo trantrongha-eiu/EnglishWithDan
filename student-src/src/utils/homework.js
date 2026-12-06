@@ -19,7 +19,7 @@ export const GAPFILL_MIN_CORRECT = 18;
 export const MIN_WORDS_T1 = 150;
 export const MIN_WORDS_T2 = 250;
 const WORD_MIN = { task1_practice: MIN_WORDS_T1, task2_practice: MIN_WORDS_T2 };
-const VIEW_TYPES = new Set(['shadowing', 'listening_tip', 'reading_tip', 'writing_tip', 'speaking_tip', 'vocab_unit']);
+const VIEW_TYPES = new Set(['listening_tip', 'reading_tip', 'writing_tip', 'speaking_tip', 'vocab_unit']);
 
 const quiz = (label, title) => ({ cls: 'hw-res-tag--quiz', label, title });
 const writing = (label, title) => ({ cls: 'hw-res-tag--writing', label, title });
@@ -38,6 +38,7 @@ export function ruleTag(type) {
     return quiz('Làm hết · ≥70%', `Làm hết các câu ${type === 'task1_grammar' ? 'Bộ 1 + Bộ 2' : 'Bộ 2'} của kỹ năng này (link mở đúng các câu đó), đúng từ 70% trở lên`);
   }
   if (type === 'speaking_topic') return quiz('Trả lời hết các câu', 'Bấm Bắt đầu để trả lời lần lượt TẤT CẢ câu hỏi của chủ đề trong một lượt (Part 2 có kèm luôn các câu Part 3). Bỏ trống câu nào thì chưa tính hoàn thành.');
+  if (type === 'shadowing') return quiz('Shadowing ≥70% cả bài', 'Ở chế độ Shadowing (nói theo), nói theo các câu của video: điểm cả bài (điểm tốt nhất mỗi câu, câu chưa nói tính 0) phải đạt từ 70% trở lên. Điểm các lần luyện trước được cộng dồn.');
   if (type === 'speaking_part2') return quiz('≥70% câu chuyện', 'Thuộc từ 70% câu chuyện trở lên: mỗi câu của 7 khung nói cần nhại (shadowing) đạt và dịch đúng');
   if (type === 'mindset_course_lesson') return quiz('Làm hết · ≥70% · R/L ≥70%', 'Làm hết mọi bài trong buổi học; các bài trắc nghiệm / điền từ đạt trung bình từ 70% trở lên VÀ mỗi bài Reading/Listening của buổi đạt từ 70% trở lên (lấy lần làm tốt nhất — làm lại để nâng điểm)');
   if (COURSE_TYPES.has(type)) return quiz('Làm hết · ≥70%', 'Làm hết mọi bài trong buổi học; các bài trắc nghiệm / điền từ phải đạt trung bình từ 70% trở lên (làm lại để nâng điểm)');
@@ -117,7 +118,7 @@ function resourcePath(r) {
     case 'grammar': return code ? `app/essential-grammar?lesson=${enc(code)}` : 'app/essential-grammar';
     case 'vocabulary_lesson': return `app/dashboard/lesson/${id}`;
     case 'mock_test': return 'app/mock-test';
-    case 'shadowing': return code ? `app/shadowing?lesson=${enc(code)}` : 'app/shadowing';
+    case 'shadowing': return code ? `app/shadowing?lesson=${enc(code)}&hw=1` : 'app/shadowing';
     case 'listening_tip': return `app/listening?mode=tips${tipQs(code)}`;
     case 'reading_tip': return `app/reading?mode=tips${tipQs(code)}`;
     case 'writing_tip': return `app/writing?view=writing-tips${tipQs(code)}`;

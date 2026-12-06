@@ -65,10 +65,71 @@ async function lessonProgress(userId, lessons) {
   return { score, answered };
 }
 
-async function getLesson(slug) {
+// The student's best score per sentence and mode, over every saved session
+// (the 90-day window): { shadowing: { [segmentIndex]: score }, dictation: {…} }.
+// The player starts from it, so "Cả bài: x%" counts earlier sessions too.
+async function myBest(userId, lesson) {
+  const out = { shadowing: {}, dictation: {} };
+  if (!userId) return out;
+  const n = (lesson.segments || []).length;
+  const rows = await ShadowingAttempt.aggregate([
+    { $match: { userId: new mongoose.Types.ObjectId(String(userId)), lessonId: lesson._id } },
+    { $unwind: '$answers' },
+    { $group: { _id: { mode: '$mode', seg: '$answers.segmentIndex' }, best: { $max: '$answers.score' } } },
+  ]);
+  for (const r of rows) {
+    if (out[r._id.mode] && r._id.seg < n) out[r._id.mode][r._id.seg] = r.best;
+  }
+  return out;
+}
+
+async function getLesson(slug, userId) {
   const lesson = await ShadowingLesson.findOne({ slug: String(slug), isPublished: true }).lean();
   if (!lesson) throw new NotFoundError('Không tìm thấy bài luyện này');
+  lesson.myBest = await myBest(userId, lesson);
+  lesson.homeworkPass = HOMEWORK_PASS;
   return lesson;
+}
+
+// ── homework (resourceCompletionService `shadowing`) ─────────────────────
+// Passed once the lesson's Shadowing score — best score per sentence across
+// every session, averaged over ALL its sentences (an untried one counts 0),
+// the same % as the card's 🎙️ pill — reaches HOMEWORK_PASS. Practice from
+// before the assignment counts (like Part 2 stories). completedAt = the save
+// that first took the lesson over the bar.
+const HOMEWORK_PASS = 70;
+async function homeworkCompletion(userId, lessonIds) {
+  const out = new Map();
+  if (!lessonIds.length) return out;
+  const [lessons, attempts] = await Promise.all([
+    ShadowingLesson.find({ _id: { $in: lessonIds } }).select('_id segmentCount segments.start').lean(),
+    ShadowingAttempt.find({ userId, lessonId: { $in: lessonIds }, mode: 'shadowing' })
+      .select('lessonId answers.segmentIndex answers.score submittedAt').sort({ submittedAt: 1 }).lean(),
+  ]);
+  for (const l of lessons) {
+    const n = l.segmentCount || (l.segments || []).length;
+    if (!n) continue;
+    const best = new Map();
+    let sum = 0;
+    let passedAt = null;
+    let last = null;
+    for (const a of attempts) {
+      if (String(a.lessonId) !== String(l._id)) continue;
+      last = a.submittedAt;
+      for (const ans of a.answers || []) {
+        if (!(ans.segmentIndex >= 0 && ans.segmentIndex < n)) continue;
+        const prev = best.get(ans.segmentIndex) || 0;
+        if (ans.score > prev) { sum += ans.score - prev; best.set(ans.segmentIndex, ans.score); }
+      }
+      if (!passedAt && sum / n >= HOMEWORK_PASS) passedAt = a.submittedAt;
+    }
+    if (!last) continue;
+    out.set(String(l._id), {
+      completed: !!passedAt, completedAt: passedAt || last, scorePercent: Math.round(sum / n),
+      answered: best.size, total: n,
+    });
+  }
+  return out;
 }
 
 // Answers come from the client, so every number is re-derived/clamped here
@@ -124,4 +185,4 @@ async function saveAttempt(slug, { mode, answers, sessionId }, userId) {
   return { attemptId: attempt._id, avgScore, accuracy, answered: safeAnswers.length, totalSegments: lesson.segments.length };
 }
 
-module.exports = { listLessons, getLesson, saveAttempt };
+module.exports = { listLessons, getLesson, saveAttempt, homeworkCompletion, HOMEWORK_PASS };

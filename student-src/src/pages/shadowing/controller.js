@@ -1,13 +1,35 @@
 // The Shadowing player: YouTube, the microphone and scoring, one per opened
 // lesson. It holds the fast-changing state (a 50 ms poll reads it) and hands
 // React a snapshot through `view` whenever something on screen changes.
-import { apiFetch } from '../../utils/api';
+import { API, apiFetch } from '../../utils/api';
 import { siteToast } from '../../utils/shell';
 
 export const MODES = ['watch', 'shadowing', 'dictation'];
 export const SPEEDS = [1, 0.75, 0.5, 1.25];
 const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 export const hasSpeechRecognition = () => !!SR();
+
+// Who grades a take (same split as Part 2's 🎙️ Nhại, speakingPart2/recorder.js):
+//  'sr'     the browser's speech-to-text (desktop Chrome / Edge, Android Chrome)
+//  'server' record only, then POST /shadowing/transcribe (Whisper): iPhone/iPad
+//           and in-app browsers (there recognition and the recorder fight over
+//           the mic and every take came back empty), any browser without
+//           SpeechRecognition, and a device where 'sr' missed voiced takes twice.
+// A take 'sr' heard nothing of, but whose recording has a voice, also goes to
+// the server — Shadowing homework needs a score, a phone must not be stuck.
+const UA = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IN_APP = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|GSA\/|; wv\)/i.test(UA);
+const canRec = () => !!(window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
+const SERVER_KEY = 'ews_shadowing_server';
+function serverMode() {
+  if (!canRec()) return false;
+  if (!SR() || IS_IOS || IN_APP) return true;
+  try { return localStorage.getItem(SERVER_KEY) === '1'; } catch { return false; }
+}
+// Can this browser score "Nói theo" at all?
+export const canScoreSpeech = () => !!SR() || canRec();
+const VOICE_LEVEL = 0.02; // RMS that counts as talking
 
 const PREFS_KEY = 'ews_shadowing_prefs';
 export function loadPrefs() {
@@ -110,14 +132,23 @@ export function createShadowing({ lesson, onModeChange }) {
   const segs = lesson.segments;
   const stored = loadPrefs();
   // Read when the lesson opens: a card opened later has no mode in its address
-  const urlMode = new URLSearchParams(window.location.search).get('mode');
-  const startMode = MODES.includes(urlMode) ? urlMode : MODES.includes(stored.lastMode) ? stored.lastMode : 'shadowing';
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlMode = urlParams.get('mode');
+  // Opened from a homework item (?hw=1): Shadowing ≥ homeworkPass% of the lesson ticks it
+  const hw = urlParams.get('hw') === '1';
+  const startMode = MODES.includes(urlMode) ? urlMode : hw ? 'shadowing' : MODES.includes(stored.lastMode) ? stored.lastMode : 'shadowing';
+  const homeworkPass = Number(lesson.homeworkPass) || 70;
+  // Best score per sentence from earlier sessions: { mode: { index: score } }
+  const prior = { shadowing: {}, dictation: {}, ...(lesson.myBest || {}) };
 
   const view = {
     idx: 0,
     mode: startMode,
-    lastMode: MODES.includes(stored.lastMode) ? stored.lastMode : 'shadowing',
+    lastMode: hw ? 'shadowing' : MODES.includes(stored.lastMode) ? stored.lastMode : 'shadowing',
     chooser: !MODES.includes(urlMode), // a link naming the mode skips the picker
+    hw,
+    homeworkPass,
+    grading: false, // a take is with the server
     playing: false,
     paused: false,
     continuous: false,
@@ -337,10 +368,46 @@ export function createShadowing({ lesson, onModeChange }) {
 
   // ══ Scores ══
   function recordAnswer(m, i, matched, total) {
+    if (!attached) return;
+    const before = lessonScore(m).pct;
     const prev = view.answers[m][i];
     const best = !prev || matched / total >= prev.matched / prev.total ? { matched, total } : prev;
     dirty[m] = true;
     set({ answers: { ...view.answers, [m]: { ...view.answers[m], [i]: best } } });
+    const after = lessonScore(m).pct;
+    if (m === 'shadowing' && before < homeworkPass && after >= homeworkPass) {
+      siteToast(`🎉 Shadowing cả bài đạt ${after}%${hw ? ' — bài tập về nhà đã đạt!' : '!'}`, 'success');
+      clearTimeout(saveTimer);
+      save(); // the homework ticks now, not only when the lesson is left
+    } else {
+      scheduleSave();
+    }
+  }
+
+  // The whole lesson's score of a mode — same rule as the card and the
+  // homework: best score per sentence (this session or an earlier one) over
+  // ALL the sentences, an untried one counting 0.
+  function lessonScore(m) {
+    const mine = view.answers[m] || {};
+    const old = prior[m] || {};
+    let sum = 0;
+    let tried = 0;
+    for (let i = 0; i < segs.length; i++) {
+      const a = mine[i];
+      const s = Math.max(Number(old[i]) || 0, a ? Math.round((a.matched / a.total) * 100) : 0);
+      if (a || old[i] != null) tried++;
+      sum += s;
+    }
+    return { pct: segs.length ? Math.round(sum / segs.length) : 0, tried };
+  }
+
+  // Scores go up a few seconds after each answer (one row per session, so a
+  // repeat save only updates it): homework ticks while the student is still
+  // on the page, and a phone killing the tab loses at most a few seconds.
+  let saveTimer = null;
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { if (attached) save(); }, 4000);
   }
 
   // Corner Lulu: hops on a great sentence, cheers once all of them are great
@@ -364,31 +431,117 @@ export function createShadowing({ lesson, onModeChange }) {
   let interimText = ''; // iOS Safari often never marks the sentence final
   let silenceTimer = null;
   let hardTimer = null;
-  let recSession = 0; // a late mic grant from an older recording is dropped
+  let recSession = 0; // a late mic grant / server answer from an older take is dropped
+  let recMode = 'sr';
+  let recIdx = 0;
+  let srDead = false; // recognition ended with nothing: the recording finishes the take
+  let onBlob = null; // set by stopRecord when the take goes to the server
+  let misses = 0; // voiced takes 'sr' heard nothing of (2 → server for good)
+  let audioCtx = null;
+  let meter = null; // { timer, src, voiced }
 
   function dropMyAudio() {
     if (myAudioUrl) URL.revokeObjectURL(myAudioUrl);
     myAudioUrl = null;
   }
 
-  function gradeShadow(said) {
+  // i: the sentence the take was of — a server answer can land after the
+  // student moved on; it still counts for that sentence, shown only if on screen
+  function gradeShadow(said, i = view.idx) {
+    const here = i === view.idx;
     if (!said) {
-      set({ interim: '', shScore: { cls: 'low', title: 'Chưa nghe thấy bạn nói', sub: 'Bấm "Nói theo" và đọc to câu trên, gần micro hơn một chút.' } });
+      if (here) set({ interim: '', shScore: { cls: 'low', title: 'Chưa nghe thấy bạn nói', sub: 'Bấm "Nói theo" và đọc to câu trên, gần micro hơn một chút.' } });
       return;
     }
-    const ref = tokens(segs[view.idx].text);
-    if (!ref.length) { set({ interim: '' }); return; } // a caption with no words (♪): nothing to grade
+    const ref = tokens(segs[i].text);
+    if (!ref.length) { if (here) set({ interim: '' }); return; } // a caption with no words (♪): nothing to grade
     const { refHit } = diffWords(ref, tokens(said));
     const pct = Math.round((refHit.size / ref.length) * 100);
     const cls = scoreClass(pct);
     const msg = cls === 'good' ? 'Tuyệt vời!' : cls === 'mid' ? 'Khá tốt — luyện thêm các từ màu đỏ.' : 'Nghe lại và thử thêm lần nữa nhé.';
-    set({
-      interim: `Máy nghe được: "${said}"`,
-      spoken: ref.map((w, k) => ({ w, hit: refHit.has(k) })),
-      shScore: { cls, title: `${pct}% — ${msg}`, sub: `Đúng ${refHit.size}/${ref.length} từ. Bấm "Giọng của tôi" để so với bản gốc.` },
-    });
-    recordAnswer('shadowing', view.idx, refHit.size, ref.length);
-    luluReact(pct, 'shadowing');
+    if (here) {
+      set({
+        interim: `Máy nghe được: "${said}"`,
+        spoken: ref.map((w, k) => ({ w, hit: refHit.has(k) })),
+        shScore: { cls, title: `${pct}% — ${msg}`, sub: `Đúng ${refHit.size}/${ref.length} từ. Bấm "Giọng của tôi" để so với bản gốc.` },
+      });
+    }
+    recordAnswer('shadowing', i, refHit.size, ref.length);
+    if (here) luluReact(pct, 'shadowing');
+  }
+
+  // ── level meter: "voiced" for the server fallback + stop on silence when
+  // no recognizer says the take is over
+  function startMeter(stream, session) {
+    stopMeter();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const src = audioCtx.createMediaStreamSource(stream);
+      const an = audioCtx.createAnalyser();
+      an.fftSize = 1024;
+      src.connect(an);
+      const buf = new Float32Array(an.fftSize);
+      const m = { src, voiced: false, samples: 0 };
+      let loud = 0;
+      let quietSince = 0;
+      m.timer = setInterval(() => {
+        if (!view.recording || session !== recSession || audioCtx.state !== 'running') return;
+        an.getFloatTimeDomainData(buf);
+        let sum = 0;
+        for (let k = 0; k < buf.length; k++) sum += buf[k] * buf[k];
+        const rms = Math.sqrt(sum / buf.length);
+        m.samples++;
+        if (rms > VOICE_LEVEL) { loud++; quietSince = 0; if (loud >= 2) m.voiced = true; } else if (!quietSince) quietSince = Date.now();
+        if (m.voiced && quietSince && Date.now() - quietSince > 1700 && (recMode === 'server' || srDead)) stopRecord();
+      }, 100);
+      meter = m;
+    } catch { meter = null; }
+  }
+  // → did the meter work, and did it hear a voice?
+  function stopMeter() {
+    const m = meter;
+    meter = null;
+    if (!m) return { measured: false, voiced: false };
+    clearInterval(m.timer);
+    try { m.src.disconnect(); } catch { /* gone */ }
+    return { measured: m.samples >= 5, voiced: m.voiced };
+  }
+
+  function serverGrade(blob, session, i, mode) {
+    const stale = () => session !== recSession || !attached;
+    const done = () => { if (!stale()) set({ grading: false }); };
+    if (!blob || blob.size < 800) { done(); if (!stale()) gradeShadow('', i); return; }
+    const type = blob.type || '';
+    const fd = new FormData();
+    fd.append('audio', blob, `take.${/mp4|m4a|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : /wav/.test(type) ? 'wav' : 'webm'}`);
+    // multipart: no JSON Content-Type, so not apiFetch
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 30000);
+    fetch(`${API}/shadowing/transcribe`, {
+      method: 'POST', body: fd, signal: ctl.signal, headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
+      .then((res) => res.json().catch(() => ({})).then((d) => {
+        clearTimeout(to);
+        if (!res.ok || !d.success) throw new Error(d.message || 'Chưa chấm được lần này');
+        return d;
+      }))
+      .then((d) => {
+        done();
+        if (!attached) return;
+        const t = String(d.transcript || '').trim();
+        // The browser's recognizer missed a take that had words in it: twice
+        // and this device grades on the server from now on
+        if (t && mode === 'sr' && ++misses >= 2) { try { localStorage.setItem(SERVER_KEY, '1'); } catch { /* storage off */ } }
+        gradeShadow(t, i);
+      })
+      .catch((e) => {
+        done();
+        if (stale() || i !== view.idx) return;
+        set({ interim: '', shScore: { cls: 'low', title: e?.name === 'AbortError' || e instanceof TypeError ? 'Mất kết nối khi gửi bản ghi' : (e?.message || 'Chưa chấm được lần này'), sub: 'Kiểm tra mạng rồi bấm "Nói theo" thử lại nhé.' } });
+      });
   }
 
   function stopRecord() {
@@ -398,22 +551,38 @@ export function createShadowing({ lesson, onModeChange }) {
     set({ recording: false });
     if (recognition) {
       recognition.onend = null;
+      recognition.onresult = null;
       try { recognition.stop(); } catch { /* already stopped */ }
       recognition = null;
     }
-    const hadAudio = !!mediaRecorder;
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    const { measured, voiced } = stopMeter();
+    const mr = mediaRecorder;
+    const live = !!(mr && mr.state !== 'inactive');
+    const text = `${finalText}${interimText}`.trim();
+    // Nothing recognised but there is a recording → the server hears it. In
+    // 'sr' mode only when the meter heard a voice (or couldn't tell): a silent
+    // desktop take stays "Chưa nghe thấy bạn nói" without a Whisper call.
+    const toServer = !text && live && (recMode === 'server' || voiced || !measured);
+    if (toServer) {
+      const session = recSession;
+      const i = recIdx;
+      const mode = recMode;
+      onBlob = (blob) => serverGrade(blob, session, i, mode);
+    }
+    if (live) { try { mr.stop(); } catch { /* done */ } }
     mediaRecorder = null;
     mediaStream?.getTracks().forEach((t) => t.stop());
     mediaStream = null;
-    if (SR()) gradeShadow(`${finalText}${interimText}`.trim());
-    else set({ interim: hadAudio ? 'Đã ghi âm — bấm "Giọng của tôi" để nghe lại và so với bản gốc.' : '' });
+    if (toServer) { set({ grading: true, interim: 'Đang chấm phát âm…' }); return; }
+    if (text) { if (recMode === 'sr') misses = 0; gradeShadow(text, recIdx); return; }
+    if (SR() || recMode === 'server') gradeShadow('', recIdx);
+    else set({ interim: '' });
   }
 
-  // Own-voice recording for "Giọng của tôi": best-effort, separate from
-  // recognition (where there is none, it's all the button does)
-  async function startAudioCapture(session, recIdx) {
-    if (!('MediaRecorder' in window) || !navigator.mediaDevices?.getUserMedia) {
+  // The recording: "Giọng của tôi", and what the server grades when the
+  // browser can't. Best-effort next to recognition.
+  async function startAudioCapture(session, idx) {
+    if (!canRec()) {
       if (!SR()) { stopRecord(); siteToast('Trình duyệt này không hỗ trợ ghi âm.', 'error'); }
       return;
     }
@@ -423,20 +592,23 @@ export function createShadowing({ lesson, onModeChange }) {
       });
       if (!view.recording || session !== recSession) { stream.getTracks().forEach((t) => t.stop()); return; }
       mediaStream = stream;
+      startMeter(stream, session);
       const chunks = [];
       const rec = new MediaRecorder(stream);
       mediaRecorder = rec;
       rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
-        if (recIdx !== view.idx || !attached) return; // already on another sentence
+        const blob = chunks.length ? new Blob(chunks, { type: rec.mimeType || chunks[0].type || 'audio/webm' }) : null;
+        if (onBlob && session === recSession) { const f = onBlob; onBlob = null; f(blob); }
+        if (idx !== view.idx || !attached) return; // already on another sentence
         dropMyAudio();
-        myAudioUrl = chunks.length ? URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })) : null;
+        myAudioUrl = blob ? URL.createObjectURL(blob) : null;
         set({ hasMine: !!myAudioUrl });
       };
       rec.start();
     } catch (err) {
       console.warn('[shadowing] audio capture unavailable', err);
-      if (!SR() && view.recording && session === recSession) {
+      if (view.recording && session === recSession && (recMode === 'server' || srDead)) {
         stopRecord();
         siteToast('Không truy cập được micro — hãy cho phép quyền micro trên trình duyệt.', 'error');
       }
@@ -444,13 +616,22 @@ export function createShadowing({ lesson, onModeChange }) {
   }
 
   function startRecord() {
-    if (view.recording) return;
+    if (view.recording || view.grading) return;
     const session = ++recSession;
-    const Recognition = SR();
+    recMode = SR() && !serverMode() ? 'sr' : 'server';
+    recIdx = view.idx;
+    srDead = false;
+    onBlob = null;
     if (player && isPlaying) { player.pauseVideo(); stopAt = null; }
     finalText = '';
     interimText = '';
-    set({ continuous: false, recording: true, interim: Recognition ? 'Đang nghe bạn nói…' : 'Đang ghi âm…', shScore: null });
+    set({ continuous: false, recording: true, interim: recMode === 'sr' ? 'Đang nghe bạn nói…' : 'Đang ghi âm — đọc to câu trên…', shScore: null });
+    // iOS starts an AudioContext only inside the click
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audioCtx) audioCtx = new AC();
+      if (audioCtx?.state === 'suspended') audioCtx.resume().catch(() => {});
+    } catch { audioCtx = null; }
 
     const seg = segs[view.idx];
     const length = (seg.end - seg.start) / SPEEDS[view.speedIdx];
@@ -458,8 +639,8 @@ export function createShadowing({ lesson, onModeChange }) {
 
     // Recognition first: on Android only one of them can hold the mic, and the
     // score matters more than the playback button.
-    if (Recognition) {
-      recognition = new Recognition();
+    if (recMode === 'sr') {
+      recognition = new (SR())();
       recognition.lang = 'en-US';
       // Android Chrome repeats words across results in continuous mode
       recognition.continuous = !/Android/i.test(navigator.userAgent);
@@ -478,16 +659,24 @@ export function createShadowing({ lesson, onModeChange }) {
         silenceTimer = setTimeout(stopRecord, 1500); // ~1.5 s after going quiet
       };
       recognition.onerror = (e) => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        if (e.error === 'no-speech' || e.error === 'aborted') return;
+        // The recognizer gave up (mic clash, offline, blocked): the recording
+        // carries on and the server grades the take
+        srDead = true;
+        if ((e.error === 'not-allowed' || e.error === 'service-not-allowed') && !canRec()) {
           siteToast('Không truy cập được micro — hãy cho phép quyền micro trên trình duyệt.', 'error');
-        } else if (e.error === 'network') {
-          siteToast('Không kết nối được dịch vụ nhận diện giọng nói — kiểm tra mạng rồi thử lại.', 'error');
-        } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        } else if (e.error !== 'not-allowed' && e.error !== 'service-not-allowed' && e.error !== 'network') {
           console.warn('[shadowing] recognition error', e.error);
         }
       };
-      recognition.onend = () => { if (view.recording) stopRecord(); };
-      try { recognition.start(); } catch (err) { console.warn('[shadowing] recognition start failed', err); }
+      recognition.onend = () => {
+        if (!view.recording) return;
+        // Ended having heard nothing while the recording still runs: let the
+        // recording finish the take (silence / Dừng / hard timer)
+        if (!`${finalText}${interimText}`.trim() && mediaRecorder && mediaRecorder.state === 'recording') { srDead = true; return; }
+        stopRecord();
+      };
+      try { recognition.start(); } catch (err) { srDead = true; console.warn('[shadowing] recognition start failed', err); }
     }
     startAudioCapture(session, view.idx);
   }
@@ -712,8 +901,13 @@ export function createShadowing({ lesson, onModeChange }) {
     // Leaving the lesson. Returns the save, so the list can show the new scores.
     detach() {
       if (view.recording) stopRecord();
+      clearTimeout(saveTimer);
       const saved = save();
       attached = false;
+      recSession++; // a server grade still on its way lands nowhere
+      stopMeter();
+      try { audioCtx?.close(); } catch { /* closed */ }
+      audioCtx = null;
       onView = null;
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('pagehide', save);
@@ -733,5 +927,6 @@ export function createShadowing({ lesson, onModeChange }) {
     goTo, step, clickSentence, playSegment, playAll, watchFrom, watchToggle, cycleSpeed,
     toggleRecord, playMine, dcCheck, dcRetry, dcNext, toggleHint, setOption, toggleBigVideo, toggleSubtitles,
     liftCover: () => set({ coverLifted: true }),
+    lessonScore,
   };
 }
