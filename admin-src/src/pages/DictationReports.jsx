@@ -302,6 +302,7 @@ function SettingsModal({ settings, onClose, onSaved }) {
 
 export default function DictationReports() {
   const toast = useToast();
+  const confirm = useConfirm();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const { reloadBadges } = useAdminData();
@@ -344,13 +345,14 @@ export default function DictationReports() {
     } catch (e) { toast(e.message, 'error'); }
   }
 
-  async function remove(r) {
+  // one click used to delete it for good — asked first now
+  const remove = (r) => confirm(`Xoá hẳn báo lỗi câu ${r.sentenceIndex + 1} của "${r.lessonTitle}" (${r.userName || 'học sinh'})?`, async () => {
     try {
       await apiFetch(`/admin/dictation-reports/${r._id}`, { method: 'DELETE' });
       toast('Đã xoá báo lỗi');
       refresh();
     } catch (e) { toast(e.message, 'error'); }
-  }
+  });
 
   return (
     <>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../../utils/api';
-import { siteToast } from '../../utils/shell';
+import { siteConfirm, siteToast } from '../../utils/shell';
 import {
   OVERVIEW_ROWS_BY_BAND, SKILL_LABEL, TIMETABLE_WEEKS_BY_BAND,
   bandStats, fmtDate, keyFor, loadBand, saveBand, weekDoneCount,
@@ -51,7 +51,7 @@ function Week({ band, w, checklist, onToggle }) {
   );
 }
 
-function LogForm({ onAdded }) {
+function LogForm({ call }) {
   const [skill, setSkill] = useState('reading');
   const [week, setWeek] = useState('');
   const [label, setLabel] = useState('');
@@ -62,9 +62,8 @@ function LogForm({ onAdded }) {
     e.preventDefault();
     setSending(true);
     try {
-      const data = await api('/logs', { method: 'POST', body: JSON.stringify({ skill, week: week || null, label: label.trim(), mistake: mistake.trim() }) });
+      const data = await call('/logs', { method: 'POST', body: JSON.stringify({ skill, week: week || null, label: label.trim(), mistake: mistake.trim() }) });
       if (data && data.success) {
-        onAdded(data);
         setLabel('');
         setMistake('');
         setWeek('');
@@ -115,17 +114,26 @@ export default function Timetable() {
   const [data, setData] = useState(EMPTY);
   // The old page showed "0/42 buổi" (no %) until the first count
   const [counted, setCounted] = useState(false);
+  // Every answer carries the WHOLE plan, and only the newest request's is
+  // shown: ticking two sessions quickly, the first answer arriving last
+  // used to untick the second (saved, but shown as not done). The ticks
+  // and the log already show what was asked for in the meantime.
+  const lastCall = useRef(0);
+  const show = (n, d) => {
+    if (n !== lastCall.current || !d?.success) return;
+    setData(pick(d));
+    setCounted(true);
+  };
+  const call = (path, opts) => {
+    const n = ++lastCall.current;
+    return api(path, opts).then((d) => { show(n, d); return d; });
+  };
 
   useEffect(() => {
-    let alive = true;
     // Not signed in / offline: the plan still shows, just without saved progress
-    api('', { method: 'GET' })
-      .then((d) => { if (alive && d && d.success) { setData(pick(d)); setCounted(true); } })
-      .catch(() => {});
-    return () => { alive = false; };
+    const n = ++lastCall.current;
+    api('', { method: 'GET' }).then((d) => show(n, d)).catch(() => {});
   }, []);
-
-  const merge = (d) => { setData(pick(d)); setCounted(true); };
 
   const switchBand = (b) => {
     if (b === band) return;
@@ -139,8 +147,7 @@ export default function Timetable() {
     setChecked(key, checked); // at once; undone if the save fails
     setCounted(true);
     try {
-      const d = await api('/checklist/' + encodeURIComponent(key), { method: 'PUT', body: JSON.stringify({ checked }) });
-      if (d && d.success) merge(d);
+      await call('/checklist/' + encodeURIComponent(key), { method: 'PUT', body: JSON.stringify({ checked }) });
     } catch {
       setChecked(key, !checked);
       siteToast('Không lưu được, thử lại nhé', 'error');
@@ -151,22 +158,21 @@ export default function Timetable() {
   const onReviewed = async (logId, reviewed) => {
     setReviewed(logId, reviewed); // the tick shows at once; undone if the save fails
     try {
-      const d = await api('/logs/' + logId, { method: 'PATCH', body: JSON.stringify({ reviewed }) });
-      if (d && d.success) merge(d);
+      await call('/logs/' + encodeURIComponent(logId), { method: 'PATCH', body: JSON.stringify({ reviewed }) });
     } catch {
       setReviewed(logId, !reviewed);
       siteToast('Không lưu được, thử lại nhé', 'error');
     }
   };
 
-  const onDelete = async (logId) => {
+  // a mis-tap on the bin used to delete the entry for good
+  const onDelete = (logId) => siteConfirm('Xoá đề này khỏi nhật ký?', 'Không khôi phục lại được.', 'Xoá', async () => {
     try {
-      const d = await api('/logs/' + logId, { method: 'DELETE' });
-      if (d && d.success) merge(d);
+      await call('/logs/' + encodeURIComponent(logId), { method: 'DELETE' });
     } catch {
       siteToast('Không xoá được, thử lại nhé', 'error');
     }
-  };
+  });
 
   const { totalItems, totalChecked, pct } = bandStats(band, data.checklist);
   const weeks = TIMETABLE_WEEKS_BY_BAND[band];
@@ -228,7 +234,7 @@ export default function Timetable() {
       <div className="st-block">
         <div className="st-block-label"><i className="fas fa-clipboard-list"></i> Nhật ký luyện đề — tự quản lý &amp; theo dõi</div>
         <p>Ghi lại mỗi đề bạn luyện trên website: đã review chưa, và lỗi hay mắc phải. Đừng chỉ hỏi &quot;được bao nhiêu điểm&quot; — hãy hỏi &quot;tuần này đã sửa được lỗi gì&quot;.</p>
-        <LogForm onAdded={merge} />
+        <LogForm call={call} />
         <div className="tt-log-table-wrap">
           <table className="tt-log-table">
             <thead><tr><th>Ngày</th><th>Tuần</th><th>Kỹ năng</th><th>Tên đề</th><th>Lỗi hay mắc phải</th><th>Đã review</th><th></th></tr></thead>

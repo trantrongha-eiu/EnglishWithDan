@@ -117,7 +117,7 @@ describe('Bài lẻ (one section) — practice save', () => {
 
 describe('Dictation / Gap-fill saves', () => {
   test('null rows in a dictation save are skipped, not a 500', async () => {
-    const s = await createListeningSection();
+    const s = await createListeningSection({ extra: { dictationSentences: [{ text: 'It was sunny.', start: 0, end: 1 }] } });
     const user = await createPremiumStudent();
     const res = await request(app).post('/api/listening/dictation/save-attempt').set(auth(user)).send({
       sectionId: String(s._id), answers: [null, { sentenceIndex: 0, isCorrect: true, matchedWords: 3, totalWords: 3 }],

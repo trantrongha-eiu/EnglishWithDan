@@ -41,11 +41,23 @@ function serialize(doc) {
   };
 }
 
+// Upsert, not find-then-create: the page's first GET and a quick first tick
+// both used to create the doc and the second hit the unique userId (500).
 async function getOrCreate(userId) {
-  let doc = await ExamTimetableProgress.findOne({ userId });
-  if (!doc) doc = await ExamTimetableProgress.create({ userId });
-  return doc;
+  const doc = await ExamTimetableProgress.findOne({ userId });
+  if (doc) return doc;
+  try {
+    await ExamTimetableProgress.updateOne({ userId }, { $setOnInsert: { userId } }, { upsert: true });
+  } catch (err) {
+    if (err?.code !== 11000) throw err; // made by a request beside this one
+  }
+  return ExamTimetableProgress.findOne({ userId });
 }
+
+// One student's own plan: a few dozen ticks and test logs. Caps so a script
+// can't grow the document without end.
+const MAX_CHECKLIST_KEYS = 300;
+const MAX_LOGS = 500;
 
 async function getProgress(userId) {
   const doc = await getOrCreate(userId);
@@ -64,7 +76,11 @@ async function setChecklistItem(userId, key, checked) {
     throw new ValidationError('Mã mục không hợp lệ');
   }
   const doc = await getOrCreate(userId);
-  doc.checklist.set(key, !!checked);
+  if (!doc.checklist.has(key) && doc.checklist.size >= MAX_CHECKLIST_KEYS) {
+    throw new ValidationError('Danh sách đã quá dài');
+  }
+  // "false" (a string) is not a tick
+  doc.checklist.set(key, checked === true || checked === 'true');
   await doc.save();
   return serialize(doc);
 }
@@ -76,6 +92,7 @@ async function addLog(userId, { skill, label, week, mistake }) {
     throw new ValidationError('Tuần phải từ 1 đến 7');
   }
   const doc = await getOrCreate(userId);
+  if (doc.testLogs.length >= MAX_LOGS) throw new ValidationError(`Nhật ký đã đủ ${MAX_LOGS} đề — xoá bớt đề cũ trước khi thêm.`);
   doc.testLogs.push({
     skill,
     label: typeof label === 'string' ? label.slice(0, 120) : '',
@@ -97,7 +114,7 @@ async function updateLog(userId, logId, patch) {
   }
   if (patch.label !== undefined) log.label = String(patch.label).slice(0, 120);
   if (patch.mistake !== undefined) log.mistake = String(patch.mistake).slice(0, 500);
-  if (patch.reviewed !== undefined) log.reviewed = !!patch.reviewed;
+  if (patch.reviewed !== undefined) log.reviewed = patch.reviewed === true || patch.reviewed === 'true';
   if (patch.week !== undefined) {
     const weekNum = patch.week === null || patch.week === '' ? null : Number(patch.week);
     if (weekNum !== null && (!Number.isInteger(weekNum) || weekNum < 1 || weekNum > 7)) {

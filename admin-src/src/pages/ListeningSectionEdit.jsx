@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { API, apiFetch } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
@@ -130,14 +130,27 @@ export default function ListeningSectionEdit() {
   // that autosave does mid-session (that replace navigation doesn't carry
   // page state forward on its own).
   const [returnPage] = useState(() => location.state?.page);
-  const goBack = () => navigate('/listening-sections', returnPage ? { state: { page: returnPage } } : undefined);
+  const leave = () => navigate('/listening-sections', returnPage ? { state: { page: returnPage } } : undefined);
 
   const [loading, setLoading] = useState(!isNew);
+  // The section didn't load: the form below is blank, and the first edit's
+  // autosave (or "Lưu") would overwrite the real section with it — its
+  // questions, transcript and audio gone. Nothing is saved then.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadTry, setLoadTry] = useState(0);
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState(isNew ? null : id);
   const [isDirty, setIsDirty] = useState(false);
   const [autoSaveMsg, setAutoSaveMsg] = useState('');
   const autoSaveTimer = useRef(null);
+  // Saves run one after another (saveChain) on what's on screen when each
+  // starts (latest). A save that finished after a newer edit used to clear
+  // "● Chưa lưu" and cancel that edit's pending save — the edit was lost —
+  // and two saves of a NEW section in flight created it twice.
+  const latest = useRef(null);
+  const savedIdRef = useRef(savedId);
+  const createdHere = useRef(null);
+  const saveChain = useRef(Promise.resolve());
 
   const [meta, setMeta] = useState({
     partNumber: 1,
@@ -179,11 +192,20 @@ export default function ListeningSectionEdit() {
     }));
   }
 
+  // Loads the section of the address — not again when that address is the
+  // section this page just created (it would overwrite what was typed
+  // while the create was on its way).
   useEffect(() => {
-    if (!savedId) return;
-    apiFetch(`/admin/listening/sections/${savedId}`)
+    if (isNew || id === createdHere.current) return undefined;
+    let alive = true;
+    apiFetch(`/admin/listening/sections/${encodeURIComponent(id)}`)
       .then(d => {
+        if (!alive) return;
         const s = d.section;
+        if (!s) { setLoadFailed(true); return; }
+        setLoadFailed(false);
+        savedIdRef.current = id;
+        setSavedId(id);
         setMeta({
           partNumber:     s.partNumber || 1,
           title:          s.title || '',
@@ -205,9 +227,56 @@ export default function ListeningSectionEdit() {
           generatedAt: s.gapFillGeneratedAt || null,
         });
       })
-      .catch(() => toast('Không tải được section', 'error'))
-      .finally(() => { setLoading(false); setIsDirty(false); });
-  }, [savedId]);
+      .catch(() => { if (alive) { setLoadFailed(true); toast('Không tải được section', 'error'); } })
+      .finally(() => { if (alive) { setLoading(false); setIsDirty(false); } });
+    return () => { alive = false; };
+  }, [id, isNew, loadTry]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // after every render: what a save started from now on sends
+  useLayoutEffect(() => { latest.current = { meta, questionGroups }; });
+
+  // Saves what's on screen now, after any save still running. Resolves
+  // { ok, fresh }: ok once the server has it, fresh when nothing was
+  // edited meanwhile — only then "● Chưa lưu" clears / "Đã lưu ✓" shows.
+  function persist() {
+    const snap = latest.current;
+    const run = saveChain.current.then(async () => {
+      const payload = { ...snap.meta, questionGroups: snap.questionGroups };
+      try {
+        if (!savedIdRef.current) {
+          const d = await apiFetch('/admin/listening/sections', { method: 'POST', body: JSON.stringify(payload) });
+          const newId = d.section._id;
+          savedIdRef.current = newId;
+          createdHere.current = newId;
+          setSavedId(newId);
+          navigate(`/listening-sections/${newId}`, { replace: true, state: location.state });
+        } else {
+          await apiFetch(`/admin/listening/sections/${encodeURIComponent(savedIdRef.current)}`, { method: 'PUT', body: JSON.stringify(payload) });
+        }
+        const fresh = latest.current.meta === snap.meta && latest.current.questionGroups === snap.questionGroups;
+        if (fresh) setIsDirty(false);
+        return { ok: true, fresh };
+      } catch (err) {
+        toast(err.message || 'Lưu không thành công', 'error');
+        return { ok: false, fresh: false };
+      }
+    });
+    saveChain.current = run;
+    return run;
+  }
+
+  // "← Đóng" / "Huỷ": an edit still waiting for its autosave is saved first
+  // (leaving used to drop it without a word).
+  async function goBack() {
+    clearTimeout(autoSaveTimer.current);
+    if (isDirty && !loadFailed && (savedIdRef.current || meta.title.trim())) {
+      setSaving(true);
+      const { ok } = await persist();
+      setSaving(false);
+      if (!ok) return;
+    }
+    leave();
+  }
 
   useEffect(() => {
     if (!isDirty) return;
@@ -218,52 +287,44 @@ export default function ListeningSectionEdit() {
 
   // Auto-save 2s after last change; auto-creates new section if title is present
   useEffect(() => {
-    if (!isDirty) return;
-    if (!savedId && !meta.title.trim()) return;
+    if (!isDirty || loadFailed) return undefined;
+    if (!savedId && !meta.title.trim()) return undefined;
     clearTimeout(autoSaveTimer.current);
     autoSaveTimer.current = setTimeout(async () => {
       setAutoSaveMsg('Đang lưu...');
-      try {
-        const payload = { ...meta, questionGroups };
-        if (!savedId) {
-          const d = await apiFetch('/admin/listening/sections', { method: 'POST', body: JSON.stringify(payload) });
-          setSavedId(d.section._id);
-          navigate(`/listening-sections/${d.section._id}`, { replace: true });
-        } else {
-          await apiFetch(`/admin/listening/sections/${savedId}`, { method: 'PUT', body: JSON.stringify(payload) });
-        }
-        setIsDirty(false);
-        setAutoSaveMsg('Đã lưu ✓');
-        setTimeout(() => setAutoSaveMsg(''), 2000);
-      } catch {
-        setAutoSaveMsg('');
-      }
+      const { fresh } = await persist();
+      // an older save done while a newer edit waits: "● Chưa lưu" stays
+      setAutoSaveMsg(fresh ? 'Đã lưu ✓' : '');
+      if (fresh) setTimeout(() => setAutoSaveMsg(''), 2000);
     }, 2000);
     return () => clearTimeout(autoSaveTimer.current);
-  }, [isDirty, meta, questionGroups, savedId]);
+  }, [isDirty, meta, questionGroups, savedId, loadFailed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function saveAll() {
+    if (loadFailed) { toast('Section chưa tải được — bấm "Thử lại" trước khi lưu.', 'error'); return; }
     if (!meta.title.trim()) { toast('Vui lòng nhập tên section', 'error'); return; }
+    clearTimeout(autoSaveTimer.current);
+    const creating = !savedIdRef.current;
     setSaving(true);
-    try {
-      const payload = { ...meta, questionGroups };
-      if (!savedId) {
-        const d = await apiFetch('/admin/listening/sections', { method: 'POST', body: JSON.stringify(payload) });
-        setSavedId(d.section._id);
-        toast('Đã tạo section Listening ✓');
-      } else {
-        await apiFetch(`/admin/listening/sections/${savedId}`, { method: 'PUT', body: JSON.stringify(payload) });
-        toast('Đã lưu section ✓');
-      }
-      setIsDirty(false);
-      goBack();
-    } catch (err) { toast(err.message, 'error'); }
-    finally { setSaving(false); }
+    const { ok } = await persist();
+    setSaving(false);
+    if (!ok) return;
+    toast(creating ? 'Đã tạo section Listening ✓' : 'Đã lưu section ✓');
+    leave();
   }
 
   const totalQs = questionGroups.reduce((n, g) => n + (g.questions?.length || 0), 0);
 
   if (loading) return <div style={{ padding: 48, textAlign: 'center', color: 'var(--text3)' }}>Đang tải...</div>;
+  if (loadFailed) {
+    return (
+      <div style={{ padding: 48, textAlign: 'center' }}>
+        <div style={{ color: 'var(--danger)', marginBottom: 12 }}>Không tải được section này — nội dung cũ vẫn nguyên, chưa có gì bị ghi đè.</div>
+        <button className="btn btn-primary" onClick={() => { setLoading(true); setLoadTry(n => n + 1); }}>Thử lại</button>{' '}
+        <button className="btn btn-ghost" onClick={leave}>← Về danh sách</button>
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: 960, margin: '0 auto', padding: '24px 20px' }}>

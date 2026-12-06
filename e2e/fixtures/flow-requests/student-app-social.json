@@ -10,7 +10,7 @@
     "POST /adv-sentence/save-attempt {\"sessionType\":\"exam\",\"week\":1,\"groupName\":\"Thi thử Tuần 1\",\"sentencesAttempted\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book I read is good.\",\"isCorrect\":true,\"score\":100},{\"sentenceId\":\"as4\",\"userAnswer\":\"Not only he smart\",\"isCorrect\":false,\"score\":0}],\"totalQuestions\":2,\"correctCount\":1}"
   ],
   "dictation": [
-    "POST /listening/dictation/save-attempt {\"sectionId\":\"s1\",\"sectionTitle\":\"Cam 18 Test 1 Part 1\",\"partNumber\":1,\"answers\":[{\"sentenceIndex\":0,\"isCorrect\":true,\"matchedWords\":4,\"totalWords\":4,\"mistakes\":[{\"type\":\"wrong_word\",\"typed\":\"wrong\",\"word\":\"there\"},{\"type\":\"weak_form\",\"typed\":\"\",\"word\":\"my\"},{\"type\":\"missed\",\"typed\":\"\",\"word\":\"friend\"}]}]}"
+    "POST /listening/dictation/save-attempt {\"sectionId\":\"s1\",\"sessionId\":\"x\",\"answers\":[{\"sentenceIndex\":0,\"isCorrect\":true,\"matchedWords\":4,\"totalWords\":4,\"mistakes\":[{\"type\":\"wrong_word\",\"typed\":\"wrong\",\"word\":\"there\"},{\"type\":\"weak_form\",\"typed\":\"\",\"word\":\"my\"},{\"type\":\"missed\",\"typed\":\"\",\"word\":\"friend\"}]}]}"
   ],
   "goal tab save": [
     "PUT /goals {\"currentBand\":5.5,\"targetBand\":7,\"examDate\":\"2030-01-15\",\"weeklyStudyMinutes\":90,\"preferredSessionMinutes\":60,\"studyDays\":[\"wed\",\"fri\"]}"

@@ -67,7 +67,7 @@ async function initListeningTips() {
   } catch (err) {
     lstLoaded = false; // allow a retry (e.g. transient network error) on next tab switch
     document.getElementById('lst-main-content').innerHTML =
-      '<div class="lst-loading"><div class="lst-loading-icon">⚠️</div>Không tải được nội dung. Vui lòng thử lại sau.</div>';
+      '<div class="lst-loading"><div class="lst-loading-icon">⚠️</div>Không tải được nội dung.<br><button type="button" class="btn btn-primary" style="margin-top:10px" onclick="initListeningTips()">Thử lại</button></div>';
     if (typeof showToast === 'function') showToast('Không tải được Listening Tips', 'error');
   }
 }

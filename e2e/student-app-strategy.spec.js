@@ -217,6 +217,8 @@ const FLOWS = {
       await p.locator('[data-log-reviewed="l2"]').check();
       await expect(p.locator('#tt-stat-reviewed')).toHaveText('2');
       await p.locator('[data-log-del="l3"]').click();
+      // the bin asks first (a mis-tap deleted the entry for good)
+      await p.locator('#shared-confirm-ok').click();
       await expect(p.locator('#tt-log-tbody tr[data-log-id="l3"]')).toHaveCount(0);
       await expect(p.locator('#tt-stat-tests')).toHaveText('2');
       await expect.poll(() => log.length).toBe(3);

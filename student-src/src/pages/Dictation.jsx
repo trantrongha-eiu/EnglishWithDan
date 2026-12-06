@@ -231,8 +231,12 @@ function Practice({ lesson, onBack, reportConfig }) {
   const inputRef = useRef(null);
   const screenRef = useRef(null);
   const [prefs, setPrefs] = useState(loadPrefs);
-  // What the audio callbacks and timers need right now
-  const live = useRef({ index: 0, prefs, answers: [], saved: false, autoNext: null, loopTimer: null, lastKey: 0, onClipEnd: null });
+  // What the audio callbacks and timers need right now. sessionId: every
+  // save of this visit updates ONE attempt on the server.
+  const live = useRef({
+    index: 0, prefs, answers: [], saved: false, autoNext: null, loopTimer: null, lastKey: 0, onClipEnd: null,
+    sessionId: '', retries: 0, retryTimer: null,
+  });
 
   const [index, setIndex] = useState(0);
   const [done, setDone] = useState(NO_SET);
@@ -270,26 +274,41 @@ function Practice({ lesson, onBack, reportConfig }) {
 
   // notify: the lesson was just finished — say what was saved and whether
   // it's enough for homework (leaving the page saves silently)
-  const save = useCallback((notify) => {
+  const save = useCallback(function saveNow(notify) {
     const l = live.current;
     if (l.saved || !l.answers.length) return;
     l.saved = true;
+    if (!l.sessionId) l.sessionId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    clearTimeout(l.retryTimer);
+    l.retryTimer = null;
     const body = lesson.kind === 'drill'
-      ? { drillSlug: lesson.slug, sectionTitle: lesson.title, answers: l.answers }
-      : { sectionId: lesson._id, sectionTitle: lesson.title, partNumber: lesson.partNumber, answers: l.answers };
+      ? { drillSlug: lesson.slug, sessionId: l.sessionId, answers: l.answers }
+      : { sectionId: lesson._id, sessionId: l.sessionId, answers: l.answers };
     // keepalive: it has to outlive the page when the tab closes
     apiFetch('/listening/dictation/save-attempt', { method: 'POST', keepalive: true, body: JSON.stringify(body) })
       .then((d) => {
+        l.retries = 0;
         if (notify !== true || !d?.success) return;
+        // the share of the whole lesson typed right — what homework counts
         const pct = d.totalSentences ? Math.round((d.correctCount / d.totalSentences) * 100) : 0;
         siteToast(pct >= HOMEWORK_PCT
           ? `Đã lưu kết quả: ${d.correctCount}/${d.totalSentences} câu đúng (${pct}%) ✓`
-          : `Đã lưu: ${d.correctCount}/${d.totalSentences} câu đúng (${pct}%) — bài tập cần ≥${HOMEWORK_PCT}% số câu làm đúng.`,
+          : `Đã lưu: ${d.correctCount}/${d.totalSentences} câu đúng (${pct}%) — bài tập cần ≥${HOMEWORK_PCT}% số câu của bài làm đúng.`,
         pct >= HOMEWORK_PCT ? 'success' : 'warn');
       })
-      .catch(() => {
-        l.saved = false; // try again when leaving
-        if (notify === true) siteToast('Chưa lưu được kết quả — kiểm tra mạng, kết quả sẽ được lưu lại khi bạn rời trang.', 'error');
+      .catch((e) => {
+        l.saved = false;
+        // A lesson gone from the server (404) / a refused save (4xx) won't
+        // go through later either. Otherwise (offline, server waking up)
+        // try again a few times — the save on leaving the page was the
+        // last chance before, and a failure there lost the session.
+        const status = e?.status || 0;
+        if (status >= 400 && status < 500) return;
+        if (notify === true && !l.retries) siteToast('Chưa lưu được kết quả — đang thử lại…', 'error');
+        if (l.retries < 3) {
+          l.retries += 1;
+          l.retryTimer = setTimeout(() => { l.retryTimer = null; saveNow(notify); }, 4000 * l.retries);
+        }
       });
   }, [lesson]);
 
@@ -389,7 +408,7 @@ function Practice({ lesson, onBack, reportConfig }) {
   useEffect(() => {
     if (lesson.kind !== 'section') return undefined;
     let alive = true;
-    apiFetch(`/listening/dictation/section/${lesson._id}/translations`)
+    apiFetch(`/listening/dictation/section/${encodeURIComponent(lesson._id)}/translations`)
       .then((d) => (d?.success && Array.isArray(d.translations) ? d.translations : []))
       .catch(() => [])
       .then((list) => { if (alive) setTranslations(list); });
@@ -883,6 +902,7 @@ export default function Dictation() {
   const [query, setQuery] = useState('');
   const [opened, setOpened] = useState({ target: '', lesson: null });
   const [habits, setHabits] = useState(null); // 🎯 the student's mistakes by type
+  const [listTry, setListTry] = useState(0); // "Thử lại" after the list failed to load
 
   // Re-read on coming back from a lesson (it just saved new mistakes)
   useEffect(() => {
@@ -906,7 +926,7 @@ export default function Dictation() {
       if (alive) setList((l) => ({ ...l, status: 'error' }));
     });
     return () => { alive = false; };
-  }, []);
+  }, [listTry]);
 
   // Not setParams: it changes with the address, and this must stay the same
   const closeLesson = useCallback(() => navigate('/dictation', { replace: true }), [navigate]);
@@ -919,7 +939,8 @@ export default function Dictation() {
     const fail = (msg) => { siteToast(msg, 'error'); closeLesson(); };
     const url = drill
       ? `/listening/dictation/drill/${encodeURIComponent(drill)}`
-      : `/listening/dictation/section/${sectionId}`;
+      // ?sectionId= comes from the address: "../" must not reach another API
+      : `/listening/dictation/section/${encodeURIComponent(sectionId)}`;
     apiFetch(url).then((data) => {
       if (!alive) return;
       if (drill) {
@@ -1001,7 +1022,7 @@ export default function Dictation() {
 
         <div id="dict-grid" className="dict-grid">
           {list.status === 'loading' && <div className="dict-loading"><i className="fas fa-spinner fa-spin" />Đang tải danh sách...</div>}
-          {list.status === 'error' && <div className="dict-empty"><i className="fas fa-triangle-exclamation" />Không tải được danh sách. Vui lòng thử lại.</div>}
+          {list.status === 'error' && <div className="dict-empty"><i className="fas fa-triangle-exclamation" />Không tải được danh sách.{' '}<button type="button" className="dict-btn dict-btn-ghost" id="dict-list-retry" onClick={() => { setList((l) => ({ ...l, status: 'loading' })); setListTry((n) => n + 1); }}>Thử lại</button></div>}
           {nothing && <div className="dict-empty"><i className="fas fa-keyboard" />Chưa có bài nào sẵn sàng để luyện Dictation.</div>}
           {ready && !nothing && !shown.length && <div className="dict-empty"><i className="fas fa-search" />Không tìm thấy bài nào khớp với từ khóa.</div>}
           {shown.map((s) => <LessonCard key={`${s.kind}-${s._id || s.slug}`} s={s} onOpen={openCard} />)}

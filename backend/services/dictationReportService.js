@@ -21,7 +21,9 @@ const MAX_REASONS = 12;
 
 const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 const displayName = (u) => (`${u.firstName || ''} ${u.lastName || ''}`.trim()) || u.username || '';
-const roundT = (t) => Math.round(Number(t) * 100) / 100;
+// A time in seconds; an emptied field ('' / null) is NOT 0 — Number('') is,
+// and saving an emptied "Bắt đầu" box used to move the sentence to 0 s.
+const roundT = (t) => ((typeof t === 'number' || (typeof t === 'string' && t.trim() !== '')) ? Math.round(Number(t) * 100) / 100 : NaN);
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 function publicSettings(doc) {

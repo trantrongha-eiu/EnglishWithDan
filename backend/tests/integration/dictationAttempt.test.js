@@ -10,11 +10,14 @@ const AttemptReview = require('../../models/AttemptReview');
 const User = require('../../models/User');
 const { getVNDay } = require('../../utils/streak');
 
+// a section's dictation sentences (the lesson's real length is what counts)
+const sentences = (n) => Array.from({ length: n }, (_, i) => ({ text: `Sentence number ${i + 1}`, start: i, end: i + 1 }));
+
 describe('POST /api/listening/dictation/save-attempt', () => {
   test('counts for the streak (and 🔥) only when at least 5 sentences are saved', async () => {
     const yesterday = getVNDay(new Date(Date.now() - 864e5));
     const student = await createStudent({ extra: { learningStreak: 20, lastActivityDate: yesterday } });
-    const section = await createListeningSection({ title: 'Part 1' });
+    const section = await createListeningSection({ title: 'Part 1', extra: { dictationSentences: sentences(10) } });
     const save = (n) => request(app)
       .post('/api/listening/dictation/save-attempt')
       .set('Authorization', `Bearer ${signTokenFor(student)}`)
@@ -40,7 +43,7 @@ describe('POST /api/listening/dictation/save-attempt', () => {
   test('saves the session and never creates a mandatory-review record', async () => {
     const student = await createStudent();
     const token = signTokenFor(student);
-    const section = await createListeningSection({ title: 'Part 3 — Campus Tour' });
+    const section = await createListeningSection({ title: 'Part 3 — Campus Tour', extra: { dictationSentences: sentences(2) } });
 
     const res = await request(app)
       .post('/api/listening/dictation/save-attempt')
@@ -76,7 +79,7 @@ describe('POST /api/listening/dictation/save-attempt', () => {
   test('re-checking the same sentence overwrites its earlier result instead of duplicating it', async () => {
     const student = await createStudent();
     const token = signTokenFor(student);
-    const section = await createListeningSection();
+    const section = await createListeningSection({ extra: { dictationSentences: sentences(3) } });
 
     const base = { sectionId: section._id, sectionTitle: section.title, partNumber: section.partNumber };
     await request(app).post('/api/listening/dictation/save-attempt').set('Authorization', `Bearer ${token}`)
@@ -163,7 +166,7 @@ describe('dictation mistakes ("🎯 Bạn hay nghe sai")', () => {
   test('each sentence keeps its sorted mistakes; my-mistakes counts them per type, a re-saved sentence once', async () => {
     const student = await createStudent();
     const token = signTokenFor(student);
-    const section = await createListeningSection({ title: 'Part 2' });
+    const section = await createListeningSection({ title: 'Part 2', extra: { dictationSentences: sentences(3) } });
     const save = (answers) => request(app)
       .post('/api/listening/dictation/save-attempt')
       .set('Authorization', `Bearer ${token}`)

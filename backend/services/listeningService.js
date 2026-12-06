@@ -695,44 +695,77 @@ async function getDictationMistakeStats(userId) {
   return { sentences, types: [...byType.values()].sort((x, y) => y.count - x.count) };
 }
 
-async function saveDictationAttempt({ sectionId, drillSlug, sectionTitle, partNumber, answers }, userId) {
+// The page saves whatever was worked on so far — on finishing, and also
+// quietly when the tab goes to the background or the student leaves — so:
+//   - totalSentences is the LESSON's sentence count, not the rows sent. It
+//     was the rows sent: one sentence typed right then the tab hidden saved
+//     1/1 = 100% and ticked the homework (pass = 50% of the lesson).
+//   - rows are checked against the lesson (index in range, once each — a
+//     repeated index counted again and again).
+//   - one session (sessionId) is ONE attempt, updated by each save; it used
+//     to be a new attempt per save (history + badge counts inflated).
+// Title / part come from the lesson, not from the client.
+const DICTATION_MAX_ROWS = 1000;
+async function saveDictationAttempt({ sectionId, drillSlug, answers, sessionId }, userId) {
   let section;
   let drill = null;
   if (drillSlug) {
-    drill = await DictationDrill.findOne({ slug: String(drillSlug) }).select('_id title').lean();
+    if (typeof drillSlug !== 'string') return null;
+    drill = await DictationDrill.findOne({ slug: drillSlug }).select('_id title items.start').lean();
     if (!drill) return null;
-    section = { _id: drill._id, title: drill.title, partNumber: 1 };
+    section = { _id: drill._id, title: drill.title, partNumber: 1, total: (drill.items || []).length };
   } else {
     if (!mongoose.isValidObjectId(sectionId)) return null;
-    section = await ListeningSection.findById(sectionId).select('_id title partNumber').lean();
+    const s = await ListeningSection.findById(sectionId).select('_id title partNumber dictationSentences.start').lean();
+    if (s) section = { _id: s._id, title: s.title, partNumber: s.partNumber, total: (s.dictationSentences || []).length };
   }
-  if (!section) return null;
+  if (!section || !section.total) return null;
 
-  const safeAnswers = (Array.isArray(answers) ? answers : []).filter(a => a && typeof a === 'object').map(a => ({
-    sentenceIndex: Number(a.sentenceIndex),
-    isCorrect: a.isCorrect === true,
-    matchedWords: Number(a.matchedWords) || 0,
-    totalWords: Number(a.totalWords) || 0,
-    ...(Array.isArray(a.mistakes) && a.mistakes.length ? { mistakes: safeMistakes(a.mistakes) } : {})
-  })).filter(a => Number.isInteger(a.sentenceIndex));
+  const byIndex = new Map();
+  for (const a of (Array.isArray(answers) ? answers : []).slice(0, DICTATION_MAX_ROWS)) {
+    if (!a || typeof a !== 'object') continue;
+    const sentenceIndex = Number(a.sentenceIndex);
+    if (!Number.isInteger(sentenceIndex) || sentenceIndex < 0 || sentenceIndex >= section.total) continue;
+    const totalWords = Math.max(0, Math.floor(Number(a.totalWords) || 0));
+    const row = {
+      sentenceIndex,
+      isCorrect: a.isCorrect === true,
+      matchedWords: Math.min(totalWords, Math.max(0, Math.floor(Number(a.matchedWords) || 0))),
+      totalWords,
+      ...(Array.isArray(a.mistakes) && a.mistakes.length ? { mistakes: safeMistakes(a.mistakes) } : {})
+    };
+    const prev = byIndex.get(sentenceIndex);
+    // a repeated row: right once = right
+    if (!prev || (row.isCorrect && !prev.isCorrect)) byIndex.set(sentenceIndex, row);
+  }
+  const safeAnswers = [...byIndex.values()].sort((x, y) => x.sentenceIndex - y.sentenceIndex);
   if (!safeAnswers.length) return null;
 
   const correctCount = safeAnswers.filter(a => a.isCorrect).length;
-  const attempt = await DictationAttempt.create({
-    userId,
-    ...(drill ? { drillId: drill._id } : { sectionId }),
-    sectionTitle: sectionTitle || section.title || '',
-    partNumber: partNumber || section.partNumber || 1,
+  const fields = {
+    sectionTitle: section.title || '',
+    partNumber: section.partNumber || 1,
     answers: safeAnswers,
-    totalSentences: safeAnswers.length,
+    totalSentences: section.total,
     correctCount,
     submittedAt: new Date()
-  });
+  };
+  const target = drill ? { drillId: drill._id } : { sectionId: section._id };
+  const sid = typeof sessionId === 'string' && /^[\w-]{8,64}$/.test(sessionId) ? sessionId : null;
+  const attempt = sid
+    ? await DictationAttempt.findOneAndUpdate(
+      { userId, ...target, sessionId: sid },
+      { $set: fields },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
+    )
+    : await DictationAttempt.create({ userId, ...target, ...fields });
+  // 🔥 for accuracy over the sentences worked on (once per lesson per day;
+  // a later save of the same session only tops up)
   if (safeAnswers.length >= MIN_STREAK_SENTENCES) {
     await awardPracticeFlames(userId, `dictation:${drill ? 'drill:' : ''}${section._id}`, drillBonusForAccuracy(correctCount / safeAnswers.length));
   }
 
-  return { attemptId: attempt._id, correctCount, totalSentences: safeAnswers.length };
+  return { attemptId: attempt._id, correctCount, totalSentences: section.total, answered: safeAnswers.length };
 }
 
 // ── Gap-fill practice (full transcript, blanks while listening) ─────────

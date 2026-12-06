@@ -32,6 +32,9 @@ const DictationAttemptSchema = new mongoose.Schema({
   drillId:      { type: mongoose.Schema.Types.ObjectId, ref: 'DictationDrill', default: undefined },
   sectionTitle: { type: String, default: '' },
   partNumber:   { type: Number, default: 1 },
+  // One practice session on the page: its later saves (tab hidden, then
+  // finished) update this attempt instead of adding another.
+  sessionId:    { type: String, default: undefined },
 
   answers:        [DictationAnswerSchema],
   totalSentences: { type: Number, default: 0 },

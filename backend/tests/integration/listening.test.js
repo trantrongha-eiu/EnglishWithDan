@@ -124,7 +124,7 @@ describe('POST /api/listening/dictation/save-attempt (premium gate)', () => {
   });
 
   test('a premium student passes the gate', async () => {
-    const section = await createListeningSection();
+    const section = await createListeningSection({ extra: { dictationSentences: [{ text: 'It was sunny.', start: 0, end: 1 }] } });
     const res = await request(app)
       .post('/api/listening/dictation/save-attempt')
       .set('Authorization', `Bearer ${signTokenFor(await createPremiumStudent())}`)
