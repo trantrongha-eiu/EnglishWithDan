@@ -36,18 +36,104 @@ function tryParse(block) {
   try { return JSON.parse(fixed); } catch { return null; }
 }
 
+// Lenient repair of an AI's broken JSON, starting at its first "{": the
+// slips outside AIs make in long replies — an unescaped " inside a string
+// (`"note": "Dùng "dream of" thay vì…"` — ONE of these used to drop the whole
+// grade and fall back to the first inner object, so the teacher saw Band –,
+// 0 lỗi and only the Fluency comment), raw line breaks in strings, // comments,
+// trailing commas, and a reply cut off mid-way (closed at its last complete
+// item). A " inside a string counts as the closing quote only when what
+// follows fits the JSON grammar (`,` + next key/value, `:`, `}`, `]`).
+function repairJson(src) {
+  const s = String(src)
+    .replace(/([{[,:]\s*)[“”]/g, '$1"').replace(/[“”](\s*[:,}\]])/g, '"$1');
+  const start = s.indexOf('{');
+  if (start === -1) return null;
+  const nextNonSpace = (i) => { while (i < s.length && /\s/.test(s[i])) i++; return i; };
+  // s[i] === '"' inside a string; `inObject`: the string sits in an object
+  // (after the comma comes a key `"…":`), else in an array (a value).
+  const closesString = (i, inObject) => {
+    const n = nextNonSpace(i + 1);
+    const c = s[n];
+    if (c === undefined || c === '}' || c === ']' || c === ':') return true;
+    if (c !== ',') return false;
+    const m = nextNonSpace(n + 1);
+    if (m >= s.length) return true;
+    if (!inObject) return /^(?:["{[\d-]|true\b|false\b|null\b)/.test(s.slice(m, m + 6));
+    if (s[m] !== '"') return false;
+    const end = s.indexOf('"', m + 1);
+    return end !== -1 && !s.slice(m + 1, end).includes('\n') && s[nextNonSpace(end + 1)] === ':';
+  };
+  let out = '';
+  const stack = [];
+  let inStr = false, esc = false;
+  let safe = null; // { len, stack } after the last complete item — for cut-off replies
+  for (let i = start; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) {
+      if (esc) { out += c; esc = false; } else if (c === '\\') { out += c; esc = true; } else if (c === '"') {
+        if (closesString(i, stack[stack.length - 1] === '}')) { out += c; inStr = false; } else out += '\\"';
+      } else if (c === '\n') out += '\\n';
+      else if (c === '\r' || c === '\t') out += ' ';
+      else out += c;
+      continue;
+    }
+    if (c === '/' && s[i + 1] === '/') { while (i < s.length && s[i] !== '\n') i++; continue; }
+    if (c === '"') { inStr = true; out += c; continue; }
+    if (c === '{' || c === '[') { stack.push(c === '{' ? '}' : ']'); out += c; continue; }
+    if (c === '}' || c === ']') {
+      out = out.replace(/,\s*$/, '');
+      stack.pop();
+      out += c;
+      if (!stack.length) break; // the top-level object is complete
+      safe = { len: out.length, stack: [...stack] };
+      continue;
+    }
+    if (c === ',') safe = { len: out.length, stack: [...stack] };
+    out += c;
+  }
+  const close = (body, st) => body.replace(/[,:\s]+$/, '') + [...st].reverse().join('');
+  const attempts = [];
+  if (!stack.length) attempts.push(out);
+  else {
+    attempts.push(close(inStr ? `${out}"` : out, stack));
+    if (safe) attempts.push(close(out.slice(0, safe.len), safe.stack));
+  }
+  for (const a of attempts) {
+    try {
+      const j = JSON.parse(a);
+      if (j && typeof j === 'object' && !Array.isArray(j)) return j;
+    } catch { /* next attempt */ }
+  }
+  return null;
+}
+
 const KNOWN_KEYS = ['scores', 'bandScores', 'overallBand', 'bandEstimate', 'criteria', 'feedbackVi', 'overallFeedback', 'highlights'];
+const isGrade = (j) => !!j && typeof j === 'object' && !Array.isArray(j) && KNOWN_KEYS.some(k => k in j);
 
 function extractJson(text) {
   const s = String(text || '');
   const fences = [...s.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(m => m[1]);
+  // A reply cut off before its closing ``` still starts a fence.
+  const open = s.match(/```(?:json)?\s*([\s\S]*)$/i);
+  const bodies = [...fences, ...(open && !fences.length ? [open[1]] : []), s];
   let first = null;
-  for (const body of [...fences, s]) {
+  for (const body of bodies) {
     for (const block of objectBlocks(body)) {
       const j = tryParse(block);
       if (!j || typeof j !== 'object' || Array.isArray(j)) continue;
-      if (KNOWN_KEYS.some(k => k in j)) return j; // the grading object itself
+      if (isGrade(j)) return j; // the grading object itself
       if (!first) first = j;
+    }
+  }
+  // No valid grading object: the AI's JSON is broken somewhere — repair it
+  // rather than settle for an inner object (one criterion's {band, feedback}).
+  for (const body of bodies) {
+    // the grade is the outermost object — a few starts are plenty (each try
+    // scans the rest of the reply)
+    for (let i = body.indexOf('{'), n = 0; i !== -1 && n < 12; i = body.indexOf('{', i + 1), n++) {
+      const j = repairJson(body.slice(i));
+      if (isGrade(j)) return j;
     }
   }
   return first;

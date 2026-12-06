@@ -544,7 +544,7 @@ function speakingExternalPrompt(question, transcript, part, durationSec, { fullT
   const body = geminiService.buildSpeakingGradingPrompt(question, transcript, part, false, durationSec, { compact: true }) || '';
   return [
     geminiService.SPEAKING_SYSTEM || '', body, fullTest ? FULL_TEST_NOTE : '', HIGHLIGHT_INSTRUCTIONS,
-    'Write every feedback/comment/note string in Vietnamese (quotes and fixes stay in English). Reply with the JSON only, inside one ```json code block.',
+    'Write every feedback/comment/note string in Vietnamese (quotes and fixes stay in English). Reply with the JSON only, inside one ```json code block. It must be valid JSON: to mention a word inside a string use single quotes (\'dream of\'), never an unescaped double quote.',
   ].filter(Boolean).join('\n\n');
 }
 

@@ -97,3 +97,40 @@ describe('overallFromScores', () => {
     expect(overallFromScores({ fluency: 7, vocabulary: 7, grammar: 6, pronunciation: 6 }, S)).toBe(6.5);
   });
 });
+
+describe('parseExternalFeedback — broken JSON from the AI', () => {
+  const grade = (lexFeedback) => '{"noGenuineAnswer": false, "criteria": {'
+    + '"fluencyCoherence": {"band": 5.5, "feedback": "Duy trì được câu trả lời."},'
+    + `"lexicalResource": {"band": 6, "feedback": "${lexFeedback}"},`
+    + '"grammaticalRangeAccuracy": {"band": 5, "feedback": "Sai thì."},'
+    + '"pronunciation": {"assessable": false, "band": null}},'
+    + '"overallFeedback": "Tổng quan ổn.",'
+    + '"highlights": [{"quote": "I always dream about", "type": "error", "fix": "I have always dreamed of", "note": "Dùng hiện tại hoàn thành."},'
+    + '{"quote": "gain experience and teaching", "type": "unnatural", "fix": "gain knowledge", "note": "Không tự nhiên."}]}';
+
+  it('an unescaped " inside a note no longer drops the whole grade (was Band –, 0 lỗi, Fluency comment only)', () => {
+    const r = parseExternalFeedback('```json\n' + grade('Dùng "dream of" thay vì "dream about", nên "long for".') + '\n```', 'speaking', S);
+    expect(r.parsed).toBe(true);
+    expect(r.scores).toEqual({ fluency: 5.5, vocabulary: 6, grammar: 5, pronunciation: '' });
+    expect(r.note).toMatch(/^Tổng quan ổn\./);
+    expect(r.note).toContain('Dùng "dream of" thay vì "dream about", nên "long for".');
+    expect(r.highlights.map(h => h.type)).toEqual(['error', 'unnatural']);
+  });
+
+  it('raw line breaks in strings, // comments and trailing commas', () => {
+    const reply = '```json\n' + grade('Dòng 1\nDòng 2').replace('"overallFeedback"', '// tổng\n"overallFeedback"').replace(']}', '],}') + '\n```';
+    const r = parseExternalFeedback(reply, 'speaking', S);
+    expect(r.scores.vocabulary).toBe(6);
+    expect(r.note).toContain('Dòng 1\nDòng 2');
+    expect(r.highlights).toHaveLength(2);
+  });
+
+  it('a reply cut off mid-way keeps everything up to the last complete item', () => {
+    const full = grade('Ổn.');
+    const cut = '```json\n' + full.slice(0, full.indexOf('"note": "Không tự nhiên') + 12);
+    const r = parseExternalFeedback(cut, 'speaking', S);
+    expect(r.parsed).toBe(true);
+    expect(r.scores).toEqual({ fluency: 5.5, vocabulary: 6, grammar: 5, pronunciation: '' });
+    expect(r.highlights[0].quote).toBe('I always dream about');
+  });
+});

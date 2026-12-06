@@ -253,6 +253,9 @@ function ExternalAiPanel({ d, onApply }) {
                     {crit.map(k => <span key={k} className="rv-pill">{SCORE_LABELS[k] || k} <b>{num(parsed.scores[k])}</b></span>)}
                     {isSpk && <span className="rv-pill err">🔴 {nErr} lỗi</span>}
                     {isSpk && <span className="rv-pill unn">🟡 {hs.length - nErr} chưa tự nhiên</span>}
+                    {previewBand === '' && !crit.length && (
+                      <span className="rv-pill err" role="alert">⚠️ Không thấy điểm — câu trả lời của AI có thể bị cắt hoặc chưa đúng mẫu JSON, hãy copy lại toàn bộ (nút Copy của AI)</span>
+                    )}
                   </>
                 ) : <span className="rv-pill">⚠️ Không đọc được JSON — sẽ dán nguyên văn vào nhận xét</span>}
               </div>
