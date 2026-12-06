@@ -47,7 +47,7 @@
 .shop-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #fb923c, #f97316); transition: width .4s; }
 
 /* ── Sections + cards ── */
-.shop-section { margin-bottom: 30px; }
+.shop-section { margin-bottom: 30px; scroll-margin-top: calc(var(--nav-height, 64px) + var(--expiry-banner-height, 0px) + 64px); }
 .shop-h2 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-h3, 18px); margin: 0 0 6px; }
 .shop-sub { font-size: 13px; color: var(--text2); margin: 0 0 14px; }
 .shop-h2 + .shop-grid { margin-top: 12px; }
@@ -61,7 +61,8 @@
 .shop-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md, 0 8px 22px rgba(0, 0, 0, .08)); }
 .shop-card h3 { font-size: 16px; margin: 0; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .shop-card p { font-size: 13px; color: var(--text2); line-height: 1.5; margin: 0; flex: 1; }
-.shop-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.shop-card-top { display: flex; align-items: center; gap: 12px; }
+.shop-card-head { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .shop-emoji {
   display: inline-flex; align-items: center; justify-content: center;
   width: 52px; height: 52px; border-radius: 14px; font-size: 28px;
@@ -74,7 +75,7 @@
 .shop-card--crown .shop-emoji { background: #fef9c3; }
 .shop-emoji-img { object-fit: cover; padding: 0; background: #fef3c7; }
 [data-theme="dark"] .shop-emoji { background: var(--surface2) !important; }
-.shop-owned { font-size: 12px; color: var(--text3); white-space: nowrap; }
+.shop-owned { font-size: 12px; color: var(--text3); }
 .shop-owned.has b { color: #ea580c; }
 .shop-card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .shop-card-actions .btn[disabled], .shop-card-actions .is-disabled { opacity: .45; pointer-events: none; }
@@ -113,6 +114,10 @@
 
 .shop-skel { min-height: 190px; background: var(--surface2, #f3f4f6); border: none; animation: shop-pulse 1.2s ease-in-out infinite; }
 .shop-empty { grid-column: 1 / -1; text-align: center; color: var(--text2); padding: 24px; }
+.shop-load-error {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px;
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); background: var(--surface);
+}
 
 @keyframes shop-flicker { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.12) rotate(3deg); } }
 @keyframes shop-ground { from { background-position: 0 0; } to { background-position: -26px 0; } }
@@ -215,3 +220,44 @@
 @keyframes shop-gift-wiggle { 0%, 80%, 100% { transform: none; } 85% { transform: rotate(-4deg); } 90% { transform: rotate(4deg); } 95% { transform: rotate(-2deg); } }
 @media (prefers-reduced-motion: reduce) { .shop-gift-btn { animation: none; } }
 @media (max-width: 520px) { .shop-mypet { align-items: flex-start; padding: 12px 14px; } .shop-mypet-art { width: 56px; height: 56px; } }
+
+/* ── Section chips: sticky under the top bar, scroll sideways on phones ── */
+.shop-secnav {
+  position: sticky; top: calc(var(--nav-height, 64px) + var(--expiry-banner-height, 0px)); z-index: 20;
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  margin: 0 -4px 20px; padding: 10px 4px;
+  background: var(--bg, #fafaf9);
+  box-shadow: 0 8px 12px -12px rgba(0, 0, 0, .25);
+}
+.shop-secnav::-webkit-scrollbar { display: none; }
+.shop-secnav-chip {
+  flex: 0 0 auto; padding: 7px 14px; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text2);
+  font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.shop-secnav-chip:hover { border-color: #fdba74; color: #c2410c; }
+.shop-secnav-chip.is-on { background: linear-gradient(90deg, #f97316, #fb923c); border-color: transparent; color: #fff; }
+.shop-secnav-chip:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+[data-theme="dark"] .shop-secnav-chip:hover { color: #fdba74; }
+
+/* ── Phones: horizontal cards (art left, text right) — the page was ~16k px tall ── */
+@media (max-width: 560px) {
+  .shop-section { margin-bottom: 24px; }
+  .shop-grid { gap: 10px; }
+  .shop-card { padding: 12px 14px; gap: 6px; }
+  .shop-card:hover { transform: none; }
+  .shop-emoji { width: 44px; height: 44px; font-size: 24px; border-radius: 12px; }
+  .shop-card h3 { font-size: 15px; }
+  .shop-pet {
+    display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: start;
+  }
+  .shop-pet > * { grid-column: 2; }
+  .shop-pet > .shop-pet-stage { grid-column: 1; grid-row: 1 / span 4; height: 96px; align-self: start; }
+  .shop-pet .shop-pet-preview.ews-pet { width: 80px; height: 80px; }
+  .shop-pet > .shop-tails { top: 16px; left: 18px; right: auto; font-size: 11px; padding: 1px 6px; }
+  .shop-pet > .shop-skill { grid-column: 1 / -1; }
+  .shop-pet > .shop-card-actions { grid-column: 1 / -1; }
+  .shop-skill { padding: 6px 9px; }
+  .shop-secnav { margin-bottom: 16px; padding: 8px 4px; }
+}

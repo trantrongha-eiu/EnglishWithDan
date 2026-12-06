@@ -4,6 +4,7 @@ import { siteConfirm, siteToast, usePets } from '../utils/shell';
 import { canBuyItem, fmtUntil, maxQty, shopApi, takeHopeResult } from '../utils/shop';
 import { useAuth } from '../contexts/AuthContext';
 import { CosmeticsPanel, LevelChip, Price, XpBar } from '../components/ShopCosmetics';
+import { syncDialogs, useDialogMark } from '../utils/dialogs';
 
 // 🔥 Cửa hàng lửa — /app/shop (js/shop.js). GET /shop gives the wallet, the
 // active effects, items and linh thú; this page only sells. Using, walking a
@@ -17,12 +18,57 @@ function GridSkeleton() {
   return [0, 1, 2].map((i) => <div className="shop-card shop-skel" key={i} />);
 }
 
-function LoadError() {
+// One error card for the whole page (was one per section = 9 copies);
+// "Thử lại" reloads only the shop data, not the page.
+function LoadError({ onRetry }) {
+  const [retrying, setRetrying] = useState(false);
   return (
-    <div className="shop-empty">
-      Không tải được cửa hàng.{' '}
-      <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.location.reload()}>Thử lại</button>
+    <div className="shop-empty shop-load-error" id="shop-load-error" role="alert">
+      <span aria-hidden="true">😿</span> Không tải được cửa hàng.{' '}
+      <button type="button" className="btn btn-ghost btn-sm" disabled={retrying}
+        onClick={() => { setRetrying(true); Promise.resolve(onRetry()).finally(() => setRetrying(false)); }}>
+        {retrying ? 'Đang tải…' : 'Thử lại'}
+      </button>
     </div>
+  );
+}
+
+// Sticky chips to jump between the long page's sections; the one on
+// screen is highlighted.
+function SectionNav({ sections }) {
+  const [current, setCurrent] = useState(sections[0]?.[0]);
+  const bar = useRef(null);
+  const ids = sections.map((s) => s[0]).join(',');
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const seen = new Map();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+      const first = ids.split(',').find((id) => seen.get(id));
+      if (first) setCurrent(first);
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    ids.split(',').forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, [ids]);
+  // keep the highlighted chip in view inside the horizontally scrolling bar
+  useEffect(() => {
+    const chip = bar.current?.querySelector(`[data-sec="${current}"]`);
+    const row = bar.current;
+    if (chip && row && row.scrollWidth > row.clientWidth) {
+      row.scrollTo({ left: chip.offsetLeft - row.clientWidth / 2 + chip.offsetWidth / 2, behavior: 'smooth' });
+    }
+  }, [current]);
+  const go = (id) => {
+    setCurrent(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  return (
+    <nav className="shop-secnav" aria-label="Các mục trong cửa hàng" ref={bar}>
+      {sections.map(([id, label]) => (
+        <button type="button" key={id} data-sec={id} className={`shop-secnav-chip${current === id ? ' is-on' : ''}`}
+          aria-current={current === id ? 'true' : undefined} onClick={() => go(id)}>{label}</button>
+      ))}
+    </nav>
   );
 }
 
@@ -141,9 +187,11 @@ function ItemCard({ item: i, wallet, onBuy }) {
     <article className={`shop-card shop-card--${i.key}`}>
       <div className="shop-card-top">
         <ItemIcon item={i} />
-        <span className={`shop-owned${i.owned ? ' has' : ''}`}>Đang có: <b>{i.owned}</b>{i.maxOwned ? `/${i.maxOwned}` : ''}</span>
+        <div className="shop-card-head">
+          <h3>{i.name}</h3>
+          <span className={`shop-owned${i.owned ? ' has' : ''}`}>Đang có: <b>{i.owned}</b>{i.maxOwned ? `/${i.maxOwned}` : ''}</span>
+        </div>
       </div>
-      <h3>{i.name}</h3>
       <p>{i.description}</p>
       <div className="shop-card-actions">
         <button type="button" className="btn btn-primary btn-sm" data-buy={i.key} disabled={!canBuyItem(i, wallet)} onClick={() => onBuy(i)}>
@@ -183,13 +231,11 @@ function PetCard({ pet: p, data, pets, onBuy }) {
   );
 }
 
-function PetGrid({ id, list, data, pets, failed, onBuy }) {
-  const loading = !data && !failed;
+function PetGrid({ id, list, data, pets, onBuy }) {
   return (
-    <div className="shop-grid shop-grid--pets" id={id} aria-busy={loading ? 'true' : undefined}>
-      {failed && <LoadError />}
-      {loading && <GridSkeleton />}
-      {!failed && data && list.filter((p) => p.owned || p.listed !== false).map((p) => <PetCard key={p.id} pet={p} data={data} pets={pets} onBuy={onBuy} />)}
+    <div className="shop-grid shop-grid--pets" id={id} aria-busy={data ? undefined : 'true'}>
+      {!data && <GridSkeleton />}
+      {data && list.filter((p) => p.owned || p.listed !== false).map((p) => <PetCard key={p.id} pet={p} data={data} pets={pets} onBuy={onBuy} />)}
     </div>
   );
 }
@@ -271,8 +317,11 @@ function Rewards({ data, onRedeem }) {
           {list.map((r) => (
             <article className="shop-card shop-reward" key={r.key}>
               <div className="shop-card-top"><span className="shop-emoji" aria-hidden="true">{r.emoji}</span>
-                <span className="shop-owned">{r.perMonth ? `Tối đa ${r.perMonth} lần / 30 ngày` : 'Không giới hạn'}</span></div>
-              <h3>{r.name}</h3>
+                <div className="shop-card-head">
+                  <h3>{r.name}</h3>
+                  <span className="shop-owned">{r.perMonth ? `Tối đa ${r.perMonth} lần / 30 ngày` : 'Không giới hạn'}</span>
+                </div>
+              </div>
               <p>{r.description}</p>
               <div className="shop-card-actions">
                 <button type="button" className="btn btn-primary btn-sm" data-redeem={r.key} disabled={data.wallet < r.price} onClick={() => onRedeem(r)}>Đổi · 🔥 {r.price}</button>
@@ -305,15 +354,16 @@ function Rewards({ data, onRedeem }) {
 // Redeem dialog: what it costs + a note for the teacher
 function RedeemDialog({ reward, wallet, onClose, onConfirm }) {
   const [note, setNote] = useState('');
+  useDialogMark();
   return (
-    <div className="modal-overlay shop-qty-modal" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
+    <div className="modal-overlay shop-qty-modal" data-ews-dialog="" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
       <div className="modal-box modal-sm" role="dialog" aria-modal="true" aria-labelledby="shop-redeem-title">
         <div className="modal-body shop-qty-body">
           <span className="shop-emoji" aria-hidden="true">{reward.emoji}</span>
           <h3 id="shop-redeem-title">Đổi {reward.name}?</h3>
           <p className="shop-qty-total">Trừ <b>🔥 {reward.price}</b><span>Ví còn lại: 🔥 {wallet - reward.price}</span></p>
           <textarea className="form-input shop-redeem-note" rows={3} maxLength={500} placeholder="Ghi chú cho thầy cô (vd: đề / link bài Writing, thời gian rảnh…)"
-            value={note} onChange={(e) => setNote(e.target.value)} aria-label="Ghi chú" />
+            value={note} onChange={(e) => setNote(e.target.value)} aria-label="Ghi chú" autoFocus />
         </div>
         <div className="modal-footer" style={{ justifyContent: 'center' }}>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Hủy</button>
@@ -333,6 +383,7 @@ function QtyDialog({ item, wallet, onClose, onConfirm }) {
   const qty = Math.min(max, Math.max(1, Number.isNaN(n) ? 1 : n));
   const presets = [5, 10].filter((v) => v < max);
   const confirm = () => { onClose(); onConfirm(qty); };
+  useDialogMark();
 
   useEffect(() => {
     const trigger = document.activeElement;
@@ -342,7 +393,7 @@ function QtyDialog({ item, wallet, onClose, onConfirm }) {
   }, []);
 
   return (
-    <div className="modal-overlay shop-qty-modal"
+    <div className="modal-overlay shop-qty-modal" data-ews-dialog=""
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
       <div className="modal-box modal-sm" role="dialog" aria-modal="true" aria-labelledby="shop-qty-title">
@@ -426,7 +477,7 @@ export default function Shop() {
   useEffect(() => { if (treatsOwned != null) window.Pets?.setTreats?.(treatsOwned); }, [treatsOwned]);
 
   // A challenge dialog does not outlive the page
-  useEffect(() => () => document.querySelectorAll('.duel-modal').forEach((m) => m.remove()), []);
+  useEffect(() => () => { document.querySelectorAll('.duel-modal').forEach((m) => m.remove()); syncDialogs(); }, []);
 
   function after(d, okMsg) {
     busy.current = false;
@@ -515,8 +566,21 @@ export default function Shop() {
   }
 
   const allPets = data?.pets || [];
-  const gridProps = { data, pets, failed, onBuy: buyPet };
-  const itemsLoading = !data && !failed;
+  const gridProps = { data, pets, onBuy: buyPet };
+  const showRewards = !!(data && ((data.rewards || []).length || (data.redemptions || []).length));
+  const petTier = (tier) => allPets.filter((p) => (tier ? p.tier === tier : !p.tier) && (p.owned || p.listed !== false));
+  // A tier with nothing on sale (and none owned) gets no section and no chip
+  const tiers = [
+    ['shop-sec-pets', '🐾 Linh thú', ''], ['shop-sec-trend', '🍊 Hot trend', 'trend'], ['shop-sec-than', '🐉 Thần thú', 'than'],
+    ['shop-sec-vi', '🔥 Vĩ thú', 'vi'], ['shop-sec-su', '⚔️ Susano', 'susano'],
+  ].filter(([, , tier]) => !data || petTier(tier).length);
+  const sections = [
+    ['shop-sec-duel', '⚔️ Thách đấu'], ['shop-sec-items', '🧰 Vật phẩm'], ['shop-cosmetics', '🎨 Trang trí'],
+    ...(showRewards ? [['shop-rewards', '🎁 Đổi quà']] : []),
+    ...tiers.map(([id, label]) => [id, label]),
+  ];
+  const hasTier = (id) => tiers.some((t) => t[0] === id);
+  const retry = () => load();
 
   return (
     <div className="et-shell shop-shell">
@@ -534,71 +598,87 @@ export default function Shop() {
         </div>
         <div className="shop-wallet-side">
           <span>Chuỗi hiện tại: <b id="shop-streak">{data ? data.streak : '…'}</b> 🔥</span>
+          <a className="btn btn-ghost btn-sm" href={KHO}>🎒 Kho đồ</a>
           <Link className="btn btn-ghost btn-sm" to="/leaderboard"><i className="fas fa-ranking-star" /> Xem BXH</Link>
         </div>
       </div>
 
-      {data && <EventBanner events={data.events} cosmetics={data.cosmetics} />}
-      {data && <Effects data={data} hopeResult={hopeResult} />}
-      {data && <MyPet data={data} pets={pets} opening={openingGift} onGift={openGift} onFeed={feed} />}
+      {failed && <LoadError onRetry={retry} />}
+      {!data && failed ? null : (
+        <>
+          <SectionNav sections={sections} />
 
-      <section className="shop-section shop-section--duel">
-        <h2 className="shop-h2"><span>⚔️</span> Thách đấu 🔥</h2>
-        <ClassDuels duels={classDuels} />
-        {failed && <div id="shop-duels"><LoadError /></div>}
-        {!failed && data && <DuelBoard wallet={data.wallet} onChange={load} />}
-        {itemsLoading && <div id="shop-duels" aria-busy="true"><div className="shop-card shop-skel" /></div>}
-      </section>
+          {data && <EventBanner events={data.events} cosmetics={data.cosmetics} />}
+          {data && <Effects data={data} hopeResult={hopeResult} />}
+          {data && <MyPet data={data} pets={pets} opening={openingGift} onGift={openGift} onFeed={feed} />}
 
-      <section className="shop-section">
-        <h2 className="shop-h2"><span>⚔️</span> Vật phẩm đua top</h2>
-        <div className="shop-grid" id="shop-items" aria-busy={itemsLoading ? 'true' : undefined}>
-          {failed && <LoadError />}
-          {itemsLoading && <GridSkeleton />}
-          {!failed && data?.items.filter((i) => i.listed !== false).map((i) => <ItemCard key={i.key} item={i} wallet={data.wallet} onBuy={openBuyItem} />)}
-        </div>
-      </section>
+          <section className="shop-section shop-section--duel" id="shop-sec-duel">
+            <h2 className="shop-h2"><span>⚔️</span> Thách đấu 🔥</h2>
+            <ClassDuels duels={classDuels} />
+            {data
+              ? <DuelBoard wallet={data.wallet} onChange={load} />
+              : <div id="shop-duels" aria-busy="true"><div className="shop-card shop-skel" /></div>}
+          </section>
 
-      <section className="shop-section" id="shop-cosmetics">
-        <h2 className="shop-h2"><span>🎨</span> Trang trí</h2>
-        <p className="shop-sub">Khung avatar, hiệu ứng tên, danh hiệu hiện trên BXH và phụ kiện đội cho linh thú. Mua một lần là <b>của bạn mãi mãi</b>, mỗi loại đeo một món — đổi lúc nào cũng được.</p>
-        {failed && <LoadError />}
-        {itemsLoading && <div className="shop-grid"><GridSkeleton /></div>}
-        {!failed && data && <CosmeticsPanel data={data} pets={pets} name={myName} onBuy={buyCosmetic} onEquip={equip} />}
-      </section>
+          <section className="shop-section" id="shop-sec-items">
+            <h2 className="shop-h2"><span>🧰</span> Vật phẩm đua top</h2>
+            <div className="shop-grid shop-grid--items" id="shop-items" aria-busy={data ? undefined : 'true'}>
+              {!data && <GridSkeleton />}
+              {data?.items.filter((i) => i.listed !== false).map((i) => <ItemCard key={i.key} item={i} wallet={data.wallet} onBuy={openBuyItem} />)}
+            </div>
+          </section>
 
-      {data && <Rewards data={data} onRedeem={(r) => { if (!busy.current) setRedeeming(r); }} />}
+          <section className="shop-section" id="shop-cosmetics">
+            <h2 className="shop-h2"><span>🎨</span> Trang trí</h2>
+            <p className="shop-sub">Khung avatar, hiệu ứng tên, danh hiệu hiện trên BXH và phụ kiện đội cho linh thú. Mua một lần là <b>của bạn mãi mãi</b>, mỗi loại đeo một món — đổi lúc nào cũng được.</p>
+            {!data && <div className="shop-grid"><GridSkeleton /></div>}
+            {data && <CosmeticsPanel data={data} pets={pets} name={myName} onBuy={buyCosmetic} onEquip={equip} />}
+          </section>
 
-      <section className="shop-section">
-        <h2 className="shop-h2"><span>🐾</span> Linh thú</h2>
-        <p className="shop-sub">Linh thú sẽ đi dạo quanh các trang học (tự trốn đi khi bạn làm bài thi) và ngồi cạnh tên bạn trên BXH. Mỗi bé có một <b>kỹ năng riêng</b> — chỉ bé đang đi dạo mới dùng kỹ năng — và mỗi ngày mang 🎁 quà về ngay khi bạn kiếm được 🔥 đầu tiên: bấm vào bé để mở!</p>
-        <PetGrid id="shop-pets" list={allPets.filter((p) => !p.tier)} {...gridProps} />
-        <p className="shop-sub shop-sub--lv">⭐ <b>Lên cấp:</b> bé đang đi dạo nhận 1 XP cho mỗi 🔥 bạn học được (🍪 Bánh Thưởng: +10 XP). Cứ 3 cấp quà mỗi ngày được cộng thêm 1 🔥. Cấp 5 bé <b>tiến hóa</b> lấp lánh, cấp 10 <b>thức tỉnh</b> với hào quang vàng.</p>
-      </section>
+          {showRewards && <Rewards data={data} onRedeem={(r) => { if (!busy.current) setRedeeming(r); }} />}
 
-      <section className="shop-section shop-section--trend">
-        <h2 className="shop-h2"><span>🍊</span> Thú cưng hot trend</h2>
-        <p className="shop-sub">Capybara chill, kỳ giông hồng, gấu trúc đỏ và vịt vàng may mắn — mỗi bé một kỹ năng mới toanh.</p>
-        <PetGrid id="shop-trend" list={allPets.filter((p) => p.tier === 'trend')} {...gridProps} />
-      </section>
+          {hasTier('shop-sec-pets') && (
+            <section className="shop-section" id="shop-sec-pets">
+              <h2 className="shop-h2"><span>🐾</span> Linh thú</h2>
+              <p className="shop-sub">Linh thú sẽ đi dạo quanh các trang học (tự trốn đi khi bạn làm bài thi) và ngồi cạnh tên bạn trên BXH. Mỗi bé có một <b>kỹ năng riêng</b> — chỉ bé đang đi dạo mới dùng kỹ năng — và mỗi ngày mang 🎁 quà về ngay khi bạn kiếm được 🔥 đầu tiên: bấm vào bé để mở!</p>
+              <PetGrid id="shop-pets" list={petTier('')} {...gridProps} />
+              <p className="shop-sub shop-sub--lv">⭐ <b>Lên cấp:</b> bé đang đi dạo nhận 1 XP cho mỗi 🔥 bạn học được (🍪 Bánh Thưởng: +10 XP). Cứ 3 cấp quà mỗi ngày được cộng thêm 1 🔥. Cấp 5 bé <b>tiến hóa</b> lấp lánh, cấp 10 <b>thức tỉnh</b> với hào quang vàng.</p>
+            </section>
+          )}
 
-      <section className="shop-section shop-section--than">
-        <h2 className="shop-h2"><span>🐉</span> Thần thú Việt — huyền thoại</h2>
-        <p className="shop-sub">Rùa Thần Kim Quy, Ngựa Sắt Gióng, Phượng Hoàng Lửa và Kỳ Lân Sư Tử bước ra từ truyền thuyết. Tất cả đều <b>hộ thể</b> chặn bánh kem, và cả hệ thống được báo khi bạn rước một con về.</p>
-        <PetGrid id="shop-than" list={allPets.filter((p) => p.tier === 'than')} {...gridProps} />
-      </section>
+          {hasTier('shop-sec-trend') && (
+            <section className="shop-section shop-section--trend" id="shop-sec-trend">
+              <h2 className="shop-h2"><span>🍊</span> Thú cưng hot trend</h2>
+              <p className="shop-sub">Capybara chill, kỳ giông hồng, gấu trúc đỏ và vịt vàng may mắn — mỗi bé một kỹ năng mới toanh.</p>
+              <PetGrid id="shop-trend" list={petTier('trend')} {...gridProps} />
+            </section>
+          )}
 
-      <section className="shop-section shop-section--vi">
-        <h2 className="shop-h2"><span>🔥</span> Vĩ thú — từ Nhất Vĩ đến Cửu Vĩ</h2>
-        <p className="shop-sub">Chín linh thú huyền thoại, càng nhiều đuôi càng hiếm. Sưu tầm đủ chín con để thành cao thủ BXH!</p>
-        <PetGrid id="shop-beasts" list={allPets.filter((p) => p.tier === 'vi')} {...gridProps} />
-      </section>
+          {hasTier('shop-sec-than') && (
+            <section className="shop-section shop-section--than" id="shop-sec-than">
+              <h2 className="shop-h2"><span>🐉</span> Thần thú Việt — huyền thoại</h2>
+              <p className="shop-sub">Rùa Thần Kim Quy, Ngựa Sắt Gióng, Phượng Hoàng Lửa và Kỳ Lân Sư Tử bước ra từ truyền thuyết. Tất cả đều <b>hộ thể</b> chặn bánh kem, và cả hệ thống được báo khi bạn rước một con về.</p>
+              <PetGrid id="shop-than" list={petTier('than')} {...gridProps} />
+            </section>
+          )}
 
-      <section className="shop-section shop-section--su">
-        <h2 className="shop-h2"><span>⚔️</span> Susano — chiến thần huyền thoại</h2>
-        <p className="shop-sub">Năm khổng lồ lửa với hào quang còn rực hơn Thập Vĩ. Susano <b>hộ thể</b>: tự chặn bánh kem ném vào bạn, từ Tử Lôi trở lên còn úp ngược bánh vào mặt người ném! Mỗi lần bạn mở trang, Susano trỗi dậy giữa màn hình — và cả hệ thống được báo khi bạn rước một con về.</p>
-        <PetGrid id="shop-susano" list={allPets.filter((p) => p.tier === 'susano')} {...gridProps} />
-      </section>
+          {hasTier('shop-sec-vi') && (
+            <section className="shop-section shop-section--vi" id="shop-sec-vi">
+              <h2 className="shop-h2"><span>🔥</span> Vĩ thú — từ Nhất Vĩ đến Cửu Vĩ</h2>
+              <p className="shop-sub">Chín linh thú huyền thoại, càng nhiều đuôi càng hiếm. Sưu tầm đủ chín con để thành cao thủ BXH!</p>
+              <PetGrid id="shop-beasts" list={petTier('vi')} {...gridProps} />
+            </section>
+          )}
+
+          {hasTier('shop-sec-su') && (
+            <section className="shop-section shop-section--su" id="shop-sec-su">
+              <h2 className="shop-h2"><span>⚔️</span> Susano — chiến thần huyền thoại</h2>
+              <p className="shop-sub">Năm khổng lồ lửa với hào quang còn rực hơn Thập Vĩ. Susano <b>hộ thể</b>: tự chặn bánh kem ném vào bạn, từ Tử Lôi trở lên còn úp ngược bánh vào mặt người ném! Mỗi lần bạn mở trang, Susano trỗi dậy giữa màn hình — và cả hệ thống được báo khi bạn rước một con về.</p>
+              <PetGrid id="shop-susano" list={petTier('susano')} {...gridProps} />
+            </section>
+          )}
+        </>
+      )}
 
       {redeeming && data && (
         <RedeemDialog reward={redeeming} wallet={data.wallet} onClose={() => setRedeeming(null)} onConfirm={(note) => redeem(redeeming, note)} />

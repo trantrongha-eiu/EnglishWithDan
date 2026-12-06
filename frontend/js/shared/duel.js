@@ -24,6 +24,14 @@
   var API = (window.AuthService && window.AuthService.API) || 'https://englishwithdan.onrender.com/api';
   var RULES = { min: 5, max: 100, maxOpen: 3, pendingHours: 24 };
 
+  // <html data-dialogs> while a dialog is up: the 💡/💬 corner buttons
+  // (peer-chat-widget.js) hide so they don't sit on its buttons on phones
+  function syncDialogs() {
+    var n = document.querySelectorAll('[data-ews-dialog]').length;
+    if (n) document.documentElement.setAttribute('data-dialogs', String(n));
+    else document.documentElement.removeAttribute('data-dialogs');
+  }
+
   function esc(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -141,10 +149,13 @@
       + '<div class="duel-fx-result"><h3>' + title + '</h3><p>' + sub + '</p>'
       + '<button type="button" class="btn btn-primary" data-fx-close>' + (iWon || tie ? 'Tuyệt!' : 'Phục thù ⚔️') + '</button></div>'
       + '</div>';
+    wrap.setAttribute('data-ews-dialog', '');
     document.body.appendChild(wrap);
+    syncDialogs();
     var trigger = document.activeElement;
     function close() {
       wrap.remove();
+      syncDialogs();
       if (trigger && trigger.focus) try { trigger.focus(); } catch (e) {}
     }
     wrap.addEventListener('click', function (e) {
@@ -321,8 +332,10 @@
     clearInterval(boardTimer);
     boardTimer = null;
     board = null;
-    var fx = document.querySelectorAll('.duel-fx');
+    // the result animation and a challenge dialog don't outlive the page
+    var fx = document.querySelectorAll('.duel-fx, .duel-modal');
     for (var i = 0; i < fx.length; i++) fx[i].remove();
+    syncDialogs();
   }
 
   /* ── Challenge dialog ──────────────────────────────────────────── */
@@ -348,6 +361,7 @@
     var timer = null;
     var wrap = document.createElement('div');
     wrap.className = 'modal-overlay duel-modal';
+    wrap.setAttribute('data-ews-dialog', '');
     wrap.innerHTML = '<div class="modal-box modal-sm" role="dialog" aria-modal="true" aria-labelledby="duel-title">'
       + '<div class="modal-body duel-dlg">'
       + '<h3 id="duel-title">⚔️ ' + (target ? 'Thách đấu ' + esc(target.name) : 'Thách đấu một bạn') + '</h3>'
@@ -368,6 +382,7 @@
       + '<button type="button" class="btn btn-primary" data-ok>⚔️ Gửi lời thách</button>'
       + '</div></div>';
     document.body.appendChild(wrap);
+    syncDialogs();
     var trigger = document.activeElement;
     var input = wrap.querySelector('.duel-step input');
     var search = wrap.querySelector('.duel-search');
@@ -403,6 +418,7 @@
     function close() {
       clearTimeout(timer);
       wrap.remove();
+      syncDialogs();
       if (trigger && trigger.focus) trigger.focus();
     }
     function send() {

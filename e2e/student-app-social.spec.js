@@ -1121,7 +1121,7 @@ const VARIANTS = [
     s.wallet = 3;
     s.shopPatch = { effects: { hope: { base: 12, quota: 10, penalty: 5 } } };
   }],
-  ['shop', 'load failed', (p) => p.locator('#shop-items .shop-empty').waitFor(), (s) => { s.failShop = true; }],
+  ['shop', 'load failed', (p) => p.locator('#shop-load-error').waitFor(), (s) => { s.failShop = true; }],
   ['leaderboard', 'first place, nobody on the quiz board', boardsReady, (s) => {
     s.boardPatch = {
       streak: { me: { rank: 1, total: 45, streak: 40, hidden: true } },
@@ -1864,9 +1864,18 @@ test.describe('inside the React app', () => {
   });
 
   test('a failed load offers a retry', async ({ page }) => {
-    await open(page, '/app/shop', { ...makeState(), failShop: true });
-    await expect(page.locator('#shop-items .shop-empty')).toContainText('Không tải được cửa hàng');
-    await expect(page.locator('#shop-duels .shop-empty')).toBeVisible();
+    const state = { ...makeState(), failShop: true };
+    await open(page, '/app/shop', state);
+    // one error card for the page (was one per section), retried in place
+    await expect(page.locator('#shop-load-error')).toContainText('Không tải được cửa hàng');
+    await expect(page.locator('.shop-load-error')).toHaveCount(1);
+    await expect(page.locator('#shop-items')).toHaveCount(0);
+    await page.evaluate(() => { window.__sameDocument = true; });
+    state.failShop = false;
+    await page.locator('#shop-load-error button:has-text("Thử lại")').click();
+    await expect(page.locator('#shop-items .shop-card').first()).toBeVisible();
+    await expect(page.locator('#shop-load-error')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
   });
 
   test('tuition: "Đã chuyển khoản" updates the card without a reload', async ({ page }) => {

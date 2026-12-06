@@ -81,7 +81,11 @@ function battleRow(b) {
       answered: (p.answers || []).length, paid: p.paid || 0, reward: p.reward || 0, rank: p.rank || 0,
       winner: winners.has(sid(p.userId)),
     })),
-    total: b.kind === 'quiz' ? (b.questions || []).length : (b.chain?.words || []).length,
+    // quiz: questions in the room (the list reads only their count); chain:
+    // words really played — not the start word or a timed-out turn
+    total: b.kind === 'quiz'
+      ? (b.qCount ?? (b.questions || []).length)
+      : (b.chain?.words || []).filter((w) => w.w && !w.start).length,
   };
 }
 
@@ -98,7 +102,11 @@ async function battles(q = {}) {
   const limit = int(q.limit, 30, 5, 100);
   const page = int(q.page, 1, 1, 10000);
   const [rows, total] = await Promise.all([
-    VocabBattle.find(filter).select('-questions').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    // the questions stay out of the reply (big), only their count comes back
+    VocabBattle.aggregate([
+      { $match: filter }, { $sort: { createdAt: -1 } }, { $skip: (page - 1) * limit }, { $limit: limit },
+      { $addFields: { qCount: { $size: { $ifNull: ['$questions', []] } } } }, { $project: { questions: 0 } },
+    ]),
     VocabBattle.countDocuments(filter),
   ]);
   return { status: 'ok', battles: rows.map(battleRow), total, page, limit };

@@ -24,12 +24,17 @@ const router = express.Router();
 router.get('/shop/overview', auth, teacherOnly, async (req, res) => {
   try {
     const now = new Date();
-    const [players, purchases, duels] = await Promise.all([
+    const [players, purchases, duels, spentAgg] = await Promise.all([
       User.find({ role: 'student', isBanned: { $ne: true } })
         .select('firstName lastName username learningStreak lastActivityDate flameWallet streakHammers shopItems pets activePet crownUntil')
         .lean(),
       ShopPurchase.find({}).sort({ createdAt: -1 }).limit(300).lean(),
       Duel.find({}).sort({ createdAt: -1 }).limit(200).lean(),
+      // the whole 30 days (ShopPurchase TTL) — the list above stops at 300 rows
+      ShopPurchase.aggregate([
+        { $match: { kind: { $ne: 'duel' }, createdAt: { $gte: new Date(now.getTime() - 30 * 86400000) } } },
+        { $group: { _id: null, n: { $sum: { $ifNull: ['$price', 0] } }, count: { $sum: 1 } } },
+      ]),
     ]);
 
     const rows = players.map(u => ({
@@ -58,8 +63,8 @@ router.get('/shop/overview', auth, teacherOnly, async (req, res) => {
       stats: {
         players: rows.length,
         walletTotal: rows.reduce((a, r) => a + r.wallet, 0),
-        spent30d: purchases.filter(p => p.kind !== 'duel').reduce((a, p) => a + (p.price || 0), 0),
-        purchases30d: purchases.filter(p => p.kind !== 'duel').length,
+        spent30d: (spentAgg[0] && spentAgg[0].n) || 0,
+        purchases30d: (spentAgg[0] && spentAgg[0].count) || 0,
         duelCounts,
       },
       players: rows,

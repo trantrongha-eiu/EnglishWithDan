@@ -6,7 +6,7 @@
  * Nối chữ game.
  *
  * Run: npm run test:e2e -- student-app-vocab-battle
- *      E2E_SHOTS=<dir> saves screenshots.
+ *      E2E_SHOTS=<dir> saves screenshots; E2E_PHONE=1 runs at a 390×844 phone size.
  */
 const { test, expect } = require('@playwright/test');
 const { send404 } = require('./helpers/render404');
@@ -95,7 +95,8 @@ test.afterAll(async () => {
   if (mongod) await mongod.stop();
 });
 
-async function open(browser, user, viewport = { width: 1280, height: 900 }) {
+const VIEWPORT = process.env.E2E_PHONE ? { width: 390, height: 844 } : { width: 1280, height: 900 };
+async function open(browser, user, viewport = VIEWPORT) {
   const users = require(path.join(BACKEND, 'tests', 'factories', 'userFactory'));
   const page = await browser.newPage({ viewport });
   await page.route('**/*', async (route) => {
@@ -184,8 +185,12 @@ test('quiz with a stake: create, accept, both play, the right answers win the po
   await shot(A.page, 'hub-empty');
 
   await expect(A.page.locator('.vb-game')).toHaveCount(10);
+  await expect(A.page.locator('#pcw-root')).toBeVisible();
   await A.page.locator('.vb-game--mix').getByRole('button', { name: '⚔️ Mời bạn' }).click();
   const modal = A.page.locator('.modal-box');
+  // The 💡/💬 corner buttons hide while a dialog is up (they sat on "Gửi lời thách đấu" on phones)
+  await expect(A.page.locator('html')).toHaveAttribute('data-dialogs', '1');
+  await expect(A.page.locator('#pcw-root')).toBeHidden();
   await expect(modal.locator('.vb-person')).toHaveCount(1); // the classmate
   await expect(modal.locator('.vb-person')).toContainText('Bình');
   await expect(modal.locator('.vb-tag')).toContainText('cùng lớp');
@@ -195,6 +200,8 @@ test('quiz with a stake: create, accept, both play, the right answers win the po
   await shot(A.page, 'create');
   await modal.getByRole('button', { name: /Gửi lời thách đấu/ }).click();
   await expect(A.page).toHaveURL(/\/app\/vocab-battle\/[0-9a-f]{24}$/);
+  await expect(A.page.locator('html')).not.toHaveAttribute('data-dialogs', /.*/);
+  await expect(A.page.locator('#pcw-root')).toBeVisible();
   const id = A.page.url().split('/').pop();
   const stored = await model('VocabBattle').findById(id).lean();
   expect(new Set(stored.questions.map((q) => q.type)).size).toBe(8);

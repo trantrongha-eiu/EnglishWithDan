@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { apiFetch } from '../../utils/api';
 import { useApi } from '../../hooks/useApi';
 import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from '../../contexts/AuthContext';
 import { ErrorState, EmptyState } from '../../components/ui/States';
 
 // 🏫 Đấu lớp (services/classDuelService.js): pair two classes for a few days;
@@ -22,6 +23,7 @@ function CreateForm({ onCreated }) {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   async function submit(e) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     try {
       await apiFetch('/admin/shop/class-duels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, reward: Number(form.reward) }) });
@@ -56,6 +58,8 @@ function CreateForm({ onCreated }) {
 
 export default function ClassDuelsTab() {
   const toast = useToast();
+  const { user } = useAuth() || {};
+  const isAdmin = user?.role === 'admin'; // create / cancel are admins only (routes/admin/shop.js)
   const { data, error, loading, reload } = useApi('/admin/shop/class-duels');
   const duels = data?.duels || [];
   async function cancel(d) {
@@ -70,7 +74,9 @@ export default function ClassDuelsTab() {
   }
   return (
     <>
-      <CreateForm onCreated={reload} />
+      {isAdmin
+        ? <CreateForm onCreated={reload} />
+        : <div className="hint-box" style={{ marginBottom: 16 }}>Giáo viên xem tỉ số các trận đấu lớp; tạo / huỷ trận do quản trị viên làm.</div>}
       {error && <ErrorState error={error} onRetry={reload} />}
       {loading && <div className="panel muted">Đang tải…</div>}
       {!loading && !duels.length && <EmptyState icon="🏫" title="Chưa có trận đấu lớp nào" />}
@@ -89,7 +95,7 @@ export default function ClassDuelsTab() {
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
                 <span className={`badge ${cls}`}>{label}</span>
                 <span className="muted" style={{ fontSize: 12 }}>{dmy(d.startDay)} → {dmy(d.endDay)} · thưởng {d.reward} 🔥/người{d.winner === 'tie' ? ' · hòa' : ''}</span>
-                {(d.phase === 'upcoming' || d.phase === 'live') && <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: 'auto' }} onClick={() => cancel(d)}>Huỷ trận</button>}
+                {isAdmin && (d.phase === 'upcoming' || d.phase === 'live') && <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: 'auto' }} onClick={() => cancel(d)}>Huỷ trận</button>}
               </div>
               <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
                 {side(d.a, 'a')}<b className="muted">VS</b>{side(d.b, 'b')}

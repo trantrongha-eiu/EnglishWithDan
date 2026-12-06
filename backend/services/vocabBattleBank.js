@@ -725,7 +725,8 @@ function grade(q, given) {
     return { frac: g === q.answer ? 1 : 0, given: g >= 0 && g < q.options.length ? q.options[g] : '' };
   }
   if (q.type === 'match') {
-    const g = Array.isArray(given) ? given : [];
+    // one pick per row: a longer array only made the stored review text huge
+    const g = Array.isArray(given) ? given.slice(0, q.left.length) : [];
     let ok = 0;
     q.answer.forEach((a, i) => { if (g[i] === a) ok += 1; });
     return { frac: ok / q.answer.length, given: g.map((r, i) => `${q.left[i]} = ${q.right[r] ?? '?'}`).join(' · ') };

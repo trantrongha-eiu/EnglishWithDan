@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch, formatDate } from '../../utils/api';
 import { useApi } from '../../hooks/useApi';
 import { useToast } from '../../contexts/ToastContext';
+import { useAuth } from '../../contexts/AuthContext';
 import StatCard from '../../components/ui/StatCard';
 import { ErrorState, EmptyState, TableBody } from '../../components/ui/States';
 
@@ -77,7 +78,9 @@ export function EconomyTab() {
 
 // ── Cài đặt ───────────────────────────────────────────────────────
 const KIND_LABEL = { item: '⚔️ Vật phẩm', pet: '🐾 Linh thú', cosmetic: '🎨 Trang trí' };
-const toLocal = (d) => { if (!d) return ''; const x = new Date(d); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+const toLocal = (d) => { if (!d) return ''; const x = new Date(d); if (Number.isNaN(x.getTime())) return ''; return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+// datetime-local → ISO; a cleared / half-typed field keeps the old value (new Date('').toISOString() threw a RangeError)
+const fromLocal = (v, old) => { const x = new Date(v); return v && !Number.isNaN(x.getTime()) ? x.toISOString() : old; };
 
 function PricesSection({ cfg, set }) {
   const [kind, setKind] = useState('item');
@@ -146,8 +149,8 @@ function EventsSection({ cfg, set }) {
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ ...cfg, events: cfg.events.filter((_, j) => j !== i) })}>Xoá</button>
             </div>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10, alignItems: 'center', fontSize: 13 }}>
-              <label>Bắt đầu <input type="datetime-local" className="form-input" value={toLocal(e.startAt)} onChange={ev => upd(i, { startAt: new Date(ev.target.value).toISOString() })} /></label>
-              <label>Kết thúc <input type="datetime-local" className="form-input" value={toLocal(e.endAt)} onChange={ev => upd(i, { endAt: new Date(ev.target.value).toISOString() })} /></label>
+              <label>Bắt đầu <input type="datetime-local" className="form-input" value={toLocal(e.startAt)} onChange={ev => upd(i, { startAt: fromLocal(ev.target.value, e.startAt) })} /></label>
+              <label>Kết thúc <input type="datetime-local" className="form-input" value={toLocal(e.endAt)} onChange={ev => upd(i, { endAt: fromLocal(ev.target.value, e.endAt) })} /></label>
               <label>Giảm <input type="number" min="0" max={cfg.maxDiscount} className="form-input" style={{ width: 70 }} value={e.discountPct} onChange={ev => upd(i, { discountPct: Number(ev.target.value) })} />%</label>
               <label>Áp dụng cho <select className="form-input" value={e.scope} onChange={ev => upd(i, { scope: ev.target.value })}>
                 <option value="all">Mọi món</option><option value="items">Vật phẩm</option><option value="pets">Linh thú</option><option value="cosmetics">Trang trí</option>
@@ -184,7 +187,8 @@ function RewardsSection({ cfg, set }) {
           <thead><tr><th>BẬT</th><th>QUÀ</th><th>GIÁ 🔥</th><th>MỖI 30 NGÀY</th><th>TỔNG SỐ LƯỢNG</th><th /></tr></thead>
           <tbody>
             {cfg.rewards.map((r, i) => (
-              <tr key={r.key + i}>
+              // by position: keyed by r.key, typing in "mã" remounted the row = focus lost every letter
+              <tr key={i}>
                 <td><input type="checkbox" checked={!!r.enabled} onChange={ev => upd(i, { enabled: ev.target.checked })} aria-label={`Bật ${r.name}`} /></td>
                 <td style={{ minWidth: 260 }}>
                   <div style={{ display: 'flex', gap: 6 }}>
@@ -216,10 +220,13 @@ const SECTIONS = { prices: PricesSection, events: EventsSection, rewards: Reward
 // store = useShopConfig() (./useShopConfig.js), owned by the Shop page.
 export function SettingsTab({ section, store }) {
   const toast = useToast();
+  const { user } = useAuth() || {};
+  const isAdmin = user?.role === 'admin'; // PUT /admin/shop/config is admins only
   const [saving, setSaving] = useState(false);
   const { cfg, error, loading, reload, dirty, set, replace, discard } = store;
   const Section = SECTIONS[section];
   async function save() {
+    if (saving) return;
     setSaving(true);
     try {
       const prices = Object.fromEntries(Object.entries(cfg.prices || {}).filter(([, v]) => v !== undefined && v !== ''));
@@ -238,9 +245,10 @@ export function SettingsTab({ section, store }) {
     <div className="panel">
       <Section cfg={cfg} set={set} />
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 16, position: 'sticky', bottom: 0, padding: '10px 0', background: 'var(--surface)' }}>
-        <button type="button" className="btn btn-primary" disabled={!dirty || saving} onClick={save}>{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button>
+        {isAdmin && <button type="button" className="btn btn-primary" disabled={!dirty || saving} onClick={save}>{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button>}
         {dirty && <button type="button" className="btn btn-ghost" onClick={discard}>Huỷ thay đổi</button>}
         <span className="muted" style={{ fontSize: 12 }}>
+          {!isAdmin ? 'Chỉ quản trị viên lưu được cài đặt cửa hàng — giáo viên xem. ' : ''}
           {dirty ? 'Có thay đổi chưa lưu (giá, sự kiện và quà lưu chung một lần).' : cfg.updatedAt ? `Lưu lần cuối ${formatDate(cfg.updatedAt)}${cfg.updatedBy ? ` bởi ${cfg.updatedBy}` : ''}.` : 'Đang dùng cài đặt mặc định.'}
         </span>
       </div>

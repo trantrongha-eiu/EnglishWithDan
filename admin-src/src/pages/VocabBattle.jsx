@@ -244,7 +244,7 @@ function WordModal({ word, kind, sets, onClose, onSaved }) {
         <button type="button" className="btn btn-ghost" onClick={onClose} disabled={saving}>Huỷ</button>
         <button type="button" className="btn btn-primary" onClick={save} disabled={saving || !form.word.trim() || !form.meaning.trim()}>{saving ? 'Đang lưu…' : 'Lưu'}</button>
       </>}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 12 }}>
         <label className="form-group"><span className="form-label">Từ / cụm tiếng Anh</span>
           <input className="form-input" value={form.word} onChange={e => set('word', e.target.value)} maxLength={80} autoFocus={isNew} /></label>
         <label className="form-group"><span className="form-label">Nghĩa tiếng Việt (ngắn, thông dụng nhất)</span>
@@ -378,7 +378,7 @@ function Words({ isAdmin }) {
         <button type="button" className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setEditing('new')}>＋ Thêm từ</button>
       </div>
       {picked.size > 0 && (
-        <div className="hint-box" style={{ marginBottom: 10, display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div className="hint-box" style={{ marginBottom: 10, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           Đã chọn {picked.size} từ
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => hideMany(true)}>🙈 Ẩn</button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => hideMany(false)}>👁 Hiện</button>
@@ -469,13 +469,14 @@ function Chain() {
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)', gap: 16, alignItems: 'start' }}>
-      <div>
+    // wraps under each other on a phone (the fixed 2-column grid squeezed the table to ~90px)
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+      <div style={{ flex: '2 1 480px', minWidth: 0 }}>
         <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
           Nối chữ nhận một từ khi nó có trong danh sách ENABLE, kho từ đã kiểm tra ({data?.counts?.all?.toLocaleString('vi-VN') || '…'} từ) hoặc từ site dạy.
           Từ lạ được tra Wiktionary trực tuyến — nếu có thì được nhận và lưu lại (“học sinh tìm thấy”). Xem danh sách đó ở đây và chặn từ không phù hợp.
         </div>
-        <div className="filter-bar" style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        <div className="filter-bar" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <select className="form-select" value={source} onChange={e => setSource(e.target.value)} aria-label="Nguồn" style={{ maxWidth: 260 }}>
             <option value="player">Học sinh tìm thấy ({data?.counts?.players ?? '…'})</option>
             <option value="all">Toàn bộ kho Nối chữ</option>
@@ -501,7 +502,7 @@ function Chain() {
         </div>
         {data && <Pagination page={data.page} total={data.total} pageSize={data.limit} onPage={setPage} />}
       </div>
-      <div className="panel">
+      <div className="panel" style={{ flex: '1 1 260px', minWidth: 0 }}>
         <div className="panel-head"><div className="panel-title">🚫 Từ bị chặn ({data?.blocked?.length ?? 0})</div></div>
         <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>Ngoài danh sách từ tục có sẵn. Từ bị chặn không được tính khi học sinh gõ và Lulu 🤖 không bao giờ dùng.</div>
         <form onSubmit={addBlock} style={{ display: 'flex', gap: 6, marginBottom: 10 }}>

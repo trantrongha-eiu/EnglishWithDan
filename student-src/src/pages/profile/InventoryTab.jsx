@@ -4,6 +4,7 @@ import { siteConfirm, siteToast, usePets } from '../../utils/shell';
 import { shopApi } from '../../utils/shop';
 import { CosmeticsPanel, LevelChip, XpBar } from '../../components/ShopCosmetics';
 import { useAuth } from '../../contexts/AuthContext';
+import { useDialogMark } from '../../utils/dialogs';
 
 // Hồ sơ → Kho đồ (js/inventory.js): everything bought in the Cửa hàng lửa, with
 // Dùng / Bán / 🎁 Tặng, and the linh thú with Dắt đi dạo / Cất về.
@@ -120,6 +121,7 @@ function Recipient({ user: u, picked, onPick }) {
 // On <body>: the cards around this tab keep a CSS transform, which would trap a
 // fixed overlay inside them.
 function GiftDialog({ kind, entry, pets, onClose, onSend }) {
+  useDialogMark();
   const owned = kind === 'pet' ? 1 : entry.owned;
   const max = Math.min(99, owned);
   const [users, setUsers] = useState(null);
@@ -164,7 +166,7 @@ function GiftDialog({ kind, entry, pets, onClose, onSend }) {
       : <span className="inv-emoji inv-gift-icon" aria-hidden="true">{entry.emoji}</span>;
 
   return createPortal(
-    <div className="modal-overlay inv-gift-modal"
+    <div className="modal-overlay inv-gift-modal" data-ews-dialog=""
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
       <div className="modal-box modal-sm" role="dialog" aria-modal="true" aria-labelledby="inv-gift-title">

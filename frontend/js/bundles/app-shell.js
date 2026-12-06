@@ -5162,6 +5162,11 @@
       '.pcw-fb-tip{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#111827;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;padding:5px 9px;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .15s}' +
       '.pcw-fb-launcher:hover .pcw-fb-tip{opacity:1}' +
       '#pcw-root.pcw-any-open .pcw-fb-launcher{display:none}' +
+      // A page dialog is open (z-index 1000 < ours): the 💡/💬 buttons sat on
+      // its footer buttons on phones ("Gửi lời thách đấu", "Mua"…) — hide
+      // them until it closes (an open chat panel stays). Dialogs count
+      // themselves in <html data-dialogs> (React Modal, Shop, duel.js).
+      'html[data-dialogs] #pcw-root:not(.pcw-any-open){display:none}' +
       '.pcw-fb-panel{height:auto;max-height:calc(100vh - 110px)}' +
       '.pcw-fb-body{padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}' +
       '.pcw-fb-intro{font-size:12.5px;color:var(--text2,#6b7280);line-height:1.45;margin:0}' +

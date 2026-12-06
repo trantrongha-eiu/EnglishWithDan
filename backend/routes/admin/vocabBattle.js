@@ -17,7 +17,7 @@
 //   GET    /vocab-battle/settings   PUT /vocab-battle/settings   POST /vocab-battle/settings/reset
 const express = require('express');
 const auth = require('../../middleware/auth');
-const { teacherOnly } = require('./_shared');
+const { teacherOnly, adminOnly } = require('./_shared');
 const svc = require('../../services/vocabBattleAdmin');
 
 const router = express.Router();
@@ -40,7 +40,7 @@ router.get('/vocab-battle/words', auth, teacherOnly, wrap((req) => svc.words(req
 router.post('/vocab-battle/words/hide', auth, teacherOnly, wrap((req) => svc.hideWords((req.body || {}).ids, (req.body || {}).hidden)));
 router.post('/vocab-battle/words', auth, teacherOnly, wrap((req) => svc.createWord(req.body || {})));
 router.put('/vocab-battle/words/:id', auth, teacherOnly, wrap((req) => svc.updateWord(req.params.id, req.body || {})));
-router.delete('/vocab-battle/words/:id', auth, teacherOnly, wrap((req) => svc.deleteWord(req.params.id)));
+router.delete('/vocab-battle/words/:id', auth, adminOnly, wrap((req) => svc.deleteWord(req.params.id)));
 
 router.get('/vocab-battle/chain-words', auth, teacherOnly, wrap((req) => svc.chainWords(req.query)));
 router.post('/vocab-battle/chain-words/block', auth, teacherOnly, wrap((req) => svc.blockChainWord((req.body || {}).w)));

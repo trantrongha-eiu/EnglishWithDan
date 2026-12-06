@@ -34,6 +34,14 @@
     document.head.appendChild(style);
   }
 
+  // <html data-dialogs> while a dialog is up — peer-chat-widget.js hides its
+  // 💡/💬 corner buttons (they sat on this dialog's buttons on phones)
+  function syncDialogs() {
+    var n = document.querySelectorAll('[data-ews-dialog]').length;
+    if (n) document.documentElement.setAttribute('data-dialogs', String(n));
+    else document.documentElement.removeAttribute('data-dialogs');
+  }
+
   function ensureModal() {
     var modal = document.getElementById('shared-confirm-modal');
     if (modal) return modal;
@@ -58,6 +66,8 @@
     var _triggerEl = null;
     function close() {
       modal.classList.add('hidden');
+      modal.removeAttribute('data-ews-dialog');
+      syncDialogs();
       if (_triggerEl && typeof _triggerEl.focus === 'function') _triggerEl.focus();
     }
     modal._close = close;
@@ -83,6 +93,8 @@
     okBtn.onclick = function () { modal._close(); onOk(); };
     document.getElementById('shared-confirm-cancel').onclick = modal._close;
     modal.classList.remove('hidden');
+    modal.setAttribute('data-ews-dialog', '');
+    syncDialogs();
     // Cancel gets initial focus, not the (usually destructive) confirm
     // button — a keyboard/screen-reader user hitting Enter immediately
     // after the dialog opens shouldn't accidentally confirm a delete.
