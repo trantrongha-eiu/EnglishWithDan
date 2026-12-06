@@ -348,7 +348,7 @@ async function submitTest(attemptId, answers, user, { disqualified = false } = {
     disqualified
       ? { status: 'disqualified', 'proctor.answersSavedAt': new Date() }
       : { status: 'completed' },
-    { new: false }
+    { returnDocument: 'before' }
   );
   if (!attempt) return null;
 
@@ -686,7 +686,7 @@ async function savePractice(body, userId) {
           : { status: 'completed' }),
         ...(highlights ? { highlights } : {}),
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!attempt) return null; // disqualified (or a duplicate submit) — nothing to save
     if (disqualified) return attempt._id; // voided — no review

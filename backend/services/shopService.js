@@ -339,7 +339,7 @@ async function buyItem(userId, key, qty = 1) {
   const cap = capFor(item, pre.activePet);
   const filter = { _id: userId, flameWallet: { $gte: total } };
   if (cap) filter[field] = { $not: { $gt: cap - n } };
-  const u = await User.findOneAndUpdate(filter, { $inc: { flameWallet: -total, [field]: n } }, { new: true })
+  const u = await User.findOneAndUpdate(filter, { $inc: { flameWallet: -total, [field]: n } }, { returnDocument: 'after' })
     .select(`flameWallet ${field}`).lean();
   if (!u) {
     const cur = await User.findById(userId).select(`flameWallet ${field}`).lean();
@@ -372,7 +372,7 @@ async function buyPet(userId, petId) {
         activePet: { $cond: [{ $gt: [{ $strLenCP: { $ifNull: ['$activePet', ''] } }, 0] }, '$activePet', petId] },
       },
     }],
-    { new: true, updatePipeline: true }
+    { returnDocument: 'after', updatePipeline: true }
   ).select('flameWallet activePet').lean();
   if (!u) {
     const cur = await User.findById(userId).select('flameWallet pets').lean();
@@ -476,7 +476,7 @@ async function claimPetGift(userId) {
   const got = await User.findOneAndUpdate(
     { _id: userId, activePet: u.activePet, petGiftDay: { $ne: today } },
     { $set: { petGiftDay: today }, $inc: inc },
-    { new: true }
+    { returnDocument: 'after' }
   ).select('flameWallet').lean();
   if (!got) return { status: 'gift_claimed' };
   return {
@@ -490,7 +490,7 @@ function spendOne(userId, key, extraFilter, update) {
   return User.findOneAndUpdate(
     { _id: userId, [`shopItems.${key}`]: { $gte: 1 }, ...extraFilter },
     { ...update, $inc: { [`shopItems.${key}`]: -1, ...((update && update.$inc) || {}) } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
 }
 
@@ -565,7 +565,7 @@ async function useItem(userId, key) {
         [field]: { $add: [{ $max: ['$$NOW', { $ifNull: [`$${field}`, '$$NOW'] }] }, ms] },
       },
     }],
-    { new: true, updatePipeline: true }
+    { returnDocument: 'after', updatePipeline: true }
   ).select(`${slot} ${field}`).lean();
   if (!u) return { status: 'none_left' };
   return { status: 'ok', owned: u.shopItems[key], until: u[field] };
@@ -592,7 +592,7 @@ async function buyCosmetic(userId, key) {
         [slotPath]: { $cond: [{ $gt: [{ $strLenCP: { $ifNull: [`$${slotPath}`, ''] } }, 0] }, `$${slotPath}`, key] },
       },
     }],
-    { new: true, updatePipeline: true }
+    { returnDocument: 'after', updatePipeline: true }
   ).select('flameWallet cosmetics equipped').lean();
   if (!u) {
     const cur = await User.findById(userId).select('flameWallet cosmetics').lean();
@@ -611,7 +611,7 @@ async function equipCosmetic(userId, slot, key) {
     if (!c || c.slot !== slot) return { status: 'not_found' };
   }
   const filter = key ? { _id: userId, cosmetics: key } : { _id: userId };
-  const u = await User.findOneAndUpdate(filter, { $set: { [`equipped.${slot}`]: key || '' } }, { new: true })
+  const u = await User.findOneAndUpdate(filter, { $set: { [`equipped.${slot}`]: key || '' } }, { returnDocument: 'after' })
     .select('cosmetics equipped').lean();
   if (!u) return { status: 'not_owned_cosmetic' };
   return { status: 'ok', equipped: equippedOf(u) };
@@ -698,7 +698,7 @@ async function throwCake(userId, targetId) {
       $or: [{ cakedUntil: null }, { cakedUntil: { $lte: new Date() } }],
     },
     { $set: { cakedUntil: new Date(Date.now() + cakeMsFor(target.activePet)), cakedBy: displayName(thrower) } },
-    { new: true }
+    { returnDocument: 'after' }
   ).select('firstName lastName username').lean();
   if (!hit) {
     await User.updateOne({ _id: userId }, { $inc: { 'shopItems.cake': 1 } });
@@ -747,7 +747,7 @@ async function sellItem(userId, key) {
   const u = await User.findOneAndUpdate(
     { _id: userId, [`shopItems.${key}`]: { $gte: 1 } },
     { $inc: { [`shopItems.${key}`]: -1, flameWallet: refund } },
-    { new: true }
+    { returnDocument: 'after' }
   ).select('flameWallet shopItems').lean();
   if (!u) return { status: 'none_left' };
   return { status: 'ok', wallet: u.flameWallet, owned: u.shopItems[key], refund };
@@ -767,7 +767,7 @@ async function sellPet(userId, petId) {
         activePet: { $cond: [{ $eq: ['$activePet', petId] }, '', '$activePet'] },
       },
     }],
-    { new: true, updatePipeline: true }
+    { returnDocument: 'after', updatePipeline: true }
   ).select('flameWallet activePet').lean();
   if (!u) return { status: 'not_owned' };
   return { status: 'ok', wallet: u.flameWallet, activePet: u.activePet || '', refund };
@@ -801,7 +801,7 @@ async function redeemReward(userId, key, note = '') {
     if ((await RewardRedemption.countDocuments(live)) >= r.stock) return { status: 'reward_sold_out' };
   }
   await seedWallet(userId);
-  const paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: r.price } }, { $inc: { flameWallet: -r.price } }, { new: true })
+  const paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: r.price } }, { $inc: { flameWallet: -r.price } }, { returnDocument: 'after' })
     .select('flameWallet').lean();
   if (!paid) {
     const cur = await User.findById(userId).select('flameWallet').lean();
@@ -842,7 +842,7 @@ async function resolveRedemption(id, action, adminNote = '', by = '', byId = nul
   const row = await RewardRedemption.findOneAndUpdate(
     { _id: id, status: 'pending' },
     { $set: { status: action, adminNote: String(adminNote || '').slice(0, 500), resolvedAt: new Date(), resolvedBy: by } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
   if (!row) return { status: 'already_resolved' };
   if (action === 'rejected') await User.updateOne({ _id: row.userId }, { $inc: { flameWallet: row.price } });
@@ -965,7 +965,7 @@ async function giftItem(userId, key, toId, qty = 1) {
   const taken = await User.findOneAndUpdate(
     { _id: userId, [field]: { $gte: n } },
     { $inc: { [field]: -n } },
-    { new: true }
+    { returnDocument: 'after' }
   ).select(field).lean();
   if (!taken) return { status: 'none_left' };
 
@@ -997,7 +997,7 @@ async function giftPet(userId, petId, toId) {
         activePet: { $cond: [{ $eq: ['$activePet', petId] }, '', '$activePet'] },
       },
     }],
-    { new: true, updatePipeline: true }
+    { returnDocument: 'after', updatePipeline: true }
   ).select('activePet').lean();
   if (!taken) return { status: 'not_owned' };
 
@@ -1025,7 +1025,7 @@ async function landGift(userId, { giftItemKey, giftItemQty, giftPetId }) {
           activePet: { $cond: [{ $gt: [{ $strLenCP: { $ifNull: ['$activePet', ''] } }, 0] }, '$activePet', giftPetId] },
         },
       }],
-      { new: true, updatePipeline: true }
+      { returnDocument: 'after', updatePipeline: true }
     ).select('activePet').lean();
     if (!u) return { status: 'already_owned' };
     return { status: 'ok', pet: { id: pet.id, name: pet.name }, activePet: u.activePet || '' };
@@ -1041,7 +1041,7 @@ async function landGift(userId, { giftItemKey, giftItemQty, giftPetId }) {
     cap = capFor(item, cur && cur.activePet);
     filter[field] = { $not: { $gt: cap - n } };
   }
-  const u = await User.findOneAndUpdate(filter, { $inc: { [field]: n } }, { new: true }).select(field).lean();
+  const u = await User.findOneAndUpdate(filter, { $inc: { [field]: n } }, { returnDocument: 'after' }).select(field).lean();
   if (!u) return { status: 'max_owned', max: cap };
   return { status: 'ok', item: giftView(item, n), owned: ownedOf(u, item) };
 }

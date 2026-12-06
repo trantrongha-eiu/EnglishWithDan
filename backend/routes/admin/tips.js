@@ -82,7 +82,7 @@ router.patch('/tips/:skill/:id/active', auth, teacherOnly, async (req, res) => {
     if (typeof isActive !== 'boolean') {
       return res.status(400).json({ success: false, message: 'isActive phải là true/false' });
     }
-    const tip = await s.model.findByIdAndUpdate(req.params.id, { isActive }, { new: true })
+    const tip = await s.model.findByIdAndUpdate(req.params.id, { isActive }, { returnDocument: 'after' })
       .select('title isActive').lean();
     if (!tip) return res.status(404).json({ success: false, message: 'Không tìm thấy bài Tips' });
     logger.security(isActive ? 'Staff published a tip' : 'Staff hid a tip', {

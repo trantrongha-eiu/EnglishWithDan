@@ -322,7 +322,7 @@ async function saveDraft(userId, body) {
   await AdvSentenceDraft.findOneAndUpdate(
     { userId, groupId },
     { groupId, groupName, week, mode, sentenceIds, currentIdx, sessionAttempts, sentenceStatus, sessionDone, sessionCorrect, savedAt: new Date() },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: 'after' },
   );
   const stale = await AdvSentenceDraft.find({ userId })
     .sort({ savedAt: -1 })

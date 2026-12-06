@@ -161,7 +161,7 @@ async function applyStreakActivity(User, userId, bonus = 1, { allowSameDayStack 
       },
       { $unset: ['_diffDays', '_hopeOn', '_base', '_gain'] },
     ],
-    { new: true, updatePipeline: true },
+    { returnDocument: 'after', updatePipeline: true },
   );
   // Linh thú lên cấp — best-effort, never fails the credit above.
   await require('./petXp').creditStudyXp(User, doc);

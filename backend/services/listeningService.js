@@ -304,7 +304,7 @@ async function createAdminTest(body) {
 }
 
 async function updateAdminTest(id, body) {
-  return ListeningTest.findByIdAndUpdate(id, body, { new: true, runValidators: true });
+  return ListeningTest.findByIdAndUpdate(id, body, { returnDocument: 'after', runValidators: true });
 }
 
 async function hideAdminTest(id) {
@@ -334,7 +334,7 @@ async function uploadTestAudio(id, file) {
     audioUrl: url,
     audioFileName: file.originalname,
     audioDuration: duration
-  }, { new: true });
+  }, { returnDocument: 'after' });
   return { audioUrl: test.audioUrl, audioDuration: test.audioDuration };
 }
 
@@ -361,7 +361,7 @@ async function uploadSectionAudio(id, file) {
     audioUrl: url,
     audioFileName: file.originalname,
     audioDuration: duration
-  }, { new: true });
+  }, { returnDocument: 'after' });
   return { audioUrl: url, duration, section: s };
 }
 
@@ -924,7 +924,7 @@ async function updateSectionGapFill(id, { gapFillTemplate, gapFillAnswers, gapFi
   const section = await ListeningSection.findByIdAndUpdate(
     id,
     { gapFillTemplate, gapFillAnswers, gapFillPublished: gapFillPublished === true },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   ).select('gapFillTemplate gapFillAnswers gapFillPublished gapFillGeneratedAt');
   if (!section) throw new NotFoundError('Không tìm thấy section');
   return section;
@@ -1040,7 +1040,7 @@ async function createAdminSection(body) {
 }
 
 async function updateAdminSection(id, body) {
-  return ListeningSection.findByIdAndUpdate(id, body, { new: true, runValidators: true });
+  return ListeningSection.findByIdAndUpdate(id, body, { returnDocument: 'after', runValidators: true });
 }
 
 async function hideAdminSection(id) {
@@ -1348,7 +1348,7 @@ async function submitTest(id, { answers = {}, startTime: startTimeRaw, attemptId
         ? { _id: attemptId, userId: fields.userId, ...disqualifiedAnswerFilter() }
         : { _id: attemptId, userId: fields.userId, status: 'in-progress' },
       fields,
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!attempt) return null;
   } else {
@@ -1560,7 +1560,7 @@ async function savePractice({ sectionId, sectionTitle, partNumber, answers, time
           : { status: 'completed' }),
         ...(highlights ? { highlights } : {}),
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!attempt) return null; // disqualified (or a duplicate submit) — nothing to save
     if (disqualified) return { attemptId: attempt._id, correctCount: correct, totalQuestions: gradedAnswers.length, disqualified: true };

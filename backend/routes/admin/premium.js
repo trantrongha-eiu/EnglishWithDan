@@ -30,7 +30,7 @@ async function grantPremium(userId, months) {
   return User.findByIdAndUpdate(
     userId,
     { plan: 'premium', planExpiresAt, planStartedAt: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   ).select('username email plan planExpiresAt role');
 }
 
@@ -51,7 +51,7 @@ router.put('/users/:id/plan', auth, adminOnly, async (req, res) => {
       user = await grantPremium(req.params.id, months);
     } else {
       const update = plan === 'free' ? { plan, planExpiresAt: null, planStartedAt: null } : { plan };
-      user = await User.findByIdAndUpdate(req.params.id, update, { new: true })
+      user = await User.findByIdAndUpdate(req.params.id, update, { returnDocument: 'after' })
         .select('username email plan planExpiresAt role');
     }
     if (!user) return res.status(404).json({ success: false, message: 'Không tìm thấy user' });
@@ -101,7 +101,7 @@ router.put('/upgrade-requests/:id/approve', auth, adminOnly, async (req, res) =>
     const request = await UpgradeRequest.findOneAndUpdate(
       { _id: req.params.id, status: 'pending' },
       { status: 'approved', adminNote: adminNote || '', reviewedBy: req.user._id, reviewedAt: new Date() },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate('userId', 'username');
     if (!request) {
       const exists = await UpgradeRequest.exists({ _id: req.params.id });

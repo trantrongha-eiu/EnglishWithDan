@@ -88,7 +88,7 @@ async function submitAttempt(userId, lessonId, { correctCount, totalCount, timeS
         $set: { score, completed: true, bestScore, lastAttempt: new Date() },
         $inc: { attemptCount: 1, timeSpent: spent },
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     ),
     VocabularyLessonAttemptLog.create({
       userId, lessonId, score, correct, wrong, total, timeSpent: spent, wrongWords: safeWrongWords,
@@ -519,7 +519,7 @@ async function deleteLesson(id) {
 }
 
 async function setPublished(id, published) {
-  return VocabularyLesson.findByIdAndUpdate(id, { published: !!published }, { new: true });
+  return VocabularyLesson.findByIdAndUpdate(id, { published: !!published }, { returnDocument: 'after' });
 }
 
 async function duplicateLesson(id, userId) {

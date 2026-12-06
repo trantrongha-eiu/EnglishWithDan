@@ -217,7 +217,7 @@ async function updateWord(id, body = {}) {
   // Hiding alone isn't an edit of the content — the seed may still refresh it
   const contentEdit = Object.keys(f).some((k) => k !== 'hidden');
   try {
-    const doc = await BattleWord.findByIdAndUpdate(id, { $set: { ...f, ...(contentEdit ? { edited: true } : {}) } }, { new: true }).lean();
+    const doc = await BattleWord.findByIdAndUpdate(id, { $set: { ...f, ...(contentEdit ? { edited: true } : {}) } }, { returnDocument: 'after' }).lean();
     bank.refreshSoon();
     return { status: 'ok', word: wordRow(doc) };
   } catch (err) {

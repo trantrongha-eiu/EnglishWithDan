@@ -283,7 +283,7 @@ router.get('/tests/:id', auth, teacherOnly, async (req, res) => {
 
 router.put('/tests/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const test = await ReadingTest.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const test = await ReadingTest.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     if (!test) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, test });
   } catch (err) {

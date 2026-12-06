@@ -73,7 +73,7 @@ router.post('/writing-exams', auth, teacherOnly, async (req, res) => {
 // PUT /api/admin/writing-exams/:id
 router.put('/writing-exams/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const exam = await WritingExam.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const exam = await WritingExam.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     if (!exam) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, exam });
   } catch (err) {
@@ -246,7 +246,7 @@ router.post('/writing-task1', auth, teacherOnly, async (req, res) => {
 // PUT /api/admin/writing-task1/:id
 router.put('/writing-task1/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const task = await WritingTask1.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const task = await WritingTask1.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     if (!task) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, task });
   } catch (err) {
@@ -315,7 +315,7 @@ router.post('/writing-task2', auth, teacherOnly, async (req, res) => {
 router.put('/writing-task2/:id', auth, teacherOnly, async (req, res) => {
   try {
     if (req.body.thumbnailUrl !== undefined && !isValidCoverUrl(req.body.thumbnailUrl)) return res.status(400).json({ success: false, message: 'Ảnh bìa phải là link https' });
-    const task = await WritingTask2.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const task = await WritingTask2.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     if (!task) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, task });
   } catch (err) {

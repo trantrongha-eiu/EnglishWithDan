@@ -37,7 +37,7 @@ router.post('/courses', auth, teacherOnly, async (req, res) => {
 // PUT /api/admin/courses/:id
 router.put('/courses/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const course = await Course.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const course = await Course.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
     if (!course) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, course });
   } catch (err) {

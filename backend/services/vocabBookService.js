@@ -40,7 +40,7 @@ async function reserveStreakBonusForSession(userId, sessionId, wordsAnswered, co
   const session = await VocabPracticeSession.findOneAndUpdate(
     { userId, sessionId },
     { $inc: { wordsAnswered, wordsCorrect: correctAnswered }, $setOnInsert: { userId, sessionId } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
   const sessionAccuracy = session.wordsAnswered > 0 ? session.wordsCorrect / session.wordsAnswered : 0;
   const targetBonus = vocabBonusForAccuracy(sessionAccuracy);
@@ -65,7 +65,7 @@ async function trackUnitProgress(userId, sessionId, wordsAnswered, correctAnswer
   const session = await VocabPracticeSession.findOneAndUpdate(
     { userId, sessionId },
     { $inc: { unitWordsAnswered: wordsAnswered, unitWordsCorrect: correctAnswered }, $setOnInsert: { userId, sessionId } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
   return { wordsAnswered: session.unitWordsAnswered, wordsCorrect: session.unitWordsCorrect };
 }
@@ -82,7 +82,7 @@ function logActivity(userId, inc) {
   VocabActivity.findOneAndUpdate(
     { userId, date: todayVNDate() },
     { $inc: inc },
-    { upsert: true, new: false }
+    { upsert: true, returnDocument: 'before' }
   ).catch(() => {});
 }
 
@@ -808,7 +808,7 @@ async function updateBook(id, userId, { name, emoji, color }) {
   if (name) update.name = name.trim();
   if (emoji) update.emoji = emoji;
   if (color) update.color = color;
-  return VocabBook.findOneAndUpdate({ _id: id, userId }, update, { new: true });
+  return VocabBook.findOneAndUpdate({ _id: id, userId }, update, { returnDocument: 'after' });
 }
 
 async function mergeBooks(destId, userId, sourceIds) {
@@ -978,7 +978,7 @@ async function addWord(bookId, user, { word, meaning, example, phonetic, partOfS
   const updated = await VocabBook.findOneAndUpdate(
     { _id: bookId, userId: user._id, levelBook: null, words: { $not: { $elemMatch: { word: dupPattern } } } },
     { $push: { words: newWord } },
-    { new: true }
+    { returnDocument: 'after' }
   ).select('name words');
 
   if (!updated) return { status: 'duplicate' };

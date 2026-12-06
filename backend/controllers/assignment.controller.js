@@ -601,7 +601,7 @@ exports.setAssignmentStatus = async (req, res) => {
     if (!['active', 'archived'].includes(status)) return res.status(400).json({ success: false, message: 'status phải là active hoặc archived' });
     const assignment = await Assignment.findOneAndUpdate(
       { _id: req.params.assignmentId, classId: req.classGroup._id },
-      { status }, { new: true },
+      { status }, { returnDocument: 'after' },
     );
     if (!assignment) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     await refreshClassStatus(assignment.classId);

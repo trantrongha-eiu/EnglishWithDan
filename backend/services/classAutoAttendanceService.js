@@ -47,7 +47,7 @@ async function markSession(session, cls, now) {
   const claimed = await ClassSession.findOneAndUpdate(
     { _id: session._id, attendanceTakenAt: null, status: { $ne: 'cancelled' } },
     { $set: { attendanceTakenAt: now, attendanceTakenBy: null, autoMarkedAt: now, status: 'held' } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!claimed) return 0;
 

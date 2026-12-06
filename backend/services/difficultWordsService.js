@@ -40,7 +40,7 @@ async function updateWord(id, userId, body) {
   return DifficultWord.findOneAndUpdate(
     { _id: id, userId },
     { $set: updates },
-    { new: true }
+    { returnDocument: 'after' }
   );
 }
 

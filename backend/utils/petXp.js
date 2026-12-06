@@ -49,7 +49,7 @@ async function creditPetXp(User, userId, petId, base, { boost = true } = {}) {
   const u = await User.findOneAndUpdate(
     { _id: userId, activePet: petId, pets: petId },
     { $inc: { [`petXp.${petId}`]: gain } },
-    { new: true }
+    { returnDocument: 'after' }
   ).select('petXp').lean();
   if (!u) return null;
   const xp = (u.petXp && u.petXp[petId]) || 0;

@@ -647,7 +647,7 @@ async function notifyPayment(feeId, student) {
   const fee = await TuitionFee.findOneAndUpdate(
     { _id: feeId, studentId: student._id, isPaid: false, studentNotified: { $ne: true } },
     { $set: { studentNotified: true, studentNotifiedAt: new Date() } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!fee) return { status: 'already_notified' };
   const admins = await User.find({ role: 'admin' }, '_id username').lean();

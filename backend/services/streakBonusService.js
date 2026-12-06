@@ -91,7 +91,7 @@ async function reachedDailyWordThreshold(userId, wordsInc) {
     VocabActivity.findOneAndUpdate(
       { userId, date },
       { $inc: wordsInc },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     ),
     dailyWordTarget(userId),
   ]);

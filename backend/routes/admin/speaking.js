@@ -234,7 +234,7 @@ router.post('/speaking/materials', auth, teacherOnly, async (req, res) => {
 router.put('/speaking/materials/:id', auth, teacherOnly, async (req, res) => {
   try {
     if (badId(req, res)) return;
-    const m = await SpeakingMaterial.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const m = await SpeakingMaterial.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     if (!m) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, material: m });
   } catch (err) {

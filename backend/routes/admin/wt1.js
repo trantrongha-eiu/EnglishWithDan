@@ -113,7 +113,7 @@ router.post('/wt1/modules', auth, teacherOnly, async (req, res) => {
 router.put('/wt1/modules/:id', auth, teacherOnly, async (req, res) => {
   try {
     const { lessons, ...body } = req.body;
-    const m = await WT1Module.findByIdAndUpdate(req.params.id, body, { new: true, runValidators: true });
+    const m = await WT1Module.findByIdAndUpdate(req.params.id, body, { returnDocument: 'after', runValidators: true });
     if (!m) return res.status(404).json({ success: false, message: 'Không tìm thấy module' });
     res.json({ success: true, module: m });
   } catch (err) { res.status(400).json({ success: false, message: err.message }); }
@@ -143,7 +143,7 @@ router.post('/wt1/lessons', auth, teacherOnly, async (req, res) => {
 router.put('/wt1/lessons/:code', auth, teacherOnly, async (req, res) => {
   try {
     const { _id, code, ...body } = req.body;
-    const l = await WT1Lesson.findOneAndUpdate({ code: req.params.code }, body, { new: true, runValidators: true });
+    const l = await WT1Lesson.findOneAndUpdate({ code: req.params.code }, body, { returnDocument: 'after', runValidators: true });
     if (!l) return res.status(404).json({ success: false, message: 'Không tìm thấy buổi học' });
     res.json({ success: true, lesson: l });
   } catch (err) { res.status(400).json({ success: false, message: err.message }); }
@@ -189,7 +189,7 @@ router.put('/wt1/exercises/:code', auth, teacherOnly, async (req, res) => {
     body.code = req.params.code;
     const errs = validateExercise(body);
     if (errs.length) return res.status(400).json({ success: false, message: errs.join('; ') });
-    const ex = await WT1Exercise.findOneAndReplace({ code: req.params.code }, body, { new: true, runValidators: true });
+    const ex = await WT1Exercise.findOneAndReplace({ code: req.params.code }, body, { returnDocument: 'after', runValidators: true });
     if (!ex) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     res.json({ success: true, exercise: ex });
   } catch (err) { res.status(400).json({ success: false, message: err.message }); }

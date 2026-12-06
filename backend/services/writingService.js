@@ -147,7 +147,7 @@ async function submitExam(user, body) {
           ? { status: 'disqualified', 'proctor.answersSavedAt': new Date() }
           : { status: finalStatus }),
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!attempt) return null; // disqualified (or a duplicate submit) — nothing to save
   } else {
@@ -285,7 +285,7 @@ async function submitPractice(user, { taskType, taskId, answer, attemptId: simul
       tNum === 1
         ? { task1Answer: answer, wordCount1: wc, submittedAt: new Date(), ...final }
         : { task2Answer: answer, wordCount2: wc, submittedAt: new Date(), ...final },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!attempt) return null; // disqualified (or a duplicate submit) — nothing to save
     if (disqualified) return { attemptId: attempt._id, newlyUnlocked: [], disqualified: true };
@@ -358,7 +358,7 @@ async function saveDraft(userId, { taskType, task, answer = '', wordCount = 0, s
   await WritingDraft.findOneAndUpdate(
     { userId, taskType, taskId },
     { taskType, taskId, task, answer, wordCount, seconds, savedAt: new Date() },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   const drafts = await WritingDraft.find({ userId, taskType }).sort({ savedAt: -1 }).select('_id').lean();

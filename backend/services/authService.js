@@ -336,7 +336,7 @@ async function verifyOTP(email, otp) {
       resetOTPAttempts: { $lt: MAX_OTP_ATTEMPTS }
     },
     { $inc: { resetOTPAttempts: 1 } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!user) return { status: 'invalid' }; // no matching pending OTP, or attempt cap already hit
 

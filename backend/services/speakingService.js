@@ -915,7 +915,7 @@ async function finalizeAttempt(attemptId, feedback, user, resolvedTranscript) {
     const updated = await SpeakingAttempt.findByIdAndUpdate(
       attemptId,
       update,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     const newlyUnlocked = updated ? await _creditStreakForAnalyzedAttempt(user, updated) : [];
     return { attemptId: updated ? updated._id : null, newlyUnlocked };

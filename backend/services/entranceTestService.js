@@ -1250,7 +1250,7 @@ async function updateAdminConfig(data, actorId) {
         updatedBy: actorId,
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
   return config;
 }
@@ -1294,13 +1294,13 @@ async function createGrammarQuestion(data) {
 
 async function updateGrammarQuestion(id, data) {
   validateGrammarQuestionPayload(data);
-  const q = await EntranceGrammarQuestion.findByIdAndUpdate(id, sanitizeGrammarQuestionPayload(data), { new: true });
+  const q = await EntranceGrammarQuestion.findByIdAndUpdate(id, sanitizeGrammarQuestionPayload(data), { returnDocument: 'after' });
   if (!q) throw new NotFoundError('Không tìm thấy câu hỏi');
   return q;
 }
 
 async function deleteGrammarQuestion(id) {
-  const q = await EntranceGrammarQuestion.findByIdAndUpdate(id, { isActive: false }, { new: true });
+  const q = await EntranceGrammarQuestion.findByIdAndUpdate(id, { isActive: false }, { returnDocument: 'after' });
   if (!q) throw new NotFoundError('Không tìm thấy câu hỏi');
   return { status: 'ok' };
 }

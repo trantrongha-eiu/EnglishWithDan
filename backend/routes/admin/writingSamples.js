@@ -48,7 +48,7 @@ router.post('/writing/samples', auth, teacherOnly, async (req, res) => {
 // PUT /api/admin/writing/samples/:id
 router.put('/writing/samples/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const s = await WritingSample.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const s = await WritingSample.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     if (!s) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, sample: s });
   } catch (err) {

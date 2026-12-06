@@ -165,7 +165,7 @@ async function update(body = {}) {
   const cur = effective({ ...(await VocabBattleSettings.findOne({ _singleton: 'main' }).lean() || {}), ...set });
   if (cur.maxStake < cur.minStake) return { status: 'bad', message: 'Cược tối đa phải ≥ cược tối thiểu.' };
   await VocabBattleSettings.getSingleton();
-  const doc = await VocabBattleSettings.findOneAndUpdate({ _singleton: 'main' }, { $set: set }, { new: true }).lean();
+  const doc = await VocabBattleSettings.findOneAndUpdate({ _singleton: 'main' }, { $set: set }, { returnDocument: 'after' }).lean();
   return { status: 'ok', settings: apply(doc) };
 }
 
@@ -175,7 +175,7 @@ async function reset() {
   const doc = await VocabBattleSettings.findOneAndUpdate(
     { _singleton: 'main' },
     { $unset: Object.fromEntries([...Object.keys(RANGES), 'enabled', 'limits', 'disabledTypes', 'disabledSources'].map((k) => [k, ''])) },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean();
   return { status: 'ok', settings: apply(doc) };
 }

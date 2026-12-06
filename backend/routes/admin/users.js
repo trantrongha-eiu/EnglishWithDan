@@ -162,7 +162,7 @@ router.put('/users/:id', auth, adminOnly, async (req, res) => {
         update.$unset = { 'activeSessions.desktop': 1, 'activeSessions.mobile': 1 };
       }
     }
-    const user = await User.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true })
+    const user = await User.findByIdAndUpdate(req.params.id, update, { returnDocument: 'after', runValidators: true })
       .select('-password -savedVocab -resetOTP -resetOTPExpires -resetOTPAttempts');
     if (!user) return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
     // Role changes are a privilege-escalation-relevant event — no audit
@@ -194,7 +194,7 @@ router.post('/users/:id/avatar', auth, adminOnly, async (req, res) => {
     }
 
     const result = await mediaStore.uploadAvatar(imageBase64);
-    const user = await User.findByIdAndUpdate(req.params.id, { avatar: result.url }, { new: true })
+    const user = await User.findByIdAndUpdate(req.params.id, { avatar: result.url }, { returnDocument: 'after' })
       .select('-password -savedVocab -resetOTP -resetOTPExpires -resetOTPAttempts');
     if (!user) return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
     logger.security('Admin changed a user avatar', { actorId: String(req.user._id), targetId: String(user._id) });
@@ -207,7 +207,7 @@ router.post('/users/:id/avatar', auth, adminOnly, async (req, res) => {
 // DELETE /api/admin/users/:id/avatar – xóa avatar của user, về mặc định (chỉ admin)
 router.delete('/users/:id/avatar', auth, adminOnly, async (req, res) => {
   try {
-    const user = await User.findByIdAndUpdate(req.params.id, { avatar: '' }, { new: true })
+    const user = await User.findByIdAndUpdate(req.params.id, { avatar: '' }, { returnDocument: 'after' })
       .select('-password -savedVocab -resetOTP -resetOTPExpires -resetOTPAttempts');
     if (!user) return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
     logger.security('Admin removed a user avatar', { actorId: String(req.user._id), targetId: String(user._id) });
@@ -228,7 +228,7 @@ router.put('/users/:id/ban', auth, adminOnly, async (req, res) => {
     if (isBanned) update.banReason = banReason;
     else          update.banReason = '';
 
-    const user = await User.findByIdAndUpdate(req.params.id, update, { new: true })
+    const user = await User.findByIdAndUpdate(req.params.id, update, { returnDocument: 'after' })
       .select('-password -savedVocab -resetOTP -resetOTPExpires -resetOTPAttempts');
     if (!user) return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
     logger.security(isBanned ? 'Admin banned a user' : 'Admin unbanned a user', { actorId: String(req.user._id), targetId: String(user._id) });
@@ -275,7 +275,7 @@ router.post('/users/:id/remind', auth, teacherOnly, async (req, res) => {
 // (dùng khi học sinh đã bắt kịp bài, tắt banner cảnh báo trên mọi trang)
 router.post('/users/:id/reset-reminders', auth, teacherOnly, async (req, res) => {
   try {
-    const student = await User.findByIdAndUpdate(req.params.id, { studyReminderCount: 0 }, { new: true })
+    const student = await User.findByIdAndUpdate(req.params.id, { studyReminderCount: 0 }, { returnDocument: 'after' })
       .select('-password -savedVocab -resetOTP -resetOTPExpires -resetOTPAttempts');
     if (!student) return res.status(404).json({ success: false, message: 'Không tìm thấy học sinh' });
     res.json({ success: true, user: student });

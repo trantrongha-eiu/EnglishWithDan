@@ -426,7 +426,7 @@ async function create(userId, body = {}) {
 
   let paid = null;
   if (stake) {
-    paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: stake } }, { $inc: { flameWallet: -stake } }, { new: true })
+    paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: stake } }, { $inc: { flameWallet: -stake } }, { returnDocument: 'after' })
       .select('flameWallet').lean();
     if (!paid) {
       const cur = await User.findById(userId).select('flameWallet').lean();
@@ -828,7 +828,7 @@ async function useItem(userId, id, key, idx) {
   const spec = R.BATTLE_ITEMS[key];
   if (!spec) return { status: 'bad_item' };
   const slot = `shopItems.${key}`;
-  const spent = await User.findOneAndUpdate({ _id: userId, [slot]: { $gte: 1 } }, { $inc: { [slot]: -1 } }, { new: true })
+  const spent = await User.findOneAndUpdate({ _id: userId, [slot]: { $gte: 1 } }, { $inc: { [slot]: -1 } }, { returnDocument: 'after' })
     .select('shopItems').lean();
   if (!spent) return { status: 'no_item' };
   let hide = [];

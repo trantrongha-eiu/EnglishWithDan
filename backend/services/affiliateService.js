@@ -251,7 +251,7 @@ async function cancelCommission(source, sourceId, reason) {
   return AffiliateCommission.findOneAndUpdate(
     { source, sourceId, status: 'earned' },
     { $set: { status: 'cancelled', cancelReason: reason || '', cancelledAt: new Date() } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 }
 
@@ -647,7 +647,7 @@ async function markPayoutPaid(id, adminNote, actor) {
   const p = await AffiliatePayout.findOneAndUpdate(
     { _id: id, status: 'pending' },
     { $set: { status: 'paid', adminNote: clean(adminNote, 300), reviewedBy: actor?._id || null, reviewedAt: new Date() } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!p) {
     const exists = await AffiliatePayout.exists({ _id: id });
@@ -663,7 +663,7 @@ async function rejectPayout(id, adminNote, actor) {
   const p = await AffiliatePayout.findOneAndUpdate(
     { _id: id, status: 'pending' },
     { $set: { status: 'rejected', adminNote: clean(adminNote, 300), reviewedBy: actor?._id || null, reviewedAt: new Date() } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!p) {
     const exists = await AffiliatePayout.exists({ _id: id });
@@ -694,7 +694,7 @@ async function adminCancelCommission(id, reason) {
   const c = await AffiliateCommission.findOneAndUpdate(
     { _id: id, status: 'earned' },
     { $set: { status: 'cancelled', cancelReason: clean(reason, 300) || 'Admin hủy', cancelledAt: new Date() } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!c) throw fail(400, 'Hoa hồng không tồn tại hoặc đã bị hủy');
   return c;

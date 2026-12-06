@@ -30,7 +30,7 @@ router.post('/wp-topics', auth, teacherOnly, async (req, res) => {
 
 router.put('/wp-topics/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const topic = await WPTopic.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const topic = await WPTopic.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
     if (!topic) return res.status(404).json({ success: false, message: 'Không tìm thấy chủ đề' });
     res.json({ success: true, topic });
   } catch (err) { res.status(400).json({ success: false, message: err.message }); }
@@ -38,7 +38,7 @@ router.put('/wp-topics/:id', auth, teacherOnly, async (req, res) => {
 
 router.delete('/wp-topics/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const topic = await WPTopic.findByIdAndUpdate(req.params.id, { isActive: false }, { new: true });
+    const topic = await WPTopic.findByIdAndUpdate(req.params.id, { isActive: false }, { returnDocument: 'after' });
     if (!topic) return res.status(404).json({ success: false, message: 'Không tìm thấy chủ đề' });
     res.json({ success: true });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
@@ -73,7 +73,7 @@ router.post('/wp-exercises', auth, teacherOnly, async (req, res) => {
 
 router.put('/wp-exercises/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const ex = await WPExercise.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const ex = await WPExercise.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
     if (!ex) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     res.json({ success: true, exercise: ex });
   } catch (err) { res.status(400).json({ success: false, message: err.message }); }
@@ -81,7 +81,7 @@ router.put('/wp-exercises/:id', auth, teacherOnly, async (req, res) => {
 
 router.delete('/wp-exercises/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const ex = await WPExercise.findByIdAndUpdate(req.params.id, { isActive: false }, { new: true });
+    const ex = await WPExercise.findByIdAndUpdate(req.params.id, { isActive: false }, { returnDocument: 'after' });
     if (!ex) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     res.json({ success: true });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }

@@ -139,7 +139,7 @@ async function submitAttempt(userId, lessonId, { correctCount, totalCount, timeS
         $set: { score, completed: true, bestScore, lastAttempt: new Date() },
         $inc: { attemptCount: 1, timeSpent: spent },
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     ),
     EssentialGrammarAttemptLog.create({
       userId, lessonId, score, correct, wrong, total, timeSpent: spent, wrongQuestions: safeWrongQuestions,
@@ -252,7 +252,7 @@ async function deleteLesson(id) {
 
 async function setActive(id, isActive) {
   if (!validId(id)) return null;
-  return EssentialGrammarLesson.findByIdAndUpdate(id, { isActive: !!isActive }, { new: true });
+  return EssentialGrammarLesson.findByIdAndUpdate(id, { isActive: !!isActive }, { returnDocument: 'after' });
 }
 
 // ══════════════════════════════════════════════════════

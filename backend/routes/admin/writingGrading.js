@@ -79,7 +79,7 @@ router.put('/writing-attempts/:id/confirm-grade', auth, teacherOnly, async (req,
       grading: { task1, task2, overallBand, adminNote: adminNote || '', confirmedAt, confirmedBy },
       gradingStatus: 'confirmed',
       feedbackRead: false
-    }, { new: false }); // get the original to read userId + examName
+    }, { returnDocument: 'before' }); // get the original to read userId + examName
 
     if (!attempt) {
       return res.status(404).json({ success: false, message: 'Không tìm thấy bài làm' });

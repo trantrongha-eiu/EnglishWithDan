@@ -58,7 +58,7 @@ async function updateUnit(id, body) {
   if (description !== undefined) update.description = description;
   if (level !== undefined) update.level = level;
   if (isActive !== undefined) update.isActive = isActive;
-  return VocabUnit.findByIdAndUpdate(id, update, { new: true });
+  return VocabUnit.findByIdAndUpdate(id, update, { returnDocument: 'after' });
 }
 
 async function deleteUnit(id) {

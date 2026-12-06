@@ -62,7 +62,7 @@ router.post('/adv-sentence/groups', auth, teacherOnly, async (req, res) => {
 router.put('/adv-sentence/groups/:id', auth, teacherOnly, async (req, res) => {
   try {
     const { sentences, ...meta } = req.body; // sentences managed via the dedicated route
-    const group = await SentenceStructureGroup.findByIdAndUpdate(req.params.id, meta, { new: true, runValidators: true });
+    const group = await SentenceStructureGroup.findByIdAndUpdate(req.params.id, meta, { returnDocument: 'after', runValidators: true });
     if (!group) return res.status(404).json({ success: false, message: 'Không tìm thấy nhóm' });
     res.json({ success: true, group });
   } catch (err) {
@@ -84,7 +84,7 @@ router.put('/adv-sentence/groups/:id/sentences', auth, teacherOnly, async (req, 
       structureNote: String(s.structureNote || '').trim(),
     })).filter((s) => s.promptVi);
     const group = await SentenceStructureGroup.findByIdAndUpdate(
-      req.params.id, { $set: { sentences: clean } }, { new: true, runValidators: true },
+      req.params.id, { $set: { sentences: clean } }, { returnDocument: 'after', runValidators: true },
     );
     if (!group) return res.status(404).json({ success: false, message: 'Không tìm thấy nhóm' });
     res.json({ success: true, group });

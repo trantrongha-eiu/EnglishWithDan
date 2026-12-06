@@ -103,7 +103,7 @@ async function updateProfile(userId, { firstName, lastName, bio, studyMotto, tar
   if (targetExamDate !== undefined) update.targetExamDate = targetExamDate === '' || targetExamDate === null ? null : new Date(targetExamDate);
 
   const [user, hasPassword] = await Promise.all([
-    User.findByIdAndUpdate(userId, update, { new: true }).select(PROFILE_SELECT).lean(),
+    User.findByIdAndUpdate(userId, update, { returnDocument: 'after' }).select(PROFILE_SELECT).lean(),
     hasPasswordSet(userId),
   ]);
   if (user) user.hasPassword = hasPassword;
@@ -158,7 +158,7 @@ async function uploadAvatar(userId, imageBase64) {
   const user = await User.findByIdAndUpdate(
     userId,
     { avatar: result.url },
-    { new: true }
+    { returnDocument: 'after' }
   ).select(PROFILE_SELECT).lean();
 
   return { avatar: result.url, user };

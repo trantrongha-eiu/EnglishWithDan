@@ -113,7 +113,7 @@ async function saveAttempt(slug, { mode, answers, sessionId }, userId) {
     ? await ShadowingAttempt.findOneAndUpdate(
       { userId, lessonId: lesson._id, mode, sessionId: sid },
       { $set: fields },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
     )
     : await ShadowingAttempt.create({ userId, lessonId: lesson._id, mode, ...fields });
   // Accuracy >=70% +1 🔥, >=90% +2 🔥 once at least 5 câu are scored (once

@@ -96,7 +96,7 @@ router.patch('/messages/received/:id/read', auth, teacherOnly, async (req, res) 
     const msg = await Message.findOneAndUpdate(
       { _id: req.params.id, toId: req.user._id },
       { $set: { isRead: true } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!msg) return res.status(404).json({ success: false, message: 'Không tìm thấy tin nhắn' });
     res.json({ success: true });
@@ -176,7 +176,7 @@ router.put('/messages/:id', auth, teacherOnly, async (req, res) => {
     const msg = await Message.findOneAndUpdate(
       { _id: req.params.id, fromId: req.user._id },
       { subject: subject?.trim() || '', body: body.trim() },
-      { new: true }
+      { returnDocument: 'after' }
     ).populate('toId', 'username');
     if (!msg) return res.status(404).json({ success: false, message: 'Không tìm thấy tin nhắn' });
     res.json({ success: true, message: msg });
@@ -238,7 +238,7 @@ router.get('/reports', auth, teacherOnly, async (req, res) => {
 // PATCH /api/admin/reports/:id/resolve
 router.patch('/reports/:id/resolve', auth, teacherOnly, async (req, res) => {
   try {
-    const report = await Report.findByIdAndUpdate(req.params.id, { status: 'resolved' }, { new: true });
+    const report = await Report.findByIdAndUpdate(req.params.id, { status: 'resolved' }, { returnDocument: 'after' });
     if (!report) return res.status(404).json({ success: false, message: 'Không tìm thấy báo cáo' });
     res.json({ success: true, report });
   } catch (err) {

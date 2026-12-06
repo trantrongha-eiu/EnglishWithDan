@@ -57,7 +57,7 @@ async function createReviewIfNeeded({ userId, attemptType, attemptId, gradedAnsw
   return AttemptReview.findOneAndUpdate(
     { userId, attemptType, attemptId },
     { $setOnInsert: { userId, attemptType, attemptId, status: 'pending', mistakes, startedAt: new Date() } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 }
 

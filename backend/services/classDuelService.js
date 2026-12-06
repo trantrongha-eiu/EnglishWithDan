@@ -80,7 +80,7 @@ async function settleDue() {
 }
 
 async function settleOne(d) {
-  const claimed = await ClassDuel.findOneAndUpdate({ _id: d._id, status: 'scheduled' }, { $set: { status: 'settling' } }, { new: true }).lean();
+  const claimed = await ClassDuel.findOneAndUpdate({ _id: d._id, status: 'scheduled' }, { $set: { status: 'settling' } }, { returnDocument: 'after' }).lean();
   if (!claimed) return null;
   const [a, b] = await Promise.all([sideScore(d.a, d), sideScore(d.b, d)]);
   const winner = a.avg === b.avg ? 'tie' : a.avg > b.avg ? 'a' : 'b';
@@ -167,7 +167,7 @@ async function create(body = {}, by = '') {
 
 async function cancel(id) {
   if (!mongoose.isValidObjectId(id)) return { status: 'not_found' };
-  const d = await ClassDuel.findOneAndUpdate({ _id: id, status: 'scheduled' }, { $set: { status: 'cancelled' } }, { new: true }).lean();
+  const d = await ClassDuel.findOneAndUpdate({ _id: id, status: 'scheduled' }, { $set: { status: 'cancelled' } }, { returnDocument: 'after' }).lean();
   return d ? { status: 'ok' } : { status: 'not_found' };
 }
 

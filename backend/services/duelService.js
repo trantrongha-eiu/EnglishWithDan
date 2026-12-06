@@ -147,7 +147,7 @@ async function challenge(userId, toId, stake) {
   const pair = [{ challengerId: userId, opponentId: toId }, { challengerId: toId, opponentId: userId }];
   if (await Duel.exists({ status: { $in: OPEN }, $or: pair })) return { status: 'duel_exists' };
 
-  const paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: n } }, { $inc: { flameWallet: -n } }, { new: true })
+  const paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: n } }, { $inc: { flameWallet: -n } }, { returnDocument: 'after' })
     .select('flameWallet').lean();
   if (!paid) {
     const cur = await User.findById(userId).select('flameWallet').lean();
@@ -190,7 +190,7 @@ async function respond(userId, duelId, accept) {
     return { status: 'ok' };
   }
 
-  const paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: d.stake } }, { $inc: { flameWallet: -d.stake } }, { new: true })
+  const paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: d.stake } }, { $inc: { flameWallet: -d.stake } }, { returnDocument: 'after' })
     .select('flameWallet').lean();
   if (!paid) {
     const cur = await User.findById(userId).select('flameWallet').lean();
@@ -206,7 +206,7 @@ async function respond(userId, duelId, accept) {
         baseC: base[String(d.challengerId)], baseO: base[String(d.opponentId)],
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
   if (!upd) {
     await credit(userId, d.stake);
