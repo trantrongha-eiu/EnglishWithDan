@@ -321,6 +321,10 @@ function Settings({ settings, onSaved }) {
   if (!form) return null;
 
   async function save() {
+    // An emptied box used to save as 0 (Number('') === 0) — e.g. 0% Premium
+    const blank = [['premiumPercent', 'Hoa hồng Premium'], ['tuitionCash', 'Thưởng tiền mặt'], ['tuitionCredit', 'Mức trừ học phí'], ['minPayout', 'Mức rút tối thiểu']]
+      .find(([k]) => String(form[k] ?? '').trim() === '');
+    if (blank) { toast(`Chưa nhập "${blank[1]}" (nhập 0 nếu muốn tắt)`, 'error'); return; }
     setSaving(true);
     try {
       await apiFetch('/admin/affiliate/settings', { method: 'PUT', body: JSON.stringify({ enabled: form.enabled, premiumPercent: Number(form.premiumPercent), tuitionCash: Number(form.tuitionCash), tuitionCredit: Number(form.tuitionCredit), minPayout: Number(form.minPayout) }) });

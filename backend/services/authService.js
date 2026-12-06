@@ -271,8 +271,19 @@ async function loginUser({ email, password }, ctx) {
   return { status: 'ok', token: await issueLoginToken(user, ctx), user: userPayload(user) };
 }
 
+// "Quên mật khẩu": the typed address, else its lowercased form (Google and
+// email sign-ups are stored lowercased). Before 2026-12-06 "Lan@Gmail.com"
+// or a stray space found nobody, the page still moved on to "nhập mã OTP"
+// and the code never came.
+async function findUserByEmailLoose(email) {
+  if (typeof email !== 'string' || !email.trim()) return null;
+  const typed = email.trim();
+  return (await User.findOne({ email: typed }))
+    || (typed.toLowerCase() !== typed ? User.findOne({ email: typed.toLowerCase() }) : null);
+}
+
 async function requestPasswordReset(email) {
-  const user = await User.findOne({ email });
+  const user = await findUserByEmailLoose(email);
   if (!user) return { status: 'no_such_user' };
 
   // Generate 6-digit OTP — crypto.randomInt (CSPRNG), not Math.random()
@@ -292,7 +303,7 @@ async function requestPasswordReset(email) {
       });
       await transporter.sendMail({
         from: `"EnglishWithDan" <${config.email.user}>`,
-        to: email,
+        to: user.email,
         subject: 'Mã xác nhận đặt lại mật khẩu - EnglishWithDan',
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; background: #f9f9f9; border-radius: 10px;">
@@ -308,8 +319,10 @@ async function requestPasswordReset(email) {
         `
       });
     } catch (mailErr) {
+      // Used to answer "Mã xác nhận đã được gửi" anyway — the student then
+      // waited for a code that was never sent
       console.error('[Auth] Email error:', mailErr.message);
-      // Still return success but log the error
+      return { status: 'email_failed' };
     }
     return { status: 'sent' };
   }
@@ -320,6 +333,12 @@ async function requestPasswordReset(email) {
 }
 
 async function verifyOTP(email, otp) {
+  // Same address lookup as requestPasswordReset (the page sends back what was typed)
+  const target = await findUserByEmailLoose(email);
+  if (!target) return { status: 'invalid' };
+  // A JSON number (123456) never equalled the stored string
+  const code = typeof otp === 'number' ? String(otp) : typeof otp === 'string' ? otp.trim() : '';
+  if (!/^\d{6}$/.test(code)) return { status: 'invalid' };
   // Atomically claim one guess in the same op that checks eligibility —
   // a separate read-then-write (findOne, check in JS, then save) let
   // concurrent requests all read the same stale attempt count and each
@@ -330,7 +349,7 @@ async function verifyOTP(email, otp) {
   // document can increment it.
   const user = await User.findOneAndUpdate(
     {
-      email,
+      _id: target._id,
       resetOTP: { $ne: '' },
       resetOTPExpires: { $gt: new Date() },
       resetOTPAttempts: { $lt: MAX_OTP_ATTEMPTS }
@@ -340,7 +359,7 @@ async function verifyOTP(email, otp) {
   );
   if (!user) return { status: 'invalid' }; // no matching pending OTP, or attempt cap already hit
 
-  if (user.resetOTP !== otp) {
+  if (user.resetOTP !== code) {
     logger.auth('Wrong OTP guess on password reset', { email, attempts: user.resetOTPAttempts });
     return { status: 'invalid' };
   }

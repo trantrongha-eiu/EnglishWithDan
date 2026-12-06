@@ -25,7 +25,8 @@ exports.createRequest = guard(async (req, res) => {
   if (!upgradeService.VALID_MONTHS.includes(Number(months))) {
     return res.status(400).json({ success: false, message: 'Gói không hợp lệ.' });
   }
-  const result = await upgradeService.createRequest(req.user._id, Number(months), note);
+  // A non-string note ({…}, [..]) used to fail the model cast → 500
+  const result = await upgradeService.createRequest(req.user._id, Number(months), typeof note === 'string' ? note.trim().slice(0, 500) : '');
   if (result.conflict) {
     return res.status(400).json({ success: false, message: 'Bạn đã có yêu cầu đang chờ xử lý. Vui lòng đợi Admin xác nhận.', requestId: result.requestId });
   }

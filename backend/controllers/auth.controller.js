@@ -161,7 +161,8 @@ exports.login = async (req, res) => {
     if (result.status === 'not_found' || result.status === 'wrong_password') {
       return res.status(401).json({ success: false, message: 'Sai email/username hoặc mật khẩu' });
     }
-    if (result.status === 'social_only') return res.status(400).json({ success: false, message: 'Tài khoản này đăng nhập bằng Google' });
+    // Sign-up is Google-only, so most accounts have no password: say how in
+    if (result.status === 'social_only') return res.status(400).json({ success: false, message: 'Tài khoản này đăng nhập bằng Google — bấm "Đăng nhập bằng Google" bên dưới, hoặc "Quên mật khẩu?" để tạo mật khẩu.' });
     if (result.status === 'banned') {
       return res.status(403).json({ success: false, message: 'Tài khoản của bạn đã bị cấm. Vui lòng liên hệ giáo viên để mở khóa.' });
     }
@@ -186,7 +187,7 @@ exports.forgotPassword = async (req, res) => {
     if (result.status === 'no_such_user') {
       return res.json({ success: true, message: 'Nếu email tồn tại, chúng tôi sẽ gửi mã xác nhận.' });
     }
-    if (result.status === 'email_not_configured') {
+    if (result.status === 'email_not_configured' || result.status === 'email_failed') {
       return res.status(500).json({ success: false, message: 'Không thể gửi email lúc này. Vui lòng thử lại sau.' });
     }
 

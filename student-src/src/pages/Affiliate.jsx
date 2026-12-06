@@ -415,7 +415,8 @@ export default function Affiliate() {
           </div>
 
           <div className="card mt-16">
-            <div className="card-header"><span style={{ fontWeight: 700 }}><i className="fas fa-users" /> Người bạn đã giới thiệu ({data.referrals.length})</span></div>
+            <div className="card-header"><span style={{ fontWeight: 700 }}><i className="fas fa-users" /> Người bạn đã giới thiệu ({data.stats.signups ?? data.referrals.length})</span></div>
+            {data.stats.signups > data.referrals.length && <div className="aff-sub" style={{ padding: '0 16px' }}>Hiện {data.referrals.length} người mới nhất.</div>}
             <div className="card-body">
               {data.referrals.length === 0
                 ? <p className="aff-empty">Chưa có ai đăng ký qua link của bạn.</p>

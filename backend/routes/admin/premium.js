@@ -8,15 +8,33 @@
 // backend/routes/tuition.js, backend/services/tuitionService.js.
 
 const express = require('express');
+const mongoose = require('mongoose');
 const auth    = require('../../middleware/auth');
 const { adminOnly } = require('./_shared');
 const { computePlanExpiry } = require('../../utils/plan');
 
 const User           = require('../../models/User');
 const UpgradeRequest = require('../../models/UpgradeRequest');
+const Message        = require('../../models/Message');
 const affiliateService = require('../../services/affiliateService');
 
 const router = express.Router();
+
+const validId = (id) => mongoose.Types.ObjectId.isValid(String(id || ''));
+const STATUSES = ['pending', 'approved', 'rejected'];
+const monthLabel = (m) => (m === 12 ? '1 năm' : m === 36 ? '3 năm' : `${m} tháng`);
+const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+// The student hears back in Hộp thư — before 2026-12-06 nothing told them
+// the request was approved or rejected, and the admin's "lý do từ chối"
+// (labelled "hiện cho học viên") was shown nowhere. Never fails the action.
+async function notifyStudent(toId, actor, subject, body) {
+  try {
+    await Message.create({ fromId: actor._id, fromName: actor.username || 'Admin', toId, subject, body, type: 'personal' });
+  } catch (err) {
+    console.error('[Premium] notify failed:', err.message);
+  }
+}
 
 // Applies `months` of premium to a user, stacking on remaining time if their
 // plan hasn't expired yet (via computePlanExpiry). Shared by the direct
@@ -45,10 +63,17 @@ router.put('/users/:id/plan', auth, adminOnly, async (req, res) => {
     if (!['free', 'premium'].includes(plan)) {
       return res.status(400).json({ success: false, message: 'Plan không hợp lệ' });
     }
+    if (!validId(req.params.id)) return res.status(404).json({ success: false, message: 'Không tìm thấy user' });
+    // "abc" / -3 / 2.5 months used to reach computePlanExpiry → Invalid Date
+    // (500) or an expiry already in the past
+    const hasMonths = !!months; // as before: no/0 months = plan flag only
+    if (plan === 'premium' && hasMonths && !(Number.isInteger(Number(months)) && Number(months) >= 1 && Number(months) <= 120)) {
+      return res.status(400).json({ success: false, message: 'Số tháng phải là số nguyên từ 1 đến 120' });
+    }
 
     let user;
-    if (plan === 'premium' && months) {
-      user = await grantPremium(req.params.id, months);
+    if (plan === 'premium' && hasMonths) {
+      user = await grantPremium(req.params.id, Number(months));
     } else {
       const update = plan === 'free' ? { plan, planExpiresAt: null, planStartedAt: null } : { plan };
       user = await User.findByIdAndUpdate(req.params.id, update, { returnDocument: 'after' })
@@ -68,16 +93,19 @@ router.put('/users/:id/plan', auth, adminOnly, async (req, res) => {
 // GET /api/admin/upgrade-requests
 router.get('/upgrade-requests', auth, adminOnly, async (req, res) => {
   try {
-    const { status, page = 1, limit = 30 } = req.query;
+    const { status } = req.query;
     const filter = {};
-    if (status) filter.status = status;
+    if (STATUSES.includes(status)) filter.status = status;
+    // page=0 / limit=-5 used to 500 (negative skip); limit=0 returned every row
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 30));
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const [requests, total] = await Promise.all([
       UpgradeRequest.find(filter)
         .populate('userId', 'username email firstName lastName plan planExpiresAt')
         .populate('reviewedBy', 'username')
         .sort({ createdAt: -1 })
-        .skip((+page - 1) * +limit)
-        .limit(+limit),
+        .skip((page - 1) * limit)
+        .limit(limit),
       UpgradeRequest.countDocuments(filter)
     ]);
     res.json({ success: true, requests, total });
@@ -89,7 +117,8 @@ router.get('/upgrade-requests', auth, adminOnly, async (req, res) => {
 // PUT /api/admin/upgrade-requests/:id/approve
 router.put('/upgrade-requests/:id/approve', auth, adminOnly, async (req, res) => {
   try {
-    const { adminNote } = req.body;
+    if (!validId(req.params.id)) return res.status(404).json({ success: false, message: 'Không tìm thấy yêu cầu' });
+    const adminNote = clean(req.body?.adminNote, 500);
     // Atomically claim the request — status:'pending' in the FILTER means
     // only the first of two concurrent approve calls (a double-click, or
     // two admin sessions racing) actually flips it to 'approved' here; the
@@ -100,7 +129,7 @@ router.put('/upgrade-requests/:id/approve', auth, adminOnly, async (req, res) =>
     // doesn't pull the full User document (password hash, resetOTP, etc.)
     const request = await UpgradeRequest.findOneAndUpdate(
       { _id: req.params.id, status: 'pending' },
-      { status: 'approved', adminNote: adminNote || '', reviewedBy: req.user._id, reviewedAt: new Date() },
+      { status: 'approved', adminNote, reviewedBy: req.user._id, reviewedAt: new Date() },
       { returnDocument: 'after' }
     ).populate('userId', 'username');
     if (!request) {
@@ -126,6 +155,10 @@ router.put('/upgrade-requests/:id/approve', auth, adminOnly, async (req, res) =>
     // Referred buyer → the referrer earns a commission (never fails the approval)
     await affiliateService.onPremiumApproved(request, req.user);
 
+    const until = updatedUser.planExpiresAt.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+    await notifyStudent(request.userId._id, req.user, '⭐ Tài khoản đã được nâng cấp Premium',
+      `Yêu cầu nâng cấp gói Premium ${monthLabel(request.months)} của bạn đã được duyệt.\n\nPremium có hiệu lực đến hết ngày ${until}. Chúc bạn học tốt! 🎉${adminNote ? `\n\nGhi chú: ${adminNote}` : ''}`);
+
     res.json({ success: true, message: `Đã nâng cấp Premium cho ${updatedUser.username} đến ${updatedUser.planExpiresAt.toLocaleDateString('vi-VN')}` });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -135,17 +168,26 @@ router.put('/upgrade-requests/:id/approve', auth, adminOnly, async (req, res) =>
 // PUT /api/admin/upgrade-requests/:id/reject
 router.put('/upgrade-requests/:id/reject', auth, adminOnly, async (req, res) => {
   try {
-    const { adminNote } = req.body;
-    const request = await UpgradeRequest.findById(req.params.id);
-    if (!request) return res.status(404).json({ success: false, message: 'Không tìm thấy yêu cầu' });
-    if (request.status !== 'pending') {
-      return res.status(400).json({ success: false, message: 'Yêu cầu đã được xử lý' });
+    if (!validId(req.params.id)) return res.status(404).json({ success: false, message: 'Không tìm thấy yêu cầu' });
+    const adminNote = clean(req.body?.adminNote, 500);
+    // Atomic like approve: the old findById → check → save let a reject that
+    // had read 'pending' overwrite an approve landing in between — the
+    // request then said "Từ chối" while Premium (and the affiliate
+    // commission) had already been granted.
+    const request = await UpgradeRequest.findOneAndUpdate(
+      { _id: req.params.id, status: 'pending' },
+      { status: 'rejected', adminNote, reviewedBy: req.user._id, reviewedAt: new Date() },
+      { returnDocument: 'after' }
+    );
+    if (!request) {
+      const exists = await UpgradeRequest.exists({ _id: req.params.id });
+      return res.status(exists ? 400 : 404).json({
+        success: false,
+        message: exists ? 'Yêu cầu đã được xử lý' : 'Không tìm thấy yêu cầu'
+      });
     }
-    request.status = 'rejected';
-    request.adminNote = adminNote || '';
-    request.reviewedBy = req.user._id;
-    request.reviewedAt = new Date();
-    await request.save();
+    await notifyStudent(request.userId, req.user, 'Yêu cầu nâng cấp Premium chưa được duyệt',
+      `Yêu cầu nâng cấp gói Premium ${monthLabel(request.months)} (${Number(request.amount || 0).toLocaleString('vi-VN')}đ) của bạn chưa được duyệt.${adminNote ? `\nLý do: ${adminNote}` : ''}\n\nNếu bạn đã chuyển khoản, hãy nhắn thầy/cô kèm ảnh chụp giao dịch, hoặc gửi lại yêu cầu ở mục Nâng cấp Premium.`);
     res.json({ success: true, message: 'Đã từ chối yêu cầu' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

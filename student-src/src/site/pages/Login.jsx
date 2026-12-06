@@ -163,7 +163,8 @@ export default function Login() {
         </div>
       </div>
 
-      <ForgotPassword open={forgot} onClose={() => { setForgot(false); forgotLink.current?.focus(); }} />
+      <ForgotPassword open={forgot} onClose={() => { setForgot(false); forgotLink.current?.focus(); }}
+        onReset={(addr) => { if (email.current && addr) email.current.value = addr; password.current?.focus(); }} />
 
       <div className="features-sidebar">
         <h3>Tại sao chọn Daniel Hà?</h3>

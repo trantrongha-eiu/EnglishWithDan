@@ -167,8 +167,11 @@ test.describe('login', () => {
     await expect(page.locator('#fmMsg')).toHaveText('Mật khẩu xác nhận không khớp');
     await page.fill('#fmConfirmPass', 'newpass123');
     await page.getByRole('button', { name: 'Đặt lại mật khẩu' }).click();
-    await expect(page.locator('#fmMsg')).toHaveText('Đặt lại mật khẩu thành công! Đang chuyển hướng...');
+    await expect(page.locator('#fmMsg')).toHaveText('Đặt lại mật khẩu thành công! Mời bạn đăng nhập bằng mật khẩu mới.');
     await expect(page.locator('#forgotModal')).toBeHidden({ timeout: 4000 });
+    // back on the login form: the address filled in, the cursor in Mật khẩu
+    await expect(page.locator('#email')).toHaveValue('hv@example.com');
+    await expect(page.locator('#password')).toBeFocused();
     expect(log.filter((l) => l.startsWith('POST /auth/'))).toEqual([
       'POST /auth/forgot-password {"email":"hv@example.com"}',
       'POST /auth/verify-otp {"email":"hv@example.com","otp":"123456"}',
@@ -185,6 +188,27 @@ test.describe('login', () => {
     await page.locator('.forgot-password').click();
     await page.locator('#forgotModal').click({ position: { x: 5, y: 5 } });
     await expect(page.locator('#forgotModal')).toBeHidden();
+  });
+
+  test('the code pasted from the email fills all six boxes and is checked at once', async ({ page }) => {
+    const { log } = await open(page, '/login.html', {
+      mock: {
+        '/auth/forgot-password': { success: true },
+        '/auth/verify-otp': (req) => (JSON.parse(req.postData()).otp === '654321' ? { success: true, resetToken: 'rt-1' } : [400, { success: false, message: 'Mã OTP không đúng' }]),
+      },
+    });
+    await page.locator('.forgot-password').click();
+    await page.fill('#fmEmail', 'hv@example.com');
+    await page.locator('#fmEmail').press('Enter'); // Enter sends, like the button
+    await expect(page.locator('#fmStep2')).toBeVisible();
+    await page.locator('.otp-input').first().evaluate((el) => {
+      const dt = new DataTransfer();
+      dt.setData('text/plain', ' 654 321 ');
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    });
+    await expect(page.locator('#fmStep3')).toBeVisible();
+    expect(await page.locator('.otp-input').evaluateAll((els) => els.map((e) => e.value))).toEqual(['6', '5', '4', '3', '2', '1']);
+    expect(log.filter((l) => l.startsWith('POST /auth/verify-otp'))).toEqual(['POST /auth/verify-otp {"email":"hv@example.com","otp":"654321"}']);
   });
 
   test('a wrong code is refused, "Gửi lại" sends a new one', async ({ page }) => {

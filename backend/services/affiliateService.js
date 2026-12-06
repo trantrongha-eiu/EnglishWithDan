@@ -464,11 +464,13 @@ async function getTotals(userId) {
 
 async function getMyAffiliate(userId) {
   const uid = new mongoose.Types.ObjectId(String(userId));
-  const [code, settings, me, totals, referred, commissions, payouts] = await Promise.all([
+  const [code, settings, me, totals, signups, referred, commissions, payouts] = await Promise.all([
     ensureCode(userId),
     getSettings(),
     User.findById(userId).select('referralClicks affiliateBank').lean(),
     getTotals(userId),
+    // the list below stops at 200 rows; the count must not
+    User.countDocuments({ referredBy: uid }),
     User.find({ referredBy: uid }).select('firstName lastName username referredAt createdAt').sort({ referredAt: -1 }).limit(200).lean(),
     AffiliateCommission.find({ referrerId: uid }).sort({ createdAt: -1 }).limit(100)
       .populate('referredUserId', 'firstName lastName username')
@@ -496,7 +498,7 @@ async function getMyAffiliate(userId) {
     settings: publicSettings(settings),
     stats: {
       clicks: me?.referralClicks || 0,
-      signups: referred.length,
+      signups,
       buyers: referrals.filter((r) => r.orders > 0).length,
       ...totals,
     },

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -6,6 +6,17 @@ import Pagination from '../components/Pagination';
 
 const PAGE = 30;
 const PRICES = { 1: 90000, 3: 250000, 6: 500000, 12: 900000, 36: 2500000 };
+
+const fullName = (u) => `${u.firstName || ''} ${u.lastName || ''}`.trim();
+
+// "Premium đến 12/03/2027" / "Free" — the approve adds onto what is left
+function planNow(u) {
+  if (!u || !u.username) return '';
+  const exp = u.planExpiresAt ? new Date(u.planExpiresAt) : null;
+  if (u.plan === 'premium' && exp && exp > new Date()) return `Premium đến ${exp.toLocaleDateString('vi-VN')}`;
+  if (u.plan === 'premium' && !exp) return 'Premium (không thời hạn)';
+  return exp ? `Free · Premium cũ hết hạn ${exp.toLocaleDateString('vi-VN')}` : 'Free';
+}
 
 function formatMonths(m) {
   if (m === 12) return '1 năm';
@@ -37,18 +48,18 @@ function ApproveModal({ request, onClose, onDone }) {
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onClick={() => { if (!loading) onClose(); }}>
       <div className="modal" style={{ maxWidth: 420 }} onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="modal-title">Xác nhận duyệt yêu cầu</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Đóng">✕</button>
+          <button className="modal-close" onClick={onClose} disabled={loading} aria-label="Đóng">✕</button>
         </div>
         <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <p style={{ margin: 0, fontSize: 14 }}>
             Duyệt nâng cấp <strong>{username}</strong> lên Premium <strong>{formatMonths(request.months)}</strong> ({(request.amount || PRICES[request.months] || 0).toLocaleString('vi-VN')} ₫)?
           </p>
           <p style={{ margin: 0, fontSize: 13, color: 'var(--text3)' }}>
-            Ngày Premium sẽ được cộng dồn vào thời hạn hiện tại của học viên.
+            Ngày Premium sẽ được cộng dồn vào thời hạn hiện tại của học viên{planNow(u) ? ` (hiện: ${planNow(u)})` : ''}. Học viên nhận thông báo trong Hộp thư.
           </p>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <button className="btn btn-ghost" onClick={onClose}>Huỷ</button>
@@ -77,16 +88,16 @@ function RejectModal({ requestId, onClose, onDone }) {
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onClick={() => { if (!loading) onClose(); }}>
       <div className="modal" style={{ maxWidth: 400 }} onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="modal-title">Từ chối yêu cầu</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Đóng">✕</button>
+          <button className="modal-close" onClick={onClose} disabled={loading} aria-label="Đóng">✕</button>
         </div>
         <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="form-group">
-            <label className="form-label">Lý do từ chối (hiện cho học viên)</label>
-            <textarea className="form-input" rows={3} value={note} onChange={e => setNote(e.target.value)} placeholder="VD: Chưa nhận được thanh toán, sai nội dung CK..." />
+            <label className="form-label">Lý do từ chối (gửi vào Hộp thư của học viên)</label>
+            <textarea className="form-input" rows={3} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="VD: Chưa nhận được thanh toán, sai nội dung CK..." />
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <button className="btn btn-ghost" onClick={onClose}>Huỷ</button>
@@ -108,12 +119,9 @@ export default function UpgradeRequests() {
   const [rejectId, setRejectId] = useState(null);
   const [approveTarget, setApproveTarget] = useState(null);
 
-  function load(p = page) {
-    const params = new URLSearchParams({ page: p, limit: PAGE, status: statusFilter });
-    apiFetch(`/admin/upgrade-requests?${params}`)
-      .then(d => { setRequests(d.requests || []); setTotal(d.total || 0); })
-      .catch(e => toast(e.message, 'error'));
-  }
+  const [reload, setReload] = useState(0);
+  const [loadError, setLoadError] = useState('');
+  const seq = useRef(0);
 
   // Adjust-during-render (not an effect): reset to page 1 whenever the
   // status filter changes, in the same render rather than a post-commit
@@ -123,8 +131,17 @@ export default function UpgradeRequests() {
     setPrevStatusFilter(statusFilter);
     if (page !== 1) setPage(1);
   }
-  useEffect(() => { load(1); }, [statusFilter]);
-  useEffect(() => { load(page); }, [page]);
+  // One load per (filter, page). Quick tab clicks used to fire 2–3 loads
+  // whose answers could land out of order — the "Chờ duyệt" tab then showed
+  // the approved list (with Duyệt buttons on approved rows).
+  useEffect(() => {
+    const my = ++seq.current;
+    const params = new URLSearchParams({ page, limit: PAGE, status: statusFilter });
+    apiFetch(`/admin/upgrade-requests?${params}`)
+      .then(d => { if (my !== seq.current) return; setRequests(d.requests || []); setTotal(d.total || 0); setLoadError(''); })
+      .catch(e => { if (my !== seq.current) return; setLoadError(e.message || 'Không tải được danh sách'); toast(e.message, 'error'); });
+  }, [statusFilter, page, reload]);
+  const load = () => setReload(n => n + 1);
 
   function approve(request) {
     setApproveTarget(request);
@@ -132,13 +149,18 @@ export default function UpgradeRequests() {
 
   return (
     <>
-      {approveTarget && <ApproveModal request={approveTarget} onClose={() => setApproveTarget(null)} onDone={() => load(page)} />}
-      {rejectId && <RejectModal requestId={rejectId} onClose={() => setRejectId(null)} onDone={() => load(page)} />}
+      {approveTarget && <ApproveModal request={approveTarget} onClose={() => setApproveTarget(null)} onDone={load} />}
+      {rejectId && <RejectModal requestId={rejectId} onClose={() => setRejectId(null)} onDone={load} />}
 
       <div className="section-header">
         <h2 className="section-title">Yêu cầu nâng cấp ({total})</h2>
       </div>
 
+      {loadError && (
+        <div className="card" style={{ padding: 12, marginBottom: 12, color: 'var(--danger)' }}>
+          {loadError} <button className="btn btn-ghost btn-sm" onClick={load}>Thử lại</button>
+        </div>
+      )}
       <div className="filter-bar" style={{ marginBottom: 16 }}>
         {['pending', 'approved', 'rejected'].map(s => (
           <button key={s} className={`btn ${statusFilter === s ? 'btn-primary' : 'btn-ghost'} btn-sm`} onClick={() => { setStatusFilter(s); setPage(1); }}>
@@ -166,8 +188,9 @@ export default function UpgradeRequests() {
                 return (
                   <tr key={r._id}>
                     <td>
-                      <div><strong>{username}</strong></div>
-                      {u.email && <div style={{ fontSize: 11, color: 'var(--text3)' }}>{u.email}</div>}
+                      <div><strong>{fullName(u) || username}</strong></div>
+                      <div style={{ fontSize: 11, color: 'var(--text3)' }}>{fullName(u) ? `@${username}` : ''}{fullName(u) && u.email ? ' · ' : ''}{u.email || ''}</div>
+                      {statusFilter === 'pending' && planNow(u) && <div style={{ fontSize: 11, color: 'var(--text2)' }}>{planNow(u)}</div>}
                     </td>
                     <td><strong>{formatMonths(r.months)}</strong></td>
                     <td style={{ whiteSpace: 'nowrap' }}>{(r.amount || PRICES[r.months] || 0).toLocaleString('vi-VN')} ₫</td>
@@ -191,7 +214,7 @@ export default function UpgradeRequests() {
         </table>
       </div>
       <div style={{ marginTop: 12 }}>
-        <Pagination page={page} total={total} pageSize={PAGE} onPage={p => { setPage(p); load(p); }} />
+        <Pagination page={page} total={total} pageSize={PAGE} onPage={setPage} />
       </div>
     </>
   );
