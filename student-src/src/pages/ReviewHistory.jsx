@@ -18,20 +18,31 @@ const categoriesOf = (items) => [...new Set(items.flatMap((r) => (r.mistakes || 
 // One page of a list. `url` null = this tab is closed. The last answer stays
 // available while the next one loads, so the pager doesn't jump.
 function usePagedList(url, onData) {
-  const [result, setResult] = useState({ url: null, data: null, failed: false });
+  const [result, setResult] = useState({ url: null, data: null, failed: false, n: 0 });
+  const [n, setN] = useState(0); // "Thử lại" after a failed load
   useEffect(() => {
     if (!url) return undefined;
     let alive = true;
     apiFetch(url).then((data) => {
       if (!alive) return;
-      setResult({ url, data, failed: false });
+      setResult({ url, data, failed: false, n });
       onData?.(data);
     }).catch(() => {
-      if (alive) setResult((r) => ({ url, data: r.data, failed: true }));
+      if (alive) setResult((r) => ({ url, data: r.data, failed: true, n }));
     });
     return () => { alive = false; };
-  }, [url, onData]);
-  return { ...result, loading: result.url !== url };
+  }, [url, onData, n]);
+  const retry = useCallback(() => setN((x) => x + 1), []);
+  return { ...result, loading: result.url !== url || result.n !== n, retry };
+}
+
+function LoadFailed({ text, onRetry }) {
+  return (
+    <div className="rh-empty">
+      {text}{' '}
+      <button type="button" className="btn btn-ghost btn-sm" onClick={onRetry}>Thử lại</button>
+    </div>
+  );
 }
 
 function Pager({ prefix, data, onMove }) {
@@ -99,7 +110,9 @@ function MockCard({ a }) {
         <div className="mt-chips">
           {MOCK_SKILLS.map(([skill, label]) => {
             const band = steps[skill]?.band;
-            return <span key={skill} className={`mt-chip ${band != null ? 'done' : 'pending'}`}>{label}: {band != null ? Number(band).toFixed(1) : 'chờ chấm'}</span>;
+            // a step of a run still open that was never taken is not "chờ chấm"
+            const notTaken = band == null && a.status === 'in-progress' && !steps[skill]?.completedAt;
+            return <span key={skill} className={`mt-chip ${band != null ? 'done' : 'pending'}`}>{label}: {band != null ? Number(band).toFixed(1) : notTaken ? 'chưa làm' : 'chờ chấm'}</span>;
           })}
         </div>
         <div className="mt-links">
@@ -185,7 +198,7 @@ export default function ReviewHistory() {
 
       <div id="rhList" style={isMock ? { display: 'none' } : undefined}>
         {reviews.loading ? <Empty>Đang tải...</Empty>
-          : reviews.failed ? <Empty>Lỗi tải lịch sử review.</Empty>
+          : reviews.failed ? <LoadFailed text="Lỗi tải lịch sử review." onRetry={reviews.retry} />
             : shown.length ? shown.map((r, i) => <ReviewCard key={r._id || i} r={r} />)
               : <Empty>Chưa có review nào phù hợp bộ lọc.</Empty>}
       </div>
@@ -193,7 +206,7 @@ export default function ReviewHistory() {
 
       <div id="mockList" style={isMock ? undefined : { display: 'none' }}>
         {mocks.loading ? <Empty>Đang tải...</Empty>
-          : mocks.failed ? <Empty>Lỗi tải lịch sử thi thử.</Empty>
+          : mocks.failed ? <LoadFailed text="Lỗi tải lịch sử thi thử." onRetry={mocks.retry} />
             : mockItems.length ? mockItems.map((a, i) => <MockCard key={a._id || i} a={a} />)
               : <Empty>Bạn chưa hoàn thành bài thi thử full nào.</Empty>}
       </div>

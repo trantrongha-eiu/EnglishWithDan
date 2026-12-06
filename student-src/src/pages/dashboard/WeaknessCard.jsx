@@ -102,7 +102,8 @@ function ChipBody({ c }) {
   );
 }
 
-const fetchWeakness = () => Promise.all([apiFetch('/weakness'), apiFetch('/vocabbook/weak?limit=20')])
+// The Vocabulary chip is extra: its list failing must not hide the skills
+const fetchWeakness = () => Promise.all([apiFetch('/weakness'), apiFetch('/vocabbook/weak?limit=20').catch(() => null)])
   .then(([data, weak]) => ({ chips: buildChips(data || {}, weak?.words || []) }))
   .catch(err => (err?.body?.requiresPremium ? { locked: true } : { error: true }));
 

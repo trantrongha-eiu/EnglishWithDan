@@ -12,6 +12,7 @@ const bcrypt = require('bcryptjs');
 const { signToken } = require('./authService');
 const { DEVICE_TYPES } = require('../utils/deviceSession');
 const mediaStore = require('./mediaStore');
+const r2Service = require('./r2Service');
 const { COUNTABLE_ATTEMPT } = require('./attemptVisibility');
 const { effectiveStreak, coverMissedDaysWithShields } = require('../utils/streak');
 const shopService = require('./shopService');
@@ -43,26 +44,41 @@ const NAME_MAX = 50;
 function validateProfileInput({ firstName, lastName, bio, studyMotto, targetBand, targetExamDate }) {
   const errors = [];
   // A non-string here (crafted request) used to reach .trim() and 500.
+  // The first error is shown to the student as is (Hồ sơ → Chỉnh sửa): Vietnamese.
+  const FIELD_LABEL = { firstName: 'Họ', lastName: 'Tên', bio: 'Giới thiệu', studyMotto: 'Motto' };
   for (const [k, v] of Object.entries({ firstName, lastName, bio, studyMotto })) {
-    if (v !== undefined && v !== null && typeof v !== 'string') errors.push(`${k} must be a string`);
+    if (v !== undefined && v !== null && typeof v !== 'string') errors.push(`${FIELD_LABEL[k]} không hợp lệ`);
   }
   if (typeof firstName === 'string' && firstName.trim().length > NAME_MAX) errors.push(`Họ tối đa ${NAME_MAX} ký tự`);
   if (typeof lastName === 'string' && lastName.trim().length > NAME_MAX) errors.push(`Tên tối đa ${NAME_MAX} ký tự`);
   if (targetBand !== undefined && targetBand !== null && targetBand !== '') {
     if (typeof targetBand !== 'number' || Number.isNaN(targetBand) || targetBand < MIN_TARGET_BAND || targetBand > MAX_TARGET_BAND) {
-      errors.push(`targetBand must be a number between ${MIN_TARGET_BAND} and ${MAX_TARGET_BAND}`);
+      errors.push(`Band mục tiêu phải từ ${MIN_TARGET_BAND} đến ${MAX_TARGET_BAND}`);
     }
   }
   if (targetExamDate !== undefined && targetExamDate !== null && targetExamDate !== '') {
-    const d = new Date(targetExamDate);
-    if (Number.isNaN(d.getTime())) errors.push('targetExamDate is not a valid date');
+    const d = (typeof targetExamDate === 'string' || typeof targetExamDate === 'number') ? new Date(targetExamDate) : new Date(NaN);
+    if (Number.isNaN(d.getTime())) errors.push('Ngày thi dự kiến không hợp lệ');
     // Same "past" definition as goalService's identical examDate check —
     // the exam-date field is jointly owned by Profile and Goals, so a past
     // date must be rejected here too or a student could set one by going
     // through Profile instead of Goals.
-    else if (d < todayVNDate()) errors.push('targetExamDate must not be in the past');
+    else if (d < todayVNDate()) errors.push('Ngày thi dự kiến đã qua — hãy chọn ngày từ hôm nay trở đi');
   }
   return errors;
+}
+
+// Hồ sơ → Chỉnh sửa sends every field back on each save, so an exam date
+// that has gone by since it was saved comes back unchanged. That is the
+// stored value, not a new choice: dropped before validation, as
+// goalService.setGoal does — otherwise once the exam day passed the
+// student could no longer save their name or bio.
+function sameDay(a, b) {
+  if (!a || !b) return false;
+  const da = new Date(a);
+  const db = new Date(b);
+  if (Number.isNaN(da.getTime()) || Number.isNaN(db.getTime())) return false;
+  return da.toISOString().slice(0, 10) === db.toISOString().slice(0, 10);
 }
 
 // What GET/PUT /api/user/profile send back. Besides the secrets, this
@@ -91,6 +107,10 @@ async function getProfile(userId, currentPlan) {
 }
 
 async function updateProfile(userId, { firstName, lastName, bio, studyMotto, targetBand, targetExamDate }) {
+  if (typeof targetExamDate === 'string' && targetExamDate) {
+    const stored = await User.findById(userId).select('targetExamDate').lean();
+    if (stored && sameDay(targetExamDate, stored.targetExamDate)) targetExamDate = undefined;
+  }
   const errors = validateProfileInput({ firstName, lastName, bio, studyMotto, targetBand, targetExamDate });
   if (errors.length) return { status: 'invalid', errors };
 
@@ -155,11 +175,24 @@ async function changePassword(userId, currentPassword, newPassword, session) {
 async function uploadAvatar(userId, imageBase64) {
   const result = await mediaStore.uploadAvatar(imageBase64);
 
-  const user = await User.findByIdAndUpdate(
+  // returnDocument 'before': the avatar being replaced, deleted below
+  const before = await User.findByIdAndUpdate(
     userId,
     { avatar: result.url },
-    { returnDocument: 'after' }
-  ).select(PROFILE_SELECT).lean();
+    { returnDocument: 'before' }
+  ).select('avatar').lean();
+  const user = await User.findById(userId).select(PROFILE_SELECT).lean();
+
+  // Every change used to leave the old picture on R2 for good. Only our own
+  // avatar uploads (avatars/<random id>.webp, one per upload) are removed,
+  // and only when no other account points at the same file.
+  const old = before && before.avatar;
+  const oldKey = old && old !== result.url ? r2Service.keyOf(old) : null;
+  if (oldKey && oldKey.startsWith('avatars/')) {
+    User.exists({ avatar: old })
+      .then((inUse) => (inUse ? 0 : mediaStore.destroy([old])))
+      .catch(() => { /* best effort: a leftover file is harmless */ });
+  }
 
   return { avatar: result.url, user };
 }
@@ -307,9 +340,10 @@ async function getStats(userId) {
 // heatmap on profile.html and the weekly-progress banner on dashboard.html.
 async function getActivityHeatmap(userId, days = 365) {
   const uid = new mongoose.Types.ObjectId(userId);
-  const since = new Date();
-  since.setDate(since.getDate() - days);
-  since.setHours(0, 0, 0, 0);
+  // Midnight in Vietnam `days` days ago (todayVNDate = today's VN date at
+  // 00:00 UTC, so -7h = 00:00 VN). setHours() used the server's own clock
+  // (UTC on Render): the oldest day only counted from 07:00 VN.
+  const since = new Date(todayVNDate().getTime() - days * 86400000 - 7 * 3600000);
 
   // timezone: '+07:00' — bucket by Vietnam calendar day, same convention as
   // effectiveStreak() in routes/admin/_shared.js. Without it, Mongo groups by

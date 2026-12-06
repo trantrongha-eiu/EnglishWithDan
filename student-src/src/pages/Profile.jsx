@@ -277,7 +277,7 @@ export default function Profile() {
 
         <OverviewTab active={tab === 'overview'} user={user} stats={stats} badges={badges} />
         <GoalTab active={tab === 'goal'} onSaved={load} />
-        <EditTab active={tab === 'edit'} form={form} setForm={setForm} onSaved={load} />
+        <EditTab active={tab === 'edit'} form={form} setForm={setForm} onSaved={load} loaded={!!user} />
         <SecurityTab active={tab === 'security'} hasPassword={user?.hasPassword !== false} onPasswordSet={markPasswordSet} onLogout={signOut} />
         <InventoryTab active={tab === 'inventory'} canPlay={canPlay} />
         <HistoryTab active={tab === 'history'} stats={stats} />

@@ -424,19 +424,37 @@ async function resolveOrphanedReview(attemptType, attemptId) {
   );
 }
 
+// "YYYY-MM-DD" from the date pickers = a day in Vietnam. `to` is the whole
+// day: new Date('2026-12-06') is 00:00 UTC, so "Đến ngày" used to leave out
+// everything reviewed that day (from = to = one day → always empty), and
+// "Từ ngày" started at 07:00 VN.
+const HISTORY_TYPES = ['reading', 'reading-practice', 'listening', 'listening-practice'];
+function vnDayBound(value, endOfDay) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof value === 'string' ? value.trim() : '');
+  if (!m) return null;
+  const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}+07:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 async function getReviewHistory(userId, { attemptType, from, to, page = 1, limit = 20 } = {}) {
+  // Query strings: page=abc / limit=0 / limit=100000 used to 500 or return
+  // the whole history; ?attemptType[$ne]= reached the query as an object.
+  const pageNum = Math.max(1, Math.min(10000, parseInt(page, 10) || 1));
+  const limitNum = Math.max(1, Math.min(50, parseInt(limit, 10) || 20));
   const filter = { userId, status: 'completed' };
-  if (attemptType) filter.attemptType = attemptType;
-  if (from || to) {
+  if (HISTORY_TYPES.includes(attemptType)) filter.attemptType = attemptType;
+  const fromDate = vnDayBound(from, false);
+  const toDate = vnDayBound(to, true);
+  if (fromDate || toDate) {
     filter.completedAt = {};
-    if (from) filter.completedAt.$gte = new Date(from);
-    if (to) filter.completedAt.$lte = new Date(to);
+    if (fromDate) filter.completedAt.$gte = fromDate;
+    if (toDate) filter.completedAt.$lte = toDate;
   }
   const [items, total] = await Promise.all([
-    AttemptReview.find(filter).sort({ completedAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    AttemptReview.find(filter).sort({ completedAt: -1 }).skip((pageNum - 1) * limitNum).limit(limitNum).lean(),
     AttemptReview.countDocuments(filter),
   ]);
-  return { items, total, page: Number(page), limit: Number(limit) };
+  return { items, total, page: pageNum, limit: limitNum };
 }
 
 module.exports = {

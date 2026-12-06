@@ -52,11 +52,21 @@ function AccentPicker() {
   );
 }
 
-export function EditTab({ active, form, setForm, onSaved }) {
+// `loaded` = the profile has arrived. Before that the form is blank, and
+// saving it would wipe the name, bio, motto, band and exam date.
+export function EditTab({ active, form, setForm, onSaved, loaded = true }) {
   const [msg, showMsg] = useFormMessage();
+  const [saving, setSaving] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   async function save() {
+    if (saving) return;
+    if (!loaded) { showMsg(false, 'Chưa tải được thông tin hồ sơ — tải lại trang rồi thử lại.'); return; }
+    setSaving(true);
+    try { await doSave(); } finally { setSaving(false); }
+  }
+
+  async function doSave() {
     const body = {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
@@ -131,7 +141,9 @@ export function EditTab({ active, form, setForm, onSaved }) {
             <small style={hintStyle}>Đổi màu nhấn cho toàn bộ trang web — lưu trên thiết bị này</small>
           </div>
           <FormMessage id="editMsg" msg={msg} />
-          <button className="btn btn-primary" onClick={save}><i className="fas fa-save" /> Lưu thay đổi</button>
+          <button className="btn btn-primary" onClick={save} disabled={saving || !loaded}>
+            <i className="fas fa-save" /> {saving ? 'Đang lưu…' : 'Lưu thay đổi'}
+          </button>
         </div>
       </div>
     </div>
@@ -143,11 +155,23 @@ export function SecurityTab({ active, hasPassword, onPasswordSet, onLogout }) {
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
   const [msg, showMsg] = useFormMessage();
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const newRef = useRef(null);
   const confirmRef = useRef(null);
   const label = hasPassword ? 'Đổi mật khẩu' : 'Đặt mật khẩu';
 
+  // One request at a time: the change revokes every older token, so a second
+  // click (or Enter + click) went out with a dead token → 401 → sent to the
+  // login page, or "Mật khẩu hiện tại không đúng" right after a success.
   async function submit() {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try { await doSubmit(); } finally { busyRef.current = false; setBusy(false); }
+  }
+
+  async function doSubmit() {
     if (hasPassword && !current) { showMsg(false, 'Vui lòng nhập mật khẩu hiện tại'); return; }
     if (next.length < 8) { showMsg(false, 'Mật khẩu phải có ít nhất 8 ký tự'); return; }
     if (next !== confirm) { showMsg(false, 'Mật khẩu xác nhận không khớp'); return; }
@@ -195,7 +219,7 @@ export function SecurityTab({ active, hasPassword, onPasswordSet, onLogout }) {
               onChange={(e) => setConfirm(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
           </div>
           <FormMessage id="secMsg" msg={msg} />
-          <button className="btn btn-primary" onClick={submit}><i className="fas fa-key" /> <span id="secBtnLabel">{label}</span></button>
+          <button className="btn btn-primary" onClick={submit} disabled={busy}><i className="fas fa-key" /> <span id="secBtnLabel">{busy ? 'Đang lưu…' : label}</span></button>
         </div>
       </div>
 

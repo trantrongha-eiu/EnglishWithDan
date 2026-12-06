@@ -186,23 +186,33 @@ export default function GoalTab({ active, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [version, setVersion] = useState(0); // today + week plan, again after a save
   const [ai, setAi] = useState({ n: 0, refresh: false });
+  const [retry, setRetry] = useState(0);
   const dirty = useRef(false);
+  const touched = useRef(new Set()); // form fields the student changed since the last save
   const targetRef = useRef(null);
 
   // Each time the tab comes back: Chỉnh sửa can change the same band and date.
-  // What the student is still typing here is left alone.
+  // What the student is still typing here is left alone. The form is filled
+  // from the saved goal before it can be saved: PUT /goals writes every field,
+  // so a blank form (goal not loaded yet, or failed to load) used to wipe the
+  // current band, exam date, minutes and study days the student had set.
   useEffect(() => {
-    if (!active || !premium || dirty.current) return undefined;
+    if (!active || !premium || (dirty.current && goal)) return undefined;
     let alive = true;
     apiFetch('/goals', SLOW).then((data) => {
-      if (!alive || dirty.current) return;
+      if (!alive) return;
       const g = data.goal || {}; // "no goal yet" may omit it
       setGoal(g);
       setGoalFailed(false);
-      setForm(formFromGoal(g));
+      // fields typed in while it loaded win; the rest come from the server
+      setForm((f) => {
+        const next = formFromGoal(g);
+        touched.current.forEach((k) => { next[k] = f[k]; });
+        return next;
+      });
     }).catch(() => { if (alive) setGoalFailed(true); });
     return () => { alive = false; };
-  }, [active, premium]);
+  }, [active, premium, retry]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const today = useLoad('/learning/today', version, enabled);
   const plan = useLoad('/study-plan/current', version, enabled);
@@ -211,12 +221,17 @@ export default function GoalTab({ active, onSaved }) {
 
   function change(patch) {
     dirty.current = true;
+    Object.keys(patch).forEach((k) => touched.current.add(k));
     setForm((f) => ({ ...f, ...patch }));
   }
   const toggleDay = (day) => change({ days: form.days.includes(day) ? form.days.filter((d) => d !== day) : [...form.days, day] });
 
   async function save() {
     setMsg(null);
+    if (!goal) {
+      setMsg({ cls: 'error', text: 'Chưa tải được mục tiêu đã lưu — bấm "Thử lại" rồi lưu.' });
+      return;
+    }
     if (!form.target) {
       setMsg({ cls: 'error', text: 'Hãy chọn band mục tiêu để Dan lập kế hoạch cho bạn.' });
       return;
@@ -235,6 +250,7 @@ export default function GoalTab({ active, onSaved }) {
         }),
       });
       dirty.current = false;
+      touched.current.clear();
       setMsg({ cls: 'ok', text: 'Đã lưu!' });
       setGoal(data.goal || {});
       setVersion((v) => v + 1);
@@ -306,8 +322,14 @@ export default function GoalTab({ active, onSaved }) {
             </div>
             <div className={`goal-hint${hint.warn ? ' warn' : ''}`} id="schedule-hint" aria-live="polite">{hint.text}</div>
             <div className="goal-form-actions">
-              <button className="goal-btn goal-btn-primary" id="goal-save-btn" disabled={saving} onClick={save}>{saving ? 'Đang lưu…' : 'Lưu mục tiêu'}</button>
-              <span className={`goal-msg${goalFailed ? ' error' : msg ? ` ${msg.cls}` : ''}`} id="goal-msg">{goalFailed ? 'Không thể tải mục tiêu.' : msg?.text}</span>
+              <button className="goal-btn goal-btn-primary" id="goal-save-btn" disabled={saving || !goal} onClick={save}>
+                {saving ? 'Đang lưu…' : !goal && !goalFailed ? 'Đang tải…' : 'Lưu mục tiêu'}
+              </button>
+              <span className={`goal-msg${goalFailed && !goal ? ' error' : msg ? ` ${msg.cls}` : ''}`} id="goal-msg">
+                {goalFailed && !goal
+                  ? <>Không thể tải mục tiêu. <button type="button" className="goal-btn" onClick={() => { setGoalFailed(false); setRetry((n) => n + 1); }}>Thử lại</button></>
+                  : msg?.text}
+              </span>
             </div>
           </div>
 

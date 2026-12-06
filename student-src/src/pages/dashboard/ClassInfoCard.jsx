@@ -225,7 +225,10 @@ export function Checkin({ ck, todaySession, onDone }) {
       try {
         await apiFetch(`/classes/my/sessions/${sid}/checkin`, { method: 'POST' });
         toast('Đã điểm danh, chờ giáo viên xác nhận.', 'success');
-        onDone();
+        // the card normally swaps to "Đã điểm danh"; if that reload fails the
+        // button must not stay greyed out for good
+        await Promise.resolve(onDone()).catch(() => {});
+        setBusy(false);
       } catch (err) {
         toast(err.message || 'Không điểm danh được', 'error');
         setBusy(false);

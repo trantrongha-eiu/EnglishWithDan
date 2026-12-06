@@ -1954,7 +1954,10 @@ test.describe('inside the React app', () => {
 
   test('review history: a failed list says so', async ({ page }) => {
     await open(page, '/app/review-history', { ...makeState(), failReviews: true });
-    await expect(page.locator('#rhList .rh-empty')).toHaveText('Lỗi tải lịch sử review.');
+    await expect(page.locator('#rhList .rh-empty')).toContainText('Lỗi tải lịch sử review.');
+    // a "Thử lại" button asks again (still failing here: the message stays)
+    await page.locator('#rhList .rh-empty button', { hasText: 'Thử lại' }).click();
+    await expect(page.locator('#rhList .rh-empty')).toContainText('Lỗi tải lịch sử review.');
   });
 
   test('dictation: a wrong try is marked word by word, a right one shows the meaning, then moves on', async ({ page }) => {

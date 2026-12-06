@@ -347,7 +347,7 @@ export default function InventoryTab({ active, canPlay }) {
     body = (
       <div className="inv-empty">
         Không tải được kho đồ.{' '}
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => window.location.reload()}>Thử lại</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setFailed(false); setData(null); load(); }}>Thử lại</button>
       </div>
     );
   } else if (!data) body = <p style={{ color: 'var(--text-light)', textAlign: 'center', padding: '20px 0' }}>Đang tải kho đồ…</p>;

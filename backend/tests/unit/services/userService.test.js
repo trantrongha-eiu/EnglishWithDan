@@ -170,7 +170,7 @@ describe('userService.updateProfile — validation (BUG-003)', () => {
     const student = await createStudent();
     const result = await userService.updateProfile(student._id, { targetBand: 15 });
     expect(result.status).toBe('invalid');
-    expect(result.errors[0]).toMatch(/targetBand/);
+    expect(result.errors[0]).toMatch(/Band mục tiêu/);
 
     const reloaded = await userService.getProfile(student._id, 'free');
     expect(reloaded.targetBand).toBeNull(); // never persisted
@@ -199,14 +199,14 @@ describe('userService.updateProfile — validation (BUG-003)', () => {
     const student = await createStudent();
     const result = await userService.updateProfile(student._id, { targetExamDate: 'not-a-date' });
     expect(result.status).toBe('invalid');
-    expect(result.errors[0]).toMatch(/targetExamDate/);
+    expect(result.errors[0]).toMatch(/Ngày thi dự kiến không hợp lệ/);
   });
 
   it('rejects a past targetExamDate', async () => {
     const student = await createStudent();
     const result = await userService.updateProfile(student._id, { targetExamDate: '2020-01-01' });
     expect(result.status).toBe('invalid');
-    expect(result.errors[0]).toMatch(/past/);
+    expect(result.errors[0]).toMatch(/đã qua/);
 
     const reloaded = await userService.getProfile(student._id, 'free');
     expect(reloaded.targetExamDate).toBeNull(); // never persisted
