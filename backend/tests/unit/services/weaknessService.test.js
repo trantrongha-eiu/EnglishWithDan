@@ -52,9 +52,54 @@ describe('weaknessService', () => {
 
       const result = await weaknessService.getReadingWeakness(student._id);
       expect(result).toEqual([
-        { type: 'matching-headings', correct: 1, total: 3, accuracy: 1 / 3 },
-        { type: 'true-false-ng', correct: 2, total: 3, accuracy: 2 / 3 },
+        { type: 'matching-headings', label: 'Matching Headings', correct: 1, total: 3, accuracy: 1 / 3 },
+        { type: 'tfng', label: 'True / False / Not Given', correct: 2, total: 3, accuracy: 2 / 3 },
       ]);
+    });
+
+    it('buckets by IELTS question type (the Bài lẻ filter keys), not the raw fill-blank type', async () => {
+      const student = await createStudent();
+      const passage = await createPassage({
+        questionRange: { start: 1, end: 6 },
+        questionGroups: [
+          { groupType: 'note-form', instruction: 'Complete the summary below.', questions: [1, 2, 3].map(n => (
+            { questionNumber: n, type: 'fill-blank', questionText: `Q${n}`, correctAnswer: 'a' })) },
+          { groupType: 'plain', instruction: 'Answer the questions below.', questions: [4, 5, 6].map(n => (
+            { questionNumber: n, type: 'fill-blank', questionText: `Q${n}`, correctAnswer: 'a' })) },
+        ],
+      });
+      await createReadingPracticeAttempt({
+        userId: student._id,
+        passageId: passage._id,
+        answers: [1, 2, 3, 4, 5, 6].map(n => ({ questionNumber: n, userAnswer: n <= 3 ? 'x' : 'a', correctAnswer: 'a', isCorrect: n > 3 })),
+      });
+
+      const result = await weaknessService.getReadingWeakness(student._id);
+      expect(result.map(r => [r.type, r.correct])).toEqual([['summary-completion', 0], ['short-answer', 3]]);
+    });
+
+    it('ranks a well-sampled weak type above a tiny-sample slip (smoothed), keeping raw accuracy', async () => {
+      const student = await createStudent();
+      const qs = (from, n, type) => Array.from({ length: n }, (_, i) => (
+        { questionNumber: from + i, type, questionText: `Q${from + i}`, correctAnswer: 'a' }));
+      const passage = await createPassage({
+        questionRange: { start: 1, end: 64 },
+        questionGroups: [
+          { groupType: 'plain', questions: qs(1, 20, 'true-false-ng') },          // 6/20  = 30%
+          { groupType: 'matching-headings', questions: qs(21, 4, 'matching-headings') }, // 1/4 = 25%
+          { groupType: 'plain', questions: qs(25, 40, 'multiple-choice') },       // 30/40 = 75%
+        ],
+      });
+      const right = n => (n <= 6) || n === 21 || (n >= 25 && n < 55);
+      await createReadingPracticeAttempt({
+        userId: student._id,
+        passageId: passage._id,
+        answers: Array.from({ length: 64 }, (_, i) => ({ questionNumber: i + 1, userAnswer: 'x', correctAnswer: 'a', isCorrect: right(i + 1) })),
+      });
+
+      const result = await weaknessService.getReadingWeakness(student._id);
+      expect(result.map(r => r.type)).toEqual(['tfng', 'matching-headings', 'multiple-choice']);
+      expect(result[1].accuracy).toBe(0.25);
     });
 
     it('excludes types below MIN_SAMPLE_SIZE', async () => {
@@ -114,7 +159,7 @@ describe('weaknessService', () => {
       });
 
       const result = await weaknessService.getReadingWeakness(student._id);
-      expect(result).toEqual([{ type: 'yes-no-ng', correct: 2, total: 3, accuracy: 2 / 3 }]);
+      expect(result).toEqual([{ type: 'ynng', label: 'Yes / No / Not Given', correct: 2, total: 3, accuracy: 2 / 3 }]);
     });
 
     it('ignores a TestAttempt that is not status:completed', async () => {
@@ -168,7 +213,7 @@ describe('weaknessService', () => {
       });
 
       const result = await weaknessService.getListeningWeakness(student._id);
-      expect(result).toEqual([{ type: 'map-labelling', correct: 1, total: 3, accuracy: 1 / 3 }]);
+      expect(result).toEqual([{ type: 'diagram-labelling', label: 'Map / Diagram Labelling', correct: 1, total: 3, accuracy: 1 / 3 }]);
     });
 
     it('joins a full ListeningAttempt to its ListeningTest embedded sections', async () => {
@@ -196,7 +241,7 @@ describe('weaknessService', () => {
       });
 
       const result = await weaknessService.getListeningWeakness(student._id);
-      expect(result).toEqual([{ type: 'matching', correct: 2, total: 3, accuracy: 2 / 3 }]);
+      expect(result).toEqual([{ type: 'matching', label: 'Matching', correct: 2, total: 3, accuracy: 2 / 3 }]);
     });
   });
 
@@ -249,6 +294,18 @@ describe('weaknessService', () => {
       expect(result.every(c => c.avgScore === 5)).toBe(true);
     });
 
+    it('ignores cancelled / disqualified attempts', async () => {
+      const student = await createStudent();
+      for (const status of ['completed', 'completed', 'completed', 'cancelled', 'disqualified']) {
+        await createWritingAttempt({
+          userId: student._id,
+          extra: { status, aiGrading: { task1: status === 'completed' ? gradeBlock(6, 6, 6, 6) : gradeBlock(2, 2, 2, 2) } },
+        });
+      }
+      const result = await weaknessService.getWritingWeakness(student._id);
+      expect(result.every(c => c.avgScore === 6 && c.count === 3)).toBe(true);
+    });
+
     it('excludes criteria below MIN_SAMPLE_SIZE', async () => {
       const student = await createStudent();
       await createWritingAttempt({ userId: student._id, extra: { grading: { task1: gradeBlock(4, 4, 4, 4) } } });
@@ -269,6 +326,26 @@ describe('weaknessService', () => {
 
       const result = await weaknessService.getSpeakingWeakness(student._id);
       expect(result[0]).toEqual({ criterion: 'grammar', avgScore: 4, count: 3 });
+    });
+
+    it('skips 0 scores (criterion not scored) and no-genuine-answer runs', async () => {
+      const student = await createStudent();
+      for (const fluency of [6, 6, 6, 0]) {
+        await createSpeakingAttempt({
+          userId: student._id,
+          extra: { aiFeedback: { fluency, vocabulary: 5, grammar: 5, pronunciation: fluency ? 6 : 0 } },
+        });
+      }
+      await createSpeakingAttempt({
+        userId: student._id,
+        extra: { aiFeedback: { fluency: 1, vocabulary: 1, grammar: 1, pronunciation: 1, noGenuineAnswer: true } },
+      });
+
+      const result = await weaknessService.getSpeakingWeakness(student._id);
+      const by = Object.fromEntries(result.map(r => [r.criterion, r]));
+      expect(by.fluency).toEqual({ criterion: 'fluency', avgScore: 6, count: 3 });
+      expect(by.pronunciation).toEqual({ criterion: 'pronunciation', avgScore: 6, count: 3 });
+      expect(result[0].criterion).toMatch(/vocabulary|grammar/);
     });
 
     it('ignores attempts that are not status:analyzed', async () => {

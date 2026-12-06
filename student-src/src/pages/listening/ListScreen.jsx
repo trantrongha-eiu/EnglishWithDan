@@ -8,6 +8,7 @@ import * as E from './engine';
 import { useListeningStore } from './store';
 import { listeningLists, LT_PRACTICE_PAGE_SIZE, LT_PRACTICE_PARTS } from './boot';
 import Pagination from '../reading/Pagination';
+import { takeQType } from '../../utils/qtypeDeepLink';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hasPremium = () => !!window.AuthService?.hasPremiumAccess?.();
@@ -260,7 +261,11 @@ function SectionPicker({ part, visit, search, status, page, setPage, loadingId, 
     _qtfOnChange = () => { setPage(1); bump((n) => n + 1); };
     if (!qtf() && window.QTypeFilter) {
       const el = document.getElementById('lt-qtype-filter');
-      if (el) _qtf = { el, f: window.QTypeFilter.create({ mount: el, module: 'listening', onChange: () => _qtfOnChange?.() }) };
+      if (el) {
+        const initial = takeQType('listening');
+        _qtf = { el, f: window.QTypeFilter.create({ mount: el, module: 'listening', initial, onChange: () => _qtfOnChange?.() }) };
+        if (initial) _qtfOnChange?.(); // re-render with the pre-ticked box applied
+      }
     }
   });
 

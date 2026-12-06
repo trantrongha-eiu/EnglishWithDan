@@ -6,6 +6,7 @@ import { createCardLists } from '../../utils/cardLists';
 import { loadScripts } from '../../utils/legacyScripts';
 import { prefetch } from '../../utils/prefetch';
 import { IS_ENTRANCE_EMBED } from '../../utils/entranceEmbed';
+import { captureQType } from '../../utils/qtypeDeepLink';
 
 // The old page's script tags (order kept: later ones read earlier globals)
 export const SCRIPTS = [
@@ -31,6 +32,7 @@ const loadChunk = () => import('../Reading');
 
 // The reads engine.js init() makes for this URL (see its branches)
 export function bootReading() {
+  captureQType('reading');
   loadChunk().catch(() => {}); // lazy() in App.jsx reports a failure
   loadScripts(SCRIPTS).catch(() => {}); // Reading.jsx reports a failure
   const q = new URLSearchParams(window.location.search);

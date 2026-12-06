@@ -7,6 +7,7 @@ import * as E from './engine';
 import { useReadingStore } from './store';
 import { readingLists, RD_PRACTICE_CATEGORIES, RD_PRACTICE_PAGE_SIZE } from './boot';
 import Pagination from './Pagination';
+import { takeQType } from '../../utils/qtypeDeepLink';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hasPremium = () => !!window.AuthService?.hasPremiumAccess?.();
@@ -235,7 +236,11 @@ function PracticePicker({ category, visit, search, status, page, setPage, loadin
     _qtfOnChange = () => { setPage(1); bump((n) => n + 1); };
     if (!qtf() && window.QTypeFilter) {
       const el = document.getElementById('rd-qtype-filter');
-      if (el) _qtf = { el, f: window.QTypeFilter.create({ mount: el, module: 'reading', onChange: () => _qtfOnChange?.() }) };
+      if (el) {
+        const initial = takeQType('reading');
+        _qtf = { el, f: window.QTypeFilter.create({ mount: el, module: 'reading', initial, onChange: () => _qtfOnChange?.() }) };
+        if (initial) _qtfOnChange?.(); // re-render with the pre-ticked box applied
+      }
     }
   });
 

@@ -72,8 +72,9 @@ describe('recommendationService.getRecommendations', () => {
       expect(rec).toBeTruthy();
       expect(rec.metadata.questionType).toBe('sentence-completion');
       expect(rec.metadata.accuracy).toBe(0);
-      expect(rec.reason).toBe('Bạn làm đúng 0% dạng "sentence-completion" trong 4 lần làm gần nhất.');
-      expect(rec.action).toEqual({ label: 'Luyện Reading', href: '/app/reading', actionLevel: 'skill' });
+      expect(rec.reason).toBe('Bạn làm đúng 0% câu dạng "Sentence Completion" (0/4 câu gần đây).');
+      expect(rec.title).toBe('Luyện Reading — Sentence Completion');
+      expect(rec.action).toEqual({ label: 'Luyện Sentence Completion', href: '/app/reading?mode=single&qtype=sentence-completion', actionLevel: 'question-type' });
     });
 
     it('does NOT surface a reading recommendation once accuracy clears the 70% bar', async () => {
@@ -125,8 +126,8 @@ describe('recommendationService.getRecommendations', () => {
       const result = await recommendationService.getRecommendations(student._id);
       const rec = result.recommendations.find(r => r.type === 'LISTENING_WEAK_TYPE');
       expect(rec).toBeTruthy();
-      expect(rec.metadata.questionType).toBe('map-labelling');
-      expect(rec.action.href).toBe('/app/listening');
+      expect(rec.metadata.questionType).toBe('diagram-labelling');
+      expect(rec.action.href).toBe('/app/listening?mode=single&qtype=diagram-labelling');
     });
   });
 

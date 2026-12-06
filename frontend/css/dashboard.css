@@ -568,6 +568,19 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 .weakness-chip-label{font-size:13px;font-weight:700;color:var(--text);margin-top:1px}
 .weakness-chip-detail{font-size:12px;color:var(--text2);margin-top:1px}
 .weakness-chip--green .weakness-chip-icon{background:rgba(22,163,74,.12);color:var(--success,#16a34a)}
+.weakness-chip-body{flex:1;min-width:0}
+.weakness-chip-go{flex:none;font-size:11px;color:var(--text3);opacity:.5;transition:opacity .15s,transform .15s}
+.weakness-chip:hover .weakness-chip-go{opacity:1;transform:translateX(2px)}
+.weakness-chip-detail.weakness-tone--bad{color:#dc2626;font-weight:600}
+.weakness-chip-detail.weakness-tone--warn{color:#d97706;font-weight:600}
+.weakness-chip-detail.weakness-tone--ok{color:var(--success,#16a34a);font-weight:600}
+.weakness-chip-bar{height:4px;border-radius:2px;background:var(--border);margin-top:5px;overflow:hidden}
+.weakness-chip-bar span{display:block;height:100%;border-radius:2px}
+.weakness-chip-bar.weakness-tone--bad span{background:#ef4444}
+.weakness-chip-bar.weakness-tone--warn span{background:#f59e0b}
+.weakness-chip-bar.weakness-tone--ok span{background:#22c55e}
+.weakness-chip-next{font-size:11px;color:var(--text3);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weakness-card-note{font-size:11.5px;color:var(--text3);margin-top:10px}
 
 /* Empty / error states — see loadWeaknessProfile(); must look visibly
    different from each other, not just from the chip-list state. */

@@ -1,7 +1,9 @@
 /* "Dạng câu hỏi" checkbox filter for the Reading / Listening Bài lẻ lists.
    Each passage/section carries `qtypes` (keys from the server, see
    backend/utils/questionTypes.js). A passage can have several types; with
-   boxes ticked, a card shows when it has ANY of the ticked types. */
+   boxes ticked, a card shows when it has ANY of the ticked types.
+   `initial` (key or keys) ticks boxes up front — the dashboard's "Điểm cần
+   cải thiện" card links to ?mode=single&qtype=<key>. */
 (function () {
   const LABELS = {
     'matching': 'Matching',
@@ -25,7 +27,7 @@
       'short-answer', 'summary-completion'],
   };
 
-  function create({ mount, module, onChange }) {
+  function create({ mount, module, onChange, initial }) {
     const el = typeof mount === 'string' ? document.getElementById(mount) : mount;
     const keys = ORDER[module] || [];
     const selected = new Set();
@@ -50,6 +52,13 @@
       clearBtn.hidden = !selected.size;
       el.querySelectorAll('.qtf-item').forEach(l => l.classList.toggle('qtf-on', selected.has(l.dataset.k)));
     }
+    [].concat(initial || []).forEach(k => {
+      if (!keys.includes(k)) return;
+      selected.add(k);
+      const box = el.querySelector(`input[value="${k}"]`);
+      if (box) box.checked = true;
+    });
+    sync();
     el.addEventListener('change', e => {
       const box = e.target;
       if (!box.matches('input[type=checkbox]')) return;

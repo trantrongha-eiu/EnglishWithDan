@@ -126,15 +126,18 @@ function buildSkillTypeCandidate(type, skillEntry, skillLabel, hrefPage) {
   const severity = clamp01(1 - skillEntry.accuracy) * 100;
   const confidence = clamp01(skillEntry.total / SAMPLE_CONFIDENCE_CAP) * 100;
   const pct = Math.round(skillEntry.accuracy * 100);
+  const typeLabel = skillEntry.label || skillEntry.type;
   return {
     type,
-    title: `Luyện ${skillLabel} — ${skillEntry.type}`,
-    reason: `Bạn làm đúng ${pct}% dạng "${skillEntry.type}" trong ${skillEntry.total} lần làm gần nhất.`,
-    // No per-question-type filter/deep-link exists yet (confirmed in the
-    // Priority 1 audit) — action correctly points at the generic skill
-    // page, and actionLevel says so explicitly rather than pretending a
-    // question-type filter is available.
-    action: { label: `Luyện ${skillLabel}`, href: hrefPage, actionLevel: 'skill' },
+    title: `Luyện ${skillLabel} — ${typeLabel}`,
+    reason: `Bạn làm đúng ${pct}% câu dạng "${typeLabel}" (${skillEntry.correct ?? Math.round(skillEntry.accuracy * skillEntry.total)}/${skillEntry.total} câu gần đây).`,
+    // skillEntry.type is a "Dạng câu hỏi" filter key (utils/questionTypes.js)
+    // — ?mode=single&qtype= opens Bài lẻ with that box ticked.
+    action: {
+      label: `Luyện ${typeLabel}`,
+      href: `${hrefPage}?mode=single&qtype=${encodeURIComponent(skillEntry.type)}`,
+      actionLevel: 'question-type',
+    },
     metadata: { questionType: skillEntry.type, accuracy: skillEntry.accuracy, sampleSize: skillEntry.total, confidence, urgency: 0, severity },
     score: scoreOf(TIER[type], { severity, confidence }),
   };
