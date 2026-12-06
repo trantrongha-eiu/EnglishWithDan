@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
 import { onStreakResult, onSaveState } from '../utils/practiceSync';
@@ -6,9 +6,10 @@ import { buildWeekDays } from '../utils/streak';
 import { collectVocabGoals, readHomeworkCache, writeHomeworkCache } from '../utils/homework';
 import { useToast } from '../contexts/ToastContext';
 import BookMenu from './dashboard/BookMenu';
-import DifficultWordsModal from './dashboard/DifficultWordsModal';
-import GuideModal from './dashboard/GuideModal';
-import AddBookModal from './dashboard/AddBookModal';
+// Opened on a click only: kept out of the first download of every /app page
+const DifficultWordsModal = lazy(() => import('./dashboard/DifficultWordsModal'));
+const GuideModal = lazy(() => import('./dashboard/GuideModal'));
+const AddBookModal = lazy(() => import('./dashboard/AddBookModal'));
 import LevelBadge from '../components/LevelBadge';
 import { VOCAB_MAX_BOOKS } from '../utils/vocab';
 import { hasPremiumAccess } from '../utils/plan';
@@ -79,6 +80,18 @@ export default function Dashboard() {
   const { pathname } = useLocation();
   // on a study screen the button would only sit on top of the content
   const studyScreen = /\/(lesson|unit)\/|\/practice$/.test(pathname);
+
+  // The book screen is its own chunk (not in the first download): fetch it
+  // once the home page is up, so opening a book is still instant
+  useEffect(() => {
+    const load = () => { import('./dashboard/BookView').catch(() => {}); };
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(load, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(load, 1500);
+    return () => clearTimeout(t);
+  }, []);
   const [books, setBooks] = useState(null);
   const [booksError, setBooksError] = useState(null);
   const [stats, setStats] = useState(null);
@@ -366,12 +379,17 @@ export default function Dashboard() {
 
       <main className="main-content">
         <div id="view-mybook" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-          <Outlet context={ctx} />
+          {/* Book / Practice / Lesson load on demand: the sidebar stays while they do */}
+          <Suspense fallback={<div className="route-loading">Đang tải…</div>}>
+            <Outlet context={ctx} />
+          </Suspense>
         </div>
 
-        {dwOpen && <DifficultWordsModal onClose={closeDifficultWords} onCount={setDwCount} />}
-        {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
-        {addOpen && <AddBookModal count={ownCount} onClose={closeAddBook} onCreated={onBookCreated} />}
+        <Suspense fallback={null}>
+          {dwOpen && <DifficultWordsModal onClose={closeDifficultWords} onCount={setDwCount} />}
+          {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
+          {addOpen && <AddBookModal count={ownCount} onClose={closeAddBook} onCreated={onBookCreated} />}
+        </Suspense>
 
         {menuBook && (
           <BookMenu

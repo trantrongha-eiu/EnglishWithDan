@@ -20,7 +20,9 @@ What the value allows and blocks:
   API (Shadowing). Inline scripts stay allowed (`'unsafe-inline'`) because
   of the redirect stubs, the theme and i18n boot code, and `onclick=`
   handlers in the old shared scripts. Scripts from any other site are blocked.
-- **Styles and fonts**: our own files, Google Fonts, and cdnjs.
+- **Styles and fonts**: our own files, Google Fonts, and cdnjs. The student
+  site and app serve Font Awesome themselves since 2026-12-06
+  (`/app/assets/fa/`); cdnjs stays for the admin panel and a few scripts.
 - **Pictures, audio and requests**: any `https:` address. Media comes from
   R2, Wikimedia, YouTube thumbnails and the dictionary/translate/TTS APIs,
   and the R2 address is an environment setting.

@@ -94,6 +94,7 @@ const NOW = Date.now();
 const inHours = (h) => new Date(NOW + h * 3600000).toISOString();
 const USER = { _id: 'me1', id: 'me1', username: 'hocvien', firstName: 'An', lastName: 'Trần', role: 'student', plan: 'premium' };
 const daysAgo = (d) => new Date(NOW - d * 86400000).toISOString();
+const EXAM_DAY = (() => { const x = new Date(NOW + 30 * 86400000); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; })();
 const dayKey = (d) => {
   const x = new Date(NOW - d * 86400000);
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
@@ -1620,7 +1621,9 @@ for (const [name, flow] of Object.entries(FLOWS)) {
       await flow(page, log, state, url.startsWith('/app/'));
       await ctx.close();
       // (the picture itself is re-encoded by each browser run)
-      return { log: log.map((l) => l.replace(/^(POST \/user\/avatar) .*/, '$1').replace(/"sessionId":"[^"]+"/, '"sessionId":"x"')), errors };
+      return { log: log.map((l) => l.replace(/^(POST \/user\/avatar) .*/, '$1').replace(/"sessionId":"[^"]+"/, '"sessionId":"x"')
+        // the sample exam date is 30 days from today: record it as that, not as a calendar day
+        .split(`"targetExamDate":"${EXAM_DAY}"`).join('"targetExamDate":"(today+30d)"')), errors };
     };
     const now = await run((PAGES[name] || PAGES.advWeeks).app);
     expect(now.errors).toEqual([]);
@@ -1671,10 +1674,10 @@ test.describe('inside the React app', () => {
     await page.locator('a[href="/app/inbox"]').first().click();
     await page.locator('.msg-item').first().waitFor();
     await expect(page).toHaveTitle(/Hộp thư/);
-    expect(await page.evaluate(() => [...document.querySelectorAll('link[href*="/css/"]')].some((l) => /css\/(shop|vocab-leaderboard|entrance-test)\.css/.test(l.href)))).toBe(false);
+    expect(await page.evaluate(() => [...document.querySelectorAll('link[href*="/css/"]')].some((l) => /\/(shop|vocab-leaderboard|entrance-test)\.css/.test(l.href)))).toBe(false);
     await page.evaluate(() => { window.__go('/classroom'); });
     await page.waitForFunction(() => !document.querySelector('.inbox-layout'));
-    expect(await page.evaluate(() => [...document.querySelectorAll('link[href*="/css/"]')].some((l) => /css\/(inbox|pf-pages)\.css/.test(l.href)))).toBe(false);
+    expect(await page.evaluate(() => [...document.querySelectorAll('link[href*="/css/"]')].some((l) => /\/(inbox|pf-pages)\.css/.test(l.href)))).toBe(false);
     expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
   });
 
@@ -1818,7 +1821,7 @@ test.describe('inside the React app', () => {
     await expect(page).toHaveURL(/\/app\/profile\?tab=edit$/);
     await page.evaluate(() => { window.__go('/shop'); });
     await PAGES.shop.ready(page);
-    expect(await page.evaluate(() => [...document.querySelectorAll('link[href*="/css/"]')].some((l) => /css\/(profile|pf-profile|inventory)\.css/.test(l.href)))).toBe(false);
+    expect(await page.evaluate(() => [...document.querySelectorAll('link[href*="/css/"]')].some((l) => /\/(profile|pf-profile|inventory)\.css/.test(l.href)))).toBe(false);
     await page.locator('.shop-card-actions a[href*="profile"]').first().click();
     await expect(page.locator('.tab-btn.active')).toHaveAttribute('data-tab', 'inventory');
     expect(await page.evaluate(() => window.__sameDocument)).toBe(true);

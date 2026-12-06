@@ -31,8 +31,8 @@
     "POST /shop/duels {\"toId\":\"u5\",\"stake\":20}"
   ],
   "profile": [
-    "PUT /user/profile {\"firstName\":\"Sai\",\"lastName\":\"Trần\",\"bio\":\"Mỗi ngày một ít\",\"studyMotto\":\"Cố lên\",\"targetBand\":7,\"targetExamDate\":\"2027-01-04\"}",
-    "PUT /user/profile {\"firstName\":\"Bình\",\"lastName\":\"Trần\",\"bio\":\"Mỗi ngày một ít\",\"studyMotto\":\"Học đều\",\"targetBand\":7.5,\"targetExamDate\":\"2027-01-04\"}",
+    "PUT /user/profile {\"firstName\":\"Sai\",\"lastName\":\"Trần\",\"bio\":\"Mỗi ngày một ít\",\"studyMotto\":\"Cố lên\",\"targetBand\":7,\"targetExamDate\":\"(today+30d)\"}",
+    "PUT /user/profile {\"firstName\":\"Bình\",\"lastName\":\"Trần\",\"bio\":\"Mỗi ngày một ít\",\"studyMotto\":\"Học đều\",\"targetBand\":7.5,\"targetExamDate\":\"(today+30d)\"}",
     "PUT /user/change-password {\"currentPassword\":\"sai-mat-khau\",\"newPassword\":\"mat-khau-moi\"}",
     "PUT /user/change-password {\"currentPassword\":\"mat-khau-cu\",\"newPassword\":\"mat-khau-moi\"}",
     "POST /user/avatar",

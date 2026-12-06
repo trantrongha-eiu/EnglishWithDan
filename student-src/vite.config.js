@@ -3,7 +3,10 @@ import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { Buffer } from 'node:buffer'
 import { minifySync, parseSync } from 'rolldown/utils'
+import { transform as transformCss, Features as CssFeatures } from 'lightningcss'
+import { buildFontAwesome, FA_CDN_LINK } from './scripts/font-awesome.mjs'
 
 const FRONTEND = path.resolve(import.meta.dirname, '../frontend')
 const SHARED_PREFIXES = ['/css/', '/js/', '/img/', '/sounds/', '/fonts/', '/manifest.json']
@@ -129,15 +132,105 @@ function minifyClassicScripts() {
   }
 }
 
+// The site's stylesheets (/css/…) are plain, commented files, ~310 KB on
+// every app page before a route adds its own. At build time each one an app
+// page links (index.html, the other entries, PAGE_CSS) is minified into
+// /app/assets/css/<content hash>/<same name>.css — the name stays because
+// scripts look a sheet up by name (link[href*="dictionary-popup.css"]).
+// Targets stay low (old phones): lightningcss then writes only forms they
+// read — (max-width: …) stays as it is, never (width<=…), no
+// top/right/bottom/left → inset. Selectors are left alone, though: lowering
+// turned each :is() rule into three copies (:-webkit-any, :-moz-any, :is).
+// After a change here, check old-browser syntax in the output
+// (frontend/tests/app-css-minify.test.js). A sheet it can't read cleanly is
+// copied as it is rather than risk dropping a rule; a relative url()/@import
+// would break at the new address, so that fails the build. Dev serves the
+// plain files.
+const CSS_TARGETS = { chrome: 70 << 16, android: 70 << 16, safari: 12 << 16, ios_saf: 12 << 16, firefox: 68 << 16, samsung: 10 << 16, edge: 79 << 16 }
+const CSS_NO_LOWERING = CssFeatures.Selectors
+const minifiedCss = new Map() // '/css/x.css' → { url, fileName, code }
+function minifiedSheet(rel) {
+  if (!minifiedCss.has(rel)) {
+    const name = path.basename(rel)
+    const src = fs.readFileSync(path.join(FRONTEND, rel), 'utf8')
+    const relRef = src.match(/@import\s+(?:url\()?\s*['"]?(?![a-z]+:|\/|#)[^'")\s;]+|url\(\s*['"]?(?![a-z]+:|\/|#)[^'")\s]+/i)
+    if (relRef) throw new Error(`${rel}: relative reference "${relRef[0]}" would break in /app/assets/css/ — make it absolute (/img/…)`)
+    let code
+    try {
+      const out = transformCss({ filename: name, code: Buffer.from(src), minify: true, targets: CSS_TARGETS, exclude: CSS_NO_LOWERING, errorRecovery: true })
+      if (out.warnings.length) {
+        console.warn(`[minify-css] ${rel} copied unminified: ${out.warnings[0].message}`)
+        code = src
+      } else code = out.code.toString()
+    } catch (e) {
+      console.warn(`[minify-css] ${rel} copied unminified: ${e.message}`)
+      code = src
+    }
+    const hash = crypto.createHash('sha256').update(code).digest('hex').slice(0, 10)
+    const fileName = `assets/css/${hash}/${name}`
+    minifiedCss.set(rel, { url: `/app/${fileName}`, fileName, code })
+  }
+  return minifiedCss.get(rel)
+}
+function minifySharedCss() {
+  let outDir
+  return {
+    name: 'minify-shared-css',
+    apply: 'build',
+    configResolved(c) { outDir = c.build.outDir },
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        return html.replace(/(<link\b[^>]*\shref=)(["'])(\/css\/[\w./-]+\.css)\2/g, (m, pre, q, rel) => (
+          fs.existsSync(path.join(FRONTEND, rel)) ? `${pre}${q}${minifiedSheet(rel).url}${q}` : m
+        ))
+      },
+    },
+    closeBundle() {
+      for (const { fileName, code } of minifiedCss.values()) {
+        const file = path.join(outDir, fileName)
+        fs.mkdirSync(path.dirname(file), { recursive: true })
+        fs.writeFileSync(file, code)
+      }
+    },
+  }
+}
+
+// Font Awesome from /app/assets/fa/ (subset + full fallback) in place of the
+// cdnjs link every entry has: see scripts/font-awesome.mjs. Dev keeps cdnjs.
+function selfHostFontAwesome() {
+  let fa
+  return {
+    name: 'self-host-font-awesome',
+    apply: 'build',
+    async buildStart() {
+      fa = await buildFontAwesome()
+      console.log(`[font-awesome] ${fa.stats.icons} icons:`, Object.entries(fa.stats).filter(([k]) => k !== 'icons').map(([k, v]) => `${k} ${v}`).join('; '))
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        // the solid subset is on every page: fetch it with the stylesheet,
+        // not after React has drawn the first icon
+        let n = 0
+        return html.replace(FA_CDN_LINK, () => (n++ ? '' : `<link rel="preload" href="${fa.preloadUrl}" as="font" type="font/woff2" crossorigin>\n  <link rel="stylesheet" href="${fa.cssUrl}">`))
+      },
+    },
+    generateBundle() {
+      for (const { fileName, source } of fa.files) this.emitFile({ type: 'asset', fileName, source })
+    },
+  }
+}
+
 // Public pages rendered at build time (src/site/ssr.jsx → scripts/prerender-site.mjs)
 const SITE_PAGES = fs.readdirSync(path.resolve(import.meta.dirname, 'site')).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5))
 
 export default defineConfig(({ command, isSsrBuild }) => ({
-  plugins: [react(), serveFrontendInDev(), stampSharedAssets(), ...(isSsrBuild ? [] : [minifyClassicScripts()])],
+  plugins: [react(), serveFrontendInDev(), stampSharedAssets(), ...(isSsrBuild ? [] : [minifyClassicScripts(), minifySharedCss(), selfHostFontAwesome()])],
   base: '/app/',
   define: {
     __PAGE_CSS__: JSON.stringify(Object.fromEntries(
-      PAGE_CSS.map(n => [n, `/css/${n}.css?v=${assetHash(`/css/${n}.css`)}`]),
+      PAGE_CSS.map(n => [n, command === 'build' && !isSsrBuild ? minifiedSheet(`/css/${n}.css`).url : `/css/${n}.css?v=${assetHash(`/css/${n}.css`)}`]),
     )),
     __PAGE_JS__: JSON.stringify(Object.fromEntries(
       PAGE_JS.map(n => [n, command === 'build' && !isSsrBuild ? minifiedScript(`/js/${n}.js`).url : `/js/${n}.js?v=${assetHash(`/js/${n}.js`)}`]),
@@ -155,6 +248,19 @@ export default defineConfig(({ command, isSsrBuild }) => ({
         // Phụ huynh (/parent.html): parents get only this page, no student shell
         parent: path.resolve(import.meta.dirname, 'parent.html'),
         ...Object.fromEntries(SITE_PAGES.map((n) => ['site-' + n, path.resolve(import.meta.dirname, 'site', n + '.html')])),
+      },
+      // React Router never changes between our deploys, but inside main it
+      // was downloaded again after every one (main's hash changes with any
+      // page edit). As a chunk of its own it stays in the browser cache.
+      // React comes first so the router chunk can't take it along: the
+      // public pages use React but not the router.
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 2 },
+            { name: 'router', test: /[\\/]node_modules[\\/](react-router|react-router-dom|cookie|set-cookie-parser)[\\/]/, priority: 1 },
+          ],
+        },
       },
     },
     // the SSR build (only src/site/ssr.jsx) goes next to the sources, for

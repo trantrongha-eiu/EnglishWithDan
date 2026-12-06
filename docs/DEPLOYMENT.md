@@ -160,7 +160,9 @@ a diff or PR review.
    `.html` file alone doesn't need a bump, since Render/browsers already
    revalidate HTML aggressively. External URLs (Google Fonts, the cdnjs
    Font Awesome CDN) are deliberately left unversioned by us — they're
-   already versioned/cached by their own host.
+   already versioned/cached by their own host. (The student pages no longer
+   use cdnjs for Font Awesome: the /app build serves a subset from
+   /app/assets/fa/ — student-src/scripts/font-awesome.mjs.)
 
 ### Deleting a file from `frontend/` — Render keeps serving it
 

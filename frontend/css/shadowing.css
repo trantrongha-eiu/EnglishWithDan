@@ -267,7 +267,7 @@ body { background: var(--bg); }
   position: absolute; left: 10px; bottom: auto; top: clamp(56px, 16%, 72px); z-index: 3;
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
   border: 1px solid rgba(255, 255, 255, .35); border-radius: var(--radius-pill);
-  background: rgba(0, 0, 0, .62); color: #fff; font: 600 12px/1.2 inherit; font-family: inherit; cursor: pointer;
+  background: rgba(0, 0, 0, .62); color: #fff; font-family: inherit; cursor: pointer;
 }
 .sh-video > .sh-cc-btn:hover { background: rgba(0, 0, 0, .8); }
 .sh-video > .sh-cc-btn.off { opacity: .75; }

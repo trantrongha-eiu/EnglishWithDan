@@ -12,7 +12,7 @@ import { IS_ENTRANCE_EMBED } from './utils/entranceEmbed';
 
 import Dashboard from './pages/Dashboard';
 import Welcome from './pages/dashboard/Welcome';
-import BookView from './pages/dashboard/BookView';
+const BookView = lazy(() => import('./pages/dashboard/BookView'));
 const Practice = lazy(() => import('./pages/dashboard/Practice'));
 const Browse = lazy(() => import('./pages/dashboard/Browse'));
 const Lesson = lazy(() => import('./pages/dashboard/Lesson'));

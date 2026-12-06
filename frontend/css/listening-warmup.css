@@ -4,7 +4,7 @@
 .practice-card-btn-warmup {
   display: block; width: 100%;
   margin-top: 6px; padding: 6px 0;
-  font: 600 12px/1.4 inherit; font-family: inherit;
+  font-family: inherit;
   color: #c2410c; background: #fff7ed;
   border: 1.5px solid #fed7aa; border-radius: 7px;
   cursor: pointer;

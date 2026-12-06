@@ -24,7 +24,7 @@ test.afterAll(async () => { await new Promise((r) => server.close(r)); });
 
 // Where a sign-in sends people: a stub that says where it landed
 async function stubLanding(page) {
-  const landing = /^\/(dashboard\.html|parent\.html|app\/(?!assets\/)|admin\/(?!assets\/))/;
+  const landing = /^\/(parent\.html|app\/(?!assets\/)|admin\/(?!assets\/))/;
   await page.route((u) => u.host === `localhost:${PORT}` && landing.test(u.pathname), (r) => r.fulfill({ contentType: 'text/html', body: '<p id="landed">landed</p>' }));
 }
 const open = async (page, url, opts = {}) => {
@@ -41,7 +41,7 @@ test.describe('login', () => {
     await page.fill('#email', ' hv@example.com ');
     await page.fill('#password', 'secret123');
     await page.locator('.btn-login').click();
-    await page.waitForURL(/dashboard\.html/);
+    await page.waitForURL(/\/app\/dashboard/);
     expect(await page.evaluate(() => localStorage.getItem('token'))).toBe('tok-1');
     const sent = JSON.parse(log.find((l) => l.startsWith('POST /auth/login')).replace('POST /auth/login ', ''));
     expect(sent).toMatchObject({ email: 'hv@example.com', password: 'secret123' });
@@ -125,7 +125,7 @@ test.describe('login', () => {
 
   test('already signed in: straight to the dashboard', async ({ page }) => {
     await open(page, '/login.html', { user: STUDENT, noWait: true });
-    await page.waitForURL(/dashboard\.html/);
+    await page.waitForURL(/\/app\/dashboard/);
   });
 
   test('forgot password: email → code → new password', async ({ page }) => {
@@ -233,7 +233,7 @@ test('register: the Google button signs up, keeping next=', async ({ page }) => 
 
 test('register: already signed in → the dashboard', async ({ page }) => {
   await open(page, '/register.html', { user: STUDENT, noWait: true });
-  await page.waitForURL(/dashboard\.html/);
+  await page.waitForURL(/\/app\/dashboard/);
 });
 
 test.describe('verify email', () => {
@@ -243,7 +243,7 @@ test.describe('verify email', () => {
     await expect(page.locator('#ve-icon i')).toHaveClass(/fa-circle-check ve-ok/);
     expect(await page.evaluate(() => localStorage.getItem('token'))).toBe('tok-v');
     expect(log.find((l) => l.startsWith('POST /auth/verify-email'))).toContain('"token":"vt-1"');
-    await page.waitForURL(/dashboard\.html/);
+    await page.waitForURL(/\/app\/dashboard/);
   });
 
   test('a bad link explains, and the link can be sent again', async ({ page }) => {

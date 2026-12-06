@@ -79,7 +79,7 @@
 .rtp-dots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .rtp-dot {
   width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #e5e7eb; background: #fff; color: #6b7280;
-  font: 800 12px/1 inherit; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   transition: transform .12s, box-shadow .12s;
 }
 .rtp-dot:hover { transform: translateY(-1px); border-color: #fca5a5; }

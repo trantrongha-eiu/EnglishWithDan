@@ -165,7 +165,7 @@
 .et-writing-answer { flex: 1; min-width: 240px; display: flex; flex-direction: column; }
 .et-writing-textarea {
   width: 100%; flex: 1; min-height: 240px; resize: none; padding: var(--space-3);
-  border: 1px solid var(--border2); border-radius: var(--radius-sm); font: 15px/1.6 inherit;
+  border: 1px solid var(--border2); border-radius: var(--radius-sm);
   background: var(--surface); color: var(--text);
 }
 .et-word-count { font-size: var(--fs-caption); color: var(--text2); text-align: right; padding-top: 6px; }

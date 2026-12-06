@@ -33,11 +33,12 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="/css/tokens.css?v=307c2602bb" />
-  <link rel="stylesheet" href="/css/motion.css?v=cf232e2585" />
-  <link rel="stylesheet" href="/css/main.css?v=afaeccef16" />
-  <link rel="stylesheet" href="/css/index.css?v=64f31222e2">
+  <link rel="preload" href="/app/assets/fa/fa-solid-900.sub-61491b5430.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app/assets/fa/all-fea9e5c548.css">
+  <link rel="stylesheet" href="/app/assets/css/1a07d0003d/tokens.css" />
+  <link rel="stylesheet" href="/app/assets/css/6ba317d49b/motion.css" />
+  <link rel="stylesheet" href="/app/assets/css/456dc5ec63/main.css" />
+  <link rel="stylesheet" href="/app/assets/css/e27b3703b7/index.css">
   <!-- BUG-016: deferred only where a real dependency check confirmed it's
        safe — theme.js stays synchronous (sets data-theme before first
        paint to avoid a flash of the wrong theme); auth-service.js + auth.js
@@ -59,14 +60,15 @@
   <script src="/app/assets/js/6df389e09e/utils.js" defer></script>
   <!-- the floating Facebook / Zalo / back-to-top buttons (pages/home/Parts.jsx) -->
   <style>.float-btns{z-index:9999;flex-direction:column;align-items:center;gap:12px;width:56px;display:flex;position:fixed;bottom:28px;right:28px}.fb-float,.zalo-btn{border-radius:50%;flex-shrink:0;justify-content:center;align-items:center;width:56px;height:56px;text-decoration:none;transition:transform .2s,box-shadow .2s;display:flex;position:relative;overflow:visible}.fb-float{color:#fff;background:#0866ff;font-size:26px;box-shadow:0 4px 16px #0866ff73}.fb-float:hover{transform:scale(1.1);box-shadow:0 4px 28px #0866ffb3}.zalo-btn{box-shadow:0 4px 16px #0068ff73}.zalo-btn:hover{transform:scale(1.1);box-shadow:0 4px 28px #0068ffb3}.zalo-btn img{object-fit:cover;border-radius:50%;width:56px;height:56px;display:block}.float-label,.zalo-btn-label{color:#fff;white-space:nowrap;opacity:0;pointer-events:none;border-radius:10px;padding:3px 10px;font-size:11px;font-weight:700;transition:opacity .2s,transform .2s;position:absolute;top:50%;right:calc(100% + 10px);transform:translateY(-50%)translate(4px)}.float-label{background:#0866ff}.zalo-btn-label{background:#0068ff}.fb-float:hover .float-label,.zalo-btn:hover .zalo-btn-label{opacity:1;transform:translateY(-50%)translate(0)}.scroll-top-btn{color:#374151;cursor:pointer;background:#fff;border:2px solid #e5e7eb;border-radius:50%;flex-shrink:0;justify-content:center;align-items:center;width:56px;height:56px;font-size:18px;transition:transform .2s,box-shadow .2s,color .2s,border-color .2s;display:none;box-shadow:0 4px 16px #0000001f}.scroll-top-btn:hover{color:#6366f1;border-color:#6366f1;transform:scale(1.1);box-shadow:0 4px 28px #6366f14d}.scroll-top-btn.visible{display:flex}[data-theme=dark] .scroll-top-btn{color:#d1d5db;background:#1f2937;border-color:#374151}[data-theme=dark] .scroll-top-btn:hover{color:#818cf8;border-color:#818cf8}@media (width<=600px){.float-btns{width:48px;bottom:18px;right:16px}.fb-float,.zalo-btn,.scroll-top-btn{width:48px;height:48px}.fb-float{font-size:22px}.scroll-top-btn{font-size:16px}.zalo-btn img{width:48px;height:48px}}</style>
-  <script type="module" crossorigin src="/app/assets/site-index-CvV0NAiz.js"></script>
-  <link rel="modulepreload" crossorigin href="/app/assets/jsx-runtime-DyZJNswf.js">
-  <link rel="modulepreload" crossorigin href="/app/assets/client-DzomEciA.js">
-  <link rel="modulepreload" crossorigin href="/app/assets/boot-BSDAz29n.js">
+  <script type="module" crossorigin src="/app/assets/site-index-Dr1vOYUN.js"></script>
+  <link rel="modulepreload" crossorigin href="/app/assets/rolldown-runtime-WkwZ5CU-.js">
+  <link rel="modulepreload" crossorigin href="/app/assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="/app/assets/react-D30i__oY.js">
+  <link rel="modulepreload" crossorigin href="/app/assets/boot-CYqyTpCi.js">
   <link rel="modulepreload" crossorigin href="/app/assets/shell-D7a_-o5E.js">
-  <link rel="modulepreload" crossorigin href="/app/assets/Footer-CUjFjXig.js">
-  <link rel="modulepreload" crossorigin href="/app/assets/ConsultModal-Tz-0047U.js">
-  <link rel="modulepreload" crossorigin href="/app/assets/courses-B34m5GVm.js">
+  <link rel="modulepreload" crossorigin href="/app/assets/Footer-CKtJTJj2.js">
+  <link rel="modulepreload" crossorigin href="/app/assets/ConsultModal-XumRUIw0.js">
+  <link rel="modulepreload" crossorigin href="/app/assets/courses-B7xe8hSf.js">
   <link rel="stylesheet" crossorigin href="/app/assets/ConsultModal-Dgc38A-m.css">
 </head>
 
