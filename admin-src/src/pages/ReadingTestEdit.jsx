@@ -17,6 +17,9 @@ export default function ReadingTestEdit() {
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  // The test didn't load: the form is blank, and saving it would wipe the
+  // real test (its 3 pinned passages → [] = random). Saving is off.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [form, setForm] = useState({ name: '', seriesName: '', testNumber: 1, isActive: true });
   // Passage picker for a FIXED test — one choice per category. Left blank
   // (all three empty) means "random" (readingService.startTest()'s
@@ -56,14 +59,15 @@ export default function ReadingTestEdit() {
             setPicks({ passage1: t.passageIds[0], passage2: t.passageIds[1], passage3: t.passageIds[2] });
           }
         }
-        else toast('Không tìm thấy bộ đề', 'error');
+        else { setLoadFailed(true); toast('Không tìm thấy bộ đề', 'error'); }
       })
-      .catch(() => toast('Không tải được bộ đề', 'error'))
+      .catch(() => { setLoadFailed(true); toast('Không tải được bộ đề', 'error'); })
       .finally(() => setLoading(false));
   }, [id]);
 
   async function save(e) {
     e.preventDefault();
+    if (loadFailed) { toast('Bộ đề chưa tải được — tải lại trang rồi sửa.', 'error'); return; }
     if (!form.name.trim()) { toast('Vui lòng nhập tên bộ đề', 'error'); return; }
     const pickedCount = Object.values(picks).filter(Boolean).length;
     if (pickedCount > 0 && pickedCount < 3) {
@@ -76,9 +80,10 @@ export default function ReadingTestEdit() {
       if (isNew) await apiFetch('/admin/tests', { method: 'POST', body: JSON.stringify(body) });
       else await apiFetch(`/admin/tests/${id}`, { method: 'PUT', body: JSON.stringify(body) });
       toast(isNew ? 'Đã tạo bộ đề' : 'Đã cập nhật bộ đề');
+      // Stays "Đang lưu..." until the page leaves: a second click in these
+      // 600 ms created the same new test twice.
       setTimeout(() => goBack(), 600);
-    } catch (err) { toast(err.message, 'error'); }
-    finally { setSaving(false); }
+    } catch (err) { toast(err.message, 'error'); setSaving(false); }
   }
 
   if (loading) return <div style={{ padding: 48, textAlign: 'center', color: 'var(--text3)' }}>Đang tải...</div>;
@@ -129,7 +134,9 @@ export default function ReadingTestEdit() {
                     <option value={picks[cat]}>⚠️ Bài đang chọn (không có trong danh sách Actual Test {cat.replace('passage', 'P')})</option>
                   )}
                   {passagesByCat[cat].map(p => (
-                    <option key={p._id} value={p._id}>{p.title}{p.tags?.length ? ` · ${p.tags.join(', ')}` : ''}</option>
+                    // A hidden passage can be picked, but the test then stops
+                    // starting for students (it drops out of their list).
+                    <option key={p._id} value={p._id}>{p.isActive === false ? '🙈 (đang ẩn) ' : ''}{p.title}{p.tags?.length ? ` · ${p.tags.join(', ')}` : ''}</option>
                   ))}
                 </select>
               </div>
@@ -138,7 +145,7 @@ export default function ReadingTestEdit() {
 
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 8, borderTop: '1px solid var(--border)' }}>
             <button type="button" className="btn btn-ghost" onClick={() => goBack()}>Huỷ</button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu...' : 'Lưu'}</button>
+            <button type="submit" className="btn btn-primary" disabled={saving || loadFailed}>{saving ? 'Đang lưu...' : 'Lưu'}</button>
           </div>
         </form>
       </div>

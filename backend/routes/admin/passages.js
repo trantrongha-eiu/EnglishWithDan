@@ -2,6 +2,7 @@
 // Extracted from backend/routes/admin.js — Passages + Reading Tests + Listening Tests dropdown sections.
 
 const express    = require('express');
+const mongoose   = require('mongoose');
 const SearchMatch = require('../../utils/searchMatch');
 const auth       = require('../../middleware/auth');
 const { isImageDataUri } = require('../../utils/validation');
@@ -14,6 +15,15 @@ const readingController = require('../../controllers/reading.controller');
 
 const router = express.Router();
 
+// /passages/:id and /tests/:id — a malformed id made Mongoose throw a
+// CastError: a 500 (and, for "xoá vĩnh viễn", the raw cast message).
+router.param('id', (req, res, next, id) => (
+  mongoose.isValidObjectId(id) ? next() : res.status(404).json({ success: false, message: 'Không tìm thấy' })
+));
+
+// ?category[$ne]=… arrives as an object — only plain text is a filter value.
+const qText = (v) => (typeof v === 'string' ? v : '');
+
 // ══════════════════════════════════════════════════
 // PASSAGES
 // ══════════════════════════════════════════════════
@@ -23,22 +33,26 @@ const router = express.Router();
 // admin is looking at, even the ones past the current page.
 function buildPassageFilter({ category, search, difficulty }) {
   const filter = {};
-  if (category)   filter.category   = category;
-  if (difficulty) filter.difficulty = difficulty;
-  if (search)     Object.assign(filter, SearchMatch.mongoFilter(String(search), ['title']) || {});
+  if (qText(category))   filter.category   = qText(category);
+  if (qText(difficulty)) filter.difficulty = qText(difficulty);
+  if (qText(search))     Object.assign(filter, SearchMatch.mongoFilter(qText(search), ['title']) || {});
   return filter;
 }
 
 router.get('/passages', auth, teacherOnly, async (req, res) => {
   try {
-    const { category, search, difficulty, page = 1, limit = 20 } = req.query;
+    const { category, search, difficulty } = req.query;
+    // ?page=abc / ?limit=0 reached $skip/$limit as NaN / 0 → aggregate error.
+    // 2000: the Full đề editor loads a whole category for its picker.
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 2000);
     const filter = buildPassageFilter({ category, search, difficulty });
     const [passages, total] = await Promise.all([
       Passage.aggregate([
         { $match: filter },
         { $sort: { createdAt: -1 } },
-        { $skip: (Number(page) - 1) * Number(limit) },
-        { $limit: Number(limit) },
+        { $skip: (page - 1) * limit },
+        { $limit: limit },
         { $project: {
           title: 1, category: 1, difficulty: 1, tags: 1, isActive: 1, isActualTest: 1, questionRange: 1, createdAt: 1,
           // questionGroups when present, else the legacy flat questions[] —
@@ -200,7 +214,8 @@ router.put('/passages/:id', auth, teacherOnly, async (req, res) => {
 
 router.delete('/passages/:id', auth, teacherOnly, async (req, res) => {
   try {
-    await Passage.findByIdAndUpdate(req.params.id, { isActive: false });
+    const passage = await Passage.findByIdAndUpdate(req.params.id, { isActive: false });
+    if (!passage) return res.status(404).json({ success: false, message: 'Không tìm thấy bài đọc' });
     res.json({ success: true, message: 'Đã ẩn bài đọc' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -261,8 +276,19 @@ router.put('/tests/bulk-active', auth, teacherOnly, async (req, res) => {
   }
 });
 
+// passageIds: [] (random test) or exactly 3 passage ids (P1, P2, P3). One or
+// two used to save fine and quietly turn the test into a random one.
+function badPassageIds(v) {
+  if (v === undefined) return null;
+  if (!Array.isArray(v) || (v.length !== 0 && v.length !== 3)) return 'Chọn đủ 3 passage cho bộ đề cố định, hoặc để trống cả 3.';
+  if (!v.every(id => mongoose.isValidObjectId(id))) return 'Passage không hợp lệ';
+  return null;
+}
+
 router.post('/tests', auth, teacherOnly, async (req, res) => {
   try {
+    const bad = badPassageIds(req.body.passageIds);
+    if (bad) return res.status(400).json({ success: false, message: bad });
     const test = new ReadingTest(req.body);
     await test.save();
     res.status(201).json({ success: true, test });
@@ -283,7 +309,9 @@ router.get('/tests/:id', auth, teacherOnly, async (req, res) => {
 
 router.put('/tests/:id', auth, teacherOnly, async (req, res) => {
   try {
-    const test = await ReadingTest.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
+    const bad = badPassageIds(req.body.passageIds);
+    if (bad) return res.status(400).json({ success: false, message: bad });
+    const test = await ReadingTest.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
     if (!test) return res.status(404).json({ success: false, message: 'Không tìm thấy' });
     res.json({ success: true, test });
   } catch (err) {
@@ -293,7 +321,8 @@ router.put('/tests/:id', auth, teacherOnly, async (req, res) => {
 
 router.delete('/tests/:id', auth, teacherOnly, async (req, res) => {
   try {
-    await ReadingTest.findByIdAndUpdate(req.params.id, { isActive: false });
+    const test = await ReadingTest.findByIdAndUpdate(req.params.id, { isActive: false });
+    if (!test) return res.status(404).json({ success: false, message: 'Không tìm thấy bộ đề' });
     res.json({ success: true, message: 'Đã ẩn bộ đề' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

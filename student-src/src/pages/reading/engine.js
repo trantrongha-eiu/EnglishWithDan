@@ -271,8 +271,8 @@ function _applyRetryHighlights(saved, { passage = true, questions = true } = {})
 // uses. Still shown as a count-UP stopwatch (unchanged UI) rather than a
 // new countdown widget — the enforcement is what makes this exam-condition
 // timing, not which direction the display counts.
-function _startPracticeTimer(totalQ, limitSec) {
-  _practiceStartTime = Date.now();
+function _startPracticeTimer(totalQ, limitSec, startedAt = null) {
+  _practiceStartTime = startedAt || Date.now();
   _practiceElapsedSec = 0;
   _clearPracticeTimer();
 
@@ -492,7 +492,7 @@ async function init() {
   const partsParam     = window.RouteParams ? window.RouteParams.examParts(READING_PARTS.count) : null;
 
   if (reviewId) {
-    hReplace({ screen: 'review', reviewId }, '', `?review=${reviewId}`);
+    hReplace({ screen: 'review', reviewId }, '', `?review=${encodeURIComponent(reviewId)}`);
     await loadReview(reviewId);
     return;
   }
@@ -550,7 +550,7 @@ async function init() {
     }
   } else if (passageIdParam) {
     // Shareable practice link: build a list entry first so Back works
-    hReplace({ screen: 'list', mode: 'single', category: categoryParam }, '', `?mode=single&category=${categoryParam}`);
+    hReplace({ screen: 'list', mode: 'single', category: categoryParam }, '', `?mode=single&category=${encodeURIComponent(categoryParam)}`);
     store.set({ category: categoryParam });
     setReadingMode('lele', false);
     // No ?category= (homework links, /reading/practice/:id) is fine —
@@ -984,6 +984,7 @@ function savePracticeToStorage() {
       mode:          _retryState.mode,
       simAttemptId:  _retryState.simAttemptId,
       simDurationSec: _retryState.simDurationSec,
+      simStartedAt:   _retryState.simStartedAt,
       savedAt:   Date.now()
     }));
   } catch { /* quota – ignore */ }
@@ -1011,14 +1012,14 @@ async function resumePractice() {
   store.set({ practiceResume: null });
   showVocabToast('Đang tải bài...', 'info');
   try {
-    const res = await apiFetch(`/api/reading/practice/by-id/${data.passageId}`);
+    const res = await apiFetch(`/api/reading/practice/by-id/${encodeURIComponent(data.passageId)}`);
     if (!res.success || !res.passage) { showVocabToast('Không thể tiếp tục bài cũ', 'error'); return; }
     hPush(
       { screen: 'practice', passageId: data.passageId, category: data.category, exam: data.mode || 'practice' },
       '',
-      `?passageId=${data.passageId}&category=${encodeURIComponent(data.category)}&exam=${data.mode || 'practice'}`
+      `?passageId=${encodeURIComponent(data.passageId)}&category=${encodeURIComponent(data.category)}&exam=${data.mode || 'practice'}`
     );
-    _enterPracticeScreen(res.passage, data.category, data.passageId, data.mode || 'practice', data.simAttemptId || null, data.simDurationSec || null);
+    _enterPracticeScreen(res.passage, data.category, data.passageId, data.mode || 'practice', data.simAttemptId || null, data.simDurationSec || null, data.simStartedAt || null);
     const savedAnswers = data.answers || {};
     if (Object.keys(savedAnswers).length > 0) {
       state.answers = savedAnswers;
@@ -1126,7 +1127,7 @@ async function startPractice(passageId, category, _silent = false, mode = null, 
   store.set({ loadingPassageId: String(passageId) });
 
   try {
-    const res = await apiFetch(`/api/reading/practice/by-id/${passageId}`);
+    const res = await apiFetch(`/api/reading/practice/by-id/${encodeURIComponent(passageId)}`);
     if (!res.success || !res.passage) { showVocabToast('Không tải được bài luyện tập'); return; }
 
     const realCategory = _rdPassageCategory(res.passage, category);
@@ -1162,7 +1163,7 @@ async function startPractice(passageId, category, _silent = false, mode = null, 
       }
     }
 
-    const practiceUrl = `?passageId=${passageId}&category=${encodeURIComponent(category)}&exam=${mode}`;
+    const practiceUrl = `?passageId=${encodeURIComponent(passageId)}&category=${encodeURIComponent(category)}&exam=${mode}`;
     const practiceSt  = { screen: 'practice', passageId, category, exam: mode };
     if (!_silent) hPush(practiceSt, '', practiceUrl);
     else hReplace(practiceSt, '', practiceUrl);
@@ -1180,7 +1181,9 @@ async function startPractice(passageId, category, _silent = false, mode = null, 
   }
 }
 
-function _enterPracticeScreen(passage, category, passageId, mode = 'practice', simAttemptId = null, simDurationSec = null) {
+// simStartedAt: a resumed Test Simulation keeps its own start — a reload
+// used to hand it a fresh 20 minutes.
+function _enterPracticeScreen(passage, category, passageId, mode = 'practice', simAttemptId = null, simDurationSec = null, simStartedAt = null) {
   _practiceMode = true;
   // Stop any running exam timer to prevent practice answers contaminating exam localStorage
   if (state.timer && state.attemptId && !state.submitted) {
@@ -1219,6 +1222,7 @@ function _enterPracticeScreen(passage, category, passageId, mode = 'practice', s
     mode,
     simAttemptId,
     simDurationSec,
+    simStartedAt: mode === 'simulation' ? (Number(simStartedAt) || Date.now()) : null,
   };
 
   state.passages = [cleanPassage];
@@ -1288,7 +1292,7 @@ function _enterPracticeScreen(passage, category, passageId, mode = 'practice', s
 
   // Start stopwatch + progress HUD (practice mode only)
   const totalQ = getAllQuestionsFromPassage(cleanPassage).length;
-  _startPracticeTimer(totalQ, mode === 'simulation' ? simDurationSec : null);
+  _startPracticeTimer(totalQ, mode === 'simulation' ? simDurationSec : null, _retryState.simStartedAt);
 
   // Save initial state immediately and guard against accidental navigation
   savePracticeToStorage();
@@ -2736,13 +2740,20 @@ function jumpToQuestion(qNum) {
 /* ══════════════════════════════════════════════════════════════════════
    TIMER
 ══════════════════════════════════════════════════════════════════════ */
+// Counted down to a fixed end time, not one second per tick: a tab in the
+// background or a locked phone gets few or no ticks, so the clock stood
+// still while the student was away — the backup kept the time left, and
+// a 60-minute test could run for hours, past the 2-hour sweep that closes
+// open attempts.
 function startTimer() {
   clearInterval(state.timer);
+  const deadline = Date.now() + Math.max(0, state.secondsLeft) * 1000;
+  let lastSave = Date.now();
   updateTimerDisplay();
   state.timer = setInterval(() => {
-    state.secondsLeft--;
+    state.secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     updateTimerDisplay();
-    if (state.secondsLeft % 10 === 0) saveExamToStorage(); // save every 10s, not every second
+    if (Date.now() - lastSave >= 10000) { lastSave = Date.now(); saveExamToStorage(); } // every 10 s, not every second
     if (state.secondsLeft <= 0) {
       clearInterval(state.timer);
       submitExam();
@@ -2796,6 +2807,9 @@ function continueToWritingFromMock() {
 }
 
 async function submitExam() {
+  // Time ran out while "Hoàn thành" was being clicked: one hand-in only
+  // ("Nộp lại" after an error clears the flag first — _rdResubmitExam).
+  if (state.submitted) return;
   closeModal('modal-submit');
   clearInterval(state.timer);
   state.submitted = true;
@@ -2835,7 +2849,7 @@ async function submitExam() {
     });
     clearTimeout(submitTimeout);
     hideOverlay();
-    if (!res.success) { showVocabToast('Lỗi nộp bài: ' + res.message); return; }
+    if (!res.success) { state.submitted = false; showVocabToast('Lỗi nộp bài: ' + res.message); return; }
     if (state.mode === 'simulation' && window.ExamProctor) window.ExamProctor.stop();
     clearExamStorage();
     _testsCache = null; dropPrefetched(TESTS_PATH); // force a fresh /api/reading/tests fetch next time so the new lastAttempt badge isn't stale
@@ -2851,7 +2865,7 @@ async function submitExam() {
     // graded. Try to recover the real result first (mirrors listening.html).
     if (state.attemptId) {
       try {
-        const rec = await apiFetch(`/api/reading/attempt/${state.attemptId}/review`, { skipAuthRedirect: true });
+        const rec = await apiFetch(`/api/reading/attempt/${encodeURIComponent(state.attemptId)}/review`, { skipAuthRedirect: true });
         if (rec.success && rec.attempt && rec.attempt.bandScore != null) {
           clearExamStorage();
           _testsCache = null; dropPrefetched(TESTS_PATH);
@@ -3081,11 +3095,11 @@ function _rdOpenReviewOrJump() {
 // Resolves true once the review is on screen, false if it failed to load.
 async function loadReview(attemptId) {
   try {
-    const res = await apiFetch(`/api/reading/attempt/${attemptId}/review`);
+    const res = await apiFetch(`/api/reading/attempt/${encodeURIComponent(attemptId)}/review`);
     if (!res.success) { showVocabToast('Không tải được bài review'); return false; }
     // Push URL để có thể bookmark/share link review
     if (!location.search.includes(`review=${attemptId}`)) {
-      hPush({ screen: 'review', reviewId: attemptId }, '', `?review=${attemptId}`);
+      hPush({ screen: 'review', reviewId: attemptId }, '', `?review=${encodeURIComponent(attemptId)}`);
     }
     renderReview(res.attempt, res.answerKeyWithheld);
     return true;
@@ -3133,7 +3147,7 @@ async function _mountInlineReviews(attemptType, attemptId, allQuestions, contain
   // state.inlineReviewCtx with A's mistake data while the DOM shows B.
   const token = ++_mountInlineReviewsToken;
   try {
-    const res = await apiFetch(`/api/review/by-attempt/${attemptType}/${attemptId}`);
+    const res = await apiFetch(`/api/review/by-attempt/${attemptType}/${encodeURIComponent(attemptId)}`);
     if (token !== _mountInlineReviewsToken) return;
     const review = res.review;
     if (!review) { state.inlineReviewCtx = null; window.ReviewInline.setContext(null); return; }
@@ -3631,7 +3645,7 @@ async function _doSubmitRetry() {
   // for them (they're not backend-stripped, so correctMap is never empty).
   if (_retryState.isPractice && _retryState.practicePassageId && !Object.keys(correctMap || {}).length) {
     try {
-      const keyRes = await apiFetch(`/api/reading/practice/answer-key/${_retryState.practicePassageId}`);
+      const keyRes = await apiFetch(`/api/reading/practice/answer-key/${encodeURIComponent(_retryState.practicePassageId)}`);
       if (keyRes.success && keyRes.answerKey) {
         correctMap = {};
         Object.entries(keyRes.answerKey).forEach(([qNum, v]) => { correctMap[qNum] = v.correctAnswer; });
@@ -3790,29 +3804,37 @@ async function _doSubmitRetry() {
     const submittedRetryState = _retryState;
     const draftHlKey = _retryHlStorageKey(_retryState.practicePassageId);
     const sentHl = _collectRetryHighlights();
-    apiFetch('/api/reading/practice/save', {
-      method: 'POST',
-      body: JSON.stringify({
-        clientKey:    _retryState.clientKey,
-        passageId:    _retryState.practicePassageId,
-        passageTitle: passage.title || '',
-        category:     _retryState.practiceCategory || '',
-        answers:      Object.entries(retryReviewMap).map(([qNum, r]) => ({
-          questionNumber: Number(qNum),
-          userAnswer:     r.userAnswer    || '',
-          correctAnswer:  r.correctAnswer || '',
-          isCorrect:      !!r.isCorrect
-        })),
-        correctCount: correct,
-        wrongCount:   wrong,
-        skippedCount: skipped,
-        timeTaken:    elapsed,
-        // Test Simulation only — undefined for Practice, so the backend
-        // takes the exact same plain-insert path it always has.
-        attemptId: _retryState.mode === 'simulation' ? _retryState.simAttemptId : undefined,
-        highlights: sentHl,
-      })
-    }).then(res => {
+    // A dropped connection / server hiccup used to lose the result (one try,
+    // then "chụp màn hình"). Retried a few times — safe, the clientKey makes
+    // a repeat return the row already saved. A 4xx is an answer, not a hiccup.
+    const saveBody = JSON.stringify({
+      clientKey:    _retryState.clientKey,
+      passageId:    _retryState.practicePassageId,
+      passageTitle: passage.title || '',
+      category:     _retryState.practiceCategory || '',
+      answers:      Object.entries(retryReviewMap).map(([qNum, r]) => ({
+        questionNumber: Number(qNum),
+        userAnswer:     r.userAnswer    || '',
+        correctAnswer:  r.correctAnswer || '',
+        isCorrect:      !!r.isCorrect
+      })),
+      correctCount: correct,
+      wrongCount:   wrong,
+      skippedCount: skipped,
+      timeTaken:    elapsed,
+      // Test Simulation only — undefined for Practice, so the backend
+      // takes the exact same plain-insert path it always has.
+      attemptId: _retryState.mode === 'simulation' ? _retryState.simAttemptId : undefined,
+      highlights: sentHl,
+    });
+    const SAVE_RETRY_MS = [2000, 5000, 10000];
+    const trySave = (n) => apiFetch('/api/reading/practice/save', { method: 'POST', body: saveBody })
+      .catch(e => {
+        const transient = !e || !e.status || e.status >= 500;
+        if (!transient || n >= SAVE_RETRY_MS.length) throw Object.assign(e || new Error('save failed'), { _tries: n });
+        return new Promise(r => setTimeout(r, SAVE_RETRY_MS[n])).then(() => trySave(n + 1));
+      });
+    trySave(0).then(res => {
       if (!res || !res.attemptId) return;
       submittedRetryState.savedAttemptId = res.attemptId;
       if (_retryState === submittedRetryState) {
@@ -3825,8 +3847,12 @@ async function _doSubmitRetry() {
         // highlights by now, so leave it alone.
         window.HighlightStore.writeLocal(_retryAttemptHlStorageKey(res.attemptId), sentHl);
       }
-    }).catch(() => {
-      showVocabToast('Không thể lưu kết quả lên server. Vui lòng chụp màn hình lưu lại.', 'error');
+    }).catch(e => {
+      // A Simulation run answered 409 on a RETRY: the earlier try did land
+      // (the run is no longer open) — nothing was lost.
+      if (e && e.status === 409 && e._tries > 0) return;
+      const msg = e && e.status && e.status < 500 && e.body && e.body.message;
+      showVocabToast(msg || 'Không thể lưu kết quả lên server. Vui lòng chụp màn hình lưu lại.', 'error', 6000);
     });
   }
 
@@ -3961,7 +3987,7 @@ async function loadPracticeReview(attemptId) {
   closeModal('modal-history');
   showVocabToast('Đang tải bài...', 'info');
   try {
-    const res = await apiFetch(`/api/reading/practice/history/${attemptId}`);
+    const res = await apiFetch(`/api/reading/practice/history/${encodeURIComponent(attemptId)}`);
     if (!res.success || !res.passage) { showVocabToast('Không tải được bài', 'error'); return; }
     const { attempt, passage } = res;
 
@@ -3973,7 +3999,7 @@ async function loadPracticeReview(attemptId) {
     // renders with their answers + score but no correct-answer hints.
     const keyMap = {};
     try {
-      const keyRes = await apiFetch(`/api/reading/practice/answer-key/${attempt.passageId}`);
+      const keyRes = await apiFetch(`/api/reading/practice/answer-key/${encodeURIComponent(attempt.passageId)}`);
       if (keyRes && keyRes.success && keyRes.answerKey) {
         Object.entries(keyRes.answerKey).forEach(([qNum, v]) => { keyMap[qNum] = v; });
       }
@@ -4501,7 +4527,7 @@ function _fallbackCopyReading(url) {
 }
 function copyRdPracticeLink(passageId, category) {
   const base = location.origin + location.pathname.split('?')[0];
-  const url = `${base}?passageId=${passageId}&category=${category}`;
+  const url = `${base}?passageId=${encodeURIComponent(passageId)}&category=${encodeURIComponent(category)}`;
   if (navigator.clipboard) {
     navigator.clipboard.writeText(url)
       .then(() => showVocabToast('Đã sao chép link bài này!', 'success'))

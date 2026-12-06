@@ -75,7 +75,8 @@ export default function ReadingTests() {
   }
 
   function copyLink(id) {
-    const url = `${FRONTEND_URL}/reading.html?testId=${id}`;
+    // The React page itself — reading.html is gone (only a redirect stub).
+    const url = `${FRONTEND_URL}/app/reading?testId=${id}`;
     navigator.clipboard.writeText(url)
       .then(() => toast('Đã copy link chia sẻ ✓'))
       .catch(() => toast(`Link: ${url}`, 'error'));

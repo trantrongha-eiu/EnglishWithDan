@@ -13,6 +13,11 @@ function guard(logTag, handler) {
     try {
       await handler(req, res);
     } catch (err) {
+      // An expected error from the service (e.g. NotFoundError) says what
+      // went wrong — only a real crash is the generic 500.
+      if (err && err.isOperational && err.statusCode) {
+        return res.status(err.statusCode).json({ success: false, message: err.message });
+      }
       if (logTag) console.error(logTag, err); else console.error(err);
       res.status(500).json({ success: false, message: 'Lỗi server' });
     }
@@ -121,7 +126,7 @@ exports.getPassageAnswerKey = guard(null, async (req, res) => {
 });
 
 exports.savePractice = guard('[Reading practice save]', async (req, res) => {
-  const { passageId, answers } = req.body;
+  const { passageId, answers } = req.body || {};
   if (!passageId || !Array.isArray(answers)) {
     return res.status(400).json({ success: false, message: 'Thiếu dữ liệu' });
   }

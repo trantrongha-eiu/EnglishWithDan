@@ -25,11 +25,16 @@ const { toCardThumbnail } = require('../utils/cardThumbnail');
 const { normalizeParts, partsFilter, scaledCorrect } = require('../utils/partSelection');
 const { questionTypesOf } = require('../utils/questionTypes');
 const { createTtlCache } = require('../utils/ttlCache');
+const { NotFoundError } = require('../errors/AppError');
 
 const practiceListCache = createTtlCache(60 * 1000);
 // Full đề cards: the same for every student (lastAttempt is added per user)
 const testListCache = createTtlCache(60 * 1000);
 const { isFlameRole } = require('../constants/shop');
+
+// Ids from the URL/body: a malformed one made Mongoose throw a CastError,
+// which every route turned into a 500 instead of a "not found".
+const isId = (v) => mongoose.isValidObjectId(v);
 
 // Mongoose `.select()` string that strips a passage's answer key
 // (correctAnswer + explanation, on both the modern questionGroups shape
@@ -122,6 +127,19 @@ function gradeMultiAnswerGroup(rawUser, rawCorrect) {
     const userArr = JSON.parse(rawUser || '[]').map(s => String(s).toUpperCase().trim());
     return userArr.includes((rawCorrect || '').toUpperCase().trim());
   } catch { return false; }
+}
+
+// One answer from the body: text (a multi-answer pick is a JSON array
+// string) or a number — anything else counts as unanswered. Capped: the
+// longest real answer is a few words or a short JSON array.
+function answerText(v) {
+  if (typeof v === 'string') return v.slice(0, 500);
+  if (typeof v === 'number' && Number.isFinite(v)) return String(v);
+  return '';
+}
+
+function shortText(v) {
+  return typeof v === 'string' ? v.slice(0, 300) : '';
 }
 
 // Shared by submitTest() and savePractice() — grades every question group
@@ -239,9 +257,12 @@ async function listTestsForUser(userId) {
 
 // rawParts: passage numbers (1–3) to do — "Chọn phần làm". Absent/all =
 // the whole test. 20 minutes per passage (1 → 20', 2 → 40', 3 → 60').
-async function startTest(testId, userId, mode = 'practice', rawParts = null) {
+async function startTest(testId, userId, rawMode = 'practice', rawParts = null) {
+  // Anything else failed the attempt's mode enum on save → 500.
+  const mode = rawMode === 'simulation' ? 'simulation' : 'practice';
   const parts = normalizeParts(rawParts, 3);
   if (mode === 'simulation') await examSimulationService.assertNotOnCooldown(userId);
+  if (!isId(testId)) return { status: 'not_found' };
 
   const test = await ReadingTest.findById(testId);
   if (!test) return { status: 'not_found' };
@@ -329,7 +350,18 @@ async function startTest(testId, userId, mode = 'practice', rawParts = null) {
 // given so far (graded, so the teacher sees the score), but leave it
 // 'disqualified' with no streak/badge/review side effects. One time only —
 // see proctorPolicy.disqualifiedAnswerFilter.
-async function submitTest(attemptId, answers, user, { disqualified = false } = {}) {
+async function submitTest(attemptId, rawAnswers, user, { disqualified = false } = {}) {
+  if (!isId(attemptId)) return null;
+  // { [questionNumber]: text } only. An object / array value reached the
+  // String answer field and failed the grading write AFTER the claim below
+  // — the attempt was left 'completed' with no score.
+  const answers = {};
+  if (rawAnswers && typeof rawAnswers === 'object' && !Array.isArray(rawAnswers)) {
+    for (const [k, v] of Object.entries(rawAnswers)) {
+      const text = answerText(v);
+      if (text) answers[k] = text;
+    }
+  }
   // Atomically claim this attempt (status: 'in-progress' -> 'completed')
   // before doing any grading work, instead of a plain findOne() followed
   // later by attempt.save() — the read-then-write gap let two concurrent
@@ -344,7 +376,12 @@ async function submitTest(attemptId, answers, user, { disqualified = false } = {
   const attempt = await TestAttempt.findOneAndUpdate(
     disqualified
       ? { _id: attemptId, userId: user._id, ...disqualifiedAnswerFilter() }
-      : { _id: attemptId, userId: user._id, status: 'in-progress' },
+      // 'timeout' = the 2-hour sweep (cron/attemptTimeoutSweep) closed a row
+      // still open in its tab (a phone locked mid-test, a tab left in the
+      // background) — it must hand in, not 404 on every retry while the
+      // local backup keeps offering the same attempt back. Once in it is
+      // 'completed', so it still goes in only once; 'disqualified' stays out.
+      : { _id: attemptId, userId: user._id, status: { $in: ['in-progress', 'timeout'] } },
     disqualified
       ? { status: 'disqualified', 'proctor.answersSavedAt': new Date() }
       : { status: 'completed' },
@@ -441,6 +478,7 @@ async function submitTest(attemptId, answers, user, { disqualified = false } = {
 // userId === null means "don't scope by owner" — the teacher/admin
 // mock-test-monitor review deep link (see the controller's comment).
 async function getAttemptReview(attemptId, userId) {
+  if (!isId(attemptId)) return null;
   // Staff (userId null) can also open a voided attempt whose answers were
   // saved on disqualification.
   const status = userId ? 'completed' : { $in: ['completed', 'disqualified'] };
@@ -555,6 +593,7 @@ async function listPracticePassages(category, userId, limit = 0) {
 }
 
 async function getPracticePassageById(id) {
+  if (!isId(id)) return null;
   // Same field-stripping as startTest()'s safeFields — this is the
   // pre-submission fetch (starting or resuming an in-progress practice
   // attempt, see reading-v2.js's startPractice()/resumePractice()), never
@@ -575,6 +614,7 @@ async function getPracticePassageById(id) {
 // from the moment practice started — closing the "read the Network tab
 // before answering" gap without changing the review UX at all.
 async function getPassageAnswerKey(id) {
+  if (!isId(id)) return null;
   const passage = await Passage.findOne({ _id: id, isActive: true })
     .select('questionGroups.questions.questionNumber questionGroups.questions.correctAnswer questionGroups.questions.explanation questions.questionNumber questions.correctAnswer questions.explanation')
     .lean();
@@ -605,11 +645,12 @@ async function getPassageAnswerKey(id) {
 // (no attemptId in the body) behaves exactly as it always has.
 async function startPracticeSimulation(passageId, passageTitle, category, userId) {
   await examSimulationService.assertNotOnCooldown(userId);
+  if (!isId(passageId)) return { status: 'not_found' };
   const passage = await Passage.findOne({ _id: passageId, isActive: true }).select('_id').lean();
   if (!passage) return { status: 'not_found' };
 
   const attempt = await ReadingPracticeAttempt.create({
-    userId, passageId, passageTitle: passageTitle || '', category: category || '',
+    userId, passageId, passageTitle: shortText(passageTitle), category: shortText(category),
     status: 'in-progress', mode: 'simulation',
     startTime: new Date(), duration: examSimulationService.READING_PRACTICE_DURATION_SEC,
   });
@@ -617,8 +658,19 @@ async function startPracticeSimulation(passageId, passageTitle, category, userId
 }
 
 async function savePractice(body, userId) {
-  const { passageId, passageTitle, category, answers, timeTaken } = body;
-  const clientKey = typeof body.clientKey === 'string' && body.clientKey ? body.clientKey : null;
+  const { passageId } = body;
+  // Junk in the body (null rows, objects as answers, a text timeTaken, an
+  // object title) used to throw a TypeError / CastError, and the bài lẻ
+  // was lost with a 500. Keep what is usable.
+  const answers = (Array.isArray(body.answers) ? body.answers : [])
+    .filter(a => a && typeof a === 'object')
+    .map(a => ({ questionNumber: Number(a.questionNumber), userAnswer: answerText(a.userAnswer) }))
+    .filter(a => Number.isInteger(a.questionNumber));
+  const secs = Math.round(Number(body.timeTaken));
+  const timeTaken = Number.isFinite(secs) && secs > 0 ? Math.min(secs, 6 * 60 * 60) : 0;
+  const passageTitle = shortText(body.passageTitle);
+  const category = shortText(body.category);
+  const clientKey = typeof body.clientKey === 'string' && body.clientKey ? body.clientKey.slice(0, 100) : null;
   // Test Simulation mode: the client holds the attemptId returned by
   // startPracticeSimulation() and passes it back here at submit time so
   // this UPDATES that same in-progress row instead of inserting a second
@@ -627,6 +679,9 @@ async function savePractice(body, userId) {
   const simulationAttemptId = typeof body.attemptId === 'string' && body.attemptId ? body.attemptId : null;
   // The proctor just voided this attempt — see submitTest()'s opts.disqualified.
   const disqualified = body.disqualified === true && !!simulationAttemptId;
+  if (!isId(passageId) || (simulationAttemptId && !isId(simulationAttemptId))) {
+    throw new NotFoundError('Không tìm thấy bài đọc');
+  }
   // Highlights made while practising (the attempt has no id to PUT them to
   // until this very call) — see attemptHighlightService.
   const cleanHl = body.highlights ? sanitizeHighlights(body.highlights) : null;
@@ -648,24 +703,17 @@ async function savePractice(body, userId) {
   // teacher may review). This is the "retry practice" flow, where the
   // student already sees correct answers/explanations mid-session, so
   // re-grading here reveals nothing new — it only stops inflated
-  // self-reported results. Falls back to trusting the client only if the
-  // passage can't be found (shouldn't happen with a real passageId).
-  const passage = passageId ? await Passage.findById(passageId).lean() : null;
-  let finalAnswers = answers, correctCount = body.correctCount || 0,
-      wrongCount = body.wrongCount || 0, skippedCount = body.skippedCount || 0;
-
-  if (passage) {
-    const groups = passage.questionGroups?.length
-      ? passage.questionGroups
-      : [{ interchangeableAnswers: false, questions: passage.questions || [] }];
-    const answersMap = {};
-    (answers || []).forEach(a => { answersMap[a.questionNumber] = a.userAnswer || ''; });
-    const g = gradeGroups(groups, answersMap);
-    finalAnswers = g.gradedAnswers;
-    correctCount = g.correctCount;
-    wrongCount = g.wrongCount;
-    skippedCount = g.skippedCount;
-  }
+  // self-reported results. A passage that no longer exists can't be graded:
+  // "not found" (the client's own counts used to be saved as-is, and the
+  // raw rows with them — whatever shape they had).
+  const passage = await Passage.findById(passageId).lean();
+  if (!passage) throw new NotFoundError('Không tìm thấy bài đọc');
+  const passageGroups = passage.questionGroups?.length
+    ? passage.questionGroups
+    : [{ interchangeableAnswers: false, questions: passage.questions || [] }];
+  const answersMap = {};
+  answers.forEach(a => { answersMap[a.questionNumber] = a.userAnswer; });
+  const { gradedAnswers: finalAnswers, correctCount, wrongCount, skippedCount } = gradeGroups(passageGroups, answersMap);
 
   let attempt;
   if (simulationAttemptId) {
@@ -676,10 +724,12 @@ async function savePractice(body, userId) {
     attempt = await ReadingPracticeAttempt.findOneAndUpdate(
       disqualified
         ? { _id: simulationAttemptId, userId, ...disqualifiedAnswerFilter() }
-        : { _id: simulationAttemptId, userId, status: 'in-progress', mode: 'simulation' },
+        // 'abandoned' = the 2-hour sweep closed the placeholder of a run
+        // still open in its tab — it hands in instead of a 409.
+        : { _id: simulationAttemptId, userId, status: { $in: ['in-progress', 'abandoned'] }, mode: 'simulation' },
       {
         answers: finalAnswers, totalQuestions: finalAnswers.length, correctCount,
-        wrongCount, skippedCount, timeTaken: timeTaken || 0,
+        wrongCount, skippedCount, timeTaken,
         submittedAt: new Date(),
         ...(disqualified
           ? { status: 'disqualified', 'proctor.answersSavedAt': new Date() }
@@ -693,9 +743,9 @@ async function savePractice(body, userId) {
   } else {
     try {
       attempt = await ReadingPracticeAttempt.create({
-        userId, passageId, passageTitle: passageTitle || '', category: category || '',
+        userId, passageId, passageTitle, category,
         answers: finalAnswers, totalQuestions: finalAnswers.length, correctCount,
-        wrongCount, skippedCount, timeTaken: timeTaken || 0,
+        wrongCount, skippedCount, timeTaken,
         submittedAt: new Date(),
         ...(highlights ? { highlights } : {}),
         ...(clientKey ? { clientKey } : {}),
@@ -712,21 +762,15 @@ async function savePractice(body, userId) {
     }
   }
 
-  if (passage) {
-    await reviewService.createReviewIfNeeded({
-      userId, attemptType: 'reading-practice', attemptId: attempt._id,
-      gradedAnswers: finalAnswers, questionTypeMap: buildQuestionTypeMap([passage.questionGroups?.length
-        ? passage.questionGroups
-        : [{ questions: passage.questions || [] }]]),
-    });
-  }
+  await reviewService.createReviewIfNeeded({
+    userId, attemptType: 'reading-practice', attemptId: attempt._id,
+    gradedAnswers: finalAnswers, questionTypeMap: buildQuestionTypeMap([passageGroups]),
+  });
 
   // Bài lẻ earns 🔥 on the same tiers as a full test (once per passage per
-  // day, topped up on a better redo). Only server-graded answers count —
-  // without the passage the score is the client's own claim.
-  const graded = passage && finalAnswers.length;
+  // day, topped up on a better redo) — always from the server's grading.
   await awardPracticeFlames(userId, `reading-practice:${passageId}`,
-    graded ? testBonusForAccuracy(correctCount / finalAnswers.length) : 0);
+    finalAnswers.length ? testBonusForAccuracy(correctCount / finalAnswers.length) : 0);
   return attempt._id;
 }
 
@@ -754,6 +798,7 @@ async function getPracticeHistory(userId, limit = 50) {
 // The review UI re-fetches the key from GET /practice/answer-key/:id,
 // which is itself requirePremium-gated.
 async function getPracticeHistoryDetail(attemptId, userId) {
+  if (!isId(attemptId)) return null;
   // userId null = staff (admin "Lịch sử làm bài" → Xem bài) — any student's attempt.
   const attempt = await ReadingPracticeAttempt.findOne({ _id: attemptId, ...(userId ? { userId } : {}) }).lean();
   if (!attempt) return null;
@@ -793,6 +838,10 @@ async function getRandomPracticePassage(category) {
 // aggregation (attempt count/avg band per bộ đề) or a top-students
 // leaderboard, which is what a dedicated Reading analytics page needs.
 async function listAdminAttempts({ testId, userId, page = 1, limit = 50 }) {
+  // ?page=abc / a malformed id reached Mongo as NaN / a CastError → 500.
+  if ((testId && !isId(testId)) || (userId && !isId(userId))) return { attempts: [], total: 0 };
+  const pg = Math.max(parseInt(page, 10) || 1, 1);
+  const lim = Math.min(Math.max(parseInt(limit, 10) || 50, 1), 200);
   const filter = { status: 'completed' };
   if (testId) filter.testId = testId;
   if (userId) filter.userId = userId;
@@ -801,8 +850,8 @@ async function listAdminAttempts({ testId, userId, page = 1, limit = 50 }) {
       .populate('userId', 'firstName lastName username email')
       .populate('testId', 'name testNumber')
       .sort({ endTime: -1 })
-      .skip((page - 1) * limit)
-      .limit(Number(limit))
+      .skip((pg - 1) * lim)
+      .limit(lim)
       .select('-answers -passagesUsed -passagesSnapshot -highlights'),
     TestAttempt.countDocuments(filter)
   ]);

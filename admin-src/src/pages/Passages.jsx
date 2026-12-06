@@ -36,26 +36,46 @@ function PassageQuestionsModal({ passageId, passageTitle, onClose }) {
   const [isDirty, setIsDirty] = useState(false);
   const saveTimer = useRef(null);
 
+  // The questions didn't load: an empty builder, and the first edit's
+  // autosave would replace every question of the passage. No editing then.
+  const [loadFailed, setLoadFailed] = useState(false);
+
   useEffect(() => {
     apiFetch(`/admin/passages/${passageId}`)
-      .then(d => { setPassageData(d.passage); setGroups(d.passage?.questionGroups || []); })
-      .catch(() => toast('Không tải được câu hỏi', 'error'))
+      .then(d => {
+        if (!d.passage) { setLoadFailed(true); return; }
+        setPassageData(d.passage); setGroups(d.passage.questionGroups || []);
+      })
+      .catch(() => { setLoadFailed(true); toast('Không tải được câu hỏi', 'error'); })
       .finally(() => setLoading(false));
     return () => clearTimeout(saveTimer.current);
   }, [passageId]);
 
+  // editSeq counts edits; saves run one after another (saveChain). A save
+  // that finished while a newer edit was still waiting its 700 ms used to
+  // clear "● Chưa lưu" — closing then dropped that edit without a word —
+  // and two PUTs in flight could land in the wrong order (older wins).
+  const editSeq = useRef(0);
+  const saveChain = useRef(Promise.resolve());
+
   // Resolves true once the server has these groups.
-  async function persist(updatedGroups) {
-    setSaving(true);
-    try {
-      await apiFetch(`/admin/passages/${passageId}`, { method: 'PUT', body: JSON.stringify({ questionGroups: updatedGroups }) });
-      setIsDirty(false);
-      return true;
-    } catch (e) { toast(e.message, 'error'); return false; }
-    finally { setSaving(false); }
+  function persist(updatedGroups) {
+    const seq = editSeq.current;
+    const run = saveChain.current.then(async () => {
+      setSaving(true);
+      try {
+        await apiFetch(`/admin/passages/${passageId}`, { method: 'PUT', body: JSON.stringify({ questionGroups: updatedGroups }) });
+        if (seq === editSeq.current) setIsDirty(false);
+        return true;
+      } catch (e) { toast(e.message, 'error'); return false; }
+      finally { setSaving(false); }
+    });
+    saveChain.current = run;
+    return run;
   }
 
   function handleGroupsChange(updated) {
+    editSeq.current += 1;
     setGroups(updated);
     setIsDirty(true);
     clearTimeout(saveTimer.current);
@@ -95,6 +115,8 @@ function PassageQuestionsModal({ passageId, passageTitle, onClose }) {
         <div style={{ flex: 1, overflowY: 'auto', padding: '16px 24px' }}>
           {loading ? (
             <div style={{ textAlign: 'center', padding: 32, color: 'var(--text3)' }}>Đang tải...</div>
+          ) : loadFailed ? (
+            <div style={{ textAlign: 'center', padding: 32, color: 'var(--danger)' }}>Không tải được câu hỏi của bài đọc này — đóng lại rồi mở lại (câu hỏi cũ vẫn nguyên).</div>
           ) : (
             <>
               <div className="hint-box" style={{ marginBottom: 14, padding: 12, borderRadius: 8, lineHeight: 1.7 }}>
@@ -141,12 +163,16 @@ function PassageModal({ passageId, onClose, onSaved }) {
   });
   const [loading, setLoading] = useState(!!passageId);
   const [saving, setSaving] = useState(false);
+  // Didn't load: the form is blank, and "Lưu" would overwrite the passage's
+  // text with it. Saving is off.
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     if (!passageId) return;
     apiFetch(`/admin/passages/${passageId}`)
       .then(d => {
         const p = d.passage;
+        if (!p) { setLoadFailed(true); return; }
         setForm({
           title: p.title || '',
           category: p.category || 'passage1',
@@ -159,7 +185,7 @@ function PassageModal({ passageId, onClose, onSaved }) {
           thumbnailUrl: p.thumbnailUrl || ''
         });
       })
-      .catch(() => toast('Không tải được bài đọc', 'error'))
+      .catch(() => { setLoadFailed(true); toast('Không tải được bài đọc', 'error'); })
       .finally(() => setLoading(false));
   }, [passageId]);
 
@@ -172,6 +198,7 @@ function PassageModal({ passageId, onClose, onSaved }) {
 
   async function save(e) {
     e.preventDefault();
+    if (loadFailed) { toast('Bài đọc chưa tải được — đóng lại rồi mở lại.', 'error'); return; }
     setSaving(true);
     const payload = { ...form, tags: form.tags.split(',').map(t => t.trim()).filter(Boolean) };
     try {
@@ -254,7 +281,7 @@ function PassageModal({ passageId, onClose, onSaved }) {
             </div>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
               <button type="button" className="btn btn-ghost" onClick={onClose}>Huỷ</button>
-              <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu...' : 'Lưu'}</button>
+              <button type="submit" className="btn btn-primary" disabled={saving || loadFailed}>{saving ? 'Đang lưu...' : 'Lưu'}</button>
             </div>
           </form>
         )}

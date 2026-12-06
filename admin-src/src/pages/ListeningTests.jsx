@@ -131,7 +131,8 @@ export default function ListeningTests() {
   }
 
   function copyLink(id) {
-    const url = `${FRONTEND_URL}/listening.html?testId=${id}`;
+    // The React page itself — listening.html is gone (only a redirect stub).
+    const url = `${FRONTEND_URL}/app/listening?testId=${id}`;
     navigator.clipboard.writeText(url)
       .then(() => toast('Đã copy link chia sẻ ✓'))
       .catch(() => toast(`Link: ${url}`, 'error'));
