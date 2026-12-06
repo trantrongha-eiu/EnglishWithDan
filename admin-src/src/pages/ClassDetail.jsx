@@ -1095,39 +1095,68 @@ function DashboardTab({ cls }) {
 
 // ── Assignments (homework) ───────────────────────────────────────────
 
-function AssignmentsTab({ cls }) {
+export function AssignmentsTab({ cls }) {
   const toast = useToast();
   const confirm = useConfirm();
   const [list, setList] = useState([]);
   const [enrolledCount, setEnrolledCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  // The list didn't load: say so (with Thử lại) instead of "Chưa có bài tập
+  // nào", which reads as "this class has no homework yet" and invites giving
+  // it all again.
+  const [loadErr, setLoadErr] = useState('');
   const [showEditor, setShowEditor] = useState(false);
   // The full assignment row (already carries resources[] from GET .../assignments'
   // .lean() spread) to pre-fill the editor with — null = creating a new one.
   const [editing, setEditing] = useState(null);
   const [openId, setOpenId] = useState(null);
+  // row ids with a Lưu trữ / 🧪 Bài thi request in flight (a 2nd click waits)
+  const [busy, setBusy] = useState(() => new Set());
 
-  const load = () => apiFetch(`/classes/${cls._id}/assignments`)
-    .then((d) => { setList(d.assignments || []); setEnrolledCount(d.enrolledCount || 0); })
-    .catch((e) => toast(e.message, 'error'))
-    .finally(() => setLoading(false));
+  const loadSeq = useRef(0);
+  const load = () => {
+    const seq = ++loadSeq.current;
+    return apiFetch(`/classes/${cls._id}/assignments`)
+      .then((d) => {
+        if (seq !== loadSeq.current) return; // an older load finishing late
+        setList(d.assignments || []); setEnrolledCount(d.enrolledCount || 0); setLoadErr('');
+      })
+      .catch((e) => {
+        if (seq !== loadSeq.current) return;
+        setLoadErr(e.message || 'Lỗi kết nối');
+        if (list.length) toast(`Không tải lại được danh sách: ${e.message}`, 'error');
+      })
+      .finally(() => { if (seq === loadSeq.current) setLoading(false); });
+  };
   useEffect(() => { load(); }, [cls._id]);
 
-  async function archive(a) {
-    try {
-      await apiFetch(`/classes/${cls._id}/assignments/${a._id}/status`, { method: 'POST', body: JSON.stringify({ status: a.status === 'archived' ? 'active' : 'archived' }) });
-      toast(a.status === 'archived' ? 'Đã mở lại' : 'Đã lưu trữ');
-      load();
-    } catch (e) { toast(e.message, 'error'); }
+  async function withBusy(a, fn) {
+    if (busy.has(a._id)) return;
+    setBusy((s) => new Set(s).add(a._id));
+    try { await fn(); } finally {
+      setBusy((s) => { const n = new Set(s); n.delete(a._id); return n; });
+    }
   }
 
-  async function toggleExam(a) {
+  function archive(a) {
+    return withBusy(a, async () => {
+      try {
+        await apiFetch(`/classes/${cls._id}/assignments/${a._id}/status`, { method: 'POST', body: JSON.stringify({ status: a.status === 'archived' ? 'active' : 'archived' }) });
+        toast(a.status === 'archived' ? 'Đã mở lại' : 'Đã lưu trữ');
+        await load();
+      } catch (e) { toast(e.message, 'error'); }
+    });
+  }
+
+  function toggleExam(a) {
     const next = !a.examEffective;
-    try {
-      await apiFetch(`/classes/${cls._id}/assignments/${a._id}`, { method: 'PUT', body: JSON.stringify({ isExam: next }) });
-      toast(next ? `"${a.title}" là bài thi — học viên không bị khoá` : `"${a.title}" là bài tập thường`);
-      load();
-    } catch (e) { toast(e.message, 'error'); }
+    return withBusy(a, async () => {
+      try {
+        await apiFetch(`/classes/${cls._id}/assignments/${a._id}`, { method: 'PUT', body: JSON.stringify({ isExam: next }) });
+        toast(next ? `"${a.title}" là bài thi — học viên không bị khoá` : `"${a.title}" là bài tập thường`);
+        await load();
+      } catch (e) { toast(e.message, 'error'); }
+    });
   }
 
   function remove(a) {
@@ -1166,6 +1195,12 @@ function AssignmentsTab({ cls }) {
           </thead>
           <tbody>
             {loading ? <tr><td colSpan={6} className="table-empty">Đang tải...</td></tr>
+              : loadErr && list.length === 0 ? (
+                <tr><td colSpan={6} className="table-empty">
+                  ⚠️ Không tải được danh sách bài tập ({loadErr}).{' '}
+                  <button className="btn btn-ghost btn-sm" onClick={() => { setLoading(true); load(); }}>Thử lại</button>
+                </td></tr>
+              )
               : list.length === 0 ? <tr><td colSpan={6} className="table-empty">Chưa có bài tập nào</td></tr>
               : list.map((a) => (
                 <React.Fragment key={a._id}>
@@ -1179,12 +1214,12 @@ function AssignmentsTab({ cls }) {
                     <td>
                       <div className="row-actions">
                         <button className="btn btn-ghost btn-sm" onClick={() => { setEditing(a); setShowEditor(true); }}>Sửa</button>
-                        <button className="btn btn-ghost btn-sm" onClick={() => toggleExam(a)}
+                        <button className="btn btn-ghost btn-sm" onClick={() => toggleExam(a)} disabled={busy.has(a._id)}
                           style={a.examEffective ? { color: '#b91c1c', borderColor: '#b91c1c', fontWeight: 700 } : undefined}
                           title={a.examEffective ? 'Đang là bài thi (không bị khoá) — bấm để chuyển về bài tập thường' : 'Đánh dấu là bài thi — học viên còn nợ bài cũ vẫn làm được'}>
                           {a.examEffective ? '🧪 Bài thi ✓' : '🧪 Bài thi'}</button>
                         <button className="btn btn-ghost btn-sm" onClick={() => setOpenId(openId === a._id ? null : a._id)}>{openId === a._id ? 'Ẩn' : 'Chi tiết'}</button>
-                        <button className="btn btn-ghost btn-sm" onClick={() => archive(a)}>{a.status === 'archived' ? 'Mở lại' : 'Lưu trữ'}</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => archive(a)} disabled={busy.has(a._id)}>{a.status === 'archived' ? 'Mở lại' : 'Lưu trữ'}</button>
                         <button className="btn btn-danger btn-sm btn-icon" onClick={() => remove(a)} title="Xoá bài tập">🗑</button>
                       </div>
                     </td>
@@ -1262,11 +1297,24 @@ function MissingItemsCell({ row, resources }) {
 function AssignmentProgressPanel({ cls, assignmentId }) {
   const toast = useToast();
   const [data, setData] = useState(null);
+  // failed load: a message + Thử lại (it used to stay on "Đang tải…" for good)
+  const [err, setErr] = useState('');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    let alive = true;
     apiFetch(`/classes/${cls._id}/assignments/${assignmentId}`)
-      .then(setData)
-      .catch((e) => toast(e.message, 'error'));
-  }, [cls._id, assignmentId]);
+      .then((d) => { if (alive) { setData(d); setErr(''); } })
+      .catch((e) => { if (alive) { setErr(e.message || 'Lỗi kết nối'); toast(e.message, 'error'); } });
+    return () => { alive = false; };
+  }, [cls._id, assignmentId, attempt]);
+  if (!data && err) {
+    return (
+      <div style={{ padding: 12, color: 'var(--text3)' }}>
+        ⚠️ Không tải được tiến độ bài tập này ({err}).{' '}
+        <button className="btn btn-ghost btn-sm" onClick={() => { setErr(''); setAttempt((n) => n + 1); }}>Thử lại</button>
+      </div>
+    );
+  }
   if (!data) return <div style={{ padding: 12, color: 'var(--text3)' }}>Đang tải…</div>;
   const isVocab = (k) => k === 'vocab_goal' || k === 'vocab_list';
   const hasVocabGoal = (data.assignment?.resources || []).some((r) => isVocab(r.kind));
@@ -1666,9 +1714,27 @@ function autoIsExam(resources) {
   return (resources || []).some((r) => r.kind === 'internal' && EXAM_RES_TYPES.has(r.resourceType));
 }
 
-function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onClose, onSaved }) {
+// One id per opening of the "Tạo bài tập" form — the server hands back the
+// assignment already made when the same form is sent again (assignment
+// .controller createAssignment), so a retry after a lost response or a
+// double click never gives the class a second copy.
+function newClientKey() {
+  try { if (globalThis.crypto?.randomUUID) return `asg-${globalThis.crypto.randomUUID()}`; } catch { /* fall through */ }
+  return `asg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+// "YYYY-MM-DDTHH:mm" (the datetime-local box, browser time) already gone?
+function deadlinePassed(local) {
+  const t = local ? new Date(local).getTime() : NaN;
+  return Number.isFinite(t) && t < Date.now();
+}
+
+export function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onClose, onSaved }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const isEdit = !!assignment;
+  const [clientKey] = useState(newClientKey);
+  const savingRef = useRef(false);
   const isMockPreset = !isEdit && preset === 'mock';
   const assignedIndex = useMemo(() => buildAssignedIndex(allAssignments, assignment?._id), [allAssignments, assignment?._id]);
   // '' = all, 'new' = never given to this class, 'done' = already given
@@ -1709,8 +1775,19 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
 
   const [cat, setCat] = useState(isMockPreset ? 'mock_test' : 'reading_test');
   const [search, setSearch] = useState('');
+  // what the catalog is fetched with — follows `search` once typing pauses
+  // (every keystroke used to fetch up to 2000 rows)
+  const [searchQ, setSearchQ] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setSearchQ(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
   const [catalog, setCatalog] = useState([]);
   const [loadingCat, setLoadingCat] = useState(false);
+  // the list didn't load — "⚠️ … Thử lại", not "Không có kết quả"
+  const [catErr, setCatErr] = useState('');
+  const [catAttempt, setCatAttempt] = useState(0);
+  const [uploading, setUploading] = useState(false);
   // Speaking-only: filter the picker down to one Part + topic (e.g. Part 1 /
   // "Watching TV") so "Chọn tất cả" below can assign that whole group in one
   // click, instead of hunting down and ticking each question one at a time —
@@ -1748,7 +1825,7 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
   useEffect(() => {
     let alive = true;
     const qs = new URLSearchParams({ type: cat });
-    if (search.trim()) qs.set('search', search.trim());
+    if (searchQ) qs.set('search', searchQ);
     // The backend default (100) is smaller than several whole categories
     // (375 listening sections, ~800 speaking questions) — list everything so
     // every resource is pickable and "Chọn cả nhóm" never sees a truncated
@@ -1761,11 +1838,11 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
     if (cat === 'speaking_topic' && speakPart) qs.set('part', speakPart);
     if (cat === 'task2_template' && tplLevel) qs.set('level', tplLevel);
     apiFetch(`/classes/resources/catalog?${qs}`)
-      .then((d) => { if (alive) setCatalog(d.items || []); })
-      .catch(() => { if (alive) setCatalog([]); })
+      .then((d) => { if (alive) { setCatalog(d.items || []); setCatErr(''); } })
+      .catch((e) => { if (alive) { setCatalog([]); setCatErr(e.message || 'Lỗi kết nối'); } })
       .finally(() => { if (alive) setLoadingCat(false); });
     return () => { alive = false; };
-  }, [cat, search, speakPart, speakTopic, tplLevel]);
+  }, [cat, searchQ, speakPart, speakTopic, tplLevel, catAttempt]);
 
   // Adds every item currently listed (i.e. already filtered by search/part/
   // topic above) that isn't picked yet — the "assign this whole topic group"
@@ -1885,19 +1962,40 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
   async function uploadImages(e) {
     const files = [...e.target.files];
     if (!files.length) return;
+    const input = e.target;
     const fd = new FormData();
     files.forEach((f) => fd.append('images', f));
+    // "Giao bài" waits for it — saving mid-upload used to give the
+    // assignment without the photos, silently
+    setUploading(true);
     try {
       const token = localStorage.getItem('token');
       const res = await fetch(`${API}/classes/${cls._id}/assignments/images`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: fd });
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.message || 'Upload lỗi');
       setImages((im) => [...im, { kind: 'image', images: d.images, title: '', instruction: '' }]);
     } catch (err) { toast(err.message, 'error'); }
-    e.target.value = '';
+    finally {
+      setUploading(false);
+      input.value = '';
+    }
+  }
+
+  // Everything the teacher can change — to tell whether closing loses work.
+  const formSnapshot = JSON.stringify({ title, instruction, isExam, deadline, picked, externals, images, vocabGoals, vocabLists });
+  const initialSnapshot = useRef(formSnapshot);
+  // ✕ / Huỷ / a click outside the box: ask first when something would be
+  // lost (one stray click outside used to throw a whole half-built
+  // assignment away).
+  function requestClose() {
+    if (savingRef.current) return;
+    if (formSnapshot === initialSnapshot.current) { onClose(); return; }
+    confirm(isEdit ? 'Đóng mà không lưu? Các thay đổi vừa sửa sẽ mất.' : 'Đóng mà không giao? Bài tập đang soạn sẽ mất.', onClose);
   }
 
   async function save() {
+    if (savingRef.current) return;
+    if (uploading) return toast('Đợi ảnh tải lên xong rồi giao bài', 'error');
     const resources = [
       ...picked.map(({ partsPickable, gapFillOf, meta, ...x }) => x), // eslint-disable-line no-unused-vars
       ...externals.filter((x) => x.url.trim()).map((x) => ({ kind: 'external', ...x })),
@@ -1909,28 +2007,47 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
     const badList = vocabLists.find((l) => l.words.length < LIST_MIN_WORDS || l.words.length > LIST_MAX_WORDS || l.words.some((w) => !w.meaning.trim()));
     if (badList) return toast(`Bộ từ "${badList.title || 'chưa đặt tên'}" cần ${LIST_MIN_WORDS}–${LIST_MAX_WORDS} từ và đủ nghĩa`, 'error');
     if (!resources.length) return toast('Chọn ít nhất một tài nguyên', 'error');
+    // A deadline already gone counts as missed for every student straight
+    // away (warning / locks) — a mistyped date must not do that unasked.
+    // On an edit, only when the deadline itself was changed.
+    const dlChanged = !isEdit || deadline !== toDatetimeLocalValue(assignment.deadline);
+    if (dlChanged && deadlinePassed(deadline)) {
+      confirm(`Deadline ${deadline.replace('T', ' ')} đã qua — học viên chưa làm sẽ bị tính trễ hạn ngay. Vẫn ${isEdit ? 'lưu' : 'giao'}?`, () => send(resources));
+      return;
+    }
+    send(resources);
+  }
+
+  async function send(resources) {
+    if (savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     try {
       const url = isEdit ? `/classes/${cls._id}/assignments/${assignment._id}` : `/classes/${cls._id}/assignments`;
-      await apiFetch(url, {
+      const d = await apiFetch(url, {
         method: isEdit ? 'PUT' : 'POST',
-        body: JSON.stringify({ title: title.trim(), instruction: instruction.trim(), deadline: deadline || null, resources, gapFillHandled: true, isExam }),
+        body: JSON.stringify({
+          title: title.trim(), instruction: instruction.trim(), deadline: deadline || null, resources, gapFillHandled: true, isExam,
+          ...(isEdit ? {} : { clientKey }),
+        }),
       });
-      toast(isEdit ? 'Đã lưu thay đổi' : 'Đã giao bài tập');
+      toast(isEdit ? 'Đã lưu thay đổi'
+        : d?.duplicate ? 'Bài này đã được giao ở lần gửi trước — không tạo thêm bản nữa' : 'Đã giao bài tập');
+      savingRef.current = false;
       onSaved();
       onClose();
     } catch (err) { toast(err.message, 'error'); }
-    finally { setSaving(false); }
+    finally { savingRef.current = false; setSaving(false); }
   }
 
   const totalRes = picked.length + externals.filter((x) => x.url.trim()).length + images.length + vocabGoals.length + vocabLists.length;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onClick={requestClose}>
       <div className="modal" style={{ maxWidth: 760, maxHeight: '94vh', display: 'flex', flexDirection: 'column' }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="modal-title">{isEdit ? 'Sửa bài tập' : isMockPreset ? '🧪 Bài thi Full Mock Test của lớp' : 'Tạo bài tập'} — {cls.name}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Đóng">✕</button>
+          <button className="modal-close" onClick={requestClose} aria-label="Đóng">✕</button>
         </div>
         <div style={{ padding: '18px 22px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="form-group" style={{ marginBottom: 0 }}>
@@ -2086,6 +2203,12 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
             ) : (
             <div style={{ maxHeight: 180, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 6 }}>
               {loadingCat ? <div style={{ padding: 10, color: 'var(--text3)' }}>Đang tải…</div>
+                : catErr ? (
+                  <div style={{ padding: 10, color: 'var(--text3)' }}>
+                    ⚠️ Không tải được danh sách bài ({catErr}).{' '}
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setLoadingCat(true); setCatErr(''); setCatAttempt((n) => n + 1); }}>Thử lại</button>
+                  </div>
+                )
                 : visibleCatalog.length === 0 ? <div style={{ padding: 10, color: 'var(--text3)' }}>{catalog.length ? (assignedFilter === 'new' ? 'Đã giao hết các bài trong danh sách này' : 'Chưa giao bài nào trong danh sách này') : 'Không có kết quả'}</div>
                 : visibleCatalog.map((item) => {
                   const given = assignedFor(item);
@@ -2234,7 +2357,8 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
 
           <fieldset style={{ border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px' }}>
             <legend style={{ fontSize: 12, fontWeight: 700, color: 'var(--text2)', padding: '0 6px' }}>Hình ảnh bài tập</legend>
-            <input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={uploadImages} />
+            <input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={uploadImages} disabled={uploading} />
+            {uploading && <span style={{ fontSize: 12, color: 'var(--text3)', marginLeft: 8 }}>⏳ Đang tải ảnh lên…</span>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               {images.flatMap((g, gi) => g.images.map((im, ii) => (
                 <div key={`${gi}-${ii}`} style={{ position: 'relative' }}>
@@ -2252,9 +2376,9 @@ function AssignmentEditor({ cls, assignment, allAssignments, preset = null, onCl
 
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', alignItems: 'center' }}>
             <span style={{ fontSize: 12, color: 'var(--text3)' }}>{totalRes} tài nguyên</span>
-            <button className="btn btn-ghost" onClick={onClose}>Huỷ</button>
-            <button className="btn btn-primary" disabled={saving} onClick={save}>
-              {saving ? (isEdit ? 'Đang lưu...' : 'Đang giao...') : (isEdit ? '💾 Lưu thay đổi' : '📤 Giao bài tập')}
+            <button className="btn btn-ghost" onClick={requestClose}>Huỷ</button>
+            <button className="btn btn-primary" disabled={saving || uploading} onClick={save}>
+              {saving ? (isEdit ? 'Đang lưu...' : 'Đang giao...') : uploading ? 'Đang tải ảnh...' : (isEdit ? '💾 Lưu thay đổi' : '📤 Giao bài tập')}
             </button>
           </div>
         </div>

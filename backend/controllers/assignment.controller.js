@@ -21,6 +21,7 @@ const vocabBookService = require('../services/vocabBookService');
 const ClassGroup = require('../models/ClassGroup');
 const { SLOTS: DEFAULT_BOOK_SLOTS, canonicalName: canonicalBookName } = require('../utils/defaultVocabBooks');
 const mediaStore = require('../services/mediaStore');
+const r2Service = require('../services/r2Service');
 const contentViewService = require('../services/contentViewService');
 const { findActiveEnrollment } = require('../middleware/classAccess');
 const logger = require('../utils/logger');
@@ -56,6 +57,93 @@ function parseVnDeadline(input) {
   const hasOffset = /Z$|[+-]\d{2}:?\d{2}$/.test(s);
   const d = new Date(hasOffset ? s : `${s}+07:00`);
   return Number.isNaN(d.getTime()) ? null : d;
+}
+
+// The deadline field of a create/edit: empty = no deadline; anything else
+// must be a real date — a garbled value used to be saved as "no deadline"
+// without a word, silently lifting the deadline off the whole class.
+function readDeadline(input) {
+  if (input === null || input === undefined || (typeof input === 'string' && !input.trim())) return { value: null };
+  if (typeof input !== 'string') return { error: 'Deadline không hợp lệ' };
+  const d = parseVnDeadline(input);
+  if (!d) return { error: 'Deadline không hợp lệ' };
+  // a typo'd year (0202 / 20266) would read as missed by everyone / never due
+  const y = d.getUTCFullYear();
+  if (y < 2020 || y > 2100) return { error: 'Deadline không hợp lệ' };
+  return { value: d };
+}
+
+// Title / instruction: text only, capped at the schema's limits (an over-long
+// paste used to come back as a raw English Mongoose validation message).
+const TITLE_MAX = 200;
+const INSTRUCTION_MAX = 4000;
+function readTitle(v) {
+  if (typeof v !== 'string' || !v.trim()) return { error: 'Tên bài tập là bắt buộc' };
+  return { value: v.trim().slice(0, TITLE_MAX) };
+}
+function readInstruction(v) {
+  if (v === null || v === undefined) return { value: '' };
+  if (typeof v !== 'string') return { error: 'Hướng dẫn không hợp lệ' };
+  return { value: v.trim().slice(0, INSTRUCTION_MAX) };
+}
+
+const CLIENT_KEY_RE = /^[\w-]{8,80}$/;
+
+// A create/edit that failed for a reason other than bad input is a server
+// error (500, logged) — it used to come back as a 400 carrying the raw
+// exception text.
+function sendSaveError(res, err, where) {
+  if (err && err.name === 'VersionError') {
+    return res.status(409).json({ success: false, message: 'Bài tập vừa được sửa ở nơi khác — đóng lại, mở lại rồi sửa tiếp.' });
+  }
+  if (err && (err.name === 'ValidationError' || err.name === 'CastError')) {
+    return res.status(400).json({ success: false, message: 'Dữ liệu bài tập không hợp lệ' });
+  }
+  logger.error(`[assignment] ${where} failed`, { error: err && err.message });
+  return res.status(500).json({ success: false, message: 'Lỗi server' });
+}
+
+// Only files this feature uploaded itself (POST .../assignments/images puts
+// them under "assignments/") are ever deleted with an assignment: an image
+// item is just a URL the request supplied, so without this check deleting an
+// assignment could delete any file on our storage it pointed at — a listening
+// audio, a reading picture, another assignment's photo.
+const ASSIGNMENT_MEDIA_PREFIX = 'assignments/';
+function ownedImageFiles(resources) {
+  const out = [];
+  for (const r of resources || []) {
+    if (r.kind !== 'image') continue;
+    for (const im of r.images || []) {
+      if (!im) continue;
+      const key = r2Service.keyOf(im.url);
+      if (key) {
+        if (key.startsWith(ASSIGNMENT_MEDIA_PREFIX) && !key.includes('..')) out.push({ url: im.url, publicId: '' });
+      } else if (typeof im.publicId === 'string' && im.publicId.startsWith(ASSIGNMENT_MEDIA_PREFIX)
+        && !im.publicId.includes('..') && !/^https?:/i.test(im.publicId)) {
+        out.push({ url: '', publicId: im.publicId });
+      }
+    }
+  }
+  return out;
+}
+
+// ...minus the ones another assignment still shows (the same photo given to
+// a second class keeps working there).
+async function imageFilesToDelete(resources) {
+  const own = ownedImageFiles(resources);
+  if (!own.length) return [];
+  const urls = own.map((x) => x.url).filter(Boolean);
+  const pids = own.map((x) => x.publicId).filter(Boolean);
+  const or = [];
+  if (urls.length) or.push({ 'resources.images.url': { $in: urls } });
+  if (pids.length) or.push({ 'resources.images.publicId': { $in: pids } });
+  const still = await Assignment.find({ $or: or }).select('resources.images.url resources.images.publicId').lean();
+  const used = new Set();
+  for (const a of still) for (const r of a.resources || []) for (const im of r.images || []) {
+    if (im.url) used.add(`u:${im.url}`);
+    if (im.publicId) used.add(`p:${im.publicId}`);
+  }
+  return own.filter((x) => !(x.url && used.has(`u:${x.url}`)) && !(x.publicId && used.has(`p:${x.publicId}`)));
 }
 
 // Content-based identity for a resource — used to carry an existing
@@ -213,6 +301,7 @@ async function buildResources(input, existing = [], ctx = {}) {
   const fresh = new Set(); // built items with no matching existing resource
   for (const r of input) {
     let built;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return { error: 'Tài nguyên không hợp lệ' };
     if (r.kind === 'internal' && r.resourceType === 'mock_test') {
       const m = await buildMockResource(r, existing, out, ctx, input);
       if (m.error) return { error: m.error };
@@ -238,10 +327,11 @@ async function buildResources(input, existing = [], ctx = {}) {
         ...(examMode ? { examMode } : {}),
       };
     } else if (r.kind === 'external') {
-      if (!r.url || !/^https?:\/\//i.test(r.url)) return { error: 'Link ngoài phải bắt đầu bằng http(s)://' };
+      const url = typeof r.url === 'string' ? r.url.trim() : '';
+      if (!/^https?:\/\/\S/i.test(url)) return { error: 'Link ngoài phải bắt đầu bằng http(s)://' };
       built = {
         kind: 'external',
-        url: String(r.url).slice(0, 2000),
+        url: url.slice(0, 2000),
         title: String(r.title || '').slice(0, 200),
         description: String(r.description || '').slice(0, 1000),
       };
@@ -254,7 +344,12 @@ async function buildResources(input, existing = [], ctx = {}) {
       if (!images.length) return { error: 'Bài tập ảnh cần ít nhất một ảnh đã upload' };
       built = {
         kind: 'image',
-        images: images.map((im) => ({ url: im.url, publicId: im.publicId || '', width: im.width, height: im.height })),
+        images: images.map((im) => ({
+          url: im.url.slice(0, 2000),
+          publicId: typeof im.publicId === 'string' ? im.publicId.slice(0, 300) : '',
+          width: Number.isFinite(Number(im.width)) ? Number(im.width) : undefined,
+          height: Number.isFinite(Number(im.height)) ? Number(im.height) : undefined,
+        })),
         title: String(r.title || '').slice(0, 200),
         instruction: String(r.instruction || '').slice(0, 2000),
       };
@@ -452,12 +547,17 @@ exports.getGapFillCompanions = async (req, res) => {
 // topic, so there was no way to actually filter down to one topic's set.
 exports.getResourceCatalog = async (req, res) => {
   try {
-    const { type, search = '', limit, part, topic, level } = req.query;
+    // ?topic=a&topic=b arrives as an array — one value only (was a 500)
+    const one = (v) => (typeof v === 'string' ? v : '');
+    const type = one(req.query.type);
+    const search = one(req.query.search).slice(0, 200);
+    const { limit, part, level } = req.query;
+    const topic = one(req.query.topic);
     if (!rcs.isValidType(type)) return res.status(400).json({ success: false, message: 'type không hợp lệ' });
     const extraFilters = {};
     if (type === 'speaking') {
       if (part && ['1', '2', '3'].includes(String(part))) extraFilters.part = Number(part);
-      if (topic && topic.trim()) extraFilters.topic = topic.trim();
+      if (topic.trim()) extraFilters.topic = topic.trim();
       // withPart3=1: the class mock's Speaking picker — only cue cards whose
       // topic has Part 3 questions (a full 3-part test, see mockTestService).
       else if (req.query.withPart3 === '1') extraFilters.topic = { $in: await mockTestService.part3Topics() };
@@ -511,37 +611,67 @@ function parseIsExam(v) {
 // POST /api/classes/:classId/assignments
 exports.createAssignment = async (req, res) => {
   try {
-    const { title, instruction = '', deadline = null, resources, gapFillHandled = false, isExam } = req.body;
-    if (!title || !String(title).trim()) return res.status(400).json({ success: false, message: 'Tên bài tập là bắt buộc' });
+    const body = req.body || {};
+    const { resources, gapFillHandled = false, isExam } = body;
+    const t = readTitle(body.title);
+    if (t.error) return res.status(400).json({ success: false, message: t.error });
+    const ins = readInstruction(body.instruction);
+    if (ins.error) return res.status(400).json({ success: false, message: ins.error });
+    const dl = readDeadline(body.deadline);
+    if (dl.error) return res.status(400).json({ success: false, message: dl.error });
+    const clientKey = typeof body.clientKey === 'string' && CLIENT_KEY_RE.test(body.clientKey) ? body.clientKey : undefined;
+
+    // The same form sent again (response lost, double click): hand back the
+    // assignment it already made — no second copy, no second inbox message.
+    const already = clientKey && await Assignment.findOne({ classId: req.classGroup._id, clientKey }).lean();
+    if (already) return res.status(200).json({ success: true, assignment: already, duplicate: true });
+
     const built = await buildResources(resources, [], { classId: req.classGroup._id, gapFillHandled: gapFillHandled === true });
     if (built.error) return res.status(400).json({ success: false, message: built.error });
 
-    const assignment = await Assignment.create({
-      classId: req.classGroup._id,
-      teacherId: req.classGroup.teacherId,
-      createdBy: req.user._id,
-      title: String(title).trim(),
-      instruction: String(instruction).trim(),
-      deadline: parseVnDeadline(deadline),
-      resources: built.resources,
-      isExam: parseIsExam(isExam),
-    });
+    let assignment;
+    try {
+      assignment = await Assignment.create({
+        classId: req.classGroup._id,
+        teacherId: req.classGroup.teacherId,
+        createdBy: req.user._id,
+        title: t.value,
+        instruction: ins.value,
+        deadline: dl.value,
+        resources: built.resources,
+        isExam: parseIsExam(isExam),
+        ...(clientKey ? { clientKey } : {}),
+      });
+    } catch (err) {
+      // two copies of the same send raced past the findOne above
+      if (err && err.code === 11000 && clientKey) {
+        const won = await Assignment.findOne({ classId: req.classGroup._id, clientKey }).lean();
+        if (won) return res.status(200).json({ success: true, assignment: won, duplicate: true });
+      }
+      throw err;
+    }
 
     // Notify enrolled students in their inbox (decision: inbox for "new
-    // assignment" + threshold only — not deadline-soon/overdue).
-    const enrollments = await ClassEnrollment.find({ classId: req.classGroup._id, removedAt: null }).select('studentId').lean();
-    if (enrollments.length) {
-      const dl = assignment.deadline
-        ? ` Hạn nộp: ${assignment.deadline.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} ${assignment.deadline.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' })}.`
-        : '';
-      await Message.insertMany(enrollments.map((e) => ({
-        fromId: req.user._id,
-        fromName: req.user.username,
-        toId: e.studentId,
-        subject: `📚 Bài tập mới: ${assignment.title}`,
-        body: `Lớp "${req.classGroup.name}" vừa có bài tập mới "${assignment.title}" (${built.resources.length} phần).${dl} Xem trong "Bài tập cần làm" trên trang chủ.`,
-        type: 'reminder',
-      })));
+    // assignment" + threshold only — not deadline-soon/overdue). Best-effort:
+    // the assignment is already given — a failed notice used to answer the
+    // teacher with an error, and their retry gave the class a second copy.
+    try {
+      const enrollments = await ClassEnrollment.find({ classId: req.classGroup._id, removedAt: null }).select('studentId').lean();
+      if (enrollments.length) {
+        const due = assignment.deadline
+          ? ` Hạn nộp: ${assignment.deadline.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} ${assignment.deadline.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' })}.`
+          : '';
+        await Message.insertMany(enrollments.map((e) => ({
+          fromId: req.user._id,
+          fromName: req.user.username,
+          toId: e.studentId,
+          subject: `📚 Bài tập mới: ${assignment.title}`,
+          body: `Lớp "${req.classGroup.name}" vừa có bài tập mới "${assignment.title}" (${built.resources.length} phần).${due} Xem trong "Bài tập cần làm" trên trang chủ.`,
+          type: 'reminder',
+        })));
+      }
+    } catch (err) {
+      logger.error('[assignment] new-assignment inbox notice failed', { assignmentId: String(assignment._id), error: err.message });
     }
     // Given with a deadline that has already passed: it counts as missed right
     // away, so the warning/failed statuses must move now, not at the nightly sweep.
@@ -549,7 +679,7 @@ exports.createAssignment = async (req, res) => {
     logger.security('Assignment created', { actorId: String(req.user._id), classId: String(req.classGroup._id), assignmentId: String(assignment._id) });
     res.status(201).json({ success: true, assignment });
   } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    sendSaveError(res, err, 'createAssignment');
   }
 };
 
@@ -571,11 +701,17 @@ exports.updateAssignment = async (req, res) => {
   try {
     const assignment = await Assignment.findOne({ _id: req.params.assignmentId, classId: req.classGroup._id });
     if (!assignment) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
-    const { title, instruction, deadline, resources, status, gapFillHandled = false, isExam } = req.body;
+    const { title, instruction, deadline, resources, status, gapFillHandled = false, isExam } = req.body || {};
+    // check every field before changing any — a bad one leaves the row as it was
+    const t = title !== undefined ? readTitle(title) : null;
+    const ins = instruction !== undefined ? readInstruction(instruction) : null;
+    const dl = deadline !== undefined ? readDeadline(deadline) : null;
+    const bad = [t, ins, dl].find((x) => x && x.error);
+    if (bad) return res.status(400).json({ success: false, message: bad.error });
     if (isExam !== undefined) assignment.isExam = parseIsExam(isExam);
-    if (title !== undefined) assignment.title = String(title).trim();
-    if (instruction !== undefined) assignment.instruction = String(instruction).trim();
-    if (deadline !== undefined) assignment.deadline = parseVnDeadline(deadline);
+    if (t) assignment.title = t.value;
+    if (ins) assignment.instruction = ins.value;
+    if (dl) assignment.deadline = dl.value;
     if (status !== undefined && ['active', 'archived'].includes(status)) assignment.status = status;
     if (resources !== undefined) {
       // Pass the CURRENT resources so unchanged ones keep their _id — see
@@ -590,7 +726,7 @@ exports.updateAssignment = async (req, res) => {
     if (deadline !== undefined || status !== undefined || resources !== undefined) await refreshClassStatus(assignment.classId);
     res.json({ success: true, assignment });
   } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    sendSaveError(res, err, 'updateAssignment');
   }
 };
 
@@ -621,11 +757,14 @@ exports.deleteAssignment = async (req, res) => {
     const assignment = await Assignment.findOneAndDelete({ _id: req.params.assignmentId, classId: req.classGroup._id });
     if (!assignment) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     const { deletedCount } = await AssignmentProgress.deleteMany({ assignmentId: assignment._id });
-    // Uploaded images live on the image resources, not on the assignment itself.
-    const images = (assignment.resources || [])
-      .flatMap((r) => (r.kind === 'image' ? r.images || [] : []))
-      .filter((im) => im.publicId || im.url);
-    if (images.length) mediaStore.destroy(images).catch(() => {});
+    // Uploaded images live on the image resources, not on the assignment
+    // itself — only our own uploads, and only those no other assignment shows.
+    try {
+      const images = await imageFilesToDelete(assignment.resources);
+      if (images.length) mediaStore.destroy(images).catch(() => {});
+    } catch (err) {
+      logger.error('[assignment] image cleanup failed', { assignmentId: String(assignment._id), error: err.message });
+    }
     await refreshClassStatus(assignment.classId);
     res.json({ success: true, deletedProgress: deletedCount || 0 });
   } catch (err) {
@@ -638,13 +777,20 @@ exports.uploadAssignmentImages = async (req, res) => {
   try {
     if (!req.files || !req.files.length) return res.status(400).json({ success: false, message: 'Không có ảnh nào' });
     const uploaded = [];
-    for (const f of req.files) {
-      const dataUri = `data:${f.mimetype};base64,${f.buffer.toString('base64')}`;
-      const r = await mediaStore.uploadImage(dataUri, 'assignments');
-      uploaded.push({ url: r.url, publicId: r.publicId, width: r.width, height: r.height });
+    try {
+      for (const f of req.files) {
+        const dataUri = `data:${f.mimetype};base64,${f.buffer.toString('base64')}`;
+        const r = await mediaStore.uploadImage(dataUri, ASSIGNMENT_MEDIA_PREFIX.slice(0, -1));
+        uploaded.push({ url: r.url, publicId: r.publicId, width: r.width, height: r.height });
+      }
+    } catch (err) {
+      // the batch failed part-way: the ones already stored would be orphans
+      if (uploaded.length) mediaStore.destroy(uploaded).catch(() => {});
+      throw err;
     }
     res.json({ success: true, images: uploaded });
   } catch (err) {
+    logger.error('[assignment] image upload failed', { error: err.message });
     res.status(500).json({ success: false, message: 'Lỗi upload ảnh' });
   }
 };

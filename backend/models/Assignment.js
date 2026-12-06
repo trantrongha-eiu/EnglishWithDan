@@ -143,9 +143,19 @@ const AssignmentSchema = new mongoose.Schema({
   // assignmentSweep.runDeadlineSnapshot) — lets it flag every student still
   // incomplete right after the deadline, before anyone can make it up unseen.
   missSnapshotFor: { type: Date, default: null },
+
+  // One id per opening of the admin "Tạo bài tập" form: a create retried
+  // after a slow / lost response (or a double click) returns the assignment
+  // already made instead of giving the class — and every student's inbox —
+  // a second copy.
+  clientKey:   { type: String, default: undefined },
 }, { timestamps: true });
 
 AssignmentSchema.index({ classId: 1, status: 1, createdAt: -1 });
+AssignmentSchema.index(
+  { classId: 1, clientKey: 1 },
+  { unique: true, partialFilterExpression: { clientKey: { $type: 'string' } } },
+);
 AssignmentSchema.index({ teacherId: 1 });
 
 // Permanent per-class record, no automated backup on this Atlas tier.
