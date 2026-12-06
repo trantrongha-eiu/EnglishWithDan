@@ -166,9 +166,11 @@ exports.addWord = async (req, res) => {
 
 exports.updateWord = async (req, res) => {
   try {
-    const result = await vocabService.updateWord(req.params.id, req.params.wordIndex, req.body);
+    const { expectWord, ...fields } = req.body || {};
+    const result = await vocabService.updateWord(req.params.id, req.params.wordIndex, fields, expectWord);
     if (result.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy unit' });
     if (result.status === 'bad_index') return res.status(400).json({ success: false, message: 'Index không hợp lệ' });
+    if (result.status === 'stale') return res.status(409).json({ success: false, message: 'Unit vừa được sửa ở nơi khác — đóng và mở lại danh sách từ rồi thử lại' });
     res.json({ success: true, word: result.word });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
@@ -177,9 +179,10 @@ exports.updateWord = async (req, res) => {
 
 exports.deleteWord = async (req, res) => {
   try {
-    const result = await vocabService.deleteWord(req.params.id, req.params.wordIndex);
+    const result = await vocabService.deleteWord(req.params.id, req.params.wordIndex, req.query.word);
     if (result.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy unit' });
     if (result.status === 'bad_index') return res.status(400).json({ success: false, message: 'Index không hợp lệ' });
+    if (result.status === 'stale') return res.status(409).json({ success: false, message: 'Unit vừa được sửa ở nơi khác — đóng và mở lại danh sách từ rồi thử lại' });
     res.json({ success: true, message: `Đã xoá "${result.removed}"` });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

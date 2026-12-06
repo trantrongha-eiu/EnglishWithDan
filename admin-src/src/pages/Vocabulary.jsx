@@ -135,7 +135,8 @@ function WordsModal({ unit, onClose }) {
   function delWord(idx, word) {
     confirm(`Xóa từ "${word}"?`, async () => {
       try {
-        await apiFetch(`/vocab/admin/units/${unit._id}/words/${idx}`, { method: 'DELETE' });
+        // ?word= : the server refuses if that row now holds another word (list moved)
+        await apiFetch(`/vocab/admin/units/${unit._id}/words/${idx}?word=${encodeURIComponent(word || '')}`, { method: 'DELETE' });
         toast('Đã xóa');
         setWords(w => w.filter((_, i) => i !== idx));
         // Words are addressed by index — a row open for editing below the
@@ -158,7 +159,7 @@ function WordsModal({ unit, onClose }) {
   async function saveEdit(idx) {
     setSaving(true);
     try {
-      await apiFetch(`/vocab/admin/units/${unit._id}/words/${idx}`, { method: 'PUT', body: JSON.stringify(editForm) });
+      await apiFetch(`/vocab/admin/units/${unit._id}/words/${idx}`, { method: 'PUT', body: JSON.stringify({ ...editForm, expectWord: words[idx]?.word || '' }) });
       toast(`Đã cập nhật "${editForm.word}"`);
       setWords(w => w.map((x, i) => i === idx ? { ...editForm } : x));
       setEditingIdx(null);

@@ -827,14 +827,28 @@ async function mergeBooks(destId, userId, sourceIds) {
   const filteredSourceIds = sourceIds.filter(id => id.toString() !== destIdStr);
   const sources = await VocabBook.find({ _id: { $in: filteredSourceIds }, userId, isDefault: false, classBook: { $ne: true }, levelBook: null }).lean();
   if (!sources.length) return { status: 'no_valid_sources' };
+  // in the order the student picked them (matters once the destination fills up)
+  const order = filteredSourceIds.map(String);
+  sources.sort((a, b) => order.indexOf(String(a._id)) - order.indexOf(String(b._id)));
 
   const existingWords = new Set(dest.words.map(w => w.word.toLowerCase().trim()));
 
+  // A source book is deleted only once every one of its words lives in the
+  // destination. Words that don't fit under MAX_WORDS_PER_BOOK used to be
+  // dropped and their book deleted anyway — they were lost. Now that book
+  // stays, holding just the words that didn't fit (same rule as moveAllWords).
   let addedCount = 0;
+  let skippedLimit = 0;
+  const leftover = new Map(); // source _id → ids of the words that stay in it
   for (const src of sources) {
     for (const w of src.words) {
-      if (dest.words.length >= MAX_WORDS_PER_BOOK) break;
       const key = w.word.toLowerCase().trim();
+      if (!existingWords.has(key) && dest.words.length >= MAX_WORDS_PER_BOOK) {
+        skippedLimit++;
+        if (!leftover.has(String(src._id))) leftover.set(String(src._id), []);
+        leftover.get(String(src._id)).push(w._id);
+        continue;
+      }
       if (!existingWords.has(key)) {
         dest.words.push({
           word: w.word, meaning: w.meaning, example: w.example, phonetic: w.phonetic,
@@ -851,9 +865,20 @@ async function mergeBooks(destId, userId, sourceIds) {
 
   await dest.save();
 
-  await VocabBook.deleteMany({ _id: { $in: sources.map(s => s._id) }, userId, isDefault: false, classBook: { $ne: true }, levelBook: null });
+  // Destination first, then the sources: a failure in between duplicates
+  // words, never loses them.
+  const emptied = sources.filter(s => !leftover.has(String(s._id)));
+  if (emptied.length) {
+    await VocabBook.deleteMany({ _id: { $in: emptied.map(s => s._id) }, userId, isDefault: false, classBook: { $ne: true }, levelBook: null });
+  }
+  for (const [srcId, keepIds] of leftover) {
+    await VocabBook.updateOne({ _id: srcId, userId }, { $pull: { words: { _id: { $nin: keepIds } } } });
+  }
 
-  return { status: 'ok', addedCount, mergedCount: sources.length, book: dest };
+  return {
+    status: 'ok', addedCount, mergedCount: emptied.length, book: dest,
+    skippedLimit, keptBooks: leftover.size,
+  };
 }
 
 // Moves every word of one book into another of the same student's books

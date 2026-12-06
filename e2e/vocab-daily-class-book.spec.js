@@ -171,7 +171,8 @@ test('/admin/vocab-daily: the class picker sets the book; the student row follow
   await page.goto(`${BASE}/admin/vocab-daily`);
   const bookSelect = page.locator('label').filter({ hasText: 'Sổ bắt buộc của lớp' }).locator('select');
   await expect(bookSelect).toHaveValue('ielts7');
-  const row = page.locator('table tbody tr').filter({ hasText: 'e2e_vd_class' });
+  // the real name (the username was shown before: User has no `name` field)
+  const row = page.locator('table tbody tr').filter({ hasText: 'Lan Lớp' });
   await expect(row).toContainText('IELTS 6–7+');
   await expect(row).toContainText('🔒');
   await bookSelect.selectOption('ielts6');

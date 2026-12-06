@@ -13,6 +13,15 @@ const vocabBookController = require('../controllers/vocabBook.controller');
 // Listening still show their test list for free.
 const fullAccess = requirePremium();
 
+// A malformed :id / :wordId used to reach Mongoose as a CastError → 500
+// "Lỗi server"; it is simply a book / word that doesn't exist.
+const mongoose = require('mongoose');
+for (const p of ['id', 'wordId', 'bookId']) {
+  router.param(p, (req, res, next, value) => (mongoose.isValidObjectId(value)
+    ? next()
+    : res.status(404).json({ success: false, message: 'Không tìm thấy' })));
+}
+
 // GET /api/vocabbook/  – lấy tất cả sổ của user (kèm số từ)
 router.get('/', auth, vocabBookController.listBooks);
 

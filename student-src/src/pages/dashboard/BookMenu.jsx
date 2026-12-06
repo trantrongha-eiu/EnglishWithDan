@@ -42,7 +42,8 @@ export default function BookMenu({ book, books, initialView = 'menu', onClose, o
     setBusy(true);
     try {
       const data = await apiFetch(`/vocabbook/${book._id}/merge`, { method: 'POST', body: JSON.stringify({ sourceIds: ids }) });
-      toast(`Đã gộp ${data.mergedCount} sổ · thêm ${data.addedCount} từ mới vào "${book.name}"`, 'success');
+      // a source that didn't fit stays with its leftover words (data.message says so)
+      toast(data.message || `Đã gộp ${data.mergedCount} sổ · thêm ${data.addedCount} từ mới vào "${book.name}"`, data.skippedLimit ? 'info' : 'success');
       onChanged({ type: 'merge', destId: book._id, removedIds: ids });
       onClose();
     } catch (err) {

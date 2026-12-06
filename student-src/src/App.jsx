@@ -171,6 +171,9 @@ document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest?.('a[href^="/app/"]');
   if (!a || (a.target && a.target !== '_self') || !/^\/app(\/|$)/.test(location.pathname)) return;
+  // /app/entrance-test.html, /app/parent.html… are pages of their own, not
+  // routes here (the router would send them to its "*" → /dashboard)
+  if (/\.html(?:[?#]|$)/.test(a.getAttribute('href'))) return;
   e.preventDefault();
   router.navigate(a.getAttribute('href').slice('/app'.length));
 });

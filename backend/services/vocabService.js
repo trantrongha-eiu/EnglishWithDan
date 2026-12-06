@@ -88,12 +88,19 @@ async function addWord(unitId, wordBody) {
   return { status: 'ok', wordCount: unit.words.length, word: wordBody.word };
 }
 
-async function updateWord(unitId, wordIndex, body) {
+// Words are addressed by their index. The admin page also sends the word it
+// shows on that row (expectWord): if another edit moved the list meanwhile,
+// the row now holds a different word and the call is refused instead of
+// changing / deleting the wrong one.
+const sameWord = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+async function updateWord(unitId, wordIndex, body, expectWord) {
   const unit = await VocabUnit.findById(unitId);
   if (!unit) return { status: 'not_found' };
 
   const idx = Number(wordIndex);
   if (isNaN(idx) || idx < 0 || idx >= unit.words.length) return { status: 'bad_index' };
+  if (typeof expectWord === 'string' && expectWord && !sameWord(unit.words[idx].word, expectWord)) return { status: 'stale' };
 
   const fields = ['type', 'word', 'meaning', 'example', 'phonetic', 'partOfSpeech', 'level', 'difficulty', 'audioUrl', 'paraphrase', 'explanation'];
   fields.forEach(f => { if (body[f] !== undefined) unit.words[idx][f] = body[f]; });
@@ -102,12 +109,13 @@ async function updateWord(unitId, wordIndex, body) {
   return { status: 'ok', word: unit.words[idx] };
 }
 
-async function deleteWord(unitId, wordIndex) {
+async function deleteWord(unitId, wordIndex, expectWord) {
   const unit = await VocabUnit.findById(unitId);
   if (!unit) return { status: 'not_found' };
 
   const idx = Number(wordIndex);
   if (isNaN(idx) || idx < 0 || idx >= unit.words.length) return { status: 'bad_index' };
+  if (typeof expectWord === 'string' && expectWord && !sameWord(unit.words[idx].word, expectWord)) return { status: 'stale' };
 
   const removed = unit.words[idx].word;
   unit.words.splice(idx, 1);

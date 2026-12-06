@@ -184,7 +184,16 @@ exports.moveAllWords = guard(async (req, res) => {
 });
 
 exports.updateBook = guard(async (req, res) => {
-  const book = await vocabBookService.updateBook(req.params.id, req.user._id, req.body);
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Không tìm thấy sổ' });
+  // same clean-up as createBook: a non-string name used to throw (500), and a
+  // rename had no length cap nor colour check
+  const b = req.body || {};
+  const fields = {
+    name: typeof b.name === 'string' ? b.name.trim().slice(0, 40) : undefined,
+    emoji: typeof b.emoji === 'string' && b.emoji.trim() ? b.emoji.trim().slice(0, 8) : undefined,
+    color: typeof b.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(b.color) ? b.color : undefined,
+  };
+  const book = await vocabBookService.updateBook(req.params.id, req.user._id, fields);
   if (!book) return res.status(404).json({ success: false, message: 'Không tìm thấy sổ' });
   if (isLevelLocked(book)) return res.status(403).json({ success: false, levelBook: true, message: 'Các sổ IELTS 0–4.0 / 4–6+ / 6–7+ là sổ cố định — không đổi tên hay biểu tượng được.' });
   if (book.status === 'default_rename') return res.status(400).json({ success: false, message: 'Không thể đổi tên sổ mặc định' });
@@ -193,15 +202,27 @@ exports.updateBook = guard(async (req, res) => {
 });
 
 exports.mergeBooks = guard(async (req, res) => {
-  const { sourceIds = [] } = req.body;
-  if (!sourceIds.length) {
+  const { sourceIds } = req.body || {};
+  // a string / object here used to throw (sourceIds.filter) and a malformed id
+  // hit a CastError — both a 500
+  if (!Array.isArray(sourceIds) || !sourceIds.length) {
     return res.status(400).json({ success: false, message: 'Chưa chọn sổ nào để gộp' });
   }
-  const result = await vocabBookService.mergeBooks(req.params.id, req.user._id, sourceIds);
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Không tìm thấy sổ đích' });
+  const validIds = sourceIds.filter((id) => typeof id === 'string' && mongoose.isValidObjectId(id)).slice(0, 50);
+  if (!validIds.length) return res.status(400).json({ success: false, message: 'Không có sổ hợp lệ để gộp' });
+  const result = await vocabBookService.mergeBooks(req.params.id, req.user._id, validIds);
   if (isLevelLocked(result)) return levelLocked(res);
   if (result.status === 'dest_not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy sổ đích' });
   if (result.status === 'no_valid_sources') return res.status(400).json({ success: false, message: 'Không có sổ hợp lệ để gộp' });
-  res.json({ success: true, addedCount: result.addedCount, mergedCount: result.mergedCount, book: result.book });
+  const parts = [`Đã gộp ${result.addedCount} từ vào "${result.book.name}"`];
+  if (result.skippedLimit) {
+    parts.push(`${result.skippedLimit} từ chưa chuyển được vì sổ đích đã đủ ${vocabBookService.MAX_WORDS_PER_BOOK} từ — ${result.keptBooks} sổ nguồn được giữ lại với các từ đó`);
+  }
+  res.json({
+    success: true, addedCount: result.addedCount, mergedCount: result.mergedCount, book: result.book,
+    skippedLimit: result.skippedLimit || 0, keptBooks: result.keptBooks || 0, message: parts.join(' · '),
+  });
 });
 
 exports.deleteBook = guard(async (req, res) => {

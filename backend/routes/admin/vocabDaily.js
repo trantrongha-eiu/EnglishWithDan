@@ -93,11 +93,15 @@ router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req, res) => 
   if (req.user.role !== 'admin' && String(cls.teacherId) !== String(req.user._id)) return { students: [] };
   const ens = await ClassEnrollment.find({ classId, removedAt: null }).select('studentId status').lean();
   const users = await User.find({ _id: { $in: ens.map((e) => e.studentId) } })
-    .select('name email username role targetBand avatar').lean();
+    .select('firstName lastName email username role targetBand avatar').lean();
   const settings = await svc.getSettings();
   const today = svc.vnDate();
-  const out = [];
-  for (const u of users) {
+  // '7 ngày' = the last 7 VN days, today included (was: the last 7 days the
+  // student ever studied, however long ago)
+  const weekStart = svc.vnDate(Date.now() - 6 * 864e5);
+  // one student's row; the rows are built in parallel (a class used to wait
+  // for ~5 queries x every student, one after another)
+  const rowFor = async (u) => {
     const state = await svc.dailyState(u, settings);
     const book = await VocabBook.findOne({ userId: u._id, levelBook: state.key }).select('_id').lean();
     const stats = book ? await svc.bookStats(book._id) : null;
@@ -105,12 +109,12 @@ router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req, res) => 
       .select('studyDate status counted sessionNumber correctCount wrongCount newWordIds completedAt startedAt')
       .sort({ createdAt: -1 }).lean();
     const days = await VocabDailySession.aggregate([
-      { $match: { userId: u._id, counted: true, status: 'completed' } },
+      { $match: { userId: u._id, counted: true, status: 'completed', studyDate: { $gte: weekStart } } },
       { $group: { _id: '$studyDate', n: { $sum: 1 } } },
       { $sort: { _id: -1 } }, { $limit: 7 },
     ]);
-    out.push({
-      _id: u._id, name: u.name || u.username || u.email, targetBand: u.targetBand || null,
+    return {
+      _id: u._id, name: [u.firstName, u.lastName].filter(Boolean).join(' ').trim() || u.username || u.email, targetBand: u.targetBand || null,
       book: { key: state.key, name: levelBookDef(state.key)?.name || state.key, fromClass: state.fromClass, className: state.className },
       today: { completed: state.completed, need: state.need, locked: state.locked, required: state.required, nextSessionAt: state.nextSessionAt },
       stats,
@@ -120,8 +124,9 @@ router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req, res) => 
         at: last.completedAt || last.startedAt,
       },
       week: days.map((d) => ({ date: d._id, sessions: d.n })),
-    });
-  }
+    };
+  };
+  const out = await Promise.all(users.map(rowFor));
   out.sort((a, b) => a.today.completed - b.today.completed || String(a.name).localeCompare(String(b.name)));
   return { today, className: cls.name, vocabLevelKey: cls.vocabLevelKey || '', settings, students: out };
 }));

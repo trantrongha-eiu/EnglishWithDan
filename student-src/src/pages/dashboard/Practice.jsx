@@ -502,6 +502,7 @@ function newSession(mode, words, { smart: useSmart, level = false, pool, streakU
     wrongSet: new Set(),
     requeued: new Map(),
     para: new Map(), // paraphrase pairs answered: sig → { item, correct }
+    settled: { done: false }, // shared by every state of this run — see settle()
     answered: false,
     lastResult: null,
     lastTyped: false,
@@ -705,6 +706,7 @@ export default function Practice() {
   const retryWords = useRef(null);
   const practiceAll = useRef(false);
   const sRef = useRef(null); // live session for the event handlers (see answer())
+  const settleRef = useRef(() => {}); // settle() for the session effect's cleanup
   const [hammerFor, setHammerFor] = useState(null); // streak session that earned a Búa Daniel
   const [quit, setQuit] = useState(null); // { go } while the "học tiếp?" popup is open
   const [confirmSwitch, setConfirmSwitch] = useState(null); // mode tab pressed mid-session
@@ -761,8 +763,14 @@ export default function Practice() {
     }
     sRef.current = next;
     setS(next);
-    // leaving / restarting: send what is still queued + the streak leftover
-    return () => { flushEvidence(); endStreakSession(next.streak); };
+    // leaving / restarting: send what is still queued + the streak leftover,
+    // and settle the run (paraphrase ratings, từ hay sai) if it never finished
+    return () => {
+      flushEvidence();
+      endStreakSession(next.streak);
+      const cur = sRef.current;
+      settleRef.current(cur && cur.settled === next.settled ? cur : next);
+    };
   }, [sourceKey, mode, set, startKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const item = s && !s.done ? s.queue[s.index] : null;
@@ -843,10 +851,14 @@ export default function Practice() {
     });
   }, [bookId, commit, goals, book?.words]);
 
-  const finish = useCallback((cur) => {
-    endStreakSession(cur.streak);
-    flushEvidence().then(() => refreshHomeworkSoon(true));
-    reportLearningResult({ correct: cur.correct, answered: cur.correct + cur.wrong, wrong: cur.wrongSet.size });
+  // Once per run, whether it finished, was stopped, restarted or left
+  // half-way (Back / sidebar): the paraphrase ratings and the "từ hay sai"
+  // report. Notebook words are already saved answer by answer (queueAnswer);
+  // these two used to be sent only from finish(), so a student who reviewed
+  // 30 of 50 due paraphrase pairs and then left kept all 50 due.
+  const settle = useCallback((cur) => {
+    if (!cur || !cur.settled || cur.settled.done) return;
+    cur.settled.done = true;
     syncParaphrase(cur, unit?._id);
     const wrong = cur.words.filter(w => cur.wrongSet.has(w._id));
     if (wrong.length) {
@@ -858,7 +870,15 @@ export default function Practice() {
         }),
       }).then(() => loadDifficultCount()).catch(() => {});
     }
-  }, [book?.name, src, unit, refreshHomeworkSoon, loadDifficultCount]);
+  }, [book?.name, src, unit, loadDifficultCount]);
+  useEffect(() => { settleRef.current = settle; }, [settle]);
+
+  const finish = useCallback((cur) => {
+    endStreakSession(cur.streak);
+    flushEvidence().then(() => refreshHomeworkSoon(true));
+    reportLearningResult({ correct: cur.correct, answered: cur.correct + cur.wrong, wrong: cur.wrongSet.size });
+    settle(cur);
+  }, [settle, refreshHomeworkSoon]);
 
   const next = useCallback(() => {
     const prev = sRef.current;
