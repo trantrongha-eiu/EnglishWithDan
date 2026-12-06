@@ -10,8 +10,8 @@ import { formatLastSeen } from '../../utils/format';
 // "Phụ huynh" panel on Chi tiết học sinh — backend routes/admin/parents.js.
 // A teacher manages parents of students in their own classes, an admin of
 // anyone. The starting password is the parent's phone number (same as the
-// login), shown with a ready-to-paste Zalo message; the parent must change it
-// on first login (parent.html).
+// login), shown with a ready-to-paste Zalo message. Parents may keep it or
+// change it themselves (parent.html "Đổi mật khẩu") — nothing forces a change.
 
 const RELATION_LABEL = { mother: 'Mẹ', father: 'Bố', other: 'Người giám hộ' };
 const PARENT_URL = `${FRONTEND_URL}/phu-huynh`;
@@ -41,7 +41,7 @@ function CredentialsModal({ info, onClose }) {
           <div>Tài khoản: <strong>{info.phone}</strong></div>
           <div>Mật khẩu: <strong style={{ fontFamily: 'monospace', fontSize: 15 }}>{info.password}</strong> <span className="muted">(= số điện thoại)</span></div>
         </div>
-        <div className="muted" style={{ fontSize: 12 }}>Lần đầu đăng nhập phụ huynh sẽ phải đặt mật khẩu mới. Nếu phụ huynh quên mật khẩu, bấm "Đặt lại mật khẩu" để đưa về số điện thoại.</div>
+        <div className="muted" style={{ fontSize: 12 }}>Phụ huynh dùng luôn mật khẩu này được; muốn đổi thì bấm "Đổi mật khẩu" trên trang Phụ huynh. Nếu phụ huynh quên mật khẩu, bấm "Đặt lại mật khẩu" để đưa về số điện thoại.</div>
         <textarea className="form-input" readOnly rows={7} value={text} style={{ fontSize: 12, resize: 'vertical' }} onFocus={e => e.target.select()} />
       </div>
     </Modal>
@@ -106,7 +106,7 @@ export default function ParentsPanel({ student }) {
   const studentName = [student.firstName, student.lastName].filter(Boolean).join(' ') || student.username;
 
   function resetPassword(p) {
-    confirm(`Đặt lại mật khẩu của ${p.name} về số điện thoại ${p.phone}? Phụ huynh sẽ bị đăng xuất và phải đặt mật khẩu mới khi đăng nhập lại.`, async () => {
+    confirm(`Đặt lại mật khẩu của ${p.name} về số điện thoại ${p.phone}? Phụ huynh sẽ bị đăng xuất khỏi mọi thiết bị và đăng nhập lại bằng số điện thoại.`, async () => {
       try {
         const d = await apiFetch(`/admin/users/${student._id}/parents/${p._id}/reset-password`, { method: 'POST' });
         setCreds({ studentName, phone: p.phone, password: d.tempPassword });

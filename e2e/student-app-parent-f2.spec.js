@@ -106,13 +106,14 @@ async function open(page, url, s = {}) {
     if (p === '/parent/notifications') return s.noNotif ? json({ message: 'x' }, 500) : json({ notifications: NOTIFS, unreadCount: 2 });
     if (p === '/parent/notifications/read') return json({ success: true });
     if (p === '/parent/children') {
-      if (s.childrenFail) return json({ message: 'Lỗi' }, 500);
+      if (s.childrenFail || (s.childrenFailOnce && !s.childrenFailed)) { s.childrenFailed = true; return json({ message: 'Lỗi' }, 500); }
       return json({ children: s.kids || KIDS });
     }
     let mm;
     if ((mm = p.match(/^\/parent\/children\/(\w+)\/(classes|homework|scores|tuition)$/))) {
       const [, id, what] = mm;
       if (s.failPart === what) return json({ message: 'Lỗi' }, 500);
+      if (s.failOnce === what && !s.failedOnce) { s.failedOnce = true; return json({ message: 'Lỗi' }, 500); }
       if (what === 'classes') return json({ classes: CLASSES[id] });
       if (what === 'homework') return json({ assignments: HOMEWORK[id] });
       if (what === 'scores') return json(SCORES[id]);
@@ -225,6 +226,20 @@ test('parent: kid tabs, notifications, alerts jump to the right child', async ({
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('.ph-sum', { hasText: 'Bài tập về nhà' }).click();
   await expect.poll(() => atSection(page, 'phHomework')).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+// 2026-12-06: a failed load said "tải lại trang" / "Không tải được dữ liệu"
+// with no way back short of reloading everything.
+test('parent: a failed list or section comes back with "Thử lại"', async ({ page }) => {
+  const { errors } = await open(page, '/app/parent.html', { childrenFailOnce: true, failOnce: 'scores' });
+  await page.locator('.ph-main .ph-retry').click();
+  await page.locator('.ph-child-name').waitFor();
+  await expect(page.locator('#phScores .ph-empty')).toContainText('Không tải được dữ liệu');
+  await page.locator('#phScores .ph-retry').click();
+  await page.locator('#phScores .ph-tab.active').waitFor();
+  await expect(page.locator('#phScores .ph-retry')).toHaveCount(0);
+  await expect(page.locator('#phTuition .ph-debt')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

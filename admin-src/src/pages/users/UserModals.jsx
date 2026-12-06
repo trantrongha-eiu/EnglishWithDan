@@ -319,6 +319,9 @@ export function EditUserModal({ userId, onClose, onSaved }) {
                 <option value="student">Student</option>
                 <option value="teacher">Teacher</option>
                 <option value="admin">Admin</option>
+                {/* not assignable here, but shown as what they are (the select fell back to "Student") */}
+                {form.role === 'parent' && <option value="parent">Phụ huynh</option>}
+                {form.role === 'guest' && <option value="guest">Khách (Test đầu vào)</option>}
               </select>
               {isSelf && <div className="form-hint">Không thể tự đổi vai trò của chính mình.</div>}
             </div>

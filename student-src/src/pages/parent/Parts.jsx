@@ -17,10 +17,22 @@ export function Section({ id, icon, title, head, children }) {
 
 export const Empty = ({ children }) => <div className="ph-empty">{children}</div>;
 
+export const RetryButton = ({ onClick }) => (
+  <button className="btn btn-ghost btn-sm ph-retry" type="button" onClick={onClick}>
+    <i className="fas fa-rotate-right"></i> Thử lại
+  </button>
+);
+
 // Loading / failed body of a section, or its content
 export function SectionBody({ load, children }) {
   if (load.status === 'loading') return <div className="ph-section-body"><Empty>Đang tải…</Empty></div>;
-  if (load.status === 'error') return <div className="ph-section-body"><Empty>Không tải được dữ liệu.</Empty></div>;
+  if (load.status === 'error') {
+    return (
+      <div className="ph-section-body">
+        <Empty>Không tải được dữ liệu.{load.retry && <>{' '}<RetryButton onClick={load.retry} /></>}</Empty>
+      </div>
+    );
+  }
   return children(load.data);
 }
 

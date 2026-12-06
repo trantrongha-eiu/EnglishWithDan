@@ -4,6 +4,7 @@ import { useApi } from '../../hooks/useApi';
 import { ErrorState, Skeleton } from '../../components/ui/States';
 import { apiFetch, formatDate } from '../../utils/api';
 import { useToast } from '../../contexts/ToastContext';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { OpenResponse, TeacherBlock } from '../../components/Wt1ReviewModal';
 import SpeakingCriteriaTable from '../../components/SpeakingCriteriaTable';
 import SpeakingRecordings from '../../components/SpeakingRecordings';
@@ -296,9 +297,12 @@ function AddMark({ onAdd }) {
   );
 }
 
-function GradeForm({ d, onSaved, prefill, highlights, setHighlights }) {
+function GradeForm({ d, onSaved, prefill, highlights, setHighlights, onDirty }) {
   const toast = useToast();
   const [form, setForm] = useState(() => initialForm(d, prefill));
+  // Typed into since it was (re)filled? The modal asks before closing then.
+  const initial = useRef(JSON.stringify(form));
+  useEffect(() => { onDirty?.(JSON.stringify(form) !== initial.current); }, [form, onDirty]);
   const [saving, setSaving] = useState(false);
   const keys = d.scoreKeys || [];
   const isSpk = d.kind === 'speaking';
@@ -378,6 +382,8 @@ function GradeForm({ d, onSaved, prefill, highlights, setHighlights }) {
 
 export default function ReviewGradeModal({ source, id, onClose, onSaved }) {
   const toast = useToast();
+  const confirm = useConfirm();
+  const [formDirty, setFormDirty] = useState(false);
   const { data, error, loading, reload } = useApi(`/admin/submission-reviews/${source}/${id}`);
   const [regrading, setRegrading] = useState(false);
   const [override, setOverride] = useState(null); // detail returned by an AI re-grade
@@ -397,10 +403,17 @@ export default function ReviewGradeModal({ source, id, onClose, onSaved }) {
     finally { setRegrading(false); }
   }
 
+  // Esc / a click beside the dialog used to drop a half-written grade and
+  // comment without a word: ask first when anything was typed or pasted.
+  function requestClose() {
+    if (!formDirty && marks === null && prefill === null) { onClose(); return; }
+    confirm('Đóng mà không gửi? Điểm, nhận xét và đánh dấu đang soạn sẽ mất.', onClose);
+  }
+
   const r = d?.review;
   const title = d ? (d.source === 'course' ? r?.exercise?.title : 'Luyện Speaking') : 'Chấm bài';
   return (
-    <Modal title={title || 'Chấm bài'} onClose={onClose} width={820} busy={regrading}>
+    <Modal title={title || 'Chấm bài'} onClose={requestClose} width={820} busy={regrading}>
       {loading && <div style={{ display: 'grid', gap: 8 }}><Skeleton height={18} /><Skeleton height={60} /><Skeleton height={60} /></div>}
       {error && <ErrorState error={error} onRetry={reload} compact />}
       {d && (
@@ -442,7 +455,7 @@ export default function ReviewGradeModal({ source, id, onClose, onSaved }) {
             if (res.highlights?.length) setMarks(res.highlights);
           }} />
           <GradeForm key={`${d.teacherReview?.reviewedAt || 'new'}${override ? '-ai' : ''}-${prefill?.n || 0}`} d={d} onSaved={onSaved} prefill={prefill}
-            highlights={highlights} setHighlights={setMarks} />
+            highlights={highlights} setHighlights={setMarks} onDirty={setFormDirty} />
         </div>
       )}
     </Modal>

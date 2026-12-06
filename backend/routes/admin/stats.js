@@ -637,6 +637,7 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
         // Also null (not a real 0) when noGenuineAnswer — see above.
         bandScore: (h.status === 'analyzed' && !h.aiFeedback?.noGenuineAnswer) ? (h.aiFeedback?.overallBand ?? null) : null,
         status: h.status,
+        noAnswer: h.status === 'analyzed' && !!h.aiFeedback?.noGenuineAnswer,
         correctCount: null,
         totalQuestions: null,
         duration: h.duration

@@ -2,6 +2,7 @@
 // Extracted from backend/routes/admin.js — User Management and Online Users sections.
 
 const express = require('express');
+const mongoose = require('mongoose');
 const bcrypt  = require('bcryptjs');
 const auth    = require('../../middleware/auth');
 const { teacherOnly, adminOnly } = require('./_shared');
@@ -21,6 +22,19 @@ const User = require('../../models/User');
 const Message = require('../../models/Message');
 
 const router = express.Router();
+
+// A malformed :id threw a CastError → 500 "Cast to ObjectId failed…" on
+// every /users/:id route (Chi tiết học sinh showed "Lỗi server" instead of
+// "Không tìm thấy học sinh").
+router.param('id', (req, res, next, id) => {
+  if (!mongoose.isValidObjectId(id)) return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
+  next();
+});
+
+// Roles an admin can create/assign here. 'parent' accounts are made from
+// Chi tiết học sinh (routes/admin/parents.js: phone login + link), 'guest'
+// only by the Entrance Test.
+const ASSIGNABLE_ROLES = ['student', 'teacher', 'admin'];
 
 // Same minimum the student's own change-password enforces
 // (controllers/user.controller.js) — the admin forms used to accept anything.
@@ -114,9 +128,16 @@ router.get('/users/:id/badges', auth, teacherOnly, async (req, res) => {
 // POST /api/admin/users – tạo tài khoản mới (chỉ admin)
 router.post('/users', auth, adminOnly, async (req, res) => {
   try {
-    const { username, email, password, role = 'student', firstName = '', lastName = '', className = '' } = req.body;
+    const b = req.body || {};
+    const str = (v) => (typeof v === 'string' ? v.trim() : '');
+    const username = str(b.username);
+    const email = str(b.email).toLowerCase();
+    const { password } = b;
+    const role = b.role === undefined ? 'student' : b.role;
+    const firstName = str(b.firstName), lastName = str(b.lastName), className = str(b.className);
     if (!username || !email || !password)
       return res.status(400).json({ success: false, message: 'Vui lòng điền đầy đủ username, email và mật khẩu.' });
+    if (!ASSIGNABLE_ROLES.includes(role)) return res.status(400).json({ success: false, message: 'Vai trò không hợp lệ' });
     const pwErr = passwordError(password);
     if (pwErr) return res.status(400).json({ success: false, message: pwErr });
     const existing = await User.findOne({ $or: [{ email }, { username }] });
@@ -138,7 +159,13 @@ router.post('/users', auth, adminOnly, async (req, res) => {
 // PUT /api/admin/users/:id – sửa thông tin user (chỉ admin)
 router.put('/users/:id', auth, adminOnly, async (req, res) => {
   try {
-    const { username, email, firstName, lastName, role, isBanned, newPassword, className } = req.body;
+    const { username, email, firstName, lastName, role, isBanned, newPassword, className } = req.body || {};
+    // Changing someone INTO a parent/guest here makes a broken account (no
+    // ParentLink / no entrance run); keeping their current one is fine.
+    if (role !== undefined && !ASSIGNABLE_ROLES.includes(role)) {
+      const current = await User.findById(req.params.id).select('role').lean();
+      if (!current || current.role !== role) return res.status(400).json({ success: false, message: 'Vai trò không hợp lệ' });
+    }
     // An admin demoting or banning their OWN account locks them out of the
     // panel with no way back (only DELETE had a self-guard before).
     if (req.params.id === String(req.user._id) && ((role !== undefined && role !== 'admin') || isBanned === true)) {

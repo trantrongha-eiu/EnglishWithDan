@@ -3,6 +3,7 @@ import { apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useConfirm } from '../components/ConfirmDialog';
+import { ErrorState } from '../components/ui/States';
 
 // Codes a teacher hands a student to unlock something they can't unlock
 // themselves. Three kinds share this one page/collection:
@@ -23,6 +24,7 @@ export default function ReviewBypassCodes() {
 
   const [codes, setCodes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [creating, setCreating] = useState(false);
   const [tick, setTick] = useState(0);
   const [form, setForm] = useState({ label: '', code: '', maxUses: '1', expiresAt: '', kind: 'review-bypass', targetLessonCode: '' });
@@ -34,17 +36,19 @@ export default function ReviewBypassCodes() {
     let cancelled = false;
     (async () => {
       setLoading(true);
+      setLoadError(null);
       try {
         const d = await apiFetch('/admin/review-bypass-codes');
         if (!cancelled) setCodes(d.codes || []);
       } catch (e) {
-        if (!cancelled) toast(e.message, 'error');
+        // was a toast over "Chưa có mã nào" — read as an empty list
+        if (!cancelled) setLoadError(e);
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tick]);
 
   // Powers the "which test does this code unlock" dropdown — every isTest
   // lesson across all 3 WT1-stack courses, with course/module context for
@@ -85,9 +89,11 @@ export default function ReviewBypassCodes() {
   async function toggleActive(c) {
     setCodes(prev => prev.map(x => (x._id === c._id ? { ...x, active: !c.active } : x)));
     try {
-      await apiFetch(`/admin/review-bypass-codes/${c._id}`, {
+      const d = await apiFetch(`/admin/review-bypass-codes/${c._id}`, {
         method: 'PATCH', body: JSON.stringify({ active: !c.active }),
       });
+      // the server's row: "Dùng được" / "Hết lượt / hạn" is recomputed there
+      if (d?.code) setCodes(prev => prev.map(x => (x._id === c._id ? d.code : x)));
     } catch (e) {
       setCodes(prev => prev.map(x => (x._id === c._id ? { ...x, active: c.active } : x)));
       toast(e.message, 'error');
@@ -178,7 +184,7 @@ export default function ReviewBypassCodes() {
             <input className="form-input" type="number" min="0" value={form.maxUses}
               onChange={e => setForm(f => ({ ...f, maxUses: e.target.value }))} />
           </Field>
-          <Field label="Hết hạn" hint="Tuỳ chọn">
+          <Field label="Hết hạn" hint="Hết ngày này">
             <input className="form-input" type="date" value={form.expiresAt}
               onChange={e => setForm(f => ({ ...f, expiresAt: e.target.value }))} />
           </Field>
@@ -193,7 +199,7 @@ export default function ReviewBypassCodes() {
         <div className="section-header" style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>
             Danh sách mã
-            {!loading && (
+            {!loading && !loadError && (
               <span style={{ color: 'var(--text3)', fontWeight: 500, marginLeft: 8 }}>
                 {codes.length} mã · {activeCount} dùng được
               </span>
@@ -218,6 +224,8 @@ export default function ReviewBypassCodes() {
             <tbody>
               {loading ? (
                 <tr><td colSpan={8} className="table-empty">Đang tải…</td></tr>
+              ) : loadError ? (
+                <tr><td colSpan={8}><ErrorState error={loadError} onRetry={reload} compact /></td></tr>
               ) : codes.length === 0 ? (
                 <tr><td colSpan={8} className="table-empty">Chưa có mã nào. Tạo mã đầu tiên ở trên.</td></tr>
               ) : codes.map(c => (

@@ -8,7 +8,7 @@ import { useApi } from '../hooks/useApi';
 import Pagination from '../components/Pagination';
 import { skillBadge, SKILL_META } from '../components/SkillBadge';
 import { TableBody, EmptyState } from '../components/ui/States';
-import { bandBadge, simBadge } from '../components/ui/badges';
+import { bandBadge, simBadge, ungradedLabel } from '../components/ui/badges';
 import { formatDur, formatNumber } from '../utils/format';
 import AttemptTitle from '../components/AttemptTitle';
 import SearchMatch from '../utils/searchMatch';
@@ -147,7 +147,7 @@ export default function StudentHistory() {
                   <td>{formatDur(h.duration)}</td>
                   <td>{h.correctCount != null && h.totalQuestions != null ? `${h.correctCount}/${h.totalQuestions}` : '–'}</td>
                   <td>{graded && h.bandScore == null
-                    ? <span className="muted" style={{ fontSize: 12 }}>{h.status === 'error' ? 'Lỗi chấm bài' : 'Chờ chấm'}</span>
+                    ? <span className="muted" style={{ fontSize: 12 }}>{ungradedLabel(h)}</span>
                     : bandBadge(h.bandScore)}
                   </td>
                   <td>

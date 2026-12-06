@@ -43,6 +43,16 @@ export function statusBadge(isBanned) {
 }
 
 // Test Simulation proctoring flags on an attempt row (recent-attempts feed).
+// Band cell text for a Writing/Speaking history row with no band yet. Was
+// always "Chờ chấm" — also for a run voided by the proctor and for a
+// recording the AI found nothing to grade in (neither will ever get a band).
+export function ungradedLabel(h) {
+  if (h.disqualified) return 'Bị huỷ';
+  if (h.status === 'error') return 'Lỗi chấm bài';
+  if (h.noAnswer) return 'Không có nội dung';
+  return 'Chờ chấm';
+}
+
 export function simBadge(h) {
   if (h.mode !== 'simulation') return null;
   return (

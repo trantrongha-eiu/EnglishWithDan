@@ -6,6 +6,8 @@ import { downloadText } from '../utils/csvDownload';
 import { renderMarkdown } from '../utils/markdown';
 import WarmUpPromptPanel from '../components/WarmUpPromptPanel';
 import SearchMatch from '../utils/searchMatch';
+import { ErrorState } from '../components/ui/States';
+import Modal from '../components/ui/Modal';
 
 // "Tài liệu in (Tips)": for every Tips lesson of the four skills, a Markdown
 // pack (AI prompt + the tip's content + for Reading/Listening its fixed
@@ -26,6 +28,8 @@ export default function TipLecturePacks() {
   const [params, setParams] = useSearchParams();
   const [skills, setSkills] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [q, setQ] = useState('');
   const [packs, setPacks] = useState({});   // `${skill}/${lessonKey}` → pack
   const [busy, setBusy] = useState({});     // same key → action label
@@ -36,10 +40,11 @@ export default function TipLecturePacks() {
     let cancelled = false;
     apiFetch('/admin/tip-packs')
       .then(d => { if (!cancelled) setSkills(d.skills || []); })
-      .catch(e => { if (!cancelled) toast(e.message, 'error'); })
+      // was a toast over "Không có bài Tips nào" — read as an empty bank
+      .catch(e => { if (!cancelled) setLoadError(e); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [attempt]);
 
   const active = skills.find(s => s.skill === params.get('skill')) || skills[0];
   const groups = useMemo(() => {
@@ -123,6 +128,7 @@ export default function TipLecturePacks() {
       </div>
 
       {loading ? <div className="table-empty">Đang tải…</div>
+        : loadError ? <ErrorState error={loadError} onRetry={() => { setLoading(true); setLoadError(null); setAttempt(n => n + 1); }} />
         : !groups.length ? <div className="table-empty">Không có bài Tips nào.</div>
           : groups.map(([cat, tips]) => (
             <section key={cat} className="tp-group">
@@ -155,29 +161,23 @@ export default function TipLecturePacks() {
           ))}
 
       {preview && (
-        <div className="modal-overlay" onClick={() => setPreview(null)}>
-          <div className="modal" style={{ maxWidth: 920, width: '95vw' }} onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title">{preview.title}</div>
-              <button className="modal-close" onClick={() => setPreview(null)}>✕</button>
-            </div>
-            <div className="inner-tabs-nav" style={{ padding: '0 20px' }}>
+        <Modal title={preview.title} onClose={() => setPreview(null)} width={920}
+          footer={<>
+            <span style={{ color: 'var(--text3)', fontSize: 12, marginRight: 'auto' }}>{preview.filename}</span>
+            <button className="btn btn-ghost" onClick={() => copyText(preview.prompt, 'Đã copy prompt — đính kèm file .md khi gửi cho AI')}>📋 Copy prompt</button>
+            <button className="btn btn-ghost" onClick={() => copyText(preview.markdown, 'Đã copy cả tài liệu — dán thẳng vào AI')}>📄 Copy cả tài liệu</button>
+            <button className="btn btn-primary" onClick={() => downloadText(preview.markdown, preview.filename)}>📥 Tải file .md</button>
+          </>}>
+            <div className="inner-tabs-nav">
               <button className={`inner-tab${tab === 'lesson' ? ' active' : ''}`} onClick={() => setTab('lesson')}>Nội dung (B + C)</button>
               <button className={`inner-tab${tab === 'prompt' ? ' active' : ''}`} onClick={() => setTab('prompt')}>Prompt cho AI (A)</button>
             </div>
-            <div className="modal-body" style={{ maxHeight: '65vh', overflow: 'auto' }}>
+            <div style={{ maxHeight: '65vh', overflow: 'auto' }}>
               {tab === 'lesson'
                 ? <div className="md-preview tp-preview" dangerouslySetInnerHTML={{ __html: previewHtml }} />
                 : <pre className="tp-prompt">{preview.prompt}</pre>}
             </div>
-            <div className="modal-footer">
-              <span style={{ color: 'var(--text3)', fontSize: 12, marginRight: 'auto' }}>{preview.filename}</span>
-              <button className="btn btn-ghost" onClick={() => copyText(preview.prompt, 'Đã copy prompt — đính kèm file .md khi gửi cho AI')}>📋 Copy prompt</button>
-              <button className="btn btn-ghost" onClick={() => copyText(preview.markdown, 'Đã copy cả tài liệu — dán thẳng vào AI')}>📄 Copy cả tài liệu</button>
-              <button className="btn btn-primary" onClick={() => downloadText(preview.markdown, preview.filename)}>📥 Tải file .md</button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

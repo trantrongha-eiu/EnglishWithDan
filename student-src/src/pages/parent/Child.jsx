@@ -78,7 +78,7 @@ export default function Child({ child, kids, unread, onAlert, scoreTab, onScoreT
         <div className="ph-avatar">{child.avatar ? <img src={child.avatar} alt="" /> : initial(child.name)}</div>
         <div>
           <h1 className="ph-child-name">{child.name}</h1>
-          {STATUS[child.status] ? <StatusPill status={child.status} /> : <span className="ph-muted">Chưa vào lớp nào</span>}
+          {STATUS[child.status] ? <StatusPill status={child.status} /> : <span className="ph-muted">Hiện không có lớp đang học</span>}
         </div>
       </div>
       <div className="ph-overview">

@@ -9,7 +9,7 @@ import { skillBadge } from '../components/SkillBadge';
 import StatCard from '../components/ui/StatCard';
 import PageHeader from '../components/ui/PageHeader';
 import { ErrorState, EmptyState, TableBody, Skeleton } from '../components/ui/States';
-import { bandBadge, simBadge } from '../components/ui/badges';
+import { bandBadge, simBadge, ungradedLabel } from '../components/ui/badges';
 import { formatNumber } from '../utils/format';
 import AttemptTitle from '../components/AttemptTitle';
 
@@ -74,6 +74,9 @@ function ActionQueue() {
   }
   const items = [
     { to: '/writing-grades', icon: '✍️', label: 'Bài Writing chờ chấm', hint: 'Chấm AI / xác nhận điểm', n: badges.pendingGrades, tone: 'hot' },
+    // Course writing grades are HELD until a teacher confirms them — the
+    // student sees nothing meanwhile (teacherReviewService).
+    { to: '/submission-reviews', icon: '🧑‍🏫', label: 'Bài khoá học / Speaking chờ chấm', hint: 'Học sinh chưa thấy điểm Writing khoá học tới khi bạn xác nhận', n: badges.pendingReviews, tone: 'hot' },
     { to: '/entrance-test', icon: '🚪', label: 'Test đầu vào chờ duyệt', hint: 'Học sinh chưa thấy điểm tới khi duyệt', n: badges.pendingEntranceReviews, tone: 'hot' },
     { to: '/messages', icon: '✉️', label: 'Tin nhắn chưa đọc', hint: 'Hộp thư đến của bạn', n: badges.pendingMessages },
     { to: '/dictation-reports', icon: '🚩', label: 'Câu Dictation bị báo lỗi', hint: 'Học sinh báo câu sai / audio lệch', n: badges.dictationReports, tone: 'warn' },
@@ -158,7 +161,7 @@ function RecentAttempts() {
               const result = h.bandScore != null
                 ? bandBadge(h.bandScore)
                 : graded
-                  ? <span className="muted" style={{ fontSize: 12 }}>{h.status === 'error' ? 'Lỗi chấm bài' : 'Chờ chấm'}</span>
+                  ? <span className="muted" style={{ fontSize: 12 }}>{ungradedLabel(h)}</span>
                   : (h.correctCount != null && h.totalQuestions != null ? `${h.correctCount}/${h.totalQuestions}` : '–');
               return (
                 <tr key={`${h.skill}-${h._id}`}>

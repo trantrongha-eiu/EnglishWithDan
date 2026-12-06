@@ -265,4 +265,10 @@ details[open] > .ph-group-head .ph-group-toggle i { transform: rotate(180deg); }
 
 @media (max-width: 480px) {
   .ph-hide-sm { display: none; }
+  /* bell + name + 2 buttons + the full brand ran ~2px past a 390px phone
+     (sideways scroll): keep the icon + "Phụ huynh" tag, drop the name */
+  .ph-header { gap: 8px; padding: 10px 12px; }
+  .ph-header-right { gap: 6px; }
+  .ph-brand-name { display: none; }
+  .ph-user { max-width: 32vw; }
 }

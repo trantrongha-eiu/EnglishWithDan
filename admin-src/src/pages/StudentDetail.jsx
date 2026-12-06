@@ -10,7 +10,7 @@ import AttemptTitle from '../components/AttemptTitle';
 import { skillBadge, SKILL_META } from '../components/SkillBadge';
 import PageHeader from '../components/ui/PageHeader';
 import { ErrorState, EmptyState, TableBody, Skeleton } from '../components/ui/States';
-import { bandBadge, roleBadge, planBadge, simBadge } from '../components/ui/badges';
+import { bandBadge, roleBadge, planBadge, simBadge, ungradedLabel } from '../components/ui/badges';
 import { displayName, formatDur, formatLastSeen, formatDay, formatNumber, formatVnd, initials } from '../utils/format';
 import { PlanModal, RemindModal, EditUserModal } from './users/UserModals';
 import StudentTuitionModal from './tuition/StudentTuitionModal';
@@ -208,7 +208,7 @@ function HistoryTab({ id, studentName }) {
                   <td>{formatDur(h.duration)}</td>
                   <td>{h.correctCount != null && h.totalQuestions != null ? `${h.correctCount}/${h.totalQuestions}` : '–'}</td>
                   <td>{graded && h.bandScore == null
-                    ? <span className="muted" style={{ fontSize: 12 }}>{h.status === 'error' ? 'Lỗi chấm bài' : 'Chờ chấm'}</span>
+                    ? <span className="muted" style={{ fontSize: 12 }}>{ungradedLabel(h)}</span>
                     : bandBadge(h.bandScore)}</td>
                 </tr>
               );
@@ -284,7 +284,11 @@ export default function StudentDetail() {
   // "Học phí chưa đóng" row refetches.
   const [overviewKey, setOverviewKey] = useState(0);
 
-  if (loading) {
+  // useApi keeps the previous path's data while the next one loads: going
+  // from one student's page to another's (a link in Lịch sử / Lớp học)
+  // showed — and let ⭐ Gói / ✏️ Sửa act on — the PREVIOUS student.
+  const stale = data?.user && String(data.user._id) !== String(id) && !error;
+  if (loading || stale) {
     return <div className="panel"><div className="profile-card"><Skeleton width={64} height={64} radius={32} /><div style={{ flex: 1 }}><Skeleton width="40%" height={20} /><br /><Skeleton width="60%" style={{ marginTop: 8 }} /></div></div></div>;
   }
   if (error) {

@@ -6,6 +6,7 @@
 //  - 'wt1-test-unlock': opens one specific WT1 course `isTest` lesson
 
 const express = require('express');
+const mongoose = require('mongoose');
 const auth = require('../../middleware/auth');
 const { teacherOnly, adminOnly } = require('./_shared');
 const ReviewBypassCode = require('../../models/ReviewBypassCode');
@@ -19,6 +20,22 @@ function genCode() {
   let s = '';
   for (let i = 0; i < 8; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
   return s;
+}
+
+// <input type="date"> sends "2026-12-10": new Date() of that is UTC
+// midnight = 07:00 in Vietnam, so a code "hết hạn 10/12" died at 7am that
+// day. A bare date now means the END of that day, VN time.
+function parseExpiry(v) {
+  if (v === undefined) return undefined;
+  if (!v) return null;
+  const s = String(v).trim();
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T23:59:59.999+07:00`) : new Date(s);
+  if (Number.isNaN(d.getTime())) {
+    const err = new Error('Ngày hết hạn không hợp lệ.');
+    err.statusCode = 400;
+    throw err;
+  }
+  return d;
 }
 
 function publicShape(d) {
@@ -91,7 +108,7 @@ router.post('/review-bypass-codes', auth, teacherOnly, async (req, res) => {
       label: String(label || '').slice(0, 120),
       kind, targetLessonCode, targetCourseCode,
       maxUses: mu,
-      expiresAt: expiresAt ? new Date(expiresAt) : null,
+      expiresAt: parseExpiry(expiresAt) ?? null,
       createdBy: req.user._id,
     });
     res.status(201).json({ success: true, code: publicShape(doc) });
@@ -103,13 +120,14 @@ router.post('/review-bypass-codes', auth, teacherOnly, async (req, res) => {
 // PATCH /api/admin/review-bypass-codes/:id   { active?, label?, maxUses?, expiresAt? }
 router.patch('/review-bypass-codes/:id', auth, teacherOnly, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Không tìm thấy mã.' });
     const doc = await ReviewBypassCode.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: 'Không tìm thấy mã.' });
     const { active, label, maxUses, expiresAt } = req.body || {};
     if (active !== undefined) doc.active = !!active;
     if (label !== undefined) doc.label = String(label || '').slice(0, 120);
     if (maxUses !== undefined) doc.maxUses = Math.max(0, parseInt(maxUses, 10) || 0);
-    if (expiresAt !== undefined) doc.expiresAt = expiresAt ? new Date(expiresAt) : null;
+    if (expiresAt !== undefined) doc.expiresAt = parseExpiry(expiresAt);
     await doc.save();
     res.json({ success: true, code: publicShape(doc) });
   } catch (err) {
@@ -120,6 +138,7 @@ router.patch('/review-bypass-codes/:id', auth, teacherOnly, async (req, res) => 
 // DELETE /api/admin/review-bypass-codes/:id  (admin only — teachers deactivate instead)
 router.delete('/review-bypass-codes/:id', auth, adminOnly, async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Không tìm thấy mã.' });
     const r = await ReviewBypassCode.findByIdAndDelete(req.params.id);
     if (!r) return res.status(404).json({ success: false, message: 'Không tìm thấy mã.' });
     res.json({ success: true });

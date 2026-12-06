@@ -4,6 +4,12 @@ import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useAuth } from '../contexts/AuthContext';
 import SearchMatch from '../utils/searchMatch';
+import Modal from '../components/ui/Modal';
+import { ErrorState } from '../components/ui/States';
+
+// "Trang giới thiệu khóa học" — the course cards on the public Home and
+// /courses pages (GET /api/courses, sorted by `order`). Backend:
+// routes/admin/courses.js.
 
 const CATEGORIES = [
   { value: 'ielts', label: 'Luyện thi IELTS' },
@@ -21,11 +27,12 @@ const LEVEL_COLORS = [
 const BLANK = {
   title: '', category: 'ielts', levelColor: 'blue', level: '', placeholder: '📚',
   subtitle: '', description: '', duration: '', classSize: '', price: '',
-  orderIndex: 0, imageUrl: '', isActive: true,
+  order: 0, imageUrl: '', isActive: true,
 };
 
 function CourseModal({ course, onClose, onSaved }) {
   const toast = useToast();
+  const confirm = useConfirm();
   // Initialized once from `course` — the parent remounts this modal (via a
   // `key`) whenever the edit target changes, so no effect is needed to
   // re-sync form state to a changing prop.
@@ -40,17 +47,26 @@ function CourseModal({ course, onClose, onSaved }) {
     duration: course.duration || '',
     classSize: course.classSize || '',
     price: course.price || '',
-    orderIndex: course.orderIndex ?? 0,
+    // The schema field is `order` (the public pages sort by it); this form
+    // used to send `orderIndex`, which Mongoose dropped — the order never saved.
+    order: course.order ?? 0,
     imageUrl: course.imageUrl || '',
     isActive: course.isActive !== false,
   } : BLANK);
   const [saving, setSaving] = useState(false);
+  const [initial] = useState(() => JSON.stringify(form));
+
+  // Esc / a click beside the dialog: ask before dropping typed changes
+  function requestClose() {
+    if (JSON.stringify(form) === initial) { onClose(); return; }
+    confirm('Đóng mà không lưu? Các thay đổi vừa nhập sẽ mất.', onClose);
+  }
 
   async function save(e) {
     e.preventDefault();
     setSaving(true);
     try {
-      const body = { ...form, orderIndex: Number(form.orderIndex) || 0 };
+      const body = { ...form, order: Number(form.order) || 0 };
       if (course?._id) await apiFetch(`/admin/courses/${course._id}`, { method: 'PUT', body: JSON.stringify(body) });
       else await apiFetch('/admin/courses', { method: 'POST', body: JSON.stringify(body) });
       toast(course?._id ? 'Đã cập nhật khóa học' : 'Đã tạo khóa học');
@@ -62,13 +78,8 @@ function CourseModal({ course, onClose, onSaved }) {
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" style={{ maxWidth: 640, maxHeight: '92vh', display: 'flex', flexDirection: 'column' }} onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <h3 className="modal-title">{course?._id ? 'Sửa khóa học' : 'Thêm khóa học'}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Đóng">✕</button>
-        </div>
-        <form onSubmit={save} style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto' }}>
+    <Modal title={course?._id ? 'Sửa khóa học' : 'Thêm khóa học'} onClose={requestClose} width={640} busy={saving}>
+        <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="form-group" style={{ marginBottom: 0 }}>
             <label className="form-label">Tên khóa học *</label>
             <input className="form-input" value={form.title} onChange={set('title')} required placeholder="IELTS Mất Gốc → 6.0+" />
@@ -128,13 +139,13 @@ function CourseModal({ course, onClose, onSaved }) {
             </div>
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Thứ tự hiển thị</label>
-              <input className="form-input" type="number" value={form.orderIndex} onChange={set('orderIndex')} min={0} />
+              <input className="form-input" type="number" value={form.order} onChange={set('order')} min={0} />
             </div>
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
             <label className="form-label">URL ảnh đại diện</label>
-            <input className="form-input" value={form.imageUrl} onChange={set('imageUrl')} placeholder="img/course-xxx.jpg hoặc URL Cloudinary" />
+            <input className="form-input" value={form.imageUrl} onChange={set('imageUrl')} placeholder="/img/courses/xxx.jpg hoặc URL ảnh" />
           </div>
 
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', color: 'var(--text2)' }}>
@@ -142,12 +153,11 @@ function CourseModal({ course, onClose, onSaved }) {
           </label>
 
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-            <button type="button" className="btn btn-ghost" onClick={onClose}>Huỷ</button>
+            <button type="button" className="btn btn-ghost" onClick={requestClose} disabled={saving}>Huỷ</button>
             <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu...' : '💾 Lưu khóa học'}</button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -163,14 +173,17 @@ export default function Courses() {
   const { isAdmin } = useAuth();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('');
   const [editCourse, setEditCourse] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
+  // A failed load used to leave "Không có khóa học" (looks like an empty
+  // list) with only a toast — now an error row with "Thử lại".
   const load = () => apiFetch('/admin/courses')
-    .then(d => setCourses(d.courses || []))
-    .catch(e => toast(e.message, 'error'))
+    .then(d => { setCourses(d.courses || []); setLoadError(null); })
+    .catch(e => setLoadError(e))
     .finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
 
@@ -191,10 +204,12 @@ export default function Courses() {
     }
   }
 
+  // Permanent: hiding is the 🙈 button. (This used to call the soft-delete
+  // endpoint, so a "deleted" course came back as "Ẩn" on the next load.)
   function del(id, title) {
-    confirm(`Xóa khóa học "${title}"?`, async () => {
+    confirm(`Xóa vĩnh viễn khóa học "${title}"? Muốn tạm ẩn khỏi trang web thì dùng nút 🙈.`, async () => {
       try {
-        await apiFetch(`/admin/courses/${id}`, { method: 'DELETE' });
+        await apiFetch(`/admin/courses/${id}/permanent`, { method: 'DELETE' });
         setCourses(prev => prev.filter(c => c._id !== id));
         toast('Đã xóa');
       } catch (e) { toast(e.message, 'error'); }
@@ -229,6 +244,8 @@ export default function Courses() {
           <tbody>
             {loading
               ? <tr><td colSpan={8} className="table-empty">Đang tải...</td></tr>
+              : loadError
+              ? <tr><td colSpan={8}><ErrorState error={loadError} onRetry={() => { setLoading(true); setLoadError(null); load(); }} compact /></td></tr>
               : filtered.length === 0
               ? <tr><td colSpan={8} className="table-empty">Không có khóa học</td></tr>
               : filtered.map(c => (
@@ -252,7 +269,7 @@ export default function Courses() {
                       <span className="dot" />{c.isActive !== false ? 'Hiện' : 'Ẩn'}
                     </span>
                   </td>
-                  <td style={{ fontSize: 13 }}>{c.orderIndex ?? 0}</td>
+                  <td style={{ fontSize: 13 }}>{c.order ?? 0}</td>
                   <td>
                     <div className="row-actions">
                       <button className="btn btn-ghost btn-sm btn-icon" onClick={() => setEditCourse(c)} title="Sửa">✏️</button>

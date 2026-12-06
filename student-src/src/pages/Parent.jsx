@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../utils/api';
 import { NOTIF_KIND } from '../utils/parent';
 import { scrollToId } from './parent/hooks';
+import { Empty, RetryButton } from './parent/Parts';
 import Child from './parent/Child';
 import { NotificationsDialog, PasswordDialog } from './parent/Dialogs';
 
@@ -29,10 +30,7 @@ export default function Parent({ user: initialUser }) {
   const bell = useRef(null);
   const pendingScroll = useRef(null);
 
-  useEffect(() => {
-    apiFetch('/parent/notifications')
-      .then((b) => setNotif({ list: b.notifications || [], unread: b.unreadCount || 0 }))
-      .catch(() => { /* the bell is optional: the page works without it */ });
+  const loadChildren = useCallback(() => {
     apiFetch('/parent/children')
       .then((b) => {
         const list = b.children || [];
@@ -43,6 +41,13 @@ export default function Parent({ user: initialUser }) {
       })
       .catch(() => setFailed(true));
   }, []);
+
+  useEffect(() => {
+    apiFetch('/parent/notifications')
+      .then((b) => setNotif({ list: b.notifications || [], unread: b.unreadCount || 0 }))
+      .catch(() => { /* the bell is optional: the page works without it */ });
+    loadChildren();
+  }, [loadChildren]);
 
   useEffect(() => {
     if (!childId) return;
@@ -108,7 +113,11 @@ export default function Parent({ user: initialUser }) {
 
   let main;
   if (failed) {
-    main = <div className="ph-section"><div className="ph-section-body"><div className="ph-empty">Không tải được danh sách học sinh. Vui lòng tải lại trang.</div></div></div>;
+    main = (
+      <div className="ph-section"><div className="ph-section-body">
+        <Empty>Không tải được danh sách học sinh. <RetryButton onClick={() => { setFailed(false); loadChildren(); }} /></Empty>
+      </div></div>
+    );
   } else if (!children) {
     main = <div className="ph-loading"><div className="spinner"></div><div>Đang tải…</div></div>;
   } else if (!children.length) {
@@ -127,7 +136,7 @@ export default function Parent({ user: initialUser }) {
   return (
     <>
       <header className="ph-header">
-        <div className="ph-brand"><i className="fas fa-graduation-cap"></i> <span>EnglishWithDan</span> <span className="ph-brand-tag">Phụ huynh</span></div>
+        <div className="ph-brand"><i className="fas fa-graduation-cap"></i> <span className="ph-brand-name">EnglishWithDan</span> <span className="ph-brand-tag">Phụ huynh</span></div>
         <div className="ph-header-right">
           {notif && (
             <button className="ph-bell" type="button" aria-label="Thông báo" ref={bell} onClick={openNotifications}>
