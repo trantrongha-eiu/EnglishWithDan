@@ -96,7 +96,7 @@ function convert(id) {
     } else if (t === 'SHORT_ANSWER') {
       q0.sentences.forEach((s, i) => { key[n++] = variants(q0.correctAnswers.find(c => c.key === s.key).value); });
       groups.push(`${use('short')}(${a}, ${J(q0.sentences.map(s => tidy(s.text)))}${I})`);
-    } else if (/COMPLETION|COMPLETE|FLOWCHART/.test(t)) {
+    } else if (/COMPLETION|COMPLETE|FLOWCHART|FLOW_CHART/.test(t)) {
       const ev = q0.nodeBlanks ? q0.nodeBlanks.flatMap(x => JSON.parse(x.editorValue || '[]')) : q0.sentences ? q0.sentences.flatMap(x => JSON.parse(x.editorValue || '[]')) : JSON.parse(q0.paragraph?.editorValue || q0.editorValue || '[]');
       const order = []; const blankNo = bid => { let i = order.indexOf(bid); if (i < 0) { order.push(bid); i = order.length - 1; } return a + i; };
       const tbl = slateTable(ev, blankNo);

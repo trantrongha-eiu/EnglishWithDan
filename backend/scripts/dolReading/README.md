@@ -90,7 +90,15 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   nhận "pressure pads"). Sửa: Saving Language DOL dồn thành 2 khối → tách 12 đoạn; Fence thêm chú giải "* cull"; Dinosaurs sơ đồ Q7–9 →
   ghi chú, sapo "# "; Obesity chỉ dẫn "seven paragraphs A–H" → eight; Reading the Screen tên "sCreen"; Friends dấu nháy lệch. Ảnh bìa
   `web/voldol/covers7.json` (Reading the Screen + Saving Language tìm lại: bé dùng máy tính / biển song ngữ xứ Wales).
+- **Lô 8 — 2026-12-07 (bật, 15 bài)**: AT3 The Forgotten Forest, Accidental Scientists, Otters, High Speed Photography, Antarctica – In
+  from the Cold?; AT4 Ancient Chinese Chariots, Stealth Forces in Weight Loss, T-Rex: Hunter or Scavenger?, Honey Bees in Trouble; IT Is There
+  a Psychologist in the Building? (R2 P2), Seed Vault Guards Resources for the Future, What Cookbooks Really Teach Us, Is There More to Video
+  Games than People Realize? (R3), Is It Time to Halt the Rising Tide of Plastic Packaging?, The Growth of Intelligence (R4). 201 câu.
+  **Key DOL sai, đã sửa**: Antarctica Q25 C → B (gió thổi băng mới đi, nước "increasingly salty"); T-Rex Q1 TRUE → FALSE ("it probably
+  wasn't a duckbilled dinosaur"). Thêm đáp án: Chariots Q21 "cone", HSP Q31 "time interval". Sửa: Forgotten Forest + Seed Vault sơ đồ/flow-chart
+  → ghi chú (dol2spec nhận FLOW_CHART_COMPLEX); Psychologist câu 26 chỗ trống sai vị trí + dấu nháy; Plastic "Dick Scarle" → Searle;
+  Cookbooks "Becton" → Beeton; Stealth chỉ dẫn ONE WORD AND/OR A NUMBER ("adenovirus 36"). Ảnh bìa `web/voldol/covers8.json`.
 - Mỗi lô: spec `../volReading/specs/dol/` (registry.json = dolId → slug/test), `vr_build` 0 cảnh báo, pw_mini, `vr_import.js dol`, ảnh bìa
   CC0/PD (`web/voldol/covers*.json`), audit + pw_admin, `--activate`, pw_grade 100%. Tag `dol-practice`.
-- **Tiếp theo**: 30 bài còn lại — IT (6: R2 P2, R3 P1–P3, R4 P2–P3), AT (24). Thầy 2026-12-07: làm tiếp từng lô 15 bài
+- **Tiếp theo**: 15 bài còn lại — AT (AT4_R5_P1, R5_P3, R6_P2; AT5_R2/R4 P1+P3, R5 P1–P2, R6 P1–P3; AT6_R1_P1, R2_P1–P2). Thầy 2026-12-07: làm tiếp từng lô 15 bài
   (kiểm lại mỗi lô) cho tới khi hết. Lấy `grep new web/triage.txt` trừ các dolId đã có trong `../volReading/specs/dol/registry.json`.
