@@ -14,7 +14,7 @@
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
     <!-- Same shell as the static pages: theme, content guard, visit + PWA -->
     <script src="/app/assets/js/6b5cd1b84a/theme.js"></script>
-    <script src="/app/assets/js/e53b8bb9c8/site-guard.js" defer></script>
+    <script src="/app/assets/js/7d616fd68a/site-guard.js" defer></script>
     <script src="/app/assets/js/3f7a1ccb63/visit-tracker.js" defer></script>
     <script src="/app/assets/js/973af1b1ae/pwa-register.js" defer></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -44,7 +44,7 @@
          PageCss js=… in src/App.jsx -->
     <!-- Task 2 Luyện đề tuần: no pasting into the essay boxes (window.PasteGuard) -->
     <script src="/app/assets/js/c6f087a6da/paste-guard.js" defer></script>
-    <script type="module" crossorigin src="/app/assets/main-DKaE2fta.js"></script>
+    <script type="module" crossorigin src="/app/assets/main-2naJYscT.js"></script>
     <link rel="modulepreload" crossorigin href="/app/assets/rolldown-runtime-WkwZ5CU-.js">
     <link rel="modulepreload" crossorigin href="/app/assets/modulepreload-polyfill-P2Xu9kJm.js">
     <link rel="modulepreload" crossorigin href="/app/assets/react-D30i__oY.js">
@@ -53,13 +53,17 @@
     <link rel="stylesheet" crossorigin href="/app/assets/main-DaHubvax.css">
   </head>
   <body>
+    <!-- Popups follow the exam screen into fullscreen (window.EwsFullscreenLayers) -->
+    <script src="/app/assets/js/0e7755ba62/fullscreen-layers.js"></script>
+    <!-- Phone "bôi đen" / double-tap → the same lookup/highlight handlers as a mouse (window.EwsTouchSelect) -->
+    <script src="/app/assets/js/b75ec31138/touch-select.js"></script>
     <!-- Site shell (auth guard, top nav + its reminders, upgrade modal, toasts,
          chat widget, online-time tracker). Must run before the React app. -->
-    <script src="/app/assets/js/36dbe8fe49/app-shell.js"></script>
+    <script src="/app/assets/js/af6ea67d73/app-shell.js"></script>
     <script src="/app/assets/js/9600a7f032/onboarding-tour.js"></script>
     <script src="/app/assets/js/7e26326f27/learning-popups.js"></script>
     <script src="/app/assets/js/9acce10cde/confirm-dialog.js"></script>
-    <script src="/app/assets/js/d2bdfa237d/dictionary-lookup.js"></script>
+    <script src="/app/assets/js/85975f3e0c/dictionary-lookup.js"></script>
     <script src="/app/assets/js/626e40b464/badge-popup.js"></script>
 
     <div id="root"></div>
@@ -104,6 +108,6 @@
         </div>
       </div>
     </div>
-    <script src="/app/assets/js/f33d418752/peer-profile.js"></script>
+    <script src="/app/assets/js/f33d418752/peer-profile.js"></script>
   </body>
 </html>

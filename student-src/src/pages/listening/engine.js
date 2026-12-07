@@ -3331,13 +3331,17 @@ async function translateSelected() {
     // popup is the same class of hint tool.
     if (window.__ewsExamActive && window.__ewsExamActive()) return;
     const sel = window.getSelection();
-    const text = sel ? sel.toString().trim() : '';
+    let text = sel ? sel.toString().trim() : '';
+    // On a phone, tapping "Dịch" clears the selection before this runs —
+    // js/shared/touch-select.js keeps the last one.
+    const kept = !text && window.EwsTouchSelect ? window.EwsTouchSelect.recent() : null;
+    if (kept) text = kept.text;
     if (!text) return;
     const PW = 350, PH = 180;
     let lx = window.innerWidth / 2 - PW / 2;
     let ly = 200;
     try {
-        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        const rect = kept ? kept.rect : sel.getRangeAt(0).getBoundingClientRect();
         lx = rect.left + rect.width / 2 - PW / 2;
         ly = (window.innerHeight - rect.bottom >= PH + 16) ? rect.bottom + 10 : rect.top - PH - 10;
     } catch (_) {}

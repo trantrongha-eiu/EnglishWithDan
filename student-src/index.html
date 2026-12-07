@@ -45,6 +45,10 @@
     <script src="/js/shared/paste-guard.js" defer></script>
   </head>
   <body>
+    <!-- Popups follow the exam screen into fullscreen (window.EwsFullscreenLayers) -->
+    <script src="/js/shared/fullscreen-layers.js"></script>
+    <!-- Phone "bôi đen" / double-tap → the same lookup/highlight handlers as a mouse (window.EwsTouchSelect) -->
+    <script src="/js/shared/touch-select.js"></script>
     <!-- Site shell (auth guard, top nav + its reminders, upgrade modal, toasts,
          chat widget, online-time tracker). Must run before the React app. -->
     <script src="/js/bundles/app-shell.js"></script>

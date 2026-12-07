@@ -90,7 +90,7 @@ function SpeakingPage() {
             </div>
           </div>
         </div>,
-        document.body,
+        document.fullscreenElement || document.body, // fullscreen paints only its own subtree
       )}
     </div>
   );

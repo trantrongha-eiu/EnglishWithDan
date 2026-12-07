@@ -275,6 +275,41 @@ test('leaving mid-test asks; the essay comes back with "Tiếp tục làm"', asy
   expect(errors).toEqual([]);
 });
 
+// #screen-exam alone is painted in fullscreen: the dictionary popup, built in
+// <body> on the first double-click, must follow it (js/shared/fullscreen-layers.js)
+test('fullscreen: double-click a word in the prompt opens the dictionary inside it', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(APP);
+  await page.locator('#btn-start').click();
+  await page.locator('#ews-ms-practice-btn').click();
+  await expect(page.locator('#exam-left-panel')).toContainText('three museums');
+  await page.locator('#btn-fullscreen').click();
+  await page.waitForFunction(() => document.fullscreenElement && document.fullscreenElement.id === 'screen-exam');
+  // the word's own box (the element's centre may be a gap between words)
+  const at = await page.evaluate(() => {
+    const panel = document.getElementById('exam-left-panel');
+    const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const i = n.textContent.indexOf('museums');
+      if (i < 0) continue;
+      const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 7);
+      const b = r.getBoundingClientRect();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    }
+    return null;
+  });
+  await page.mouse.dblclick(at.x, at.y);
+  await expect.poll(() => page.evaluate(() => {
+    const p = document.getElementById('dict-popup');
+    if (!p || p.classList.contains('hidden')) return 'hidden';
+    const r = p.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + 20);
+    return hit && p.contains(hit) ? 'reachable' : 'covered';
+  })).toBe('reachable');
+  await page.evaluate(() => document.exitFullscreen());
+  expect(errors).toEqual([]);
+});
+
 test('Task 2 practice: list, filter, write, draft, submit', async ({ page }) => {
   const errors = await wire(page);
   await page.goto(`${APP}?taskType=2`);

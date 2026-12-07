@@ -4238,7 +4238,11 @@ async function translateSelected() {
   if (window.__ewsExamActive && window.__ewsExamActive()) return;
 
   const sel = window.getSelection();
-  const text = sel ? sel.toString().trim() : '';
+  let text = sel ? sel.toString().trim() : '';
+  // On a phone, tapping "Dịch" clears the selection before this runs —
+  // js/shared/touch-select.js keeps the last one.
+  const kept = !text && window.EwsTouchSelect ? window.EwsTouchSelect.recent() : null;
+  if (kept) text = kept.text;
   if (!text) return;
 
   // Position popup: below selection when there's space, else above
@@ -4246,7 +4250,7 @@ async function translateSelected() {
   let lx = window.innerWidth / 2 - PW / 2;
   let ly = 200;
   try {
-    const rect = sel.getRangeAt(0).getBoundingClientRect();
+    const rect = kept ? kept.rect : sel.getRangeAt(0).getBoundingClientRect();
     lx = rect.left + rect.width / 2 - PW / 2;
     // rect coords are viewport-relative; popup is position:fixed — no scrollY offset needed
     ly = (window.innerHeight - rect.bottom >= PH + 16)

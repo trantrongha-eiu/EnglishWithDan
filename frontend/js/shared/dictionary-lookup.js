@@ -243,6 +243,10 @@
       raw = target.value.substring(start2, end2);
     } else if (answerBtn) {
       raw = answerBtn.textContent || '';
+    } else if (e.ewsTouchTap) {
+      // A double-TAP (js/shared/touch-select.js) selects nothing on a phone —
+      // and a selection left from before isn't the word under the finger.
+      raw = _wordAtPoint(e.clientX, e.clientY);
     } else {
       var sel = window.getSelection();
       // Double-clicking a non-text element (e.g. the <img> chart in a Task 1

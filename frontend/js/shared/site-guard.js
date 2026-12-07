@@ -137,7 +137,13 @@
   }
 
   // ── Right-click ────────────────────────────────────────────
+  // Mouse only. On a phone the long-press that selects text ("bôi đen" to
+  // translate / look up / highlight) fires contextmenu too, and cancelling it
+  // stops Android Chrome from starting the selection at all.
+  var lastTouchAt = 0;
+  document.addEventListener('touchstart', function () { lastTouchAt = Date.now(); }, { capture: true, passive: true });
   document.addEventListener('contextmenu', function (e) {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen' || Date.now() - lastTouchAt < 2000) return;
     if (!isEditable(e.target)) e.preventDefault();
   }, true);
 
