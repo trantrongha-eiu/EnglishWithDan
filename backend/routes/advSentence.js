@@ -4,6 +4,7 @@ const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
 const auth    = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const ctrl    = require('../controllers/advSentence.controller');
 const logger  = require('../utils/logger');
 
@@ -29,9 +30,9 @@ router.get('/weeks',              auth, ctrl.listWeeks);
 router.get('/groups/week/:week',  auth, ctrl.listGroupsForWeek);
 
 // ── content + practice (auth + premium) ──────────────────────────────
-router.get('/group/:groupId',     auth, premiumOnly, ctrl.getGroup);
+router.get('/group/:groupId',     auth, premiumOnly, dailyVocab, ctrl.getGroup);
 router.post('/check',             auth, premiumOnly, checkLimiter, ctrl.checkAnswer);
-router.get('/exam',               auth, premiumOnly, ctrl.getExam);
+router.get('/exam',               auth, premiumOnly, dailyVocab, ctrl.getExam);
 router.post('/exam/submit',       auth, premiumOnly, ctrl.submitExam);
 router.post('/save-attempt',      auth, premiumOnly, ctrl.saveAttempt);
 router.post('/draft',             auth, premiumOnly, ctrl.saveDraft);

@@ -5,6 +5,7 @@ const { ipKeyGenerator } = require('express-rate-limit');
 const multer  = require('multer');
 const auth    = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const ctrl    = require('../controllers/wt1.controller');
 const logger  = require('../utils/logger');
 
@@ -55,7 +56,7 @@ const checkLimiter = rateLimit({
 
 // ── course content + practice (auth + premium) ──────────────────────
 router.get('/overview',        auth, premiumOnly, ctrl.getOverview);
-router.get('/lesson/:code',    auth, premiumOnly, ctrl.getLesson);
+router.get('/lesson/:code',    auth, premiumOnly, dailyVocab, ctrl.getLesson);
 router.post('/check',          auth, premiumOnly, checkLimiter, ctrl.check);
 router.post('/submit-writing', auth, premiumOnly, writeLimiter, ctrl.submitWriting);
 // speaking_response exercises (Speaking course) — also a real per-call

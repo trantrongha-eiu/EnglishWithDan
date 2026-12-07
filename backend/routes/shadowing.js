@@ -11,6 +11,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const { userRateLimiter } = require('../middleware/rateLimit');
 const shadowingController = require('../controllers/shadowing.controller');
 
@@ -41,7 +42,7 @@ const transcribeLimiter = userRateLimiter({
 });
 
 router.get('/lessons', auth, contentLimiter, shadowingController.listLessons);
-router.get('/lessons/:slug', auth, contentLimiter, requirePremium(PREMIUM_MSG), shadowingController.getLesson);
+router.get('/lessons/:slug', auth, contentLimiter, requirePremium(PREMIUM_MSG), dailyVocab, shadowingController.getLesson);
 router.post('/lessons/:slug/attempt', auth, requirePremium(PREMIUM_MSG), shadowingController.saveAttempt);
 router.post('/transcribe', auth, requirePremium(PREMIUM_MSG), transcribeLimiter, withClip, require('../controllers/speakingPart2.controller').transcribe);
 

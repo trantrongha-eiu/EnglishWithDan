@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const auth   = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const task2TemplateController = require('../controllers/task2Template.controller');
 
 // POST /api/task2template/save
@@ -15,7 +16,7 @@ router.put('/progress/:typeId', auth, requirePremium('Bạn cần nâng cấp l�
 // Reading-check quizzes on the type guide — each section opens after the
 // one before it is passed (>= 90%); the path opens after all six.
 // GET /api/task2template/guide-quiz
-router.get('/guide-quiz', auth, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), task2TemplateController.getGuideQuiz);
+router.get('/guide-quiz', auth, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), dailyVocab, task2TemplateController.getGuideQuiz);
 // POST /api/task2template/guide-quiz/:typeId  { section, correct, total }
 router.post('/guide-quiz/:typeId', auth, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), task2TemplateController.saveGuideQuiz);
 

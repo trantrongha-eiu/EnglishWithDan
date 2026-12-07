@@ -4,6 +4,7 @@ const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
 const auth = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const logger = require('../utils/logger');
 const essentialGrammarController = require('../controllers/essentialGrammar.controller');
 
@@ -57,7 +58,7 @@ const lessonsReadLimiter = rateLimit({
 // page-load guard trong frontend/js/auth.js.
 router.get('/lessons', auth, lessonsReadLimiter, essentialGrammarController.listLessons);
 const premiumOnly = requirePremium('Bạn cần nâng cấp lên Premium để học Essential Grammar.');
-router.get('/lessons/:id', auth, lessonsReadLimiter, premiumOnly, essentialGrammarController.getLesson);
+router.get('/lessons/:id', auth, lessonsReadLimiter, premiumOnly, dailyVocab, essentialGrammarController.getLesson);
 
 // ══════════════════════════════════════════════════════
 // ADMIN — CRUD (chỉ metadata/hiển thị — không sửa blocks[], xem service).

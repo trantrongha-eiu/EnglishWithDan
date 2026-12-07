@@ -2,6 +2,7 @@ const express = require('express');
 const router  = express.Router();
 const auth    = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const task1PracticeController = require('../controllers/task1Practice.controller');
 
 const premiumOnly = requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.');
@@ -10,13 +11,13 @@ const premiumOnly = requirePremium('Bạn cần nâng cấp lên Premium để l
 router.get('/meta', task1PracticeController.getMeta);
 
 // GET /api/task1/exercises
-router.get('/exercises', auth, premiumOnly, task1PracticeController.listExercises);
+router.get('/exercises', auth, premiumOnly, dailyVocab, task1PracticeController.listExercises);
 
 // POST /api/task1/check
 router.post('/check', auth, premiumOnly, task1PracticeController.checkAnswer);
 
 // GET /api/task1/test-questions
-router.get('/test-questions', auth, premiumOnly, task1PracticeController.getTestQuestions);
+router.get('/test-questions', auth, premiumOnly, dailyVocab, task1PracticeController.getTestQuestions);
 
 // POST /api/task1/check-test
 router.post('/check-test', auth, premiumOnly, task1PracticeController.checkTest);

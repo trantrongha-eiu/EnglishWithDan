@@ -4,6 +4,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const { userRateLimiter } = require('../middleware/rateLimit');
 const listeningTipController = require('../controllers/listeningTip.controller');
 
@@ -28,7 +29,7 @@ router.get('/lessons', listeningTipController.listLessons);
 
 // GET /api/listening-tips/:lessonKey/practice — loaded only when the student
 // clicks "Bắt đầu luyện tập"; no answer key in the payload.
-router.get('/:lessonKey/practice', auth, practiceLimiter, premium, listeningTipController.getPractice);
+router.get('/:lessonKey/practice', auth, practiceLimiter, premium, dailyVocab, listeningTipController.getPractice);
 
 // POST /api/listening-tips/:lessonKey/practice/check — grades one answer,
 // then (and only then) reveals answer + explanation + audio evidence.

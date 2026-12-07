@@ -130,20 +130,20 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="tuition" element={<PageCss names={TUITION_CSS}><Tuition /></PageCss>} />
       <Route path="review-history" element={<PageCss names={REVIEW_HISTORY_CSS}><ReviewHistory /></PageCss>} />
       <Route path="dictation" element={<PageCss names={DICTATION_CSS}><VocabGate what="Dictation"><Dictation /></VocabGate></PageCss>} />
-      <Route path="shadowing" element={<PageCss names={SHADOWING_CSS}><Shadowing /></PageCss>} />
-      <Route path="essential-grammar" element={<PageCss names={GRAMMAR_CSS} js={['shared/answer-match']}><EssentialGrammar /></PageCss>} />
-      <Route path="advanced-sentences" element={<PageCss names={ADV_SENTENCES_CSS}><AdvancedSentences /></PageCss>} />
-      <Route path="writing-practice" element={<PageCss names={WRITING_PRACTICE_CSS} js={REVIEW_JS}><WritingPractice /></PageCss>} />
-      <Route path="task1-practice" element={<PageCss names={TASK1_CSS} js={['shared/t1-chart', ...REVIEW_JS]}><Task1Grammar /></PageCss>} />
-      <Route path="speaking-part2" element={<PageCss names={SPEAKING_PART2_CSS}><SpeakingPart2 /></PageCss>} />
-      <Route path="task2-template" element={<PageCss names={TASK2_TEMPLATE_CSS} js={T2_TPL_JS}><Task2Template /></PageCss>} />
-      <Route path="task2-practice" element={<PageCss names={TASK2_PRACTICE_CSS} js={['shared/task2-generic-tpl', ...REVIEW_JS]}><Task2Practice /></PageCss>} />
-      <Route path="task2-practice/:topicId" element={<PageCss names={TASK2_PRACTICE_CSS} js={['shared/task2-generic-tpl', ...REVIEW_JS]}><Task2Practice /></PageCss>} />
+      <Route path="shadowing" element={<PageCss names={SHADOWING_CSS}><VocabGate what="Shadowing"><Shadowing /></VocabGate></PageCss>} />
+      <Route path="essential-grammar" element={<PageCss names={GRAMMAR_CSS} js={['shared/answer-match']}><VocabGate what="Essential Grammar"><EssentialGrammar /></VocabGate></PageCss>} />
+      <Route path="advanced-sentences" element={<PageCss names={ADV_SENTENCES_CSS}><VocabGate what="Advanced Sentences"><AdvancedSentences /></VocabGate></PageCss>} />
+      <Route path="writing-practice" element={<PageCss names={WRITING_PRACTICE_CSS} js={REVIEW_JS}><VocabGate what="Viết câu giao tiếp"><WritingPractice /></VocabGate></PageCss>} />
+      <Route path="task1-practice" element={<PageCss names={TASK1_CSS} js={['shared/t1-chart', ...REVIEW_JS]}><VocabGate what="Task 1 Grammar"><Task1Grammar /></VocabGate></PageCss>} />
+      <Route path="speaking-part2" element={<PageCss names={SPEAKING_PART2_CSS}><VocabGate what="Part 2 · 7 câu chuyện"><SpeakingPart2 /></VocabGate></PageCss>} />
+      <Route path="task2-template" element={<PageCss names={TASK2_TEMPLATE_CSS} js={T2_TPL_JS}><VocabGate what="Task 2 Templates"><Task2Template /></VocabGate></PageCss>} />
+      <Route path="task2-practice" element={<PageCss names={TASK2_PRACTICE_CSS} js={['shared/task2-generic-tpl', ...REVIEW_JS]}><VocabGate what="Task 2 Luyện đề tuần"><Task2Practice /></VocabGate></PageCss>} />
+      <Route path="task2-practice/:topicId" element={<PageCss names={TASK2_PRACTICE_CSS} js={['shared/task2-generic-tpl', ...REVIEW_JS]}><VocabGate what="Task 2 Luyện đề tuần"><Task2Practice /></VocabGate></PageCss>} />
       <Route path="affiliate" element={<PageCss names={AFFILIATE_CSS}><Affiliate /></PageCss>} />
       <Route path="vocab-battle" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="vocab-battle/:id" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
-      <Route path="reading-listening-strategy" element={<PageCss names={STRATEGY_CSS}><ReadingListeningStrategy /></PageCss>} />
-      <Route path="task2-foundations" element={<PageCss names={F2_CSS}><Task2Foundations /></PageCss>} />
+      <Route path="reading-listening-strategy" element={<PageCss names={STRATEGY_CSS}><VocabGate what="Chiến lược luyện đề"><ReadingListeningStrategy /></VocabGate></PageCss>} />
+      <Route path="task2-foundations" element={<PageCss names={F2_CSS}><VocabGate what="Task 2 Nền tảng"><Task2Foundations /></VocabGate></PageCss>} />
       <Route path="reading" element={<PageCss names={READING_CSS} js={REVIEW_JS} preload={bootReading}><VocabGate what="Reading"><Reading /></VocabGate></PageCss>} />
       <Route path="listening" element={<PageCss names={LISTENING_CSS} js={REVIEW_JS} preload={bootListening}><VocabGate what="Listening"><Listening /></VocabGate></PageCss>} />
       <Route path="writing" element={<PageCss names={WRITING_CSS} js={[...T2_TPL_JS, ...REVIEW_JS]}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />
@@ -151,7 +151,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="mock-test" element={<PageCss names={MOCK_TEST_CSS}><VocabGate what="Mock Test"><MockTest /></VocabGate></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
       {['writing-task1', 'writing-task2-course', 'speaking-course', 'mindset-0', 'mindset-1', 'mindset-2'].map((k) => (
-        <Route key={k} path={k} element={<PageCss names={COURSE_CSS[k.startsWith('mindset-') ? 'mindset' : k]}><Course kind={k} /></PageCss>} />
+        <Route key={k} path={k} element={<PageCss names={COURSE_CSS[k.startsWith('mindset-') ? 'mindset' : k]}><VocabGate what="khóa học"><Course kind={k} /></VocabGate></PageCss>} />
       ))}
       <Route path="*" element={<NotFound />} />
     </Route>

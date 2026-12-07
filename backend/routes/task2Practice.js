@@ -4,6 +4,7 @@ const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
 const auth    = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const task2PracticeController = require('../controllers/task2Practice.controller');
 const task2CoWriteController = require('../controllers/task2CoWrite.controller');
 const logger  = require('../utils/logger');
@@ -52,7 +53,7 @@ router.get('/sessions', task2PracticeController.listSessions);
 router.get('/topics/week/:week', task2PracticeController.listTopicsForWeek);
 
 // GET /api/task2/questions/topic/:topicId   ?level=
-router.get('/questions/topic/:topicId', auth, premiumOnly, task2PracticeController.getTopicQuestions);
+router.get('/questions/topic/:topicId', auth, premiumOnly, dailyVocab, task2PracticeController.getTopicQuestions);
 
 // GET /api/task2/vocabulary/:topicId
 router.get('/vocabulary/:topicId', auth, premiumOnly, task2PracticeController.getVocabulary);
@@ -61,7 +62,7 @@ router.get('/vocabulary/:topicId', auth, premiumOnly, task2PracticeController.ge
 router.post('/check', auth, premiumOnly, checkLimiter, task2PracticeController.checkAnswer);
 
 // GET /api/task2/exam  ?week=&level=&count=10
-router.get('/exam', auth, premiumOnly, task2PracticeController.getExam);
+router.get('/exam', auth, premiumOnly, dailyVocab, task2PracticeController.getExam);
 
 // POST /api/task2/exam/submit  { answers: [{topicId, questionId, userAnswer}] }
 router.post('/exam/submit', auth, premiumOnly, task2PracticeController.submitExam);

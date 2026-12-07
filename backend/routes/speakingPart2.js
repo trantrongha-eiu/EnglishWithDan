@@ -2,6 +2,7 @@ const express = require('express');
 const router  = express.Router();
 const auth    = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const ctrl    = require('../controllers/speakingPart2.controller');
 const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
@@ -33,7 +34,7 @@ router.get('/content', auth, ctrl.getContent);
 
 // GET /full/:storyId — the story word for word as in the framework docx
 // ("📄 Xem full bài mẫu"), Premium like the content itself.
-router.get('/full/:storyId', auth, requirePremium(), ctrl.getFull);
+router.get('/full/:storyId', auth, requirePremium(), dailyVocab, ctrl.getFull);
 
 // GET /progress — { [storyId]: { read, ok, speak, best, steps, completedAt } }
 router.get('/progress', auth, requirePremium(), ctrl.getProgress);

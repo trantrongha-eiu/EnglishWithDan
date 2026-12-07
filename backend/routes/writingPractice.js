@@ -2,15 +2,16 @@ const express = require('express');
 const router  = express.Router();
 const auth    = require('../middleware/auth');
 const requirePremium = require('../middleware/requirePremium');
+const dailyVocab = require('../middleware/requireDailyVocab')();
 const writingPracticeController = require('../controllers/writingPractice.controller');
 
 const premiumOnly = requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.');
 
 // GET /api/writing-practice/exercises
-router.get('/exercises', auth, premiumOnly, writingPracticeController.listExercises);
+router.get('/exercises', auth, premiumOnly, dailyVocab, writingPracticeController.listExercises);
 
 // GET /api/writing-practice/test-questions
-router.get('/test-questions', auth, premiumOnly, writingPracticeController.getTestQuestions);
+router.get('/test-questions', auth, premiumOnly, dailyVocab, writingPracticeController.getTestQuestions);
 
 // GET /api/writing-practice/meta
 router.get('/meta', writingPracticeController.getMeta);

@@ -151,8 +151,22 @@ describe('daily sessions', () => {
     const rd = await request(app).post('/api/reading/start').set(H(student)).send({});
     expect(rd.status).toBe(403);
     expect(rd.body.code).toBe('VOCAB_DAILY_REQUIRED');
+    // everything in the four skill menus opens behind the same lock —
+    // courses, shadowing, grammar, Task 1/2 drills, tips (2026-12-08)
+    for (const url of [
+      '/api/wt1/lesson/T1-L1', '/api/shadowing/lessons/x', '/api/speaking-part2/full/x',
+      '/api/task1/exercises', '/api/task2/questions/topic/x', '/api/task2/exam',
+      '/api/task2template/guide-quiz', '/api/adv-sentence/group/x', '/api/adv-sentence/exam',
+      '/api/essential-grammar/lessons/x', '/api/writing-practice/exercises', '/api/writing-practice/test-questions',
+      '/api/reading-tips/x/practice', '/api/listening-tips/x/practice',
+    ]) {
+      const r = await request(app).get(url).set(H(student));
+      expect([url, r.body.code]).toEqual([url, 'VOCAB_DAILY_REQUIRED']);
+    }
+    // …but saved work and history stay readable
+    expect((await request(app).get('/api/wt1/progress').set(H(student))).body.code).not.toBe('VOCAB_DAILY_REQUIRED');
 
-    const st = await request(app).post('/api/vocabbook/daily/start').set(H(student)).send({});
+    const st =await request(app).post('/api/vocabbook/daily/start').set(H(student)).send({});
     expect(st.status).toBe(200);
     const s = st.body.session;
     expect(s).toMatchObject({ levelKey: 'ielts4', counted: true, sessionNumber: 1, step: 'learn' });
