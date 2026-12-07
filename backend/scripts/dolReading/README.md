@@ -60,9 +60,21 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   cột, viền inline vì frontend không có CSS bảng trong bài); biến thể (paralyzed, twenty minutes, tiring-house, forty years) → `free`;
   chỉ dẫn "boxes a–b", List of Methods / People. Ảnh bìa `web/voldol/covers4.json` (sleep: query "sleeping child…", bản đầu toàn ảnh xấu).
   pw_grade sau `--activate` phải chạy lại `dump_passages.js` trước (không thì 0/0).
+- **2026-12-07 thầy: mỗi phiên 15 bài.**
+- **Lô 5 — 2026-12-07 (bật, 15 bài)**: RT2025 Chocolate for the Masses (R28 P3), The Power of Music (R29 P2), Sleep Paralysis (R4 P2),
+  Maori Fish Hooks (R40 P2 — chưa có trên web: bản mini-ielts 1497 từng bị loại vì key sai), Father of Modern Management (R42 P1),
+  Dogme 95 (R5 P1), The Story of the Saxophone (R5 P2); RT2026 Let's All Be Friends (Q2 R4 P3), Public Libraries (Q3 R5 P1 — DOL list ghi
+  "The History of…"), The Plan to Bring an Asteroid to Earth (Q4 R1 P2), What Are the 1,000 Foods… (Q4 R1 P3); OCG The Dover Bronze Age
+  Boat, The Changing Role of Airports, Is Photography Art?, The Flavor of Pleasure (OCG R1 P1–P3, R2 P1). 4 bài < 700 chữ đều đọc hết:
+  đủ mở–thân–kết, không bị cắt. Key DOL khớp bài (199 câu); chỉ bỏ biến thể sai/cụt và nhận thêm biến thể đúng: Airports Q19 "security p"
+  (cụt) bỏ, Q23 "climate" đứng một mình bỏ; Flavor Q1 "smell", Q4 "internal smells" bỏ; Dover Q13 "cost time" bỏ; nhận thêm Maori Q19
+  "B / A" (đoạn A cũng liệt kê vật liệu), Libraries Q10 "sizes", Friends Q30 "right mix", Foods Q39 "travels". Drucker: key đối chiếu
+  ieltsmaterial.com (headings + 11–14 khớp, Q7–8 NG như DOL); đoạn B bỏ "BB."; "decentralization fad" không được giới thiệu — bản gốc
+  cũng vậy. Sửa bài: Chocolate tách lại đoạn (milk chocolate / Lindt / Hershey); Maori đoạn F bỏ câu lặp (chú thích ảnh "(105 mm length)…");
+  Photography footnote "* daguerreotype:", Q29 bỏ "second line"; sapo "# " cho Friends + Asteroid. Flavor bảng Q6–9: DOL để ô trống ở dòng
+  tiêu đề → dựng lại; **pw_mini kiểm thứ tự badge theo hàng** → mỗi giác quan một DÒNG (dựng theo cột thì ra 6→8→9→7). Ảnh bìa
+  `web/voldol/covers5.json` (Management/Chocolate/Dover phải tìm lại: lần đầu ra ảnh chính trị gia / kẹo có nhãn / hình vẽ).
 - Mỗi lô: spec `../volReading/specs/dol/` (registry.json = dolId → slug/test), `vr_build` 0 cảnh báo, pw_mini, `vr_import.js dol`, ảnh bìa
   CC0/PD (`web/voldol/covers*.json`), audit + pw_admin, `--activate`, pw_grade 100%. Tag `dol-practice`.
-- **Tiếp theo**: 75 bài còn lại — RT/FC 2025–2026 còn: Chocolate for the Masses, The Power of Music, Sleep Paralysis, Maori Fish Hooks,
-  Father of modern management, Dogme 95, The story of the saxophone (RT2025), Let’s all be friends, The History of Public Libraries,
-  The Plan to Bring an Asteroid to Earth, What Are the 1,000 Foods… (RT2026 — bốn bài cuối < 700 chữ: kiểm có bị cắt không trước khi lấy);
-  rồi AT, OCG, PTP, IT.
+- **Tiếp theo**: 60 bài còn lại (hết RT/FC 2025–2026) — OCG còn 16 (R2 P2 Dawn of the Robots → R7 P3 Want To Be Friends?), rồi PTP1 (11),
+  IT (9), AT (24). Lấy `grep new web/triage.txt` trừ các dolId đã có trong `../volReading/specs/dol/registry.json`.

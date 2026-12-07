@@ -118,5 +118,95 @@
   "test": 20,
   "src": "RT2025_R19_P2",
   "title": "Saturn Spectacular"
+ },
+ "68ab0fe33f1d1d54c083b453": {
+  "slug": "chocolate-for-the-masses",
+  "test": 21,
+  "src": "RT2025_R28_P3",
+  "title": "Chocolate for the masses"
+ },
+ "68ab13a73b27054ce2b4e69f": {
+  "slug": "the-power-of-music",
+  "test": 22,
+  "src": "RT2025_R29_P2",
+  "title": "The Power of Music"
+ },
+ "689411145d7e5215dfb5b17f": {
+  "slug": "sleep-paralysis",
+  "test": 23,
+  "src": "RT2025_R4_P2",
+  "title": "Sleep Paralysis"
+ },
+ "68afc5923b27054ce2b51d6c": {
+  "slug": "maori-fish-hooks",
+  "test": 24,
+  "src": "RT2025_R40_P2",
+  "title": "Maori Fish Hooks"
+ },
+ "68afe0e2e8408737abfc1874": {
+  "slug": "father-of-modern-management",
+  "test": 25,
+  "src": "RT2025_R42_P1",
+  "title": "Father of modern management"
+ },
+ "689417758c7fd177f18931e1": {
+  "slug": "dogme-95",
+  "test": 26,
+  "src": "RT2025_R5_P1",
+  "title": "Dogme 95"
+ },
+ "689423cb5d7e5215dfb5b314": {
+  "slug": "the-story-of-the-saxophone",
+  "test": 27,
+  "src": "RT2025_R5_P2",
+  "title": "The story of the saxophone"
+ },
+ "6a560d93d249a839acffd0b0": {
+  "slug": "let-s-all-be-friends",
+  "test": 28,
+  "src": "RT2026Q2_R4_P3",
+  "title": "Let’s all be friends"
+ },
+ "6aca29377fde5b538ee37c36": {
+  "slug": "public-libraries",
+  "test": 29,
+  "src": "RT2026Q3_R5_P1",
+  "title": "Public Libraries"
+ },
+ "6aca2f9d7ddec70248868553": {
+  "slug": "the-plan-to-bring-an-asteroid-to-earth",
+  "test": 30,
+  "src": "RT2026Q4_R1_P2",
+  "title": "The Plan to Bring an Asteroid to Earth"
+ },
+ "6aca30777ddec70248868564": {
+  "slug": "what-are-the-1-000-foods-to-eat-before-y",
+  "test": 31,
+  "src": "RT2026Q4_R1_P3",
+  "title": "What Are the 1,000 Foods to Eat Before You Die?"
+ },
+ "605c648c8a6f3269445724d9": {
+  "slug": "the-dover-bronze-age-boat",
+  "test": 32,
+  "src": "OCG_R1_P1",
+  "title": "The Dover Bronze Age Boat"
+ },
+ "605c65ef8a6f3269445724db": {
+  "slug": "the-changing-role-of-airports",
+  "test": 33,
+  "src": "OCG_R1_P2",
+  "title": "The Changing Role Of Airports"
+ },
+ "605c67498a6f3269445724df": {
+  "slug": "is-photography-art",
+  "test": 34,
+  "src": "OCG_R1_P3",
+  "title": "Is Photography Art?"
+ },
+ "605c68dd8a6f3269445724e0": {
+  "slug": "the-flavor-of-pleasure",
+  "test": 35,
+  "src": "OCG_R2_P1",
+  "title": "The Flavor Of Pleasure"
  }
 }
