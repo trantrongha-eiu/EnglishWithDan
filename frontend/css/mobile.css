@@ -1461,3 +1461,149 @@ body:not(.has-global-nav) { padding-top: var(--expiry-banner-height, 0px); }
 [data-theme="dark"] .t2-tpl-nav-link{border-color:var(--border2, #333333);color:#9ca3af}
 [data-theme="dark"] .t2-tpl-nav-link:hover{border-color:#818cf8;color:#a5b4fc;background:#1e1b4b}
 @media(max-width:540px){.t2-tpl-nav-link span{display:none}.t2-tpl-nav-link{padding:6px 9px}}
+
+/* ══════════════════════════════════════════════════════
+   BOTTOM TAB BAR — phones + tablets (≤1024px), js/nav.js #ewsTabbar
+   Material 3 "navigation bar" / iOS tab bar: 5 skills in thumb reach; each
+   opens a bottom sheet (#ewsTabSheet) with that skill's menu. Hidden in exam
+   mode (hideTopNav) and while the on-screen keyboard is up (.ews-kb-open).
+   --ews-tabbar-h is the space it takes (0 when hidden): fixed things at the
+   bottom of the screen lift by it, page content gets it as bottom padding.
+   ══════════════════════════════════════════════════════ */
+:root { --ews-tabbar-h: 0px; }
+.ews-tabbar, .ews-tabsheet { display: none; }
+@media (max-width: 1024px) {
+  html.ews-has-tabbar:not(.ews-kb-open) { --ews-tabbar-h: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  html.ews-has-tabbar body { padding-bottom: var(--ews-tabbar-h); }
+  .ews-tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 990;
+    display: flex; justify-content: space-around; align-items: stretch;
+    height: var(--ews-tabbar-h);
+    padding: 0 max(6px, env(safe-area-inset-left, 0px)) env(safe-area-inset-bottom, 0px) max(6px, env(safe-area-inset-right, 0px));
+    background: var(--surface, #fff);
+    background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 18px rgba(0,0,0,.06);
+    transition: transform .2s ease;
+  }
+  html.ews-kb-open .ews-tabbar { transform: translateY(110%); pointer-events: none; }
+  .ews-tab {
+    flex: 1 1 0; min-width: 0; max-width: 140px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: none; background: none; padding: 6px 2px 4px; margin: 0;
+    font: 600 11px/1.15 var(--font-family, 'Inter', sans-serif);
+    color: var(--text2); cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ews-tab-ico {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    width: 56px; height: 30px; border-radius: 999px; font-size: 17px;
+    transition: background .2s, color .2s, transform .15s;
+  }
+  .ews-tab:active .ews-tab-ico { transform: scale(.92); }
+  .ews-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ews-tab-label .nav-premium-lock { margin-left: 2px; }
+  .ews-tab.active, .ews-tab[aria-expanded="true"] { color: var(--brand); }
+  .ews-tab.active .ews-tab-ico, .ews-tab[aria-expanded="true"] .ews-tab-ico { background: var(--brand-light, rgba(229,57,53,.12)); }
+  .ews-tab-badge {
+    position: absolute; top: -2px; right: 8px; min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 999px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
+  }
+
+  /* The skill's menu, as a bottom sheet */
+  /* above the chat bubble (#pcw-root, 1050) and modals; below toasts' 1100 */
+  .ews-tabsheet { display: block; position: fixed; inset: 0; z-index: 1060; }
+  .ews-tabsheet[hidden] { display: none; }
+  .ews-ts-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.42); opacity: 0; transition: opacity .22s; }
+  .ews-tabsheet.open .ews-ts-backdrop { opacity: 1; }
+  .ews-ts-panel {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    max-height: min(78vh, 640px); max-height: min(78dvh, 640px);
+    display: flex; flex-direction: column;
+    background: var(--surface); color: var(--text);
+    border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.22);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateY(100%); transition: transform .26s cubic-bezier(.32,1,.28,1);
+  }
+  .ews-tabsheet.open .ews-ts-panel { transform: translateY(0); }
+  .ews-ts-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 16px 8px 20px; touch-action: none; }
+  .ews-ts-handle { position: absolute; top: 7px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--border); }
+  .ews-ts-head h3 { margin: 0; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .ews-ts-head h3 i { color: var(--brand); }
+  .ews-ts-close { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--surface2, #f3f4f6); color: var(--text2); font-size: 17px; cursor: pointer; flex-shrink: 0; }
+  .ews-ts-body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 16px 18px; }
+  .ews-ts-group { margin: 14px 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--text3, #9ca3af); }
+  .ews-ts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ews-ts-item {
+    position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 10px;
+    border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); text-decoration: none; font-size: 13.5px; font-weight: 600; line-height: 1.25;
+    -webkit-tap-highlight-color: transparent; transition: background .15s, border-color .15s;
+  }
+  .ews-ts-item:active { background: var(--surface2, #f3f4f6); }
+  .ews-ts-item.active { border-color: var(--brand); background: var(--brand-light, rgba(229,57,53,.08)); color: var(--brand-dark, #c62828); }
+  .ews-ts-ico { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--brand-light, rgba(229,57,53,.12)); color: var(--brand); font-size: 15px; }
+  .ews-ts-label { min-width: 0; }
+  .ews-ts-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 18px; text-align: center; }
+  html.ews-tabsheet-open { overflow: hidden; }
+  [data-theme="dark"] .ews-ts-item.active { color: #fca5a5; }
+
+  /* Fixed things at the screen's bottom lift above the bar. `translate`
+     composes with each widget's own bottom/transform (and their own media
+     queries), so one rule covers them all. */
+  html.ews-has-tabbar #pcw-root,
+  html.ews-has-tabbar .mob-fab,
+  html.ews-has-tabbar .wp-mob-fab,
+  html.ews-has-tabbar .toast-container,
+  html.ews-has-tabbar #toast,
+  html.ews-has-tabbar .classify-float,
+  html.ews-has-tabbar .ri-savebar,
+  html.ews-has-tabbar #cwi-card,
+  html.ews-has-tabbar #cwi-back,
+  html.ews-has-tabbar .ews-cake-notice,
+  html.ews-has-tabbar .ews-pl-root,
+  html.ews-has-tabbar .vocab-toast { translate: 0 calc(-1 * var(--ews-tabbar-h)); }
+  /* Bottom sheets of the pages cover the bar instead of hiding under it */
+  html.ews-has-tabbar .mob-backdrop { z-index: 994; }
+  html.ews-has-tabbar .mob-sheet,
+  html.ews-has-tabbar .wp-mob-sheet { z-index: 995; }
+  /* The drawer stops at the bar */
+  html.ews-has-tabbar .mobile-nav { bottom: var(--ews-tabbar-h); }
+  /* The corner mascots would stand on the bar and on page buttons */
+  .ews-mascot-dock { display: none !important; }
+}
+/* Tablets: the sheet is a centred card, 3 tiles a row */
+@media (min-width: 600px) and (max-width: 1024px) {
+  .ews-ts-panel { left: 50%; right: auto; width: min(640px, calc(100% - 48px)); bottom: calc(var(--ews-tabbar-h) + 12px); border-radius: 22px; padding-bottom: 6px; }
+  .ews-tabsheet .ews-ts-panel { transform: translate(-50%, 24px); opacity: 0; transition: transform .24s cubic-bezier(.32,1,.28,1), opacity .18s; }
+  .ews-tabsheet.open .ews-ts-panel { transform: translate(-50%, 0); opacity: 1; }
+  .ews-ts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ews-tab { flex-direction: row; gap: 8px; font-size: 13px; max-width: 180px; }
+  .ews-tab-ico { width: 44px; }
+  html.ews-has-tabbar:not(.ews-kb-open) { --ews-tabbar-h: calc(64px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ews-tabbar, .ews-ts-panel, .ews-ts-backdrop { transition: none !important; }
+}
+@media print { .ews-tabbar, .ews-tabsheet { display: none !important; } }
+
+/* ── Touch screens: tap targets ─────────────────────────
+   Apple HIG asks 44pt, Material 48dp; these measured 20–31px tall on phones
+   and tablets (e2e/responsive-layout.spec.js report). Fingers only — a mouse
+   keeps the compact sizes. */
+@media (pointer: coarse) {
+  .hamburger { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
+  .btn-sm,
+  .filter-btn, .rd-hist-btn, .ls-hist-btn, .rmode-tab,
+  .t1-skill-tab, .t1-set-tab,
+  .wp-topic-btn, .wp-type-btn, .wp-mode-btn, .wp-level-btn,
+  .sp2-full-btn, .sh-chip, .cos-tab,
+  .lp-gb-go { min-height: 38px; }
+  .book-menu-btn { min-width: 36px; min-height: 36px; }
+  #lp-close, .ce-side-x, .modal-close { min-width: 40px; min-height: 40px; }
+  /* Exam screens (Reading / Listening): Thoát, the tool row, notes, share */
+  .exam-exit-btn, .pc-share-btn { min-width: 40px; min-height: 40px; }
+  .tool-btn, .qnote-toggle, .cd-submit-top { min-height: 36px; }
+}

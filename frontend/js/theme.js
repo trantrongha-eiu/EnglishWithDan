@@ -30,6 +30,24 @@
   } catch (e) { /* never block the page over this */ }
 })();
 
+// iPhone / iPad Safari zooms the whole page in when a field under 16px gets
+// focus (answer blanks, search boxes, chat) and leaves it zoomed. maximum-
+// scale=1 stops only that: iOS still lets the student pinch-zoom. iOS only —
+// Android doesn't auto-zoom, and there the same setting would block pinch.
+(function () {
+  try {
+    var ua = navigator.userAgent || '';
+    var ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (!ios) return;
+    var fix = function () {
+      var m = document.querySelector('meta[name="viewport"]');
+      if (m && !/maximum-scale/.test(m.content)) m.content += ', maximum-scale=1';
+    };
+    fix();
+    document.addEventListener('DOMContentLoaded', fix);
+  } catch (e) { /* never block the page over this */ }
+})();
+
 // hex "#rgb" / "#rrggbb" -> "rgba(r,g,b,a)". Shared by the accent applier
 // below and profile.html's live-preview swatch handler. Defined first so
 // the pre-paint IIFE can use it.

@@ -754,3 +754,12 @@ body:has(#ls-mode-title) .list-header { background-color: #4d63d8; }
   .sn-chips { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
   [data-theme="dark"] .sn-toggle { color: #f3f4f6; }
 }
+
+/* Tablets: the hero's title and its search/filter row stack (side by side
+   they squeezed the title into a ~130px column at 768px). */
+@media (min-width: 641px) and (max-width: 1024px) {
+  :root .list-header { flex-direction: column; align-items: flex-start; gap: 14px; padding-right: 172px; }
+  :root .list-header > div:first-child { max-width: 100%; }
+  :root .list-header .list-filter,
+  :root .list-header #lele-header-btns { margin-left: 0 !important; flex-wrap: wrap; }
+}

@@ -1208,6 +1208,9 @@
   Walker.prototype.rect = function () {
     var w = window.innerWidth || 800, h = window.innerHeight || 600;
     var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 64;
+    // Phones / tablets: the floor is the top of the bottom tab bar (js/nav.js)
+    var bar = document.getElementById('ewsTabbar');
+    if (bar) h -= bar.getBoundingClientRect().height || 0;
     var r = { left: 4, right: Math.max(60, w - this.size - 4), top: nav + 4, bottom: Math.max(nav + 60, h - this.size - 2) };
     r.lb = r.right - r.left; r.lr = r.bottom - r.top;
     r.perim = 2 * (r.lb + r.lr);

@@ -243,3 +243,14 @@ button{font-family:inherit;cursor:pointer}
 .map-embed{position:relative;margin-top:22px;border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:0 6px 24px rgba(15,23,42,.10);background:#e5e7eb}
 .map-embed iframe{display:block;width:100%;height:260px;border:0}
 @media(max-width:600px){.map-embed iframe{height:220px}}
+
+/* Tablets (landscape included): the full link row + buttons need ~1150px —
+   at 1024px it ran off the screen and pushed the logo out. The menu button
+   takes over, and the menu opens as a side panel instead of a full screen. */
+@media (max-width: 1180px) {
+  .nav-links, .nav-cta { display: none; }
+  .nav-hamburger { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; }
+}
+@media (min-width: 769px) and (max-width: 1180px) {
+  .mobile-menu { left: auto; width: min(400px, 100%); box-shadow: -12px 0 40px rgba(0,0,0,.14); border-left: 1px solid var(--border); }
+}

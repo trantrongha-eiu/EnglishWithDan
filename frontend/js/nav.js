@@ -451,6 +451,156 @@
     '</div>';
   document.body.appendChild(drawer);
 
+  // ── Bottom tab bar (phones + tablets, ≤1024px — css/mobile.css) ────────
+  // The thumb-reach pattern of Material 3's "navigation bar" / iOS tab bars:
+  // the 5 skills one tap away instead of hamburger → scroll. A tab opens a
+  // bottom sheet with that skill's menu, built from the same LINKS as the
+  // desktop dropdown and the drawer, so the three never drift apart. The
+  // hamburger still carries everything else (Mocktest, BXH, Lớp học, Học phí…).
+  var TAB_HREFS = ['app/dashboard', 'app/reading', 'app/listening', 'app/writing', 'app/speaking'];
+  var TAB_LABELS = { 'app/dashboard': 'Từ vựng' };
+  var TABS = TAB_HREFS.map(function (h) { return LINKS.filter(function (l) { return l.href === h; })[0]; }).filter(Boolean);
+
+  function mkTabSheetBody(l) {
+    var groups = [{ label: '', items: [] }];
+    // Reading's own page is its "Full đề" (app/reading?mode=full): no second tile for it
+    var hasSelf = (l.children || []).some(function (c) { return !c.divider && c.href.split('?')[0] === l.href; });
+    if (!hasSelf) groups[0].items.push({ href: l.href, icon: l.icon, label: l.label, premium: l.premium });
+    (l.children || []).forEach(function (c) {
+      if (c.divider) groups.push({ label: c.label, items: [] });
+      else groups[groups.length - 1].items.push(c);
+    });
+    return groups.filter(function (g) { return g.items.length; }).map(function (g) {
+      return (g.label ? '<div class="ews-ts-group">' + g.label + '</div>' : '') +
+        '<div class="ews-ts-grid">' + g.items.map(function (c) {
+          var on = navChildActive(c.href) ? ' active' : '';
+          var cbadge = c.badgeId ? '<span id="tab_' + c.badgeId + '" class="ews-ts-badge" style="display:none"></span>' : '';
+          return '<a href="/' + c.href + '" class="ews-ts-item' + on + '"><span class="ews-ts-ico"><i class="fas ' + c.icon + '"></i></span>' +
+            '<span class="ews-ts-label">' + c.label + lockIcon(c) + '</span>' + cbadge + '</a>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  var tabbar = document.createElement('nav');
+  tabbar.className = 'ews-tabbar';
+  tabbar.id = 'ewsTabbar';
+  tabbar.setAttribute('aria-label', 'Kỹ năng');
+  tabbar.innerHTML = TABS.map(function (l, i) {
+    var badge = l.badgeId ? '<span id="tab_' + l.badgeId + '" class="ews-tab-badge" style="display:none"></span>' : '';
+    return '<button type="button" class="ews-tab" data-tab="' + i + '" aria-haspopup="dialog" aria-expanded="false">' +
+      '<span class="ews-tab-ico"><i class="fas ' + l.icon + '"></i>' + badge + '</span>' +
+      '<span class="ews-tab-label">' + (TAB_LABELS[l.href] || l.label) + lockIcon(l) + '</span></button>';
+  }).join('');
+  document.body.appendChild(tabbar);
+  document.documentElement.classList.add('ews-has-tabbar');
+
+  var tabSheet = document.createElement('div');
+  tabSheet.className = 'ews-tabsheet';
+  tabSheet.id = 'ewsTabSheet';
+  tabSheet.hidden = true;
+  tabSheet.innerHTML =
+    '<div class="ews-ts-backdrop"></div>' +
+    '<div class="ews-ts-panel" role="dialog" aria-modal="true" aria-labelledby="ewsTabSheetTitle">' +
+      '<div class="ews-ts-head"><span class="ews-ts-handle" aria-hidden="true"></span>' +
+        '<h3 id="ewsTabSheetTitle"></h3>' +
+        '<button type="button" class="ews-ts-close" aria-label="Đóng"><i class="fas fa-xmark"></i></button></div>' +
+      '<div class="ews-ts-body"></div>' +
+    '</div>';
+  document.body.appendChild(tabSheet);
+
+  var _tabOpen = -1, _tabTrigger = null;
+  function _syncTabbar() {
+    tabbar.querySelectorAll('.ews-tab').forEach(function (b) {
+      var l = TABS[+b.getAttribute('data-tab')];
+      b.classList.toggle('active', navTopActive(l));
+      b.setAttribute('aria-expanded', String(+b.getAttribute('data-tab') === _tabOpen));
+    });
+  }
+  function closeTabSheet() {
+    if (_tabOpen < 0) return;
+    _tabOpen = -1;
+    tabSheet.classList.remove('open');
+    document.documentElement.classList.remove('ews-tabsheet-open');
+    setTimeout(function () { if (_tabOpen < 0) tabSheet.hidden = true; }, 260);
+    _syncTabbar();
+    if (_tabTrigger && _tabTrigger.focus) _tabTrigger.focus({ preventScroll: true });
+  }
+  function openTabSheet(i, trigger) {
+    var l = TABS[i];
+    if (_tabOpen === i) { closeTabSheet(); return; }
+    _tabOpen = i;
+    _tabTrigger = trigger;
+    document.getElementById('ewsTabSheetTitle').innerHTML = '<i class="fas ' + l.icon + '"></i> ' + l.label;
+    tabSheet.querySelector('.ews-ts-body').innerHTML = mkTabSheetBody(l);
+    // The badge counts already fetched for the drawer / dropdown copies
+    tabSheet.querySelectorAll('[id^="tab_"]').forEach(function (b) {
+      var src = document.getElementById(b.id.slice(4));
+      if (src && src.style.display !== 'none' && src.textContent) { b.textContent = src.textContent; b.style.display = ''; }
+    });
+    tabSheet.hidden = false;
+    var panel = tabSheet.querySelector('.ews-ts-panel');
+    panel.style.translate = '';
+    // next frame: the slide-up transition needs the un-hidden start state
+    requestAnimationFrame(function () { requestAnimationFrame(function () { tabSheet.classList.add('open'); }); });
+    document.documentElement.classList.add('ews-tabsheet-open');
+    drawer.classList.remove('open');
+    ham.classList.remove('open');
+    _syncTabbar();
+    var first = tabSheet.querySelector('.ews-ts-item.active') || tabSheet.querySelector('.ews-ts-item');
+    if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 30);
+  }
+  tabbar.addEventListener('click', function (e) {
+    var b = e.target.closest('.ews-tab');
+    if (b) openTabSheet(+b.getAttribute('data-tab'), b);
+  });
+  tabSheet.addEventListener('click', function (e) {
+    if (e.target.closest('.ews-ts-backdrop, .ews-ts-close, .ews-ts-item')) closeTabSheet();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && _tabOpen >= 0) closeTabSheet(); });
+  // Drag the sheet's head down to dismiss it, like a native bottom sheet.
+  (function () {
+    var panel = tabSheet.querySelector('.ews-ts-panel');
+    var head = tabSheet.querySelector('.ews-ts-head');
+    var y0 = null, dy = 0;
+    head.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; dy = 0; panel.style.transition = 'none'; }, { passive: true });
+    head.addEventListener('touchmove', function (e) {
+      if (y0 === null) return;
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      panel.style.translate = '0 ' + dy + 'px';
+    }, { passive: true });
+    head.addEventListener('touchend', function () {
+      panel.style.transition = '';
+      if (dy > 70) { closeTabSheet(); setTimeout(function () { panel.style.translate = ''; }, 280); }
+      else panel.style.translate = '';
+      y0 = null;
+    });
+  })();
+  window.addEventListener('ews:route', function () { closeTabSheet(); _syncTabbar(); });
+  _syncTabbar();
+
+  // The on-screen keyboard pushes fixed bars up over the field being typed in:
+  // the tab bar steps aside while a text field has focus (touch screens only).
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+    var _kbTimer = null;
+    var _isTextField = function (el) {
+      if (!el || !el.tagName) return false;
+      if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+      if (el.tagName !== 'INPUT') return false;
+      return !/^(checkbox|radio|button|submit|reset|range|file|color|image)$/i.test(el.type || 'text');
+    };
+    document.addEventListener('focusin', function (e) {
+      if (!_isTextField(e.target)) return;
+      clearTimeout(_kbTimer);
+      document.documentElement.classList.add('ews-kb-open');
+    });
+    document.addEventListener('focusout', function () {
+      clearTimeout(_kbTimer);
+      _kbTimer = setTimeout(function () {
+        if (!_isTextField(document.activeElement)) document.documentElement.classList.remove('ews-kb-open');
+      }, 120);
+    });
+  }
+
   // ── Sentence lookup floating bubble ("tra câu") ───────────
   // Loaded here (rather than a <script>/<link> tag on every page) so every
   // page that already gets the global nav also gets this for free. Absolute
@@ -509,7 +659,7 @@
   if (!document.getElementById('ews-pets-js')) {
     var petScript = document.createElement('script');
     petScript.id = 'ews-pets-js';
-    petScript.src = '/js/shared/pets.js?v=56b8dfa4e2';
+    petScript.src = '/js/shared/pets.js?v=538cdf999d';
     document.body.appendChild(petScript);
   }
 
@@ -568,11 +718,19 @@
     });
     if (hidden && window.PageHelp) window.PageHelp.close();
   }
+  function _setTabbarShown(on) {
+    var t = document.getElementById('ewsTabbar');
+    if (!t) return;
+    if (!on) closeTabSheet();
+    t.style.display = on ? '' : 'none';
+    document.documentElement.classList.toggle('ews-has-tabbar', on);
+  }
   window.hideTopNav = function () {
     var n = document.getElementById('globalTopNav');
     var d = document.getElementById('globalMobileNav');
     if (n) n.style.display = 'none';
     if (d) d.style.display = 'none';
+    _setTabbarShown(false);
     document.body.classList.remove('has-global-nav');
     document.documentElement.style.setProperty('--nav-height', '0px');
     _toggleExamAids(true);
@@ -591,6 +749,7 @@
     var d = document.getElementById('globalMobileNav');
     if (n) n.style.display = '';
     if (d) d.style.display = '';
+    _setTabbarShown(true);
     document.body.classList.add('has-global-nav');
     document.documentElement.style.removeProperty('--nav-height');
     _toggleExamAids(false);
@@ -709,7 +868,7 @@
 
   // ── Unread badges ─────────────────────────────────────────
   function showBadge(badgeId, count) {
-    [badgeId, 'mob_' + badgeId].forEach(function (id) {
+    [badgeId, 'mob_' + badgeId, 'tab_' + badgeId].forEach(function (id) {
       var b = document.getElementById(id);
       if (b) { b.textContent = count; b.style.display = count > 0 ? 'inline' : 'none'; }
     });
