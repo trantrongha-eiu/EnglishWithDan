@@ -98,7 +98,15 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   wasn't a duckbilled dinosaur"). Thêm đáp án: Chariots Q21 "cone", HSP Q31 "time interval". Sửa: Forgotten Forest + Seed Vault sơ đồ/flow-chart
   → ghi chú (dol2spec nhận FLOW_CHART_COMPLEX); Psychologist câu 26 chỗ trống sai vị trí + dấu nháy; Plastic "Dick Scarle" → Searle;
   Cookbooks "Becton" → Beeton; Stealth chỉ dẫn ONE WORD AND/OR A NUMBER ("adenovirus 36"). Ảnh bìa `web/voldol/covers8.json`.
+- **Lô 9 — 2026-12-07 (bật, 15 bài, lô cuối)**: AT4 Ants Could Teach Ants, Global Warming in New Zealand, The History of Pencil; AT5 The
+  Extraordinary Watkin Tench, Theory or Practice?, The “Extinct” Grass in Britain, What Do Babies Know?, The Connection Between Culture and
+  Thought, Eco-Resort Management Practices, The Tyranny of Choice, Implication of False Belief Experiments, What Is Meaning?; AT6 The Concept
+  of Childhood in Western Countries, The Innovation of Grocery Stores, The Study of Chimpanzee Culture (P2 14 câu, 14–27). 200 câu.
+  **Key DOL sai, đã sửa**: Global Warming NZ Q37 NOT GIVEN → NO (nông dân "adjust the breeds", nhà nông học "tackle the problems").
+  Thêm đáp án: Grocery Q10 "consumers". Sửa: False Belief bỏ đoạn I (chép trùng đoạn H); NZ tách đoạn để NIWA đúng "sixth paragraph";
+  Extinct Grass câu 9 diễn đạt lại ("a mere variety of soft brome"); Ants gạch nối " -x". Ảnh bìa `web/voldol/covers9.json`
+  (Extinct Grass, Childhood, What Is Meaning? tìm lại: cỏ dại kết hạt / trẻ em trong xưởng dệt (Lewis Hine) / từ điển Chambers 1902).
 - Mỗi lô: spec `../volReading/specs/dol/` (registry.json = dolId → slug/test), `vr_build` 0 cảnh báo, pw_mini, `vr_import.js dol`, ảnh bìa
   CC0/PD (`web/voldol/covers*.json`), audit + pw_admin, `--activate`, pw_grade 100%. Tag `dol-practice`.
-- **Tiếp theo**: 15 bài còn lại — AT (AT4_R5_P1, R5_P3, R6_P2; AT5_R2/R4 P1+P3, R5 P1–P2, R6 P1–P3; AT6_R1_P1, R2_P1–P2). Thầy 2026-12-07: làm tiếp từng lô 15 bài
-  (kiểm lại mỗi lô) cho tới khi hết. Lấy `grep new web/triage.txt` trừ các dolId đã có trong `../volReading/specs/dol/registry.json`.
+- **XONG 2026-12-07**: hết bài DOL mới (lô 1–9, 95 bài, tests 1–95). Còn lại trong `web/triage.txt` chỉ là CAM (Cam 9 chưa lấy theo quy tắc
+  Cam < 10; Cam 10/11/13/14/20 đã có Quýt) và các bài dup/related/rewrite — bỏ. Nếu DOL thêm bài mới: chạy lại dol_meta + dol_dedupe.

@@ -478,5 +478,95 @@
   "test": 80,
   "src": "IT_R4_P3",
   "title": "The growth of intelligence"
+ },
+ "605d57128a6f3269445724f6": {
+  "slug": "ants-could-teach-ants",
+  "test": 81,
+  "src": "AT4_R5_P1",
+  "title": "Ants Could Teach Ants"
+ },
+ "605d9bdd8a6f326944572511": {
+  "slug": "global-warming-in-new-zealand",
+  "test": 82,
+  "src": "AT4_R5_P3",
+  "title": "Global Warming in New Zealand"
+ },
+ "605da81e8a6f32694457251b": {
+  "slug": "the-history-of-pencil",
+  "test": 83,
+  "src": "AT4_R6_P2",
+  "title": "The History of Pencil"
+ },
+ "605dba3d8a6f326944572525": {
+  "slug": "the-extraordinary-watkin-tench",
+  "test": 84,
+  "src": "AT5_R2_P1",
+  "title": "The Extraordinary Watkin Tench"
+ },
+ "606297618a6f326944572548": {
+  "slug": "theory-or-practice-what-is-the-point-of-",
+  "test": 85,
+  "src": "AT5_R2_P3 ",
+  "title": "Theory or Practice? —What is the point of research carried out by biz schools?"
+ },
+ "6062ab258a6f32694457254f": {
+  "slug": "the-extinct-grass-in-britain",
+  "test": 86,
+  "src": "AT5_R4_P1 ",
+  "title": "The “Extinct” Grass in Britain"
+ },
+ "6062af7e8a6f326944572553": {
+  "slug": "what-do-babies-know",
+  "test": 87,
+  "src": "AT5_R4_P3",
+  "title": "What Do Babies Know?"
+ },
+ "6062b11d8a6f326944572554": {
+  "slug": "the-connection-between-culture-and-thoug",
+  "test": 88,
+  "src": "AT5_R5_P1",
+  "title": "The Connection Between Culture and Thought"
+ },
+ "6062dbe88a6f32694457255c": {
+  "slug": "eco-resort-management-practices",
+  "test": 89,
+  "src": "AT5_R5_P2",
+  "title": "Eco-Resort Management Practices"
+ },
+ "6062e23f8a6f32694457255f": {
+  "slug": "the-tyranny-of-choice",
+  "test": 90,
+  "src": "AT5_R6_P1",
+  "title": "The tyranny of choice"
+ },
+ "6062e5018a6f326944572560": {
+  "slug": "implication-of-false-belief-experiments",
+  "test": 91,
+  "src": "AT5_R6_P2",
+  "title": "Implication of False Belief Experiments"
+ },
+ "6062e7e78a6f326944572561": {
+  "slug": "what-is-meaning",
+  "test": 92,
+  "src": "AT5_R6_P3 ",
+  "title": "What is Meaning"
+ },
+ "605dac388a6f32694457251e": {
+  "slug": "the-concept-of-childhood-in-western-coun",
+  "test": 93,
+  "src": "AT6_R1_P1",
+  "title": "The Concept of Childhood in Western Countries"
+ },
+ "6063e3718a6f326944572571": {
+  "slug": "the-innovation-of-grocery-stores",
+  "test": 94,
+  "src": "AT6_R2_P1",
+  "title": "The Innovation of Grocery Stores"
+ },
+ "6063e91f8a6f326944572573": {
+  "slug": "the-study-of-chimpanzee-culture",
+  "test": 95,
+  "src": "AT6_R2_P2 ",
+  "title": "The Study of Chimpanzee Culture"
  }
 }
