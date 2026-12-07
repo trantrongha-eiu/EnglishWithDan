@@ -13,6 +13,7 @@ const ReadingStats = lazy(() => import('./ReadingStats'));
 const ListeningStats = lazy(() => import('./ListeningStats'));
 const VocabActivity = lazy(() => import('./VocabActivity'));
 const OnlineTime = lazy(() => import('./OnlineTime'));
+const AccountSharing = lazy(() => import('./AccountSharing'));
 
 const TABS = [
   { key: 'history',   label: '🕓 Lịch sử làm bài', El: StudentHistory },
@@ -21,6 +22,7 @@ const TABS = [
   { key: 'listening', label: '🎧 Thống kê Listening', El: ListeningStats },
   { key: 'vocab',     label: '📈 Hoạt động từ vựng', El: VocabActivity },
   { key: 'online',    label: '⏱️ Thời gian online', El: OnlineTime },
+  { key: 'sharing',   label: '🔐 Nghi chia sẻ tài khoản', El: AccountSharing },
 ];
 
 export default function Monitoring() {

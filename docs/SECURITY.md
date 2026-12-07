@@ -48,6 +48,16 @@ All uploads go through Cloudinary (never local disk). Every multer config has bo
 
 **Load-bearing config**: `app.set('trust proxy', 1)` in `backend/app.js`. This must stay exactly `1` (Render sits behind exactly one reverse-proxy hop) — `true` would trust every hop including a client-supplied `X-Forwarded-For` header, letting an attacker spoof a fresh apparent IP on every request and bypass rate limiting entirely; unset/`false` would make every request appear to come from Render's internal proxy address, collapsing all rate limiting onto one shared global bucket. This was a real, live bug (found and fixed) before the current value was set — don't change it without understanding both failure modes.
 
+## Content theft / account sharing
+
+DevTools cannot be blocked, and nothing sent to the browser is secret. Content is protected by what is *not* sent, and by making leaks traceable:
+- **Answer keys are not shipped with tests.** Reading/Listening keys load only at submit (`/practice/answer-key/:id`, 30/account limiter); grading is server-side.
+- **Bulk scraping**: `middleware/botGuard.js` (bad user agents + per-account API ceiling) and the per-route `contentLimiter`/`answerKeyLimiter`.
+- **Listening audio**: sealed, expiring `/api/media/listening?token=` links (`services/mediaTokenService.js`); the R2 URL never reaches the browser.
+- **Account sharing**: 1 PC + 1 mobile at a time (`utils/deviceSession.js`). Turn-taking is caught after the fact: every student login is logged to `LoginEvent` (90-day TTL) with `kicked` = it took the slot from a different device. Admin → Theo dõi học sinh → **🔐 Nghi chia sẻ tài khoản** (`/admin/account-sharing`, `services/accountSharingService.js`) ranks accounts by kicks ×3, devices beyond 3 ×2, IP networks beyond 4 ×1, with a per-account device/login log and "Đăng xuất mọi thiết bị".
+- **Watermark**: `student-src/src/components/Watermark.jsx` tiles a faint `@username` over test/course/sample pages for students (pointer-events none), so a leaked screenshot names the account.
+- **The source repo itself**: the GitHub repo was public as of 2026-12-07, which exposes every seeded test + key under `backend/scripts/data` far more cheaply than any scraping. Keep it private.
+
 ## Secret management
 
 - **No secrets in source code** — verified via repeated fresh greps across the whole working tree (not just git history) for credential-shaped literals; `backend/.env.example` contains only placeholders.

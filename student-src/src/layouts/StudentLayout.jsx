@@ -1,5 +1,6 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import Watermark from '../components/Watermark';
 
 const TITLES = {
   '/dashboard': 'Vocabulary',
@@ -39,8 +40,11 @@ export default function StudentLayout() {
   // drops its route subscription (a layout effect): a menu click in that
   // moment changed the address but left the old page on screen.
   return (
-    <Suspense fallback={<div className="route-loading">Đang tải…</div>}>
-      <Outlet />
-    </Suspense>
+    <>
+      <Suspense fallback={<div className="route-loading">Đang tải…</div>}>
+        <Outlet />
+      </Suspense>
+      <Watermark />
+    </>
   );
 }

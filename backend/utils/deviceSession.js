@@ -105,6 +105,11 @@ async function claimSlot(user, ctx) {
       ip: ctx.ip,
     } } }
   );
+  // Login log for the admin "Nghi chia sẻ tài khoản" report — fire-and-forget.
+  // Lazy require: accountSharingService itself requires this module.
+  const kicked = !sameDevice && slotSids(current).length > 0;
+  require('../services/accountSharingService')
+    .recordLogin({ userId: user._id, dt, ctx, kicked, kickedIp: kicked ? current.ip : '' });
   return { sid, dt };
 }
 
