@@ -109,6 +109,23 @@ describe('student: Bắt đầu + progress', () => {
     expect(await VocabBook.countDocuments({ userId: student._id, classBook: true })).toBe(1);
   });
 
+  test('a listed word that is in an IELTS level book gets a class-book copy and its practice counts', async () => {
+    const { student, assignment, item } = await setup();
+    // level books ignore client-graded answers (daily session only) — practising
+    // the list word there used to leave it "chưa luyện" forever
+    const level = await createVocabBook({ userId: student._id, name: 'IELTS 4–6+', words: [{ word: 'mitigate', meaning: 'giảm nhẹ' }] });
+    await VocabBook.updateOne({ _id: level._id }, { $set: { levelBook: 'ielts-4-6' } });
+
+    const { body } = await start(student, assignment, item);
+    expect(body.added).toBe(5);
+    expect(body.words.every((w) => String(w.bookId) !== String(level._id))).toBe(true);
+
+    await answer(student, body.words.map((w) => [w, true]));
+    const r = await myItem(student);
+    expect(r.item.vocabGoal).toMatchObject({ practiced: 5, correct: 5 });
+    expect(r.item.completed).toBe(true);
+  });
+
   test('done when every word is practised with >= 70% right; earlier practice does not count', async () => {
     const { student, assignment, item } = await setup(); // 5 words → need 4 right
     const { body } = await start(student, assignment, item);

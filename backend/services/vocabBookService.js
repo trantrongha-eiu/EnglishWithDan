@@ -756,8 +756,13 @@ async function startClassList(userId, listWords) {
     seen.add(k);
     list.push(w);
   }
+  // IELTS level books are skipped: their words move only through the daily
+  // session (recordPracticeResults ignores answers there), so a listed word
+  // practised in a level book never counted for the homework (2026-12-07:
+  // "đã luyện 54/60" after practising all 60). It gets a "Từ của lớp" copy.
   const findCopies = async () => {
-    const books = await VocabBook.find({ userId }).select('name classBook isDefault defaultSlot words').lean();
+    const books = await VocabBook.find({ userId, levelBook: { $not: { $type: 'string' } } })
+      .select('name classBook isDefault defaultSlot words').lean();
     // class book last: a word the student saved themselves is preferred
     books.sort((a, b) => Number(!!a.classBook) - Number(!!b.classBook));
     const byKey = new Map();
