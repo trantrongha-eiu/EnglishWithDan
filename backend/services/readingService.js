@@ -23,13 +23,16 @@ const { REAL_ATTEMPT, COUNTABLE_ATTEMPT } = require('./attemptVisibility');
 const { disqualifiedAnswerFilter } = require('./proctorPolicy');
 const { toCardThumbnail } = require('../utils/cardThumbnail');
 const { normalizeParts, partsFilter, scaledCorrect } = require('../utils/partSelection');
-const { questionTypesOf } = require('../utils/questionTypes');
-const { createTtlCache } = require('../utils/ttlCache');
+const { questionTypesOf, cardGroupsExpr } = require('../utils/questionTypes');
+const { createContentCache, collectionSignature } = require('../utils/ttlCache');
 const { NotFoundError } = require('../errors/AppError');
 
-const practiceListCache = createTtlCache(60 * 1000);
-// Full đề cards: the same for every student (lastAttempt is added per user)
-const testListCache = createTtlCache(60 * 1000);
+// Stale-while-revalidate: re-read only when Passage changed (see ttlCache.js)
+// (ReadingTest too: each card names the Full đề it belongs to)
+const practiceListCache = createContentCache({ signature: collectionSignature(Passage, ReadingTest) });
+// Full đề cards: the same for every student (lastAttempt is added per user).
+// A hidden passage can drop a fixed test (readingTestHealth) → Passage too.
+const testListCache = createContentCache({ signature: collectionSignature(ReadingTest, Passage) });
 const { isFlameRole } = require('../constants/shop');
 
 // Ids from the URL/body: a malformed one made Mongoose throw a CastError,
@@ -219,6 +222,23 @@ function mapPassageGroups(groups, questionMapper) {
   }));
 }
 
+async function loadTestCards() {
+  const broken = await readingTestHealth.brokenFixedTestIds();
+  const tests = await ReadingTest.find({ isActive: true, ...(broken.length ? { _id: { $nin: broken } } : {}) })
+    .collation({ locale: 'en', numericOrdering: true }).sort({ name: 1 }).lean();
+  // Search: a passage's title ("Wegener") finds the Full đề it is in
+  const ids = tests.flatMap(t => t.passageIds || []);
+  const titles = new Map((await Passage.find({ _id: { $in: ids } }).select('title').lean()).map(p => [String(p._id), p.title]));
+  return tests.map(t => ({ ...t, passageTitles: (t.passageIds || []).map(id => titles.get(String(id))).filter(Boolean) }));
+}
+
+// Server start: read the shared lists once so the first student after a
+// deploy doesn't wait for them (see createContentCache).
+async function warmListCaches() {
+  await practiceListCache.get('cards', loadPracticePassageCards);
+  await testListCache.get('all', loadTestCards);
+}
+
 async function listTestsForUser(userId) {
   const [tests, attempts] = await Promise.all([
     // Sort by name with numeric collation (not testNumber, which is only
@@ -226,11 +246,7 @@ async function listTestsForUser(userId) {
     // an arbitrary/default value) so "Test 2" sorts before "Test 10" instead
     // of lexicographically, matching what students expect to see.
     // A fixed test whose pinned passage was hidden can't be started — not listed.
-    testListCache.get('all', async () => {
-      const broken = await readingTestHealth.brokenFixedTestIds();
-      return ReadingTest.find({ isActive: true, ...(broken.length ? { _id: { $nin: broken } } : {}) })
-        .collation({ locale: 'en', numericOrdering: true }).sort({ name: 1 }).lean();
-    }),
+    testListCache.get('all', loadTestCards),
     // Only whole-test attempts mark a card done — a P1-only run isn't the test.
     TestAttempt.find({ userId, status: 'completed', parts: { $exists: false } })
       .select('testId bandScore correctCount wrongCount skippedCount totalQuestions endTime duration').lean()
@@ -536,36 +552,46 @@ async function getHistory(userId, limit = 50) {
   return { history, total };
 }
 
-// The card list itself is the same for every student (only doneMap is
-// theirs), so it is cached for a minute per category.
-async function loadPracticePassageCards(category) {
-  // 'all' = Bài lẻ default view: every passage from Passage 1–3, newest first.
-  const filter = category === 'actual-test' ? { isActualTest: true, isActive: true, ...NOT_COURSE }
-    : category === 'all' ? { category: { $in: ['passage1', 'passage2', 'passage3'] }, isActive: true, ...NOT_COURSE }
-    : { category, isActive: true, ...NOT_COURSE };
+const RD_CARD_CATEGORIES = ['passage1', 'passage2', 'passage3'];
+
+// The card lists are the same for every student (only doneMap is theirs).
+// ONE read serves every tab — Tất cả, Passage 1–3, Đề thật — split in
+// memory (each tab used to be its own ~1 MB read, and a search fetched all
+// of them). Returns { all, passage1, passage2, passage3, 'actual-test' }.
+async function loadPracticePassageCards() {
   // The first <img> in the passage content becomes the card's cover image.
   // Extracted inside MongoDB so the full passage text never leaves the DB.
+  // Search: "vol 6 test 2" finds that test's passages — most have no source,
+  // the Full đề they sit in is their only test name (titles only, ~20 KB).
+  const testsOf = new Map();
+  (await ReadingTest.find({ isActive: true, 'passageIds.0': { $exists: true } }).select('name passageIds')
+    .collation({ locale: 'en', numericOrdering: true }).sort({ name: 1 }).lean())
+    .forEach(t => (t.passageIds || []).forEach(id => {
+      const k = String(id);
+      if (!testsOf.has(k)) testsOf.set(k, []);
+      testsOf.get(k).push(t.name);
+    }));
   const passages = await Passage.aggregate([
-    { $match: filter },
+    { $match: { isActive: true, ...NOT_COURSE, $or: [{ category: { $in: RD_CARD_CATEGORIES } }, { isActualTest: true }] } },
     { $project: {
       // Only what a card + the "Dạng câu hỏi" filter read. Whole
       // questionGroups dragged every option + explanation along (~6.5 MB for
       // 'all', over a minute before the Bài lẻ list showed).
       title: 1, category: 1, isActualTest: 1, source: 1, questionRange: 1, thumbnailUrl: 1,
-      'questionGroups.groupType': 1, 'questionGroups.groupTitle': 1, 'questionGroups.instruction': 1,
-      'questionGroups.questions.questionNumber': 1, 'questionGroups.questions.type': 1,
-      'questions.questionNumber': 1,
+      questionGroups: cardGroupsExpr(),
+      legacyCount: { $size: { $ifNull: ['$questions', []] } },
       firstImg: { $regexFind: { input: { $ifNull: ['$content', ''] }, regex: '<img[^>]*\\ssrc="([^"]+)"' } },
     } },
-    ...(category === 'all' ? [{ $sort: { _id: -1 } }] : []),
+    { $sort: { _id: 1 } },
   ]);
-  return passages.map(p => ({
+  const cards = passages.map(p => ({
     _id: p._id, title: p.title, category: p.category, questionRange: p.questionRange,
     isActualTest: p.isActualTest === true,
     source: p.source || '',
+    testNames: testsOf.get(String(p._id)) || [],
     // an explicit cover image wins; otherwise the first image inside the passage
     thumbnail: toCardThumbnail(p.thumbnailUrl || p.firstImg?.captures?.[0] || ''),
-    questionCount: (p.questionGroups || []).reduce((s, g) => s + (g.questions?.length || 0), 0) || (p.questions?.length || 0),
+    questionCount: (p.questionGroups || []).reduce((s, g) => s + (g.questions?.length || 0), 0) || (p.legacyCount || 0),
     // IELTS question types for the list's "Dạng câu hỏi" filter + card labels
     qtypes: questionTypesOf(p.questionGroups, 'reading'),
     questionGroups: (p.questionGroups || []).map(g => ({
@@ -573,12 +599,19 @@ async function loadPracticePassageCards(category) {
       questions: (g.questions || []).map(q => ({ questionNumber: q.questionNumber, type: q.type }))
     }))
   }));
+  const lists = {
+    // 'all' = Bài lẻ default view: every passage from Passage 1–3, newest first.
+    all: cards.filter(c => RD_CARD_CATEGORIES.includes(c.category)).reverse(),
+    'actual-test': cards.filter(c => c.isActualTest),
+  };
+  RD_CARD_CATEGORIES.forEach(cat => { lists[cat] = cards.filter(c => c.category === cat); });
+  return lists;
 }
 
 // limit > 0: only the first `limit` cards — the list's page 1, asked for
 // before the whole tab; doneMap then covers those only. total = whole tab.
 async function listPracticePassages(category, userId, limit = 0) {
-  const allPassages = await practiceListCache.get(category, () => loadPracticePassageCards(category));
+  const allPassages = (await practiceListCache.get('cards', loadPracticePassageCards))[category] || [];
   const safePassages = limit > 0 ? allPassages.slice(0, limit) : allPassages;
   const passageIds = safePassages.map(p => p._id);
   const attemptStats = await ReadingPracticeAttempt.aggregate([
@@ -900,7 +933,7 @@ async function getAdminAttemptsStats(testId) {
 
 module.exports = {
   listTestsForUser, startTest, submitTest, getAttemptReview, getHistory,
-  listPracticePassages, getPracticePassageById, getPassageAnswerKey, savePractice,
+  listPracticePassages, warmListCaches, getPracticePassageById, getPassageAnswerKey, savePractice,
   startPracticeSimulation,
   getPracticeHistory, getPracticeHistoryDetail, getRandomPracticePassage,
   listAdminAttempts, getAdminAttemptsStats,

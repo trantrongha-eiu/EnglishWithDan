@@ -1095,7 +1095,10 @@
  * Every typed word must match somewhere (any order); numbers match whole
  * numbers ("vol 1" ≠ "Vol 10"); 1–2 letter words match a word start
  * ("t" → "test"); longer words match anywhere ("fest" → "festival").
- * Results are ranked: exact > starts with > whole phrase > all words.
+ * Results are ranked: exact > starts with > whole phrase > all words, and a
+ * match in the first field (the title) above one needing the others.
+ * Nothing found → typos are allowed ("enviroment", "cambrige"); search()
+ * can then fall back to items with most of the words (2026-12-07).
  *
  * SOURCE OF TRUTH: backend/utils/searchMatch.js — after editing run
  * `node scripts/sync-search-match.js`. frontend/js/shared/
@@ -1117,6 +1120,8 @@
     part: ['section'], section: ['part'], sec: ['part', 'section'],
     mocktest: ['mock'], mock: ['mocktest'],
     test: ['tests'], tests: ['test'],
+    at: ['actual'], // "AT" = Actual Test (Đề thật) on the Bài lẻ lists
+    mocktests: ['mocktest', 'mock'],
   };
   // Filler words: ignored when they don't match ("đề cam 18" still finds "Cam 18").
   var OPTIONAL = { de: 1, bai: 1, tim: 1, cua: 1, va: 1, the: 1, a: 1, an: 1, of: 1, and: 1, to: 1, in: 1 };
@@ -1163,6 +1168,48 @@
     return p.words.some(function (w) { return w.indexOf(tok) === 0; });
   }
 
+  // Edit distance (with swapped neighbours = 1: "teh" ~ "the"), giving up
+  // once it is over `max`.
+  function editDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev2 = null, prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      var rowMin = i;
+      for (j = 1; j <= b.length; j++) {
+        var cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        var v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+        cur[j] = v;
+        if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > max) return max + 1;
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  // Typo tolerance (only tried when nothing matches exactly — see filter):
+  // "enviroment" ~ "environment", "cambrige" ~ "cambridge", "festval" ~
+  // "festival". Letters only, 4+ of them; 1 typo, 2 from 8 letters. A word
+  // still being typed matches the start of a longer one ("enviro" →
+  // "environment" is an exact hit already; "envirom" → fuzzy prefix).
+  function fuzzyHit(tok, p) {
+    if (tok.length < 4 || !/^[a-z]+$/.test(tok)) return false;
+    var max = tok.length >= 8 ? 2 : 1;
+    // a typo of a word with other spellings: "cambrige" → cambridge → quyt
+    for (var key in ALIASES) {
+      if (key.length >= 4 && editDistance(tok, key, max) <= max &&
+          [key].concat(ALIASES[key]).some(function (a) { return tokenHit(a, p); })) return true;
+    }
+    return p.words.some(function (w) {
+      if (!/^[a-z]+$/.test(w) || w.length < 3) return false;
+      if (editDistance(tok, w, max) <= max) return true;
+      return tok.length >= 6 && w.length > tok.length && editDistance(tok, w.slice(0, tok.length), max) <= max;
+    });
+  }
+
   function sameNumber(a, b) {
     return /^\d+$/.test(a) && /^\d+$/.test(b) && parseInt(a, 10) === parseInt(b, 10);
   }
@@ -1187,17 +1234,27 @@
   /**
    * Relevance of `text` (a string or an array of fields) for `query`.
    * -1 = no match; 0 = empty query (everything matches); higher = better.
+   * The first field is the main one (a title): a match there ranks above
+   * one that needs the other fields (source, test name, labels).
+   * opts.fuzzy: a word with no exact hit may match with a typo.
+   * opts.loose: not every word has to match — most of them do (≥ 60%, or 1 of 2).
    */
-  function score(text, query) {
+  function score(text, query, opts) {
     var q = norm(query);
     if (!q) return 0;
+    var o = opts || {};
     var p = text && text.__sm ? text : prepare(text);
     if (!p.hay) return -1;
+    var main = p.fields.length > 1 ? { words: p.fields[0].split(' '), compact: p.fields[0].replace(/ /g, '') } : null;
     var tokens = q.split(' ');
     var hits = 0;
     var atStart = 0;
+    var inMain = 0;
+    var typos = 0;
+    var needed = 0;
     for (var i = 0; i < tokens.length; i++) {
       var tok = tokens[i];
+      if (!OPTIONAL[tok]) needed++;
       var alts = [tok].concat(ALIASES[tok] || []);
       // "helped" / "helping" / "lessons" → "help" / "lesson" as a last resort
       var stem = tok.length >= 5 ? tok.replace(/(ing|ed|es|s)$/, '') : tok;
@@ -1210,43 +1267,73 @@
       if (hit) {
         hits++;
         if (startsAtWord(hit, p)) atStart++;
-      } else if (!OPTIONAL[tok]) {
-        return -1;
+        if (main && tokenHit(hit, main)) inMain++;
+      } else if (o.fuzzy && !OPTIONAL[tok] && fuzzyHit(tok, p)) {
+        hits++;
+        typos++;
+      } else if (!OPTIONAL[tok] && (!o.loose || /^\d+$/.test(tok))) {
+        return -1; // loose: words may be missing, never a number (it names the test)
       }
     }
     if (!hits) return -1;
+    // loose: 1 of 2 words, else 60% ("honey bees pollen" → 2 of 3)
+    if (o.loose && hits < (needed <= 2 ? 1 : Math.ceil(needed * 0.6))) return -1;
     var bonus = 0;
     var spaced = ' ' + q + ' ';
-    // per field, and the fields joined ("Nguyễn Văn" + "An" = "nguyen van an")
-    p.fields.concat(p.fields.length > 1 ? [p.hay] : []).forEach(function (f) {
+    // per field, and the fields joined ("Nguyễn Văn" + "An" = "nguyen van an");
+    // the other fields count a little less than the main one
+    p.fields.concat(p.fields.length > 1 ? [p.hay] : []).forEach(function (f, k) {
       var b = 0;
       if (f === q) b = 100;
       else if ((f + ' ').indexOf(q + ' ') === 0) b = 70;            // starts with the whole words
       else if ((' ' + f + ' ').indexOf(spaced) !== -1) b = 50;      // has the whole words
       else if (f.indexOf(q) === 0) b = 40;                          // starts with (part of a word)
       else if (f.indexOf(q) !== -1) b = 25;
+      if (k > 0 && k < p.fields.length) b = Math.round(b * 0.6);
       if (b > bonus) bonus = b;
     });
-    return 10 + bonus + hits * 2 + atStart * 3;
+    return 10 + bonus + hits * 2 + atStart * 3 + (main && inMain === hits && !typos ? 12 : 0) - typos * 4;
   }
 
   function matches(text, query) {
     return score(text, query) >= 0;
   }
 
-  /**
-   * Items whose getText(item) matches `query`, best first (stable: equal
-   * scores keep the list's own order). Empty query → the list unchanged.
-   */
-  function filter(items, query, getText) {
-    var list = items || [];
-    if (!norm(query)) return list.slice();
-    var get = getText || function (x) { return x; };
+  function ranked(list, prepped, query, opts) {
     return list
-      .map(function (item, i) { return { item: item, i: i, s: score(get(item), query) }; })
+      .map(function (item, i) { return { item: item, i: i, s: score(prepped[i], query, opts) }; })
       .filter(function (r) { return r.s >= 0; })
       .sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); })
       .map(function (r) { return r.item; });
+  }
+
+  /**
+   * Items whose getText(item) matches `query`, best first (stable: equal
+   * scores keep the list's own order). Empty query → the list unchanged.
+   * Nothing matches exactly → the same with typos allowed.
+   */
+  function filter(items, query, getText) {
+    return search(items, query, getText, { loose: false }).items;
+  }
+
+  /**
+   * filter() for search boxes that can say how the results were found:
+   * { items, mode } — mode 'exact' | 'typo' (a word matched with a typo) |
+   * 'partial' (no item has every word: those with most of them, opts.loose
+   * !== false) | 'none'. Empty query → { items: the list, mode: 'exact' }.
+   */
+  function search(items, query, getText, opts) {
+    var list = items || [];
+    if (!norm(query)) return { items: list.slice(), mode: 'exact' };
+    var get = getText || function (x) { return x; };
+    var prepped = list.map(function (item) { var p = prepare(get(item)); p.__sm = true; return p; });
+    var found = ranked(list, prepped, query, null);
+    if (found.length) return { items: found, mode: 'exact' };
+    found = ranked(list, prepped, query, { fuzzy: true });
+    if (found.length) return { items: found, mode: 'typo' };
+    if (opts && opts.loose === false) return { items: [], mode: 'none' };
+    found = ranked(list, prepped, query, { fuzzy: true, loose: true });
+    return { items: found, mode: found.length ? 'partial' : 'none' };
   }
 
   // ── Server side: the same idea as a MongoDB regex ─────────────────────
@@ -1297,7 +1384,7 @@
 
   return {
     fold: fold, norm: norm, prepare: function (t) { var p = prepare(t); p.__sm = true; return p; },
-    score: score, matches: matches, filter: filter,
+    score: score, matches: matches, filter: filter, search: search, editDistance: editDistance,
     queryWords: queryWords, wordRegexSource: wordRegexSource, mongoFilter: mongoFilter,
   };
 });

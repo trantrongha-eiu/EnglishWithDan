@@ -102,6 +102,16 @@ mongoose.connect(process.env.MONGO_URI)
     logger.db('MongoDB Atlas connected');
     // ⚔️ Đấu trường: load the word bank now (seconds cold) so the first game doesn't wait for it
     setTimeout(() => require('./services/vocabBattleBank').warmPools(), 15000).unref();
+    // Bài lẻ / Full đề lists (Reading + Listening): into memory now, so the
+    // first student after a deploy doesn't wait on the DB (throttled Atlas).
+    setTimeout(async () => {
+      try {
+        await require('./services/readingService').warmListCaches();
+        await require('./services/listeningService').warmListCaches();
+      } catch (e) {
+        logger.error('startup', 'list cache warm-up failed', { errorMessage: e.message });
+      }
+    }, 3000).unref();
     logger.startup('Integration config loaded', {
       openRouterKey: !!process.env.OPENROUTER_API_KEY,
       anthropicKey: !!process.env.ANTHROPIC_API_KEY,

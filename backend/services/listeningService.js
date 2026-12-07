@@ -34,12 +34,15 @@ const { toCardThumbnail } = require('../utils/cardThumbnail');
 const { normalizeParts, partsFilter, scaledCorrect } = require('../utils/partSelection');
 const warmUpUtil = require('../utils/listeningWarmUp');
 const transcriptTiming = require('./transcriptTimingService');
-const { questionTypesOf } = require('../utils/questionTypes');
-const { createTtlCache } = require('../utils/ttlCache');
+const { questionTypesOf, cardGroupsExpr } = require('../utils/questionTypes');
+const { createContentCache, collectionSignature } = require('../utils/ttlCache');
 
-const practiceListCache = createTtlCache(60 * 1000);
-// Full đề cards: the same for every student (lastAttempt is added per user)
-const testListCache = createTtlCache(60 * 1000);
+// Stale-while-revalidate: re-read only when the content changed (see ttlCache.js)
+// (ListeningTest too: each card names the Full đề it belongs to)
+const practiceListCache = createContentCache({ signature: collectionSignature(ListeningSection, ListeningTest) });
+// Full đề cards: the same for every student (lastAttempt is added per user).
+// partsPickable reads the sections' audio → ListeningSection too.
+const testListCache = createContentCache({ signature: collectionSignature(ListeningTest, ListeningSection) });
 const { isFlameRole } = require('../constants/shop');
 const { toStudentWarmUp } = warmUpUtil;
 
@@ -462,7 +465,7 @@ async function listPracticeSections(query, userId) {
     key = String(part);
   }
   // The card list is the same for every student (only doneMap is theirs).
-  const all = await practiceListCache.get(key, () => loadPracticeSectionCards(key));
+  const all = (await practiceListCache.get('cards', loadPracticeSectionCards))[key] || [];
   // ?limit=N: only the first N cards — the list's page 1, asked for before
   // the whole tab; doneMap then covers those only. total = whole tab.
   const limit = Math.min(Math.max(parseInt(query.limit, 10) || 0, 0), 100);
@@ -478,28 +481,40 @@ async function listPracticeSections(query, userId) {
   return { sections: safe, doneMap, total: all.length };
 }
 
-async function loadPracticeSectionCards(key) {
-  const filter = key === 'actual' ? { isActualTest: true, isActive: true, ...NOT_COURSE }
-    // Bài lẻ default view: every section from all 4 parts mixed.
-    : key === 'all' ? { partNumber: { $in: [1, 2, 3, 4] }, isActive: true, ...NOT_COURSE }
-    : { partNumber: Number(key), isActive: true, ...NOT_COURSE };
+// ONE read serves every tab — Tất cả, Part 1–4, Đề thật — split in memory
+// (each tab used to be its own read, and a search fetched all of them).
+// Returns { all, 1, 2, 3, 4, actual }.
+async function loadPracticeSectionCards() {
   // Title A–Z, case-insensitive, numbers in numeric order ("Test 2" before
   // "Test 10") — same collation as listStudentTests.
-  const sections = await ListeningSection.find(filter)
+  // Search: "vol 5 test 4" finds that test's parts. Sections carry no test
+  // id — the Full đề holds a copy, matched by part + title (~40 KB).
+  const testsOf = new Map();
+  (await ListeningTest.find({ isActive: true }).select('name sections.title sections.partNumber')
+    .collation({ locale: 'en', numericOrdering: true }).sort({ name: 1 }).lean())
+    .forEach(t => (t.sections || []).forEach(s => {
+      const k = s.partNumber + '|' + String(s.title || '').trim().toLowerCase();
+      if (!testsOf.has(k)) testsOf.set(k, []);
+      if (!testsOf.get(k).includes(t.name)) testsOf.get(k).push(t.name);
+    }));
+  const sections = await ListeningSection.aggregate([
+    { $match: { isActive: true, ...NOT_COURSE, $or: [{ partNumber: { $in: [1, 2, 3, 4] } }, { isActualTest: true }] } },
     // Only what a card + the "Dạng câu hỏi" filter read. Whole questionGroups
     // dragged every option + explanation along (~4 MB for 'all', most of a
     // minute before the Bài lẻ list showed).
-    .select('_id partNumber title description audioDuration isActualTest questionRange gapFillPublished warmUpPublished thumbnailUrl '
-      + 'questionGroups.groupType questionGroups.groupTitle questionGroups.instruction questionGroups.questions.questionNumber questionGroups.questions.type')
-    .sort({ title: 1 })
-    .collation({ locale: 'en', numericOrdering: true })
-    .lean();
-  return sections.map(s => ({
+    { $project: {
+      partNumber: 1, title: 1, description: 1, audioDuration: 1, isActualTest: 1, questionRange: 1,
+      gapFillPublished: 1, warmUpPublished: 1, thumbnailUrl: 1, questionGroups: cardGroupsExpr(),
+    } },
+    { $sort: { title: 1 } },
+  ]).collation({ locale: 'en', numericOrdering: true });
+  const cards = sections.map(s => ({
     _id: s._id,
     partNumber: s.partNumber,
     isActualTest: s.isActualTest === true,
     title: s.title,
     description: s.description,
+    testNames: testsOf.get(s.partNumber + '|' + String(s.title || '').trim().toLowerCase()) || [],
     audioDuration: s.audioDuration,
     questionRange: s.questionRange,
     questionCount: (s.questionGroups || []).reduce((sum, g) => sum + (g.questions?.length || 0), 0),
@@ -513,6 +528,10 @@ async function loadPracticeSectionCards(key) {
     hasWarmUp: s.warmUpPublished === true,
     thumbnail: toCardThumbnail(s.thumbnailUrl),
   }));
+  // Bài lẻ default view: every section from all 4 parts mixed.
+  const lists = { all: cards.filter(c => [1, 2, 3, 4].includes(c.partNumber)), actual: cards.filter(c => c.isActualTest) };
+  [1, 2, 3, 4].forEach(n => { lists[String(n)] = cards.filter(c => c.partNumber === n); });
+  return lists;
 }
 
 async function getPracticeSectionById(id) {
@@ -616,7 +635,7 @@ async function getDictationTranslations(id) {
           // Drop any older entry for the same text (e.g. an earlier empty
           // one) and prune meanings for sentences no longer in the section.
           const keep = (section.dictationVi || []).filter(d => d.vi && texts.includes(d.text) && !fresh.some(f => f.text === d.text));
-          await ListeningSection.updateOne({ _id: section._id }, { $set: { dictationVi: [...keep, ...fresh] } });
+          await ListeningSection.updateOne({ _id: section._id }, { $set: { dictationVi: [...keep, ...fresh] } }, { timestamps: false }); // a cache, not an edit: the list cache keys on updatedAt
         }
         return fresh;
       })().finally(() => _dictationViInFlight.delete(key)));
@@ -895,7 +914,7 @@ async function getGapFillGlossary(id) {
       const wanted = new Set(missing.map(w => w.toLowerCase()));
       const fresh = items.filter(it => wanted.has(it.word.toLowerCase()));
       if (fresh.length) {
-        await ListeningSection.updateOne({ _id: section._id }, { $push: { gapFillGlossary: { $each: fresh } } });
+        await ListeningSection.updateOne({ _id: section._id }, { $push: { gapFillGlossary: { $each: fresh } } }, { timestamps: false }); // a cache, not an edit: the list cache keys on updatedAt
       }
       return fresh;
     })().finally(() => _glossaryInFlight.delete(key)));
@@ -1208,7 +1227,16 @@ async function loadTestCards() {
     _id: t._id, name: t.name, testNumber: t.testNumber, seriesName: t.seriesName,
     audioDuration: t.audioDuration, totalParts: t.totalParts, totalQuestions: t.totalQuestions,
     partsPickable: testPartsPickable(t, withAudio),
+    // Search: a part's title ("Water Heater") finds the Full đề it is in
+    sectionTitles: (t.sections || []).map(s => s.title).filter(Boolean),
   }));
+}
+
+// Server start: read the shared lists once so the first student after a
+// deploy doesn't wait for them (see createContentCache).
+async function warmListCaches() {
+  await practiceListCache.get('cards', loadPracticeSectionCards);
+  await testListCache.get('all', loadTestCards);
 }
 
 async function listStudentTests(userId) {
@@ -1720,7 +1748,7 @@ module.exports = {
   getWarmUpSectionById, buildSectionWarmUp, generateSectionWarmUp, getSectionWarmUp, updateSectionWarmUp,
   listAdminSections, getAdminSection, createAdminSection, updateAdminSection, hideAdminSection, deleteAdminSectionPermanent, bulkSetSectionsActive,
   assembleTest,
-  listStudentTests, startTest, submitTest, sectionAudioKeys, testPartsPickable,
+  listStudentTests, warmListCaches, startTest, submitTest, sectionAudioKeys, testPartsPickable,
   getHistory, getHistoryDetail,
   savePractice, startPracticeSimulation, getPracticeHistory, getPracticeHistoryDetail,
   // Exported for entranceTestService.js, which grades a single

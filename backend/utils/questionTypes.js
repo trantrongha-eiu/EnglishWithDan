@@ -61,4 +61,27 @@ function questionTypesOf(groups, module) {
   return out;
 }
 
-module.exports = { classifyGroup, questionTypesOf };
+// Aggregation expression: a doc's questionGroups cut down to what
+// questionTypesOf() + the list cards read. groupTitle/instruction are cut
+// to `maxChars` inside MongoDB — the instruction often holds the whole
+// summary/notes text, ~40% of a Bài lẻ list's bytes, yet the type is
+// decided by its first sentence (checked 2026-12-07 on all 1,374 passages +
+// sections: identical types even at 150 chars).
+function cardGroupsExpr(maxChars = 400) {
+  const cut = f => ({ $cond: [{ $eq: [{ $type: f }, 'string'] }, { $substrCP: [f, 0, maxChars] }, ''] });
+  return {
+    $map: {
+      input: { $ifNull: ['$questionGroups', []] }, as: 'g',
+      in: {
+        groupType: '$$g.groupType',
+        groupTitle: cut('$$g.groupTitle'),
+        instruction: cut('$$g.instruction'),
+        questions: {
+          $map: { input: { $ifNull: ['$$g.questions', []] }, as: 'q', in: { questionNumber: '$$q.questionNumber', type: '$$q.type' } },
+        },
+      },
+    },
+  };
+}
+
+module.exports = { classifyGroup, questionTypesOf, cardGroupsExpr };

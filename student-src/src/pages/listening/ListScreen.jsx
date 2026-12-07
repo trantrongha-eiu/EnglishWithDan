@@ -9,6 +9,8 @@ import { useListeningStore } from './store';
 import { listeningLists, LT_PRACTICE_PAGE_SIZE, LT_PRACTICE_PARTS } from './boot';
 import Pagination from '../reading/Pagination';
 import { takeQType } from '../../utils/qtypeDeepLink';
+import { searchList, hitIn } from '../../utils/listSearch';
+import SearchNote from '../../components/SearchNote';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hasPremium = () => !!window.AuthService?.hasPremiumAccess?.();
@@ -27,12 +29,16 @@ function filterTests(tests, { filter, search, series }) {
     const done = !!t.lastAttempt;
     return filter === 'all' || (filter === 'done' ? done : !done);
   });
-  if (!q) return list;
-  // SearchMatch: "cam18 test 2", "vol 3 t1", any word order — best match
-  // first (its series group comes first too).
-  return window.SearchMatch
-    ? window.SearchMatch.filter(list, q, (t) => [t.name, t.seriesName])
-    : list.filter((t) => (t.name || '').toLowerCase().includes(q.toLowerCase()));
+  // SearchMatch: "cam18 test 2", "vol 3 t1", any word order, typos — best
+  // match first (its series group comes first too). A part's title ("Water
+  // Heater") finds its test too.
+  return searchList(list, q, (t) => [t.name, t.seriesName, ...(t.sectionTitles || [])]);
+}
+
+// Searching: the part that made this test match (when its name didn't)
+function sectionHit(t, q) {
+  if (!q || hitIn([t.name, t.seriesName], q)) return '';
+  return (t.sectionTitles || []).find((st) => hitIn(st, q)) || '';
 }
 
 // Pages of at most LS_PAGE_SIZE cards. A named series stays together
@@ -67,7 +73,8 @@ function groupedPages(tests) {
   return pages;
 }
 
-function TestCard({ t }) {
+function TestCard({ t, q }) {
+  const hit = sectionHit(t, q);
   const dur = t.audioDuration ? `${Math.floor(t.audioDuration / 60)}:${pad(t.audioDuration % 60)} min` : '–';
   const la = t.lastAttempt;
   const done = !!la;
@@ -88,6 +95,7 @@ function TestCard({ t }) {
       </div>
       {done && <div className="test-done-tick">✓</div>}
       <div className="tid-card-title" dangerouslySetInnerHTML={{ __html: testNo }} />
+      {hit && <div className="tid-search-hit" style={{ fontSize: 12, opacity: 0.85, margin: '-2px 0 6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={hit}><i className="fas fa-headphones" /> {hit}</div>}
       <div className="tid-card-stats">
         <span><i className="fas fa-music" /> {dur} · {t.totalQuestions} câu</span>
         {done && <><span className="tid-sep" /><span><i className="far fa-circle-check" /> Band {band} · {cor}/{tot}</span></>}
@@ -115,12 +123,14 @@ function TestCard({ t }) {
   );
 }
 
-function TestGroups({ groups }) {
-  if (!groups.length) return <p className="ls-empty-msg">No listening tests available.</p>;
+function TestGroups({ groups, q }) {
+  if (!groups.length) {
+    return <p className="ls-empty-msg">{q ? <>Không tìm thấy đề nào khớp với &quot;<strong>{q}</strong>&quot; — thử tên một Part, hoặc &quot;vol 3 test 2&quot;, &quot;quýt 18 test 4&quot;</> : 'No listening tests available.'}</p>;
+  }
   return groups.map(({ name, tests }, i) => (
     <div className="test-group" key={`${name}-${i}`}>
       <div className="test-group-title">{name}</div>
-      <div className="test-grid">{tests.map((t) => <TestCard key={t._id} t={t} />)}</div>
+      <div className="test-grid">{tests.map((t) => <TestCard key={t._id} t={t} q={q} />)}</div>
     </div>
   ));
 }
@@ -138,7 +148,7 @@ const TYPE_LABEL = {
 };
 const PART_CLS = { 1: 'p1', 2: 'p2', 3: 'p3', 4: 'p4' };
 
-function SectionCard({ s, partNum, doneInfo, loadingId, gapfillId, index }) {
+function SectionCard({ s, partNum, doneInfo, loadingId, gapfillId, index, searching }) {
   const isActual = partNum === 'actual';
   const cls = isActual ? 'at' : (PART_CLS[partNum] || 'p1');
   const partCls = PART_CLS[s.partNumber] || 'p1';
@@ -175,6 +185,8 @@ function SectionCard({ s, partNum, doneInfo, loadingId, gapfillId, index }) {
         {syn && <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: syn }} />}
       </div>
       <div className="practice-card-body">
+        {/* searching: which Full đề it is from */}
+        {searching && s.testNames?.length > 0 && <div className="practice-card-src">{s.testNames.join(' · ')}</div>}
         <div className="practice-card-title">{s.title}</div>
         <div className="practice-card-qtypes">
           {qtypes.map((t, i) => <span key={t}>{i > 0 && <br />}· {t}</span>)}
@@ -295,14 +307,13 @@ function SectionPicker({ part, visit, search, status, page, setPage, loadingId, 
     const isDone = !!doneMap[s._id?.toString()];
     return status === 'all' || (status === 'done' && isDone) || (status === 'new' && !isDone);
   });
-  const searchList = (list) => {
-    if (!q) return list;
-    // SearchMatch: "cam18 test 2 part 3", "festival", no accents, any word order
-    const text = (s) => [s.title, (s.__isActual || s.isActualTest) ? 'actual test' : 'part ' + s.partNumber];
-    return window.SearchMatch ? window.SearchMatch.filter(list, q, text) : list.filter((s) => (s.title || '').toLowerCase().includes(q));
-  };
-  const beforeType = searchList(byStatus);
-  const filtered = searchList(byStatus.filter((s) => !qtf() || qtf().matches(s)));
+  // SearchMatch: "cam18 test 2 part 3", "festival", no accents, any word
+  // order, typos; the Full đề a part is in ("vol 5 test 4") counts too.
+  const text = (s) => [s.title, ...(s.testNames || []), 'part ' + s.partNumber,
+    (s.__isActual || s.isActualTest) ? 'actual test de that' : ''];
+  const beforeType = searchList(byStatus, q, text).items;
+  const found = searchList(byStatus.filter((s) => !qtf() || qtf().matches(s)), q, text);
+  const filtered = found.items;
 
   // (not from page 1 alone: the counts are the whole tab's)
   useEffect(() => { if (!preview) qtf()?.setCounts(beforeType); });
@@ -341,10 +352,11 @@ function SectionPicker({ part, visit, search, status, page, setPage, loadingId, 
         {filtered.slice(start, start + LT_PRACTICE_PAGE_SIZE).map((s, i) => {
           // Mixed lists (search, 'all' tab) label each card with its own section
           const p = mixed ? ((s.__isActual || s.isActualTest) ? 'actual' : s.partNumber) : part;
-          return <SectionCard key={s._id} s={s} partNum={p} doneInfo={doneMap[s._id?.toString()]} loadingId={loadingId} gapfillId={gapfillId} index={i} />;
+          return <SectionCard key={s._id} s={s} partNum={p} doneInfo={doneMap[s._id?.toString()]} loadingId={loadingId} gapfillId={gapfillId} index={i} searching={searching} />;
         })}
       </div>
     );
+    if (searching) body = <><SearchNote mode={found.mode} q={q} />{body}</>;
   }
   const showPager = filtered.length > 0 && !(waiting && !searching);
   // Page 1 alone still counts the whole tab's pages
@@ -462,8 +474,9 @@ export default function ListScreen() {
     const t = setTimeout(() => setSearch(testSearch), 250);
     return () => clearTimeout(t);
   }, [testSearch]);
-  const pages = useMemo(() => groupedPages(filterTests(allTests, { filter, search, series: seriesKey })),
+  const testResult = useMemo(() => filterTests(allTests, { filter, search, series: seriesKey }),
     [allTests, filter, search, seriesKey]);
+  const pages = useMemo(() => groupedPages(testResult.items), [testResult]);
   const filteredCount = pages.reduce((n, pg) => n + pg.reduce((m, g) => m + g.tests.length, 0), 0);
   const snRef = useRef(null);
 
@@ -580,7 +593,10 @@ export default function ListScreen() {
             ) : tests === null ? (
               <div className="loading-spinner">Đang tải đề thi...</div>
             ) : (
-              <TestGroups groups={pages[page - 1] || []} />
+              <>
+                <SearchNote mode={testResult.mode} q={search.trim()} />
+                <TestGroups groups={pages[page - 1] || []} q={search.trim()} />
+              </>
             )}
           </div>
           <div id="tests-pagination" style={fullOnly}>

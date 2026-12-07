@@ -1,13 +1,15 @@
 // Reading list screen: Full đề / Bài lẻ / Reading Tips — React port of the
 // list half of reading-v2.js (same markup + CSS classes as reading.html).
 // Starting a test or passage hands over to engine.js.
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { coverPriority, previewUsable } from '../../utils/cardLists';
 import * as E from './engine';
 import { useReadingStore } from './store';
 import { readingLists, RD_PRACTICE_CATEGORIES, RD_PRACTICE_PAGE_SIZE } from './boot';
 import Pagination from './Pagination';
 import { takeQType } from '../../utils/qtypeDeepLink';
+import { searchList, hitIn } from '../../utils/listSearch';
+import SearchNote from '../../components/SearchNote';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hasPremium = () => !!window.AuthService?.hasPremiumAccess?.();
@@ -25,13 +27,20 @@ function filterTests(tests, { filter, search, series }) {
     const done = !!t.lastAttempt;
     return filter === 'all' || (filter === 'done' ? done : !done);
   });
-  // SearchMatch: accent/punctuation-insensitive, any word order, best match first.
-  if (q && window.SearchMatch) return window.SearchMatch.filter(byStatus, q, (t) => t.name);
+  // SearchMatch: accent/punctuation-insensitive, any word order, typos,
+  // best match first. A passage title ("Wegener") finds its test too.
+  if (q) return searchList(byStatus, q, (t) => [t.name, t.seriesName, ...(t.passageTitles || [])]);
   // Random-passage tests (isFixed:false) first; stable within each group.
-  return [...byStatus].sort((a, b) => ((a.isFixed === b.isFixed) ? 0 : (a.isFixed ? 1 : -1)));
+  return { items: [...byStatus].sort((a, b) => ((a.isFixed === b.isFixed) ? 0 : (a.isFixed ? 1 : -1))), mode: 'exact' };
 }
 
-function TestCard({ t, starting }) {
+// Searching: the passage that made this test match (when its name didn't)
+function passageHit(t, q) {
+  if (!q || hitIn([t.name, t.seriesName], q)) return '';
+  return (t.passageTitles || []).find((pt) => hitIn(pt, q)) || '';
+}
+
+function TestCard({ t, starting, q }) {
   const done = !!t.lastAttempt;
   const la = t.lastAttempt;
   const band = la?.bandScore?.toFixed(1) || '';
@@ -41,6 +50,7 @@ function TestCard({ t, starting }) {
   const syn = window.SynonymPrompt ? window.SynonymPrompt.btnHtml('rd-test', t._id) : '';
   const busy = starting === String(t._id);
   const actCls = `tid-act${busy ? ' is-loading' : ''}`;
+  const hit = passageHit(t, q);
   return (
     <div className={`test-card tid-card tid-c${(t.testNumber || 1) % 4}`} id={`tcard-${t._id}`} data-done={String(done)} data-name={(t.name || '').toLowerCase()} title={t.name || ''}>
       <div className="tid-card-top">
@@ -50,6 +60,7 @@ function TestCard({ t, starting }) {
       </div>
       {done && <div className="test-done-tick">✓</div>}
       <div className="tid-card-title" dangerouslySetInnerHTML={{ __html: testNo }} />
+      {hit && <div className="tid-search-hit" style={{ fontSize: 12, opacity: 0.85, margin: '-2px 0 6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={hit}><i className="fas fa-book-open" /> {hit}</div>}
       <div className="tid-card-stats">
         <span><i className={`fas ${t.isFixed ? 'fa-list-ol' : 'fa-shuffle'}`} /> {t.isFixed ? '40 câu · 60 phút' : 'Câu hỏi ngẫu nhiên'}</span>
         {done && <><span className="tid-sep" /><span><i className="far fa-circle-check" /> Band {band} · {la.correctCount ?? ''}/{la.totalQuestions ?? ''}</span></>}
@@ -77,8 +88,10 @@ function TestCard({ t, starting }) {
   );
 }
 
-function TestGroups({ tests, starting }) {
-  if (!tests.length) return <div className="loading-spinner">Chưa có bộ đề nào</div>;
+function TestGroups({ tests, starting, q }) {
+  if (!tests.length) {
+    return <div className="loading-spinner">{q ? <>Không tìm thấy đề nào khớp với &quot;<strong>{q}</strong>&quot; — thử tên bài đọc, hoặc &quot;vol 3 test 2&quot;, &quot;quýt 18 test 4&quot;</> : 'Chưa có bộ đề nào'}</div>;
+  }
   // Grouped by seriesName, like the admin panel organizes tests
   const groups = [];
   const byName = {};
@@ -97,7 +110,7 @@ function TestGroups({ tests, starting }) {
           <div className="progress-bar-mini"><div className="progress-bar-mini-fill" style={{ width: `${Math.round(done / arr.length * 100)}%` }} /></div>
         </div>
         <div className="test-grid">
-          {arr.map((t) => <TestCard key={t._id} t={t} starting={starting} />)}
+          {arr.map((t) => <TestCard key={t._id} t={t} starting={starting} q={q} />)}
         </div>
       </div>
     );
@@ -129,7 +142,7 @@ const CAT_CLS = { passage1: 'p1', passage2: 'p2', passage3: 'p3' };
 const CAT_NUM = { passage1: '1', passage2: '2', passage3: '3' };
 const CAT_NAME = { passage1: 'P1', passage2: 'P2', passage3: 'P3' };
 
-function PassageCard({ p, category, doneInfo, loadingId, index }) {
+function PassageCard({ p, category, doneInfo, loadingId, index, searching }) {
   const isActual = category === 'actual-test';
   const cls = isActual ? 'at' : (CAT_CLS[category] || 'p1');
   const pNum = isActual ? null : (CAT_NUM[category] || '1');
@@ -169,7 +182,8 @@ function PassageCard({ p, category, doneInfo, loadingId, index }) {
         {syn && <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: syn }} />}
       </div>
       <div className="practice-card-body">
-        {p.source && <div className="practice-card-src">{p.source}</div>}
+        {/* searching: which Full đề it is from, when it has no source of its own */}
+        {(p.source || (searching && p.testNames?.length > 0)) && <div className="practice-card-src">{p.source || p.testNames.join(' · ')}</div>}
         <div className="practice-card-title">{p.title}</div>
         <div className="practice-card-qtypes">{qtypes.map((t, i) => <span key={t}>{i > 0 && <br />}· {t}</span>)}</div>
         <button className={btnCls} disabled={loading} onClick={(e) => { e.stopPropagation(); open(); }}>
@@ -215,7 +229,8 @@ function PracticePicker({ category, visit, search, status, page, setPage, loadin
   // Kept per tab for the session; page 1 may come first ('preview')
   const current = readingLists.useList(category, visit);
   const cache = readingLists.full;
-  const q = search.trim();
+  // typing stays smooth: ~700 cards are matched after the key is drawn
+  const q = useDeferredValue(search).trim();
   const [global, setGlobal] = useState({ q: '', ready: false });
   const [, bump] = useState(0);
 
@@ -267,14 +282,14 @@ function PracticePicker({ category, visit, search, status, page, setPage, loadin
     const isDone = !!doneMap[p._id?.toString()];
     return status === 'all' || (status === 'done' && isDone) || (status === 'new' && !isDone);
   });
-  const search_ = (list) => {
-    if (!q) return list;
-    const label = { passage1: 'passage 1', passage2: 'passage 2', passage3: 'passage 3' };
-    const text = (p) => [p.title, p.source || '', (p.__isActual || p.isActualTest) ? 'actual test' : (label[p.category] || '')];
-    return window.SearchMatch ? window.SearchMatch.filter(list, q, text) : list.filter((p) => (p.title || '').toLowerCase().includes(q.toLowerCase()));
-  };
-  const beforeType = search_(byStatus);
-  const filtered = search_(byStatus.filter((p) => !qtf() || qtf().matches(p)));
+  // SearchMatch: title first, then source / the Full đề it is in ("vol 6
+  // test 2") / its passage + "Đề thật" labels; typos and near matches too.
+  const label = { passage1: 'passage 1', passage2: 'passage 2', passage3: 'passage 3' };
+  const text = (p) => [p.title, p.source || '', ...(p.testNames || []), label[p.category] || '',
+    (p.__isActual || p.isActualTest) ? 'actual test de that' : ''];
+  const beforeType = searchList(byStatus, q, text).items;
+  const found = searchList(byStatus.filter((p) => !qtf() || qtf().matches(p)), q, text);
+  const filtered = found.items;
 
   // (not from page 1 alone: the counts are the whole tab's)
   useEffect(() => { if (!preview) qtf()?.setCounts(beforeType); });
@@ -312,10 +327,11 @@ function PracticePicker({ category, visit, search, status, page, setPage, loadin
         {filtered.slice(start, start + RD_PRACTICE_PAGE_SIZE).map((p, i) => {
           // Mixed lists (search, 'all' tab) label each card with its own passage
           const cat = mixed ? ((p.__isActual || p.isActualTest) ? 'actual-test' : p.category) : category;
-          return <PassageCard key={p._id} p={p} category={cat} doneInfo={doneMap[p._id?.toString()]} loadingId={loadingId} index={i} />;
+          return <PassageCard key={p._id} p={p} category={cat} doneInfo={doneMap[p._id?.toString()]} loadingId={loadingId} index={i} searching={searching} />;
         })}
       </div>
     );
+    if (searching) body = <><SearchNote mode={found.mode} q={q} />{body}</>;
   }
   const showPager = filtered.length > 0 && !(waiting && !searching);
   // Page 1 alone still counts the whole tab's pages
@@ -450,8 +466,9 @@ export default function ListScreen() {
   const allTests = useMemo(() => tests || [], [tests]);
   // A book that's gone from the list (or a search) shows every book
   const seriesKey = window.SeriesNav && !window.SeriesNav.exists(allTests, series) ? '' : series;
-  const filteredTests = useMemo(() => filterTests(allTests, { filter, search: testSearch, series: seriesKey }),
+  const testResult = useMemo(() => filterTests(allTests, { filter, search: testSearch, series: seriesKey }),
     [allTests, filter, testSearch, seriesKey]);
+  const filteredTests = testResult.items;
   const snRef = useRef(null);
 
   const pickSeries = (key) => {
@@ -579,7 +596,10 @@ export default function ListScreen() {
             ) : tests === null ? (
               <div className="test-group"><div className="test-grid">{[0, 1, 2, 3, 4, 5].map(skCard)}</div></div>
             ) : (
-              <TestGroups tests={filteredTests.slice(start, start + RD_PAGE_SIZE)} starting={startingTestId} />
+              <>
+                <SearchNote mode={testResult.mode} q={testSearch.trim()} />
+                <TestGroups tests={filteredTests.slice(start, start + RD_PAGE_SIZE)} starting={startingTestId} q={testSearch.trim()} />
+              </>
             )}
           </div>
           <div id="tests-pagination" style={isLele || isTips ? { display: 'none' } : undefined}>

@@ -220,6 +220,40 @@ test('menu: Full đề / Bài lẻ / Tips switch in place, the right item lights
   expect(errors).toEqual([]);
 });
 
+test('search: a passage title finds its Full đề, a test name finds its Bài lẻ, typos + near matches say so', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(`${APP}mode=full`);
+  await expect(page.locator('.test-card')).toHaveCount(1);
+  const card = page.locator(`#tcard-${readingTest._id}`);
+  // a word only the 3rd passage's title has (7+ letters, so a typo is allowed)
+  const others = passages.slice(0, 2).map((p) => p.title.toLowerCase()).join(' ');
+  const word = passages[2].title.split(/[^A-Za-z]+/).find((w) => w.length >= 7 && !others.includes(w.toLowerCase()));
+  expect(word).toBeTruthy();
+  await page.locator('#test-search').fill(word);
+  await expect(card).toBeVisible();
+  await expect(card.locator('.tid-search-hit')).toHaveText(new RegExp(passages[2].title.slice(0, 12).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  await expect(page.locator('.list-search-note')).toHaveCount(0);
+  // one letter dropped → still found, and the page says it is a near spelling
+  await page.locator('#test-search').fill(word.slice(0, 3) + word.slice(4));
+  await expect(card).toBeVisible();
+  await expect(page.locator('.list-search-note')).toContainText('gần giống');
+  await page.locator('#test-search').fill('zzqxv');
+  await expect(page.getByText('Không tìm thấy đề nào khớp')).toBeVisible();
+  await shot(page, 'search-full');
+
+  // Bài lẻ: the Full đề name finds that test's passages, and the card says which test
+  await go(page, '/reading?mode=single');
+  await expect(page.locator('.practice-card[data-pid]')).toHaveCount(6);
+  await page.locator('#practice-search-input').fill('quyt 99 test 1');
+  await expect(page.locator('.practice-card[data-pid]')).toHaveCount(3);
+  // some words missing → the cards with most of them, labelled as near matches
+  await page.locator('#practice-search-input').fill(`${word} xylophonics`);
+  await expect(page.locator('.practice-card[data-pid]').first()).toBeVisible();
+  await expect(page.locator('.list-search-note')).toContainText('gần đúng');
+  await shot(page, 'search-single');
+  expect(errors).toEqual([]);
+});
+
 test('full test: answer, switch part, leave asks, resume, submit, review', async ({ page }) => {
   test.setTimeout(120 * 1000);
   const errors = await wire(page);
