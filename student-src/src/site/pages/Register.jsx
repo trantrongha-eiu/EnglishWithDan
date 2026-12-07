@@ -13,9 +13,10 @@ function googleSignUp() {
 
 const BENEFITS = [
   ['🤖', 'AI chấm Writing', 'Phân tích từng câu theo 4 tiêu chí chuẩn IELTS'],
+  ['🔥', 'Reading & Listening luôn "dính"', 'Đề thi thật mới nhất, vào phòng thi gặp lại bài đã luyện'],
   ['📚', 'Ngân hàng đề thật', 'Reading · Listening · Writing cập nhật liên tục'],
   ['📊', 'Theo dõi tiến độ', 'Biết rõ điểm mạnh, điểm yếu từng kỹ năng'],
-  ['🎯', 'Miễn phí 100%', 'Đăng ký ngay, không cần thẻ tín dụng'],
+  ['🎁', 'Dùng thử 3 ngày miễn phí', 'Mở toàn bộ tính năng, không cần thẻ tín dụng'],
 ];
 
 export default function Register() {
@@ -29,6 +30,15 @@ export default function Register() {
 
         <h2 className="welcome-text">Bắt đầu hành trình IELTS! 🚀</h2>
         <p className="subtitle">Tạo tài khoản để truy cập đầy đủ tính năng</p>
+
+        {/* shown on every screen size: the benefits sidebar is hidden below 992px */}
+        <div className="register-promo">
+          <span className="register-promo-icon" aria-hidden="true">🔥</span>
+          <div>
+            <strong>Đề Reading &amp; Listening luôn &quot;dính&quot; đề thi thật</strong>
+            <span>Dùng thử 3 ngày miễn phí · không cần thẻ tín dụng</span>
+          </div>
+        </div>
 
         <div className="social-login">
           <button type="button" className="btn-social google" onClick={googleSignUp}>{' '}
