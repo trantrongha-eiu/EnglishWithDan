@@ -22,7 +22,7 @@ const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000; // link valid 24h
 // Email delivery is optional infrastructure in this app (config/index.js
 // never throws on missing vars). When it isn't configured we can't run a
 // verify-email step at all, so registration degrades to the previous
-// behavior: account is auto-verified and the 24h trial runs from
+// behavior: account is auto-verified and the 3-day trial runs from
 // createdAt. On a properly configured deployment this is always true and
 // the anti-farming gate is enforced.
 function emailConfigured() {
@@ -50,7 +50,7 @@ async function sendVerificationEmail(user, rawToken) {
       <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; background: #f9f9f9; border-radius: 10px;">
         <h2 style="color: #667eea;">EnglishWithDan</h2>
         <p>Xin chào <strong>${name}</strong>,</p>
-        <p>Nhấn nút bên dưới để xác minh email và kích hoạt <strong>1 ngày dùng thử miễn phí</strong> của bạn:</p>
+        <p>Nhấn nút bên dưới để xác minh email và kích hoạt <strong>3 ngày dùng thử miễn phí</strong> của bạn:</p>
         <p style="text-align:center;margin:24px 0;">
           <a href="${link}" style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:700;display:inline-block;">Xác minh email</a>
         </p>
@@ -83,6 +83,12 @@ function signToken(userId, session) {
 // the same type for students), then signs the token.
 async function issueLoginToken(user, ctx) {
   const session = await deviceSession.claimSlot(user, ctx);
+  // Counts logins for the first-3-logins "Show me around" tour; never
+  // blocks a login if the write fails.
+  try {
+    const r = await User.findByIdAndUpdate(user._id, { $inc: { loginCount: 1 } }, { returnDocument: 'after', projection: { loginCount: 1 } }).lean();
+    if (r) user.loginCount = r.loginCount;
+  } catch (e) { /* not essential */ }
   return signToken(user._id, session);
 }
 
@@ -106,7 +112,7 @@ function userPayload(user) {
     // Self-set IELTS target band — the daily vocab word target scales with
     // it (streakBonusService.dailyWordTargetForBand).
     targetBand: user.targetBand || null,
-    // Anchor for the free-plan 24h trial window (backend/utils/plan.js's
+    // Anchor for the free-plan 3-day trial window (backend/utils/plan.js's
     // hasFullAccess) — the frontend needs this to compute
     // AuthService.hasPremiumAccess() without a round trip per check.
     createdAt: user.createdAt || null,
@@ -115,7 +121,9 @@ function userPayload(user) {
     // trial anchor when present. Mirrored in AuthService.isWithinTrial().
     emailVerified: user.emailVerified !== false,
     mustChangePassword: !!user.mustChangePassword,
-    trialStartedAt: user.trialStartedAt || null
+    trialStartedAt: user.trialStartedAt || null,
+    // First-3-logins "Show me around" tour (onboarding-tour.js)
+    loginCount: user.loginCount || 0
   };
 }
 
@@ -193,7 +201,7 @@ async function registerUser({ firstName, lastName, username, email, password, re
 
 // Consumes a raw verification token from the emailed link. Single-use
 // (the hash is cleared on success), time-limited (emailVerifyExpires),
-// and it's what starts the 24h trial clock (trialStartedAt). Returns a
+// and it's what starts the 3-day trial clock (trialStartedAt). Returns a
 // fresh session on success so the client can go straight into the app.
 async function verifyEmailToken(rawToken, ctx) {
   if (!rawToken || typeof rawToken !== 'string') return { status: 'invalid' };

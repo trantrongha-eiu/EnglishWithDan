@@ -33,7 +33,7 @@ describe('POST /api/reading/start (premium gate)', () => {
   // asserting 403 on a bare createStudent().
   test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
     const test = await createReadingTest();
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app)
       .post('/api/reading/start')
@@ -77,7 +77,7 @@ describe('POST /api/reading/start (premium gate)', () => {
 // simply guessed) with no premium check anywhere in the flow.
 describe('POST /api/reading/submit (premium gate)', () => {
   test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app)
       .post('/api/reading/submit')
@@ -105,7 +105,7 @@ describe('POST /api/reading/submit (premium gate)', () => {
 // any passageId to create a real ReadingPracticeAttempt.
 describe('POST /api/reading/practice/save (premium gate)', () => {
   test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app)
       .post('/api/reading/practice/save')
@@ -179,7 +179,7 @@ describe('GET /api/reading/practice/by-id/:id and /api/reading/practice/:categor
   // missing here while the equivalent Listening routes already had it.
   test('practice/by-id/:id blocks a free-plan student whose 24h trial has expired with 403 PLAN_REQUIRED', async () => {
     const passage = await createPassage({ category: 'passage1' });
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app)
       .get(`/api/reading/practice/by-id/${passage._id}`)
@@ -201,7 +201,7 @@ describe('GET /api/reading/practice/by-id/:id and /api/reading/practice/:categor
 
   test('practice/:category (random passage) blocks a free-plan student whose 24h trial has expired with 403 PLAN_REQUIRED', async () => {
     await createPassage({ category: 'passage2' });
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app)
       .get('/api/reading/practice/passage2')

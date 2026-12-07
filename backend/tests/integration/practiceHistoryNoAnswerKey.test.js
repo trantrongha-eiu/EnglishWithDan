@@ -19,7 +19,7 @@ const {
 } = require('../factories/contentFactory');
 
 const bearer = (u) => `Bearer ${signTokenFor(u)}`;
-const expiredTrial = () => new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+const expiredTrial = () => new Date(Date.now() - 4 * 24 * 60 * 60 * 1000);
 
 // Distinct sentinel values so a raw-JSON scan is unambiguous.
 const CORRECT = 'SENTINEL_CORRECT_ANSWER';

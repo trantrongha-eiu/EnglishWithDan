@@ -12,8 +12,7 @@ const GuideModal = lazy(() => import('./dashboard/GuideModal'));
 const AddBookModal = lazy(() => import('./dashboard/AddBookModal'));
 import LevelBadge from '../components/LevelBadge';
 import { VOCAB_MAX_BOOKS } from '../utils/vocab';
-import { hasPremiumAccess } from '../utils/plan';
-import { autoShowLearningPopup, isActivePractice, openUpgrade } from '../utils/shell';
+import { autoShowLearningPopup, isActivePractice } from '../utils/shell';
 
 // Vocab notebook page shell: notebook sidebar + the routed view
 //   /dashboard                         → Welcome (streak, weekly progress)
@@ -127,9 +126,8 @@ export default function Dashboard() {
     .then((r) => { if (r.success) setStats(r.stats); })
     .catch(() => { /* non-critical */ }), []);
 
-  // 🔥 sidebar badge (premium-only endpoint)
+  // 🔥 sidebar badge (vocab is free for every user since 2026-12-06)
   const loadDifficultCount = useCallback(() => {
-    if (!hasPremiumAccess()) return;
     apiFetch('/difficult-words').then(d => setDwCount((d.words || []).length)).catch(() => {});
   }, []);
 
@@ -207,8 +205,7 @@ export default function Dashboard() {
   // The review lists are Premium-only: a locked account gets the upgrade popup.
   useEffect(() => {
     const review = (src) => () => {
-      if (hasPremiumAccess()) navigate(`/dashboard/practice?src=${src}`);
-      else openUpgrade();
+      navigate(`/dashboard/practice?src=${src}`);
     };
     const hooks = {
       openReviewDueModal: review('due'),
@@ -230,7 +227,6 @@ export default function Dashboard() {
 
   function openBook(b) {
     setSidebarOpen(false);
-    if (!hasPremiumAccess()) { openUpgrade(); return; }
     navigate(`/dashboard/book/${b._id}`);
   }
 
@@ -242,7 +238,6 @@ export default function Dashboard() {
   const canAddBook = !!books && ownCount < VOCAB_MAX_BOOKS;
   function openAddBook() {
     setSidebarOpen(false);
-    if (!hasPremiumAccess()) { openUpgrade(); return; } // POST /vocabbook is plan-gated
     if (!canAddBook) { toast(`Đã đủ ${VOCAB_MAX_BOOKS} sổ — hãy gộp hoặc xoá bớt một sổ tự tạo trước.`, 'info'); return; }
     setAddOpen(true);
   }
@@ -256,7 +251,6 @@ export default function Dashboard() {
   const closeDifficultWords = useCallback(() => setDwOpen(false), []);
   function openDifficultWords() {
     setSidebarOpen(false);
-    if (!hasPremiumAccess()) { openUpgrade(); return; }
     setDwOpen(true);
   }
 
@@ -282,7 +276,6 @@ export default function Dashboard() {
     const from = drag.from;
     setDrag({ from: null, over: null });
     if (from === null || from === targetIdx || !listBooks) return;
-    if (!hasPremiumAccess()) { openUpgrade(); return; } // reordering is Premium-only on the server
     const next = [...listBooks];
     const [moved] = next.splice(from, 1);
     next.splice(targetIdx, 0, moved);

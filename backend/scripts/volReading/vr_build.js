@@ -64,10 +64,17 @@ const letters = n => { const L = 'ABCDEFGHIJKL'.slice(0, n).split(''); return n 
 // ── building ─────────────────────────────────────────────────────────────────
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function contentHtml(spec, raw) {
-  const paras = raw.replace(/\r/g, '').split(/\n\s*\n/).map(s => s.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
+  // a block of "| a | b |" lines = a table inside the passage (first line = header row)
+  const paras = raw.replace(/\r/g, '').split(/\n\s*\n/).map(s => /^\s*\|/.test(s) ? s.trim() : s.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
   let sub = null;
   if (paras[0].startsWith('# ')) sub = paras.shift().slice(2);
   const body = paras.map(p => {
+    if (p.startsWith('|')) {
+      const rows = p.split('\n').map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => esc(c.trim())));
+      const cell = 'border: 1px solid #cbd5e1; padding: 4px 10px; text-align: left;';
+      const tr = (r, t) => `<tr>${r.map(c => `<${t} style="${cell}">${c}</${t}>`).join('')}</tr>`;
+      return `<table style="border-collapse: collapse; margin: 0 0 1em;"><thead>${tr(rows[0], 'th')}</thead><tbody>${rows.slice(1).map(r => tr(r, 'td')).join('')}</tbody></table>`;
+    }
     if (p.startsWith('## ')) return `<p><strong>${esc(p.slice(3))}</strong></p>`; // sub-heading inside the passage (Vol 6)
     const m = p.match(/^([A-J])\.?\s+(?=\S)(.+)$/);
     return m && spec.lettered !== false ? `<p><strong>${m[1]}</strong> ${esc(m[2])}</p>` : `<p>${esc(p)}</p>`;

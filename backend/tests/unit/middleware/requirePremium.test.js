@@ -9,7 +9,7 @@ const requirePremium = require('../../../middleware/requirePremium');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const justNow = () => new Date();
-const longAgo = () => new Date(Date.now() - 2 * DAY_MS);
+const longAgo = () => new Date(Date.now() - 4 * DAY_MS);
 
 function makeRes() {
   return {
@@ -67,7 +67,7 @@ describe('requirePremium middleware factory', () => {
     expect(res.status).not.toHaveBeenCalled();
   });
 
-  test('plan free + role student, account created 2 days ago -> 403 with default message and code PLAN_REQUIRED', () => {
+  test('plan free + role student, account created 4 days ago -> 403 with default message and code PLAN_REQUIRED', () => {
     const mw = requirePremium();
     const req = { user: { plan: 'free', role: 'student', createdAt: longAgo() } };
     const res = makeRes();
@@ -79,7 +79,7 @@ describe('requirePremium middleware factory', () => {
     expect(res.status).toHaveBeenCalledWith(403);
     expect(res.json).toHaveBeenCalledWith({
       success: false,
-      message: 'Tài khoản dùng thử miễn phí 1 ngày của bạn đã hết hạn. Nâng cấp Premium để tiếp tục sử dụng.',
+      message: 'Bản dùng thử miễn phí 3 ngày của bạn đã hết hạn. Nâng cấp Premium để tiếp tục luyện Reading, Listening, Writing, Speaking và Full Mock Test.',
       code: 'PLAN_REQUIRED',
       requiresPremium: true,
     });

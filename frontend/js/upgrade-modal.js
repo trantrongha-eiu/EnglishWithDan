@@ -136,7 +136,7 @@
 
   var _umTriggerEl = null;
   // reason (optional): 'trial_expired' shows a message specific to the
-  // free-plan 24h trial running out (backend/utils/plan.js's
+  // free-plan 3-day trial running out (backend/utils/plan.js's
   // hasFullAccess); 'premium_expired' is for an account that WAS premium
   // and just lapsed (nav.js tells the two apart via planExpiresAt — see
   // its own comment) — otherwise the generic upgrade pitch; every other
@@ -154,7 +154,7 @@
       descEl.textContent  = 'Gói Premium của bạn vừa hết hạn — gia hạn ngay để tiếp tục học không giới hạn (Reading · Listening · Writing · Speaking · Vocabulary).';
     } else if (reason === 'trial_expired') {
       titleEl.textContent = 'Hết hạn dùng thử';
-      descEl.textContent  = 'Gói dùng thử 1 ngày của bạn đã kết thúc — nâng cấp Premium để tiếp tục học không giới hạn (Reading · Listening · Writing · Speaking · Vocabulary).';
+      descEl.textContent  = 'Gói dùng thử 3 ngày của bạn đã kết thúc — nâng cấp Premium để tiếp tục luyện Reading · Listening · Writing · Speaking · Full Mock Test. Từ vựng, BXH, Lớp học vẫn miễn phí.';
     } else if (isPremium) {
       titleEl.textContent = 'Gia hạn Premium';
       descEl.textContent  = 'Gia hạn thêm thời gian Premium — ngày sẽ được cộng dồn vào thời hạn hiện tại của bạn';

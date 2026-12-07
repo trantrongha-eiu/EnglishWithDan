@@ -51,10 +51,18 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   (`free`); War of the Plants thêm dòng chú thích "* herbicides" (đoạn E có dấu * mà DOL thiếu); danh sách có "NB any letter more than once"
   → `reuse: true`; thêm tiêu đề danh sách (List of Technologies / People / Dates). pw_mini bị timeout mạng lần đầu, vr_import lần đầu
   ECONNRESET (không ghi gì) → chạy lại là được. Ảnh bìa `web/voldol/covers3.json`.
+- **Lô 4 — 2026-12-07 (bật)**: Proto-writing (FC2025Q2 R6 P3 — DOL chỉ có 13 câu 27–39, không tìm được bản gốc có câu 40 → giữ 39),
+  Is it a farm or a forest? (FC2025Q2 R7 P1), The science of sleep (FC2025Q2 R7 P2 — DOL đánh 14–27, 14 câu ở P2 → giữ),
+  History of the Globe Theatre (RT2025 R18 P1), Saturn Spectacular (RT2025 R19 P2). Key DOL khớp bài cả 66 câu, trừ Saturn Q26: bỏ đáp án
+  thay thế "giant planets" (bài: giant planets *form*; câu hỏi: the way __ *function* = weather systems *work*). Sửa: Proto-writing chỉ dẫn
+  Q27–33 bị DOL cắt cụt → viết lại (A pictographic / B knot / C notch / D other mnemonics, NB reuse), tiêu đề con `## `; Sleep tiêu đề con
+  `## ` + bảng giờ ngủ các loài thành bảng thật (**vr_build.js nay nhận khối dòng `| a | b |` = bảng trong bài đọc**, dòng đầu = tiêu đề
+  cột, viền inline vì frontend không có CSS bảng trong bài); biến thể (paralyzed, twenty minutes, tiring-house, forty years) → `free`;
+  chỉ dẫn "boxes a–b", List of Methods / People. Ảnh bìa `web/voldol/covers4.json` (sleep: query "sleeping child…", bản đầu toàn ảnh xấu).
+  pw_grade sau `--activate` phải chạy lại `dump_passages.js` trước (không thì 0/0).
 - Mỗi lô: spec `../volReading/specs/dol/` (registry.json = dolId → slug/test), `vr_build` 0 cảnh báo, pw_mini, `vr_import.js dol`, ảnh bìa
   CC0/PD (`web/voldol/covers*.json`), audit + pw_admin, `--activate`, pw_grade 100%. Tag `dol-practice`.
-- **Tiếp theo**: 80 bài còn lại — RT/FC 2025–2026 còn: Proto-writing, Is it a farm or a forest?, The science of sleep (FC2025Q2),
-  History of the Globe Theatre, Saturn Spectacular, Chocolate for the Masses, The Power of Music, Sleep Paralysis, Maori Fish Hooks,
+- **Tiếp theo**: 75 bài còn lại — RT/FC 2025–2026 còn: Chocolate for the Masses, The Power of Music, Sleep Paralysis, Maori Fish Hooks,
   Father of modern management, Dogme 95, The story of the saxophone (RT2025), Let’s all be friends, The History of Public Libraries,
   The Plan to Bring an Asteroid to Earth, What Are the 1,000 Foods… (RT2026 — bốn bài cuối < 700 chữ: kiểm có bị cắt không trước khi lấy);
   rồi AT, OCG, PTP, IT.

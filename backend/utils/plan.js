@@ -10,13 +10,17 @@ function computePlanExpiry(currentExpiresAt, months) {
   return new Date(baseDate.getTime() + months * 30 * 24 * 3600 * 1000);
 }
 
-// Free-plan gating model: a brand-new account gets full access to every
-// feature for 24h from creation, then everything locks (see
-// docs/PRODUCT_FEATURE_AUDIT.md's gating note + the product decision this
-// implements). Computed live from `createdAt` — every User already has one
+// Free-plan gating model (2026-12-06): a brand-new account gets full
+// access for 3 days (TRIAL_DURATION_MS), then ONLY the skill areas lock —
+// everything in the Reading / Listening / Writing / Speaking menus (tests,
+// practice, tips, courses, grammar, dictation, shadowing) and the Full Mock
+// Test. Vocab, dashboard, goals, dictionary, leaderboard/shop/battle and
+// class pages stay free for every user, so those routes carry no
+// requirePremium. Computed live from `createdAt` — every User already has one
 // via {timestamps:true}, so this applies retroactively to existing free
 // accounts with zero migration.
-const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
+const TRIAL_DURATION_DAYS = 3;
+const TRIAL_DURATION_MS = TRIAL_DURATION_DAYS * 24 * 60 * 60 * 1000;
 
 function isWithinTrial(user) {
   if (!user) return false;
@@ -35,7 +39,7 @@ function isWithinTrial(user) {
 
 // The single source of truth for "can this user use a gated feature right
 // now" — premium (no time limit), staff (always), or still inside their
-// first-24h trial window. requirePremium.js and any route that used to have
+// 3-day trial window. requirePremium.js and any route that used to have
 // its own free-tier carve-out should all funnel through this.
 function hasFullAccess(user) {
   if (!user) return false;
@@ -44,4 +48,4 @@ function hasFullAccess(user) {
   return isWithinTrial(user);
 }
 
-module.exports = { computePlanExpiry, isWithinTrial, hasFullAccess, TRIAL_DURATION_MS };
+module.exports = { computePlanExpiry, isWithinTrial, hasFullAccess, TRIAL_DURATION_MS, TRIAL_DURATION_DAYS };

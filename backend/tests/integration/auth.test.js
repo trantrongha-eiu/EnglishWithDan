@@ -41,6 +41,16 @@ describe('POST /api/auth/login', () => {
     expect(res.body.user.email).toBe(user.email);
   });
 
+  test('each login bumps user.loginCount (drives the first-3-logins "Show me around" tour)', async () => {
+    const user = await createUser({ email: `${unique('logincount')}@test.local`, rawPassword: 'CorrectPass1!' });
+    const first = await request(app).post('/api/auth/login').send({ email: user.email, password: 'CorrectPass1!' });
+    expect(first.body.user.loginCount).toBe(1);
+    const second = await request(app).post('/api/auth/login').send({ email: user.email, password: 'CorrectPass1!' });
+    expect(second.body.user.loginCount).toBe(2);
+    const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${second.body.token}`);
+    expect(me.body.user.loginCount).toBe(2);
+  });
+
   test('wrong password and nonexistent email return the identical 401 status + message (user-enumeration fix)', async () => {
     const user = await createUser({ email: `${unique('wrongpass')}@test.local`, rawPassword: 'CorrectPass1!' });
 

@@ -1,6 +1,5 @@
 const router = require('express').Router();
 const auth = require('../middleware/auth');
-const requirePremium = require('../middleware/requirePremium');
 const vocabController = require('../controllers/vocab.controller');
 
 // Middleware chỉ cho teacher/admin
@@ -17,12 +16,11 @@ const teacherOnly = (req, res, next) => {
 // ══════════════════════════════════════════════════════
 // PUBLIC (học sinh – cần đăng nhập)
 // ══════════════════════════════════════════════════════
-// /units (list) stays open like vocabBook.js's listBooks — so a locked-out
-// student's dashboard still shows the unit list instead of an error page.
-// /unit/:number (actual paraphrase content) is gated: full access for a
-// free account's first 24h, then locked — same rule as every other skill.
+// Free for every user (2026-12-06 plan model, backend/utils/plan.js): only
+// the Reading/Listening/Writing/Speaking areas and Full Mock Test lock after
+// the 3-day trial, so this route has no requirePremium.
 router.get('/units', auth, vocabController.listUnits);
-router.get('/unit/:number', auth, requirePremium(), vocabController.getUnit);
+router.get('/unit/:number', auth, vocabController.getUnit);
 
 // ── Paraphrase spaced-repetition (per student) ─────────────────────────────
 // Declared before /unit/:number-style param routes is unnecessary (distinct
@@ -30,9 +28,9 @@ router.get('/unit/:number', auth, requirePremium(), vocabController.getUnit);
 // due-count is auth-only (no content, powers the daily nudge for everyone);
 // everything that returns paraphrase answers is premium-gated like /unit.
 router.get('/paraphrase/due-count', auth, vocabController.paraphraseDueCount);
-router.get('/paraphrase/review-queue', auth, requirePremium(), vocabController.paraphraseReviewQueue);
-router.get('/paraphrase/progress/:unitId', auth, requirePremium(), vocabController.paraphraseProgress);
-router.post('/paraphrase/review', auth, requirePremium(), vocabController.reviewParaphrase);
+router.get('/paraphrase/review-queue', auth, vocabController.paraphraseReviewQueue);
+router.get('/paraphrase/progress/:unitId', auth, vocabController.paraphraseProgress);
+router.post('/paraphrase/review', auth, vocabController.reviewParaphrase);
 
 // ══════════════════════════════════════════════════════
 // ADMIN – quản lý vocab units

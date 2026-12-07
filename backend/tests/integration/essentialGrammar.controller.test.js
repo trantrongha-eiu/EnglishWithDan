@@ -51,9 +51,19 @@ describe('GET /api/essential-grammar/lessons/:id — auth-gated lesson detail (b
     expect(res.status).toBe(401);
   });
 
-  test('a plain free-plan student gets one lesson WITH its blocks (incl. quiz answerIndex)', async () => {
+  test('a free-plan student past the 3-day trial is blocked (Writing-menu area, 403 PLAN_REQUIRED)', async () => {
     const lesson = await createEssentialGrammarLesson({ title: 'Present Simple' });
     const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000) } });
+    const res = await request(app)
+      .get(`/api/essential-grammar/lessons/${lesson._id}`)
+      .set('Authorization', `Bearer ${signTokenFor(user)}`);
+    expect(res.status).toBe(403);
+    expect(res.body.code).toBe('PLAN_REQUIRED');
+  });
+
+  test('a free-plan student inside the trial gets one lesson WITH its blocks (incl. quiz answerIndex)', async () => {
+    const lesson = await createEssentialGrammarLesson({ title: 'Present Simple' });
+    const user = await createStudent({ extra: { createdAt: new Date() } });
     const res = await request(app)
       .get(`/api/essential-grammar/lessons/${lesson._id}`)
       .set('Authorization', `Bearer ${signTokenFor(user)}`);
@@ -72,16 +82,26 @@ describe('GET /api/essential-grammar/lessons/:id — auth-gated lesson detail (b
   });
 });
 
-describe('Student progress: GET/POST /:id/attempt (auth required, no premium gate on this route today)', () => {
+describe('Student progress: GET/POST /:id/attempt (auth + 3-day-trial gate)', () => {
   test('requires authentication (401)', async () => {
     const lesson = await createEssentialGrammarLesson();
     expect((await request(app).get(`/api/essential-grammar/${lesson._id}/attempt`)).status).toBe(401);
     expect((await request(app).post(`/api/essential-grammar/${lesson._id}/attempt`).send({ answers: [] })).status).toBe(401);
   });
 
-  test('a plain free-plan student (no premium) can submit and read an attempt', async () => {
+  test('a free-plan student past the trial cannot submit an attempt', async () => {
     const lesson = await createEssentialGrammarLesson();
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
+    const res = await request(app)
+      .post(`/api/essential-grammar/${lesson._id}/attempt`)
+      .set('Authorization', `Bearer ${signTokenFor(user)}`)
+      .send({ answers: [{ ref: 'q:0:0', chosen: 1 }], timeSpent: 10 });
+    expect(res.status).toBe(403);
+  });
+
+  test('a free-plan student inside the trial can submit and read an attempt', async () => {
+    const lesson = await createEssentialGrammarLesson();
+    const user = await createStudent({ extra: { createdAt: new Date() } });
     const token = signTokenFor(user);
 
     const noAttempt = await request(app).get(`/api/essential-grammar/${lesson._id}/attempt`).set('Authorization', `Bearer ${token}`);

@@ -7,7 +7,7 @@ const ShadowingAttempt = require('../../models/ShadowingAttempt');
 const { runSeed, lessons: seedLessons } = require('../../scripts/seedShadowingLessons');
 
 const bearer = (u) => ({ Authorization: `Bearer ${signTokenFor(u)}` });
-const pastTrial = () => createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 864e5) } });
+const pastTrial = () => createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 864e5) } });
 
 function createLesson(overrides = {}) {
   return ShadowingLesson.create({

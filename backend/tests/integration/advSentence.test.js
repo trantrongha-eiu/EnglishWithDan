@@ -38,7 +38,7 @@ describe('auth + premium gate', () => {
 
   test('the week grid is auth-only (a free student still sees the catalog + upgrade banner)', async () => {
     await createGroup({ week: 2 });
-    const u = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 864e5) } });
+    const u = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 864e5) } });
     const res = await request(app).get('/api/adv-sentence/weeks').set(bearer(u));
     expect(res.status).toBe(200);
     expect(res.body.weeks.some((w) => w.week === 2)).toBe(true);
@@ -46,7 +46,7 @@ describe('auth + premium gate', () => {
 
   test('group content IS premium-gated — free student past trial → 403 PLAN_REQUIRED', async () => {
     const g = await createGroup();
-    const u = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 864e5) } });
+    const u = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 864e5) } });
     const res = await request(app).get(`/api/adv-sentence/group/${g._id}`).set(bearer(u));
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('PLAN_REQUIRED');

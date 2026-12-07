@@ -272,6 +272,10 @@ const UserSchema = new mongoose.Schema({
   // every pre-feature / social account, where isWithinTrial() falls back
   // to `createdAt` exactly as before.
   trialStartedAt:       { type: Date, default: null },
+  // Successful logins (password / Google / email-verify sign-in), counted
+  // from 2026-12-06. The "Show me around" tour auto-opens on a student's
+  // first 3 logins (frontend/js/shared/onboarding-tour.js).
+  loginCount:           { type: Number, default: 0 },
   lastSeen:           { type: Date, default: null },
   // Subscription plan. Free-plan gating is a single rule now, computed live
   // from `createdAt` (see backend/utils/plan.js's hasFullAccess): full

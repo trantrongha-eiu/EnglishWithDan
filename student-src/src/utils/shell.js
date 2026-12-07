@@ -64,16 +64,13 @@ export function reportLearningResult({ correct, answered, wrong }) {
   });
 }
 
-// Goal-setup / today's plan popup: once the first-visit tour is done, and
-// after nav.js's one-time overlays are gone (dashboard.js fireAutoShowWhenClear)
+// Goal-setup / today's plan popup: not while "Show me around" is on screen
+// or about to be offered (first 3 logins), and after nav.js's one-time
+// overlays are gone (dashboard.js fireAutoShowWhenClear)
 export function autoShowLearningPopup(attempt = 0) {
   const L = window.EWSLearning;
   if (!L) return;
-  if (attempt === 0) {
-    let seen = true;
-    try { seen = localStorage.getItem('ews_onboarding_tour_v1_dashboard.html') === '1'; } catch { /* private mode */ }
-    if (!seen) return;
-  }
+  if (attempt === 0 && window.EWSTour?.pending?.()) return;
   const blocked = !!document.getElementById('nav-streak35-notice-overlay');
   if (blocked && attempt < 40) { setTimeout(() => autoShowLearningPopup(attempt + 1), 300); return; }
   L.autoShow();

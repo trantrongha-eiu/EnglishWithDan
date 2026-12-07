@@ -17,7 +17,7 @@ describe('GET /api/vocab/units', () => {
   test('returns the active unit list for any authenticated user (not premium-gated)', async () => {
     await createVocabUnit({ unitNumber: 1, title: 'Unit One' });
     await createVocabUnit({ unitNumber: 2, title: 'Unit Two', isActive: false });
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app).get('/api/vocab/units').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
@@ -27,14 +27,13 @@ describe('GET /api/vocab/units', () => {
   });
 });
 
-describe('GET /api/vocab/unit/:number (premium gate)', () => {
-  test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
+describe('GET /api/vocab/unit/:number (free for every user)', () => {
+  test('a free-plan student past the 3-day trial still gets the unit (Vocab is never locked)', async () => {
     await createVocabUnit({ unitNumber: 5 });
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app).get('/api/vocab/unit/5').set('Authorization', `Bearer ${token}`);
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe('PLAN_REQUIRED');
+    expect(res.status).toBe(200);
   });
 
   test('a premium student gets the full unit content', async () => {

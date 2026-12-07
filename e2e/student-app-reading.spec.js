@@ -111,7 +111,7 @@ async function wire(page) {
     localStorage.setItem('ews_seen_streak35_notice', '1');
     localStorage.setItem('ews_page_help_seen', '1');
     localStorage.setItem('ews_onboarding_tour_v1_dashboard.html', '1');
-    localStorage.setItem('ews_onboarding_tour_v1_reading.html', '1');
+    localStorage.setItem('ews_onboarding_tour_v2_reading.html', '1');
   }, [token, JSON.stringify({ _id: String(student._id), id: String(student._id), username: student.username, role: 'student', email: student.email, plan: 'premium', createdAt: student.createdAt })]);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

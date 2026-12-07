@@ -48,12 +48,12 @@
   'use strict';
 
   var TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
-  // Free-plan gating: a brand-new account gets full access to every
-  // feature for 24h from creation, then everything locks (mirrors
+  // Free-plan gating: a brand-new account gets full access for 3 days,
+  // then the Reading/Listening/Writing/Speaking/Mock Test areas lock (mirrors
   // backend/utils/plan.js's TRIAL_DURATION_MS — kept as a separate
   // constant since frontend/backend are different runtimes, just need the
   // same value).
-  var TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
+  var TRIAL_DURATION_MS = 3 * 24 * 60 * 60 * 1000;
 
   // ── Storage primitives ──────────────────────────────────────
   function getToken() { return localStorage.getItem('token'); }
@@ -105,7 +105,7 @@
     var u = userOverride || getUser();
     return !!u && u.plan === 'premium';
   }
-  // True for the first 24h after account creation — the free-plan trial
+  // True for the first 3 days after account creation — the free-plan trial
   // window (backend/utils/plan.js's isWithinTrial is the server-side
   // source of truth this mirrors). Requires `u.createdAt`, which only
   // reaches the cached user object via userPayload()/refreshPlan() — see
@@ -124,7 +124,7 @@
   }
   // Staff (admin/teacher) always has full access, matching the server-side
   // rule in backend/utils/plan.js's hasFullAccess — premium OR staff OR
-  // still inside the free-plan 24h trial window.
+  // still inside the free-plan 3-day trial window.
   function hasPremiumAccess(userOverride) {
     var u = userOverride || getUser();
     return isPremiumCached(u) || isStaff(u) || isWithinTrial(u);
@@ -164,6 +164,7 @@
     // Email-verification / trial-anchor fields (isWithinTrial mirror).
     if (typeof d.user.emailVerified === 'boolean') u.emailVerified = d.user.emailVerified;
     u.trialStartedAt = d.user.trialStartedAt || u.trialStartedAt || null;
+    if (typeof d.user.loginCount === 'number') u.loginCount = d.user.loginCount; // "Show me around" (onboarding-tour.js)
     setUser(u);
     return u;
   }
@@ -813,7 +814,7 @@
 
   var _umTriggerEl = null;
   // reason (optional): 'trial_expired' shows a message specific to the
-  // free-plan 24h trial running out (backend/utils/plan.js's
+  // free-plan 3-day trial running out (backend/utils/plan.js's
   // hasFullAccess); 'premium_expired' is for an account that WAS premium
   // and just lapsed (nav.js tells the two apart via planExpiresAt — see
   // its own comment) — otherwise the generic upgrade pitch; every other
@@ -831,7 +832,7 @@
       descEl.textContent  = 'Gói Premium của bạn vừa hết hạn — gia hạn ngay để tiếp tục học không giới hạn (Reading · Listening · Writing · Speaking · Vocabulary).';
     } else if (reason === 'trial_expired') {
       titleEl.textContent = 'Hết hạn dùng thử';
-      descEl.textContent  = 'Gói dùng thử 1 ngày của bạn đã kết thúc — nâng cấp Premium để tiếp tục học không giới hạn (Reading · Listening · Writing · Speaking · Vocabulary).';
+      descEl.textContent  = 'Gói dùng thử 3 ngày của bạn đã kết thúc — nâng cấp Premium để tiếp tục luyện Reading · Listening · Writing · Speaking · Full Mock Test. Từ vựng, BXH, Lớp học vẫn miễn phí.';
     } else if (isPremium) {
       titleEl.textContent = 'Gia hạn Premium';
       descEl.textContent  = 'Gia hạn thêm thời gian Premium — ngày sẽ được cộng dồn vào thời hạn hiện tại của bạn';
@@ -1358,7 +1359,7 @@
   // "Chiến lược luyện đề" is a Reading + Listening guide, so it sits under
   // both of those (it used to be misfiled under Vocab).
   var LINKS = [
-    { href: 'app/reading',           icon: 'fa-book-open',   label: 'Reading',
+    { href: 'app/reading',           icon: 'fa-book-open',   label: 'Reading', premium: true,
       children: [
         { href: 'app/reading?mode=full',   icon: 'fa-file-alt',   label: 'Full đề' },
         { href: 'app/reading?mode=single', icon: 'fa-book-open',  label: 'Bài lẻ' },
@@ -1370,7 +1371,7 @@
         { href: 'app/mindset-2',            icon: 'fa-leaf',       label: 'Mindset Level 2' },
       ]
     },
-    { href: 'app/listening',         icon: 'fa-headphones',  label: 'Listening',
+    { href: 'app/listening',         icon: 'fa-headphones',  label: 'Listening', premium: true,
       children: [
         { href: 'app/listening?mode=full',   icon: 'fa-headphones', label: 'Full đề' },
         { href: 'app/listening?mode=single', icon: 'fa-music',      label: 'Bài lẻ' },
@@ -1387,7 +1388,7 @@
     // "Luyện viết" used to be its own top-level nav item — folded into
     // Writing's dropdown (the groups below the exam items) since it's the
     // same skill, and 8 top-level items crowded the bar.
-    { href: 'app/writing',           icon: 'fa-pen',         label: 'Writing', badgeId: 'navWritingBadge',
+    { href: 'app/writing',           icon: 'fa-pen',         label: 'Writing', premium: true, badgeId: 'navWritingBadge',
       children: [
         { href: 'app/writing',             icon: 'fa-file-alt',  label: 'Full đề', badgeId: 'navWritingFullBadge' },
         { href: 'app/writing?taskType=1',  icon: 'fa-chart-bar', label: 'Task 1', badgeId: 'navWritingTask1Badge' },
@@ -1405,7 +1406,7 @@
         { href: 'app/writing-practice',   icon: 'fa-comment',        label: 'Viết câu giao tiếp' },
       ]
     },
-    { href: 'app/speaking',           icon: 'fa-microphone',  label: 'Speaking',
+    { href: 'app/speaking',           icon: 'fa-microphone',  label: 'Speaking', premium: true,
       children: [
         { href: 'app/speaking',                     icon: 'fa-microphone', label: 'Speaking forecast' },
         { href: 'app/speaking?tab=materials',       icon: 'fa-book-open',  label: 'Tài liệu' },
@@ -1434,7 +1435,7 @@
     { href: 'app/mock-test',        icon: 'fa-graduation-cap', label: 'Mocktest',
       children: [
         { href: '/test-dau-vao', icon: 'fa-door-open',   label: 'Test đầu vào' },
-        { href: 'app/mock-test',     icon: 'fa-layer-group', label: 'Full Mock Test' },
+        { href: 'app/mock-test',     icon: 'fa-layer-group', label: 'Full Mock Test', premium: true },
       ]
     },
     // Top 10 streak + Top 10 vocab quiz — moved off the dashboard home
@@ -1529,6 +1530,22 @@
     return l.href.indexOf('app/') === 0 ? navChildActive(l.href) : page === l.href;
   }
 
+  // 🔒 on the areas that lock after the 3-day trial (premium: true above —
+  // mirrors the backend requirePremium routes, backend/utils/plan.js). Only
+  // for students; staff + premium + trial accounts never see it.
+  var _navLockedCache = null;
+  function navLocked() {
+    if (_navLockedCache !== null) return _navLockedCache;
+    try {
+      var u = window.AuthService && window.AuthService.getUser();
+      _navLockedCache = !!(u && u.role === 'student' && window.AuthService.hasPremiumAccess && !window.AuthService.hasPremiumAccess(u));
+    } catch (e) { _navLockedCache = false; }
+    return _navLockedCache;
+  }
+  function lockIcon(x) {
+    return x.premium && navLocked() ? ' <i class="fas fa-lock nav-premium-lock" title="Premium — hết 3 ngày dùng thử" style="font-size:10px;opacity:.55;margin-left:2px"></i>' : '';
+  }
+
   function mkDesktopLinks() {
     return LINKS.map(function (l) {
       var isActive = navTopActive(l);
@@ -1539,9 +1556,9 @@
           if (c.divider) return '<div class="nav-dd-divider">' + c.label + '</div>';
           var cc = navChildActive(c.href) ? ' class="active"' : '';
           var cbadge = c.badgeId ? '<span id="' + c.badgeId + '" style="' + BADGE_STYLE + '"></span>' : '';
-          return '<a href="/' + c.href + '"' + cc + '><i class="fas ' + c.icon + '"></i> ' + c.label + cbadge + '</a>';
+          return '<a href="/' + c.href + '"' + cc + '><i class="fas ' + c.icon + '"></i> ' + c.label + cbadge + lockIcon(c) + '</a>';
         }).join('');
-        return '<div class="nav-dropdown"><a href="/' + l.href + '"' + cls + '><i class="fas ' + l.icon + '"></i> ' + l.label + badge + ' <i class="fas fa-chevron-down nav-dd-arrow"></i></a><div class="nav-dd-menu">' + items + '</div></div>';
+        return '<div class="nav-dropdown"><a href="/' + l.href + '"' + cls + '><i class="fas ' + l.icon + '"></i> ' + l.label + badge + lockIcon(l) + ' <i class="fas fa-chevron-down nav-dd-arrow"></i></a><div class="nav-dd-menu">' + items + '</div></div>';
       }
       if (l.highlight) cls = ' class="' + l.highlight + (isActive ? ' active' : '') + '"';
       return '<a href="/' + l.href + '"' + cls + '><i class="fas ' + l.icon + '"></i> ' + l.label + badge + '</a>';
@@ -1554,13 +1571,13 @@
       var isActive = navTopActive(l);
       var active = isActive ? ' active' : '';
       var badge = l.badgeId ? '<span id="mob_' + l.badgeId + '" style="' + BADGE_STYLE + '"></span>' : '';
-      out.push('<a href="/' + l.href + '" class="mobile-nav-link' + active + '"><i class="fas ' + l.icon + '" style="width:20px;text-align:center"></i> ' + l.label + badge + '</a>');
+      out.push('<a href="/' + l.href + '" class="mobile-nav-link' + active + '"><i class="fas ' + l.icon + '" style="width:20px;text-align:center"></i> ' + l.label + badge + lockIcon(l) + '</a>');
       if (l.children) {
         l.children.forEach(function (c) {
           if (c.divider) { out.push('<div class="mobile-nav-divider-label">' + c.label + '</div>'); return; }
           var ca = navChildActive(c.href) ? ' active' : '';
           var cbadge = c.badgeId ? '<span id="mob_' + c.badgeId + '" style="' + BADGE_STYLE + '"></span>' : '';
-          out.push('<a href="/' + c.href + '" class="mobile-nav-link mobile-nav-sub' + ca + '"><i class="fas ' + c.icon + '" style="width:20px;text-align:center"></i> ' + c.label + cbadge + '</a>');
+          out.push('<a href="/' + c.href + '" class="mobile-nav-link mobile-nav-sub' + ca + '"><i class="fas ' + c.icon + '" style="width:20px;text-align:center"></i> ' + c.label + cbadge + lockIcon(c) + '</a>');
         });
       }
     });
@@ -1629,7 +1646,7 @@
           '<a href="javascript:void(0)" id="globalSoundBtn" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh"><i class="nav-util-emoji sound-toggle-icon">🔊</i> Âm thanh</a>' +
           '<a href="javascript:void(0)" id="globalDarkBtn" title="Chế độ tối/sáng" aria-label="Chuyển chế độ tối/sáng"><i class="nav-util-emoji dark-toggle-icon">🌙</i> Giao diện tối/sáng</a>' +
           '<a href="javascript:void(0)" id="globalLangBtn" title="Switch to English" aria-label="Switch to English"><i class="nav-util-emoji" data-i18n-skip><span class="nav-util-lang-badge">EN</span></i> Ngôn ngữ (VI/EN)</a>' +
-          '<a href="javascript:void(0)" id="globalTourBtn" title="Xem lại hướng dẫn" aria-label="Xem lại hướng dẫn" style="display:none"><i class="fas fa-circle-question"></i> Xem lại hướng dẫn</a>' +
+          '<a href="javascript:void(0)" id="globalTourBtn" title="Show me around — xem lại hướng dẫn" aria-label="Show me around" style="display:none"><i class="fas fa-circle-question"></i> Show me around</a>' +
         '</div>' +
       '</div>' +
       '<div class="nav-search-wrap" style="position:relative">' +
@@ -1788,7 +1805,7 @@
   if (!document.getElementById('ews-i18n-js')) {
     var i18nScript = document.createElement('script');
     i18nScript.id = 'ews-i18n-js';
-    i18nScript.src = '/js/shared/i18n.js?v=2443714ea8';
+    i18nScript.src = '/js/shared/i18n.js?v=d5bbf54a63';
     document.body.appendChild(i18nScript);
   }
 
@@ -2349,7 +2366,7 @@
         // auth.js deliberately no longer clears it when downgrading an
         // expired premium account to free, so its presence here means
         // "this account WAS premium and it just lapsed" (renew copy)
-        // rather than "this is a free account whose 24h trial ran out"
+        // rather than "this is a free account whose 3-day trial ran out"
         // (trial-expired copy).
         if (u.role === 'student' && !window.AuthService.hasPremiumAccess(u)) {
           _showTrialExpiredModalOnce(0, u.planExpiresAt ? 'premium_expired' : 'trial_expired');

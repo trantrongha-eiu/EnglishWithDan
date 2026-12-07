@@ -16,7 +16,7 @@ const { sealMediaUrl } = require('../../services/mediaTokenService');
 const CLOUD_AUDIO = 'https://res.cloudinary.com/demo/video/upload/v1/listening/sample.mp3';
 const PROXY_PREFIX = '/api/media/listening?token=';
 
-const expired = () => new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+const expired = () => new Date(Date.now() - 4 * 24 * 60 * 60 * 1000);
 const bearer = (u) => `Bearer ${signTokenFor(u)}`;
 const tokenFromProxyUrl = (u) => decodeURIComponent(u.split('token=')[1]);
 

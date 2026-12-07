@@ -4,7 +4,7 @@
 // (still-in-the-future) plan's remaining time is preserved and the new
 // months are added on top of it, while an expired/absent plan starts
 // counting fresh from now.
-const { computePlanExpiry, isWithinTrial, hasFullAccess } = require('../../../utils/plan');
+const { computePlanExpiry, isWithinTrial, hasFullAccess, TRIAL_DURATION_MS } = require('../../../utils/plan');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TOLERANCE_MS = 5000; // allow a few seconds of test-execution drift
@@ -74,12 +74,16 @@ describe('isWithinTrial', () => {
     expect(isWithinTrial({ createdAt: new Date() })).toBe(true);
   });
 
-  test('true for an account created 23 hours ago (just inside the window)', () => {
-    expect(isWithinTrial({ createdAt: new Date(Date.now() - 23 * 60 * 60 * 1000) })).toBe(true);
+  test('the trial lasts 3 days', () => {
+    expect(TRIAL_DURATION_MS).toBe(3 * DAY_MS);
   });
 
-  test('false for an account created 25 hours ago (just outside the window)', () => {
-    expect(isWithinTrial({ createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000) })).toBe(false);
+  test('true for an account created 2 days 23 hours ago (just inside the window)', () => {
+    expect(isWithinTrial({ createdAt: new Date(Date.now() - 71 * 60 * 60 * 1000) })).toBe(true);
+  });
+
+  test('false for an account created 3 days 1 hour ago (just outside the window)', () => {
+    expect(isWithinTrial({ createdAt: new Date(Date.now() - 73 * 60 * 60 * 1000) })).toBe(false);
   });
 
   test('false when createdAt is missing', () => {
@@ -113,11 +117,11 @@ describe('isWithinTrial', () => {
     })).toBe(true);
   });
 
-  test('trialStartedAt anchor also expires after 24h', () => {
+  test('trialStartedAt anchor also expires after 3 days', () => {
     expect(isWithinTrial({
       createdAt: new Date(),
       emailVerified: true,
-      trialStartedAt: new Date(Date.now() - 25 * 60 * 60 * 1000),
+      trialStartedAt: new Date(Date.now() - 73 * 60 * 60 * 1000),
     })).toBe(false);
   });
 });
@@ -137,7 +141,7 @@ describe('hasFullAccess', () => {
   });
 
   test('false for a free student whose trial has expired', () => {
-    expect(hasFullAccess({ plan: 'free', role: 'student', createdAt: new Date(Date.now() - 2 * DAY_MS) })).toBe(false);
+    expect(hasFullAccess({ plan: 'free', role: 'student', createdAt: new Date(Date.now() - 4 * DAY_MS) })).toBe(false);
   });
 
   test('false for no user at all', () => {

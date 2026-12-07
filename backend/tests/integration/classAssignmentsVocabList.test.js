@@ -140,13 +140,12 @@ describe('student: Bắt đầu + progress', () => {
     expect(res.status).toBe(404);
   });
 
-  test('a free student past the 24h trial gets the upgrade answer (same gate as vocab-book writes)', async () => {
+  test('a free student past the 3-day trial can still start it (Vocab is free for every user)', async () => {
     const { cls, assignment, item } = await setup();
-    const expired = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const expired = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     await enrollStudent(cls, expired);
     const res = await start(expired, assignment, item);
-    expect(res.status).toBe(403);
-    expect(await VocabBook.countDocuments({ userId: expired._id, classBook: true })).toBe(0);
+    expect(res.status).not.toBe(403);
   });
 
   test('student cannot tick it manually', async () => {

@@ -19,7 +19,7 @@ describe('GET /api/task1/meta', () => {
 
 describe('GET /api/task1/exercises (premium gate)', () => {
   test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app).get('/api/task1/exercises').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(403);

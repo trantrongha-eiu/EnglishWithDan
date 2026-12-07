@@ -27,7 +27,7 @@ describe('POST /api/writing/start', () => {
   test('a free-plan student whose 24h trial has expired is blocked', async () => {
     await createWritingTask1();
     await createWritingTask2();
-    const user = await createStudent({ plan: 'free', extra: { createdAt: new Date(Date.now() - 2 * DAY_MS) } });
+    const user = await createStudent({ plan: 'free', extra: { createdAt: new Date(Date.now() - 4 * DAY_MS) } });
     const token = signTokenFor(user);
     const res = await request(app).post('/api/writing/start').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(403);
@@ -56,7 +56,7 @@ describe('POST /api/writing/start', () => {
 describe('POST /api/writing/submit (full-access gate — BUG-A02)', () => {
   test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
     const exam = await createWritingExam();
-    const user = await createStudent({ plan: 'free', extra: { createdAt: new Date(Date.now() - 2 * DAY_MS) } });
+    const user = await createStudent({ plan: 'free', extra: { createdAt: new Date(Date.now() - 4 * DAY_MS) } });
     const token = signTokenFor(user);
 
     const res = await request(app)
@@ -71,7 +71,7 @@ describe('POST /api/writing/submit (full-access gate — BUG-A02)', () => {
 
   test('the blocked request creates no WritingAttempt (nothing reaches grading)', async () => {
     const exam = await createWritingExam();
-    const user = await createStudent({ plan: 'free', extra: { createdAt: new Date(Date.now() - 2 * DAY_MS) } });
+    const user = await createStudent({ plan: 'free', extra: { createdAt: new Date(Date.now() - 4 * DAY_MS) } });
     const token = signTokenFor(user);
 
     await request(app)

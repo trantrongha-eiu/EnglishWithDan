@@ -17,7 +17,7 @@ function question(overrides = {}) {
 
 describe('GET /api/task2/templates (premium gate)', () => {
   test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const res = await request(app).get('/api/task2/templates').set('Authorization', `Bearer ${signTokenFor(user)}`);
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('PLAN_REQUIRED');
@@ -40,7 +40,7 @@ describe('GET /api/task2/type-guides (premium gate + shape)', () => {
 
   test('unauthenticated → 401; trial-expired free student → 403 PLAN_REQUIRED', async () => {
     expect((await request(app).get('/api/task2/type-guides')).status).toBe(401);
-    const free = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const free = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const r = await request(app).get('/api/task2/type-guides').set('Authorization', `Bearer ${signTokenFor(free)}`);
     expect(r.status).toBe(403);
     expect(r.body.code).toBe('PLAN_REQUIRED');
@@ -87,7 +87,7 @@ describe('GET /api/task2/weeks and /api/task2/topics/week/:week (public metadata
 describe('GET /api/task2/questions/topic/:topicId and /api/task2/vocabulary/:topicId (premium gate + content)', () => {
   test('blocks a free-plan student whose 24h trial has expired (403 PLAN_REQUIRED)', async () => {
     const topic = await createTask2Topic({ questions: [question()] });
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const res = await request(app).get(`/api/task2/questions/topic/${topic._id}`).set('Authorization', `Bearer ${signTokenFor(user)}`);
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('PLAN_REQUIRED');

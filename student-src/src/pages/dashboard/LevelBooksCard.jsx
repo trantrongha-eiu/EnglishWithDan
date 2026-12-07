@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import LevelBadge from '../../components/LevelBadge';
 import LevelStack from '../../components/LevelStack';
-import { hasPremiumAccess } from '../../utils/plan';
 import { openUpgrade } from '../../utils/shell';
 import { dailyApi, whenText } from '../../utils/vocabDaily';
 
@@ -14,7 +13,7 @@ import { dailyApi, whenText } from '../../utils/vocabDaily';
 export default function LevelBooksCard({ books }) {
   const navigate = useNavigate();
   const [st, setSt] = useState(null);
-  const premium = hasPremiumAccess();
+  const premium = true; // vocab is free for every user (2026-12-06)
   const levels = (books || []).filter(b => b.levelBook);
 
   useEffect(() => {

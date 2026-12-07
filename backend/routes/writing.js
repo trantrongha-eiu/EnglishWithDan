@@ -136,7 +136,7 @@ router.get('/attempt/:id/samples', auth, fullAccess, writingController.getRewrit
 // GET /api/writing/samples
 // Students: lấy danh sách tài liệu mẫu (isActive=true)
 // ══════════════════════════════════════════════════
-router.get('/samples', auth, writingController.listSamples);
+router.get('/samples', auth, fullAccess, writingController.listSamples);
 
 // ══════════════════════════════════════════════════
 // GET /api/writing/sample-filters

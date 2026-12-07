@@ -53,98 +53,268 @@
     return isVisible(ham) ? ham : null;
   }
 
+  function tourUser() {
+    try { return window.AuthService && window.AuthService.getUser ? window.AuthService.getUser() : JSON.parse(localStorage.getItem('user') || 'null'); }
+    catch (e) { return null; }
+  }
+
+  // A top-level nav dropdown by its own href (e.g. 'app/reading'), only
+  // while the desktop nav row is showing.
+  function navDropdown(href) {
+    const a = document.querySelector('.top-nav .nav-links .nav-dropdown > a[href="/' + href + '"]');
+    const dd = a && a.closest('.nav-dropdown');
+    return isVisible(dd) ? dd : null;
+  }
+
   // ── Per-page step definitions — resolver returns the element to
-  // spotlight, or null/undefined to skip that step entirely. ────────────
+  // spotlight, 'center' for a centred card with no spotlight, or
+  // null/undefined to skip that step entirely. Optional: bodyFn() for text
+  // computed at show time, next: { label, href } to continue on another
+  // page (that page's tour starts via ?tour=1). ─────────────────────────
   const PAGE_TOURS = {
+    // "Show me around" — the whole-site tour. Auto-offered on a student's
+    // first 3 logins (maybeOfferLoginTour below), replayable any time from
+    // ⚙️ → Show me around. Ends by chaining into the Reading → Listening tours.
     'dashboard.html': [
       {
-        icon: '🧭',
+        icon: '👋',
+        title: 'Chào mừng đến English With Dan!',
+        body: 'Mình dẫn bạn đi một vòng khoảng 2 phút: các mục trên menu, cách dùng <b>Sổ từ vựng</b>, rồi tới trang <b>Reading</b> và <b>Listening</b>. Bấm "Bỏ qua" bất cứ lúc nào — xem lại bằng ⚙️ → <b>Show me around</b> trên thanh menu.',
+        resolve: () => 'center'
+      },
+      {
+        icon: '🎁',
+        title: 'Gói của bạn',
+        resolve() {
+          const u = tourUser();
+          if (!u || u.role !== 'student' || u.plan === 'premium') return null;
+          return 'center';
+        },
+        bodyFn() {
+          const trial = window.AuthService && window.AuthService.hasPremiumAccess && window.AuthService.hasPremiumAccess();
+          return (trial
+            ? 'Bạn đang có <b>3 ngày dùng thử Premium</b> — dùng thoải mái mọi tính năng. '
+            : 'Bản dùng thử 3 ngày của bạn đã kết thúc. ')
+            + 'Sau thời gian dùng thử, các mục có 🔒 — <b>Reading, Listening, Writing, Speaking và Full Mock Test</b> — cần Premium. '
+            + '<b>Từ vựng, Test đầu vào, Bảng xếp hạng, Đấu trường, Lớp học</b> luôn miễn phí.';
+        }
+      },
+      {
+        icon: '☰',
         title: 'Menu chính',
-        body: 'Đây là nơi bạn vào từng kỹ năng: Reading, Listening, Writing, Speaking, Luyện viết — mỗi mục đều có bài luyện lẻ và full đề thi thử. Trên điện thoại, bấm biểu tượng ☰ để mở menu.',
-        resolve: resolveNavMenu
+        body: 'Trên điện thoại, bấm ☰ để mở menu: Reading, Listening, Writing, Speaking, Vocab, Mocktest, BXH và Lớp học. Mỗi kỹ năng có đề thi thật, bài luyện lẻ, Tips và khóa học.',
+        resolve() {
+          if (isVisible(document.querySelector('.top-nav .nav-links'))) return null;
+          const ham = document.getElementById('globalHamburger');
+          return isVisible(ham) ? ham : null;
+        }
+      },
+      {
+        icon: '📖',
+        title: 'Reading',
+        body: '<b>Full đề</b>: 3 passages, 60 phút, tính band như thi thật · <b>Bài lẻ</b>: luyện từng passage theo dạng câu hỏi · <b>Reading Tips</b>: chiến lược cho từng dạng · <b>Chiến lược luyện đề</b> · khóa <b>Mindset</b> Foundation → Level 2.',
+        resolve: () => navDropdown('app/reading')
+      },
+      {
+        icon: '🎧',
+        title: 'Listening',
+        body: '<b>Full đề</b>: 4 parts, 30 phút · <b>Bài lẻ</b> từng part, có <b>Gap-fill</b> (nghe điền từ) · <b>Listening Tips</b> · <b>Dictation</b>: nghe chép chính tả từng câu, kể cả bài số & đánh vần · khóa Mindset.',
+        resolve: () => navDropdown('app/listening')
       },
       {
         icon: '✍️',
-        title: 'Writing & Luyện tập',
-        body: 'Mục "Writing" gồm đề thi thật ở trên cùng, rồi các nhóm bên dưới (kéo xuống): Khóa học Task 1 / Task 2, Luyện tập (Task 2 Luyện đề tuần, Task 2 Templates) và Ngữ pháp (Essential Grammar, Viết câu giao tiếp). Bấm vào để mở danh sách.',
-        resolve() {
-          const link = document.querySelector('.top-nav a[href$="writing-practice"], .top-nav a[href$="writing-practice.html"]');
-          const dropdown = link && link.closest('.nav-dropdown');
-          return isVisible(dropdown) ? dropdown : null;
-        }
+        title: 'Writing',
+        body: '<b>Full đề / Task 1 / Task 2</b>: viết bài, AI chấm theo 4 tiêu chí rồi giáo viên xem lại · <b>Writing Tips</b> · khóa <b>Task 1</b> & <b>Task 2 Writing</b> · <b>Task 2 Luyện đề tuần</b> · <b>Task 2 Templates</b> (Band 6+/7+) · Ngữ pháp: <b>Essential Grammar</b>, <b>Task 1 Grammar</b>, <b>Viết câu giao tiếp</b>.',
+        resolve: () => navDropdown('app/writing')
+      },
+      {
+        icon: '🎙️',
+        title: 'Speaking',
+        body: '<b>Speaking forecast</b>: chọn câu hỏi, ghi âm, AI chấm kèm transcript · <b>Tài liệu</b> & <b>Speaking Tips</b> · <b>Khóa học Speaking</b> · <b>Part 2 · 7 câu chuyện gốc</b> dùng cho mọi đề · <b>Shadowing (Video)</b>: nhại theo video, chấm phát âm.',
+        resolve: () => navDropdown('app/speaking')
       },
       {
         icon: '📚',
-        title: 'Sổ từ vựng',
-        body: 'Đây là sổ từ vựng cá nhân của bạn. Khi luyện tập ở bất kỳ trang nào, lưu từ mới vào đây rồi quay lại ôn tập bất cứ lúc nào.',
+        title: 'Vocab',
+        body: '<b>Sổ từ vựng</b> (trang chủ này) · <b>Học từ vựng mỗi ngày</b> theo cấp độ IELTS · <b>Học Paraphrase</b> · <b>Học Vocab Topics</b> theo chủ đề — tất cả đều miễn phí.',
+        resolve: () => navDropdown('app/dashboard')
+      },
+      {
+        icon: '🧪',
+        title: 'Mocktest',
+        body: '<b>Test đầu vào</b>: 70 phút xếp trình độ (miễn phí) · <b>Full Mock Test</b>: thi thử đủ 4 kỹ năng liên tục như phòng thi thật.',
+        resolve: () => navDropdown('app/mock-test')
+      },
+      {
+        icon: '🏆',
+        title: 'BXH & Đấu trường',
+        body: 'Học đều mỗi ngày để kiếm 🔥: leo <b>Bảng xếp hạng</b>, đổi 🔥 lấy thú cưng & vật phẩm ở <b>Cửa hàng lửa</b>, đấu 1-1 ở <b>Đấu trường từ vựng ⚔️</b>, và <b>Giới thiệu bạn bè</b> để nhận thưởng.',
+        resolve: () => navDropdown('app/leaderboard')
+      },
+      {
+        icon: '🏫',
+        title: 'Lớp học',
+        body: 'Bài tập giáo viên giao, hạn nộp và <b>đặt lịch thi Speaking</b> với giáo viên. Bài tập chưa làm cũng hiện trên trang chủ.',
         resolve() {
-          const sidebar = document.getElementById('vocabSidebar');
-          return isVisible(sidebar) ? sidebar : null;
+          const a = document.querySelector('.top-nav .nav-links a[href="/app/classroom"]');
+          return isVisible(a) ? a : null;
         }
       },
       {
+        icon: '📒',
+        title: 'Sổ từ vựng của bạn',
+        body: 'Cột này là các sổ của bạn: sổ <b>IELTS theo cấp độ</b> có sẵn từ, cùng sổ bạn tự tạo (tối đa 10 — nút <b>+</b> để thêm, kéo-thả để sắp xếp). Bấm một sổ để xem từ, nghe phát âm và ôn bằng các chế độ luyện tập; từ sai nhiều lần được gom vào <b>🔥 Từ khó</b>.',
+        resolve() {
+          const el = document.getElementById('vocabSidebar');
+          if (isVisible(el)) return el;
+          // Phone: the column opens from the "Sổ từ" button
+          const btn = document.querySelector('.dash-mobile-books-btn');
+          return isVisible(btn) ? btn : null;
+        }
+      },
+      {
+        icon: '📅',
+        title: 'Học từ vựng mỗi ngày',
+        body: 'Mỗi ngày học từ mới theo sổ cấp độ của bạn — chia làm các phiên ngắn trong ngày. Nếu lớp của bạn bật chế độ bắt buộc, hãy học xong phiên hôm nay trước khi làm bài khác.',
+        resolve() {
+          const el = document.getElementById('level-books-card');
+          return isVisible(el) ? el : null;
+        }
+      },
+      {
+        icon: '🔎',
+        title: 'Tra từ ở mọi trang',
+        body: '<b>Nhấp đúp</b> vào một từ (hoặc <b>bôi đen</b> một cụm từ) ở bất kỳ bài nào để xem nghĩa, phát âm, ví dụ — và <b>lưu ngay vào Sổ từ vựng</b>. Đây là cách nhanh nhất để xây sổ từ của riêng bạn khi làm Reading/Listening.',
+        resolve: () => 'center'
+      },
+      {
         icon: '🔔',
-        title: 'Thông báo & Trang cá nhân',
-        body: 'Bấm chuông để xem thông báo, kính lúp để tìm đề nhanh, và bấm avatar ở góc dưới bên trái màn hình để vào Trang cá nhân — nơi bạn theo dõi streak học liên tục, huy hiệu và điểm số các bài đã làm.',
+        title: 'Thanh công cụ',
+        body: 'Tìm kiếm nhanh đề/bài học, Hộp thư, Học phí, và ⚙️ (âm thanh, giao diện tối/sáng, tiếng Việt/English, <b>Show me around</b>). Bấm avatar để vào <b>Hồ sơ</b>: streak, huy hiệu, mục tiêu band và lịch sử bài làm.',
         resolve() {
           const actions = document.querySelector('.top-nav .nav-actions');
           return isVisible(actions) ? actions : null;
-        },
-        isLast: true
+        }
+      },
+      {
+        icon: '➡️',
+        title: 'Tiếp theo: trang Reading',
+        body: 'Xong phần tổng quan! Giờ mình qua trang <b>Reading</b> để xem cách chọn đề, chọn chế độ làm bài và xem giải thích.',
+        resolve: () => 'center',
+        next: { label: 'Đi tới Reading →', href: '/app/reading?tour=1' }
       }
     ],
 
     'reading.html': [
       {
         icon: '📖',
-        title: 'Chọn chế độ',
-        body: 'Full đề: làm bài đầy đủ 3 passages trong 60 phút, tính band điểm như thi thật. Bài lẻ: luyện từng passage riêng theo chủ đề. Reading Tips: chiến lược làm từng dạng câu hỏi.',
+        title: 'Ba chế độ Reading',
+        body: '<b>Full đề</b>: 3 passages, 40 câu, 60 phút, tính band. <b>Bài lẻ</b>: luyện từng passage, lọc theo dạng câu hỏi/chủ đề — hợp để luyện dạng mình yếu. <b>Reading Tips</b>: chiến lược + bài tập cho từng dạng câu hỏi.',
         resolve() {
           const bar = document.querySelector('.rmode-tabs-bar');
           return isVisible(bar) ? bar : null;
         }
       },
       {
-        icon: '📄',
-        title: 'Danh sách đề',
-        body: 'Đây là danh sách đề Full test — mỗi đề có 3 passages và 40 câu hỏi. Gõ tên đề vào ô tìm kiếm ở trên để tìm nhanh, hoặc bấm vào một đề để bắt đầu làm bài có tính giờ.',
+        icon: '🗂️',
+        title: 'Chọn bộ đề',
+        body: 'Chọn bộ đề ở cột này — Quýt (Cambridge), Actual Test, VOL…',
         resolve() {
-          const wrap = document.getElementById('tests-wrapper');
-          return isVisible(wrap) ? wrap : null;
-        },
-        isLast: true
+          const el = document.getElementById('series-nav');
+          return isVisible(el) && el.children.length ? el : null;
+        }
+      },
+      {
+        icon: '🔍',
+        title: 'Tìm đề & Lịch sử',
+        body: 'Gõ tên đề để tìm, lọc <b>Đã làm / Chưa làm</b>, và mở <b>Lịch sử</b> để xem lại mọi bài đã nộp kèm đáp án.',
+        resolve() {
+          const el = document.getElementById('list-filter-bar');
+          return isVisible(el) ? el : null;
+        }
+      },
+      {
+        icon: '✏️',
+        title: 'Luyện tập hay Thi thật',
+        body: '<b>Luyện tập</b>: được tra từ điển & dịch, không giám sát — để học. <b>Thi thật</b> (Test Simulation): không tra từ, có giám sát chuyển tab, tính giờ và band như phòng thi. Đề có 🔒 cần Premium sau 3 ngày dùng thử.',
+        resolve() {
+          const el = document.querySelector('#tests-wrapper .tid-card-actions');
+          return isVisible(el) ? el : null;
+        }
+      },
+      {
+        icon: '💡',
+        title: 'Trong và sau khi làm bài',
+        body: 'Khi làm bài: <b>nhấp đúp</b> vào từ để tra nghĩa và lưu vào Sổ từ vựng (chế độ Luyện tập). Sau khi nộp: xem band, đáp án đúng/sai, <b>giải thích từng câu</b> và vị trí đáp án trong bài đọc. Bài đang làm dở được lưu — quay lại là có nút <b>Tiếp tục làm</b>.',
+        resolve: () => 'center'
+      },
+      {
+        icon: '➡️',
+        title: 'Tiếp theo: trang Listening',
+        body: 'Listening dùng cùng cách chọn đề, thêm transcript chạy theo audio, Gap-fill và Dictation.',
+        resolve: () => 'center',
+        next: { label: 'Đi tới Listening →', href: '/app/listening?tour=1' }
       }
     ],
 
     'listening.html': [
       {
         icon: '🎧',
-        title: 'Chọn chế độ',
-        body: 'Full đề: làm bài đầy đủ 4 sections trong 30 phút, tính band điểm như thi thật. Bài lẻ: luyện từng section riêng. Listening Tips: chiến lược nghe theo từng dạng câu hỏi.',
+        title: 'Ba chế độ Listening',
+        body: '<b>Full đề</b>: 4 parts, 40 câu, 30 phút, tính band. <b>Bài lẻ</b>: luyện từng part, nhiều bài có <b>Gap-fill</b> (nghe và điền từ còn thiếu vào transcript). <b>Listening Tips</b>: chiến lược theo từng dạng câu hỏi.',
         resolve() {
           const bar = document.querySelector('.rmode-tabs-bar');
           return isVisible(bar) ? bar : null;
         }
       },
       {
-        icon: '🎵',
-        title: 'Danh sách đề',
-        body: 'Đây là danh sách đề Full test Listening. Gõ tên đề vào ô tìm kiếm ở trên để tìm nhanh, hoặc bấm vào một đề để bắt đầu làm bài có tính giờ và phát audio.',
+        icon: '🗂️',
+        title: 'Chọn bộ đề',
+        body: 'Chọn bộ đề ở cột này — Quýt (Cambridge), Actual Test, VOL…',
         resolve() {
-          const wrap = document.getElementById('tests-wrapper');
-          return isVisible(wrap) ? wrap : null;
+          const el = document.getElementById('series-nav');
+          return isVisible(el) && el.children.length ? el : null;
         }
+      },
+      {
+        icon: '🔍',
+        title: 'Tìm đề & Lịch sử',
+        body: 'Tìm đề theo tên, lọc Đã làm / Chưa làm, mở <b>Lịch sử</b> để nghe lại và xem lại bài đã nộp.',
+        resolve() {
+          const el = document.getElementById('ls-filter-bar');
+          return isVisible(el) ? el : null;
+        }
+      },
+      {
+        icon: '✏️',
+        title: 'Luyện tập hay Thi thật',
+        body: '<b>Luyện tập</b>: được tra từ & dịch, để học. <b>Thi thật</b>: audio chạy liên tục như phòng thi, có giám sát; hết audio bạn có <b>2 phút kiểm tra</b> rồi bài tự nộp.',
+        resolve() {
+          const el = document.querySelector('#tests-wrapper .tid-card-actions');
+          return isVisible(el) ? el : null;
+        }
+      },
+      {
+        icon: '📝',
+        title: 'Sau khi nộp bài',
+        body: 'Xem band và đáp án, kèm <b>giải thích từng câu</b>: dịch, vị trí đáp án trong transcript và phân tích bẫy. <b>Transcript chạy theo audio</b> — câu đang nói được tô sáng để bạn dò theo.',
+        resolve: () => 'center'
       },
       {
         icon: '⌨️',
         title: 'Dictation',
-        body: 'Ngoài Listening, mục "Dictation" trong menu Listening giúp bạn luyện nghe — chép chính tả từng câu để rèn khả năng nghe chi tiết.',
+        body: 'Mục <b>Dictation</b> trong menu Listening: nghe và gõ lại từng câu, có bài luyện số & đánh vần tên riêng — cách tốt nhất để nghe chi tiết hơn.',
         resolve() {
           const link = document.querySelector('.top-nav a[href="/app/dictation"]');
           const dropdown = link && link.closest('.nav-dropdown');
-          return isVisible(dropdown) ? dropdown : resolveNavMenu();
-        },
-        isLast: true
+          return isVisible(dropdown) ? dropdown : null;
+        }
+      },
+      {
+        icon: '🎉',
+        title: 'Xong rồi!',
+        body: 'Bạn đã đi hết một vòng. Bắt đầu bằng <b>Test đầu vào</b> (menu Mocktest) để biết trình độ, rồi học từ vựng mỗi ngày và luyện đề đều đặn. Xem lại hướng dẫn bất cứ lúc nào ở ⚙️ → <b>Show me around</b>.',
+        resolve: () => 'center'
       }
     ],
 
@@ -323,7 +493,10 @@
     ]
   };
 
-  function tourKeyFor(page) { return 'ews_onboarding_tour_v1_' + page; }
+  // Bump a page's version when its tour gains new content, so it auto-runs
+  // once more for students who saw the old one.
+  const TOUR_VERSIONS = { 'reading.html': 'v2', 'listening.html': 'v2' };
+  function tourKeyFor(page) { return 'ews_onboarding_tour_' + (TOUR_VERSIONS[page] || 'v1') + '_' + page; }
 
   // ── Styles (shared across every page's tour) ───────────────────────────
   const css = document.createElement('style');
@@ -366,6 +539,11 @@
   // area outside the button.
   function positionHole(target) {
     if (!holeEl) return;
+    if (target === 'center') {
+      Object.assign(holeEl.style, { top: '50%', left: '50%', width: '0px', height: '0px', boxShadow: '0 0 0 9999px rgba(15,23,42,.62)' });
+      return;
+    }
+    holeEl.style.boxShadow = '';
     const r = target.getBoundingClientRect();
     const pad = 6;
     holeEl.style.top = (r.top - pad) + 'px';
@@ -376,8 +554,13 @@
 
   function positionTip(target) {
     if (!tipEl) return;
-    const r = target.getBoundingClientRect();
     const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+    if (target === 'center') {
+      tipEl.style.top = Math.max(14, (window.innerHeight - th) / 2) + 'px';
+      tipEl.style.left = Math.max(14, (window.innerWidth - tw) / 2) + 'px';
+      return;
+    }
+    const r = target.getBoundingClientRect();
     const margin = 14;
     const spaceBelow = window.innerHeight - r.bottom;
     const spaceAbove = r.top;
@@ -427,7 +610,7 @@
 
     clearSpotlight();
     currentTarget = target;
-    target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (target !== 'center') target.scrollIntoView({ block: 'center', behavior: 'smooth' });
 
     if (!holeEl) {
       holeEl = document.createElement('div');
@@ -441,19 +624,28 @@
       tipEl.id = 'ews-tour-tip';
       document.body.appendChild(tipEl);
     }
-    const nextLabel = step.isLast ? 'Đã hiểu ✅' : 'Tiếp theo →';
+    // Last = last of the steps that resolved when the tour started (a step
+    // whose element isn't on screen is dropped, so numbering has no gaps).
+    const isLast = idx === currentSteps.length - 1;
+    const nextLabel = step.next ? step.next.label : (isLast ? 'Đã hiểu ✅' : 'Tiếp theo →');
+    const skipLabel = step.next ? 'Kết thúc' : 'Bỏ qua';
     tipEl.innerHTML =
-      '<div class="ews-tour-step">Hướng dẫn · ' + (idx + 1) + ' / ' + currentSteps.length + '</div>' +
+      '<div class="ews-tour-step">Show me around · ' + (idx + 1) + ' / ' + currentSteps.length + '</div>' +
       '<div class="ews-tour-title">' + step.icon + ' ' + step.title + '</div>' +
-      '<div class="ews-tour-body">' + step.body + '</div>' +
+      '<div class="ews-tour-body">' + (step.bodyFn ? step.bodyFn() : step.body) + '</div>' +
       '<div class="ews-tour-foot">' +
+        (idx > 0 ? '<button class="ews-tour-skip" id="ews-tour-back-btn">← Quay lại</button>' : '') +
+        '<span style="flex:1"></span>' +
+        (isLast && !step.next ? '' : '<button class="ews-tour-skip" id="ews-tour-skip-btn">' + skipLabel + '</button>') +
         '<button class="ews-tour-next" id="ews-tour-next-btn">' + nextLabel + '</button>' +
-        (step.isLast ? '' : '<button class="ews-tour-skip" id="ews-tour-skip-btn">Bỏ qua</button>') +
       '</div>';
 
     document.getElementById('ews-tour-next-btn').addEventListener('click', function () {
-      if (step.isLast) endTour(); else renderStep(idx + 1);
+      if (step.next) { endTour(); location.assign(step.next.href); return; }
+      if (isLast) endTour(); else renderStep(idx + 1);
     });
+    const backBtn = document.getElementById('ews-tour-back-btn');
+    if (backBtn) backBtn.addEventListener('click', function () { renderStep(idx - 1); });
     const skipBtn = document.getElementById('ews-tour-skip-btn');
     if (skipBtn) skipBtn.addEventListener('click', endTour);
 
@@ -469,7 +661,8 @@
     const steps = PAGE_TOURS[page];
     if (!steps) return;
     endTour(); // reset any stale state before a fresh run
-    currentSteps = steps;
+    currentSteps = steps.filter(function (s) { try { return !!s.resolve(); } catch (e) { return false; } });
+    if (!currentSteps.length) { currentSteps = null; return; }
     currentPage = page;
     window.addEventListener('resize', onReposition);
     window.addEventListener('scroll', onReposition, true);
@@ -489,26 +682,118 @@
   // shared login-popup queue (highest priority) so a brand-new student walks
   // the tour before any goal-setup / badge / review modal appears;
   // #ews-tour-tip is removed by endTour(), which releases the queue slot.
+  // Content that loads after mount (test lists come from the API): wait for
+  // it, up to 6 s, so the tour doesn't drop the steps that point at it.
+  const PAGE_READY = {
+    'dashboard.html': '#vocabSidebar',
+    'reading.html': '#tests-wrapper .tid-card, .rd-load-error-title',
+    'listening.html': '#tests-wrapper .tid-card, .rd-load-error-title',
+  };
+  function whenReady(page, cb) {
+    const sel = PAGE_READY[page];
+    const t0 = Date.now();
+    (function poll() {
+      if (!sel || document.querySelector(sel) || Date.now() - t0 > 6000) cb();
+      else setTimeout(poll, 250);
+    })();
+  }
+
+  // ?tour=1 (the previous page's "Đi tới …" button) starts it regardless.
+  function takeTourParam() {
+    const params = new URLSearchParams(location.search);
+    if (params.get('tour') !== '1') return false;
+    params.delete('tour');
+    const qs = params.toString();
+    try { history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) {}
+    return true;
+  }
+
   function autoStart(page) {
     if (!PAGE_TOURS[page]) return;
+    const chained = takeTourParam();
     let seen = false;
     try { seen = localStorage.getItem(tourKeyFor(page)) === '1'; } catch (e) {}
     const loggedIn = window.AuthService && window.AuthService.isLoggedIn && window.AuthService.isLoggedIn();
-    if (seen || !loggedIn) return;
+    if (!loggedIn || (seen && !chained)) return;
+    setTimeout(function () {
+      whenReady(page, function () {
+        if (window.PopupQueue) {
+          window.PopupQueue.enqueue({
+            id: 'onboarding-tour', priority: 60, until: '#ews-tour-tip',
+            show: function () { start(page); }
+          });
+        } else {
+          start(page);
+        }
+      });
+    }, 900);
+  }
+
+  // ── "Show me around" on a student's first 3 logins ─────────────────────
+  // loginCount comes from the login response (backend authService
+  // issueLoginToken). Offered once per login, on the home page; "Không hiện
+  // lại" stops it for good on this browser.
+  function loginTourState() {
+    const u = tourUser();
+    if (!u || u.role !== 'student') return null;
+    const n = Number(u.loginCount) || 0;
+    if (n < 1 || n > 3) return null;
+    const uid = String(u.id || u._id || u.username || '');
+    try {
+      if (localStorage.getItem('ews_tour_optout_' + uid) === '1') return null;
+      if (localStorage.getItem('ews_tour_login_' + uid) === String(n)) return null;
+    } catch (e) { return null; }
+    return { uid: uid, n: n };
+  }
+
+  function showLoginOffer(st) {
+    try { localStorage.setItem('ews_tour_login_' + st.uid, String(st.n)); } catch (e) {}
+    endTour();
+    holeEl = document.createElement('div');
+    holeEl.id = 'ews-tour-hole';
+    document.body.appendChild(holeEl);
+    positionHole('center');
+    tipEl = document.createElement('div');
+    tipEl.id = 'ews-tour-tip';
+    tipEl.innerHTML =
+      '<div class="ews-tour-step">Lần đăng nhập ' + st.n + ' / 3</div>' +
+      '<div class="ews-tour-title">🧭 Show me around</div>' +
+      '<div class="ews-tour-body">Làm quen với web trong 2 phút: các mục trên menu, cách dùng <b>Sổ từ vựng</b>, trang <b>Reading</b> và <b>Listening</b> — kể cả các tính năng mới.</div>' +
+      '<div class="ews-tour-foot">' +
+        '<button class="ews-tour-skip" id="ews-tour-never-btn">Không hiện lại</button>' +
+        '<span style="flex:1"></span>' +
+        '<button class="ews-tour-skip" id="ews-tour-later-btn">Để sau</button>' +
+        '<button class="ews-tour-next" id="ews-tour-go-btn">Bắt đầu 🚀</button>' +
+      '</div>';
+    document.body.appendChild(tipEl);
+    currentTarget = 'center';
+    window.addEventListener('resize', onReposition);
+    requestAnimationFrame(function () { positionTip('center'); });
+    document.getElementById('ews-tour-go-btn').addEventListener('click', function () { whenReady('dashboard.html', function () { start('dashboard.html'); }); });
+    document.getElementById('ews-tour-later-btn').addEventListener('click', endTour);
+    document.getElementById('ews-tour-never-btn').addEventListener('click', function () {
+      try { localStorage.setItem('ews_tour_optout_' + st.uid, '1'); } catch (e) {}
+      endTour();
+    });
+  }
+
+  function maybeOfferLoginTour() {
+    const st = loginTourState();
+    if (!st) return;
     setTimeout(function () {
       if (window.PopupQueue) {
-        window.PopupQueue.enqueue({
-          id: 'onboarding-tour', priority: 60, until: '#ews-tour-tip',
-          show: function () { start(page); }
-        });
+        window.PopupQueue.enqueue({ id: 'onboarding-tour', priority: 60, until: '#ews-tour-tip', show: function () { showLoginOffer(st); } });
       } else {
-        start(page);
+        showLoginOffer(st);
       }
     }, 900);
   }
 
   // autoStart: for React app pages, which decide when their content is ready
-  window.EWSTour = { start, reset, has, autoStart };
+  // pending: a tour is on screen or the login offer is due — other first-visit
+  // popups (shell.js autoShowLearningPopup) hold back.
+  function pending() { return !!document.getElementById('ews-tour-tip') || !!loginTourState(); }
+  window.EWSTour = { start, reset, has, autoStart, pending, offerLoginTour: maybeOfferLoginTour };
 
   // ── Auto-start (once per browser per page, logged-in users only) + the
   // always-available "replay" button nav.js injects hidden by default —
@@ -517,14 +802,18 @@
   document.addEventListener('DOMContentLoaded', function () {
     const page = currentTourPage();
     const steps = PAGE_TOURS[page];
-    if (!steps) return;
 
+    // ⚙️ → Show me around: this page's tour, else the whole-site tour.
     const btn = document.getElementById('globalTourBtn');
-    if (btn) {
+    if (btn && window.AuthService && window.AuthService.isLoggedIn && window.AuthService.isLoggedIn()) {
       btn.style.display = '';
       // Read on click: inside the React app the page can have changed since
-      btn.addEventListener('click', function () { start(currentTourPage()); });
+      btn.addEventListener('click', function () {
+        const p = currentTourPage();
+        start(PAGE_TOURS[p] ? p : 'dashboard.html');
+      });
     }
+    if (!steps) return;
 
     // Opened straight onto one test/section (homework card, shared link):
     // the student came to do that item — a tour of the list screen would
@@ -533,6 +822,13 @@
     // DOMContentLoaded, so it is there by now.
     if (window.RouteParams && window.RouteParams.openedOnItem && window.RouteParams.openedOnItem()) return;
     if (/^\/app(\/|$)/.test(location.pathname) && !/^\/app\/?(dashboard\/?)?$/.test(location.pathname)) return;
+    // Home page: the whole-site tour is offered on the first 3 logins
+    // (or chained back here with ?tour=1), not once per browser.
+    if (page === 'dashboard.html') {
+      if (takeTourParam()) setTimeout(function () { whenReady(page, function () { start(page); }); }, 900);
+      else maybeOfferLoginTour();
+      return;
+    }
     autoStart(page);
   });
 })();

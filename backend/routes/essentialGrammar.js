@@ -3,6 +3,7 @@ const router = express.Router();
 const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
 const auth = require('../middleware/auth');
+const requirePremium = require('../middleware/requirePremium');
 const logger = require('../utils/logger');
 const essentialGrammarController = require('../controllers/essentialGrammar.controller');
 
@@ -48,13 +49,15 @@ const lessonsReadLimiter = rateLimit({
 });
 
 // Học sinh — danh sách bài học (metadata, KHÔNG kèm blocks) + chi tiết 1
-// bài (kèm blocks). `auth` là đủ, KHÔNG cần premium: đây là nội dung tra
-// cứu "miễn phí" trong 24h trial trở lên. `auth` + tách metadata/chi tiết
+// bài (kèm blocks). Essential Grammar nằm trong menu Writing nên nội dung
+// bài + làm bài khoá sau 3 ngày dùng thử (backend/utils/plan.js); danh sách
+// + tiến độ vẫn mở để trang hiện sidebar + thẻ "Nâng cấp". Tách metadata/chi tiết
 // để đáp án quiz/practice (chấm ở client) không còn bị scrape hàng loạt
 // qua một request (audit 2026-09-10). Trang HTML vốn đã bị chặn bởi
 // page-load guard trong frontend/js/auth.js.
 router.get('/lessons', auth, lessonsReadLimiter, essentialGrammarController.listLessons);
-router.get('/lessons/:id', auth, lessonsReadLimiter, essentialGrammarController.getLesson);
+const premiumOnly = requirePremium('Bạn cần nâng cấp lên Premium để học Essential Grammar.');
+router.get('/lessons/:id', auth, lessonsReadLimiter, premiumOnly, essentialGrammarController.getLesson);
 
 // ══════════════════════════════════════════════════════
 // ADMIN — CRUD (chỉ metadata/hiển thị — không sửa blocks[], xem service).
@@ -77,8 +80,8 @@ router.get('/admin/:id/export.csv', auth, teacherOnly, essentialGrammarControlle
 // ══════════════════════════════════════════════════════
 // Best score per lesson across ALL lessons — sidebar ticks on any device.
 router.get('/my-progress', auth, essentialGrammarController.getMyProgress);
-router.get('/:id/attempt', auth, essentialGrammarController.getAttempt);
-router.post('/:id/attempt', auth, essentialGrammarController.submitAttempt);
-router.get('/:id/attempt/history', auth, essentialGrammarController.getMyAttemptHistory);
+router.get('/:id/attempt', auth, premiumOnly, essentialGrammarController.getAttempt);
+router.post('/:id/attempt', auth, premiumOnly, essentialGrammarController.submitAttempt);
+router.get('/:id/attempt/history', auth, premiumOnly, essentialGrammarController.getMyAttemptHistory);
 
 module.exports = router;

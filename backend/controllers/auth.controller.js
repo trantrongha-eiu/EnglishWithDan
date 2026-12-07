@@ -121,7 +121,7 @@ exports.register = async (req, res) => {
 
 // ── POST /api/auth/verify-email ─────────────────────────────
 // Body: { token }. Consumes the emailed link, marks the account verified,
-// starts the 24h trial, and returns a session.
+// starts the 3-day trial, and returns a session.
 exports.verifyEmail = async (req, res) => {
   try {
     const { token } = req.body;

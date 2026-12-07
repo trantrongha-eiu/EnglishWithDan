@@ -55,7 +55,7 @@ describe('access', () => {
   });
 
   test('an expired free trial gets 403 PLAN_REQUIRED (same gate as Reading practice)', async () => {
-    const expired = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const expired = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const res = await request(app).get('/api/reading-tips/skimming/practice').set('Authorization', `Bearer ${signTokenFor(expired)}`);
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('PLAN_REQUIRED');

@@ -28,12 +28,12 @@
   'use strict';
 
   var TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
-  // Free-plan gating: a brand-new account gets full access to every
-  // feature for 24h from creation, then everything locks (mirrors
+  // Free-plan gating: a brand-new account gets full access for 3 days,
+  // then the Reading/Listening/Writing/Speaking/Mock Test areas lock (mirrors
   // backend/utils/plan.js's TRIAL_DURATION_MS — kept as a separate
   // constant since frontend/backend are different runtimes, just need the
   // same value).
-  var TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
+  var TRIAL_DURATION_MS = 3 * 24 * 60 * 60 * 1000;
 
   // ── Storage primitives ──────────────────────────────────────
   function getToken() { return localStorage.getItem('token'); }
@@ -85,7 +85,7 @@
     var u = userOverride || getUser();
     return !!u && u.plan === 'premium';
   }
-  // True for the first 24h after account creation — the free-plan trial
+  // True for the first 3 days after account creation — the free-plan trial
   // window (backend/utils/plan.js's isWithinTrial is the server-side
   // source of truth this mirrors). Requires `u.createdAt`, which only
   // reaches the cached user object via userPayload()/refreshPlan() — see
@@ -104,7 +104,7 @@
   }
   // Staff (admin/teacher) always has full access, matching the server-side
   // rule in backend/utils/plan.js's hasFullAccess — premium OR staff OR
-  // still inside the free-plan 24h trial window.
+  // still inside the free-plan 3-day trial window.
   function hasPremiumAccess(userOverride) {
     var u = userOverride || getUser();
     return isPremiumCached(u) || isStaff(u) || isWithinTrial(u);
@@ -144,6 +144,7 @@
     // Email-verification / trial-anchor fields (isWithinTrial mirror).
     if (typeof d.user.emailVerified === 'boolean') u.emailVerified = d.user.emailVerified;
     u.trialStartedAt = d.user.trialStartedAt || u.trialStartedAt || null;
+    if (typeof d.user.loginCount === 'number') u.loginCount = d.user.loginCount; // "Show me around" (onboarding-tour.js)
     setUser(u);
     return u;
   }

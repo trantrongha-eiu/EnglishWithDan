@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/shell';
 
 // /verify-email (verify-email.html): the link from the sign-up email
-// (?token=…) turns the 1-day trial on and signs in; without a token, or
+// (?token=…) turns the 3-day trial on and signs in; without a token, or
 // when it fails, the page offers to send the link again. Mounted fresh
 // (boot.jsx mount): the build prints the "Đang xác minh…" state only.
 
 const CHECKING = { icon: 'fa-spinner fa-spin', cls: 've-spin', title: 'Đang xác minh…', msg: 'Vui lòng chờ trong giây lát.' };
 const INBOX = {
   icon: 'fa-envelope-open-text', cls: 've-spin', title: 'Kiểm tra hộp thư của bạn',
-  msg: 'Chúng tôi đã gửi một liên kết xác minh tới email của bạn. Mở email đó để kích hoạt bản dùng thử miễn phí 1 ngày. Không thấy email? Gửi lại bên dưới.',
+  msg: 'Chúng tôi đã gửi một liên kết xác minh tới email của bạn. Mở email đó để kích hoạt bản dùng thử miễn phí 3 ngày. Không thấy email? Gửi lại bên dưới.',
 };
 const toast = (msg, type, ms) => window.showToast?.(msg, type, ms);
 
@@ -52,7 +52,7 @@ export default function VerifyEmail() {
         if (!alive) return;
         if (res.ok && data.success && data.token) {
           AS?.login(data.token, data.user);
-          setView({ icon: 'fa-circle-check', cls: 've-ok', title: 'Xác minh thành công!', msg: 'Bản dùng thử miễn phí 1 ngày của bạn đã được kích hoạt. Đang chuyển đến trang học…' });
+          setView({ icon: 'fa-circle-check', cls: 've-ok', title: 'Xác minh thành công!', msg: 'Bản dùng thử miễn phí 3 ngày của bạn đã được kích hoạt. Đang chuyển đến trang học…' });
           setTimeout(() => { window.location.href = '/app/dashboard'; }, 1600);
           return;
         }

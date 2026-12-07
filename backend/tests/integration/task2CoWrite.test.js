@@ -146,7 +146,7 @@ describe('Task 2 co-writing', () => {
   test('premium gate + auth on the writer endpoints', async () => {
     const topic = await createTask2Topic({ week: 2 });
     expect((await request(app).get(`/api/task2/cowrite/topic/${topic._id}`)).status).toBe(401);
-    const free = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const free = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const r = await request(app).get(`/api/task2/cowrite/online/${topic._id}`).set(auth(free));
     expect(r.status).toBe(403);
   });

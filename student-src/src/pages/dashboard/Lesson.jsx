@@ -5,7 +5,6 @@ import { useToast } from '../../contexts/ToastContext';
 import WbwDrill from '../../components/WbwDrill';
 import SlowSpeechButton from '../../components/SlowSpeechButton';
 import { ConfirmDialog } from '../../components/Modal';
-import { hasPremiumAccess } from '../../utils/plan';
 import { speakWord, prefetchAudio, playSound } from '../../utils/vocab';
 import { reportPracticeComplete } from '../../utils/practiceSync';
 import {
@@ -305,7 +304,7 @@ function LessonScreen({ lessonId, backTo }) {
   useEffect(() => () => setActivePractice(false), []);
   useLeaveWarning(inProgress); // closing the tab, or a site-menu link
 
-  const allowed = hasPremiumAccess();
+  const allowed = true; // Vocab Topics are free for every user (2026-12-06)
   useEffect(() => {
     if (allowed) return;
     openUpgrade();

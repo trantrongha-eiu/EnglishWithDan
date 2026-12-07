@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { apiFetch } from '../utils/api';
 import { matches } from '../utils/searchMatch';
-import { bindDict, siteToast } from '../utils/shell';
+import { bindDict, openUpgrade, siteToast } from '../utils/shell';
 import Lesson, { COMPLETE_THRESHOLD } from './grammar/Lesson';
 
 // 📘 Essential Grammar — /app/essential-grammar?lesson=<lessonKey>. The list
@@ -194,8 +194,10 @@ export default function EssentialGrammar() {
     apiFetch(`/essential-grammar/lessons/${currentId}`).then((data) => {
       if (!data.success || !data.lesson) throw new Error('load failed');
       if (alive) setBlocks((b) => ({ ...b, [currentId]: data.lesson.blocks || [] }));
-    }).catch(() => {
+    }).catch((err) => {
       if (!alive) return;
+      // Writing-menu area: locked after the 3-day trial (backend requirePremium)
+      if (err?.body?.requiresPremium) { setBlocks((b) => ({ ...b, [currentId]: 'locked' })); return; }
       setBlocks((b) => ({ ...b, [currentId]: 'failed' }));
       siteToast('Không tải được bài học', 'error');
     });
@@ -207,7 +209,7 @@ export default function EssentialGrammar() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (keyOf(lesson) === currentKey) return; // keeps the answers already given
     // A lesson that failed gets another try when it is chosen again
-    setBlocks((b) => (b[lesson._id] === 'failed' ? { ...b, [lesson._id]: undefined } : b));
+    setBlocks((b) => (b[lesson._id] === 'failed' || b[lesson._id] === 'locked' ? { ...b, [lesson._id]: undefined } : b));
     setParams({ lesson: lesson.lessonKey });
   }
   function toggleCategory(cat) {
@@ -235,6 +237,14 @@ export default function EssentialGrammar() {
   let content = <Loading icon={<i className="fas fa-spinner fa-spin" />}>Đang tải bài học...</Loading>;
   if (list.status === 'error') content = <Loading icon="⚠️">Không tải được nội dung. Vui lòng thử lại sau.</Loading>;
   if (list.status === 'ready' && !lessons.length) content = <Loading icon="📭">Chưa có bài học nào.</Loading>;
+  if (lessonBlocks === 'locked') {
+    content = (
+      <Loading icon="🔒">
+        Bản dùng thử 3 ngày đã kết thúc — nâng cấp Premium để học Essential Grammar cùng toàn bộ Reading, Listening, Writing, Speaking.
+        <div style={{ marginTop: 14 }}><button className="btn btn-primary" onClick={() => openUpgrade('trial_expired')}>Nâng cấp Premium</button></div>
+      </Loading>
+    );
+  }
   if (lessonBlocks === 'failed') content = <Loading icon="⚠️">Không tải được bài học này. Vui lòng thử lại.</Loading>;
   if (Array.isArray(lessonBlocks)) {
     content = (

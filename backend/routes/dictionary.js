@@ -2,11 +2,9 @@ const router         = require('express').Router();
 const rateLimit      = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
 const auth           = require('../middleware/auth');
-const requirePremium = require('../middleware/requirePremium');
 const logger         = require('../utils/logger');
 const ctrl           = require('../controllers/dictionary.controller');
 
-const premiumOnly = requirePremium('Tính năng tra từ điển nâng cao chỉ dành cho thành viên Premium.');
 
 // Rate-limited like every other Gemini-backed route (speaking.js's
 // analyzeLimiter/sampleAnswerLimiter) — most requests are cache hits (a
@@ -61,9 +59,9 @@ const phraseLimiter = rateLimit({
   skip: req => req.user?.role === 'admin',
 });
 
-router.post('/phrase-lookup',     auth, premiumOnly, phraseLimiter,      ctrl.lookupPhrase);
-router.get('/:word/collocations', auth, premiumOnly, collocationsLimiter, ctrl.getCollocations);
-router.post('/examples',          auth, premiumOnly, exampleBulkLimiter, ctrl.getExamples);
-router.get('/:word/example',      auth, premiumOnly, exampleLimiter,     ctrl.getExample);
+router.post('/phrase-lookup',     auth, phraseLimiter,      ctrl.lookupPhrase);
+router.get('/:word/collocations', auth, collocationsLimiter, ctrl.getCollocations);
+router.post('/examples',          auth, exampleBulkLimiter, ctrl.getExamples);
+router.get('/:word/example',      auth, exampleLimiter,     ctrl.getExample);
 
 module.exports = router;

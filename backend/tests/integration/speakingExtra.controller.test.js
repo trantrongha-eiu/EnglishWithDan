@@ -31,7 +31,7 @@ function feedback(overrides = {}) {
 
 describe('GET /api/speaking/random', () => {
   test('requires premium (403 PLAN_REQUIRED for an expired free trial)', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const res = await request(app).get('/api/speaking/random').set('Authorization', `Bearer ${signTokenFor(user)}`);
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('PLAN_REQUIRED');
@@ -56,7 +56,7 @@ describe('GET /api/speaking/random', () => {
 
 describe('GET /api/speaking/questions', () => {
   test('requires premium', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     expect((await request(app).get('/api/speaking/questions').set('Authorization', `Bearer ${signTokenFor(user)}`)).status).toBe(403);
   });
 
@@ -79,7 +79,7 @@ describe('POST /api/speaking/analyze', () => {
   });
 
   test('requires premium', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const res = await request(app).post('/api/speaking/analyze').set('Authorization', `Bearer ${signTokenFor(user)}`).send({ transcript: 'I like reading books.' });
     expect(res.status).toBe(403);
   });
@@ -346,7 +346,7 @@ describe('POST /api/speaking/:attemptId/retry', () => {
 
 describe('GET /api/speaking/materials and /material-filters', () => {
   test('materials requires premium', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     expect((await request(app).get('/api/speaking/materials').set('Authorization', `Bearer ${signTokenFor(user)}`)).status).toBe(403);
   });
 

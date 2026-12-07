@@ -9,7 +9,7 @@ const { createWPTopic, createWPExercise } = require('../factories/contentFactory
 
 describe('GET /api/writing-practice/exercises (premium gate)', () => {
   test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const res = await request(app).get('/api/writing-practice/exercises').set('Authorization', `Bearer ${signTokenFor(user)}`);
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('PLAN_REQUIRED');

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../utils/api';
-import { hasPremiumAccess } from '../../utils/plan';
 import { openUpgrade } from '../../utils/shell';
 
 // "Điểm cần cải thiện" — per skill the weakest question type / criterion
@@ -109,7 +108,7 @@ const fetchWeakness = () => Promise.all([apiFetch('/weakness'), apiFetch('/vocab
 
 export default function WeaknessCard() {
   const navigate = useNavigate();
-  const [locked] = useState(() => !hasPremiumAccess());
+  const [locked] = useState(false); // free for every user (2026-12-06)
   const [st, setSt] = useState(null); // null = loading | { chips } | { error } | { locked }
 
   const load = useCallback(() => fetchWeakness().then(setSt), []);

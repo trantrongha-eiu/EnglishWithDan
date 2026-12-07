@@ -6,7 +6,6 @@ import WbwDrill from '../../components/WbwDrill';
 import SlowSpeechButton from '../../components/SlowSpeechButton';
 import { ConfirmDialog } from '../../components/Modal';
 import UnitStudy from './UnitStudy';
-import { hasPremiumAccess } from '../../utils/plan';
 import { letterHint, buildLetterHint } from '../../utils/lessonQuiz';
 import { clozeFor } from '../../utils/cloze';
 import {
@@ -647,10 +646,10 @@ export default function Practice() {
     return () => { alive = false; };
   }, [srcKey, srcReload]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Paraphrase Unit (/dashboard/unit/:n) — premium-gated like the API
+  // Paraphrase Unit (/dashboard/unit/:n) — free for every user (2026-12-06)
   const [unitData, setUnitData] = useState(null); // { n, unit } | { n, error }
   const [unitReload, setUnitReload] = useState(0);
-  const unitAllowed = !unitNumber || hasPremiumAccess();
+  const unitAllowed = true;
   const current = unitNumber && unitData?.n === unitNumber ? unitData : null;
   const unit = current?.unit || null;
   const unitError = current?.error || null;

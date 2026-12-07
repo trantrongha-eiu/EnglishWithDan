@@ -211,15 +211,15 @@ describe('premium helpers', () => {
   });
 });
 
-describe('free-plan 24h trial window', () => {
+describe('free-plan 3-day trial window', () => {
   test('isWithinTrial is true for an account created just now', () => {
     window.AuthService.setUser({ role: 'student', plan: 'free', createdAt: new Date().toISOString() });
     expect(window.AuthService.isWithinTrial()).toBe(true);
   });
 
-  test('isWithinTrial is false for an account created more than 24h ago', () => {
-    const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
-    window.AuthService.setUser({ role: 'student', plan: 'free', createdAt: twoDaysAgo });
+  test('isWithinTrial is false for an account created more than 3 days ago', () => {
+    const fourDaysAgo = new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString();
+    window.AuthService.setUser({ role: 'student', plan: 'free', createdAt: fourDaysAgo });
     expect(window.AuthService.isWithinTrial()).toBe(false);
   });
 
@@ -234,8 +234,8 @@ describe('free-plan 24h trial window', () => {
   });
 
   test('hasPremiumAccess is false for a free student whose trial has expired', () => {
-    const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
-    window.AuthService.setUser({ role: 'student', plan: 'free', createdAt: twoDaysAgo });
+    const fourDaysAgo = new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString();
+    window.AuthService.setUser({ role: 'student', plan: 'free', createdAt: fourDaysAgo });
     expect(window.AuthService.hasPremiumAccess()).toBe(false);
   });
 });

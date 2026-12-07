@@ -19,7 +19,7 @@ const {
 } = require('../factories/userFactory');
 
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
-const GATED = '/api/vocab/unit/1'; // auth + requirePremium(); 403 iff no full access
+const GATED = '/api/speaking-part2/progress'; // auth + requirePremium(); 403 iff no full access (Speaking area — vocab is free since 2026-12-06)
 
 async function makeUnverified(rawToken, { expiresInMs = 60 * 60 * 1000, extra = {} } = {}) {
   return User.create({

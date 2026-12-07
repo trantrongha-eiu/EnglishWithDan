@@ -93,7 +93,7 @@ module.exports = async (req, res, next) => {
     // deliberately left in place (not cleared) — they're the only signal
     // the frontend has to tell "this account WAS premium and it just
     // expired" (show renew-Premium copy) apart from "this is a free
-    // account whose 24h trial ran out" (show trial-expired copy); see
+    // account whose 3-day trial ran out" (show trial-expired copy); see
     // frontend/js/nav.js's _showTrialExpiredModalOnce().
     if (user.plan === 'premium' && user.planExpiresAt && user.planExpiresAt < new Date()) {
       user.plan = 'free';

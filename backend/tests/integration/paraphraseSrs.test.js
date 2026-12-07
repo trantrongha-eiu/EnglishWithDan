@@ -124,21 +124,19 @@ describe('paraphrase SRS — progress + due queue + premium gate', () => {
     expect(mastered.status).toBe('da-thuoc');
   });
 
-  test('due-count is auth-only; review-queue + review are premium-gated', async () => {
-    const free = await createStudent({ extra: { createdAt: new Date(Date.now() - 3 * 86400000) } });
+  test('paraphrase review is free for every user, even past the 3-day trial', async () => {
+    const free = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 86400000) } });
     const freeToken = signTokenFor(free);
 
-    // free (trial long over) can still read the count — it carries no content
     const cnt = await request(app).get('/api/vocab/paraphrase/due-count').set('Authorization', `Bearer ${freeToken}`);
     expect(cnt.status).toBe(200);
     expect(cnt.body.count).toBe(0);
 
-    // ...but not the queue (returns paraphrase answers) or the write path
     const q = await request(app).get('/api/vocab/paraphrase/review-queue').set('Authorization', `Bearer ${freeToken}`);
-    expect(q.status).toBe(403);
+    expect(q.status).toBe(200);
     const unit = await createVocabUnit({ words: PARA_WORDS });
     const w = await review(freeToken, { unitId: unit._id, word: 'set up', paraphrase: 'establish', rating: 'da-thuoc' });
-    expect(w.status).toBe(403);
+    expect(w.status).toBe(200);
   });
 
   test('an item reset to "chua-thuoc" shows up in the due queue + count', async () => {

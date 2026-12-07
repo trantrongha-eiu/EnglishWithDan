@@ -86,7 +86,7 @@ async function apiFetch(path, opts = {}) {
 
 // ──────────────────────────────────────────────────────
 // Full-access upsell — /start, /submit and /practice/submit respond 403
-// requiresPremium:true once a free account's 24h trial has expired (see
+// requiresPremium:true once a free account's 3-day trial has expired (see
 // backend/middleware/requirePremium.js). Reactive fallback for whenever the
 // proactive hasPremiumAccess() check below can't run first (e.g. the trial
 // expires mid-session, between the proactive check and the actual request).
@@ -2263,6 +2263,10 @@ async function _fetchAndRenderSamples() {
         </div>
       </div>`).join('');
   } catch (e) {
+    if (e && e.body && e.body.requiresPremium) {
+      list.innerHTML = `<p style="color:#6b7280;padding:20px;text-align:center">🔒 Bản dùng thử 3 ngày đã kết thúc — nâng cấp Premium để xem tài liệu mẫu.<br><button class="btn btn-primary" style="margin-top:12px" onclick="openUpgradeModal('trial_expired')">Nâng cấp Premium</button></p>`;
+      return;
+    }
     list.innerHTML = `<p style="color:#ef4444;padding:20px;text-align:center">Lỗi tải tài liệu: ${escHtml(e.message)}</p>`;
   }
 }

@@ -107,7 +107,7 @@ function Screens() {
               <div style={{ fontSize: 22 }}>⭐</div>
               <div style={{ flex: 1, minWidth: 200 }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--brand,#e53935)', marginBottom: 2 }}>Nâng cấp Premium để làm bài thi IELTS thật</div>
-                <div style={{ fontSize: 12, color: 'var(--text2,#555)' }}>Ngân hàng đề Reading · Listening · Writing · Vocabulary — cập nhật thường xuyên</div>
+                <div style={{ fontSize: 12, color: 'var(--text2,#555)' }}>Reading · Listening · Writing · Speaking · Full Mock Test — ngân hàng đề cập nhật thường xuyên. Từ vựng vẫn miễn phí.</div>
               </div>
               <button onClick={() => window.openUpgradeModal?.()} style={PROMO_BTN}>Upgrade Premium</button>
             </div>

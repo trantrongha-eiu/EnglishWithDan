@@ -30,7 +30,7 @@ describe('POST /api/listening/tests/:id/start (premium gate)', () => {
   // same note.
   test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
     const test = await createListeningTest();
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app)
       .post(`/api/listening/tests/${test._id}/start`)
@@ -69,7 +69,7 @@ describe('POST /api/listening/tests/:id/start (premium gate)', () => {
 // any sectionId to create a real ListeningPracticeAttempt.
 describe('POST /api/listening/practice/save (premium gate)', () => {
   test('a free-plan student whose 24h trial has expired is blocked with 403 PLAN_REQUIRED', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) } });
     const token = signTokenFor(user);
     const res = await request(app)
       .post('/api/listening/practice/save')
@@ -114,7 +114,7 @@ describe('POST /api/listening/dictation/save-attempt (premium gate)', () => {
   const DAY = 24 * 60 * 60 * 1000;
 
   test('a lapsed-trial free student is blocked with 403 PLAN_REQUIRED', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * DAY) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * DAY) } });
     const res = await request(app)
       .post('/api/listening/dictation/save-attempt')
       .set('Authorization', `Bearer ${signTokenFor(user)}`)
@@ -134,7 +134,7 @@ describe('POST /api/listening/dictation/save-attempt (premium gate)', () => {
   });
 
   test('GET /api/listening/dictation/section/:id is also premium-gated (BUG-A01 dedicated route)', async () => {
-    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * DAY) } });
+    const user = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * DAY) } });
     const res = await request(app)
       .get('/api/listening/dictation/section/000000000000000000000000')
       .set('Authorization', `Bearer ${signTokenFor(user)}`);

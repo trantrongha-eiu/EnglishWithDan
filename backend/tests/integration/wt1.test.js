@@ -103,7 +103,7 @@ describe('gate + auth', () => {
     expect((await request(app).get('/api/wt1/overview')).status).toBe(401);
   });
   test('free student past trial → 403 PLAN_REQUIRED', async () => {
-    const u = await createStudent({ extra: { createdAt: new Date(Date.now() - 2 * 864e5) } });
+    const u = await createStudent({ extra: { createdAt: new Date(Date.now() - 4 * 864e5) } });
     const res = await request(app).get('/api/wt1/overview').set(bearer(u));
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('PLAN_REQUIRED');
