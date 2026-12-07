@@ -82,7 +82,15 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   Q18–21) → ghi chú có tiêu đề; Trees + Swiffer phần "Glossary:" bị dính vào đoạn cuối → dòng chú giải `* …`; Homer có dấu * mà DOL
   thiếu chú giải → thêm 6 dòng; Swiffer ghi chú Q35–39 dàn lại (DOL dồn 3 ý Lehrer vào một dòng); Hidden Histories đoạn C thiếu ":";
   tên viết hoa đúng, chỉ dẫn chuẩn đề + tiêu đề danh sách. Ảnh bìa `web/voldol/covers6.json`.
+- **Lô 7 — 2026-12-07 (bật, 15 bài)**: OCG Want to Be Friends? (R7 P3); PTP1 Reading the Screen (R1 P2), Tackling Obesity in the Western
+  World, Wheel of Fortune, Nurturing Talent within the Family (R2), Indoor Pollution, Robots, Saving Language (R3), The Great Australian
+  Fence, It's Eco-logical, Striking the Right Note (R4), Twist in the Tale (R5 P1, 14 câu); IT Walking with Dinosaurs, The Robots Are Coming
+  (R1), Our Vanishing Night (R2 P1). **PTP1: P2 có 14 câu (14–27) nên P3 đánh lại 28–40 như sách** (spec `start: 28`; DOL đánh 27–39).
+  Key DOL khớp bài (199 câu); bỏ Nurturing Q28 "intelligence" (cách tiếp cận là IQ tests), Robots Q27 "small pressure pads" (bài: tiny →
+  nhận "pressure pads"). Sửa: Saving Language DOL dồn thành 2 khối → tách 12 đoạn; Fence thêm chú giải "* cull"; Dinosaurs sơ đồ Q7–9 →
+  ghi chú, sapo "# "; Obesity chỉ dẫn "seven paragraphs A–H" → eight; Reading the Screen tên "sCreen"; Friends dấu nháy lệch. Ảnh bìa
+  `web/voldol/covers7.json` (Reading the Screen + Saving Language tìm lại: bé dùng máy tính / biển song ngữ xứ Wales).
 - Mỗi lô: spec `../volReading/specs/dol/` (registry.json = dolId → slug/test), `vr_build` 0 cảnh báo, pw_mini, `vr_import.js dol`, ảnh bìa
   CC0/PD (`web/voldol/covers*.json`), audit + pw_admin, `--activate`, pw_grade 100%. Tag `dol-practice`.
-- **Tiếp theo**: 45 bài còn lại — OCG R7 P3 Want To Be Friends?, PTP1 (11), IT (9), AT (24). Thầy 2026-12-07: làm tiếp từng lô 15 bài
+- **Tiếp theo**: 30 bài còn lại — IT (6: R2 P2, R3 P1–P3, R4 P2–P3), AT (24). Thầy 2026-12-07: làm tiếp từng lô 15 bài
   (kiểm lại mỗi lô) cho tới khi hết. Lấy `grep new web/triage.txt` trừ các dolId đã có trong `../volReading/specs/dol/registry.json`.
