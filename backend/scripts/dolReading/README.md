@@ -74,7 +74,15 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   Photography footnote "* daguerreotype:", Q29 bỏ "second line"; sapo "# " cho Friends + Asteroid. Flavor bảng Q6–9: DOL để ô trống ở dòng
   tiêu đề → dựng lại; **pw_mini kiểm thứ tự badge theo hàng** → mỗi giác quan một DÒNG (dựng theo cột thì ra 6→8→9→7). Ảnh bìa
   `web/voldol/covers5.json` (Management/Chocolate/Dover phải tìm lại: lần đầu ra ảnh chính trị gia / kẹo có nhãn / hình vẽ).
+- **Lô 6 — 2026-12-07 (bật, 15 bài OCG)**: Dawn of the Robots (R2 P2), It's Your Choice! – Or Is It Really? (R2 P3), Secrets of the Swarm,
+  High Speed, High Rise, When Conversations Flow (R3), South Pole Adventurer, The Rise of Agribots, Homer's Literary Legacy (R4),
+  Trees in Trouble, Whale Strandings, Science in Space (R5), Why Are Finland's Schools Successful?, The Magic of Kefir, The Swiffer (R6),
+  The Hidden Histories of Exploration Exhibition (R7 P1). Key DOL khớp bài cả 203 câu; chỉ bỏ Conversations Q33 "activities" (bài: phối hợp
+  "their behavior"; "activities" là hoạt động có sự phối hợp) và nhận thêm Choice Q34 "door". Sửa: 2 sơ đồ (High Rise Q19–22, Whale
+  Q18–21) → ghi chú có tiêu đề; Trees + Swiffer phần "Glossary:" bị dính vào đoạn cuối → dòng chú giải `* …`; Homer có dấu * mà DOL
+  thiếu chú giải → thêm 6 dòng; Swiffer ghi chú Q35–39 dàn lại (DOL dồn 3 ý Lehrer vào một dòng); Hidden Histories đoạn C thiếu ":";
+  tên viết hoa đúng, chỉ dẫn chuẩn đề + tiêu đề danh sách. Ảnh bìa `web/voldol/covers6.json`.
 - Mỗi lô: spec `../volReading/specs/dol/` (registry.json = dolId → slug/test), `vr_build` 0 cảnh báo, pw_mini, `vr_import.js dol`, ảnh bìa
   CC0/PD (`web/voldol/covers*.json`), audit + pw_admin, `--activate`, pw_grade 100%. Tag `dol-practice`.
-- **Tiếp theo**: 60 bài còn lại (hết RT/FC 2025–2026) — OCG còn 16 (R2 P2 Dawn of the Robots → R7 P3 Want To Be Friends?), rồi PTP1 (11),
-  IT (9), AT (24). Lấy `grep new web/triage.txt` trừ các dolId đã có trong `../volReading/specs/dol/registry.json`.
+- **Tiếp theo**: 45 bài còn lại — OCG R7 P3 Want To Be Friends?, PTP1 (11), IT (9), AT (24). Thầy 2026-12-07: làm tiếp từng lô 15 bài
+  (kiểm lại mỗi lô) cho tới khi hết. Lấy `grep new web/triage.txt` trừ các dolId đã có trong `../volReading/specs/dol/registry.json`.

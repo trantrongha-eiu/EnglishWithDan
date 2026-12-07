@@ -208,5 +208,95 @@
   "test": 35,
   "src": "OCG_R2_P1",
   "title": "The Flavor Of Pleasure"
+ },
+ "605c6a888a6f3269445724e5": {
+  "slug": "dawn-of-the-robots",
+  "test": 36,
+  "src": "OCG_R2_P2",
+  "title": "Dawn Of The Robots"
+ },
+ "605c6c1e8a6f3269445724e6": {
+  "slug": "it-s-your-choice-or-is-it-really",
+  "test": 37,
+  "src": "OCG_R2_P3",
+  "title": "It’s Your Choice! - Or Is It Really?"
+ },
+ "605d473c8a6f3269445724eb": {
+  "slug": "secrets-of-the-swarm",
+  "test": 38,
+  "src": "OCG_R3_P1",
+  "title": "Secrets Of The Swarm"
+ },
+ "605d4dd08a6f3269445724f1": {
+  "slug": "high-speed-high-rise",
+  "test": 39,
+  "src": "OCG_R3_P2",
+  "title": "High Speed, High Rise"
+ },
+ "605d4f948a6f3269445724f3": {
+  "slug": "when-conversations-flow",
+  "test": 40,
+  "src": "OCG_R3_P3",
+  "title": "When Conversations Flow"
+ },
+ "605d588b8a6f3269445724f7": {
+  "slug": "south-pole-adventurer",
+  "test": 41,
+  "src": "OCG_R4_P1",
+  "title": "South pole adventurer"
+ },
+ "605d5a5e8a6f3269445724f8": {
+  "slug": "the-rise-of-agribots",
+  "test": 42,
+  "src": "OCG_R4_P2",
+  "title": "The rise of agribots"
+ },
+ "605d5bd88a6f3269445724f9": {
+  "slug": "homer-s-literary-legacy",
+  "test": 43,
+  "src": "OCG_R4_P3",
+  "title": "Homer’s Literary Legacy"
+ },
+ "605d5e1d8a6f3269445724fc": {
+  "slug": "trees-in-trouble",
+  "test": 44,
+  "src": "OCG_R5_P1",
+  "title": "Trees In Trouble"
+ },
+ "605d5fc98a6f3269445724fe": {
+  "slug": "whale-strandings",
+  "test": 45,
+  "src": "OCG_R5_P2",
+  "title": "Whale Strandings"
+ },
+ "605d8a628a6f326944572508": {
+  "slug": "science-in-space",
+  "test": 46,
+  "src": "OCG_R5_P3",
+  "title": "Science In Space"
+ },
+ "605d97d58a6f32694457250f": {
+  "slug": "why-are-finland-s-schools-successful",
+  "test": 47,
+  "src": "OCG_R6_P1",
+  "title": "Why Are Finland’s Schools Successful?"
+ },
+ "605d996f8a6f326944572510": {
+  "slug": "the-magic-of-kefir",
+  "test": 48,
+  "src": "OCG_R6_P2",
+  "title": "The Magic of Kefir"
+ },
+ "605d9d328a6f326944572512": {
+  "slug": "the-swiffer",
+  "test": 49,
+  "src": "OCG_R6_P3",
+  "title": "The Swiffer"
+ },
+ "605d9ef28a6f326944572514": {
+  "slug": "the-hidden-histories-of-exploration-exhi",
+  "test": 50,
+  "src": "OCG_R7_P1",
+  "title": "The Hidden Histories of Exploration Exhibition"
  }
 }
