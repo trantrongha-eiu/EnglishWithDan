@@ -107,6 +107,14 @@ const WT1ExerciseSchema = new Schema(
     estimatedMinutes: Number,
     points: { type: Number, default: 0 },
     autoGrade: { type: Boolean, default: true },
+    // sentence_transform only: the student types each sentence freely into a
+    // textarea (no word-by-word copy drill; the model answer is never sent
+    // before checking). Items with `free: true` are the student's OWN
+    // sentence ("Make a sentence with so that"), graded by AI on use of
+    // `cue`, grammar and sense, never against the sample. Needs
+    // autoGrade:false. Item `useAny` = phrases one of which must appear,
+    // the offline check when AI grading is unavailable.
+    freeWrite: { type: Boolean, default: false },
     timerMinutes: Number,
 
     // speaking_response only — which IELTS Speaking part this drills (1/2/3,

@@ -63,7 +63,8 @@ describe('course seeds: answer keys', () => {
               : ex.type === 'gap_fill' ? it.blanks.map((b) => b.accept[0])
                 : ex.type === 'categorize' ? it.category
                   : ex.type === 'matching' ? it.right
-                    : ex.type === 'sentence_transform' ? san.items.find((x) => x.id === it.id).translationAnswer
+                    // freeWrite ships no translationAnswer — its key is the first sample
+                    : ex.type === 'sentence_transform' ? (san.items.find((x) => x.id === it.id).translationAnswer || it.sampleAnswers[0])
                       : it.answer;
             if (ex.type === 'error_correction' && ec(it, it.prompt)) bad.push(`${ex.code}/${it.id} copy passes`);
           }
@@ -73,4 +74,76 @@ describe('course seeds: answer keys', () => {
       expect(bad).toEqual([]);
     });
   }
+});
+
+describe('sentence_transform freeWrite (own sentences)', () => {
+  const geminiService = require('../../../services/geminiService');
+  const { sanitizeExercise } = require('../../../services/wt1Service');
+  const ex = {
+    code: 'X', type: 'sentence_transform', freeWrite: true, autoGrade: false,
+    items: [
+      { id: 'q1', free: true, prompt: 'Make your own sentence with "so that".', cue: 'so that', sampleAnswers: ['Schools should open longer so that students can study.'] },
+      { id: 'q2', free: true, prompt: 'Make your own sentence with "It is … that".', cue: 'It is … that', useAny: ['it is … that'], sampleAnswers: ['It is education that matters.'] },
+      { id: 'q3', prompt: 'If people do not recycle, landfills will be full.', cue: 'unless', starter: 'Unless', sampleAnswers: ['Unless people recycle, landfills will be full.'] },
+    ],
+  };
+  afterEach(() => jest.restoreAllMocks());
+
+  test('phraseUsed: whole words, "…" parts in order', () => {
+    expect(g.phraseUsed('We left early so that we could rest.', 'so that')).toBe(true);
+    expect(g.phraseUsed('It was so thatched.', 'so that')).toBe(false);
+    expect(g.phraseUsed('It is money, not fame, that people want.', 'it is … that')).toBe(true);
+    expect(g.phraseUsed('That is what it is.', 'it is … that')).toBe(false);
+  });
+
+  test('the model answer is not sent before checking; free flag is', () => {
+    const san = sanitizeExercise(ex, 'IELTS-W-T2');
+    expect(san.freeWrite).toBe(true);
+    expect(san.items.every((it) => it.translationAnswer === undefined)).toBe(true);
+    expect(san.items[0].free).toBe(true);
+    expect(san.items[2].free).toBeUndefined();
+  });
+
+  test('own sentences always go to AI (as free), a right rewrite does not', async () => {
+    const spy = jest.spyOn(geminiService, 'gradeSentenceBatch').mockImplementation(async (items) =>
+      items.map((it) => ({ id: it.id, isCorrect: true, score: 100, feedbackVi: 'Tốt' })));
+    const r = await g.gradeSentenceTransformBatch(ex, {
+      q1: 'Cities need more buses so that people drive less.', q2: 'It is teachers that shape the future.',
+      q3: 'Unless people recycle, landfills will be full.',
+    });
+    const sent = spy.mock.calls[0][0];
+    expect(sent.map((x) => x.id)).toEqual(['q1', 'q2']);
+    expect(sent.every((x) => x.free === true)).toBe(true);
+    expect(r).toMatchObject({ score: 100, correctCount: 3, aiGraded: true });
+  });
+
+  test('a blank own sentence is wrong without an AI call', async () => {
+    const spy = jest.spyOn(geminiService, 'gradeSentenceBatch');
+    const r = await g.gradeSentenceTransformBatch(ex, { q1: '', q2: ' ', q3: 'Unless people recycle, landfills will be full.' });
+    expect(spy).not.toHaveBeenCalled();
+    expect(r.correctCount).toBe(1);
+  });
+
+  test('AI down: own sentences get the offline cue check', async () => {
+    jest.spyOn(geminiService, 'gradeSentenceBatch').mockRejectedValue(new Error('quota'));
+    const r = await g.gradeSentenceTransformBatch(ex, {
+      q1: 'Cities need more buses so that people drive less.', q2: 'Teachers shape the future of every child.', q3: 'x',
+    });
+    expect(r.aiGraded).toBe(false);
+    expect(r.items.map((x) => x.correct)).toEqual([true, false, false]);
+    expect(r.items[1].explanation).toMatch(/it is … that/);
+  });
+
+  test('module 3 practice seed: 12 structures × 2 exercises × 10, every own sample passes offline', () => {
+    const { exercises } = require('../../../scripts/data/writingTask2/exercises-module3-practice.json');
+    expect(exercises).toHaveLength(24);
+    for (const e of exercises) {
+      expect(e).toMatchObject({ type: 'sentence_transform', freeWrite: true, autoGrade: false });
+      expect(e.items).toHaveLength(10);
+      for (const it of e.items) {
+        if (it.free) expect([e.code, it.id, g.offlineFreeCheck(it, it.sampleAnswers[0]).correct]).toEqual([e.code, it.id, true]);
+        else for (const s of it.sampleAnswers) expect(s.toLowerCase().startsWith(it.starter.toLowerCase())).toBe(true);
+      }
+    }
+  });
 });

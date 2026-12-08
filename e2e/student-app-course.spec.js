@@ -299,6 +299,52 @@ test('Task 1: an mcq exercise is graded and saved', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('Task 2: own sentences are written freely (no typing drill) and graded', async ({ page }) => {
+  const errors = await wire(page);
+  const ex = builtExercise('writingTask2', 'T2-L12-E10');
+  // no AI here: the offline check (sentence uses the cue) grades own sentences
+  const key = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = '';
+  try {
+    await page.goto(`${BASE}/app/writing-task2-course?lesson=${ex.lessonCode}&ex=${ex.code}`);
+    await expect(page.locator('#t1-submit')).toBeVisible();
+    await expect(page.locator('[data-wbw-host]')).toHaveCount(0);
+    const boxes = page.locator('textarea[data-item]');
+    await expect(boxes).toHaveCount(10);
+    await expect(boxes.first()).toBeVisible();
+    await expect(boxes.first()).toHaveAttribute('placeholder', 'Write your own sentence…');
+    // 9 good sentences + one that forgets the cue
+    for (const [i, it] of ex.items.entries()) {
+      await boxes.nth(i).fill(i === 9 ? 'Libraries should stay open longer for students.' : it.sampleAnswers[0].replace(/\.$/, ' every day.'));
+    }
+    await page.locator('#t1-submit').click();
+    await expect(page.locator('#t1-fb .t1-fb-score')).toHaveText('90%');
+    await expect(page.locator('#t1-fb')).toContainText('Câu mẫu:');
+    await shot(page, 'own-sentences-graded');
+    const sub = await model('WT1Submission').findOne({ userId: student._id, exerciseCode: ex.code }).lean();
+    expect(sub && sub.score).toBe(90);
+  } finally {
+    process.env.GEMINI_API_KEY = key;
+  }
+  expect(errors).toEqual([]);
+});
+
+test('a lesson refused for the daily vocab session shows the lock card, not "Lỗi tải buổi học"', async ({ page }) => {
+  const errors = await wire(page);
+  await page.route('**/api/wt1/lesson/**', (route) => route.fulfill({
+    status: 403, contentType: 'application/json',
+    body: JSON.stringify({ success: false, code: 'VOCAB_DAILY_REQUIRED', message: 'Hoàn thành phiên học từ vựng hôm nay để mở Reading, Listening, Writing, Speaking và Mock Test.' }),
+  }));
+  await page.goto(`${BASE}/app/writing-task2-course?lesson=T2-L12`);
+  await expect(page.locator('#app .vgate-card')).toContainText('Học từ vựng trước đã nhé!');
+  await expect(page.locator('#app .vgate-go')).toHaveAttribute('href', '/app/vocab-daily?go=1');
+  await page.locator('#cx-vlock-back').click();
+  await expect(page.locator('#app .cx-progress')).toBeVisible();
+  await expect(page.locator('#app .vgate-card')).toHaveCount(0);
+  await expect(page).not.toHaveURL(/lesson=/);
+  expect(errors).toEqual([]);
+});
+
 test('Speaking: the speaking exercise shows the recorder; leaving tears it down', async ({ page }) => {
   const errors = await wire(page);
   await page.goto(`${BASE}/app/speaking-course?lesson=SPK-P1-L01&ex=SPK-P1-L01-E05`);

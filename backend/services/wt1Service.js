@@ -104,7 +104,10 @@ function sanitizeExercise(ex, courseCode) {
       // error_correction shape (no sampleAnswers) so the typing drill still
       // has a target string — grading (wt1GradingService) accepts the same
       // union on submit.
-      base.translationAnswer = (it.sampleAnswers || [])[0] || it.answer || (it.accept || [])[0] || '';
+      // freeWrite: the student composes freely, so there is nothing to type
+      // along to, and the model answer stays hidden until the check.
+      if (!ex.freeWrite) base.translationAnswer = (it.sampleAnswers || [])[0] || it.answer || (it.accept || [])[0] || '';
+      if (it.free) base.free = true;
     }
     if (ex.type === 'categorize') base.text = it.text || '';
     if (ex.type === 'matching') base.left = it.left || '';
@@ -124,7 +127,7 @@ function sanitizeExercise(ex, courseCode) {
     code: ex.code, lessonCode: ex.lessonCode, order: ex.order, type: ex.type,
     title: ex.title, titleEn: ex.titleEn, instruction: ex.instruction,
     difficulty: ex.difficulty, estimatedMinutes: ex.estimatedMinutes, points: ex.points,
-    autoGrade: ex.autoGrade, timerMinutes: ex.timerMinutes,
+    autoGrade: ex.autoGrade, timerMinutes: ex.timerMinutes, freeWrite: !!ex.freeWrite,
     speakingPart: ex.speakingPart || null, speakingPrepSeconds: ex.speakingPrepSeconds || 0,
     stimulus: ex.stimulus || null, wordBank: ex.wordBank || [],
     categories: ex.categories || [], responseSlots: ex.responseSlots || 0,

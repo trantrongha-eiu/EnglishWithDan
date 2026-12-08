@@ -1038,7 +1038,11 @@ async function gradeSentenceBatch(items) {
     const cueLine = it.cue ? `\nCấu trúc yêu cầu: ${it.cue}` : '';
     const sample = (it.sampleAnswers || [])[0];
     const sampleLine = sample ? `\nMột đáp án mẫu tham khảo (không phải đáp án duy nhất): "${sample}"` : '';
-    return `[${i + 1}] id="${it.id}"\nGợi ý/yêu cầu: ${it.prompt || ''}${cueLine}${sampleLine}\nCâu học sinh: <<<A_START>>>${it.userAnswer || ''}<<<A_END>>>`;
+    // Own sentence ("Make a sentence with so that"): any content is fine.
+    const freeLine = it.free
+      ? '\nLoại: CÂU TỰ ĐẶT — học sinh tự nghĩ nội dung. Đúng khi câu dùng ĐÚNG từ/cấu trúc yêu cầu (đúng vị trí, đúng nghĩa, đúng ngữ pháp đi kèm), cả câu đúng ngữ pháp và có nghĩa hợp lý. KHÔNG so nội dung với câu mẫu; lạc chủ đề gợi ý không phải lỗi.'
+      : '';
+    return `[${i + 1}] id="${it.id}"\nGợi ý/yêu cầu: ${it.prompt || ''}${cueLine}${freeLine}${sampleLine}\nCâu học sinh: <<<A_START>>>${it.userAnswer || ''}<<<A_END>>>`;
   }).join('\n\n');
 
   const prompt = `Chấm ${items.length} câu bài tập viết câu tiếng Anh sau đây, MỖI câu chấm độc lập với câu khác:

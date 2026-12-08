@@ -1408,8 +1408,11 @@ function restoreHighlights(el) {
             (it.promptVi ? '<div class="t1-vi"><span class="t1-vi-tag">DỊCH</span>' + esc(it.promptVi) + '</div>' : '') +
             '<div class="q">' + esc(it.prompt) + (it.cue ? ' <em style="color:' + (ui.cueColor || '#0ea5e9') + '">(' + esc(it.cue) + ')</em>' : '') + '</div>' +
             (it.starter ? '<div style="font-size:12px;color:#6b7280;margin-bottom:4px">Bắt đầu: ' + esc(it.starter) + '</div>' : '') +
-            '<div data-wbw-host="' + esc(it.id) + '"></div>' +
-            '<textarea class="t1-ta" rows="2" data-item="' + it.id + '" style="display:none"></textarea></div>';
+            // freeWrite: the student composes the sentence — a plain box, no drill
+            (ex.freeWrite
+              ? '<textarea class="t1-ta" rows="2" data-item="' + it.id + '" spellcheck="false" placeholder="' + (it.free ? 'Write your own sentence…' : 'Write the new sentence…') + '"></textarea></div>'
+              : '<div data-wbw-host="' + esc(it.id) + '"></div>' +
+                '<textarea class="t1-ta" rows="2" data-item="' + it.id + '" style="display:none"></textarea></div>');
         }).join('');
       }
       if (t === 'categorize') {
@@ -1813,7 +1816,9 @@ function restoreHighlights(el) {
       // Falls back to the plain (visible) textarea if the drill can't mount
       // (script missing / untypable answer) — same fallback WbwDrill.mount()
       // signals everywhere else it's used.
-      if (ex.type === 'sentence_transform') {
+      // never carry the last drill's failed items (same q1…q10 ids) into this one
+      if (ex.freeWrite) state._wbwFailed = {};
+      if (ex.type === 'sentence_transform' && !ex.freeWrite) {
         // Auto-submit once every item's drill is finished — matches how this
         // same WbwDrill component behaves everywhere else it's used (Task 2
         // weekly Dịch câu, Task 2 Templates, Viết câu nâng cao all grade
@@ -2125,12 +2130,15 @@ function restoreHighlights(el) {
             (it.explanation ? '<div style="color:#6b7280;margin-top:4px;font-weight:400">' + esc(it.explanation) + '</div>' : '');
         });
       }
+      // freeWrite: many right answers — the key is "a model", shown for every item
+      var free = !!ex.freeWrite;
       var rows = isOrdering ? '' : (r.items || []).map(function (it) {
         var m = meta[it.id] || {};
         var label = (showText && m.text) ? esc(m.text) : ('Câu ' + (m.n || ''));
         return '<div class="t1-res-item">' + (it.correct ? '<span class="t1-ok">✔</span>' : '<span class="t1-bad">✗</span>') +
           ' ' + label +
-          (!it.correct && it.correctAnswer ? ' — <span class="t1-model">' + esc(it.correctAnswer) + '</span>' : '') +
+          (free && it.correctAnswer ? ' — <span style="color:#6b7280">Câu mẫu:</span> <span class="t1-model">' + esc(it.correctAnswer) + '</span>'
+            : (!it.correct && it.correctAnswer ? ' — <span class="t1-model">' + esc(it.correctAnswer) + '</span>' : '')) +
           (it.explanation ? '<div style="color:#6b7280;margin-top:2px">' + esc(it.explanation) + '</div>' : '') + '</div>';
       }).join('');
       return rows;

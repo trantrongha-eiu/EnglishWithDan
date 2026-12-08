@@ -259,13 +259,19 @@ async function gradeSentenceTransformBatch(exercise, answers = {}) {
   // drill. The common case (drill completed) never leaves the server at
   // all: no latency, no API cost, for a verdict AI would reach anyway.
   const local = gradeObjective(exercise, answers);
-  const disputedIds = new Set(local.items.filter((r) => !r.correct).map((r) => r.id));
+  // A freeWrite `free` item is the student's own sentence: the local
+  // similarity-to-sample check means nothing there, so every non-blank one
+  // goes to AI (a blank one is simply wrong).
+  const freeIds = new Set(items.filter((it) => isFreeItem(exercise, it)).map((it) => it.id));
+  const disputedIds = new Set(local.items
+    .filter((r) => (freeIds.has(r.id) ? String(answers[r.id] || '').trim() : !r.correct))
+    .map((r) => r.id));
   if (!disputedIds.size) return { ...local, aiGraded: false };
   const disputed = items.filter((it) => disputedIds.has(it.id));
 
   try {
     const batchInput = disputed.map((it) => ({
-      id: it.id, prompt: it.prompt, cue: it.cue,
+      id: it.id, prompt: it.prompt, cue: it.cue, free: freeIds.has(it.id),
       sampleAnswers: it.sampleAnswers, userAnswer: String(answers[it.id] || ''),
     }));
     const graded = await geminiService.gradeSentenceBatch(batchInput);
@@ -299,9 +305,59 @@ async function gradeSentenceTransformBatch(exercise, answers = {}) {
     // Gemini unavailable/timeout/quota/malformed response — a student must
     // never be blocked from checking their work over an AI hiccup. Fall
     // back to the local verdict (the disputed items stay marked wrong,
-    // same as before AI grading existed at all).
-    return { ...local, aiGraded: false, aiError: err.message };
+    // same as before AI grading existed at all). Own sentences can't be
+    // compared with a sample, so they get the offline check instead.
+    if (!freeIds.size) return { ...local, aiGraded: false, aiError: err.message };
+    let got = 0;
+    const out = local.items.map((r) => {
+      const it = items.find((x) => x.id === r.id) || {};
+      if (!freeIds.has(r.id)) { if (r.correct) got += 1; return r; }
+      const v = offlineFreeCheck(it, answers[r.id]);
+      if (v.correct) got += 1;
+      return { ...r, correct: v.correct, explanation: v.note + (it.explanation ? ' ' + it.explanation : '') };
+    });
+    const maxScore = items.length;
+    return {
+      score: maxScore ? Math.round((got / maxScore) * 100) : 0,
+      correctCount: got, maxScore, items: out, aiGraded: false, aiError: err.message,
+    };
   }
+}
+
+function isFreeItem(exercise, it) {
+  return !!(exercise && exercise.freeWrite && it && it.free);
+}
+
+// "It is … that" / "not only ... but also" → the parts, which must appear in
+// that order; a plain phrase is one part. Whole-word match, case-insensitive.
+function phraseUsed(sentence, phrase) {
+  const s = ' ' + normalize(sentence) + ' ';
+  const parts = String(phrase || '').split(/…|\.\.\./).map((p) => normalize(p)).filter(Boolean);
+  if (!parts.length) return false;
+  let from = 0;
+  for (const p of parts) {
+    const i = s.indexOf(' ' + p + ' ', from);
+    if (i < 0) return false;
+    from = i + p.length + 1;
+  }
+  return true;
+}
+
+// Own-sentence check without AI: long enough to be a real sentence and uses
+// one of the item's `useAny` phrases (falls back to the cue's "/"-separated
+// alternatives). Lenient on purpose: it only runs when AI grading is down.
+function offlineFreeCheck(it, answer) {
+  const a = String(answer || '').trim();
+  const words = a.split(/\s+/).filter(Boolean).length;
+  if (words < 5) return { correct: false, note: 'Câu quá ngắn — hãy viết một câu hoàn chỉnh (ít nhất 5 từ).' };
+  // useAny: [] = no phrase to look for (participle clauses, tenses…)
+  const want = Array.isArray(it.useAny)
+    ? it.useAny
+    : String(it.cue || '').split('/').map((x) => x.trim()).filter(Boolean);
+  if (want.length && !want.some((p) => phraseUsed(a, p))) {
+    return { correct: false, note: `Câu chưa dùng ${want.map((p) => '"' + p + '"').join(' / ')}.` };
+  }
+  return { correct: true, note: 'AI đang bận nên mới kiểm tra câu có dùng đúng từ yêu cầu; hãy so với câu mẫu.' };
 }
 
 // ── local grading for sentence_writing (rubric-based, no AI) ───────────
@@ -504,7 +560,7 @@ function buildExternalPrompt(exercise, responses = []) {
 module.exports = {
   OBJECTIVE_TYPES, AI_TYPES,
   normalize, fuzzyEqual, ratio,
-  gradeObjective, needsAiGrading, gradeSentenceTransformBatch,
+  gradeObjective, needsAiGrading, gradeSentenceTransformBatch, offlineFreeCheck, phraseUsed,
   gradeWritingLocal, gradeWritingAI, buildAiPrompt,
   buildExternalPrompt, normalizeAiResult, exerciseImageUrls, formatResponses, questionText,
 };

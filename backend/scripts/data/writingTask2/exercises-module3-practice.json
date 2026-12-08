@@ -1,0 +1,3320 @@
+{
+ "exercises": [
+  {
+   "code": "T2-L12-E09",
+   "lessonCode": "T2-L12",
+   "order": 4.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Complex sentences — Rewrite with the target word",
+   "titleEn": "Complex sentences — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "complex-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Although public transport is cheap, many people still prefer to drive.",
+     "cue": "despite",
+     "starter": "Despite",
+     "sampleAnswers": [
+      "Despite the low cost of public transport, many people still prefer to drive.",
+      "Despite public transport being cheap, many people still prefer to drive.",
+      "Despite the fact that public transport is cheap, many people still prefer to drive."
+     ],
+     "explanation": "Despite + danh từ / V-ing (không + mệnh đề): \"public transport is cheap\" → \"the low cost of public transport\". Muốn giữ mệnh đề thì dùng \"Despite the fact that…\"."
+    },
+    {
+     "id": "q2",
+     "prompt": "Even though the government has invested heavily in education, literacy rates remain low in rural areas.",
+     "cue": "in spite of",
+     "starter": "In spite of",
+     "sampleAnswers": [
+      "In spite of the government's heavy investment in education, literacy rates remain low in rural areas.",
+      "In spite of the government having invested heavily in education, literacy rates remain low in rural areas.",
+      "In spite of the fact that the government has invested heavily in education, literacy rates remain low in rural areas."
+     ],
+     "explanation": "In spite of = despite → theo sau là cụm danh từ (\"the government's heavy investment\") hoặc V-ing, không theo sau bởi mệnh đề."
+    },
+    {
+     "id": "q3",
+     "prompt": "Although the weather was bad, thousands of people joined the climate protest.",
+     "cue": "despite",
+     "starter": "Despite",
+     "sampleAnswers": [
+      "Despite the bad weather, thousands of people joined the climate protest.",
+      "Despite the weather being bad, thousands of people joined the climate protest."
+     ],
+     "explanation": "\"the weather was bad\" → cụm danh từ \"the bad weather\" (tính từ đặt trước danh từ)."
+    },
+    {
+     "id": "q4",
+     "prompt": "Despite the high cost of living, young people continue to move to big cities.",
+     "cue": "although",
+     "starter": "Although",
+     "sampleAnswers": [
+      "Although the cost of living is high, young people continue to move to big cities.",
+      "Although the cost of living is high in big cities, young people continue to move there.",
+      "Although living costs are high, young people continue to move to big cities."
+     ],
+     "explanation": "Chiều ngược lại: Although + mệnh đề đầy đủ (S + V) → \"the high cost of living\" thành \"the cost of living is high\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "Many students failed the exam because the questions were difficult.",
+     "cue": "because of",
+     "starter": "Many students failed the exam",
+     "sampleAnswers": [
+      "Many students failed the exam because of the difficult questions.",
+      "Many students failed the exam because of the difficulty of the questions."
+     ],
+     "explanation": "Because + mệnh đề; because of + danh từ → \"the questions were difficult\" → \"the difficult questions\"."
+    },
+    {
+     "id": "q6",
+     "prompt": "Many flights were cancelled due to the heavy snow.",
+     "cue": "because",
+     "starter": "Many flights were cancelled",
+     "sampleAnswers": [
+      "Many flights were cancelled because the snow was heavy.",
+      "Many flights were cancelled because it snowed heavily.",
+      "Many flights were cancelled because there was heavy snow."
+     ],
+     "explanation": "due to + danh từ → because + mệnh đề: \"the heavy snow\" → \"it snowed heavily / the snow was heavy\"."
+    },
+    {
+     "id": "q7",
+     "prompt": "If people do not change their eating habits, obesity rates will keep rising.",
+     "cue": "unless",
+     "starter": "Unless",
+     "sampleAnswers": [
+      "Unless people change their eating habits, obesity rates will keep rising."
+     ],
+     "explanation": "Unless = if … not → bỏ \"do not\" vì unless đã mang nghĩa phủ định."
+    },
+    {
+     "id": "q8",
+     "prompt": "Governments should build more cycle lanes. Then more people will cycle to work.",
+     "cue": "so that",
+     "starter": "Governments should build more cycle lanes",
+     "sampleAnswers": [
+      "Governments should build more cycle lanes so that more people will cycle to work.",
+      "Governments should build more cycle lanes so that more people cycle to work.",
+      "Governments should build more cycle lanes so that more people can cycle to work."
+     ],
+     "explanation": "\"so that\" + mệnh đề chỉ mục đích (thường có will / can / could); đứng sau mệnh đề chính, không cần dấu phẩy."
+    },
+    {
+     "id": "q9",
+     "prompt": "Some people believe that technology isolates us. Others think it connects us.",
+     "cue": "while",
+     "starter": "While",
+     "sampleAnswers": [
+      "While some people believe that technology isolates us, others think it connects us.",
+      "While some people believe technology isolates us, others think it connects us.",
+      "While some people believe that technology isolates us, others think that it connects us."
+     ],
+     "explanation": "While / whereas nối hai ý đối lập trong một câu phức; có dấu phẩy khi mệnh đề \"While…\" đứng đầu."
+    },
+    {
+     "id": "q10",
+     "prompt": "Students can use their phones in class only if they use them for learning.",
+     "cue": "provided that",
+     "starter": "Students can use their phones in class",
+     "sampleAnswers": [
+      "Students can use their phones in class provided that they use them for learning.",
+      "Students can use their phones in class provided they use them for learning.",
+      "Students can use their phones in class providing that they use them for learning."
+     ],
+     "explanation": "provided (that) = only if: đặt điều kiện bắt buộc; \"that\" có thể lược."
+    }
+   ]
+  },
+  {
+   "code": "T2-L12-E10",
+   "lessonCode": "T2-L12",
+   "order": 4.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Complex sentences — Make your own sentences",
+   "titleEn": "Complex sentences — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "complex-sentences",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: online learning.",
+     "cue": "although",
+     "sampleAnswers": [
+      "Although online learning is flexible, it requires a lot of self-discipline."
+     ],
+     "explanation": "Although + mệnh đề (S + V), mệnh đề chính — không thêm \"but\" ở vế sau."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: fast food.",
+     "cue": "even though",
+     "sampleAnswers": [
+      "Even though most people know that fast food is unhealthy, they still eat it regularly."
+     ],
+     "explanation": "Even though = although nhưng nhấn mạnh hơn; vẫn + mệnh đề và không đi với \"but\"."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: youth unemployment.",
+     "cue": "despite",
+     "sampleAnswers": [
+      "Despite the government's efforts, youth unemployment remains high in many countries."
+     ],
+     "explanation": "Despite + danh từ / V-ing, KHÔNG + mệnh đề. Sai: \"Despite the government tries…\"."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: working from home.",
+     "cue": "in spite of",
+     "sampleAnswers": [
+      "In spite of its convenience, working from home can make people feel isolated."
+     ],
+     "explanation": "In spite of = despite; nhớ có \"of\" (sai: \"in spite the…\")."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: city life vs the countryside.",
+     "cue": "whereas",
+     "sampleAnswers": [
+      "City life offers more job opportunities, whereas life in the countryside is quieter and less stressful."
+     ],
+     "explanation": "whereas nối hai vế đối lập ngang hàng; thường có dấu phẩy trước \"whereas\"."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: advertising aimed at children.",
+     "cue": "since (= because)",
+     "useAny": [
+      "since"
+     ],
+     "sampleAnswers": [
+      "Since children cannot judge advertisements critically, advertising aimed at them should be restricted."
+     ],
+     "explanation": "Since / as = because khi lý do đã rõ, thường đặt đầu câu + dấu phẩy."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: traffic congestion.",
+     "cue": "due to",
+     "sampleAnswers": [
+      "Traffic congestion has worsened in many cities due to the rapid increase in private cars."
+     ],
+     "explanation": "due to + danh từ (the rapid increase in…), không + mệnh đề."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: endangered species.",
+     "cue": "unless",
+     "sampleAnswers": [
+      "Unless governments take urgent action, many species will become extinct."
+     ],
+     "explanation": "Unless + hiện tại đơn (khẳng định), mệnh đề chính will + V — không dùng \"unless … not\"."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: video games.",
+     "cue": "as long as",
+     "sampleAnswers": [
+      "Video games can be beneficial for children as long as they are played in moderation."
+     ],
+     "explanation": "as long as = provided that: \"miễn là\" — điều kiện cần."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: public libraries.",
+     "cue": "so that",
+     "sampleAnswers": [
+      "Public libraries should stay open longer so that students can study after school."
+     ],
+     "explanation": "so that + S + can / could / will + V: chỉ mục đích."
+    }
+   ]
+  },
+  {
+   "code": "T2-L12-E11",
+   "lessonCode": "T2-L12",
+   "order": 8.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Compound sentences — Rewrite with the target word",
+   "titleEn": "Compound sentences — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "compound-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Online shopping is convenient, but it reduces face-to-face interaction.",
+     "cue": "However",
+     "starter": "Online shopping is convenient",
+     "sampleAnswers": [
+      "Online shopping is convenient. However, it reduces face-to-face interaction.",
+      "Online shopping is convenient; however, it reduces face-to-face interaction."
+     ],
+     "explanation": "However là trạng từ nối, không nối hai mệnh đề bằng dấu phẩy: dùng \". However,\" hoặc \"; however,\"."
+    },
+    {
+     "id": "q2",
+     "prompt": "Car ownership has risen sharply, so roads are more congested than ever.",
+     "cue": "As a result",
+     "starter": "Car ownership has risen sharply",
+     "sampleAnswers": [
+      "Car ownership has risen sharply. As a result, roads are more congested than ever.",
+      "Car ownership has risen sharply; as a result, roads are more congested than ever."
+     ],
+     "explanation": "\"so\" (liên từ) → \"As a result,\" (trạng từ nối) đứng đầu câu mới, có dấu phẩy sau."
+    },
+    {
+     "id": "q3",
+     "prompt": "The new policy was expensive. However, it proved highly effective.",
+     "cue": "yet",
+     "starter": "The new policy was expensive",
+     "sampleAnswers": [
+      "The new policy was expensive, yet it proved highly effective.",
+      "The new policy was expensive yet proved highly effective."
+     ],
+     "explanation": "yet = but (nhưng mà, hơi bất ngờ) — liên từ nối hai mệnh đề, có dấu phẩy trước."
+    },
+    {
+     "id": "q4",
+     "prompt": "Exercise improves physical health, and it also reduces stress.",
+     "cue": "Moreover",
+     "starter": "Exercise improves physical health",
+     "sampleAnswers": [
+      "Exercise improves physical health. Moreover, it reduces stress.",
+      "Exercise improves physical health; moreover, it reduces stress.",
+      "Exercise improves physical health. Moreover, it also reduces stress."
+     ],
+     "explanation": "Moreover / Furthermore = \"hơn nữa\": thêm ý cùng chiều, đứng đầu câu mới + dấu phẩy."
+    },
+    {
+     "id": "q5",
+     "prompt": "Fossil fuels pollute the air, but many countries still depend on them.",
+     "cue": "Nevertheless",
+     "starter": "Fossil fuels pollute the air",
+     "sampleAnswers": [
+      "Fossil fuels pollute the air. Nevertheless, many countries still depend on them.",
+      "Fossil fuels pollute the air; nevertheless, many countries still depend on them."
+     ],
+     "explanation": "Nevertheless = however (tuy vậy) — trang trọng hơn, hợp văn Task 2."
+    },
+    {
+     "id": "q6",
+     "prompt": "Young people adapt quickly to new technology. Older people often find it difficult.",
+     "cue": "In contrast",
+     "starter": "Young people adapt quickly to new technology",
+     "sampleAnswers": [
+      "Young people adapt quickly to new technology. In contrast, older people often find it difficult.",
+      "Young people adapt quickly to new technology; in contrast, older people often find it difficult."
+     ],
+     "explanation": "In contrast / On the other hand: so sánh hai đối tượng khác nhau."
+    },
+    {
+     "id": "q7",
+     "prompt": "The factory closed down. Therefore, hundreds of workers lost their jobs.",
+     "cue": "so",
+     "starter": "The factory closed down",
+     "sampleAnswers": [
+      "The factory closed down, so hundreds of workers lost their jobs."
+     ],
+     "explanation": "Therefore (trạng từ) → so (liên từ): nối hai mệnh đề bằng \", so\"."
+    },
+    {
+     "id": "q8",
+     "prompt": "Governments must invest in renewable energy. If they do not, global warming will get worse.",
+     "cue": "or",
+     "starter": "Governments must invest in renewable energy",
+     "sampleAnswers": [
+      "Governments must invest in renewable energy, or global warming will get worse.",
+      "Governments must invest in renewable energy, or else global warming will get worse."
+     ],
+     "explanation": "\", or\" = nếu không thì — nêu hậu quả khi không làm điều ở vế trước."
+    },
+    {
+     "id": "q9",
+     "prompt": "Tourism creates jobs. In addition, it helps preserve local culture.",
+     "cue": "and",
+     "starter": "Tourism creates jobs",
+     "sampleAnswers": [
+      "Tourism creates jobs, and it helps preserve local culture.",
+      "Tourism creates jobs and helps preserve local culture.",
+      "Tourism creates jobs, and it also helps preserve local culture."
+     ],
+     "explanation": "In addition (trạng từ nối) → and (liên từ) gộp hai ý cùng chiều thành một câu."
+    },
+    {
+     "id": "q10",
+     "prompt": "Many people know that smoking is harmful, but they continue to smoke.",
+     "cue": "Nonetheless",
+     "starter": "Many people know that smoking is harmful",
+     "sampleAnswers": [
+      "Many people know that smoking is harmful. Nonetheless, they continue to smoke.",
+      "Many people know that smoking is harmful; nonetheless, they continue to smoke."
+     ],
+     "explanation": "Nonetheless = nevertheless; tách câu bằng dấu chấm hoặc chấm phẩy."
+    }
+   ]
+  },
+  {
+   "code": "T2-L12-E12",
+   "lessonCode": "T2-L12",
+   "order": 8.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Compound sentences — Make your own sentences",
+   "titleEn": "Compound sentences — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "compound-sentences",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: social media.",
+     "cue": "yet",
+     "sampleAnswers": [
+      "Social media helps people stay in touch, yet it can also make them feel lonely."
+     ],
+     "explanation": ", yet = nhưng (đối lập, hơi bất ngờ) — liên từ, dùng dấu phẩy trước."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: house prices.",
+     "cue": "so",
+     "sampleAnswers": [
+      "House prices in big cities are extremely high, so many young people cannot afford to buy a home."
+     ],
+     "explanation": ", so + kết quả. Không dùng \"Because …, so …\"."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: plastic waste.",
+     "cue": "or",
+     "sampleAnswers": [
+      "We must reduce plastic waste, or our oceans will be seriously polluted."
+     ],
+     "explanation": ", or = nếu không thì (cảnh báo hậu quả)."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: tourism.",
+     "cue": "however",
+     "sampleAnswers": [
+      "Tourism brings a lot of money to local communities. However, it can damage the natural environment."
+     ],
+     "explanation": "However đứng đầu câu mới + dấu phẩy; không nối hai câu bằng \", however,\"."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: an ageing population.",
+     "cue": "therefore",
+     "sampleAnswers": [
+      "The population is ageing rapidly. Therefore, governments need to spend more on healthcare."
+     ],
+     "explanation": "Therefore = vì vậy (kết quả) — đầu câu + dấu phẩy, hoặc sau chủ ngữ: \"governments therefore need…\"."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: deforestation.",
+     "cue": "consequently",
+     "sampleAnswers": [
+      "Large areas of rainforest have been cleared. Consequently, many animals have lost their habitats."
+     ],
+     "explanation": "Consequently = as a result — nêu hậu quả."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: learning a foreign language.",
+     "cue": "moreover / furthermore",
+     "sampleAnswers": [
+      "Learning a foreign language improves career prospects. Furthermore, it helps people understand other cultures."
+     ],
+     "explanation": "Moreover / Furthermore thêm một ý mạnh hơn cùng chiều."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: public transport.",
+     "cue": "in addition",
+     "sampleAnswers": [
+      "Public transport reduces traffic congestion. In addition, it produces less pollution than private cars."
+     ],
+     "explanation": "In addition, + mệnh đề; \"In addition to + N/V-ing\" là cấu trúc khác."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: space exploration.",
+     "cue": "nevertheless / nonetheless",
+     "sampleAnswers": [
+      "Space exploration is extremely expensive. Nevertheless, it has led to many useful inventions."
+     ],
+     "explanation": "Nevertheless = tuy vậy, vẫn — nhượng bộ rồi khẳng định."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: working from home.",
+     "cue": "on the other hand",
+     "sampleAnswers": [
+      "Working from home saves commuting time. On the other hand, it can blur the line between work and personal life."
+     ],
+     "explanation": "On the other hand: mặt khác — đưa ra mặt đối lập của cùng một vấn đề."
+    }
+   ]
+  },
+  {
+   "code": "T2-L13-E09",
+   "lessonCode": "T2-L13",
+   "order": 4.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Conditionals — Rewrite with the target word",
+   "titleEn": "Conditionals — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "conditionals"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "If people do not recycle, landfill sites will soon be full.",
+     "cue": "unless",
+     "starter": "Unless",
+     "sampleAnswers": [
+      "Unless people recycle, landfill sites will soon be full."
+     ],
+     "explanation": "Unless = if … not → động từ sau unless ở dạng khẳng định."
+    },
+    {
+     "id": "q2",
+     "prompt": "The government does not invest in public transport, so traffic keeps getting worse.",
+     "cue": "If – type 2",
+     "starter": "If the government",
+     "sampleAnswers": [
+      "If the government invested in public transport, traffic would not keep getting worse.",
+      "If the government invested in public transport, traffic would not get worse.",
+      "If the government invested in public transport, traffic would get better."
+     ],
+     "explanation": "Loại 2 (trái hiện tại): If + quá khứ đơn, S + would + V. Hiện tại phủ định → giả định khẳng định."
+    },
+    {
+     "id": "q3",
+     "prompt": "The city did not plant more trees, so the floods were very severe.",
+     "cue": "If – type 3",
+     "starter": "If the city",
+     "sampleAnswers": [
+      "If the city had planted more trees, the floods would not have been so severe.",
+      "If the city had planted more trees, the floods would have been less severe.",
+      "If the city had planted more trees, the floods would not have been very severe."
+     ],
+     "explanation": "Loại 3 (trái quá khứ): If + had + V3, S + would have + V3."
+    },
+    {
+     "id": "q4",
+     "prompt": "Students can work part-time only if it does not affect their studies.",
+     "cue": "provided that",
+     "starter": "Students can work part-time",
+     "sampleAnswers": [
+      "Students can work part-time provided that it does not affect their studies.",
+      "Students can work part-time provided it does not affect their studies.",
+      "Students can work part-time providing that it does not affect their studies."
+     ],
+     "explanation": "provided (that) = only if — điều kiện bắt buộc."
+    },
+    {
+     "id": "q5",
+     "prompt": "We must act now. If we do not, the damage will be irreversible.",
+     "cue": "otherwise",
+     "starter": "We must act now",
+     "sampleAnswers": [
+      "We must act now; otherwise, the damage will be irreversible.",
+      "We must act now. Otherwise, the damage will be irreversible.",
+      "We must act now, otherwise the damage will be irreversible."
+     ],
+     "explanation": "otherwise = nếu không thì — thay cho \"If we do not\"."
+    },
+    {
+     "id": "q6",
+     "prompt": "It does not matter whether fuel taxes rise; people will keep driving.",
+     "cue": "even if",
+     "starter": "Even if",
+     "sampleAnswers": [
+      "Even if fuel taxes rise, people will keep driving.",
+      "Even if taxes on fuel rise, people will keep driving."
+     ],
+     "explanation": "even if = cho dù (điều kiện xảy ra thì kết quả cũng không đổi)."
+    },
+    {
+     "id": "q7",
+     "prompt": "If technology is used wisely, it can transform education.",
+     "cue": "If + V3 (reduced)",
+     "starter": "If used wisely",
+     "sampleAnswers": [
+      "If used wisely, technology can transform education."
+     ],
+     "explanation": "Rút gọn khi hai vế cùng chủ ngữ và mang nghĩa bị động: If + V3, bỏ \"S + be\"."
+    },
+    {
+     "id": "q8",
+     "prompt": "People will support the policy only if it is explained clearly.",
+     "cue": "as long as",
+     "starter": "People will support the policy",
+     "sampleAnswers": [
+      "People will support the policy as long as it is explained clearly.",
+      "People will support the policy so long as it is explained clearly."
+     ],
+     "explanation": "as long as = miễn là."
+    },
+    {
+     "id": "q9",
+     "prompt": "Poor families do not earn enough, so they cannot pay university fees.",
+     "cue": "If – type 2",
+     "starter": "If poor families",
+     "sampleAnswers": [
+      "If poor families earned enough, they could pay university fees.",
+      "If poor families earned enough, they would be able to pay university fees.",
+      "If poor families earned enough money, they could pay university fees."
+     ],
+     "explanation": "Loại 2: If + quá khứ đơn, could / would be able to + V."
+    },
+    {
+     "id": "q10",
+     "prompt": "Without government support, many small farms would close.",
+     "cue": "If – type 2",
+     "starter": "If",
+     "sampleAnswers": [
+      "If the government did not support them, many small farms would close.",
+      "If there were no government support, many small farms would close.",
+      "If it were not for government support, many small farms would close.",
+      "If the government did not support small farms, many of them would close."
+     ],
+     "explanation": "\"Without + N\" = \"If there were no + N / If it were not for + N\" (loại 2)."
+    }
+   ]
+  },
+  {
+   "code": "T2-L13-E10",
+   "lessonCode": "T2-L13",
+   "order": 4.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Conditionals — Make your own sentences",
+   "titleEn": "Conditionals — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "conditionals",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: recycling.",
+     "cue": "if (type 1)",
+     "useAny": [
+      "if"
+     ],
+     "sampleAnswers": [
+      "If more people recycle, there will be less waste in landfill sites."
+     ],
+     "explanation": "Loại 1 (có thể xảy ra): If + hiện tại đơn, will + V."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: free public transport.",
+     "cue": "if (type 2)",
+     "useAny": [
+      "if"
+     ],
+     "sampleAnswers": [
+      "If public transport were free, fewer people would drive to work."
+     ],
+     "explanation": "Loại 2 (không có thật ở hiện tại): If + quá khứ đơn (be → were), would + V."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: a past government decision.",
+     "cue": "if (type 3)",
+     "useAny": [
+      "if"
+     ],
+     "sampleAnswers": [
+      "If the government had acted earlier, the pandemic would have caused less damage."
+     ],
+     "explanation": "Loại 3 (trái quá khứ): If + had V3, would have + V3."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: endangered animals.",
+     "cue": "unless",
+     "sampleAnswers": [
+      "Unless hunting is banned, many endangered animals will disappear."
+     ],
+     "explanation": "Unless + mệnh đề khẳng định = if … not."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: part-time jobs for teenagers.",
+     "cue": "provided that",
+     "useAny": [
+      "provided that",
+      "provided",
+      "providing that",
+      "providing"
+     ],
+     "sampleAnswers": [
+      "Part-time jobs are useful for teenagers provided that they do not interfere with schoolwork."
+     ],
+     "explanation": "provided (that) + mệnh đề: điều kiện bắt buộc."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: social media.",
+     "cue": "as long as",
+     "sampleAnswers": [
+      "Social media is harmless as long as it is used in moderation."
+     ],
+     "explanation": "as long as + mệnh đề hiện tại (không dùng will sau as long as)."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: free university education.",
+     "cue": "even if",
+     "sampleAnswers": [
+      "Even if university were free, not every student would want to go."
+     ],
+     "explanation": "even if: kết quả không đổi dù điều kiện xảy ra."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: water shortages.",
+     "cue": "otherwise",
+     "sampleAnswers": [
+      "People must stop wasting water; otherwise, many regions will face serious shortages."
+     ],
+     "explanation": "otherwise đứng sau \";\" hoặc đầu câu mới + dấu phẩy."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: smartphones in class.",
+     "cue": "If + V3 (reduced: \"If used…\")",
+     "useAny": [
+      "if"
+     ],
+     "sampleAnswers": [
+      "If used properly, smartphones can be a valuable learning tool."
+     ],
+     "explanation": "If + V3 rút gọn: chủ ngữ của vế chính phải là thứ \"được dùng\"."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: banning cars from city centres.",
+     "cue": "if (type 2)",
+     "useAny": [
+      "if"
+     ],
+     "sampleAnswers": [
+      "If cars were banned from city centres, the air would be much cleaner."
+     ],
+     "explanation": "Loại 2 bị động: If + were + V3, would + V."
+    }
+   ]
+  },
+  {
+   "code": "T2-L13-E11",
+   "lessonCode": "T2-L13",
+   "order": 8.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "The passive — Rewrite with the target word",
+   "titleEn": "The passive — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "passive"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The government should ban plastic bags.",
+     "cue": "passive",
+     "starter": "Plastic bags",
+     "sampleAnswers": [
+      "Plastic bags should be banned.",
+      "Plastic bags should be banned by the government."
+     ],
+     "explanation": "modal + be + V3; \"by the government\" có thể bỏ khi tác nhân đã rõ."
+    },
+    {
+     "id": "q2",
+     "prompt": "Factories have polluted many rivers.",
+     "cue": "passive",
+     "starter": "Many rivers",
+     "sampleAnswers": [
+      "Many rivers have been polluted by factories."
+     ],
+     "explanation": "Hiện tại hoàn thành bị động: have / has been + V3."
+    },
+    {
+     "id": "q3",
+     "prompt": "People believe that exercise reduces stress.",
+     "cue": "It is believed that",
+     "starter": "It is",
+     "sampleAnswers": [
+      "It is believed that exercise reduces stress.",
+      "It is widely believed that exercise reduces stress."
+     ],
+     "explanation": "It is believed / thought / said that + mệnh đề — cách nêu quan điểm khách quan."
+    },
+    {
+     "id": "q4",
+     "prompt": "People think that the internet has changed the way we learn.",
+     "cue": "is thought to",
+     "starter": "The internet",
+     "sampleAnswers": [
+      "The internet is thought to have changed the way we learn."
+     ],
+     "explanation": "S + is thought to + have V3 khi hành động xảy ra TRƯỚC thời điểm \"nghĩ\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "Experts expect that the world population will reach 10 billion by 2050.",
+     "cue": "is expected to",
+     "starter": "The world population",
+     "sampleAnswers": [
+      "The world population is expected to reach 10 billion by 2050."
+     ],
+     "explanation": "S + is expected to + V (hành động tương lai)."
+    },
+    {
+     "id": "q6",
+     "prompt": "Schools must teach financial skills.",
+     "cue": "passive",
+     "starter": "Financial skills",
+     "sampleAnswers": [
+      "Financial skills must be taught in schools.",
+      "Financial skills must be taught at school.",
+      "Financial skills must be taught by schools.",
+      "Financial skills must be taught."
+     ],
+     "explanation": "must + be + V3."
+    },
+    {
+     "id": "q7",
+     "prompt": "Developers are destroying large areas of forest.",
+     "cue": "passive",
+     "starter": "Large areas of forest",
+     "sampleAnswers": [
+      "Large areas of forest are being destroyed by developers.",
+      "Large areas of forest are being destroyed."
+     ],
+     "explanation": "Tiếp diễn bị động: am / is / are being + V3."
+    },
+    {
+     "id": "q8",
+     "prompt": "The council will build a new hospital next year.",
+     "cue": "passive",
+     "starter": "A new hospital",
+     "sampleAnswers": [
+      "A new hospital will be built next year.",
+      "A new hospital will be built by the council next year.",
+      "A new hospital will be built next year by the council."
+     ],
+     "explanation": "will + be + V3."
+    },
+    {
+     "id": "q9",
+     "prompt": "Many people argue that tourism damages local cultures.",
+     "cue": "It is argued that",
+     "starter": "It is",
+     "sampleAnswers": [
+      "It is argued that tourism damages local cultures.",
+      "It is widely argued that tourism damages local cultures.",
+      "It is often argued that tourism damages local cultures."
+     ],
+     "explanation": "\"Many people argue\" → \"It is (widely) argued that…\" — văn Task 2 khách quan hơn."
+    },
+    {
+     "id": "q10",
+     "prompt": "The law requires drivers to wear seat belts.",
+     "cue": "are required to",
+     "starter": "Drivers",
+     "sampleAnswers": [
+      "Drivers are required to wear seat belts.",
+      "Drivers are required by law to wear seat belts."
+     ],
+     "explanation": "be required to + V = bắt buộc phải."
+    }
+   ]
+  },
+  {
+   "code": "T2-L13-E12",
+   "lessonCode": "T2-L13",
+   "order": 8.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "The passive — Make your own sentences",
+   "titleEn": "The passive — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "passive",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: English around the world.",
+     "cue": "present simple passive (is / are + V3)",
+     "useAny": [
+      "is",
+      "are"
+     ],
+     "sampleAnswers": [
+      "English is spoken as a second language in many countries."
+     ],
+     "explanation": "am / is / are + V3 cho sự thật chung."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: an important invention.",
+     "cue": "past simple passive (was / were + V3)",
+     "useAny": [
+      "was",
+      "were"
+     ],
+     "sampleAnswers": [
+      "The printing press was invented in the fifteenth century."
+     ],
+     "explanation": "was / were + V3 cho sự việc trong quá khứ."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: forests.",
+     "cue": "has / have been + V3",
+     "useAny": [
+      "has been",
+      "have been"
+     ],
+     "sampleAnswers": [
+      "Many forests have been cut down to make room for farms."
+     ],
+     "explanation": "have / has been + V3: thay đổi từ quá khứ đến nay."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: junk food advertising.",
+     "cue": "modal + be + V3",
+     "useAny": [
+      "should be",
+      "must be",
+      "can be",
+      "could be",
+      "will be",
+      "might be",
+      "may be",
+      "ought to be",
+      "need to be"
+     ],
+     "sampleAnswers": [
+      "Junk food advertising should be banned during children's TV programmes."
+     ],
+     "explanation": "should / must / can + be + V3 — rất hay dùng khi đưa giải pháp."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: jobs in the future.",
+     "cue": "will be + V3",
+     "useAny": [
+      "will be"
+     ],
+     "sampleAnswers": [
+      "Many jobs will be replaced by robots in the future."
+     ],
+     "explanation": "will + be + V3: dự đoán ở dạng bị động."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: social media and young people.",
+     "cue": "by + agent",
+     "useAny": [
+      "by"
+     ],
+     "sampleAnswers": [
+      "Young people are strongly influenced by social media."
+     ],
+     "explanation": "\"by + tác nhân\" chỉ thêm khi tác nhân quan trọng."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: reading.",
+     "cue": "It is (widely) believed that",
+     "useAny": [
+      "it is … believed that"
+     ],
+     "sampleAnswers": [
+      "It is widely believed that reading books improves children's imagination."
+     ],
+     "explanation": "It is (widely) believed that + mệnh đề."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: zoos.",
+     "cue": "It is (often) argued that",
+     "useAny": [
+      "it is … argued that"
+     ],
+     "sampleAnswers": [
+      "It is often argued that zoos protect endangered species."
+     ],
+     "explanation": "It is (often) argued that — mở đoạn nêu quan điểm của người khác."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: city life.",
+     "cue": "S + is said / thought + to V",
+     "useAny": [
+      "is said to",
+      "are said to",
+      "is thought to",
+      "are thought to",
+      "is believed to",
+      "are believed to"
+     ],
+     "sampleAnswers": [
+      "City life is said to be more stressful than life in the countryside."
+     ],
+     "explanation": "S + is said / thought / believed + to V."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: employees.",
+     "cue": "be expected / required to",
+     "useAny": [
+      "expected to",
+      "required to"
+     ],
+     "sampleAnswers": [
+      "Employees are expected to update their skills throughout their careers."
+     ],
+     "explanation": "be expected to + V (được kỳ vọng); be required to + V (bắt buộc)."
+    }
+   ]
+  },
+  {
+   "code": "T2-L14-E09",
+   "lessonCode": "T2-L14",
+   "order": 4.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Relative clauses — Rewrite with the target word",
+   "titleEn": "Relative clauses — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "relative-clauses"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Teachers have a big influence on children. They should be well paid.",
+     "cue": "who",
+     "starter": "Teachers",
+     "sampleAnswers": [
+      "Teachers, who have a big influence on children, should be well paid.",
+      "Teachers who have a big influence on children should be well paid."
+     ],
+     "explanation": "who thay cho người, làm chủ ngữ của mệnh đề quan hệ."
+    },
+    {
+     "id": "q2",
+     "prompt": "Social media is a platform. Many teenagers spend hours on it every day.",
+     "cue": "which / that",
+     "starter": "Social media is a platform",
+     "sampleAnswers": [
+      "Social media is a platform which many teenagers spend hours on every day.",
+      "Social media is a platform that many teenagers spend hours on every day.",
+      "Social media is a platform on which many teenagers spend hours every day."
+     ],
+     "explanation": "which / that thay cho vật; giới từ \"on\" có thể đứng cuối hoặc trước which (không trước that)."
+    },
+    {
+     "id": "q3",
+     "prompt": "Some children often feel neglected. Their parents work long hours.",
+     "cue": "whose",
+     "starter": "Children whose",
+     "sampleAnswers": [
+      "Children whose parents work long hours often feel neglected."
+     ],
+     "explanation": "whose + danh từ: chỉ sở hữu (\"their parents\" → \"whose parents\")."
+    },
+    {
+     "id": "q4",
+     "prompt": "Many young people move to big cities. They can find better jobs there.",
+     "cue": "where",
+     "starter": "Many young people move to big cities",
+     "sampleAnswers": [
+      "Many young people move to big cities, where they can find better jobs.",
+      "Many young people move to big cities where they can find better jobs."
+     ],
+     "explanation": "where = in which, thay cho nơi chốn (\"there\")."
+    },
+    {
+     "id": "q5",
+     "prompt": "The government raised taxes on cigarettes. This led to a fall in smoking rates.",
+     "cue": ", which",
+     "starter": "The government raised taxes on cigarettes",
+     "sampleAnswers": [
+      "The government raised taxes on cigarettes, which led to a fall in smoking rates."
+     ],
+     "explanation": "\", which\" thay cho cả mệnh đề phía trước — bắt buộc có dấu phẩy, không dùng \"that\"."
+    },
+    {
+     "id": "q6",
+     "prompt": "The 1990s was a decade. The internet became popular then.",
+     "cue": "when",
+     "starter": "The 1990s was the decade",
+     "sampleAnswers": [
+      "The 1990s was the decade when the internet became popular.",
+      "The 1990s was the decade in which the internet became popular."
+     ],
+     "explanation": "when = in which, thay cho thời gian (\"then\")."
+    },
+    {
+     "id": "q7",
+     "prompt": "Pollution is the main reason. Many people leave big cities for this reason.",
+     "cue": "why",
+     "starter": "Pollution is the main reason",
+     "sampleAnswers": [
+      "Pollution is the main reason why many people leave big cities.",
+      "Pollution is the main reason many people leave big cities."
+     ],
+     "explanation": "the reason why + mệnh đề."
+    },
+    {
+     "id": "q8",
+     "prompt": "Nurses look after patients day and night. Nurses deserve higher salaries.",
+     "cue": "who",
+     "starter": "Nurses",
+     "sampleAnswers": [
+      "Nurses, who look after patients day and night, deserve higher salaries.",
+      "Nurses who look after patients day and night deserve higher salaries."
+     ],
+     "explanation": "Gộp hai câu có cùng chủ ngữ: chèn mệnh đề \"who…\" ngay sau danh từ."
+    },
+    {
+     "id": "q9",
+     "prompt": "Volunteers deserve recognition. Society often ignores them.",
+     "cue": "whom",
+     "starter": "Volunteers",
+     "sampleAnswers": [
+      "Volunteers, whom society often ignores, deserve recognition.",
+      "Volunteers whom society often ignores deserve recognition.",
+      "Volunteers, who society often ignores, deserve recognition."
+     ],
+     "explanation": "whom thay cho người làm TÂN NGỮ (\"ignores them\" → \"whom society ignores\")."
+    },
+    {
+     "id": "q10",
+     "prompt": "Students who are studying abroad often feel homesick.",
+     "cue": "reduced relative clause",
+     "starter": "Students studying",
+     "sampleAnswers": [
+      "Students studying abroad often feel homesick."
+     ],
+     "explanation": "Rút gọn mệnh đề quan hệ chủ động: bỏ \"who are\", giữ V-ing."
+    }
+   ]
+  },
+  {
+   "code": "T2-L14-E10",
+   "lessonCode": "T2-L14",
+   "order": 4.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Relative clauses — Make your own sentences",
+   "titleEn": "Relative clauses — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "relative-clauses",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: doctors in rural areas.",
+     "cue": "who",
+     "sampleAnswers": [
+      "Doctors who work in rural areas should receive extra pay."
+     ],
+     "explanation": "who + V: thay cho người làm chủ ngữ."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: celebrities as role models.",
+     "cue": "whom",
+     "sampleAnswers": [
+      "Celebrities, whom many teenagers admire, should behave responsibly."
+     ],
+     "explanation": "whom + S + V: người làm tân ngữ (trang trọng)."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: electric cars.",
+     "cue": "which",
+     "sampleAnswers": [
+      "Electric cars, which produce no exhaust fumes, are becoming more popular."
+     ],
+     "explanation": "which thay cho vật; mệnh đề không xác định đặt giữa hai dấu phẩy."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: fast food.",
+     "cue": ", which (referring to the whole clause)",
+     "useAny": [
+      "which"
+     ],
+     "sampleAnswers": [
+      "Many teenagers eat fast food every day, which increases their risk of obesity."
+     ],
+     "explanation": "\", which\" nói về cả sự việc trước đó — rất hữu ích để nêu hệ quả."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: skills learnt at university.",
+     "cue": "that",
+     "sampleAnswers": [
+      "The skills that students learn at university are not always useful at work."
+     ],
+     "explanation": "that dùng trong mệnh đề xác định (không có dấu phẩy)."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: working parents.",
+     "cue": "whose",
+     "sampleAnswers": [
+      "Children whose parents both work full-time may spend too much time alone."
+     ],
+     "explanation": "whose + danh từ (sở hữu)."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: villages.",
+     "cue": "where",
+     "sampleAnswers": [
+      "Many people grow up in villages where there are few job opportunities."
+     ],
+     "explanation": "where + mệnh đề đầy đủ (không dùng \"where\" + V trực tiếp)."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: the pandemic.",
+     "cue": "when",
+     "sampleAnswers": [
+      "The pandemic was a time when many people started working from home."
+     ],
+     "explanation": "when thay cho danh từ chỉ thời gian (time, period, decade…)."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: obesity.",
+     "cue": "the reason why",
+     "useAny": [
+      "reason why"
+     ],
+     "sampleAnswers": [
+      "The main reason why obesity is increasing is that people do less exercise."
+     ],
+     "explanation": "The reason why + mệnh đề + is that…"
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: recycled products.",
+     "cue": "reduced relative clause (noun + V-ing / V3)",
+     "useAny": [],
+     "sampleAnswers": [
+      "Products made from recycled materials are often cheaper than new ones."
+     ],
+     "explanation": "Rút gọn: \"which are made\" → \"made\"; \"who live\" → \"living\"."
+    }
+   ]
+  },
+  {
+   "code": "T2-L14-E11",
+   "lessonCode": "T2-L14",
+   "order": 8.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Inversion — Rewrite with the target word",
+   "titleEn": "Inversion — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "inversion"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Governments must not ignore climate change under any circumstances.",
+     "cue": "Under no circumstances",
+     "starter": "Under no circumstances",
+     "sampleAnswers": [
+      "Under no circumstances must governments ignore climate change.",
+      "Under no circumstances should governments ignore climate change."
+     ],
+     "explanation": "Cụm phủ định đầu câu → đảo trợ động từ lên trước chủ ngữ: must + S + V."
+    },
+    {
+     "id": "q2",
+     "prompt": "Social media not only spreads news quickly but also spreads false information.",
+     "cue": "Not only",
+     "starter": "Not only",
+     "sampleAnswers": [
+      "Not only does social media spread news quickly, but it also spreads false information.",
+      "Not only does social media spread news quickly but it also spreads false information.",
+      "Not only does social media spread news quickly, but it spreads false information as well."
+     ],
+     "explanation": "Not only + trợ động từ (does) + S + V, but (S) also…"
+    },
+    {
+     "id": "q3",
+     "prompt": "People rarely think about where their food comes from.",
+     "cue": "Rarely",
+     "starter": "Rarely",
+     "sampleAnswers": [
+      "Rarely do people think about where their food comes from."
+     ],
+     "explanation": "Rarely / Seldom + do / does / did + S + V."
+    },
+    {
+     "id": "q4",
+     "prompt": "We can only reduce traffic by improving public transport.",
+     "cue": "Only by",
+     "starter": "Only by",
+     "sampleAnswers": [
+      "Only by improving public transport can we reduce traffic."
+     ],
+     "explanation": "Only by + V-ing + trợ động từ + S + V."
+    },
+    {
+     "id": "q5",
+     "prompt": "People only appreciate clean air when they lose it.",
+     "cue": "Only when",
+     "starter": "Only when",
+     "sampleAnswers": [
+      "Only when people lose clean air do they appreciate it.",
+      "Only when they lose it do people appreciate clean air.",
+      "Only when people lose it do they appreciate clean air."
+     ],
+     "explanation": "Only when + mệnh đề, đảo ngữ ở MỆNH ĐỀ CHÍNH (do they appreciate)."
+    },
+    {
+     "id": "q6",
+     "prompt": "The problem was not solved until the government stepped in.",
+     "cue": "Not until",
+     "starter": "Not until",
+     "sampleAnswers": [
+      "Not until the government stepped in was the problem solved."
+     ],
+     "explanation": "Not until + mệnh đề, đảo ngữ ở mệnh đề chính (was the problem solved)."
+    },
+    {
+     "id": "q7",
+     "prompt": "If the government had invested earlier, the crisis would have been avoided.",
+     "cue": "Had",
+     "starter": "Had",
+     "sampleAnswers": [
+      "Had the government invested earlier, the crisis would have been avoided."
+     ],
+     "explanation": "Đảo ngữ loại 3: bỏ \"If\", đưa \"Had\" lên đầu."
+    },
+    {
+     "id": "q8",
+     "prompt": "If I were the mayor, I would ban cars from the city centre.",
+     "cue": "Were",
+     "starter": "Were",
+     "sampleAnswers": [
+      "Were I the mayor, I would ban cars from the city centre."
+     ],
+     "explanation": "Đảo ngữ loại 2 với be: Were + S + …"
+    },
+    {
+     "id": "q9",
+     "prompt": "If the policy fails, the government should try another approach.",
+     "cue": "Should",
+     "starter": "Should",
+     "sampleAnswers": [
+      "Should the policy fail, the government should try another approach."
+     ],
+     "explanation": "Đảo ngữ loại 1: Should + S + V nguyên mẫu (fails → fail)."
+    },
+    {
+     "id": "q10",
+     "prompt": "The world has never been so connected before.",
+     "cue": "Never before",
+     "starter": "Never before",
+     "sampleAnswers": [
+      "Never before has the world been so connected."
+     ],
+     "explanation": "Never before + have / has + S + V3."
+    }
+   ]
+  },
+  {
+   "code": "T2-L14-E12",
+   "lessonCode": "T2-L14",
+   "order": 8.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Inversion — Make your own sentences",
+   "titleEn": "Inversion — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "inversion",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: regular exercise.",
+     "cue": "Not only … but (also)",
+     "useAny": [
+      "not only … but"
+     ],
+     "sampleAnswers": [
+      "Not only does regular exercise improve fitness, but it also reduces stress."
+     ],
+     "explanation": "Not only + trợ động từ + S + V, but (S) also…"
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: access to information.",
+     "cue": "Never before",
+     "sampleAnswers": [
+      "Never before have people had so much information at their fingertips."
+     ],
+     "explanation": "Never before + have / has + S + V3."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: young people and newspapers.",
+     "cue": "Rarely / Seldom",
+     "useAny": [
+      "rarely",
+      "seldom"
+     ],
+     "sampleAnswers": [
+      "Rarely do young people read printed newspapers nowadays."
+     ],
+     "explanation": "Rarely / Seldom + do / does / did + S + V."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: air pollution.",
+     "cue": "Only by + V-ing",
+     "useAny": [
+      "only by"
+     ],
+     "sampleAnswers": [
+      "Only by using cleaner energy can we reduce air pollution."
+     ],
+     "explanation": "Only by + V-ing + can / will + S + V."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: health.",
+     "cue": "Only when / if",
+     "useAny": [
+      "only when",
+      "only if"
+     ],
+     "sampleAnswers": [
+      "Only when people fall ill do they realise the value of good health."
+     ],
+     "explanation": "Đảo ngữ nằm ở mệnh đề sau (do they realise)."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: children's safety.",
+     "cue": "Under no circumstances",
+     "sampleAnswers": [
+      "Under no circumstances should children be left alone near water."
+     ],
+     "explanation": "Under no circumstances + should / must + S + V."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: climate change.",
+     "cue": "Not until",
+     "sampleAnswers": [
+      "Not until the effects became obvious did governments take climate change seriously."
+     ],
+     "explanation": "Not until + mệnh đề + did + S + V."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: the economy.",
+     "cue": "Should (= If)",
+     "useAny": [
+      "should"
+     ],
+     "sampleAnswers": [
+      "Should the economy slow down, many young graduates will struggle to find work."
+     ],
+     "explanation": "Should + S + V nguyên mẫu, mệnh đề chính will + V."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: free education.",
+     "cue": "Were (= If … were)",
+     "useAny": [
+      "were"
+     ],
+     "sampleAnswers": [
+      "Were education free for everyone, more children would finish school."
+     ],
+     "explanation": "Were + S + N / adj / to V, mệnh đề chính would + V."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: flood defences.",
+     "cue": "Had (= If … had)",
+     "useAny": [
+      "had"
+     ],
+     "sampleAnswers": [
+      "Had the city invested in flood defences, the damage would have been much smaller."
+     ],
+     "explanation": "Had + S + V3, mệnh đề chính would have + V3."
+    }
+   ]
+  },
+  {
+   "code": "T2-L15-E09",
+   "lessonCode": "T2-L15",
+   "order": 4.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Cleft sentences — Rewrite with the target word",
+   "titleEn": "Cleft sentences — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "cleft-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Parents influence children's eating habits the most.",
+     "cue": "It is … who",
+     "starter": "It is parents",
+     "sampleAnswers": [
+      "It is parents who influence children's eating habits the most.",
+      "It is parents that influence children's eating habits the most."
+     ],
+     "explanation": "It is + phần cần nhấn mạnh (người) + who / that + phần còn lại."
+    },
+    {
+     "id": "q2",
+     "prompt": "Governments must solve the housing crisis.",
+     "cue": "It is … that",
+     "starter": "It is governments",
+     "sampleAnswers": [
+      "It is governments that must solve the housing crisis.",
+      "It is governments who must solve the housing crisis."
+     ],
+     "explanation": "Nhấn mạnh chủ ngữ: It is + S + that + V…"
+    },
+    {
+     "id": "q3",
+     "prompt": "Lack of exercise causes obesity.",
+     "cue": "What … is",
+     "starter": "What causes obesity",
+     "sampleAnswers": [
+      "What causes obesity is lack of exercise.",
+      "What causes obesity is a lack of exercise."
+     ],
+     "explanation": "What + V… + is + phần nhấn mạnh."
+    },
+    {
+     "id": "q4",
+     "prompt": "People in cities need more green spaces.",
+     "cue": "What … is",
+     "starter": "What people in cities need",
+     "sampleAnswers": [
+      "What people in cities need is more green spaces."
+     ],
+     "explanation": "What + S + V + is + danh từ được nhấn mạnh."
+    },
+    {
+     "id": "q5",
+     "prompt": "Many students choose this university because of its reputation.",
+     "cue": "The reason why … is",
+     "starter": "The reason why",
+     "sampleAnswers": [
+      "The reason why many students choose this university is its reputation.",
+      "The reason why many students choose this university is that it has a good reputation.",
+      "The reason why many students choose this university is because of its reputation."
+     ],
+     "explanation": "The reason why + mệnh đề + is + danh từ / that + mệnh đề."
+    },
+    {
+     "id": "q6",
+     "prompt": "Young people move to cities mainly because they want better jobs.",
+     "cue": "The main reason why … is that",
+     "starter": "The main reason why",
+     "sampleAnswers": [
+      "The main reason why young people move to cities is that they want better jobs."
+     ],
+     "explanation": "Sau \"The reason why … is\" dùng \"that\" (không lặp \"because\" trong văn trang trọng)."
+    },
+    {
+     "id": "q7",
+     "prompt": "Children only need love and attention.",
+     "cue": "All … is",
+     "starter": "All children need",
+     "sampleAnswers": [
+      "All children need is love and attention."
+     ],
+     "explanation": "All + S + need / want + is… = điều duy nhất cần là…"
+    },
+    {
+     "id": "q8",
+     "prompt": "Technology does not cause loneliness; the way we use it does.",
+     "cue": "It is not … but … that",
+     "starter": "It is not technology",
+     "sampleAnswers": [
+      "It is not technology but the way we use it that causes loneliness."
+     ],
+     "explanation": "It is not X but Y that + V: phủ định X, nhấn mạnh Y."
+    },
+    {
+     "id": "q9",
+     "prompt": "Mass tourism damaged the coral reefs.",
+     "cue": "It was … that",
+     "starter": "It was mass tourism",
+     "sampleAnswers": [
+      "It was mass tourism that damaged the coral reefs."
+     ],
+     "explanation": "Quá khứ → It was … that."
+    },
+    {
+     "id": "q10",
+     "prompt": "Students want more practical lessons.",
+     "cue": "What … is",
+     "starter": "What students want",
+     "sampleAnswers": [
+      "What students want is more practical lessons."
+     ],
+     "explanation": "What + S + want + is + N."
+    }
+   ]
+  },
+  {
+   "code": "T2-L15-E10",
+   "lessonCode": "T2-L15",
+   "order": 4.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Cleft sentences — Make your own sentences",
+   "titleEn": "Cleft sentences — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "cleft-sentences",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: education and poverty.",
+     "cue": "It is … that",
+     "useAny": [
+      "it is … that",
+      "it was … that"
+     ],
+     "sampleAnswers": [
+      "It is education that gives poor children a way out of poverty."
+     ],
+     "explanation": "It is + phần nhấn mạnh + that + phần còn lại."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: teachers.",
+     "cue": "It is … who",
+     "useAny": [
+      "it is … who",
+      "it was … who"
+     ],
+     "sampleAnswers": [
+      "It is teachers who shape the next generation."
+     ],
+     "explanation": "Phần nhấn mạnh là người → who / that."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: city life.",
+     "cue": "What … is",
+     "useAny": [
+      "what … is",
+      "what … are",
+      "what … was"
+     ],
+     "sampleAnswers": [
+      "What many people dislike about city life is the noise."
+     ],
+     "explanation": "What + mệnh đề + is + N: nhấn mạnh danh từ cuối câu."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: elderly people.",
+     "cue": "What … need(s) is",
+     "useAny": [
+      "what … is"
+     ],
+     "sampleAnswers": [
+      "What elderly people need most is company."
+     ],
+     "explanation": "What + S + need + is…"
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: online shopping.",
+     "cue": "The reason why … is that",
+     "useAny": [
+      "reason why … is"
+     ],
+     "sampleAnswers": [
+      "The reason why online shopping is popular is that it saves time."
+     ],
+     "explanation": "The reason why + mệnh đề + is that + mệnh đề."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: traffic jams.",
+     "cue": "The main reason why … is",
+     "useAny": [
+      "reason why … is"
+     ],
+     "sampleAnswers": [
+      "The main reason why traffic jams occur is the number of private cars."
+     ],
+     "explanation": "The main reason why … is + N."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: young people.",
+     "cue": "All … is",
+     "useAny": [
+      "all … is"
+     ],
+     "sampleAnswers": [
+      "All young people need is a chance to prove themselves."
+     ],
+     "explanation": "All + S + V + is… = tất cả những gì … là…"
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: money and happiness.",
+     "cue": "It is not X but Y that",
+     "useAny": [
+      "it is not … but … that",
+      "it is not … but … who"
+     ],
+     "sampleAnswers": [
+      "It is not money but relationships that make people happy."
+     ],
+     "explanation": "Động từ sau \"that\" chia theo Y (relationships → make)."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: the internet.",
+     "cue": "It was … that (past)",
+     "useAny": [
+      "it was … that"
+     ],
+     "sampleAnswers": [
+      "It was the invention of the internet that changed the way we communicate."
+     ],
+     "explanation": "Sự việc trong quá khứ → It was … that."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: advertising.",
+     "cue": "What … does is",
+     "useAny": [
+      "what … is",
+      "what … does"
+     ],
+     "sampleAnswers": [
+      "What advertising does is make people want things they do not need."
+     ],
+     "explanation": "What + S + does + is + V nguyên mẫu (có thể có \"to\")."
+    }
+   ]
+  },
+  {
+   "code": "T2-L15-E11",
+   "lessonCode": "T2-L15",
+   "order": 8.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Parallel structure — Rewrite with the target word",
+   "titleEn": "Parallel structure — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "parallel-structure"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Exercise helps people to lose weight, sleeping better and it reduces stress.",
+     "cue": "A, B and C",
+     "starter": "Exercise helps people",
+     "sampleAnswers": [
+      "Exercise helps people lose weight, sleep better and reduce stress.",
+      "Exercise helps people to lose weight, sleep better and reduce stress.",
+      "Exercise helps people lose weight, sleep better, and reduce stress."
+     ],
+     "explanation": "Các vế trong danh sách phải cùng dạng: (to) lose – sleep – reduce."
+    },
+    {
+     "id": "q2",
+     "prompt": "The new policy is cheap, effective and people can easily understand it.",
+     "cue": "A, B and C",
+     "starter": "The new policy is",
+     "sampleAnswers": [
+      "The new policy is cheap, effective and easy to understand.",
+      "The new policy is cheap, effective, and easy to understand."
+     ],
+     "explanation": "Ba tính từ song song: cheap – effective – easy to understand."
+    },
+    {
+     "id": "q3",
+     "prompt": "Students should study hard, but they should also rest.",
+     "cue": "not only … but also",
+     "starter": "Students should",
+     "sampleAnswers": [
+      "Students should not only study hard but also rest.",
+      "Students should not only study hard but also get enough rest."
+     ],
+     "explanation": "not only + V … but also + V (cùng dạng)."
+    },
+    {
+     "id": "q4",
+     "prompt": "Living in the city is exciting, and it is also expensive.",
+     "cue": "both … and",
+     "starter": "Living in the city is",
+     "sampleAnswers": [
+      "Living in the city is both exciting and expensive."
+     ],
+     "explanation": "both + adj + and + adj."
+    },
+    {
+     "id": "q5",
+     "prompt": "People can travel by train, or they can go by bus.",
+     "cue": "either … or",
+     "starter": "People can",
+     "sampleAnswers": [
+      "People can travel either by train or by bus.",
+      "People can either travel by train or go by bus."
+     ],
+     "explanation": "either A or B: A và B cùng loại (by train – by bus)."
+    },
+    {
+     "id": "q6",
+     "prompt": "The government did not invest in schools, and it did not invest in hospitals either.",
+     "cue": "neither … nor",
+     "starter": "The government invested in",
+     "sampleAnswers": [
+      "The government invested in neither schools nor hospitals."
+     ],
+     "explanation": "neither A nor B (đã mang nghĩa phủ định, động từ ở dạng khẳng định)."
+    },
+    {
+     "id": "q7",
+     "prompt": "Many people prefer to cook at home and not eating out.",
+     "cue": "rather than",
+     "starter": "Many people prefer",
+     "sampleAnswers": [
+      "Many people prefer to cook at home rather than eat out.",
+      "Many people prefer cooking at home rather than eating out.",
+      "Many people prefer to cook at home rather than to eat out."
+     ],
+     "explanation": "rather than nối hai vế cùng dạng: to cook … rather than (to) eat / cooking … rather than eating."
+    },
+    {
+     "id": "q8",
+     "prompt": "Reading improves vocabulary, and it also improves concentration.",
+     "cue": "as well as",
+     "starter": "Reading improves",
+     "sampleAnswers": [
+      "Reading improves concentration as well as vocabulary.",
+      "Reading improves vocabulary as well as concentration."
+     ],
+     "explanation": "A as well as B: cùng loại từ (hai danh từ)."
+    },
+    {
+     "id": "q9",
+     "prompt": "Children should play outside, not to spend all day on screens.",
+     "cue": "instead of",
+     "starter": "Children should play outside",
+     "sampleAnswers": [
+      "Children should play outside instead of spending all day on screens."
+     ],
+     "explanation": "instead of + V-ing."
+    },
+    {
+     "id": "q10",
+     "prompt": "A good teacher is patient, knowledgeable and has creativity.",
+     "cue": "A, B and C",
+     "starter": "A good teacher is",
+     "sampleAnswers": [
+      "A good teacher is patient, knowledgeable and creative.",
+      "A good teacher is patient, knowledgeable, and creative."
+     ],
+     "explanation": "Ba tính từ cùng dạng: patient – knowledgeable – creative."
+    }
+   ]
+  },
+  {
+   "code": "T2-L15-E12",
+   "lessonCode": "T2-L15",
+   "order": 8.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Parallel structure — Make your own sentences",
+   "titleEn": "Parallel structure — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "parallel-structure",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: public transport.",
+     "cue": "A, B and C (three verbs)",
+     "useAny": [],
+     "sampleAnswers": [
+      "Good public transport reduces traffic, saves energy and cuts pollution."
+     ],
+     "explanation": "Ba động từ chia giống nhau (reduces – saves – cuts)."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: a good job.",
+     "cue": "A, B and C (three adjectives)",
+     "useAny": [],
+     "sampleAnswers": [
+      "A good job should be interesting, well paid and secure."
+     ],
+     "explanation": "Ba tính từ, chỉ có \"and\" trước vế cuối."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: tourism.",
+     "cue": "not only A but also B",
+     "useAny": [
+      "not only … but also"
+     ],
+     "sampleAnswers": [
+      "Tourism benefits not only the economy but also local culture."
+     ],
+     "explanation": "A và B cùng loại (hai cụm danh từ)."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: exercise.",
+     "cue": "both A and B",
+     "useAny": [
+      "both … and"
+     ],
+     "sampleAnswers": [
+      "Regular exercise is good for both the body and the mind."
+     ],
+     "explanation": "both … and + chủ ngữ số nhiều nếu đứng đầu câu."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: young offenders.",
+     "cue": "either A or B",
+     "useAny": [
+      "either … or"
+     ],
+     "sampleAnswers": [
+      "Young offenders should either do community service or attend special training."
+     ],
+     "explanation": "either + V … or + V (cùng dạng)."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: violent video games.",
+     "cue": "neither A nor B",
+     "useAny": [
+      "neither … nor"
+     ],
+     "sampleAnswers": [
+      "Violent video games are neither educational nor relaxing."
+     ],
+     "explanation": "neither … nor đã phủ định — không thêm \"not\"."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: getting to work.",
+     "cue": "rather than",
+     "sampleAnswers": [
+      "More people should cycle to work rather than drive."
+     ],
+     "explanation": "rather than + V cùng dạng với động từ trước nó."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: university.",
+     "cue": "as well as",
+     "sampleAnswers": [
+      "University students gain practical skills as well as academic knowledge."
+     ],
+     "explanation": "as well as nối hai danh từ / cụm cùng loại."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: plastic bags.",
+     "cue": "instead of",
+     "sampleAnswers": [
+      "Shoppers should use cloth bags instead of plastic ones."
+     ],
+     "explanation": "instead of + N / V-ing."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: the internet.",
+     "cue": "not only … but also (two verbs)",
+     "useAny": [
+      "not only … but also"
+     ],
+     "sampleAnswers": [
+      "The internet not only connects people but also makes learning easier."
+     ],
+     "explanation": "not only + V … but also + V (chia giống nhau)."
+    }
+   ]
+  },
+  {
+   "code": "T2-L16-E09",
+   "lessonCode": "T2-L16",
+   "order": 4.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Modal verbs — Rewrite with the target word",
+   "titleEn": "Modal verbs — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "modal-verbs"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "It is necessary for governments to protect forests.",
+     "cue": "must",
+     "starter": "Governments",
+     "sampleAnswers": [
+      "Governments must protect forests.",
+      "Governments have to protect forests."
+     ],
+     "explanation": "It is necessary for S to V → S + must / have to + V."
+    },
+    {
+     "id": "q2",
+     "prompt": "It is a good idea for parents to limit their children's screen time.",
+     "cue": "should",
+     "starter": "Parents",
+     "sampleAnswers": [
+      "Parents should limit their children's screen time."
+     ],
+     "explanation": "Lời khuyên → should + V."
+    },
+    {
+     "id": "q3",
+     "prompt": "Perhaps robots will replace many factory workers.",
+     "cue": "may / might",
+     "starter": "Robots",
+     "sampleAnswers": [
+      "Robots may replace many factory workers.",
+      "Robots might replace many factory workers."
+     ],
+     "explanation": "Perhaps … will → may / might + V (khả năng)."
+    },
+    {
+     "id": "q4",
+     "prompt": "It is possible that the new law will reduce crime.",
+     "cue": "could",
+     "starter": "The new law",
+     "sampleAnswers": [
+      "The new law could reduce crime.",
+      "The new law may reduce crime.",
+      "The new law might reduce crime."
+     ],
+     "explanation": "Khả năng → could / may / might + V."
+    },
+    {
+     "id": "q5",
+     "prompt": "It is not necessary for students to wear uniforms.",
+     "cue": "don't have to / needn't",
+     "starter": "Students",
+     "sampleAnswers": [
+      "Students do not have to wear uniforms.",
+      "Students don't have to wear uniforms.",
+      "Students need not wear uniforms.",
+      "Students needn't wear uniforms.",
+      "Students do not need to wear uniforms."
+     ],
+     "explanation": "Không cần thiết → don't have to / needn't (KHÁC mustn't = cấm)."
+    },
+    {
+     "id": "q6",
+     "prompt": "It was a mistake that the government did not invest in renewable energy.",
+     "cue": "should have",
+     "starter": "The government",
+     "sampleAnswers": [
+      "The government should have invested in renewable energy."
+     ],
+     "explanation": "should have + V3: lẽ ra nên làm (nhưng đã không làm)."
+    },
+    {
+     "id": "q7",
+     "prompt": "It is likely that prices will rise next year.",
+     "cue": "be likely to",
+     "starter": "Prices",
+     "sampleAnswers": [
+      "Prices are likely to rise next year."
+     ],
+     "explanation": "It is likely that S will V → S + be likely to + V."
+    },
+    {
+     "id": "q8",
+     "prompt": "Students are able to access lectures online.",
+     "cue": "can",
+     "starter": "Students",
+     "sampleAnswers": [
+      "Students can access lectures online."
+     ],
+     "explanation": "be able to → can."
+    },
+    {
+     "id": "q9",
+     "prompt": "It was possible for the city to prevent the flood, but it did not.",
+     "cue": "could have",
+     "starter": "The city",
+     "sampleAnswers": [
+      "The city could have prevented the flood.",
+      "The city could have prevented the flood, but it did not."
+     ],
+     "explanation": "could have + V3: lẽ ra đã có thể (nhưng không làm)."
+    },
+    {
+     "id": "q10",
+     "prompt": "It is the duty of citizens to vote.",
+     "cue": "ought to",
+     "starter": "Citizens",
+     "sampleAnswers": [
+      "Citizens ought to vote."
+     ],
+     "explanation": "ought to + V = should (nghĩa vụ / bổn phận)."
+    }
+   ]
+  },
+  {
+   "code": "T2-L16-E10",
+   "lessonCode": "T2-L16",
+   "order": 4.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Modal verbs — Make your own sentences",
+   "titleEn": "Modal verbs — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "modal-verbs",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: road safety.",
+     "cue": "must / must not",
+     "useAny": [
+      "must"
+     ],
+     "sampleAnswers": [
+      "Drivers must not use their phones while driving."
+     ],
+     "explanation": "must + V nguyên mẫu (không \"to\"); must not = cấm."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: school meals.",
+     "cue": "should",
+     "sampleAnswers": [
+      "Schools should provide healthy lunches for students."
+     ],
+     "explanation": "should + V: lời khuyên / giải pháp."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: young people and grandparents.",
+     "cue": "ought to",
+     "sampleAnswers": [
+      "Young people ought to spend more time with their grandparents."
+     ],
+     "explanation": "ought to + V = should."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: workers today.",
+     "cue": "have to / need to",
+     "useAny": [
+      "have to",
+      "has to",
+      "need to",
+      "needs to",
+      "had to"
+     ],
+     "sampleAnswers": [
+      "Workers today have to update their skills regularly."
+     ],
+     "explanation": "have to / need to + V: sự cần thiết (do hoàn cảnh)."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: technology in education.",
+     "cue": "can",
+     "sampleAnswers": [
+      "Technology can make education more accessible."
+     ],
+     "explanation": "can + V: khả năng chung."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: petrol taxes.",
+     "cue": "could",
+     "sampleAnswers": [
+      "Higher taxes on petrol could encourage people to use public transport."
+     ],
+     "explanation": "could + V: khả năng (giải pháp có thể hiệu quả)."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: artificial intelligence.",
+     "cue": "may / might",
+     "useAny": [
+      "may",
+      "might"
+     ],
+     "sampleAnswers": [
+      "Artificial intelligence may change the way we work."
+     ],
+     "explanation": "may / might + V: có thể xảy ra (không chắc)."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: a four-day working week.",
+     "cue": "would",
+     "sampleAnswers": [
+      "A four-day working week would improve employees' well-being."
+     ],
+     "explanation": "would + V: kết quả giả định."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: extreme weather.",
+     "cue": "be likely to",
+     "useAny": [
+      "likely to"
+     ],
+     "sampleAnswers": [
+      "Extreme weather events are likely to become more common."
+     ],
+     "explanation": "be likely to + V: nhiều khả năng sẽ."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: a past mistake.",
+     "cue": "should have / could have + V3",
+     "useAny": [
+      "should have",
+      "could have",
+      "might have",
+      "would have"
+     ],
+     "sampleAnswers": [
+      "The government should have acted earlier to prevent the crisis."
+     ],
+     "explanation": "should have + V3: lẽ ra nên; could have + V3: lẽ ra đã có thể."
+    }
+   ]
+  },
+  {
+   "code": "T2-L16-E11",
+   "lessonCode": "T2-L16",
+   "order": 8.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Comparisons — Rewrite with the target word",
+   "titleEn": "Comparisons — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "comparisons"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Living in the countryside is less expensive than living in the city.",
+     "cue": "not as … as",
+     "starter": "Living in the countryside",
+     "sampleAnswers": [
+      "Living in the countryside is not as expensive as living in the city.",
+      "Living in the countryside is not so expensive as living in the city."
+     ],
+     "explanation": "less + adj + than = not as + adj + as."
+    },
+    {
+     "id": "q2",
+     "prompt": "Trains are faster than buses.",
+     "cue": "not as … as",
+     "starter": "Buses",
+     "sampleAnswers": [
+      "Buses are not as fast as trains.",
+      "Buses are not so fast as trains."
+     ],
+     "explanation": "Đổi chủ ngữ: A faster than B → B not as fast as A."
+    },
+    {
+     "id": "q3",
+     "prompt": "When people earn more money, they spend more.",
+     "cue": "The more …, the more",
+     "starter": "The more",
+     "sampleAnswers": [
+      "The more money people earn, the more they spend."
+     ],
+     "explanation": "The + so sánh hơn + S + V, the + so sánh hơn + S + V."
+    },
+    {
+     "id": "q4",
+     "prompt": "Online shopping is a lot more convenient than shopping in stores.",
+     "cue": "far",
+     "starter": "Online shopping",
+     "sampleAnswers": [
+      "Online shopping is far more convenient than shopping in stores."
+     ],
+     "explanation": "far / much / significantly + so sánh hơn = hơn rất nhiều."
+    },
+    {
+     "id": "q5",
+     "prompt": "The population of the city is 2 million. The population of the town is 1 million.",
+     "cue": "twice as … as",
+     "starter": "The population of the city",
+     "sampleAnswers": [
+      "The population of the city is twice as large as that of the town.",
+      "The population of the city is twice as big as that of the town.",
+      "The population of the city is twice as large as the population of the town."
+     ],
+     "explanation": "twice / three times + as + adj + as; \"that of\" thay cho \"the population of\"."
+    },
+    {
+     "id": "q6",
+     "prompt": "No other city in the country is as polluted as the capital.",
+     "cue": "the most",
+     "starter": "The capital",
+     "sampleAnswers": [
+      "The capital is the most polluted city in the country."
+     ],
+     "explanation": "No other … as … as → so sánh nhất: the most + adj."
+    },
+    {
+     "id": "q7",
+     "prompt": "As technology becomes more advanced, it becomes cheaper.",
+     "cue": "The …, the …",
+     "starter": "The more advanced",
+     "sampleAnswers": [
+      "The more advanced technology becomes, the cheaper it becomes.",
+      "The more advanced technology becomes, the cheaper it gets."
+     ],
+     "explanation": "The + so sánh hơn …, the + so sánh hơn …: càng … càng…"
+    },
+    {
+     "id": "q8",
+     "prompt": "Public transport is a little cheaper than driving.",
+     "cue": "slightly",
+     "starter": "Public transport",
+     "sampleAnswers": [
+      "Public transport is slightly cheaper than driving."
+     ],
+     "explanation": "slightly / a little + so sánh hơn = hơn một chút."
+    },
+    {
+     "id": "q9",
+     "prompt": "Women earn less than men in many countries.",
+     "cue": "compared with",
+     "starter": "Compared with men",
+     "sampleAnswers": [
+      "Compared with men, women earn less in many countries.",
+      "Compared with men, women in many countries earn less."
+     ],
+     "explanation": "Compared with / to + N, mệnh đề chính."
+    },
+    {
+     "id": "q10",
+     "prompt": "Reading books is not as popular as watching videos among teenagers.",
+     "cue": "more … than",
+     "starter": "Watching videos",
+     "sampleAnswers": [
+      "Watching videos is more popular than reading books among teenagers.",
+      "Watching videos is more popular among teenagers than reading books."
+     ],
+     "explanation": "not as … as → đổi chủ ngữ + more … than."
+    }
+   ]
+  },
+  {
+   "code": "T2-L16-E12",
+   "lessonCode": "T2-L16",
+   "order": 8.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Comparisons — Make your own sentences",
+   "titleEn": "Comparisons — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "comparisons",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: cities and villages.",
+     "cue": "-er / more … than",
+     "useAny": [
+      "than"
+     ],
+     "sampleAnswers": [
+      "Cities are noisier and more crowded than villages."
+     ],
+     "explanation": "Tính từ ngắn + -er; tính từ dài: more + adj + than."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: online courses.",
+     "cue": "far / much + comparative",
+     "useAny": [
+      "far",
+      "much",
+      "significantly",
+      "considerably",
+      "a lot"
+     ],
+     "sampleAnswers": [
+      "Online courses are far cheaper than traditional university degrees."
+     ],
+     "explanation": "far / much nhấn mạnh so sánh hơn (không dùng \"very\" + so sánh hơn)."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: electric cars.",
+     "cue": "slightly / a little + comparative",
+     "useAny": [
+      "slightly",
+      "a little",
+      "a bit",
+      "marginally"
+     ],
+     "sampleAnswers": [
+      "Electric cars are slightly more expensive than petrol cars."
+     ],
+     "explanation": "slightly / a little: hơn một chút."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: education and jobs.",
+     "cue": "The + comparative …, the + comparative …",
+     "useAny": [
+      "the more",
+      "the less",
+      "the better",
+      "the higher",
+      "the greater",
+      "the earlier",
+      "the faster",
+      "the bigger",
+      "the longer",
+      "the cheaper",
+      "the easier",
+      "the harder",
+      "the fewer",
+      "the lower"
+     ],
+     "sampleAnswers": [
+      "The more educated people are, the more likely they are to find good jobs."
+     ],
+     "explanation": "Càng … càng…: The + so sánh hơn + S + V, the + so sánh hơn + S + V."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: books and films.",
+     "cue": "as … as",
+     "useAny": [
+      "as … as"
+     ],
+     "sampleAnswers": [
+      "Reading a book can be as enjoyable as watching a film."
+     ],
+     "explanation": "as + adj / adv + as: bằng nhau."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: rural public transport.",
+     "cue": "not as / not so … as",
+     "useAny": [
+      "not as … as",
+      "not so … as",
+      "isn't as … as",
+      "aren't as … as"
+     ],
+     "sampleAnswers": [
+      "Public transport in rural areas is not as reliable as it is in cities."
+     ],
+     "explanation": "not as … as: kém hơn."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: house prices.",
+     "cue": "twice / three times as … as",
+     "useAny": [
+      "twice as",
+      "times as"
+     ],
+     "sampleAnswers": [
+      "House prices in the capital are three times as high as those in the countryside."
+     ],
+     "explanation": "số lần + as + adj + as; \"those\" thay cho \"house prices\"."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: global problems.",
+     "cue": "the most / the -est",
+     "useAny": [
+      "the most",
+      "the least",
+      "the best",
+      "the worst",
+      "the biggest",
+      "the greatest",
+      "the largest",
+      "the highest",
+      "the most serious"
+     ],
+     "sampleAnswers": [
+      "Climate change is the most serious problem facing the world today."
+     ],
+     "explanation": "So sánh nhất: the + adj-est / the most + adj."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: free time in the past.",
+     "cue": "compared with / to",
+     "useAny": [
+      "compared with",
+      "compared to"
+     ],
+     "sampleAnswers": [
+      "Compared with the past, people today have much more free time."
+     ],
+     "explanation": "Compared with / to + N, mệnh đề chính."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: smartphones.",
+     "cue": "significantly / considerably + comparative",
+     "useAny": [
+      "significantly",
+      "considerably",
+      "much",
+      "far"
+     ],
+     "sampleAnswers": [
+      "Smartphones today are significantly more powerful than computers from twenty years ago."
+     ],
+     "explanation": "significantly / considerably: hơn đáng kể — hợp văn học thuật."
+    }
+   ]
+  },
+  {
+   "code": "T2-L17-E09",
+   "lessonCode": "T2-L17",
+   "order": 4.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Participle clauses — Rewrite with the target word",
+   "titleEn": "Participle clauses — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "participle-clauses"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Because they live far from school, many children travel by bus.",
+     "cue": "V-ing",
+     "starter": "Living",
+     "sampleAnswers": [
+      "Living far from school, many children travel by bus."
+     ],
+     "explanation": "Cùng chủ ngữ, nghĩa chủ động → V-ing (bỏ \"Because they\")."
+    },
+    {
+     "id": "q2",
+     "prompt": "The building was designed by a famous architect, and it attracts many tourists.",
+     "cue": "V3",
+     "starter": "Designed",
+     "sampleAnswers": [
+      "Designed by a famous architect, the building attracts many tourists."
+     ],
+     "explanation": "Nghĩa bị động → V3 đứng đầu, chủ ngữ của vế chính phải là \"the building\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "After they had finished their studies, many graduates went abroad.",
+     "cue": "Having + V3",
+     "starter": "Having",
+     "sampleAnswers": [
+      "Having finished their studies, many graduates went abroad."
+     ],
+     "explanation": "Having + V3: hành động xảy ra trước hành động chính."
+    },
+    {
+     "id": "q4",
+     "prompt": "Once it is introduced, the new tax will reduce traffic.",
+     "cue": "Once + V3",
+     "starter": "Once introduced",
+     "sampleAnswers": [
+      "Once introduced, the new tax will reduce traffic."
+     ],
+     "explanation": "Once + V3: rút gọn \"Once it is introduced\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "Governments should tax sugary drinks, and this would reduce obesity.",
+     "cue": ", thereby + V-ing",
+     "starter": "Governments should tax sugary drinks",
+     "sampleAnswers": [
+      "Governments should tax sugary drinks, thereby reducing obesity."
+     ],
+     "explanation": ", thereby + V-ing = và nhờ đó…"
+    },
+    {
+     "id": "q6",
+     "prompt": "The internet connects people worldwide, and this allows them to share ideas instantly.",
+     "cue": ", allowing … to V",
+     "starter": "The internet connects people worldwide",
+     "sampleAnswers": [
+      "The internet connects people worldwide, allowing them to share ideas instantly."
+     ],
+     "explanation": ", allowing / enabling + O + to V: nêu kết quả tích cực."
+    },
+    {
+     "id": "q7",
+     "prompt": "Many forests have been cut down, and this has led to the loss of wildlife.",
+     "cue": ", leading to / resulting in",
+     "starter": "Many forests have been cut down",
+     "sampleAnswers": [
+      "Many forests have been cut down, leading to the loss of wildlife.",
+      "Many forests have been cut down, resulting in the loss of wildlife."
+     ],
+     "explanation": ", leading to / resulting in + N: dẫn đến…"
+    },
+    {
+     "id": "q8",
+     "prompt": "While they are studying abroad, students learn to be independent.",
+     "cue": "While + V-ing",
+     "starter": "While studying abroad",
+     "sampleAnswers": [
+      "While studying abroad, students learn to be independent."
+     ],
+     "explanation": "While + V-ing: rút gọn khi cùng chủ ngữ."
+    },
+    {
+     "id": "q9",
+     "prompt": "When people are given more freedom, they usually work harder.",
+     "cue": "V3",
+     "starter": "Given",
+     "sampleAnswers": [
+      "Given more freedom, people usually work harder."
+     ],
+     "explanation": "V3 đầu câu: nghĩa bị động (\"are given\" → \"Given\")."
+    },
+    {
+     "id": "q10",
+     "prompt": "The factory released chemicals into the river, which killed thousands of fish.",
+     "cue": ", V-ing",
+     "starter": "The factory released chemicals into the river",
+     "sampleAnswers": [
+      "The factory released chemicals into the river, killing thousands of fish."
+     ],
+     "explanation": ", V-ing ở cuối câu: kết quả trực tiếp của hành động trước."
+    }
+   ]
+  },
+  {
+   "code": "T2-L17-E10",
+   "lessonCode": "T2-L17",
+   "order": 4.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Participle clauses — Make your own sentences",
+   "titleEn": "Participle clauses — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "participle-clauses",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: teenagers online.",
+     "cue": "V-ing … (active, at the start)",
+     "useAny": [],
+     "sampleAnswers": [
+      "Spending hours online every night, many teenagers do not get enough sleep."
+     ],
+     "explanation": "Chủ ngữ ngầm của V-ing phải trùng chủ ngữ vế chính (teenagers)."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: recycled products.",
+     "cue": "V3 … (passive, at the start)",
+     "useAny": [],
+     "sampleAnswers": [
+      "Made from recycled plastic, these bags are better for the environment."
+     ],
+     "explanation": "V3 đầu câu = mang nghĩa bị động."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: graduates.",
+     "cue": "Having + V3",
+     "useAny": [
+      "having"
+     ],
+     "sampleAnswers": [
+      "Having completed their degrees, many graduates struggle to find jobs."
+     ],
+     "explanation": "Having + V3: việc xong trước."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: a new law.",
+     "cue": "Once + V3",
+     "useAny": [
+      "once"
+     ],
+     "sampleAnswers": [
+      "Once passed, the law will protect workers' rights."
+     ],
+     "explanation": "Once + V3 (bị động) = once it is / has been…"
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: free buses.",
+     "cue": ", thereby + V-ing",
+     "useAny": [
+      "thereby"
+     ],
+     "sampleAnswers": [
+      "The city made buses free, thereby reducing traffic in the centre."
+     ],
+     "explanation": ", thereby + V-ing: nhờ đó mà."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: online banking.",
+     "cue": ", allowing / enabling + O + to V",
+     "useAny": [
+      "allowing",
+      "enabling"
+     ],
+     "sampleAnswers": [
+      "Online banking is available 24 hours a day, allowing customers to manage their money at any time."
+     ],
+     "explanation": "allow / enable + O + to V."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: deforestation.",
+     "cue": ", resulting in / leading to + N",
+     "useAny": [
+      "resulting in",
+      "leading to"
+     ],
+     "sampleAnswers": [
+      "Forests are being cut down at an alarming rate, resulting in the loss of many species."
+     ],
+     "explanation": "resulting in / leading to + N / V-ing."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: driving.",
+     "cue": "When / While + V-ing",
+     "useAny": [
+      "when",
+      "while"
+     ],
+     "sampleAnswers": [
+      "While driving, people should never use their phones."
+     ],
+     "explanation": "When / While + V-ing khi cùng chủ ngữ."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: smoking.",
+     "cue": "V-ing … (giving a reason)",
+     "useAny": [],
+     "sampleAnswers": [
+      "Knowing the health risks, many people have stopped smoking."
+     ],
+     "explanation": "V-ing đầu câu có thể mang nghĩa \"vì\"."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: tourists and beaches.",
+     "cue": ", V-ing (result at the end)",
+     "useAny": [],
+     "sampleAnswers": [
+      "Tourists often leave rubbish on beaches, damaging the local environment."
+     ],
+     "explanation": ", V-ing cuối câu: hệ quả."
+    }
+   ]
+  },
+  {
+   "code": "T2-L17-E11",
+   "lessonCode": "T2-L17",
+   "order": 8.1,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Tenses — Rewrite with the target word",
+   "titleEn": "Tenses — Rewrite with the target word",
+   "instruction": "Rewrite each sentence with the word or structure in brackets so that the meaning stays the same. Start with the words given and type the whole sentence.",
+   "points": 10,
+   "estimatedMinutes": 10,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "tenses"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Many people started working from home in 2020, and they still work from home.",
+     "cue": "Present Perfect + since",
+     "starter": "Many people have",
+     "sampleAnswers": [
+      "Many people have worked from home since 2020.",
+      "Many people have been working from home since 2020."
+     ],
+     "explanation": "Bắt đầu trong quá khứ, còn tiếp diễn → Hiện tại hoàn thành + since + mốc thời gian."
+    },
+    {
+     "id": "q2",
+     "prompt": "The last time the city built a new hospital was ten years ago.",
+     "cue": "has not … for",
+     "starter": "The city has not",
+     "sampleAnswers": [
+      "The city has not built a new hospital for ten years.",
+      "The city has not built a new hospital in ten years."
+     ],
+     "explanation": "The last time … was X ago → S + has not + V3 + for X."
+    },
+    {
+     "id": "q3",
+     "prompt": "It is three years since the factory closed.",
+     "cue": "Past Simple + ago",
+     "starter": "The factory",
+     "sampleAnswers": [
+      "The factory closed three years ago.",
+      "The factory has been closed for three years."
+     ],
+     "explanation": "It is X since + quá khứ → quá khứ đơn + X ago (hoặc has been … for X)."
+    },
+    {
+     "id": "q4",
+     "prompt": "This is the first time the country has hosted the Olympics.",
+     "cue": "never … before",
+     "starter": "The country has never",
+     "sampleAnswers": [
+      "The country has never hosted the Olympics before."
+     ],
+     "explanation": "This is the first time … → S + has never + V3 + before."
+    },
+    {
+     "id": "q5",
+     "prompt": "Prices began to rise last year, and they are still rising.",
+     "cue": "Present Perfect Continuous",
+     "starter": "Prices have",
+     "sampleAnswers": [
+      "Prices have been rising since last year."
+     ],
+     "explanation": "Hành động kéo dài đến hiện tại → have / has been + V-ing."
+    },
+    {
+     "id": "q6",
+     "prompt": "More and more people buy electric cars these days.",
+     "cue": "Present Continuous (trend)",
+     "starter": "More and more people are",
+     "sampleAnswers": [
+      "More and more people are buying electric cars these days.",
+      "More and more people are buying electric cars."
+     ],
+     "explanation": "Xu hướng đang diễn ra → hiện tại tiếp diễn."
+    },
+    {
+     "id": "q7",
+     "prompt": "Experts predict that global temperatures will rise.",
+     "cue": "be likely to",
+     "starter": "Global temperatures",
+     "sampleAnswers": [
+      "Global temperatures are likely to rise."
+     ],
+     "explanation": "Dự đoán có căn cứ → be likely to + V."
+    },
+    {
+     "id": "q8",
+     "prompt": "Smartphones became popular some years ago. After that, people read fewer and fewer books.",
+     "cue": "since",
+     "starter": "Since",
+     "sampleAnswers": [
+      "Since smartphones became popular, people have read fewer books.",
+      "Since smartphones became popular, people have been reading fewer books.",
+      "Since smartphones became popular, people have read fewer and fewer books."
+     ],
+     "explanation": "Since + quá khứ đơn, mệnh đề chính hiện tại hoàn thành."
+    },
+    {
+     "id": "q9",
+     "prompt": "The government introduced the ban two years ago, and it is still in force.",
+     "cue": "has been … for",
+     "starter": "The ban has been",
+     "sampleAnswers": [
+      "The ban has been in force for two years.",
+      "The ban has been in place for two years."
+     ],
+     "explanation": "Trạng thái từ quá khứ đến nay → has been + … + for + khoảng thời gian."
+    },
+    {
+     "id": "q10",
+     "prompt": "We have not seen such a big change since the invention of the internet.",
+     "cue": "The last time … was",
+     "starter": "The last time",
+     "sampleAnswers": [
+      "The last time we saw such a big change was the invention of the internet.",
+      "The last time we saw such a big change was when the internet was invented."
+     ],
+     "explanation": "S + have not + V3 + since X → The last time S + V2 + was X."
+    }
+   ]
+  },
+  {
+   "code": "T2-L17-E12",
+   "lessonCode": "T2-L17",
+   "order": 8.2,
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "title": "Tenses — Make your own sentences",
+   "titleEn": "Tenses — Make your own sentences",
+   "instruction": "Write your OWN sentence with the word or structure in brackets — one sentence for each prompt. The idea is only a suggestion: any topic is fine as long as the structure is used correctly and the grammar is right. AI checks every sentence.",
+   "points": 10,
+   "estimatedMinutes": 15,
+   "difficulty": 2,
+   "skillTags": [
+    "grammar",
+    "task2",
+    "tenses",
+    "own-sentences"
+   ],
+   "items": [
+    {
+     "id": "q1",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: exercise.",
+     "cue": "Present Simple (general fact)",
+     "useAny": [],
+     "sampleAnswers": [
+      "Regular exercise reduces the risk of heart disease."
+     ],
+     "explanation": "Sự thật chung → hiện tại đơn (chủ ngữ số ít: V-s)."
+    },
+    {
+     "id": "q2",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: university fees.",
+     "cue": "Present Simple (your opinion)",
+     "useAny": [],
+     "sampleAnswers": [
+      "I strongly believe that university education should be free."
+     ],
+     "explanation": "Nêu quan điểm trong Task 2: I believe / think / agree — hiện tại đơn."
+    },
+    {
+     "id": "q3",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: technology.",
+     "cue": "Present Perfect + since",
+     "useAny": [
+      "since"
+     ],
+     "sampleAnswers": [
+      "Technology has changed the way we communicate since the 1990s."
+     ],
+     "explanation": "has / have + V3 + since + mốc thời gian."
+    },
+    {
+     "id": "q4",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: a smoking ban.",
+     "cue": "Present Perfect + for",
+     "useAny": [
+      "for"
+     ],
+     "sampleAnswers": [
+      "The ban on smoking in public places has been in place for over ten years."
+     ],
+     "explanation": "has / have + V3 + for + khoảng thời gian."
+    },
+    {
+     "id": "q5",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: the internet and shopping.",
+     "cue": "Present Perfect (change up to now)",
+     "useAny": [
+      "has",
+      "have"
+     ],
+     "sampleAnswers": [
+      "The internet has transformed the way people shop."
+     ],
+     "explanation": "Thay đổi từ quá khứ đến nay, không nêu thời điểm → hiện tại hoàn thành."
+    },
+    {
+     "id": "q6",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: life in the past.",
+     "cue": "Past Simple (finished time)",
+     "useAny": [],
+     "sampleAnswers": [
+      "In the past, most people lived in rural areas."
+     ],
+     "explanation": "Thời điểm đã kết thúc (in the past, in 1990, ten years ago) → quá khứ đơn."
+    },
+    {
+     "id": "q7",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: online courses.",
+     "cue": "Present Continuous (current trend)",
+     "useAny": [
+      "are",
+      "is"
+     ],
+     "sampleAnswers": [
+      "More and more students are choosing online courses."
+     ],
+     "explanation": "Xu hướng hiện nay → am / is / are + V-ing."
+    },
+    {
+     "id": "q8",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: artificial intelligence.",
+     "cue": "will (prediction)",
+     "useAny": [
+      "will"
+     ],
+     "sampleAnswers": [
+      "Artificial intelligence will replace many routine jobs in the future."
+     ],
+     "explanation": "will + V: dự đoán."
+    },
+    {
+     "id": "q9",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: the world population.",
+     "cue": "be likely to",
+     "useAny": [
+      "likely to"
+     ],
+     "sampleAnswers": [
+      "The world's population is likely to keep growing for several decades."
+     ],
+     "explanation": "be likely to + V: dự đoán có căn cứ, ít tuyệt đối hơn will."
+    },
+    {
+     "id": "q10",
+     "free": true,
+     "prompt": "Make your own sentence. Idea: house prices.",
+     "cue": "Present Perfect Continuous",
+     "useAny": [
+      "been"
+     ],
+     "sampleAnswers": [
+      "House prices have been rising steadily for the past decade."
+     ],
+     "explanation": "have / has been + V-ing: quá trình kéo dài đến hiện tại."
+    }
+   ]
+  }
+ ]
+}

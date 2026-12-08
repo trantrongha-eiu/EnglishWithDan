@@ -56,7 +56,7 @@ function dedupeByCode(arr) {
 // any of these missing from the seed doc is $unset.
 const EXERCISE_OPTIONAL_FIELDS = [
   'items', 'rubric', 'stimulus', 'wordBank', 'categories', 'responseSlots',
-  'timerMinutes', 'speakingPart', 'speakingPrepSeconds',
+  'timerMinutes', 'speakingPart', 'speakingPrepSeconds', 'freeWrite',
 ];
 
 async function upsert(Model, filter, doc, label, optionalFields = []) {
