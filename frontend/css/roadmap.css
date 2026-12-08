@@ -164,3 +164,27 @@
   .rm-icon-btn{width:36px;height:36px}
   .rm-menu{left:4px;right:4px}
 }
+
+/* 📌 lộ trình mẫu của lớp */
+.rm-tpls{display:flex;flex-direction:column;gap:10px}
+.rm-tpl{border-left:5px solid #7c3aed;background:linear-gradient(135deg,rgba(124,58,237,.06),transparent)}
+.rm-tpl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.rm-tpl-msg{margin:8px 0 0;font-size:13.5px;color:var(--text2);line-height:1.5}
+.rm-tpl-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rm-tpl-day{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--surface2,#f3f4f6);color:var(--text2)}
+.rm-tpl-day b{color:var(--text)}
+.rm-tpl-intro{margin:0;font-size:13.5px}
+
+/* 📊 tổng kết tuần */
+.rm-review.is-great{border-color:rgba(34,197,94,.55)}
+.rm-review.is-good{border-color:rgba(59,130,246,.45)}
+.rm-review.is-low{border-color:rgba(245,158,11,.55)}
+.rm-review-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.rm-review-stat{border:1.5px solid var(--border,#e5e7eb);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.rm-review-stat b{font-size:20px;font-weight:900;color:var(--text)}
+.rm-review-stat span{font-size:12px;color:var(--text3)}
+.rm-review-lines{margin:0 0 12px;padding-left:4px;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--text2);line-height:1.5}
+.rm-review-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.rm-review-cat{display:flex;flex-direction:column;gap:5px}
+.rm-review-cat-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--text)}
+.rm-review-cat-top .rm-muted{margin:0}

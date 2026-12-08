@@ -3,11 +3,14 @@
 const express = require('express');
 const router  = express.Router();
 const auth    = require('../middleware/auth');
+const validateObjectIdParam = require('../middleware/validateObjectIdParam');
+const { staffOnly, loadOwnedClass } = require('../middleware/classAccess');
 const roadmapService = require('../services/roadmapService');
 
 // 🗺️ Lộ trình của tôi (/app/lo-trinh) — login only, every plan (free too):
 // planning is not a Premium practice page. Always the signed-in student's
-// own roadmap; a userId in the request is never read.
+// own roadmap; a userId in the request is never read. The /class/:classId
+// routes are the teacher's (staff + their own class, classAccess rules).
 
 const handle = (fn) => async (req, res) => {
   try {
@@ -26,6 +29,10 @@ router.get('/', auth, handle((req) => roadmapService.getRoadmap(req.user, { week
 // GET /api/roadmap/today — today's blocks (home card, once-a-day popup)
 router.get('/today', auth, handle((req) => roadmapService.getToday(req.user)));
 
+// GET /api/roadmap/review?week=YYYY-MM-DD — 📊 Tổng kết tuần (default: the
+// week that just ended; on Sunday, this week)
+router.get('/review', auth, handle((req) => roadmapService.weekReview(req.user, { week: req.query.week })));
+
 // POST /api/roadmap/suggest { weights?, tracks? } — a timetable from the
 // goal + priorities; NOT saved (the page shows it, the student edits, PUTs)
 router.post('/suggest', auth, handle((req) => roadmapService.suggest(req.user, req.body || {})));
@@ -39,5 +46,17 @@ router.patch('/week', auth, handle((req) => roadmapService.changeWeek(req.user, 
 
 // DELETE /api/roadmap — start over
 router.delete('/', auth, handle((req) => roadmapService.reset(req.user)));
+
+// ── Teacher: lộ trình mẫu của lớp + the class's roadmap progress ────────
+const ownClass = [auth, staffOnly, validateObjectIdParam('classId'), loadOwnedClass];
+
+// GET /api/roadmap/class/:classId/template
+router.get('/class/:classId/template', ...ownClass, handle((req) => roadmapService.getClassTemplate(req.classGroup)));
+
+// PUT /api/roadmap/class/:classId/template { blocks, message } (blocks: [] clears it)
+router.put('/class/:classId/template', ...ownClass, handle((req) => roadmapService.saveClassTemplate(req.classGroup, req.user, req.body || {})));
+
+// GET /api/roadmap/class/:classId/progress — each student: set up? this week
+router.get('/class/:classId/progress', ...ownClass, handle((req) => roadmapService.classProgress(req.classGroup)));
 
 module.exports = router;

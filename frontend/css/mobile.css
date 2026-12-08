@@ -1565,10 +1565,13 @@ body:not(.has-global-nav) { padding-top: var(--expiry-banner-height, 0px); }
   html.ews-has-tabbar .ews-cake-notice,
   html.ews-has-tabbar .ews-pl-root,
   html.ews-has-tabbar .vocab-toast { translate: 0 calc(-1 * var(--ews-tabbar-h)); }
-  /* Bottom sheets of the pages cover the bar instead of hiding under it */
+  /* Bottom sheets of the pages cover the bar instead of hiding under it.
+     .wp-mob-sheet is not listed: its own 1056 (writing-practice.css) is
+     above the bar already, and pulling it down to 995 put it UNDER its
+     .wp-mob-backdrop (1055) — the settings sheet of Viết câu / Task 1
+     Grammar / Essential Grammar could not be tapped on phones. */
   html.ews-has-tabbar .mob-backdrop { z-index: 994; }
-  html.ews-has-tabbar .mob-sheet,
-  html.ews-has-tabbar .wp-mob-sheet { z-index: 995; }
+  html.ews-has-tabbar .mob-sheet { z-index: 995; }
   /* The drawer stops at the bar */
   html.ews-has-tabbar .mobile-nav { bottom: var(--ews-tabbar-h); }
   /* The corner mascots would stand on the bar and on page buttons */

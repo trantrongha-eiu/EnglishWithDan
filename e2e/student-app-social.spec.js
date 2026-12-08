@@ -1666,7 +1666,7 @@ test.describe('inside the React app', () => {
     await PAGES.shop.ready(page);
     await page.evaluate(() => { window.__sameDocument = true; });
     await expect(page.locator('.nav-dropdown > a[href="/app/leaderboard"]')).toHaveClass(/active/);
-    await page.locator('.shop-wallet-side a').click();
+    await page.locator('.shop-wallet-side a[href="/app/leaderboard"]').click();
     await PAGES.leaderboard.ready(page);
     await expect(page).toHaveTitle(/BXH Vocab/);
     await page.locator('a[href="/app/inbox"]').first().click();
@@ -1766,7 +1766,7 @@ test.describe('inside the React app', () => {
   test('a deep link survives a reload, and Back returns to the page before', async ({ page }) => {
     await open(page, '/app/shop');
     await PAGES.shop.ready(page);
-    await page.locator('.shop-wallet-side a').click();
+    await page.locator('.shop-wallet-side a[href="/app/leaderboard"]').click();
     await PAGES.leaderboard.ready(page);
     await expect(page).toHaveURL(BASE + '/app/leaderboard');
     await page.reload();

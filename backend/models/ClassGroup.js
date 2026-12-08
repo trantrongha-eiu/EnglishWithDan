@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { CATEGORIES, DAYS } = require('../constants/roadmap');
 
 // Attendance policy for one class. Embedded (not a separate collection) —
 // every read of a class already needs it, and it's edited only via the
@@ -73,6 +74,28 @@ const ClassGroupSchema = new mongoose.Schema({
   // students aren't required (nor locked). Applies only while the class is
   // active and its endDate hasn't passed (vocabDailyService.classRequirement).
   vocabLevelKey: { type: String, enum: ['', 'ielts4', 'ielts6', 'ielts7'], default: '' },
+
+  // 🗺️ Lộ trình mẫu của lớp: a weekly timetable the teacher drafts once for
+  // the whole class. Students see it on /app/lo-trinh and may copy it into
+  // their own roadmap (then edit freely) — it never overwrites a student's
+  // plan by itself. Blocks follow StudyRoadmap's block shape, validated by
+  // roadmapService.cleanBlocks. No blocks = no template.
+  roadmapTemplate: {
+    type: new mongoose.Schema({
+      blocks: { type: [new mongoose.Schema({
+        id:       { type: String, required: true },
+        day:      { type: String, enum: DAYS, required: true },
+        category: { type: String, enum: CATEGORIES, required: true },
+        minutes:  { type: Number, required: true, min: 5, max: 240 },
+        track:    { type: String, default: null },
+        note:     { type: String, default: '', trim: true, maxlength: 80 },
+      }, { _id: false })], default: [] },
+      message:   { type: String, default: '', trim: true, maxlength: 300 },
+      updatedAt: { type: Date, default: null },
+      updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    }, { _id: false }),
+    default: () => ({}),
+  },
 
   status: { type: String, enum: ['active', 'archived'], default: 'active' },
 }, { timestamps: true });

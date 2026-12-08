@@ -47,6 +47,16 @@ const StudyRoadmapSchema = new mongoose.Schema({
   blocks:    { type: [BlockSchema], default: [] },
   weeks:     { type: [WeekSchema], default: [] },
   setupDone: { type: Boolean, default: false },
+  // set when the saved timetable was started from the class's "lộ trình
+  // mẫu" (ClassGroup.roadmapTemplate): the page offers that template again
+  // only once the teacher changes it after appliedAt
+  fromTemplate: {
+    type: new mongoose.Schema({
+      classId:   { type: mongoose.Schema.Types.ObjectId, ref: 'ClassGroup', default: null },
+      appliedAt: { type: Date, default: null },
+    }, { _id: false }),
+    default: null,
+  },
 }, { timestamps: true });
 
 StudyRoadmapSchema.plugin(guardAgainstMassDelete);

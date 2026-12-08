@@ -1540,13 +1540,16 @@
         { href: 'app/affiliate',        icon: 'fa-bullhorn',     label: 'Giới thiệu bạn bè' },
       ]
     },
-    // 🗺️ The student's own weekly timetable over the 4 skills + vocab +
-    // grammar (2026-12-08) — the one "hôm nay học gì" page; replaced
-    // Hồ sơ › Mục tiêu and the read-only weekly-plan popup.
-    { href: 'app/lo-trinh', icon: 'fa-route', label: 'Lộ trình' },
-    // The student's own class page: schedule, attendance, homework, Speaking
-    // exam booking (or how to contact the teacher when not in a class yet).
-    { href: 'app/classroom', icon: 'fa-chalkboard-user', label: 'Lớp học' },
+    // The student's own class page (schedule, attendance, homework, Speaking
+    // exam booking) + 🗺️ Lộ trình của tôi, the weekly timetable over the 4
+    // skills + vocab + grammar (2026-12-08). One dropdown since 2026-12-08:
+    // two separate top-level items pushed Hộp thư off the bar.
+    { href: 'app/classroom', icon: 'fa-chalkboard-user', label: 'Lớp học',
+      children: [
+        { href: 'app/classroom', icon: 'fa-chalkboard-user', label: 'Lớp học của tôi' },
+        { href: 'app/lo-trinh',  icon: 'fa-route',           label: 'Lộ trình của tôi' },
+      ]
+    },
     // "Học phí" was an unlabeled icon in the utility cluster — students
     // missed it, so it's back in the main row as a labeled, highlighted
     // pill (.nav-link-tuition) with the unpaid-count badge next to it.

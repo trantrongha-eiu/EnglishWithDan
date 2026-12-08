@@ -115,7 +115,8 @@ function weekView(s, weekStart) {
 function roadmapBody(s, week = THIS_WEEK) {
   return {
     success: true,
-    roadmap: { setupDone: s.setupDone, weights: s.weights, tracks: s.tracks, blocks: s.setupDone ? s.blocks : [], updatedAt: null },
+    roadmap: { setupDone: s.setupDone, weights: s.weights, tracks: s.tracks, blocks: s.setupDone ? s.blocks : [], fromTemplate: s.fromTemplate || null, updatedAt: s.updatedAt || null },
+    classTemplates: s.classTemplates || [],
     goal: s.goal, auto: AUTO, week: weekView(s.setupDone ? s : { ...s, blocks: [] }, week),
     options: { categories: CATEGORIES.map((key) => ({ key, ...CATEGORY_META[key] })), tracks: TRACKS, days: DAYS, limits: LIMITS },
   };
@@ -161,7 +162,9 @@ async function openStudent(page, url, s) {
       if (body.blocks) s.blocks = body.blocks;
       if (body.weights) s.weights = { ...s.weights, ...body.weights };
       if (body.tracks) s.tracks = { ...s.tracks, ...body.tracks };
+      if (body.fromClassId) s.fromTemplate = { classId: body.fromClassId, appliedAt: new Date().toISOString() };
       s.setupDone = true;
+      s.updatedAt = new Date().toISOString();
       return json(roadmapBody(s));
     }
     if (p === '/roadmap/week') {
@@ -172,6 +175,7 @@ async function openStudent(page, url, s) {
       if ('removed' in body) ch.removed = body.removed;
       return json(roadmapBody(s));
     }
+    if (p === '/roadmap/review') { s.reviews = [...(s.reviews || []), u.searchParams.get('week')]; return json({ success: true, review: s.review || null }); }
     if (p === '/roadmap') return json(roadmapBody(s, u.searchParams.get('week') || THIS_WEEK));
     if (p === '/badges') return json({ success: true, badges: [], earnedCount: 0, totalCount: 0 });
     if (p === '/user/activity-heatmap') return json({ success: true, activity: [] });
@@ -230,7 +234,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
 
     // 🤖 only on demand
     expect(s.ai || 0).toBe(0);
-    await page.locator('.rm-panel > summary').click();
+    await page.locator('.rm-ai > summary').click();
     await expect(page.locator('.rm-ai-p')).toHaveCount(2);
     expect(errors).toEqual([]);
     await page.close();
@@ -301,4 +305,104 @@ test('no roadmap yet: the home card invites to build one', async ({ page }) => {
   const s = makeState({ setupDone: false });
   await openStudent(page, '/app/dashboard', s);
   await expect(page.locator('.rmt-invite')).toHaveAttribute('href', '/app/lo-trinh');
+});
+
+// ── v2: 📌 lộ trình mẫu của lớp, 📊 tổng kết tuần, the Lớp học menu ──
+
+const TEMPLATE = {
+  classId: 'cls1', className: 'IELTS 6.5 tối', teacher: 'Cô Lan', message: 'Cả lớp theo lịch này nhé!',
+  updatedAt: new Date(Date.now() - 3600e3).toISOString(), totalMinutes: 75,
+  blocks: [
+    { id: 't1', day: 'mon', category: 'writing', minutes: 45, track: 'task2-course', note: 'Buổi 5' },
+    { id: 't2', day: 'thu', category: 'vocabulary', minutes: 30, track: null, note: '' },
+  ],
+};
+
+test('setup: the class template goes into the editor and is saved as my own', async ({ page }) => {
+  const s = makeState({ setupDone: false, blocks: [], classTemplates: [TEMPLATE] });
+  await openStudent(page, '/app/lo-trinh', s);
+  const card = page.locator('[data-testid="rm-class-template"]');
+  await expect(card).toContainText('IELTS 6.5 tối');
+  await expect(card).toContainText('GV Cô Lan · 2 buổi · 1h15/tuần');
+  await expect(card).toContainText('Cả lớp theo lịch này nhé!');
+  await expect(card.locator('.rm-tpl-day')).toHaveCount(2);
+  await card.locator('.rm-btn-primary').click();
+
+  await expect(page.locator('.rm-editbar')).toContainText('Lịch gợi ý — chưa lưu');
+  await expect(page.locator('.rm-edit')).toHaveCount(2);
+  await page.locator('.rm-btn-primary', { hasText: 'Lưu lộ trình' }).click();
+  const put = s.calls.find((c) => c.method === 'PUT' && c.path === '/roadmap').body;
+  expect(put.fromClassId).toBe('cls1');
+  expect(put.blocks.map((b) => [b.day, b.category, b.minutes, b.track, b.note])).toEqual([
+    ['mon', 'writing', 45, 'task2-course', 'Buổi 5'], ['thu', 'vocabulary', 30, null, ''],
+  ]);
+  // saved from it → no banner until the teacher changes it again
+  await expect(page.locator('.rm-weekbar')).toBeVisible();
+  await expect(page.locator('[data-testid="rm-class-template"]')).toHaveCount(0);
+});
+
+test('after setup: a template changed by the teacher shows once, "Ẩn" hides it', async ({ page }) => {
+  const s = makeState({ classTemplates: [TEMPLATE], updatedAt: new Date(Date.now() - 86400e3).toISOString() });
+  await openStudent(page, '/app/lo-trinh', s);
+  const card = page.locator('[data-testid="rm-class-template"]');
+  await expect(card).toHaveCount(1);
+  // compact: no day list on the week page
+  await expect(card.locator('.rm-tpl-day')).toHaveCount(0);
+  await card.locator('.rm-btn', { hasText: 'Ẩn' }).click();
+  await expect(card).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.rm-weekbar')).toBeVisible();
+  await expect(page.locator('[data-testid="rm-class-template"]')).toHaveCount(0);
+  // still reachable from the editor
+  await page.locator('.rm-btn-primary', { hasText: 'Chỉnh lịch' }).click();
+  await expect(page.locator('.rm-editbar .rm-btn', { hasText: '📌 Lịch mẫu lớp IELTS 6.5 tối' })).toBeVisible();
+});
+
+test('📊 tổng kết tuần: last week by default, the viewed week when looking back', async ({ page }) => {
+  const lastWeek = addDays(THIS_WEEK, -7);
+  const review = {
+    weekStart: lastWeek, weekEnd: addDays(lastWeek, 6), finished: true, mood: 'good', rate: 75, prevRate: 50,
+    summary: { blocks: 4, done: 3, dueSoFar: 4, doneSoFar: 3, missed: 1, plannedMinutes: 120, doneMinutes: 90 },
+    byCategory: CATEGORIES.map((key) => ({ key, ...CATEGORY_META[key], plannedBlocks: key === 'reading' ? 4 : 0, doneBlocks: key === 'reading' ? 3 : 0, plannedMinutes: 0, doneMinutes: 0, practiced: key === 'speaking' ? 2 : 0, daysPracticed: 0 })),
+    activeDays: 4, onlineMinutes: 150, prevOnlineMinutes: 90, vocabDaily: null,
+    lines: ['👏 Tốt lắm — 3/4 buổi (75%). Chỉ còn chút nữa là trọn tuần.', '📈 Tăng 25 điểm % so với tuần trước (50%).'],
+  };
+  const s = makeState({ review });
+  await openStudent(page, '/app/lo-trinh', s);
+  const box = page.locator('[data-testid="rm-review"]');
+  await expect(box.locator('summary')).toContainText('Tổng kết tuần trước');
+  await box.locator('summary').evaluate((el) => { el.parentElement.open = true; });
+  await expect(box.locator('.rm-review-lines li')).toHaveCount(2);
+  await expect(box.locator('.rm-review-stat').first()).toContainText('3/4');
+  await expect(box.locator('.rm-review-stat').nth(3)).toContainText('2h30');
+  await expect(box.locator('.rm-review-cat')).toHaveCount(2); // reading planned + speaking practised
+  expect(s.reviews[0]).toBeNull();
+
+  await page.locator('button[aria-label="Tuần trước"]').click();
+  await expect(page.locator('[data-testid="rm-review"] summary')).toContainText('Tổng kết tuần');
+  await expect.poll(() => s.reviews.at(-1)).toBe(lastWeek);
+  // a week ahead has nothing to review
+  await page.locator('.rm-weekbar .rm-btn', { hasText: 'Tuần này' }).click();
+  await page.locator('button[aria-label="Tuần sau"]').click();
+  await expect(page.locator('.rm-weeklabel')).toHaveText(new RegExp(addDays(THIS_WEEK, 7).slice(8, 10)));
+  await expect(page.locator('[data-testid="rm-review"]')).toHaveCount(0);
+});
+
+test('menu: Lộ trình lives in the Lớp học dropdown (Hộp thư stays on the bar)', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  const s = makeState();
+  await openStudent(page, '/app/lo-trinh', s);
+  const dd = page.locator('.top-nav .nav-links .nav-dropdown').filter({ has: page.locator('> a[href="/app/classroom"]') });
+  await expect(dd).toHaveCount(1);
+  await expect(dd.locator('a[href="/app/lo-trinh"]')).toHaveCount(1);
+  await expect(page.locator('.top-nav .nav-links > a[href="/app/lo-trinh"], .top-nav .nav-links > li > a[href="/app/lo-trinh"]')).toHaveCount(0);
+  // the bar fits: Hộp thư on screen at the common desktop widths
+  for (const width of [1280, 1366, 1600, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const inbox = page.locator('.top-nav a[href="/app/inbox"]').first();
+    await expect(inbox).toBeVisible();
+    const box = await inbox.boundingBox();
+    expect(box.x + box.width, `width ${width}`).toBeLessThanOrEqual(width);
+    await shot(page, `roadmap-nav-${width}`);
+  }
 });

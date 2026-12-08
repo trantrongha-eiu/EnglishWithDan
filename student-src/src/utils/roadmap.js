@@ -61,3 +61,27 @@ export function byDay(blocks, days) {
   for (const b of blocks) (out[b.day] = out[b.day] || []).push(b);
   return out;
 }
+
+// 📌 class lộ trình mẫu (pages/roadmap/ClassTemplates.jsx): "Ẩn" is per
+// template version — a teacher's later change shows it again
+const hideKey = (t) => `rm-tpl-hide:${t.classId}:${t.updatedAt || ''}`;
+
+export function isTemplateHidden(t) {
+  try { return localStorage.getItem(hideKey(t)) === '1'; } catch { return false; }
+}
+
+export function hideTemplate(t) {
+  try { localStorage.setItem(hideKey(t), '1'); } catch { /* private mode */ }
+}
+
+// templates the student has not seen since the teacher last changed them
+export function freshTemplates(templates, roadmap) {
+  return (templates || []).filter((t) => {
+    if (isTemplateHidden(t)) return false;
+    const changed = t.updatedAt ? new Date(t.updatedAt).getTime() : 0;
+    const ft = roadmap?.fromTemplate;
+    if (ft && ft.classId === t.classId) return changed > new Date(ft.appliedAt || 0).getTime();
+    if (!roadmap?.setupDone) return true;
+    return changed > new Date(roadmap.updatedAt || 0).getTime();
+  });
+}

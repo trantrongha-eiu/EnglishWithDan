@@ -102,6 +102,9 @@ describe('/api/roadmap', () => {
     expect(saved[1].id).toMatch(/^[a-z0-9]{4,}$/);
     const mon = res.body.week.days.find((d) => d.day === 'mon');
     expect(mon.blocks[0]).toMatchObject({ category: 'reading', href: '/app/mindset-1', trackLabel: 'Mindset Level 1' });
+    // made today: an earlier day this week had no plan yet — not "missed", not counted
+    expect(mon.blocks[0].status).toBe('todo');
+    expect(res.body.week.summary.missed).toBe(0);
 
     for (const bad of [
       { blocks: [{ day: 'xyz', category: 'reading', minutes: 30 }] },
@@ -171,5 +174,161 @@ describe('/api/roadmap', () => {
     expect(other.body.roadmap.blocks).toEqual([]);
     const del = await authed(request(app).delete('/api/roadmap'), a);
     expect(del.body.roadmap.setupDone).toBe(false);
+  });
+});
+
+describe('📊 Tổng kết tuần (summarizeWeek / GET /api/roadmap/review)', () => {
+  const day = (d, date, blocks, practiced = {}) => ({ day: d, date, blocks, practiced, fixed: [] });
+  const blk = (category, status, minutes = 30) => ({ category, status, minutes });
+  const doneWeek = {
+    weekStart: '2026-11-30', weekEnd: '2026-12-06', today: '2026-12-08',
+    days: [
+      day('mon', '2026-11-30', [blk('reading', 'done'), blk('writing', 'done')], { reading: 2, writing: 1 }),
+      day('tue', '2026-12-01', [blk('reading', 'done'), blk('writing', 'missed')], { reading: 1, speaking: 1 }),
+      day('wed', '2026-12-02', [blk('listening', 'missed'), blk('writing', 'missed')]),
+    ],
+    summary: { blocks: 6, done: 3, dueSoFar: 6, doneSoFar: 3, missed: 3, plannedMinutes: 180, doneMinutes: 90 },
+  };
+
+  test('per-category figures, a rate, and plain lines (behind, extra practice, a whole day missed)', () => {
+    const prev = { summary: { blocks: 6, done: 6 } };
+    const r = roadmapService.summarizeWeek(doneWeek, prev, { online: 75 });
+    expect(r.finished).toBe(true);
+    expect(r.rate).toBe(50);
+    expect(r.prevRate).toBe(100);
+    expect(r.mood).toBe('ok');
+    const writing = r.byCategory.find((c) => c.key === 'writing');
+    expect(writing).toMatchObject({ plannedBlocks: 3, doneBlocks: 1, doneMinutes: 30, practiced: 1 });
+    expect(r.byCategory.find((c) => c.key === 'speaking')).toMatchObject({ plannedBlocks: 0, practiced: 1 });
+    expect(r.activeDays).toBe(2);
+    expect(r.onlineMinutes).toBe(75);
+    const text = r.lines.join('\n');
+    expect(text).toMatch(/3\/6 buổi \(50%\)\./);
+    expect(text).toMatch(/Giảm 50 điểm %/);
+    expect(text).toMatch(/Hoàn thành trọn: Reading/);
+    expect(text).toMatch(/Writing lỡ nhiều nhất: 1\/3/);
+    expect(text).toMatch(/tự luyện thêm Speaking/);
+    expect(text).toMatch(/Thứ 4 bị lỡ trọn/);
+  });
+
+  test('a week still running is judged on the blocks due so far', () => {
+    const running = { ...doneWeek, today: '2026-12-01', summary: { ...doneWeek.summary, dueSoFar: 4, doneSoFar: 3 } };
+    const r = roadmapService.summarizeWeek(running, null);
+    expect(r.finished).toBe(false);
+    expect(r.rate).toBe(75);
+    expect(r.lines[0]).toMatch(/tính tới hôm nay/);
+  });
+
+  test('default review week: the week that ended, or this week on Sunday', () => {
+    expect(roadmapService.defaultReviewWeek('2026-12-08')).toBe('2026-11-30'); // Tue
+    expect(roadmapService.defaultReviewWeek('2026-12-13')).toBe('2026-12-07'); // Sun
+  });
+
+  test('GET /review: null before setup, a review after; a future week is a 400', async () => {
+    const s = await createStudent();
+    let res = await authed(request(app).get('/api/roadmap/review'), s);
+    expect(res.status).toBe(200);
+    expect(res.body.review).toBeNull();
+    const today = vnToday();
+    const dayKey = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][(new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7];
+    await authed(request(app).put('/api/roadmap'), s).send({ blocks: [{ day: dayKey, category: 'reading', minutes: 30 }] });
+    res = await authed(request(app).get('/api/roadmap/review').query({ week: today }), s);
+    expect(res.body.review.summary).toMatchObject({ blocks: 1, dueSoFar: 1, done: 0 });
+    expect(res.body.review.finished).toBe(false);
+    expect(res.body.review.byCategory).toHaveLength(6);
+    // the roadmap was made today: the week before has nothing to count
+    const before = await authed(request(app).get('/api/roadmap/review').query({ week: roadmapService.weekStartOf(today) === today ? new Date(Date.now() + VN - 7 * 864e5).toISOString().slice(0, 10) : roadmapService.weekStartOf(new Date(Date.now() + VN - 7 * 864e5).toISOString().slice(0, 10)) }), s);
+    expect(before.body.review.summary.blocks).toBe(0);
+    const future = roadmapService.weekStartOf(new Date(Date.now() + VN + 14 * 864e5).toISOString().slice(0, 10));
+    expect((await authed(request(app).get('/api/roadmap/review').query({ week: future }), s)).status).toBe(400);
+  });
+});
+
+describe('🗺️ Lộ trình mẫu của lớp + teacher views', () => {
+  const { createTeacher, createAdmin } = require('../factories/userFactory');
+  const { createClassGroup, enrollStudent } = require('../factories/classFactory');
+  const tpl = [
+    { day: 'mon', category: 'writing', minutes: 45, track: 'task2-course' },
+    { day: 'wed', category: 'vocabulary', minutes: 20, note: 'ôn sổ lớp' },
+  ];
+
+  test('teacher saves a template for their class; another teacher and students cannot', async () => {
+    const t = await createTeacher();
+    const other = await createTeacher();
+    const s = await createStudent();
+    const cls = await createClassGroup({ teacher: t });
+    const url = `/api/roadmap/class/${cls._id}/template`;
+
+    let res = await authed(request(app).put(url), t).send({ blocks: tpl, message: 'Cả lớp theo lịch này nhé' });
+    expect(res.status).toBe(200);
+    expect(res.body.template.blocks).toHaveLength(2);
+    expect(res.body.template.message).toBe('Cả lớp theo lịch này nhé');
+    expect(res.body.template.updatedAt).toBeTruthy();
+
+    expect((await authed(request(app).put(url), other).send({ blocks: tpl })).status).toBe(403);
+    expect((await authed(request(app).get(url), s)).status).toBe(403);
+    expect((await authed(request(app).put(url), t).send({ blocks: [{ day: 'mon', category: 'reading', minutes: 1 }] })).status).toBe(400);
+    expect((await authed(request(app).get(url), t)).body.template.blocks[0]).toMatchObject({ category: 'writing', track: 'task2-course' });
+  });
+
+  test('students of the class see it; saving from it records fromTemplate; the class roster shows progress', async () => {
+    const t = await createTeacher();
+    const s = await createStudent();
+    const outsider = await createStudent();
+    const cls = await createClassGroup({ teacher: t, name: 'IELTS 6.5 tối' });
+    await enrollStudent(cls, s);
+    await authed(request(app).put(`/api/roadmap/class/${cls._id}/template`), t).send({ blocks: tpl });
+
+    let res = await authed(request(app).get('/api/roadmap'), s);
+    expect(res.body.classTemplates).toHaveLength(1);
+    expect(res.body.classTemplates[0]).toMatchObject({ className: 'IELTS 6.5 tối', totalMinutes: 65 });
+    expect((await authed(request(app).get('/api/roadmap'), outsider)).body.classTemplates).toEqual([]);
+
+    res = await authed(request(app).put('/api/roadmap'), s).send({ blocks: res.body.classTemplates[0].blocks, fromClassId: String(cls._id) });
+    expect(res.body.roadmap.fromTemplate.classId).toBe(String(cls._id));
+    // a class the student is not in is ignored
+    res = await authed(request(app).put('/api/roadmap'), outsider).send({ blocks: tpl, fromClassId: String(cls._id) });
+    expect(res.body.roadmap.fromTemplate).toBeNull();
+
+    res = await authed(request(app).get(`/api/roadmap/class/${cls._id}/progress`), t);
+    expect(res.status).toBe(200);
+    expect(res.body.students).toHaveLength(1);
+    expect(res.body.students[0]).toMatchObject({ setupDone: true, fromTemplate: true, weeklyMinutes: 65 });
+    // counted from the day the roadmap was made (today): Mon–today's blocks only
+    const passedDays = (new Date(`${vnToday()}T00:00:00Z`).getUTCDay() + 6) % 7; // 0 = Mon
+    expect(res.body.students[0].summary.blocks).toBe((passedDays <= 0 ? 1 : 0) + (passedDays <= 2 ? 1 : 0));
+  });
+
+  test('admin/teacher read a student roadmap + review; a student cannot', async () => {
+    const admin = await createAdmin();
+    const s = await createStudent();
+    const dayKey = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][(new Date(`${vnToday()}T00:00:00Z`).getUTCDay() + 6) % 7];
+    await authed(request(app).put('/api/roadmap'), s).send({ blocks: [{ day: dayKey, category: 'grammar', minutes: 25 }] });
+    const res = await authed(request(app).get(`/api/admin/users/${s._id}/roadmap`), admin);
+    expect(res.status).toBe(200);
+    expect(res.body.roadmap.blocks).toHaveLength(1);
+    expect(res.body.week.days).toHaveLength(7);
+    expect(res.body.review.summary.blocks).toBe(1);
+    expect((await authed(request(app).get(`/api/admin/users/${s._id}/roadmap`), s)).status).toBe(403);
+    expect((await authed(request(app).get('/api/admin/users/000000000000000000000000/roadmap'), admin)).status).toBe(404);
+  });
+});
+
+describe('📊 review: a roadmap made mid-week', () => {
+  test('days before the roadmap existed are not counted, nor is the week before', () => {
+    const blk = (category, status) => ({ category, status, minutes: 30 });
+    const day = (d, date, blocks) => ({ day: d, date, blocks, practiced: {}, fixed: [] });
+    const mk = (weekStart, statuses) => ({
+      weekStart, weekEnd: roadmapService.weekStartOf(weekStart) === weekStart ? new Date(new Date(`${weekStart}T00:00:00Z`).getTime() + 6 * 864e5).toISOString().slice(0, 10) : weekStart,
+      today: '2026-12-08',
+      days: [day('mon', weekStart, [blk('reading', statuses[0])]), day('thu', new Date(new Date(`${weekStart}T00:00:00Z`).getTime() + 3 * 864e5).toISOString().slice(0, 10), [blk('writing', statuses[1])])],
+      summary: { blocks: 99, done: 0 },
+    });
+    // made on Thursday 2026-12-03: Monday's missed block is not the student's fault
+    const r = roadmapService.summarizeWeek(mk('2026-11-30', ['missed', 'done']), mk('2026-11-23', ['missed', 'missed']), { since: '2026-12-03' });
+    expect(r.summary).toMatchObject({ blocks: 1, done: 1, missed: 0 });
+    expect(r.rate).toBe(100);
+    expect(r.prevRate).toBeNull();
+    expect(r.lines.join('\n')).not.toMatch(/so với tuần trước/);
   });
 });

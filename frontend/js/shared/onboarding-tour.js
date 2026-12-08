@@ -154,11 +154,8 @@
       {
         icon: '🏫',
         title: 'Lớp học',
-        body: 'Bài tập giáo viên giao, hạn nộp và <b>đặt lịch thi Speaking</b> với giáo viên. Bài tập chưa làm cũng hiện trên trang chủ.',
-        resolve() {
-          const a = document.querySelector('.top-nav .nav-links a[href="/app/classroom"]');
-          return isVisible(a) ? a : null;
-        }
+        body: 'Bài tập giáo viên giao, hạn nộp và <b>đặt lịch thi Speaking</b> với giáo viên. Trong menu này còn có <b>Lộ trình của tôi</b> — lịch học tuần của riêng bạn, học xong buổi nào tự đánh dấu.',
+        resolve: () => navDropdown('app/classroom')
       },
       {
         icon: '📒',

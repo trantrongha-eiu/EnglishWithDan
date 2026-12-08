@@ -15,6 +15,7 @@ import { displayName, formatDur, formatLastSeen, formatDay, formatNumber, format
 import { PlanModal, RemindModal, EditUserModal } from './users/UserModals';
 import StudentTuitionModal from './tuition/StudentTuitionModal';
 import ParentsPanel from './users/ParentsPanel';
+import StudentRoadmapTab from './users/StudentRoadmapTab';
 
 // Chi tiết học sinh (redesigned 2026-09-25):
 //  - "Tổng quan" = GET /admin/users/:id/overview: goals, streak, classes,
@@ -265,6 +266,7 @@ function BadgesTab({ id }) {
 
 const TABS = [
   { key: 'overview', label: '📋 Tổng quan' },
+  { key: 'roadmap', label: '🗺️ Lộ trình' },
   { key: 'history', label: '🕓 Lịch sử làm bài' },
   { key: 'vocab', label: '📈 Từ vựng' },
   { key: 'online', label: '⏱️ Thời gian online' },
@@ -364,6 +366,7 @@ export default function StudentDetail() {
 
       {tab === 'overview' && <OverviewTab key={overviewKey} id={id} isAdmin={isAdmin} onOpenTuition={() => setModal('tuition')} />}
       {tab === 'overview' && isStudent && <ParentsPanel student={user} />}
+      {tab === 'roadmap' && <StudentRoadmapTab id={id} />}
       {tab === 'history' && <HistoryTab id={id} studentName={displayName(user)} />}
       {tab === 'vocab' && <VocabTab id={id} />}
       {tab === 'online' && <div className="panel" style={{ padding: 16 }}><OnlineTimePanel userId={id} /></div>}

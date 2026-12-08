@@ -233,8 +233,9 @@ function options() {
   return { categories: CATEGORIES.map((key) => ({ key, ...CATEGORY_META[key] })), tracks: TRACKS, days: DAYS, limits: LIMITS };
 }
 
-// Lays the timetable on the week starting `weekStart`
-async function buildWeek(user, doc, weekStart, auto) {
+// Lays the timetable on the week starting `weekStart`. `light` skips the
+// class vocab-daily block (class roster overviews, week-before comparisons).
+async function buildWeek(user, doc, weekStart, auto, { light = false } = {}) {
   const today = vnDate();
   const dates = DAYS.map((d, i) => ({ day: d, date: addDays(weekStart, i) }));
   const changes = new Map(((doc?.weeks || []).find((w) => w.weekStart === weekStart)?.changes || []).map((c) => [c.blockId, c]));
@@ -255,8 +256,8 @@ async function buildWeek(user, doc, weekStart, auto) {
   // block every day (it locks the skill pages until done — vocabDailyService)
   let vocabDaily = null;
   try {
-    const settings = await vocabDailyService.getSettings();
-    const state = await vocabDailyService.dailyState(user, settings);
+    const settings = light ? null : await vocabDailyService.getSettings();
+    const state = light ? { required: false } : await vocabDailyService.dailyState(user, settings);
     if (state.required) {
       const VocabDailySession = loadModel('VocabDailySession');
       const rows = await VocabDailySession.aggregate([
@@ -267,17 +268,20 @@ async function buildWeek(user, doc, weekStart, auto) {
     }
   } catch { /* the fixed block is a nicety — never fail the page */ }
 
+  const since = doc?.createdAt ? vnDate(new Date(doc.createdAt).getTime()) : null;
   const days = dates.map(({ day, date }) => {
     const left = { ...(activity[date] || {}) };
     const blocks = byDay[day].map((b) => {
       let autoDone = false;
       if (left[b.category] > 0) { autoDone = true; left[b.category] -= 1; }
       const done = b.manualDone != null ? b.manualDone : autoDone;
-      const status = done ? 'done' : (date < today ? 'missed' : 'todo');
+      // a day before the roadmap was made had no plan: never "missed"
+      const beforeStart = !!(since && date < since);
+      const status = done ? 'done' : (date < today && !beforeStart ? 'missed' : 'todo');
       const track = trackOf(b.category, b.track || doc?.tracks?.[b.category]);
       const rec = auto?.[b.category]?.action;
       return {
-        ...b, date, status, autoDone,
+        ...b, date, status, autoDone, beforeStart,
         trackLabel: track?.label || null,
         // the default "luyện đề" track goes straight to the weakest type when
         // a recommendation knows it; a course / page track opens that page
@@ -299,7 +303,7 @@ async function buildWeek(user, doc, weekStart, auto) {
     return { day, date, isToday: date === today, isPast: date < today, plannedMinutes: planned, blocks, fixed, practiced: activity[date] || {} };
   });
 
-  const all = days.flatMap((d) => d.blocks);
+  const all = days.flatMap((d) => d.blocks).filter((b) => !b.beforeStart);
   const due = all.filter((b) => b.date <= today);
   return {
     weekStart, weekEnd: addDays(weekStart, 6), today,
@@ -323,18 +327,262 @@ async function getRoadmap(user, { week } = {}) {
     StudyRoadmap.findOne({ userId: user._id }).lean(),
     goalService.getGoal(user._id),
   ]);
-  const auto = await autoPriorities(user._id, goal.targetBand);
+  const [auto, classTemplates] = await Promise.all([
+    autoPriorities(user._id, goal.targetBand),
+    classTemplatesFor(user._id),
+  ]);
   const weekView = await buildWeek(user, doc, weekStart, auto);
   return {
-    roadmap: {
-      setupDone: !!doc?.setupDone,
-      weights: Object.fromEntries(CATEGORIES.map((k) => [k, doc?.weights?.[k] ?? null])),
-      tracks: Object.fromEntries(CATEGORIES.map((k) => [k, doc?.tracks?.[k] || null])),
-      blocks: (doc?.blocks || []).map(publicBlock),
-      updatedAt: doc?.updatedAt || null,
-    },
-    goal, auto, week: weekView, options: options(),
+    roadmap: publicRoadmap(doc),
+    goal, auto, week: weekView, options: options(), classTemplates,
   };
+}
+
+function publicRoadmap(doc) {
+  return {
+    setupDone: !!doc?.setupDone,
+    weights: Object.fromEntries(CATEGORIES.map((k) => [k, doc?.weights?.[k] ?? null])),
+    tracks: Object.fromEntries(CATEGORIES.map((k) => [k, doc?.tracks?.[k] || null])),
+    blocks: (doc?.blocks || []).map(publicBlock),
+    fromTemplate: doc?.fromTemplate?.classId
+      ? { classId: String(doc.fromTemplate.classId), appliedAt: doc.fromTemplate.appliedAt || null }
+      : null,
+    updatedAt: doc?.updatedAt || null,
+  };
+}
+
+// ── Lộ trình mẫu của lớp (ClassGroup.roadmapTemplate) ─────────────────
+
+// The templates of the active classes this student is in (not dropped)
+async function classTemplatesFor(userId) {
+  const ClassEnrollment = loadModel('ClassEnrollment');
+  const ClassGroup = loadModel('ClassGroup');
+  if (!ClassEnrollment || !ClassGroup) return [];
+  const enrolls = await ClassEnrollment.find({ studentId: userId, removedAt: null, status: { $ne: 'dropped' } })
+    .select('classId').lean();
+  if (!enrolls.length) return [];
+  const classes = await ClassGroup.find({
+    _id: { $in: enrolls.map((e) => e.classId) }, status: 'active', 'roadmapTemplate.blocks.0': { $exists: true },
+  }).select('name roadmapTemplate teacherId').populate('teacherId', 'firstName lastName username').lean();
+  return classes.map((c) => {
+    const t = c.teacherId;
+    const teacher = t ? ([t.firstName, t.lastName].filter(Boolean).join(' ').trim() || t.username || '') : '';
+    return {
+      classId: String(c._id), className: c.name, teacher,
+      message: c.roadmapTemplate.message || '',
+      updatedAt: c.roadmapTemplate.updatedAt || null,
+      blocks: c.roadmapTemplate.blocks.map(publicBlock),
+      totalMinutes: c.roadmapTemplate.blocks.reduce((s, b) => s + b.minutes, 0),
+    };
+  });
+}
+
+function getClassTemplate(cls) {
+  const t = cls.roadmapTemplate || {};
+  return {
+    template: {
+      blocks: (t.blocks || []).map(publicBlock),
+      message: t.message || '',
+      updatedAt: t.updatedAt || null,
+    },
+    options: options(),
+  };
+}
+
+// Teacher saves (or clears, with blocks: []) the class template
+async function saveClassTemplate(cls, staff, { blocks, message } = {}) {
+  const clean = cleanBlocks(blocks ?? []);
+  const msg = String(message ?? '').trim();
+  if (msg.length > 300) throw badInput('Lời nhắn tối đa 300 ký tự');
+  cls.roadmapTemplate = { blocks: clean, message: msg, updatedAt: new Date(), updatedBy: staff._id };
+  await cls.save();
+  return getClassTemplate(cls);
+}
+
+// Each student of the class: roadmap set up? from the template? this week
+const ROSTER_CONCURRENCY = 5;
+async function classProgress(cls) {
+  const ClassEnrollment = loadModel('ClassEnrollment');
+  const enrolls = await ClassEnrollment.find({ classId: cls._id, removedAt: null })
+    .populate('studentId', 'firstName lastName username avatar role')
+    .select('studentId status').lean();
+  const students = enrolls.map((e) => e.studentId).filter((u) => u && u.role === 'student');
+  const docs = await StudyRoadmap.find({ userId: { $in: students.map((u) => u._id) } }).lean();
+  const byUser = new Map(docs.map((d) => [String(d.userId), d]));
+  const weekStart = weekStartOf();
+  const rows = new Array(students.length);
+  let next = 0;
+  async function worker() {
+    while (next < students.length) {
+      const i = next++;
+      const u = students[i];
+      const doc = byUser.get(String(u._id));
+      const row = {
+        studentId: String(u._id), username: u.username,
+        name: [u.firstName, u.lastName].filter(Boolean).join(' ').trim() || u.username,
+        setupDone: !!doc?.setupDone,
+        fromTemplate: !!(doc?.fromTemplate?.classId && String(doc.fromTemplate.classId) === String(cls._id)),
+        weeklyMinutes: (doc?.blocks || []).reduce((s, b) => s + b.minutes, 0),
+        updatedAt: doc?.updatedAt || null,
+        summary: null,
+      };
+      if (doc?.setupDone) {
+        const since = doc.createdAt ? vnDate(new Date(doc.createdAt).getTime()) : null;
+        row.summary = weekFrom(await buildWeek(u, doc, weekStart, null, { light: true }), since).summary;
+      }
+      rows[i] = row;
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(ROSTER_CONCURRENCY, students.length) }, worker));
+  return { weekStart, weekEnd: addDays(weekStart, 6), students: rows };
+}
+
+// ── 📊 Tổng kết tuần ────────────────────────────────────────────────────
+
+const DAY_NAME = { mon: 'Thứ 2', tue: 'Thứ 3', wed: 'Thứ 4', thu: 'Thứ 5', fri: 'Thứ 6', sat: 'Thứ 7', sun: 'Chủ nhật' };
+
+// The week a review is about by default: this week on Sunday (it is
+// ending), otherwise the week that just ended
+function defaultReviewWeek(today = vnDate()) {
+  const ws = weekStartOf(today);
+  return new Date(`${today}T00:00:00Z`).getUTCDay() === 0 ? ws : addDays(ws, -7);
+}
+
+async function onlineMinutes(userId, fromDate, toDate) {
+  const OnlineSession = loadModel('OnlineSession');
+  if (!OnlineSession) return 0;
+  const [r] = await OnlineSession.aggregate([
+    { $match: { userId: new mongoose.Types.ObjectId(String(userId)), day: { $gte: fromDate, $lte: toDate } } },
+    { $group: { _id: null, s: { $sum: '$activeSeconds' } } },
+  ]).catch(() => []);
+  return Math.round((r?.s || 0) / 60);
+}
+
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+// A built week with only the blocks dated from `since` on (the day the
+// roadmap was made: the days before it had no plan to keep), and its
+// summary recounted in buildWeek's shape
+function weekFrom(week, since) {
+  const days = week.days.map((d) => ({
+    ...d,
+    blocks: d.blocks.map((b) => ({ ...b, date: b.date || d.date })).filter((b) => !since || b.date >= since),
+  }));
+  const all = days.flatMap((d) => d.blocks);
+  const done = all.filter((b) => b.status === 'done');
+  const due = all.filter((b) => b.date <= week.today);
+  return {
+    ...week, days,
+    summary: {
+      blocks: all.length, done: done.length,
+      dueSoFar: due.length, doneSoFar: due.filter((b) => b.status === 'done').length,
+      missed: all.filter((b) => b.status === 'missed').length,
+      plannedMinutes: all.reduce((t, b) => t + b.minutes, 0),
+      doneMinutes: done.reduce((t, b) => t + b.minutes, 0),
+    },
+  };
+}
+
+// Pure: the review's figures + plain-language lines from two built weeks
+function summarizeWeek(rawWeek, rawPrev, { online = 0, prevOnline = 0, since = null } = {}) {
+  const week = weekFrom(rawWeek, since);
+  const prevWeek = rawPrev ? (rawPrev.days ? weekFrom(rawPrev, since) : rawPrev) : null;
+  const blocks = week.days.flatMap((d) => d.blocks);
+  const byCategory = CATEGORIES.map((key) => {
+    const mine = blocks.filter((b) => b.category === key);
+    const done = mine.filter((b) => b.status === 'done');
+    return {
+      key, ...CATEGORY_META[key],
+      plannedBlocks: mine.length, doneBlocks: done.length,
+      plannedMinutes: mine.reduce((s, b) => s + b.minutes, 0),
+      doneMinutes: done.reduce((s, b) => s + b.minutes, 0),
+      practiced: week.days.reduce((s, d) => s + (d.practiced?.[key] || 0), 0),
+      daysPracticed: week.days.filter((d) => (d.practiced?.[key] || 0) > 0).length,
+    };
+  });
+  // a week still running is judged on the blocks due so far
+  const finished = week.today > week.weekEnd;
+  const s0 = week.summary;
+  const s = finished ? s0 : { ...s0, blocks: s0.dueSoFar, done: s0.doneSoFar };
+  const soFar = finished ? '' : ' tính tới hôm nay';
+  const rate = pct(s.done, s.blocks);
+  const prevRate = prevWeek?.summary.blocks ? pct(prevWeek.summary.done, prevWeek.summary.blocks) : null;
+  const fixed = week.days.flatMap((d) => d.fixed || []).filter((f) => f.status !== 'todo');
+  const vocabDaily = fixed.length ? { done: fixed.filter((f) => f.status === 'done').length, due: fixed.length } : null;
+  const activeDays = week.days.filter((d) => Object.values(d.practiced || {}).some((n) => n > 0)).length;
+
+  const lines = [];
+  let mood = 'none';
+  if (s.blocks) {
+    if (rate >= 90) { mood = 'great'; lines.push(`🏆 Xuất sắc! Bạn hoàn thành ${s.done}/${s.blocks} buổi (${rate}%)${soFar}.`); }
+    else if (rate >= 70) { mood = 'good'; lines.push(`👏 Tốt lắm — ${s.done}/${s.blocks} buổi (${rate}%)${soFar}. Chỉ còn chút nữa là trọn tuần.`); }
+    else if (rate >= 40) { mood = 'ok'; lines.push(`💪 Bạn làm được ${s.done}/${s.blocks} buổi (${rate}%)${soFar}. Tuần tới cố gắng đều hơn nhé.`); }
+    else { mood = 'low'; lines.push(`🌱 Mới xong ${s.done}/${s.blocks} buổi (${rate}%)${soFar}. Lịch có thể đang quá dày — thử bớt số phút mỗi buổi cho vừa sức.`); }
+  } else if (activeDays) {
+    lines.push(`Bạn luyện tập ${activeDays} ngày trong tuần, nhưng lịch tuần này chưa có buổi nào.`);
+  }
+  if (prevRate != null && s.blocks) {
+    const diff = rate - prevRate;
+    if (diff >= 10) lines.push(`📈 Tăng ${diff} điểm % so với tuần trước (${prevRate}%).`);
+    else if (diff <= -10) lines.push(`📉 Giảm ${-diff} điểm % so với tuần trước (${prevRate}%).`);
+  }
+  const planned = byCategory.filter((c) => c.plannedBlocks > 0);
+  const best = planned.filter((c) => c.doneBlocks === c.plannedBlocks).map((c) => c.label);
+  if (best.length && best.length < planned.length) lines.push(`✅ Hoàn thành trọn: ${best.join(', ')}.`);
+  const behind = planned
+    .filter((c) => c.doneBlocks < c.plannedBlocks)
+    .sort((a, b) => (b.plannedBlocks - b.doneBlocks) - (a.plannedBlocks - a.doneBlocks));
+  if (behind.length && s.blocks && rate < 90) {
+    const c = behind[0];
+    lines.push(`⚠️ ${c.label} lỡ nhiều nhất: ${c.doneBlocks}/${c.plannedBlocks} buổi — ưu tiên mục này đầu tuần tới.`);
+  }
+  const extra = byCategory.filter((c) => !c.plannedBlocks && c.practiced > 0).map((c) => c.label);
+  if (extra.length) lines.push(`➕ Bạn còn tự luyện thêm ${extra.join(', ')} ngoài lịch — tuyệt!`);
+  const missedByDay = week.days
+    .map((d) => ({ day: d.day, n: d.blocks.filter((b) => b.status === 'missed').length, total: d.blocks.length }))
+    .filter((d) => d.total >= 2 && d.n === d.total);
+  if (missedByDay.length === 1) lines.push(`📅 ${DAY_NAME[missedByDay[0].day]} bị lỡ trọn cả ngày — nếu hôm đó bận, hãy dời buổi học sang ngày khác trong lịch.`);
+  if (vocabDaily && vocabDaily.done < vocabDaily.due) lines.push(`📚 Từ vựng bắt buộc của lớp: xong ${vocabDaily.done}/${vocabDaily.due} ngày.`);
+
+  return {
+    weekStart: week.weekStart, weekEnd: week.weekEnd,
+    finished,
+    mood, rate, prevRate,
+    summary: s0,
+    byCategory,
+    activeDays,
+    onlineMinutes: online, prevOnlineMinutes: prevOnline,
+    vocabDaily,
+    lines,
+  };
+}
+
+async function weekReview(user, { week } = {}) {
+  const weekStart = isDateStr(week) ? weekStartOf(week) : defaultReviewWeek();
+  if (weekStart > vnDate()) throw badInput('Tuần này chưa bắt đầu');
+  const doc = await StudyRoadmap.findOne({ userId: user._id }).lean();
+  if (!doc?.setupDone) return { review: null };
+  const prevStart = addDays(weekStart, -7);
+  const [w, prev, online, prevOnline] = await Promise.all([
+    buildWeek(user, doc, weekStart, null),
+    buildWeek(user, doc, prevStart, null, { light: true }),
+    onlineMinutes(user._id, weekStart, addDays(weekStart, 6)),
+    onlineMinutes(user._id, prevStart, addDays(prevStart, 6)),
+  ]);
+  const since = doc.createdAt ? vnDate(new Date(doc.createdAt).getTime()) : null;
+  return { review: summarizeWeek(w, prev, { online, prevOnline, since }) };
+}
+
+// Teacher view (admin Chi tiết học sinh › Lộ trình): the student's roadmap
+// for one week + that week's review, read-only
+async function staffView(userId, { week } = {}) {
+  const User = loadModel('User');
+  const user = await User.findById(userId).select('_id role className targetBand').lean();
+  if (!user) return null;
+  const data = await getRoadmap(user, { week });
+  const reviewWeek = data.week.weekStart <= vnDate() ? data.week.weekStart : null;
+  const review = reviewWeek && data.roadmap.setupDone ? (await weekReview(user, { week: reviewWeek })).review : null;
+  return { ...data, review };
 }
 
 // Today's blocks only — the home card and the once-a-day popup
@@ -422,6 +670,14 @@ async function save(user, body = {}) {
   if (body.weights !== undefined) set.weights = cleanWeights(body.weights);
   if (body.tracks !== undefined) set.tracks = cleanTracks(body.tracks);
   if (body.blocks !== undefined) set.blocks = cleanBlocks(body.blocks);
+  // saved from the class's lộ trình mẫu: remembered so the page stops
+  // offering it until the teacher changes it (only a class the student is in)
+  if (body.fromClassId) {
+    const mine = await classTemplatesFor(user._id);
+    if (mine.some((t) => t.classId === String(body.fromClassId))) {
+      set.fromTemplate = { classId: body.fromClassId, appliedAt: new Date() };
+    }
+  }
   await StudyRoadmap.updateOne({ userId: user._id }, { $set: set, $setOnInsert: { userId: user._id } }, { upsert: true });
   return getRoadmap(user, { week: body.week });
 }
@@ -467,5 +723,6 @@ async function reset(user) {
 
 module.exports = {
   getRoadmap, getToday, suggest, save, changeWeek, reset,
-  buildBlocks, effectiveWeights, activityByDay, weekStartOf, grammarPriority,
+  weekReview, staffView, getClassTemplate, saveClassTemplate, classProgress, classTemplatesFor,
+  buildBlocks, effectiveWeights, activityByDay, weekStartOf, grammarPriority, summarizeWeek, defaultReviewWeek,
 };

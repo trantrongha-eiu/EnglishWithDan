@@ -14,6 +14,7 @@ const mongoose = require('mongoose');
 const auth = require('../../middleware/auth');
 const { teacherOnly, effectiveStreak } = require('./_shared');
 const { userActivitySummary } = require('../../services/adminActivityService');
+const roadmapService = require('../../services/roadmapService');
 
 const User = require('../../models/User');
 const ClassEnrollment = require('../../models/ClassEnrollment');
@@ -147,6 +148,25 @@ router.get('/users/:id/overview', auth, teacherOnly, async (req, res) => {
   } catch (err) {
     console.error('[Admin student overview]', err);
     res.status(500).json({ success: false, message: 'Không tải được hồ sơ học tập' });
+  }
+});
+
+
+// GET /api/admin/users/:id/roadmap?week=YYYY-MM-DD — 🗺️ the student's own
+// Lộ trình (Chi tiết học sinh › Lộ trình): settings, that week's blocks with
+// done / missed, and the 📊 review of that week. Read-only for staff.
+router.get('/users/:id/roadmap', auth, teacherOnly, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'ID học sinh không hợp lệ' });
+    }
+    const data = await roadmapService.staffView(req.params.id, { week: req.query.week });
+    if (!data) return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
+    res.json({ success: true, ...data });
+  } catch (err) {
+    if (err.status === 400) return res.status(400).json({ success: false, message: err.message });
+    console.error('[Admin] student roadmap error:', err);
+    res.status(500).json({ success: false, message: 'Không tải được lộ trình' });
   }
 });
 

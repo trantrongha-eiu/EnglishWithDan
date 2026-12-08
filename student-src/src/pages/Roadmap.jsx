@@ -4,10 +4,12 @@ import { hasPremiumAccess } from '../utils/plan';
 import { openUpgrade, siteConfirm, useLeaveWarning } from '../utils/shell';
 import { useToast } from '../contexts/ToastContext';
 import { readHomeworkCache, writeHomeworkCache } from '../utils/homework';
-import { addDays, fmtDM, homeworkForWeek, minutesLabel } from '../utils/roadmap';
+import { addDays, fmtDM, freshTemplates, homeworkForWeek, minutesLabel, newBlockId } from '../utils/roadmap';
 import GoalForm from './roadmap/GoalForm';
 import Priorities from './roadmap/Priorities';
 import { WeekEdit, WeekView } from './roadmap/WeekGrid';
+import WeekReview from './roadmap/WeekReview';
+import ClassTemplates from './roadmap/ClassTemplates';
 
 // 🗺️ Lộ trình của tôi — /app/lo-trinh (2026-12-08). The student's own week:
 //   setup  goal + free days → priorities per category → suggested timetable
@@ -16,6 +18,8 @@ import { WeekEdit, WeekView } from './roadmap/WeekGrid';
 //   edit   the repeating timetable: change, add, delete, drag between days
 // Replaced Hồ sơ › Mục tiêu (its goal form, "Kế hoạch tuần này", AI plan)
 // and the read-only weekly-plan popup. Data: GET/PUT/PATCH /api/roadmap.
+// v2 (2026-12-08): 📌 the class's lộ trình mẫu (copy into the editor) and
+// 📊 Tổng kết tuần (GET /api/roadmap/review).
 
 const SLOW = { timeout: 90000 };
 const json = (method, body) => ({ ...SLOW, method, body: JSON.stringify(body) });
@@ -31,7 +35,7 @@ function AiCard({ hasTarget }) {
   };
   const paragraphs = (state.text || '').split(/\n\n+/).filter((p) => p.trim());
   return (
-    <details className="rm-card rm-panel" onToggle={(e) => { if (e.currentTarget.open && !state.open && premium && hasTarget) load(false); }}>
+    <details className="rm-card rm-panel rm-ai" onToggle={(e) => { if (e.currentTarget.open && !state.open && premium && hasTarget) load(false); }}>
       <summary><span>🤖 Nhận xét lộ trình từ AI</span></summary>
       {!premium && (
         <p className="rm-muted">Nhận xét AI dành cho tài khoản Premium.{' '}
@@ -124,6 +128,7 @@ export default function Roadmap() {
   if (!data) return <div className="rm-page"><div className="rm-card rm-empty">Đang tải lộ trình…</div></div>;
 
   const { roadmap, goal, auto, options } = data;
+  const classTemplates = data.classTemplates || [];
   const thisWeek = data.week;
   const isCurrentWeek = thisWeek.today >= thisWeek.weekStart && thisWeek.today <= thisWeek.weekEnd;
 
@@ -133,6 +138,7 @@ export default function Roadmap() {
       weights: extra.weights || roadmap.weights,
       tracks: extra.tracks || roadmap.tracks,
       fresh: !!extra.fresh,
+      fromClassId: extra.fromClassId || null,
     });
     setMode('edit');
     setPanel(null);
@@ -160,6 +166,7 @@ export default function Roadmap() {
       const d = await apiFetch('/roadmap', json('PUT', {
         blocks: draft.blocks.map((b) => ({ ...b, minutes: Number(b.minutes) })),
         weights: draft.weights, tracks: draft.tracks, week: week || undefined,
+        fromClassId: draft.fromClassId || undefined,
       }));
       setData(d);
       setMode('view');
@@ -198,6 +205,17 @@ export default function Roadmap() {
     } finally {
       setBusy(false);
     }
+  }
+
+  // 📌 copy the class template into the editor (saved only on 💾)
+  function applyTemplate(t) {
+    const go = () => startEdit(t.blocks.map((b) => ({ ...b, id: newBlockId() })), {
+      fresh: true, fromClassId: t.classId,
+      weights: draft?.weights, tracks: draft?.tracks,
+    });
+    const hasOwn = editing ? draft.blocks.length > 0 : roadmap.blocks.length > 0;
+    if (hasOwn) siteConfirm('Dùng lịch mẫu của lớp?', `Lịch đang có sẽ được thay bằng lịch mẫu của lớp ${t.className} (bạn xem và chỉnh trước khi lưu).`, 'Dùng lịch mẫu', go);
+    else go();
   }
 
   function cancelEdit() {
@@ -240,6 +258,13 @@ export default function Roadmap() {
         </div>
         <GoalChips goal={goal} />
       </div>
+
+      {setup && classTemplates.length > 0 && (
+        <>
+          <p className="rm-muted rm-tpl-intro">Giáo viên đã soạn sẵn lịch học cho lớp — dùng luôn (vẫn chỉnh được), hoặc tự lập lịch theo mục tiêu ở dưới.</p>
+          <ClassTemplates templates={classTemplates} options={options} onUse={applyTemplate} busy={busy} />
+        </>
+      )}
 
       {setup && (
         <div className="rm-card rm-setup">
@@ -284,6 +309,9 @@ export default function Roadmap() {
             <button type="button" className="rm-btn rm-btn-primary" onClick={saveDraft} disabled={busy}>{busy ? 'Đang lưu…' : '💾 Lưu lộ trình'}</button>
             <button type="button" className="rm-btn" onClick={() => suggest(draft.weights, draft.tracks)} disabled={busy || !goalReady}
               title={goalReady ? 'Xếp lại từ mục tiêu + ưu tiên' : 'Đặt mục tiêu trước'}>✨ Gợi ý lại</button>
+            {classTemplates.map((t) => (
+              <button key={t.classId} type="button" className="rm-btn" onClick={() => applyTemplate(t)} disabled={busy}>📌 Lịch mẫu lớp {t.className}</button>
+            ))}
             <button type="button" className="rm-btn" onClick={cancelEdit} disabled={busy}>Huỷ</button>
             {roadmap.setupDone && <button type="button" className="rm-btn is-danger" onClick={resetAll} disabled={busy}>Lập lại từ đầu</button>}
           </div>
@@ -297,6 +325,8 @@ export default function Roadmap() {
 
       {!setup && !editing && (
         <>
+          <ClassTemplates templates={freshTemplates(classTemplates, roadmap)} options={options} onUse={applyTemplate} busy={busy} dismissible compact />
+
           <div className="rm-card rm-weekbar">
             <div className="rm-weeknav">
               <button type="button" className="rm-btn" aria-label="Tuần trước" onClick={() => setWeek(addDays(thisWeek.weekStart, -7))}>‹</button>
@@ -341,6 +371,11 @@ export default function Roadmap() {
                 );
               })}
             </div>
+          )}
+
+          {thisWeek.weekStart <= thisWeek.today && (
+            <WeekReview week={isCurrentWeek ? null : thisWeek.weekStart} isCurrentWeek={isCurrentWeek}
+              refreshKey={`${thisWeek.summary.done}-${thisWeek.summary.blocks}`} />
           )}
 
           <AiCard hasTarget={goal?.targetBand != null} />
