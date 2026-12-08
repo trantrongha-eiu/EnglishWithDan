@@ -813,6 +813,28 @@ function restoreHighlights(el) {
         '<span>' + cfg.paywallBlurb + '</span></div>' +
         '<button onclick="if(window.openUpgradeModal)window.openUpgradeModal()">Nâng cấp Premium</button></div>';
     }
+    // 📅 Học từ vựng bắt buộc: the server refuses to open a lesson while
+    // today's vocab session is owed (403 VOCAB_DAILY_REQUIRED —
+    // middleware/requireDailyVocab.js). VocabGate covers the page on entry,
+    // but "Chỉ xem lại bài đã làm" — or session 2 falling due while the page
+    // is open — still lands here; this used to show only "Lỗi tải buổi học",
+    // which read as a broken homework link.
+    function renderVocabLock(msg) {
+      state.view = 'vocablock';
+      app.dataset.view = 'vocablock';
+      app.innerHTML =
+        '<div class="vgate"><section class="vgate-card">' +
+        '<div class="vgate-icon">🔒</div>' +
+        '<h1>Học từ vựng trước đã nhé!</h1>' +
+        '<p>' + esc(msg || 'Hoàn thành phiên học từ vựng hôm nay để mở buổi học này.') + '</p>' +
+        '<a class="btn btn-primary vgate-go" href="/app/vocab-daily?go=1"><i class="fas fa-play"></i> Học từ vựng ngay</a>' +
+        '<div><button type="button" class="vgate-peek" id="cx-vlock-back">← Về mục lục khóa học</button></div>' +
+        '</section></div>';
+      var back = document.getElementById('cx-vlock-back');
+      if (back) back.addEventListener('click', goOverview);
+      renderSide();
+      window.scrollTo(0, 0);
+    }
     // The lesson a student should open next: the first open lesson that
     // isn't finished, in course order (null when everything open is done).
     function nextLesson(d) {
@@ -1032,7 +1054,9 @@ function restoreHighlights(el) {
           return;
         }
         if (errCode === 'LESSON_LOCKED') { goOverview(); openTestCodeModal(code, 'locked'); return; }
-        toast('Lỗi tải buổi học', 'error'); goOverview();
+        if (errCode === 'VOCAB_DAILY_REQUIRED') { renderVocabLock(e.message); return; }
+        // the server's own reason (e.g. "Không tìm thấy buổi học") beats a bare "Lỗi"
+        toast(e && e.status && e.message ? e.message : 'Lỗi tải buổi học', 'error'); goOverview();
       }
     }
     function goOverview() {
