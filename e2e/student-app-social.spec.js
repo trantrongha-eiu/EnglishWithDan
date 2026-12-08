@@ -422,8 +422,6 @@ async function open(page, url, state = makeState()) {
     }
     if (p === '/goals') { state.goalCalls = (state.goalCalls || 0) + 1; return json({ success: true, goal: state.goal }); }
     if (p === '/goals/ai-plan') { state.aiCalls = (state.aiCalls || 0) + 1; return json({ success: true, aiPlan: 'Tuần đầu ôn từ vựng.\n\nTuần sau luyện đề.' }); }
-    if (p === '/learning/today') return json({ success: true, hasGoal: true, hasPlan: true, isStudyDay: true, totalMinutes: 30, sessions: [{ category: 'reading', minutes: 30, reason: 'Điểm yếu nhất', action: 'Luyện Reading', practiceUrl: '/app/reading' }] });
-    if (p === '/study-plan/current') return json({ success: true, hasPlan: true, weekStart: '2026-11-16', weekEnd: '2026-11-22', totalMinutes: 60, scheduledMinutes: 30, allocation: [{ category: 'reading', minutes: 30 }], sessions: [{ day: 'mon', date: '2026-11-16', totalMinutes: 30, items: [{ category: 'reading', reason: 'Điểm yếu', minutes: 30 }] }] });
     if (p === '/shop/gift-recipients') return json({ success: true, users: [{ _id: 'u9', name: 'Giang', username: 'giang' }] });
     if (p === '/shop/feed') return json({ success: true, feed: [], announce: [] });
     if (p === '/shop/pet') return json({ success: true, pet: null, activePet: state.activePet || '' });
@@ -1639,7 +1637,7 @@ test.describe('inside the React app', () => {
     ['/inbox.html', '/app/inbox'], ['/inbox.html?msg=m7', '/app/inbox?msg=m7'],
     ['/profile.html', '/app/profile'], ['/profile.html#inventory', '/app/profile?tab=inventory'],
     ['/profile.html#plan', '/app/profile?focus=plan'],
-    ['/tuition.html', '/app/tuition'], ['/goal.html', '/app/profile?tab=goal'],
+    ['/tuition.html', '/app/tuition'], ['/goal.html', '/app/lo-trinh'],
     ['/essential-grammar.html?lesson=passive', '/app/essential-grammar?lesson=passive'], ['/essential-grammar/passive', '/app/essential-grammar?lesson=passive'],
     ['/review-history.html', '/app/review-history'], ['/review-history.html?view=mock', '/app/review-history?view=mock'],
     ['/dictation.html?sectionId=s1', '/app/dictation?sectionId=s1'], ['/dictation/s1', '/app/dictation?sectionId=s1'],
@@ -2363,72 +2361,12 @@ test.describe('inside the React app', () => {
     await expect(page.locator('.nav-dropdown > a[href="/app/listening"]')).not.toHaveClass(/active/);
   });
 
-  test('goal tab: nothing loads until it opens; saving sends the recorded requests', async ({ page }) => {
-    const state = makeState();
-    const { log } = await open(page, '/app/profile', state);
-    await PAGES.profile.ready(page);
-    expect(state.aiCalls || 0).toBe(0);
-    await page.locator('.tab-btn[data-tab="goal"]').click();
-    await expect(page).toHaveURL(`${BASE}/app/profile?tab=goal`);
-    await expect(page.locator('#f-target')).toHaveValue('8');
-    await expect(page.locator('#f-target option:checked')).toContainText('8.0');
-    await expect(page.locator('#ai-plan-content p')).toHaveCount(2);
-    await expect(page.locator('.today-start-btn')).toHaveAttribute('href', '/app/reading');
-    await expect(page.locator('#plan-content .goal-hint.warn')).toContainText('30/60');
-    await expect(page.locator('#summary-stats .goal-stat')).toHaveCount(6);
-    await expect(page.locator('#schedule-hint')).toContainText('2 ngày × 60 phút = 120 phút/tuần');
-    if (SHOTS) {
-      await page.screenshot({ path: path.join(SHOTS, 'goal-tab.png'), fullPage: true });
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.screenshot({ path: path.join(SHOTS, 'goal-tab-phone.png'), fullPage: true });
-      await page.setViewportSize({ width: 1280, height: 900 });
-    }
-
-    await page.locator('.goal-day-chip[data-day="fri"]').click();
-    await page.locator('.goal-day-chip[data-day="mon"]').click();
-    await page.selectOption('#f-target', '7');
-    await page.fill('#f-weekly', '90');
-    await page.click('#goal-save-btn');
-    await expect(page.locator('#goal-msg')).toHaveText('Đã lưu!');
-    await expect(page.locator('#targetBandDisplay')).toHaveText('7');
-    await expect.poll(() => state.aiCalls).toBe(2);
-    expect(log).toHaveLength(1);
-
-    expectRecordedRequests('student-app-social', 'goal tab save', log);
-  });
-
-  test('goal tab: a draft survives other tabs; a saved change elsewhere shows up', async ({ page }) => {
-    const state = makeState();
-    await open(page, '/app/profile?tab=goal', state);
-    await expect(page.locator('#f-target')).toHaveValue('8');
-    await page.fill('#f-session', '45');
-    await page.locator('.tab-btn[data-tab="edit"]').click();
-    await page.locator('.tab-btn[data-tab="goal"]').click();
-    await expect(page.locator('#f-session')).toHaveValue('45');
-    await page.click('#goal-save-btn');
-    await expect(page.locator('#goal-msg')).toHaveText('Đã lưu!');
-    state.goal.targetBand = 6.5;
-    await page.locator('.tab-btn[data-tab="edit"]').click();
-    await page.locator('.tab-btn[data-tab="goal"]').click();
-    await expect(page.locator('#f-target')).toHaveValue('6.5');
-  });
-
-  test('goal tab: a target is required; without Premium it asks to upgrade', async ({ page }) => {
-    const state = makeState();
-    state.goal = { hasGoal: false };
-    await open(page, '/app/profile?tab=goal', state);
-    await expect(page.locator('#ai-plan-card')).toHaveCount(0);
-    await page.waitForFunction(() => document.querySelector('#today-content .today-start-btn'));
-    await page.click('#goal-save-btn');
-    await expect(page.locator('#goal-msg')).toContainText('Hãy chọn band mục tiêu');
-
-    const free = makeState();
-    free.user = { ...USER, plan: 'free', createdAt: daysAgo(30) };
-    await page.context().clearCookies();
-    const other = await page.context().newPage();
-    await open(other, '/app/profile?tab=goal', free);
-    await expect(other.locator('#tab-goal')).toContainText('Nâng cấp Premium');
-    expect(free.goalCalls || 0).toBe(0);
+  test('Hồ sơ › Mục tiêu moved to 🗺️ Lộ trình: the old tab link forwards there', async ({ page }) => {
+    await open(page, '/app/profile?tab=goal');
+    await page.waitForURL(`${BASE}/app/lo-trinh`);
+    await page.goto(`${BASE}/app/profile`);
+    await expect(page.locator('.tab-btn[data-tab="edit"]')).toBeVisible();
+    await expect(page.locator('.tab-btn[data-tab="goal"]')).toHaveCount(0);
   });
 
   test('grammar: finishing a lesson scores it, saves it and offers a retry', async ({ page }) => {

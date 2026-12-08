@@ -1540,6 +1540,10 @@
         { href: 'app/affiliate',        icon: 'fa-bullhorn',     label: 'Giới thiệu bạn bè' },
       ]
     },
+    // 🗺️ The student's own weekly timetable over the 4 skills + vocab +
+    // grammar (2026-12-08) — the one "hôm nay học gì" page; replaced
+    // Hồ sơ › Mục tiêu and the read-only weekly-plan popup.
+    { href: 'app/lo-trinh', icon: 'fa-route', label: 'Lộ trình' },
     // The student's own class page: schedule, attendance, homework, Speaking
     // exam booking (or how to contact the teacher when not in a class yet).
     { href: 'app/classroom', icon: 'fa-chalkboard-user', label: 'Lớp học' },
@@ -2082,7 +2086,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=768a629029';
+      s.src = '/js/shared/page-help.js?v=d35db1f830';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -6161,7 +6165,7 @@
   // admin "Trang đã mở" list and usage counts stay comparable.
   function currentPage() {
     if (!/^\/app(\/|$)/.test(location.pathname)) return location.pathname;
-    var m = location.pathname.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012]|mock-test)(?=\/|$)/);
+    var m = location.pathname.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012]|mock-test)(?=\/|$)/);
     if (!m) return '/app/'; // the vocab home, whatever is open inside it
     return m[1] === 'leaderboard' ? '/vocab-leaderboard.html' : '/' + m[1] + '.html';
   }

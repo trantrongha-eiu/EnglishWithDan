@@ -134,6 +134,7 @@ app.use('/api/review', require('./routes/review'));
 app.use('/api/goals', require('./routes/goal'));
 app.use('/api/study-plan', require('./routes/studyPlan'));
 app.use('/api/learning', require('./routes/learning'));
+app.use('/api/roadmap', require('./routes/roadmap'));
 app.use('/api/badges', require('./routes/badges'));
 app.use('/api/shop',     require('./routes/shop'));
 app.use('/api/vocab-battle', require('./routes/vocabBattle'));

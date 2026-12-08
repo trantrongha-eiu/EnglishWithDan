@@ -93,7 +93,8 @@
   var LEGACY = {
     dashboard: dashboard, vocab: dashboard, student: dashboard, vocabulary: dashboard,
     profile: profile,
-    goal: function (ctx) { ctx.q.set('tab', 'goal'); return '/app/profile'; },
+    // Mục tiêu (was Hồ sơ › Mục tiêu) is 🗺️ Lộ trình của tôi since 2026-12-08
+    goal: function () { return '/app/lo-trinh'; },
   };
 
   // [pattern (matched against the path with trailing slashes removed), builder(m, ctx)]

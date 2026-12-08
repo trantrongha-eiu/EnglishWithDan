@@ -77,7 +77,6 @@ export const NAV_GROUPS = [
     { to: '/wt1-course?course=MINDSET-0', icon: '🌱', label: 'Mindset Foundation', student: 'app/mindset-0' },
     { to: '/wt1-course?course=MINDSET-1', icon: '🍃', label: 'Mindset Level 1', student: 'app/mindset-1' },
     { to: '/wt1-course?course=MINDSET-2', icon: '🌿', label: 'Mindset Level 2', student: 'app/mindset-2' },
-    { to: '/courses', icon: '🎓', label: 'Trang giới thiệu khóa học', student: 'courses.html' },
   ] },
   { id: 'mocktest', label: 'Mocktest', items: [
     { to: '/entrance-test', icon: '🚪', label: 'Test đầu vào', badge: 'pendingEntranceReviews', badgeTitle: 'Kết quả đang chờ duyệt', student: '/app/entrance-test.html' },
@@ -93,7 +92,10 @@ export const NAV_GROUPS = [
     { to: '/tuition', icon: '💰', label: 'Học phí', badge: 'pendingTuition', badgeTitle: 'Học sinh còn nợ học phí', adminOnly: true, student: '/app/tuition' },
     { to: '/affiliate', icon: '📢', label: 'Affiliate', adminOnly: true, student: 'app/affiliate' },
   ] },
-  { id: 'system', label: 'Công cụ giáo viên', items: [
+  // The public course-intro page is website content, not a giáo trình —
+  // moved out of "Khóa học" (2026-12-08).
+  { id: 'system', label: 'Công cụ & Website', items: [
+    { to: '/courses', icon: '🎓', label: 'Trang giới thiệu khóa học', student: 'courses.html' },
     { to: '/tip-packs', icon: '🖨️', label: 'Tài liệu in (Tips)' },
     { to: '/review-bypass', icon: '🎫', label: 'Mã bỏ qua Review' },
   ] },
@@ -108,10 +110,6 @@ const EXTRA_TITLES = [
   ['/speaking/import', 'Import câu hỏi Speaking', 'speaking'],
   ['/vocabulary-lessons/import', 'Import Vocab Topic', 'vocab'],
   ['/classes/', 'Chi tiết lớp', 'students'],
-  ['/history', 'Lịch sử làm bài', 'students'],
-  ['/reading-stats', 'Thống kê Reading', 'students'],
-  ['/listening-stats', 'Thống kê Listening', 'students'],
-  ['/vocab-activity', 'Hoạt động từ vựng', 'students'],
   // "12 cấu trúc nâng band" now lives in the Task 2 Writing course
   // (Buổi 5–11) — the old standalone editor stays reachable by URL only.
   ['/advanced-sentences', 'Viết câu nâng cao (cũ)', 'grammar'],

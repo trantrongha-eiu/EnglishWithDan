@@ -41,6 +41,7 @@ const Listening = lazy(() => import('./pages/Listening'));
 const Writing = lazy(() => import('./pages/Writing'));
 const Speaking = lazy(() => import('./pages/Speaking'));
 const VocabDaily = lazy(() => import('./pages/VocabDaily'));
+const Roadmap = lazy(() => import('./pages/Roadmap'));
 const Course = lazy(() => import('./pages/Course'));
 const MockTest = lazy(() => import('./pages/MockTest'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -55,7 +56,7 @@ const T2_TPL_JS = ['shared/task2-generic-tpl', 'shared/task2-highlight'];
 const LEADERBOARD_CSS = ['entrance-test', 'vocab-leaderboard', 'duel', 'pf-pages'];
 const SHOP_CSS = ['entrance-test', 'shop', 'duel', 'pf-pages', 'cosmetics'];
 const INBOX_CSS = ['inbox', 'pf-pages'];
-const PROFILE_CSS = ['profile', 'pf-profile', 'inventory', 'goal', 'cosmetics'];
+const PROFILE_CSS = ['profile', 'pf-profile', 'inventory', 'cosmetics'];
 const TUITION_CSS = ['tuition', 'pf-pages'];
 const REVIEW_HISTORY_CSS = ['review-history', 'pf-pages'];
 const DICTATION_CSS = ['dictation', 'pf-pages'];
@@ -72,6 +73,7 @@ const AFFILIATE_CSS = ['pf-pages'];
 // mock-test.html's sheets in its order (dashboard.css is global; playful again after entrance-test, or .et-hero centres the banner)
 const MOCK_TEST_CSS = ['entrance-test', 'playful', 'pf-pages'];
 const VOCAB_DAILY_CSS = ['vocab-daily'];
+const ROADMAP_CSS = ['roadmap'];
 const VOCAB_BATTLE_CSS = ['playful', 'vocab-battle'];
 const STRATEGY_CSS = ['reading-listening-strategy', 'playful', 'pf-pages'];
 const F2_CSS = ['task2-foundations', 'playful', 'pf-pages'];
@@ -93,10 +95,13 @@ const COURSE_CSS = {
   mindset: ['writing-task2-course', 'course-theory', 'speaking-response', 'mindset-course', 'playful', 'pf-pages', 'course-ui'],
 };
 
-// Hồ sơ → Affiliate became its own page (/app/affiliate, under BXH vocab)
+// Hồ sơ → Affiliate became its own page (/app/affiliate, under BXH vocab);
+// Hồ sơ → Mục tiêu became /app/lo-trinh
 function ProfileRoute() {
   const [params] = useSearchParams();
   if (params.get('tab') === 'affiliate') return <Navigate to="/affiliate" replace />;
+  // Hồ sơ → Mục tiêu became 🗺️ Lộ trình của tôi (2026-12-08)
+  if (params.get('tab') === 'goal') return <Navigate to="/lo-trinh" replace />;
   return <PageCss names={PROFILE_CSS}><Profile /></PageCss>;
 }
 
@@ -149,6 +154,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="writing" element={<PageCss names={WRITING_CSS} js={[...T2_TPL_JS, ...REVIEW_JS]}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />
       <Route path="speaking" element={<PageCss names={SPEAKING_CSS}><VocabGate what="Speaking"><Speaking /></VocabGate></PageCss>} />
       <Route path="mock-test" element={<PageCss names={MOCK_TEST_CSS}><VocabGate what="Mock Test"><MockTest /></VocabGate></PageCss>} />
+      <Route path="lo-trinh" element={<PageCss names={ROADMAP_CSS}><Roadmap /></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
       {['writing-task1', 'writing-task2-course', 'speaking-course', 'mindset-0', 'mindset-1', 'mindset-2'].map((k) => (
         <Route key={k} path={k} element={<PageCss names={COURSE_CSS[k.startsWith('mindset-') ? 'mindset' : k]}><VocabGate what="khóa học"><Course kind={k} /></VocabGate></PageCss>} />

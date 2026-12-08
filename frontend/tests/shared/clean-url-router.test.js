@@ -101,7 +101,7 @@ describe('CleanUrlRouter.resolve — retired static pages', () => {
     ['/profile.html#security', '/app/profile?tab=security'],
     ['/profile.html#plan', '/app/profile?focus=plan'],
     ['/profile.html#readingHistoryCard', '/app/profile?focus=readingHistoryCard'],
-    ['/goal', '/app/profile?tab=goal'],
+    ['/goal', '/app/lo-trinh'],
     ['/essential-grammar.html?lesson=a', '/app/essential-grammar?lesson=a'],
     ['/essential-grammar/present-simple', '/app/essential-grammar?lesson=present-simple'],
     ['/tuition', '/app/tuition'],

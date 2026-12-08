@@ -38,13 +38,9 @@ const AdvancedSentences = lazy(() => import('./pages/AdvancedSentences'));
 const WritingTask1Course = lazy(() => import('./pages/WritingTask1Course'));
 const Task2Topics = lazy(() => import('./pages/Task2Topics'));
 const Task2Templates = lazy(() => import('./pages/Task2Templates'));
-const StudentHistory = lazy(() => import('./pages/StudentHistory'));
 const Monitoring = lazy(() => import('./pages/Monitoring'));
 const MockTests = lazy(() => import('./pages/MockTests'));
 const EntranceTest = lazy(() => import('./pages/EntranceTest'));
-const ReadingStats = lazy(() => import('./pages/ReadingStats'));
-const ListeningStats = lazy(() => import('./pages/ListeningStats'));
-const VocabActivity = lazy(() => import('./pages/VocabActivity'));
 const StudentDetail = lazy(() => import('./pages/StudentDetail'));
 const Messages = lazy(() => import('./pages/Messages'));
 const WritingGrades = lazy(() => import('./pages/WritingGrades'));
@@ -106,7 +102,9 @@ export default function App() {
                 <Route path="monitoring" element={<Monitoring />} />
                 <Route path="mock-tests" element={<MockTests />} />
                 <Route path="entrance-test" element={<EntranceTest />} />
-                <Route path="history" element={<StudentHistory />} />
+                {/* /history, /reading-stats, /listening-stats, /vocab-activity were stand-alone
+                    copies of the Theo dõi luyện tập tabs: old links land on the tab (2026-12-08) */}
+                <Route path="history" element={<Navigate to="/monitoring?tab=history" replace />} />
                 <Route path="review-bypass" element={<ReviewBypassCodes />} />
                 <Route path="tip-packs" element={<TipLecturePacks />} />
                 <Route path="tips" element={<Tips />} />
@@ -116,9 +114,9 @@ export default function App() {
                 <Route path="shop" element={<Shop />} />
                 <Route path="vocab-battle" element={<VocabBattle />} />
                 <Route path="vocab-daily" element={<VocabDaily />} />
-                <Route path="reading-stats" element={<ReadingStats />} />
-                <Route path="listening-stats" element={<ListeningStats />} />
-                <Route path="vocab-activity" element={<VocabActivity />} />
+                <Route path="reading-stats" element={<Navigate to="/monitoring?tab=reading" replace />} />
+                <Route path="listening-stats" element={<Navigate to="/monitoring?tab=listening" replace />} />
+                <Route path="vocab-activity" element={<Navigate to="/monitoring?tab=vocab" replace />} />
                 <Route path="students/:id" element={<StudentDetail />} />
                 <Route path="messages" element={<Messages />} />
                 <Route path="writing-grades" element={<WritingGrades />} />

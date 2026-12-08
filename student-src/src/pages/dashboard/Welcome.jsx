@@ -10,6 +10,7 @@ import WeaknessCard from './WeaknessCard';
 import TodaysLesson from './TodaysLesson';
 import ArenaCard from './ArenaCard';
 import LevelBooksCard from './LevelBooksCard';
+import RoadmapTodayCard from './RoadmapTodayCard';
 import { hasPremiumAccess } from '../../utils/plan';
 import { bindDict, openUpgrade } from '../../utils/shell';
 import { useStreakFace } from '../../utils/streak';
@@ -143,6 +144,7 @@ export default function Welcome() {
     <div id="book-welcome" style={{ flex: 1, overflowY: 'auto', padding: '40px 32px' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         <PremiumBanner />
+        <RoadmapTodayCard />
         {/* 🏫 class + 📚 homework cards — render nothing for a student in no class */}
         <ClassInfoCard />
         <HomeworkCard homework={homework} reload={loadHomework} />

@@ -12,9 +12,6 @@
   "dictation": [
     "POST /listening/dictation/save-attempt {\"sectionId\":\"s1\",\"sessionId\":\"x\",\"answers\":[{\"sentenceIndex\":0,\"isCorrect\":true,\"matchedWords\":4,\"totalWords\":4,\"mistakes\":[{\"type\":\"wrong_word\",\"typed\":\"wrong\",\"word\":\"there\"},{\"type\":\"weak_form\",\"typed\":\"\",\"word\":\"my\"},{\"type\":\"missed\",\"typed\":\"\",\"word\":\"friend\"}]}]}"
   ],
-  "goal tab save": [
-    "PUT /goals {\"currentBand\":5.5,\"targetBand\":7,\"examDate\":\"2030-01-15\",\"weeklyStudyMinutes\":90,\"preferredSessionMinutes\":60,\"studyDays\":[\"wed\",\"fri\"]}"
-  ],
   "grammar": [
     "POST /essential-grammar/g1/attempt {\"answers\":[{\"ref\":\"ex:13:0\",\"chosen\":1},{\"ref\":\"q:14:0\",\"chosen\":1},{\"ref\":\"q:14:1\",\"chosen\":1}],\"timeSpent\":1}"
   ],

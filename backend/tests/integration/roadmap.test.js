@@ -1,0 +1,175 @@
+// 🗺️ Lộ trình của tôi — GET/PUT/PATCH/DELETE /api/roadmap, /suggest, /today
+// + the pure timetable builder and the practice-based "done" detection.
+const request = require('supertest');
+const app = require('../../app');
+const { createStudent, signTokenFor } = require('../factories/userFactory');
+const roadmapService = require('../../services/roadmapService');
+const StudyRoadmap = require('../../models/StudyRoadmap');
+const EssentialGrammarAttemptLog = require('../../models/EssentialGrammarAttemptLog');
+const DictationAttempt = require('../../models/DictationAttempt');
+
+const authed = (r, user) => r.set('Authorization', `Bearer ${signTokenFor(user)}`);
+const VN = 7 * 3600 * 1000;
+const vnToday = () => new Date(Date.now() + VN).toISOString().slice(0, 10);
+
+describe('roadmapService.buildBlocks', () => {
+  const weights = { reading: 50, listening: 50, writing: 80, speaking: 30, vocabulary: 20, grammar: 40 };
+
+  test('fills each study day up to the session length, never past it', () => {
+    const blocks = roadmapService.buildBlocks({ studyDays: ['mon', 'wed', 'fri'], sessionMinutes: 60, weeklyMinutes: 180, weights });
+    const perDay = {};
+    for (const b of blocks) perDay[b.day] = (perDay[b.day] || 0) + b.minutes;
+    expect(Object.keys(perDay).sort()).toEqual(['fri', 'mon', 'wed']);
+    for (const m of Object.values(perDay)) expect(m).toBeLessThanOrEqual(60);
+    expect(blocks.reduce((t, b) => t + b.minutes, 0)).toBeGreaterThanOrEqual(150);
+  });
+
+  test('a weight of 0 leaves that category out; the highest weight gets the most time', () => {
+    const blocks = roadmapService.buildBlocks({
+      studyDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'], sessionMinutes: 60, weeklyMinutes: 360,
+      weights: { ...weights, speaking: 0 },
+    });
+    const mins = {};
+    for (const b of blocks) mins[b.category] = (mins[b.category] || 0) + b.minutes;
+    expect(mins.speaking).toBeUndefined();
+    expect(Math.max(...Object.values(mins))).toBe(mins.writing);
+  });
+
+  test('one day does not repeat a category while another still has time', () => {
+    const blocks = roadmapService.buildBlocks({ studyDays: ['mon'], sessionMinutes: 90, weeklyMinutes: 90, weights });
+    const cats = blocks.map((b) => b.category);
+    expect(new Set(cats).size).toBe(cats.length);
+  });
+
+  test('no study days chosen → Mon–Sat', () => {
+    const blocks = roadmapService.buildBlocks({ studyDays: [], sessionMinutes: 30, weeklyMinutes: null, weights });
+    expect(new Set(blocks.map((b) => b.day))).toEqual(new Set(['mon', 'tue', 'wed', 'thu', 'fri', 'sat']));
+  });
+});
+
+describe('roadmapService.weekStartOf', () => {
+  test('is the Monday of that week (Sunday belongs to the week before)', () => {
+    expect(roadmapService.weekStartOf('2026-12-08')).toBe('2026-12-07'); // Tue
+    expect(roadmapService.weekStartOf('2026-12-07')).toBe('2026-12-07'); // Mon
+    expect(roadmapService.weekStartOf('2026-12-13')).toBe('2026-12-07'); // Sun
+  });
+});
+
+describe('/api/roadmap', () => {
+  test('requires authentication', async () => {
+    expect((await request(app).get('/api/roadmap')).status).toBe(401);
+    expect((await request(app).get('/api/roadmap/today')).status).toBe(401);
+  });
+
+  test('a fresh student: not set up, six categories with automatic priorities, an empty week', async () => {
+    const s = await createStudent();
+    const res = await authed(request(app).get('/api/roadmap'), s);
+    expect(res.status).toBe(200);
+    expect(res.body.roadmap.setupDone).toBe(false);
+    expect(res.body.options.categories.map((c) => c.key))
+      .toEqual(['reading', 'listening', 'writing', 'speaking', 'vocabulary', 'grammar']);
+    expect(res.body.auto.grammar.dataStatus).toBe('insufficient_data');
+    expect(res.body.week.days).toHaveLength(7);
+    expect(res.body.week.summary.blocks).toBe(0);
+  });
+
+  test('suggest builds blocks from the goal without saving them', async () => {
+    const s = await createStudent();
+    await authed(request(app).put('/api/goals'), s).send({ targetBand: 6.5, weeklyStudyMinutes: 240, studyDays: ['mon', 'thu'], preferredSessionMinutes: 120 });
+    const res = await authed(request(app).post('/api/roadmap/suggest'), s).send({ weights: { grammar: 0 } });
+    expect(res.status).toBe(200);
+    expect(res.body.blocks.length).toBeGreaterThan(2);
+    expect(new Set(res.body.blocks.map((b) => b.day))).toEqual(new Set(['mon', 'thu']));
+    expect(res.body.blocks.some((b) => b.category === 'grammar')).toBe(false);
+    expect(await StudyRoadmap.countDocuments({ userId: s._id })).toBe(0);
+  });
+
+  test('PUT saves the edited timetable; bad input is a 400 with a message', async () => {
+    const s = await createStudent();
+    const blocks = [
+      { id: 'blk-read1', day: 'mon', category: 'reading', minutes: 30, track: 'mindset-1' },
+      { day: 'tue', category: 'grammar', minutes: 20, note: '  thì quá khứ  ' },
+    ];
+    const res = await authed(request(app).put('/api/roadmap'), s).send({ blocks, weights: { writing: 90 }, tracks: { writing: 'task2-course' } });
+    expect(res.status).toBe(200);
+    expect(res.body.roadmap.setupDone).toBe(true);
+    expect(res.body.roadmap.weights.writing).toBe(90);
+    expect(res.body.roadmap.weights.reading).toBeNull();
+    expect(res.body.roadmap.tracks.writing).toBe('task2-course');
+    const saved = res.body.roadmap.blocks;
+    expect(saved[0]).toMatchObject({ id: 'blk-read1', track: 'mindset-1' });
+    expect(saved[1].note).toBe('thì quá khứ');
+    expect(saved[1].id).toMatch(/^[a-z0-9]{4,}$/);
+    const mon = res.body.week.days.find((d) => d.day === 'mon');
+    expect(mon.blocks[0]).toMatchObject({ category: 'reading', href: '/app/mindset-1', trackLabel: 'Mindset Level 1' });
+
+    for (const bad of [
+      { blocks: [{ day: 'xyz', category: 'reading', minutes: 30 }] },
+      { blocks: [{ day: 'mon', category: 'reading', minutes: 2 }] },
+      { blocks: [{ day: 'mon', category: 'reading', minutes: 30, track: 'task2-course' }] },
+      { blocks: Array.from({ length: 3 }, () => ({ day: 'mon', category: 'reading', minutes: 240 })) },
+      { weights: { reading: 120 } },
+      { tracks: { speaking: 'nope' } },
+    ]) {
+      const r = await authed(request(app).put('/api/roadmap'), s).send(bad);
+      expect(r.status).toBe(400);
+      expect(r.body.message).toBeTruthy();
+    }
+  });
+
+  test("practice that day ticks the block by itself; a manual tick and this week's move are kept per week", async () => {
+    const s = await createStudent();
+    const today = vnToday();
+    const weekStart = roadmapService.weekStartOf(today);
+    const dayKey = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][(new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7];
+    await authed(request(app).put('/api/roadmap'), s).send({ blocks: [
+      { id: 'g-today', day: dayKey, category: 'grammar', minutes: 20 },
+      { id: 'l-today', day: dayKey, category: 'listening', minutes: 20 },
+      { id: 'l-today2', day: dayKey, category: 'listening', minutes: 20 },
+    ] });
+
+    let res = await authed(request(app).get('/api/roadmap/today'), s);
+    expect(res.body.blocks.map((b) => b.status)).toEqual(['todo', 'todo', 'todo']);
+
+    await EssentialGrammarAttemptLog.create({ userId: s._id, lessonId: s._id, score: 80, correct: 8, wrong: 2, total: 10 });
+    await DictationAttempt.collection.insertOne({ userId: s._id, submittedAt: new Date(), createdAt: new Date() });
+    res = await authed(request(app).get('/api/roadmap/today'), s);
+    const st = Object.fromEntries(res.body.blocks.map((b) => [b.id, b.status]));
+    // one Dictation run ticks ONE of the two Listening blocks
+    expect(st).toEqual({ 'g-today': 'done', 'l-today': 'done', 'l-today2': 'todo' });
+
+    res = await authed(request(app).patch('/api/roadmap/week'), s).send({ weekStart, blockId: 'l-today2', done: true });
+    expect(res.status).toBe(200);
+    const todayView = res.body.week.days.find((d) => d.isToday);
+    expect(todayView.blocks.find((b) => b.id === 'l-today2').status).toBe('done');
+
+    const other = dayKey === 'sun' ? 'sat' : 'sun';
+    res = await authed(request(app).patch('/api/roadmap/week'), s).send({ weekStart, blockId: 'g-today', moveTo: other });
+    const moved = res.body.week.days.find((d) => d.day === other).blocks.find((b) => b.id === 'g-today');
+    expect(moved.movedFrom).toBe(dayKey);
+    // the timetable itself is unchanged; next week the block is back on its day
+    expect(res.body.roadmap.blocks.find((b) => b.id === 'g-today').day).toBe(dayKey);
+    const next = await authed(request(app).get('/api/roadmap').query({ week: roadmapService.weekStartOf(new Date(Date.now() + VN + 7 * 864e5).toISOString().slice(0, 10)) }), s);
+    expect(next.body.week.days.find((d) => d.day === dayKey).blocks.map((b) => b.id)).toContain('g-today');
+
+    expect((await authed(request(app).patch('/api/roadmap/week'), s).send({ weekStart: '2026-12-08', blockId: 'g-today', removed: true })).status).toBe(400);
+    expect((await authed(request(app).patch('/api/roadmap/week'), s).send({ weekStart, blockId: 'nope', removed: true })).status).toBe(400);
+  });
+
+  test('grammar priority reads Essential Grammar accuracy', async () => {
+    const s = await createStudent();
+    await EssentialGrammarAttemptLog.create({ userId: s._id, lessonId: s._id, score: 30, correct: 3, wrong: 7, total: 10 });
+    const p = await roadmapService.grammarPriority(s._id, {});
+    expect(p).toEqual({ score: 70, dataStatus: 'estimated' });
+  });
+
+  test("a roadmap is the signed-in student's own; DELETE starts over", async () => {
+    const a = await createStudent();
+    const b = await createStudent();
+    await authed(request(app).put('/api/roadmap'), a).send({ blocks: [{ day: 'mon', category: 'reading', minutes: 30 }] });
+    const other = await authed(request(app).get('/api/roadmap').query({ userId: String(a._id) }), b);
+    expect(other.body.roadmap.blocks).toEqual([]);
+    const del = await authed(request(app).delete('/api/roadmap'), a);
+    expect(del.body.roadmap.setupDone).toBe(false);
+  });
+});

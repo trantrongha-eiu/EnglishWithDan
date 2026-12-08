@@ -2436,3 +2436,22 @@ a.welcome-feat-card{display:block;text-decoration:none;color:inherit}
 .level-home-item.lvl-ielts4 .level-home-go{background:linear-gradient(135deg,#4ade80,#16a34a)}
 .level-home-item.lvl-ielts6 .level-home-go{background:linear-gradient(135deg,#38bdf8,#2563eb)}
 .level-home-item.lvl-ielts7 .level-home-go{background:linear-gradient(135deg,#fbbf24,#f97316)}
+
+/* 🗺️ Lộ trình hôm nay (pages/dashboard/RoadmapTodayCard.jsx) — full page: css/roadmap.css */
+.rmt-card{display:block;background:var(--surface,#fff);border:1.5px solid var(--border,#e5e7eb);border-radius:16px;padding:14px 16px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.04);color:var(--text);text-decoration:none}
+.rmt-invite{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(229,57,53,.07),rgba(99,102,241,.07));border-color:rgba(99,102,241,.3)}
+.rmt-ico{font-size:30px;line-height:1}
+.rmt-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--text2)}
+.rmt-body b{font-size:15px;color:var(--text)}
+.rmt-go{font-weight:800;color:var(--brand,#e53935);white-space:nowrap}
+.rmt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rmt-head b{font-size:15px}
+.rmt-count{font-size:12.5px;color:var(--text2);font-weight:700}
+.rmt-all{margin-left:auto;font-size:13px;font-weight:800;color:var(--brand,#e53935);text-decoration:none}
+.rmt-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rmt-item{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:10px;border:1.5px solid var(--border,#e5e7eb);font-size:13px;color:var(--text);text-decoration:none;min-height:38px}
+.rmt-item:hover{border-color:var(--brand,#e53935)}
+.rmt-item small{color:var(--text3);font-size:11.5px}
+.rmt-item.is-done{opacity:.6;background:rgba(34,197,94,.06)}
+.rmt-item-text{font-weight:700}
+@media (max-width:640px){.rmt-invite{flex-wrap:wrap}.rmt-go{width:100%;text-align:right}}

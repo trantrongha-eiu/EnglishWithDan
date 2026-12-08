@@ -5,6 +5,7 @@ import Watermark from '../components/Watermark';
 const TITLES = {
   '/dashboard': 'Vocabulary',
   '/classroom': 'Lớp học',
+  '/lo-trinh': 'Lộ trình của tôi',
   '/leaderboard': 'BXH Vocab',
   '/shop': 'Cửa hàng lửa',
   '/inbox': 'Hộp thư',

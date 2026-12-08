@@ -8,9 +8,14 @@
    component, same pattern as js/upgrade-modal.js, so any page that loads
    this file gets window.EWSLearning immediately with no per-page markup.
 
+   2026-12-08: the plan is the student's own 🗺️ Lộ trình (/app/lo-trinh,
+   GET /api/roadmap/today) — "Today" lists that roadmap's blocks for today;
+   the old /learning/today + /study-plan/current views are gone from here.
+
    Popup priority (only one at a time, never stacked):
-     no goal            -> Goal Setup popup
-     goal + tasks today -> Today's Learning popup
+     no goal            -> Goal Setup popup (save → /app/lo-trinh)
+     goal, no roadmap   -> once a day: invitation to build the roadmap
+     blocks left today  -> once a day: today's blocks
      otherwise          -> no blocking popup (available on demand via the
                            floating "Today's Plan" button dashboard.html adds)
 ══════════════════════════════════════════════════════════════════════ */
@@ -71,6 +76,10 @@
     .lp-session-reason{font-size:12.5px;color:var(--text3,#888);margin-bottom:10px;}
     .lp-session-start{display:inline-block;padding:8px 16px;border-radius:8px;background:var(--brand,#4f46e5);color:#fff;text-decoration:none;font-size:13px;font-weight:700;border:none;cursor:pointer;font-family:inherit;}
     .lp-total{font-size:13px;color:var(--text2,#555);margin-bottom:12px;}
+    .lp-session.is-done{opacity:.6;}
+    .lp-chip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--bg,#f3f4f6);color:var(--text2,#555);}
+    .lp-chip-done{background:rgba(34,197,94,.14);color:#15803d;}
+    .lp-chip-missed{background:rgba(239,68,68,.12);color:#b91c1c;}
     .lp-day-block{margin-bottom:14px;}
     .lp-day-block-head{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text2,#555);}
     .lp-plan-item{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--border,#e5e7eb);display:flex;justify-content:space-between;gap:10px;}
@@ -173,17 +182,12 @@
       };
       try {
         await apiPut('/goals', payload);
-        msgEl.textContent = 'Đã lưu! Đang tạo lộ trình AI…'; msgEl.className = 'lp-msg ok';
+        msgEl.textContent = 'Đã lưu! Đang mở trang Lộ trình…'; msgEl.className = 'lp-msg ok';
         renderGoalBanner(false); // goal now set — drop the persistent nudge
-        // Kick off AI plan generation in background; don't block the UI.
-        apiGet('/goals/ai-plan').then(r => {
-          if (r && r.aiPlan) {
-            const el = document.getElementById('lp-goal-msg');
-            if (el) { el.textContent = 'Đã lưu và tạo lộ trình!'; el.className = 'lp-msg ok'; }
-          }
-        }).catch(() => {});
+        // The timetable is built on 🗺️ Lộ trình của tôi from this goal (the
+        // AI comment is loaded there on demand, not on every save).
         if (chainToToday) {
-          setTimeout(() => openToday(), 600);
+          setTimeout(() => { close(); goRoadmap(); }, 600);
         } else {
           setTimeout(close, 700);
         }
@@ -194,82 +198,70 @@
     });
   }
 
-  // ── Weekly Plan popup (§5) — pure render of GET /api/study-plan/current ─
-  async function openWeeklyFlow() {
-    open('📅 Lộ trình IELTS tuần này');
-    body().innerHTML = '<div class="lp-empty">Đang tải…</div>';
-    foot().innerHTML = '<button class="lp-btn lp-btn-ghost" id="lp-back-today">← Hôm nay</button>';
-    document.getElementById('lp-back-today').addEventListener('click', () => openToday());
-
-    let plan;
-    try { plan = await apiGet('/study-plan/current'); } catch (e) {
-      body().innerHTML = '<div class="lp-empty">Không tải được lộ trình học.</div>';
-      return;
-    }
-    if (!plan.hasPlan) {
-      body().innerHTML = `<div class="lp-empty">${escHtml(plan.message || 'Thiết lập thời gian rảnh để tạo lộ trình cá nhân hoá.')}</div>`;
-      return;
-    }
-    body().innerHTML =
-      `<div class="lp-total">Tuần ${escHtml(plan.weekStart)} → ${escHtml(plan.weekEnd)} · tổng ${plan.totalMinutes} phút</div>` +
-      plan.sessions.filter(s => s.items.length).map(s => `
-        <div class="lp-day-block">
-          <div class="lp-day-block-head">${escHtml(s.day.toUpperCase())} · ${escHtml(s.date)} · ${s.totalMinutes}  phút</div>
-          ${s.items.map(i => `
-            <div class="lp-plan-item">
-              <span>${CATEGORY_ICON[i.category] || ''} ${escHtml(CATEGORY_LABEL[i.category] || i.category)} — ${escHtml(i.reason)}</span>
-              <span>${i.minutes}m</span>
-            </div>`).join('')}
-        </div>`).join('') || '<div class="lp-empty">Chưa có buổi học nào trong tuần này.</div>';
+  // ── 🗺️ Lộ trình của tôi (/app/lo-trinh) is the weekly plan now ─────────
+  // The old read-only "Lộ trình IELTS tuần này" popup (GET /study-plan/current)
+  // became that page: the student builds and edits the week there.
+  function goRoadmap() {
+    if (/^\/app\/lo-trinh(\/|$)/.test(location.pathname)) return;
+    location.href = '/app/lo-trinh';
+  }
+  function openWeeklyFlow() {
+    close();
+    goRoadmap();
   }
 
-  // ── Today's Learning popup (§6) — the primary discovery surface ────────
+  const STATUS_CHIP = {
+    done: '<span class="lp-chip lp-chip-done">✓ Xong</span>',
+    todo: '<span class="lp-chip">Chưa học</span>',
+    missed: '<span class="lp-chip lp-chip-missed">Lỡ</span>',
+  };
+
+  // ── Today's popup — today's blocks of the student's own roadmap
+  // (GET /api/roadmap/today: each block already carries its link + status)
   async function openToday(preloaded) {
-    open('🔔 Luyện IELTS hôm nay');
+    open('🗺️ Hôm nay học gì?');
     body().innerHTML = '<div class="lp-empty">Đang tải…</div>';
     foot().innerHTML = '';
 
     let today;
-    try { today = preloaded || await apiGet('/learning/today'); } catch (e) {
-      body().innerHTML = '<div class="lp-empty">Không tải được kế hoạch hôm nay.</div>';
+    try { today = preloaded || await apiGet('/roadmap/today'); } catch (e) {
+      body().innerHTML = '<div class="lp-empty">Không tải được lộ trình hôm nay.</div>';
       return;
     }
 
-    if (!today.hasGoal) {
-      close();
-      openGoalFlow(true);
-      return;
-    }
-    if (!today.hasPlan || !today.isStudyDay || !today.sessions.length) {
-      body().innerHTML = `<div class="lp-empty">${escHtml(today.message || 'Hiện chưa có lịch học nào.')}</div>`;
-      const buttons = ['<button class="lp-btn lp-btn-ghost" id="lp-view-weekly">Xem lộ trình tuần</button>'];
-      if (!today.hasPlan) buttons.unshift('<button class="lp-btn lp-btn-primary" id="lp-setup-avail">Thiết lập thời gian học</button>');
-      foot().innerHTML = buttons.join('');
-      const weeklyBtn = document.getElementById('lp-view-weekly');
-      if (weeklyBtn) weeklyBtn.addEventListener('click', openWeeklyFlow);
-      const availBtn = document.getElementById('lp-setup-avail');
-      if (availBtn) availBtn.addEventListener('click', () => openGoalFlow(true));
+    if (!today.setupDone) {
+      body().innerHTML =
+        '<div class="lp-goal-intro"><div class="lp-goal-intro-icon">🗺️</div><p>' +
+        '<b>Lập lộ trình học của riêng bạn:</b> chọn ngày rảnh, thời gian mỗi buổi và mức ưu tiên cho ' +
+        'Reading · Listening · Writing · Speaking · Từ vựng · Ngữ pháp — Dan gợi ý lịch tuần, bạn kéo thả chỉnh theo ý mình. ' +
+        'Học xong bài nào, ô đó tự đánh dấu.</p></div>';
+      foot().innerHTML = '<button class="lp-btn lp-btn-primary" id="lp-go-roadmap">Lập lộ trình</button>';
+      document.getElementById('lp-go-roadmap').addEventListener('click', openWeeklyFlow);
       return;
     }
 
-    body().innerHTML =
-      `<div class="lp-total">Hôm nay bạn có ${today.totalMinutes} phút.</div>` +
-      today.sessions.map(s => `
-        <div class="lp-session">
-          <div class="lp-session-head">
-            <span class="lp-session-cat">${CATEGORY_ICON[s.category] || ''} ${escHtml(CATEGORY_LABEL[s.category] || s.category)}</span>
-            <span class="lp-session-min">${s.minutes} phút</span>
-          </div>
-          <div class="lp-session-action">${escHtml(s.action)}</div>
-          <div class="lp-session-reason">Vì sao? ${escHtml(s.reason)}</div>
-          <a class="lp-session-start" href="${escHtml(s.practiceUrl)}" data-category="${escHtml(s.category)}">Luyện ${escHtml(CATEGORY_LABEL[s.category] || '')}</a>
-        </div>`).join('');
-    body().querySelectorAll('a.lp-session-start').forEach(btn => {
-      btn.addEventListener('click', () => markStart(btn.dataset.category));
-    });
-    // No vocabulary session here: backend learningService leaves it out —
-    // 📅 Học từ vựng mỗi ngày (/app/vocab-daily) is the one vocab reminder.
-    foot().innerHTML = '<button class="lp-btn lp-btn-ghost" id="lp-view-weekly">Xem lộ trình tuần</button>';
+    const items = (today.fixed || []).concat(today.blocks || []);
+    if (!items.length) {
+      body().innerHTML = '<div class="lp-empty">Hôm nay không có buổi nào trong lộ trình — nghỉ ngơi hoặc tự luyện thêm nhé!</div>';
+    } else {
+      const left = items.filter(b => b.status !== 'done').length;
+      body().innerHTML =
+        `<div class="lp-total">${left ? `Còn <b>${left}</b>/${items.length} buổi hôm nay.` : 'Bạn đã xong hết các buổi hôm nay 🎉'}</div>` +
+        items.map(b => `
+          <div class="lp-session${b.status === 'done' ? ' is-done' : ''}">
+            <div class="lp-session-head">
+              <span class="lp-session-cat">${CATEGORY_ICON[b.category] || ''} ${escHtml(b.title || CATEGORY_LABEL[b.category] || b.category)}</span>
+              <span class="lp-session-min">${b.minutes ? b.minutes + ' phút ' : ''}${STATUS_CHIP[b.status] || ''}</span>
+            </div>
+            ${b.trackLabel ? `<div class="lp-session-action">${escHtml(b.trackLabel)}${b.note ? ' — ' + escHtml(b.note) : ''}</div>` : ''}
+            ${b.reason && b.status !== 'done' ? `<div class="lp-session-reason">Vì sao? ${escHtml(b.reason)}</div>` : ''}
+            ${b.href && b.status !== 'done' ? `<a class="lp-session-start" href="${escHtml(b.href)}" data-category="${escHtml(b.category)}">Bắt đầu</a>` : ''}
+          </div>`).join('');
+      body().querySelectorAll('a.lp-session-start').forEach(btn => {
+        btn.addEventListener('click', () => markStart(btn.dataset.category));
+      });
+    }
+    foot().innerHTML = '<button class="lp-btn lp-btn-ghost" id="lp-view-weekly">Xem cả tuần</button>';
     document.getElementById('lp-view-weekly').addEventListener('click', openWeeklyFlow);
   }
 
@@ -363,16 +355,21 @@
       return;
     }
     renderGoalBanner(false);
+    // already on the roadmap page: it shows all of this itself
+    if (/^\/app\/lo-trinh(\/|$)/.test(location.pathname)) return;
     let today;
-    try { today = await apiGet('/learning/today'); } catch (e) { return; }
-    if (today.hasPlan && today.isStudyDay && today.sessions.length) {
-      const dayKey = 'ews_today_popup_shown_' + today.date;
+    try { today = await apiGet('/roadmap/today'); } catch (e) { return; }
+    const owed = (today.fixed || []).concat(today.blocks || []).some(b => b.status !== 'done');
+    // once a day: today's blocks while some are left, or — no roadmap yet —
+    // the invitation to build one
+    if (!today.setupDone || owed) {
+      const dayKey = 'ews_today_popup_shown_' + today.today;
       if (localStorage.getItem(dayKey)) return;
       localStorage.setItem(dayKey, '1');
       _queue({ id: 'lp-today', priority: 15, until: '#lp-overlay', show: () => openToday(today) });
     } else if (goal.examUrgency === 'critical' || goal.examUrgency === 'high') {
       // Exam is close — show an urgency reminder even on non-study days.
-      const urgencyKey = 'ews_urgency_shown_' + today.date + '_' + goal.examUrgency;
+      const urgencyKey = 'ews_urgency_shown_' + today.today + '_' + goal.examUrgency;
       if (localStorage.getItem(urgencyKey)) return;
       localStorage.setItem(urgencyKey, '1');
       _queue({ id: 'lp-urgency', priority: 20, until: '#lp-overlay', show: () => openUrgencyReminder(goal) });
@@ -401,7 +398,7 @@
     }
     body().innerHTML = lines.join('');
     foot().innerHTML =
-      '<button class="lp-btn lp-btn-primary" id="lp-urgency-plan">Xem kế hoạch học</button>' +
+      '<button class="lp-btn lp-btn-primary" id="lp-urgency-plan">Xem lộ trình hôm nay</button>' +
       '<button class="lp-btn lp-btn-ghost" id="lp-urgency-close">Đã hiểu</button>';
     document.getElementById('lp-urgency-plan').addEventListener('click', () => openToday());
     document.getElementById('lp-urgency-close').addEventListener('click', close);

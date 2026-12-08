@@ -44,7 +44,7 @@
   ];
   function pageKey() {
     var path = location.pathname.replace(/\/+$/, '');
-    var route = (path.match(/^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012]|mock-test)(?=\/|$)/) || [])[1];
+    var route = (path.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012]|mock-test)(?=\/|$)/) || [])[1];
     if (route) return route === 'leaderboard' ? 'vocab-leaderboard.html' : route + '.html';
     if (/^\/app(\/|$)/.test(path)) return 'dashboard.html';
     var last = path.split('/').pop() || '';
@@ -249,6 +249,23 @@
           'Học theo thứ tự <b>Module → Buổi học → Bài tập</b>; buổi sau mở khoá khi buổi trước đạt yêu cầu điểm (hoặc có mã của giáo viên).',
           '<b>Bài kiểm tra</b> cần <b>mã mở khoá</b> do giáo viên cấp.',
           'Các buổi về 7 dạng đề có liên kết sang <b>Task 2 Templates</b> để luyện thêm mẫu câu của dạng đó.',
+        ] },
+      ],
+    },
+
+    'lo-trinh.html': {
+      title: 'Lộ trình của tôi',
+      intro: 'Lịch học tuần của riêng bạn cho Reading · Listening · Writing · Speaking · Từ vựng · Ngữ pháp. Dan gợi ý từ mục tiêu và điểm yếu, bạn chỉnh theo ý mình.',
+      sections: [
+        { icon: '🎯', title: 'Lập lộ trình', items: [
+          'Đặt <b>band mục tiêu</b>, ngày thi, các <b>ngày rảnh</b> và số phút mỗi buổi.',
+          'Kéo <b>mức ưu tiên</b> từng mục (0 = không học mục đó), chọn bài học/khóa học cho mỗi mục, rồi bấm <b>Tạo lịch gợi ý</b>.',
+          'Ở chế độ <b>Chỉnh lịch</b>: kéo thả buổi học sang ngày khác, đổi mục, số phút, ghi chú, thêm hoặc xoá buổi — xong bấm <b>Lưu lộ trình</b>.',
+        ] },
+        { icon: '✅', title: 'Theo dõi', items: [
+          'Học xong một bài đúng mục trong ngày, buổi đó <b>tự đánh dấu xong</b>. Có thể tự đánh dấu bằng nút ✓.',
+          'Bận một hôm? Dùng <b>Dời sang…</b> hoặc <b>Bỏ tuần này</b> — chỉ đổi tuần này, lịch gốc giữ nguyên.',
+          'Bài tập về nhà còn hạn và <b>từ vựng bắt buộc của lớp</b> hiện sẵn trong lịch, không xoá được.',
         ] },
       ],
     },

@@ -16,6 +16,7 @@ const TOMBSTONES = [
   'READ-ME.txt',
   'css/admin.css',
   'css/bootstrap.min.css',
+  'css/goal.css',
   'dashboard.js',
   'img/about.jpg',
   'img/aboveband7.jpg',
