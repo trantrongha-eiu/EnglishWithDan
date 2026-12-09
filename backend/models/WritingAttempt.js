@@ -112,8 +112,8 @@ const WritingAttemptSchema = new mongoose.Schema({
   // "Viết lại" — after a graded (gradingStatus 'confirmed') essay is
   // returned, the student rewrites it by hand on the site (see
   // frontend screen-rewrite + POST /api/writing/attempt/:id/rewrite).
-  // Not re-graded — this is a self-improvement exercise the teacher
-  // monitors. `done` = every graded task has been rewritten to its
+  // No teacher grade — this is a self-improvement exercise the teacher
+  // monitors (the cron adds an AI grade for the teacher, see aiGrading). `done` = every graded task has been rewritten to its
   // minimum word count. `bypassed` = an admin-issued ReviewBypassCode
   // cleared it (same mechanism reading/listening reviews use — see
   // reviewService.redeemBypassCode). The requireRewriteComplete gate
@@ -127,7 +127,22 @@ const WritingAttemptSchema = new mongoose.Schema({
     done:        { type: Boolean, default: false },
     bypassed:    { type: Boolean, default: false },
     bypassCode:  { type: String, default: '' },
-    bypassedAt:  { type: Date }
+    bypassedAt:  { type: Date },
+    // 2026-12-09: the writingAutoGrade cron also AI-grades the rewrite
+    // (same gradeTaskWithAI as the original) so student + teacher see whether
+    // Draft 2 improved. Goes to the student straight away — no teacher
+    // confirm step (user decision). Cleared when the student re-submits
+    // (submitRewrite replaces `rewrite`).
+    aiGrading: {
+      task1: taskGradeSubSchema,
+      task2: taskGradeSubSchema,
+      generatedAt: { type: Date }
+    },
+    // Non-overload AI failures for this rewrite; the cron gives up at
+    // REWRITE_MAX_RETRY so a text Gemini can't grade isn't retried forever.
+    aiRetry:     { type: Number, default: 0 },
+    // Inbox message "AI đã chấm bài viết lại" sent (once per submit).
+    aiNotifiedAt: { type: Date }
   }
 
 }, { timestamps: true });

@@ -24,6 +24,7 @@ const { awardPracticeFlames } = require('./streakBonusService');
 // 3 🔥 for a full Task 1 + Task 2 exam. Once per prompt/exam per day.
 const FLAME_MIN_WORDS = { 1: 100, 2: 150 };
 const examSimulationService = require('./examSimulationService');
+const { rewriteAiPending } = require('./writingGradingService');
 const { disqualifiedAnswerFilter } = require('./proctorPolicy');
 const { toCardThumbnail } = require('../utils/cardThumbnail');
 const { isFlameRole } = require('../constants/shop');
@@ -362,11 +363,16 @@ async function submitPractice(user, { taskType, taskId: rawTaskId, answer: rawAn
 // at "Chờ chấm" with 0 words. 'completed'/'timeout'/'disqualified' stay
 // visible — all three represent a real attempt that actually happened.
 const HISTORY_VISIBLE_STATUSES = { $nin: ['in-progress', 'cancelled'] };
+// History rows: no essay/rewrite bodies; of the rewrite's AI grade only the
+// bands are needed (the row shows "Đã viết lại · 🤖 6.5").
+const HISTORY_EXCLUDE = ['-task1Answer', '-task2Answer', '-rewrite.task1', '-rewrite.task2', '-rewrite.aiRetry',
+  ...[1, 2].flatMap(n => ['sentenceFeedback', 'logicFeedback', 'draft2Plan', 'corrections', 'suggestions']
+    .map(f => `-rewrite.aiGrading.task${n}.${f}`))].join(' ');
 
 async function getPracticeHistory(userId) {
   return WritingAttempt.find({ userId, submissionType: 'practice', status: HISTORY_VISIBLE_STATUSES })
     .sort({ submittedAt: -1 }).limit(20)
-    .select('-task1Answer -task2Answer -rewrite.task1 -rewrite.task2').lean();
+    .select(HISTORY_EXCLUDE).lean();
 }
 
 async function getDrafts(userId) {
@@ -464,7 +470,7 @@ async function getMyHistory(userId) {
   // status filter: see getPracticeHistory's comment (same reasoning,
   // covers the full-exam Simulation placeholder too).
   return WritingAttempt.find({ userId, status: HISTORY_VISIBLE_STATUSES }).sort({ submittedAt: -1 }).limit(50)
-    .select('-task1Answer -task2Answer -rewrite.task1 -rewrite.task2').lean();
+    .select(HISTORY_EXCLUDE).lean();
 }
 
 async function getAttempt(attemptId, requestingUser) {
@@ -482,6 +488,12 @@ async function getAttempt(attemptId, requestingUser) {
   if (!isAdmin && attempt.gradingStatus !== 'confirmed') {
     delete attempt.grading;
     delete attempt.aiGrading;
+  }
+  // The rewrite's AI grade (writingAutoGrade cron) goes straight to the
+  // student; aiPending = still waiting for it ("AI đang chấm bài viết lại").
+  if (attempt.rewrite) {
+    attempt.rewrite.aiPending = rewriteAiPending(attempt.rewrite);
+    if (!isAdmin) delete attempt.rewrite.aiRetry;
   }
   return { status: 'ok', attempt };
 }
@@ -569,8 +581,10 @@ async function getPendingRewrites(userId) {
   return { count: items.length, items };
 }
 
-// Student submitted (or re-submitted) a hand-written rewrite. Not graded —
-// just recorded + marked done once every graded task meets its minimum.
+// Student submitted (or re-submitted) a hand-written rewrite. Recorded +
+// marked done once every graded task meets its minimum. Replacing `rewrite`
+// clears any earlier rewrite.aiGrading, so the writingAutoGrade cron grades
+// the new text on its next run (student sees it + gets an inbox message).
 async function submitRewrite(userId, attemptId, { task1 = '', task2 = '' } = {}) {
   let attempt;
   try { attempt = await WritingAttempt.findById(attemptId); }
@@ -597,9 +611,14 @@ async function submitRewrite(userId, attemptId, { task1 = '', task2 = '' } = {})
     done: true,
     bypassed: false,
     bypassCode: '',
+    aiGrading: {},
+    aiRetry: 0,
+    aiNotifiedAt: null,
   };
   await attempt.save();
-  return { status: 'ok', attempt: attempt.toObject() };
+  const out = attempt.toObject();
+  if (out.rewrite) { delete out.rewrite.aiRetry; out.rewrite.aiPending = rewriteAiPending(out.rewrite); }
+  return { status: 'ok', attempt: out };
 }
 
 async function listSamples({ quarter, topic, taskType }) {

@@ -1,6 +1,9 @@
 const cron = require('node-cron');
 const WritingAttempt = require('../models/WritingAttempt');
-const { gradeTaskWithAI, findTask1ChartData, saveAiGrade } = require('../services/writingGradingService');
+const {
+  gradeTaskWithAI, findTask1ChartData, saveAiGrade, saveRewriteAiGrade, notifyRewriteGraded,
+  REWRITE_AI_CUTOFF, REWRITE_MAX_RETRY,
+} = require('../services/writingGradingService');
 const logger = require('../utils/logger');
 
 // Teachers previously had to click "Chấm bài bằng AI" by hand for every
@@ -22,6 +25,44 @@ function needsGrading(attempt, taskNum) {
   const answer = taskNum === 1 ? attempt.task1Answer : attempt.task2Answer;
   const already = taskNum === 1 ? attempt.aiGrading?.task1?.bandScore : attempt.aiGrading?.task2?.bandScore;
   return !!answer?.trim() && !already;
+}
+
+// ── Rewrites ("Viết lại", 2026-12-09) ────────────────────────────────
+// The student's hand-written Draft 2 of a confirmed essay gets the same AI
+// grade (rewrite.aiGrading.taskN). Unlike the original essay there is NO
+// teacher confirm step: the student sees it at once and gets an inbox
+// message when every rewritten task is graded (notifyRewriteGraded).
+// Essays come first each run; rewrites are capped per run so a burst can't
+// eat the shared Gemini daily quota, and only rewrites submitted from
+// REWRITE_AI_CUTOFF are graded (no backlog of old ones).
+const REWRITE_MAX_PER_RUN = 10;
+
+function rewriteNeedsGrading(attempt, taskNum) {
+  const rw = attempt.rewrite || {};
+  const text = taskNum === 1 ? rw.task1 : rw.task2;
+  const already = rw.aiGrading?.['task' + taskNum]?.bandScore;
+  return !!text?.trim() && already == null;
+}
+
+async function findRewriteJobs() {
+  const attempts = await WritingAttempt.find({
+    'rewrite.done': true,
+    'rewrite.submittedAt': { $gte: REWRITE_AI_CUTOFF },
+    'rewrite.aiRetry': { $not: { $gte: REWRITE_MAX_RETRY } },
+    $or: [
+      { 'rewrite.task1': { $gt: '' }, 'rewrite.aiGrading.task1.bandScore': null },
+      { 'rewrite.task2': { $gt: '' }, 'rewrite.aiGrading.task2.bandScore': null },
+    ],
+  }).sort({ 'rewrite.submittedAt': 1 })
+    .select('rewrite task1Id task1Snapshot task2Snapshot')
+    .lean();
+  const jobs = [];
+  for (const attempt of attempts) {
+    for (const taskNum of [1, 2]) {
+      if (rewriteNeedsGrading(attempt, taskNum) && jobs.length < REWRITE_MAX_PER_RUN) jobs.push({ attempt, taskNum, rewrite: true });
+    }
+  }
+  return jobs;
 }
 
 // Sequential with a delay between calls (not Promise.all) — same
@@ -61,19 +102,38 @@ async function runAutoGrade() {
       if (needsGrading(attempt, 1)) jobs.push({ attempt, taskNum: 1 });
       if (needsGrading(attempt, 2)) jobs.push({ attempt, taskNum: 2 });
     }
+    jobs.push(...await findRewriteJobs());
 
     if (!jobs.length) {
       logger.info('cron', 'WritingAutoGrade: nothing pending, skipping run');
       return;
     }
 
-    logger.info('cron', 'WritingAutoGrade: tasks to grade', { taskCount: jobs.length, candidateAttempts: attempts.length });
+    const rewriteCount = jobs.filter(j => j.rewrite).length;
+    logger.info('cron', 'WritingAutoGrade: tasks to grade', { taskCount: jobs.length, rewriteTasks: rewriteCount, candidateAttempts: attempts.length });
 
     let graded = 0, failed = 0;
     for (let i = 0; i < jobs.length; i++) {
       const { attempt, taskNum } = jobs[i];
       const isTask1 = taskNum === 1;
       try {
+        if (jobs[i].rewrite) {
+          const rw = attempt.rewrite;
+          const prompt = (isTask1 ? attempt.task1Snapshot?.prompt : attempt.task2Snapshot?.prompt) || '';
+          const answer = (isTask1 ? rw.task1 : rw.task2) || '';
+          const wordCount = (isTask1 ? rw.wordCount1 : rw.wordCount2) || 0;
+          const imageUrl = isTask1 ? (attempt.task1Snapshot?.imageUrl || '') : '';
+          const chartData = isTask1 ? await findTask1ChartData(attempt) : '';
+          const gradeResult = await gradeTaskWithAI(taskNum, prompt, answer, wordCount, imageUrl, chartData);
+          const saved = await saveRewriteAiGrade(attempt._id, taskNum, gradeResult, rw.submittedAt);
+          graded++;
+          if (saved) {
+            await notifyRewriteGraded(attempt._id, rw.submittedAt)
+              .catch(e => logger.error('cron', 'WritingAutoGrade: rewrite notify failed', { attemptId: String(attempt._id), errorMessage: e.message }));
+          }
+          if (i < jobs.length - 1) await sleep(DELAY_MS);
+          continue;
+        }
         const prompt = isTask1 ? (attempt.task1Snapshot?.prompt || '') : (attempt.task2Snapshot?.prompt || '');
         const answer = isTask1 ? (attempt.task1Answer || '') : (attempt.task2Answer || '');
         const wordCount = isTask1 ? (attempt.wordCount1 || 0) : (attempt.wordCount2 || 0);
@@ -106,7 +166,10 @@ async function runAutoGrade() {
           break;
         }
         failed++;
-        logger.error('cron', 'WritingAutoGrade task failed', { taskNum, attemptId: String(attempt._id), errorMessage: err.message });
+        logger.error('cron', 'WritingAutoGrade task failed', { taskNum, rewrite: !!jobs[i].rewrite, attemptId: String(attempt._id), errorMessage: err.message });
+        if (jobs[i].rewrite) {
+          await WritingAttempt.updateOne({ _id: attempt._id }, { $inc: { 'rewrite.aiRetry': 1 } }).catch(() => {});
+        }
       }
       if (i < jobs.length - 1) await sleep(DELAY_MS);
     }
@@ -142,4 +205,4 @@ function stop() {
   if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
 }
 
-module.exports = { start, stop, runAutoGrade };
+module.exports = { start, stop, runAutoGrade, REWRITE_AI_CUTOFF, REWRITE_MAX_PER_RUN, REWRITE_MAX_RETRY };

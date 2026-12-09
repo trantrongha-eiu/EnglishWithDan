@@ -15,6 +15,14 @@ function bandBadge(b) {
   return <span className={`badge ${cls}`} style={{ fontWeight: 700 }}>{Number(b).toFixed(1)}</span>;
 }
 
+// AI band(s) of the student's rewrite (writingAutoGrade cron), e.g. " · 🤖 6.5"
+// or " · 🤖 6.0/6.5" for an exam with both tasks rewritten.
+function rewriteAiBands(rw) {
+  const bands = [rw?.aiGrading?.task1?.bandScore, rw?.aiGrading?.task2?.bandScore].filter(b => b != null);
+  if (!bands.length) return null;
+  return <span title="AI chấm bài viết lại" style={{ color: 'var(--text2)' }}> · 🤖 {bands.map(b => Number(b).toFixed(1)).join('/')}</span>;
+}
+
 function wcBadge(count, target) {
   const n = count || 0;
   if (!n) return <span style={{ color: 'var(--text3)', fontSize: 12 }}>–</span>;
@@ -242,7 +250,7 @@ export default function WritingGrades() {
                         {a.gradingStatus !== 'confirmed'
                           ? dash
                           : a.rewrite?.done
-                            ? <span style={{ color: 'var(--green)' }}>✅ đã{a.rewrite.bypassed ? ' (mã)' : ''}</span>
+                            ? <span style={{ color: 'var(--green)' }}>✅ đã{a.rewrite.bypassed ? ' (mã)' : ''}{rewriteAiBands(a.rewrite)}</span>
                             : a.rewrite?.bypassed
                               ? <span style={{ color: 'var(--text3)' }}>bỏ qua (mã)</span>
                               : <span style={{ color: 'var(--accent2)' }}>✍️ chưa</span>}

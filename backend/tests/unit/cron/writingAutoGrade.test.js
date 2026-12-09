@@ -13,10 +13,20 @@ const { createStudent } = require('../../factories/userFactory');
 const { createWritingAttempt } = require('../../factories/contentFactory');
 const writingGradingService = require('../../../services/writingGradingService');
 
-jest.mock('../../../services/writingGradingService', () => ({
-  ...jest.createMockFromModule('../../../services/writingGradingService'),
-  saveAiGrade: jest.requireActual('../../../services/writingGradingService').saveAiGrade,
-}));
+// Only the AI call (gradeTaskWithAI) and the chart lookup are mocked; the
+// DB writers, notifier and rewrite constants stay real.
+jest.mock('../../../services/writingGradingService', () => {
+  const actual = jest.requireActual('../../../services/writingGradingService');
+  return {
+    ...jest.createMockFromModule('../../../services/writingGradingService'),
+    saveAiGrade: actual.saveAiGrade,
+    saveRewriteAiGrade: actual.saveRewriteAiGrade,
+    notifyRewriteGraded: actual.notifyRewriteGraded,
+    rewriteAiPending: actual.rewriteAiPending,
+    REWRITE_AI_CUTOFF: actual.REWRITE_AI_CUTOFF,
+    REWRITE_MAX_RETRY: actual.REWRITE_MAX_RETRY,
+  };
+});
 
 async function waitFor(conditionFn, timeoutMs = 2000) {
   const start = Date.now();
@@ -86,5 +96,86 @@ describe('writingAutoGrade.runAutoGrade — overload retry', () => {
     expect(writingGradingService.gradeTaskWithAI).toHaveBeenCalledTimes(1);
 
     setTimeoutSpy.mockRestore();
+  });
+});
+
+describe('writingAutoGrade.runAutoGrade — rewrites ("Viết lại")', () => {
+  const WritingAttempt = require('../../../models/WritingAttempt');
+  const Message = require('../../../models/Message');
+  const { createAdmin } = require('../../factories/userFactory');
+  const { REWRITE_AI_CUTOFF, REWRITE_MAX_RETRY } = jest.requireActual('../../../services/writingGradingService');
+  const after = () => new Date(Math.max(Date.now(), REWRITE_AI_CUTOFF.getTime() + 1000));
+  const confirmedWithRewrite = (userId, rewrite) => createWritingAttempt({ userId, extra: {
+    gradingStatus: 'confirmed',
+    task1Answer: 'orig 1', task2Answer: 'orig 2',
+    task1Snapshot: { prompt: 'p1' }, task2Snapshot: { prompt: 'p2' },
+    aiGrading: { task1: { bandScore: 5.5 }, task2: { bandScore: 6 } },
+    grading: { overallBand: 6, confirmedAt: new Date(), task1: { bandScore: 5.5 }, task2: { bandScore: 6 } },
+    rewrite: { done: true, ...rewrite },
+  } });
+
+  test('grades both rewritten tasks into rewrite.aiGrading, leaving the confirmed grade alone', async () => {
+    await createAdmin(); // the inbox message's sender
+    const student = await createStudent();
+    const a = await confirmedWithRewrite(student._id, { task1: 'rw one', task2: 'rw two', wordCount1: 160, wordCount2: 260, submittedAt: after() });
+    writingGradingService.gradeTaskWithAI.mockImplementation(async (taskNum) => ({ bandScore: taskNum === 1 ? 6 : 7 }));
+    const realSetTimeout = global.setTimeout; // skip the 3s DELAY_MS between calls only
+    jest.spyOn(global, 'setTimeout').mockImplementation((fn, ms, ...rest) => (ms === 3000 ? realSetTimeout(fn, 0) : realSetTimeout(fn, ms, ...rest)));
+
+    await runAutoGrade();
+
+    expect(writingGradingService.gradeTaskWithAI).toHaveBeenCalledWith(1, 'p1', 'rw one', 160, '', undefined);
+    expect(writingGradingService.gradeTaskWithAI).toHaveBeenCalledWith(2, 'p2', 'rw two', 260, '', '');
+    const fresh = await WritingAttempt.findById(a._id).lean();
+    expect(fresh.rewrite.aiGrading.task1.bandScore).toBe(6);
+    expect(fresh.rewrite.aiGrading.task2.bandScore).toBe(7);
+    expect(fresh.gradingStatus).toBe('confirmed');
+    expect(fresh.grading.overallBand).toBe(6);
+    expect(fresh.rewrite.aiNotifiedAt).toBeTruthy();
+
+    // Straight to the student: one inbox message with both bands vs the original.
+    const msgs = await Message.find({ toId: student._id }).lean();
+    expect(msgs).toHaveLength(1);
+    expect(msgs[0].subject).toContain('6.0/7.0');
+    expect(msgs[0].body).toContain('Task 1: 6.0 (bài gốc 5.5, +0.5)');
+    expect(msgs[0].body).toContain('Task 2: 7.0 (bài gốc 6.0, +1.0)');
+
+    // A later run doesn't message again.
+    await runAutoGrade();
+    expect(await Message.countDocuments({ toId: student._id })).toBe(1);
+  });
+
+  test('skips rewrites before the cutoff, already graded, empty, or past the retry cap', async () => {
+    const student = await createStudent();
+    await confirmedWithRewrite(student._id, { task2: 'old', wordCount2: 260, submittedAt: new Date(REWRITE_AI_CUTOFF.getTime() - 1000) });
+    await confirmedWithRewrite(student._id, { task2: 'done', wordCount2: 260, submittedAt: after(), aiGrading: { task2: { bandScore: 6 } } });
+    await confirmedWithRewrite(student._id, { bypassed: true, submittedAt: after() });
+    await confirmedWithRewrite(student._id, { task2: 'stuck', wordCount2: 260, submittedAt: after(), aiRetry: REWRITE_MAX_RETRY });
+
+    await runAutoGrade();
+    expect(writingGradingService.gradeTaskWithAI).not.toHaveBeenCalled();
+  });
+
+  test('a re-submit while the AI call is in flight is not overwritten with the old grade', async () => {
+    const student = await createStudent();
+    const a = await confirmedWithRewrite(student._id, { task2: 'first', wordCount2: 260, submittedAt: after() });
+    writingGradingService.gradeTaskWithAI.mockImplementation(async () => {
+      await WritingAttempt.updateOne({ _id: a._id }, { $set: { 'rewrite.task2': 'second', 'rewrite.submittedAt': new Date(Date.now() + 5000) } });
+      return { bandScore: 5 };
+    });
+
+    await runAutoGrade();
+    const fresh = await WritingAttempt.findById(a._id).lean();
+    expect(fresh.rewrite.aiGrading?.task2?.bandScore).toBeUndefined();
+  });
+
+  test('a non-overload failure counts toward rewrite.aiRetry', async () => {
+    const student = await createStudent();
+    const a = await confirmedWithRewrite(student._id, { task2: 'x', wordCount2: 260, submittedAt: after() });
+    writingGradingService.gradeTaskWithAI.mockRejectedValue(new Error('bad json'));
+
+    await runAutoGrade();
+    const fresh = await WritingAttempt.findById(a._id).lean();
+    expect(fresh.rewrite.aiRetry).toBe(1);
   });
 });

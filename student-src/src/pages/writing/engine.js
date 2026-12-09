@@ -1036,7 +1036,7 @@ function _renderHistory() {
     if (a.gradingStatus !== 'confirmed' || _isStaffUser()) {
       rwCell = '<span style="color:#d1d5db">–</span>';
     } else if (a.rewrite?.done) {
-      rwCell = '<span style="color:#15803d;font-size:12px;font-weight:700">✅ Đã viết lại</span>';
+      rwCell = '<span style="color:#15803d;font-size:12px;font-weight:700">✅ Đã viết lại</span>' + _rewriteAiBandTag(a);
     } else if (_rewriteRequired(a)) {
       rwCell = `<button class="btn-view-attempt" style="background:#fffbeb;border-color:#fde68a;color:#92400e" onclick="openRewrite('${a._id}')"><i class="fas fa-pen-fancy"></i> Viết lại</button>`;
     } else {
@@ -1202,6 +1202,7 @@ async function viewAttempt(id) {
     document.getElementById('review-modal-body').innerHTML = `
       ${statusBannerHtml}
       ${rewriteCtaHtml}
+      ${_isStaffUser() ? '' : _buildRewriteAiFeedback(a)}
       ${feedbackHtml}
       ${showT1Section ? `<div class="review-task-section">
         <h4>Task 1 – ${a.wordCount1 || 0} từ</h4>
@@ -1235,7 +1236,9 @@ function closeReviewModal() {
 
 // ──────────────────────────────────────────────────────
 // "Viết lại" (rewrite) — left: graded essay + feedback · right: hand-typed
-// rewrite. Not re-graded; the teacher just monitors that it was done.
+// rewrite. The writingAutoGrade cron AI-grades it within ~20 min and the
+// grade goes straight to the student (no teacher confirm) — see
+// _buildRewriteAiFeedback in the review modal.
 // Paste is blocked (same as the Speaking transcript box) — type it yourself.
 // ──────────────────────────────────────────────────────
 const RW_MIN = { 1: 150, 2: 250 };
@@ -1537,7 +1540,7 @@ async function submitRewrite() {
     });
     if (!data.success) throw new Error(data.message);
     _rwClearDraft(attemptId);
-    showToast('✅ Đã lưu bài viết lại. Giáo viên sẽ thấy bạn đã hoàn thành.', 'success', 4000);
+    showToast('✅ Đã lưu bài viết lại. AI sẽ chấm trong khoảng 20 phút — bạn sẽ nhận tin nhắn khi có điểm.', 'success', 5000);
     closeRewriteModal();
     // Refresh whichever history view is on screen.
     if (typeof loadHistory === 'function') loadHistory();
@@ -1853,6 +1856,55 @@ function _buildAiFeedbackBlock(ai) {
   </details>`;
 }
 
+// ── AI grade of the student's rewrite (2026-12-09) ──────────────────
+// rewrite.aiGrading comes from the writingAutoGrade cron and is shown as
+// is — no teacher confirm step for the rewrite (user decision).
+function _rewriteBandDiff(a, n) {
+  const ai = a.rewrite?.aiGrading?.['task' + n]?.bandScore;
+  const orig = a.grading?.['task' + n]?.bandScore;
+  if (ai == null) return null;
+  return { ai: Number(ai), orig: orig != null ? Number(orig) : null, diff: orig != null ? Number(ai) - Number(orig) : null };
+}
+function _diffHtml(d) {
+  if (d == null || d === 0) return '';
+  const up = d > 0;
+  return ` <span style="color:${up ? '#15803d' : '#b91c1c'};font-weight:800">(${up ? '+' : ''}${d.toFixed(1)})</span>`;
+}
+
+// History row: " · 🤖 6.5 (+0.5)" next to "Đã viết lại".
+function _rewriteAiBandTag(a) {
+  const ds = [1, 2].map(n => _rewriteBandDiff(a, n)).filter(Boolean);
+  if (!ds.length) return a.rewrite?.aiPending ? '<span style="color:#9ca3af;font-size:11.5px"> · 🤖 đang chấm…</span>' : '';
+  return `<span style="color:#1d4ed8;font-size:12px;font-weight:700" title="AI chấm bài viết lại"> · 🤖 ${ds.map(d => d.ai.toFixed(1) + _diffHtml(d.diff)).join(' / ')}</span>`;
+}
+
+// Review modal: band(s) vs the original + the full AI feedback per task.
+function _buildRewriteAiFeedback(a) {
+  const rw = a.rewrite || {};
+  if (!rw.done || a.gradingStatus !== 'confirmed') return '';
+  const pendingNote = `<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#1e40af">
+      <i class="fas fa-robot"></i> AI đang chấm bài viết lại — thường có điểm trong khoảng 20 phút, bạn sẽ nhận tin nhắn khi xong.
+    </div>`;
+  const tasks = [1, 2].filter(n => _rewriteBandDiff(a, n));
+  if (!tasks.length) return rw.aiPending ? pendingNote : '';
+  const summary = tasks.map(n => {
+    const d = _rewriteBandDiff(a, n);
+    return `<div style="font-size:13px;margin-top:2px">Task ${n}: <strong style="font-size:16px">${d.ai.toFixed(1)}</strong>`
+      + (d.orig != null ? ` <span style="color:#6b7280">· bài gốc ${d.orig.toFixed(1)}</span>${_diffHtml(d.diff)}` : '') + '</div>';
+  }).join('');
+  const when = rw.aiGrading?.generatedAt
+    ? new Date(rw.aiGrading.generatedAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    : '';
+  return `<details class="rw-ai-fb" open style="margin-bottom:14px">
+    <summary><i class="fas fa-robot"></i> AI chấm bài viết lại${when ? ' · ' + when : ''}</summary>
+    <div class="rw-ai-fb-inner">
+      ${summary}
+      <div style="font-size:11.5px;color:#6b7280;line-height:1.5;margin:6px 0 10px">Điểm do AI chấm tự động để bạn thấy bài viết lại tiến bộ thế nào so với bài gốc — điểm chính thức của bài vẫn là điểm giáo viên chấm ở dưới.</div>
+      ${tasks.map(n => _fbTaskCard(`Task ${n} (viết lại)`, rw.aiGrading['task' + n])).join('')}
+    </div>
+  </details>${rw.aiPending ? pendingNote : ''}`;
+}
+
 function _buildStudentFeedback(g) {
   const dateStr = g.confirmedAt
     ? new Date(g.confirmedAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
@@ -2075,8 +2127,9 @@ function doDownload(a) {
       `BÀI VIẾT LẠI${rw.submittedAt ? ` (${new Date(rw.submittedAt).toLocaleDateString('vi-VN')})` : ''}`,
       RULE
     );
-    if (rw.task1?.trim()) lines.push(`[Task 1 – ${rw.wordCount1 || 0} từ]`, rw.task1, ``);
-    if (rw.task2?.trim()) lines.push(`[Task 2 – ${rw.wordCount2 || 0} từ]`, rw.task2, ``);
+    const rwBand = n => rw.aiGrading?.['task' + n]?.bandScore;
+    if (rw.task1?.trim()) lines.push(`[Task 1 – ${rw.wordCount1 || 0} từ${rwBand(1) != null ? ` – AI chấm: ${rwBand(1)}` : ''}]`, rw.task1, ``);
+    if (rw.task2?.trim()) lines.push(`[Task 2 – ${rw.wordCount2 || 0} từ${rwBand(2) != null ? ` – AI chấm: ${rwBand(2)}` : ''}]`, rw.task2, ``);
   }
 
   // BOM so Notepad on Windows opens the Vietnamese text as UTF-8.

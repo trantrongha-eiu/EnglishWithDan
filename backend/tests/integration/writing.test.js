@@ -380,6 +380,42 @@ describe('rewrite gate — requireRewriteComplete + POST /attempt/:id/rewrite', 
     expect(pending.body.count).toBe(1);
     expect(pending.body.blocked).toBe(false);
   });
+
+  test("the rewrite's AI grade goes straight to the student; a re-submit clears it for the cron to redo", async () => {
+    const student = await createStudent();
+    const token = signTokenFor(student);
+    const a = await confirmedAttempt(student._id);
+    const first = await request(app).post(`/api/writing/attempt/${a._id}/rewrite`)
+      .set('Authorization', `Bearer ${token}`).send({ task1: words(160), task2: words(260) });
+    expect(first.body.attempt.rewrite.aiPending).toBe(true); // "AI đang chấm bài viết lại"
+    await WritingAttempt.updateOne({ _id: a._id }, { $set: {
+      'rewrite.aiGrading.task1': { bandScore: 6, sentenceFeedback: [{ type: 'ok', original: 'x' }] },
+      'rewrite.aiGrading.task2': { bandScore: 6.5, sentenceFeedback: [{ type: 'ok', original: 'x' }] },
+      'rewrite.aiRetry': 2 } });
+
+    const view = await request(app).get(`/api/writing/attempt/${a._id}`).set('Authorization', `Bearer ${token}`);
+    expect(view.status).toBe(200);
+    expect(view.body.attempt.rewrite.aiGrading.task2.bandScore).toBe(6.5);
+    expect(view.body.attempt.rewrite.aiGrading.task2.sentenceFeedback).toHaveLength(1);
+    expect(view.body.attempt.rewrite.aiPending).toBe(false);
+    expect(view.body.attempt.rewrite.aiRetry).toBeUndefined();
+
+    // History rows: bands only, not the detailed feedback.
+    const hist = await request(app).get('/api/writing/my-history').set('Authorization', `Bearer ${token}`);
+    expect(hist.status).toBe(200);
+    const row = hist.body.attempts.find(x => String(x._id) === String(a._id));
+    expect(row.rewrite.aiGrading.task2.bandScore).toBe(6.5);
+    expect(row.rewrite.aiGrading.task2.sentenceFeedback).toBeUndefined();
+    expect(row.rewrite.task2).toBeUndefined();
+
+    const again = await request(app).post(`/api/writing/attempt/${a._id}/rewrite`)
+      .set('Authorization', `Bearer ${token}`).send({ task1: words(170), task2: words(270) });
+    expect(again.status).toBe(200);
+    expect(again.body.attempt.rewrite.aiPending).toBe(true);
+    const fresh = await WritingAttempt.findById(a._id).lean();
+    expect(fresh.rewrite.aiGrading?.task2?.bandScore).toBeUndefined();
+    expect(fresh.rewrite.aiRetry).toBe(0);
+  });
 });
 
 describe('GET /api/writing/attempt/:id/samples — "Bài mẫu từ Daniel" in the rewrite modal', () => {

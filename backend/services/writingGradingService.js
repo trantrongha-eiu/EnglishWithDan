@@ -8,6 +8,8 @@
 const { checkEssay } = require('./geminiService');
 const WritingTask1 = require('../models/WritingTask1');
 const WritingAttempt = require('../models/WritingAttempt');
+const User = require('../models/User');
+const Message = require('../models/Message');
 
 // Teacher-entered exact figures for a Task 1 chart (WritingTask1.chartData).
 // Read live from the task, not from the attempt snapshot, so adding or
@@ -22,6 +24,76 @@ async function saveAiGrade(attemptId, taskNum, gradeResult) {
   const field = taskNum === 1 ? 'aiGrading.task1' : 'aiGrading.task2';
   await WritingAttempt.updateOne({ _id: attemptId }, { $set: { [field]: gradeResult, 'aiGrading.generatedAt': new Date() } });
   await WritingAttempt.updateOne({ _id: attemptId, gradingStatus: 'pending' }, { $set: { gradingStatus: 'ai_done' } });
+}
+
+// Rewrite ("Viết lại") AI grading — writingAutoGrade cron, 2026-12-09.
+// Only rewrites submitted from this date (no backlog of old ones); a rewrite
+// that fails REWRITE_MAX_RETRY times (non-overload errors) is given up on.
+// The grade goes straight to the student (no teacher confirm step).
+const REWRITE_AI_CUTOFF = new Date('2026-12-09T00:00:00+07:00');
+const REWRITE_MAX_RETRY = 5;
+
+// True while the cron still owes this rewrite an AI grade — the student page
+// shows "AI đang chấm bài viết lại" instead of nothing.
+function rewriteAiPending(rw) {
+  if (!rw || !rw.done || !rw.submittedAt || new Date(rw.submittedAt) < REWRITE_AI_CUTOFF) return false;
+  if ((rw.aiRetry || 0) >= REWRITE_MAX_RETRY) return false;
+  const ai = rw.aiGrading || {};
+  return [1, 2].some(n => (rw['task' + n] || '').trim() && (ai['task' + n] || {}).bandScore == null);
+}
+
+// Stores the AI grade of one task of the student's rewrite ("Viết lại").
+// Only if the rewrite graded is still the one on file: matched on
+// rewrite.submittedAt, so a re-submit while the AI call was in flight
+// doesn't get the old text's grade (the next cron run grades the new one).
+async function saveRewriteAiGrade(attemptId, taskNum, gradeResult, rewriteSubmittedAt) {
+  const r = await WritingAttempt.updateOne(
+    { _id: attemptId, 'rewrite.submittedAt': rewriteSubmittedAt },
+    { $set: { ['rewrite.aiGrading.task' + taskNum]: gradeResult, 'rewrite.aiGrading.generatedAt': new Date() } });
+  return r.modifiedCount > 0;
+}
+
+// Once every rewritten task has its AI grade: one inbox message to the
+// student with the band(s) vs the original. Claimed atomically on
+// rewrite.aiNotifiedAt (+ the same submittedAt) so it's sent once per submit.
+async function notifyRewriteGraded(attemptId, rewriteSubmittedAt) {
+  const a = await WritingAttempt.findById(attemptId)
+    .select('userId examName rewrite.task1 rewrite.task2 rewrite.submittedAt rewrite.aiNotifiedAt rewrite.aiGrading.task1.bandScore rewrite.aiGrading.task2.bandScore grading.task1.bandScore grading.task2.bandScore')
+    .lean();
+  const rw = a && a.rewrite;
+  if (!rw || rw.aiNotifiedAt) return false;
+  const tasks = [1, 2].filter(n => (rw['task' + n] || '').trim());
+  const bandOf = n => ((rw.aiGrading || {})['task' + n] || {}).bandScore;
+  if (!tasks.length || tasks.some(n => bandOf(n) == null)) return false;
+
+  const claim = await WritingAttempt.updateOne(
+    { _id: attemptId, 'rewrite.submittedAt': rewriteSubmittedAt, 'rewrite.aiNotifiedAt': null },
+    { $set: { 'rewrite.aiNotifiedAt': new Date() } });
+  if (!claim.modifiedCount) return false;
+
+  const sender = await User.findOne({ role: 'admin' }).sort({ createdAt: 1 }).select('_id').lean();
+  if (!sender) return false;
+  const fmt = b => Number(b).toFixed(1);
+  const lines = tasks.map(n => {
+    const ai = bandOf(n);
+    const orig = ((a.grading || {})['task' + n] || {}).bandScore;
+    if (orig == null) return `• Task ${n}: ${fmt(ai)}`;
+    const d = ai - orig;
+    return `• Task ${n}: ${fmt(ai)} (bài gốc ${fmt(orig)}${d ? `, ${d > 0 ? '+' : ''}${d.toFixed(1)}` : ''})`;
+  });
+  const title = a.examName || 'Writing';
+  const body = [
+    `🤖 AI đã chấm bài viết lại của bạn — "${title}".`,
+    '',
+    ...lines,
+    '',
+    'Xem nhận xét chi tiết: trang Writing → Lịch sử → bấm "Xem" ở bài này (phần "AI chấm bài viết lại").',
+  ].join('\n');
+  try {
+    await Message.create({ fromId: sender._id, fromName: 'EnglishWithDan', toId: a.userId,
+      subject: `🤖 AI đã chấm bài viết lại — ${tasks.map(n => fmt(bandOf(n))).join('/')}`, body, type: 'personal' });
+  } catch (_) { return false; }
+  return true;
 }
 
 async function findTask1ChartData(attempt) {
@@ -364,4 +436,7 @@ CRITICAL RULES:
   return result;
 }
 
-module.exports = { gradeTaskWithAI, findTask1ChartData, saveAiGrade, normalizeFeedback, ERROR_CATEGORIES };
+module.exports = {
+  gradeTaskWithAI, findTask1ChartData, saveAiGrade, saveRewriteAiGrade, notifyRewriteGraded, normalizeFeedback, ERROR_CATEGORIES,
+  REWRITE_AI_CUTOFF, REWRITE_MAX_RETRY, rewriteAiPending,
+};

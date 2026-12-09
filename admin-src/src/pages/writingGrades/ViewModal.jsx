@@ -1,6 +1,34 @@
 import { useEffect, useState } from 'react';
 import { apiFetch, formatDate } from '../../utils/api';
 import { useToast } from '../../contexts/ToastContext';
+import { ResultBlock } from './TaskPanel';
+import FeedbackDetail from './FeedbackDetail';
+
+// AI grade of one rewritten task (writingAutoGrade cron), next to the
+// confirmed band of the original. The student sees the same grade at once —
+// no teacher confirm step for rewrites.
+function RewriteAiGrade({ ai, originalBand }) {
+  if (ai?.bandScore == null) {
+    return <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 6 }}>⏳ AI chưa chấm bài viết lại (tự chấm mỗi 20 phút)</div>;
+  }
+  const diff = originalBand != null ? ai.bandScore - originalBand : null;
+  return (
+    <div style={{ marginTop: 8, border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+      <div style={{ padding: '8px 16px', background: 'var(--surface2)', fontSize: 13 }}>
+        🤖 <strong>AI chấm bài viết lại:</strong>{' '}
+        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--blue)' }}>{Number(ai.bandScore).toFixed(1)}</span>
+        {originalBand != null && (
+          <span style={{ color: 'var(--text2)' }}>
+            {' '}· bài gốc {Number(originalBand).toFixed(1)}
+            {diff !== 0 && <strong style={{ color: diff > 0 ? 'var(--green)' : '#b91c1c' }}> ({diff > 0 ? '+' : ''}{diff.toFixed(1)})</strong>}
+          </span>
+        )}
+      </div>
+      <ResultBlock result={ai} label="Tiêu chí (AI)" accentColor="var(--blue)" />
+      <FeedbackDetail detail={ai} editable={false} />
+    </div>
+  );
+}
 
 export default function ViewModal({ attemptId, onClose }) {
   const toast = useToast();
@@ -106,12 +134,14 @@ export default function ViewModal({ attemptId, onClose }) {
                   <div style={{ marginBottom: 10 }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text2)', marginBottom: 4 }}>Task 1 — {attempt.rewrite.wordCount1 || 0} từ</div>
                     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px', fontSize: 13, lineHeight: 1.75, maxHeight: 220, overflowY: 'auto', whiteSpace: 'pre-wrap' }}>{attempt.rewrite.task1}</div>
+                    <RewriteAiGrade ai={attempt.rewrite.aiGrading?.task1} originalBand={attempt.grading?.task1?.bandScore} />
                   </div>
                 )}
                 {attempt.rewrite.task2 && (
                   <div>
                     <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text2)', marginBottom: 4 }}>Task 2 — {attempt.rewrite.wordCount2 || 0} từ</div>
                     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px', fontSize: 13, lineHeight: 1.75, maxHeight: 280, overflowY: 'auto', whiteSpace: 'pre-wrap' }}>{attempt.rewrite.task2}</div>
+                    <RewriteAiGrade ai={attempt.rewrite.aiGrading?.task2} originalBand={attempt.grading?.task2?.bandScore} />
                   </div>
                 )}
               </div>

@@ -147,7 +147,7 @@ router.get('/writing-history', auth, teacherOnly, async (req, res) => {
         .limit(limit)
         // row fields only — grading/aiGrading are ~35KB a row; the detail
         // view loads the whole attempt from /writing-attempt/:id
-        .select('userId examId examName testName gradingStatus grading.overallBand grading.confirmedAt rewrite.done rewrite.bypassed submissionType submittedAt createdAt wordCount1 wordCount2 timeTaken mode status')
+        .select('userId examId examName testName gradingStatus grading.overallBand grading.confirmedAt rewrite.done rewrite.bypassed rewrite.aiGrading.task1.bandScore rewrite.aiGrading.task2.bandScore submissionType submittedAt createdAt wordCount1 wordCount2 timeTaken mode status')
         .lean(),
       WritingAttempt.countDocuments(filter)
     ]);
