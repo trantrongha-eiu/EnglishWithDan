@@ -41,8 +41,8 @@
   var PREFETCH_CONCURRENCY = 3, PREFETCH_QUEUE_MAX = 80;
   // TTS below ~0.75 drags and slurs the sounds (worst on phrases, which
   // always go through TTS), so "slow" is only a mild slow-down.
-  var RATE_TTS = 1, RATE_TTS_SLOW = 0.8;
-  var RATE_MP3_SLOW = 0.85;   // recordings play at natural speed unless slow
+  var RATE_TTS = 1, RATE_TTS_SLOW = 0.75;
+  var RATE_MP3_SLOW = 0.7;    // recordings play at natural speed unless slow (pitch kept)
 
   var STORE_KEY = 'ews_word_audio_v1', STORE_MAX = 3000;     // word → recording URL
   var MISS_KEY = 'ews_word_audio_miss_v1', MISS_MAX = 2000;  // word → time a miss was confirmed

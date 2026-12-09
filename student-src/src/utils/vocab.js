@@ -223,7 +223,7 @@ export function speakWord(word) {
     window.speechSynthesis.cancel();
     const utt = new SpeechSynthesisUtterance(String(word).trim());
     utt.lang = 'en-US';
-    utt.rate = isSlow() ? 0.8 : 1;
+    utt.rate = isSlow() ? 0.75 : 1;
     window.speechSynthesis.speak(utt);
   }
 }

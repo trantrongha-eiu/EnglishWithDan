@@ -4,6 +4,7 @@ import LevelBadge from '../components/LevelBadge';
 import LevelStack from '../components/LevelStack';
 import MemeImg from '../components/MemeImg';
 import { playSound, prefetchAudio, speakWord } from '../utils/vocab';
+import SlowSpeechButton from '../components/SlowSpeechButton';
 import { resultImage, siteToast, spawnConfetti, useLeaveWarning, showBadges } from '../utils/shell';
 import { LEVELS, STEPS, dailyApi, levelName, whenText } from '../utils/vocabDaily';
 
@@ -482,6 +483,7 @@ function LearnCards({ s, onSeen }) {
         <button type="button" className="vd-audio" onClick={() => speakWord(card.word)} aria-label="Nghe" title="Nghe (phím cách)"><i className="fas fa-volume-up" /></button>
       </div>
       <WordMeta phonetic={card.phonetic} pos={card.partOfSpeech} />
+      <div className="vd-slow"><SlowSpeechButton word={card.word} /></div>
       <div className="vd-learn-meaning">{card.meaning}</div>
       <Example text={card.example} word={card.word} />
       <div className="vd-learn-nav">
@@ -535,8 +537,8 @@ function QuestionCard({ q, result, sending, onSubmit, onNext }) {
   });
 
   const prompt = {
-    meaning: <><div className="vd-q-label">Chọn nghĩa đúng của từ</div><div className="vd-q-word">{q.word} <button type="button" className="vd-audio" onClick={() => speakWord(q.word)} aria-label="Nghe"><i className="fas fa-volume-up" /></button></div><WordMeta phonetic={q.phonetic} pos={q.partOfSpeech} /></>,
-    listen: <><div className="vd-q-label">Nghe và chọn nghĩa đúng</div><button type="button" className="vd-listen" onClick={() => speakWord(q.audio)} aria-label="Nghe lại"><i className="fas fa-volume-up" /></button><div className="vd-q-sub">Bấm để nghe lại (phím cách)</div></>,
+    meaning: <><div className="vd-q-label">Chọn nghĩa đúng của từ</div><div className="vd-q-word">{q.word} <button type="button" className="vd-audio" onClick={() => speakWord(q.word)} aria-label="Nghe"><i className="fas fa-volume-up" /></button></div><WordMeta phonetic={q.phonetic} pos={q.partOfSpeech} /><div className="vd-slow"><SlowSpeechButton word={q.word} /></div></>,
+    listen: <><div className="vd-q-label">Nghe và chọn nghĩa đúng</div><button type="button" className="vd-listen" onClick={() => speakWord(q.audio)} aria-label="Nghe lại"><i className="fas fa-volume-up" /></button><div className="vd-q-sub">Bấm để nghe lại (phím cách)</div><div className="vd-slow"><SlowSpeechButton word={q.audio} /></div></>,
     word: <><div className="vd-q-label">Chọn từ tiếng Anh có nghĩa</div><div className="vd-q-meaning">{q.meaning}</div></>,
     type: <><div className="vd-q-label">Gõ từ tiếng Anh có nghĩa</div><div className="vd-q-meaning">{q.meaning}</div><div className="vd-q-hint">{q.hint}{q.partOfSpeech && <i> ({q.partOfSpeech})</i>}</div></>,
   }[q.kind];
