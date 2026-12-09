@@ -1,0 +1,245 @@
+// Mindset midterm / final tests (courseExamService, /api/wt1/exam/*): one
+// timed sitting on the server clock, answers autosaved, every exercise graded
+// on submit into normal WT1Submissions (Writing held for the teacher), key +
+// transcripts only after submitting, /wt1/check refuses exam questions.
+// Seeds the REAL built midterm (scripts/data/mindset0/*-exam-mid.json), so
+// this also proves every item is gradable with its own key.
+const request = require('supertest');
+const app = require('../../app');
+const { createStudent, createTeacher, createAdmin, signTokenFor } = require('../factories/userFactory');
+const { createClassGroup, enrollStudent } = require('../factories/classFactory');
+const WT1Course = require('../../models/WT1Course');
+const WT1Lesson = require('../../models/WT1Lesson');
+const WT1Module = require('../../models/WT1Module');
+const WT1Exercise = require('../../models/WT1Exercise');
+const WT1Submission = require('../../models/WT1Submission');
+const CourseExamSession = require('../../models/CourseExamSession');
+
+jest.mock('../../services/wt1GradingService', () => {
+  const real = jest.requireActual('../../services/wt1GradingService');
+  return { ...real, gradeWritingAI: jest.fn().mockRejectedValue(Object.assign(new Error('busy'), { isOverloaded: true })) };
+});
+
+const DATA = '../../scripts/data/mindset0/';
+const { modules, lessons } = require(DATA + 'lessons-exam-mid.json');
+const { exercises } = require(DATA + 'exercises-exam-mid.json');
+const CODE = lessons[0].code;
+
+const authH = (u) => ({ Authorization: `Bearer ${signTokenFor(u)}` });
+
+async function seed() {
+  await WT1Course.create({ code: 'MINDSET-0', title: 'Mindset 0' });
+  await WT1Module.create({ ...modules[0], courseCode: 'MINDSET-0' });
+  const json = (v) => JSON.parse(JSON.stringify(v).replace(/media:([\w.-]+\.mp3)/g, 'https://cdn.test/$1'));
+  const lesson = await WT1Lesson.create(json(lessons[0]));
+  await WT1Exercise.insertMany(exercises.map((e) => ({ ...e, published: true })));
+  return lesson;
+}
+
+// The key of every objective item, in the answer shapes the page sends.
+function keyAnswers() {
+  const out = {};
+  for (const ex of exercises) {
+    if (ex.type === 'mcq') out[ex.code] = Object.fromEntries(ex.items.map((it) => [it.id, it.answer]));
+    else if (ex.type === 'gap_fill') out[ex.code] = Object.fromEntries(ex.items.map((it) => [it.id, it.blanks.map((b) => b.accept[0])]));
+    else out[ex.code] = 'Hi Sam,\n\nLast summer I went to Hoi An with my family. First we visited the old town and took lots of photos. Then we tried cao lau, a traditional noodle dish. It was delicious and a bit spicy. I want to go again because the people were friendly.\n\nWrite soon,\nAn';
+  }
+  return out;
+}
+
+describe('Mindset midterm exam', () => {
+  test('built midterm: 70 auto-graded questions in 3 parts + 1 writing, audio for listening', () => {
+    expect(CODE).toBe('M0-MID-L1');
+    expect(modules[0].order).toBe(5.5);
+    const n = (p) => exercises.filter((e) => e.examPart === p).reduce((s, e) => s + (e.items || []).length, 0);
+    expect([n('listening'), n('reading'), n('language')]).toEqual([20, 20, 30]);
+    expect(exercises.filter((e) => e.examPart === 'writing')).toHaveLength(1);
+    expect(lessons[0].exam.minutes).toBe(80);
+    expect(lessons[0].exam.audio.map((a) => a.url)).toEqual(['media:M0_MID_S1.mp3', 'media:M0_MID_S2.mp3']);
+  });
+
+  test('start → no key / transcript; save; submit all correct → 100%, writing held; result has key + transcripts', async () => {
+    const s = await createStudent();
+    await seed();
+
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    expect(st.status).toBe(200);
+    const raw = JSON.stringify(st.body);
+    expect(raw).not.toMatch(/"answer"|"blanks"|"accept"|transcript|sampleAnswer/);
+    expect(st.body.exercises).toHaveLength(exercises.length);
+    expect(st.body.exercises[0].examPart).toBe('listening');
+    const sid = st.body.session.id;
+    const ends = new Date(st.body.session.endsAt) - new Date(st.body.session.startedAt);
+    expect(ends).toBe(80 * 60000);
+
+    // resume = same sitting
+    const again = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    expect(again.body.session.id).toBe(sid);
+
+    const ans = keyAnswers();
+    const sv = await request(app).put(`/api/wt1/exam/${CODE}/answers`).set(authH(s))
+      .send({ sessionId: sid, answers: { [exercises[0].code]: ans[exercises[0].code] }, plays: { S1: 1, S9: 4 } });
+    expect(sv.body.saved).toBe(true);
+    const draft = await CourseExamSession.findById(sid).lean();
+    expect(draft.plays).toEqual({ S1: 1 });
+    expect(Object.keys(draft.answers)).toEqual([exercises[0].code]);
+
+    // /wt1/check must not grade (and leak) exam questions
+    const chk = await request(app).post('/api/wt1/check').set(authH(s)).send({ exerciseCode: exercises[1].code, answers: {} });
+    expect(chk.status).toBe(400);
+    expect(chk.body.code).toBe('EXAM_EXERCISE');
+
+    const sub = await request(app).post(`/api/wt1/exam/${CODE}/submit`).set(authH(s)).send({ sessionId: sid, answers: ans });
+    expect(sub.status).toBe(200);
+    expect(sub.body.session.result).toMatchObject({ correct: 70, total: 70, percent: 100 });
+    expect(sub.body.session.result.parts).toEqual({
+      listening: { correct: 20, total: 20 }, reading: { correct: 20, total: 20 }, language: { correct: 30, total: 30 },
+    });
+    expect(sub.body.exam.audio[0].transcript).toMatch(/Dawson/);
+    const w = sub.body.exercises.find((e) => e.examPart === 'writing');
+    expect(w.writing.status).toBe('pending');
+    expect(w.sampleAnswer).toMatch(/Hi Sam/);
+    const item = sub.body.exercises[0].items[0];
+    expect(item).toMatchObject({ correct: true, correctAnswer: 'Dawson' });
+    expect(item.explanation).toBeTruthy();
+
+    // normal course submissions: one per exercise, writing awaiting the teacher
+    const subs = await WT1Submission.find({ userId: s._id }).lean();
+    expect(subs).toHaveLength(exercises.length);
+    const ws = subs.find((x) => x.exerciseCode === w.code);
+    expect(ws.awaitingTeacher).toBe(true);
+    expect(ws.localFeedback.aiUnavailable).toBe(true);
+
+    // submitting twice returns the same result; the next start is attempt 2
+    const twice = await request(app).post(`/api/wt1/exam/${CODE}/submit`).set(authH(s)).send({ sessionId: sid, answers: {} });
+    expect(twice.body.session.result.percent).toBe(100);
+    expect(await WT1Submission.countDocuments({ userId: s._id })).toBe(exercises.length);
+    const info = await request(app).get(`/api/wt1/exam/${CODE}`).set(authH(s));
+    expect(info.body.sessions[0]).toMatchObject({ attempt: 1, status: 'submitted' });
+    expect(info.body.exam.questionCounts).toMatchObject({ listening: 20, reading: 20, language: 30, writing: 1 });
+  });
+
+  test('exactMatch: "move" for "moved" and a misspelt surname are wrong', async () => {
+    const s = await createStudent();
+    await seed();
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    const form = exercises[0];
+    const verbs = exercises.find((e) => e.examPart === 'language' && e.type === 'gap_fill');
+    const moved = verbs.items.findIndex((it) => it.blanks[0].accept[0] === 'moved');
+    const res = await request(app).post(`/api/wt1/exam/${CODE}/submit`).set(authH(s)).send({
+      sessionId: st.body.session.id,
+      answers: { [form.code]: { g1: ['Dowson'] }, [verbs.code]: { [verbs.items[moved].id]: ['move'] } },
+    });
+    const byCode = Object.fromEntries(res.body.exercises.map((e) => [e.code, e]));
+    expect(byCode[form.code].items[0].correct).toBe(false);
+    expect(byCode[verbs.code].items[moved].correct).toBe(false);
+    expect(res.body.session.result.correct).toBe(0);
+    expect(res.body.exercises.find((e) => e.examPart === 'writing').writing.status).toBe('blank');
+  });
+
+  test('a sitting past its time is handed in with the autosaved draft on the next start', async () => {
+    const s = await createStudent();
+    await seed();
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    const sid = st.body.session.id;
+    const mcq = exercises.find((e) => e.examPart === 'reading' && e.type === 'mcq');
+    await request(app).put(`/api/wt1/exam/${CODE}/answers`).set(authH(s))
+      .send({ sessionId: sid, answers: { [mcq.code]: { q1: mcq.items[0].answer } } });
+    await CourseExamSession.updateOne({ _id: sid }, { $set: { endsAt: new Date(Date.now() - 10 * 60000) } });
+
+    // a late save is refused, a late submit only counts the draft
+    const late = await request(app).put(`/api/wt1/exam/${CODE}/answers`).set(authH(s)).send({ sessionId: sid, answers: keyAnswers() });
+    expect(late.body).toMatchObject({ saved: false, expired: true });
+    const next = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    expect(next.body).toMatchObject({ expired: true, sessionId: sid });
+    const r = await request(app).get(`/api/wt1/exam/${CODE}/result/${sid}`).set(authH(s));
+    expect(r.body.session).toMatchObject({ status: 'submitted', autoSubmitted: true });
+    expect(r.body.session.result.correct).toBe(1);
+  });
+
+  test('result of an unsubmitted sitting / another student is refused', async () => {
+    const a = await createStudent();
+    const b = await createStudent();
+    await seed();
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(a));
+    const sid = st.body.session.id;
+    expect((await request(app).get(`/api/wt1/exam/${CODE}/result/${sid}`).set(authH(a))).status).toBe(403);
+    expect((await request(app).get(`/api/wt1/exam/${CODE}/result/${sid}`).set(authH(b))).status).toBe(404);
+  });
+
+  test('homework: picker label "Mindset 0 · 📝 Midterm Test…", auto exam, ticks once handed in (any score)', async () => {
+    const t = await createTeacher();
+    const s = await createStudent();
+    const cls = await createClassGroup({ teacher: t });
+    await enrollStudent(cls, s);
+    const lesson = await seed();
+
+    const cat = await request(app).get('/api/classes/resources/catalog?type=mindset_course_lesson').set(authH(t));
+    const row = cat.body.items.find((r) => r.resourceCode === CODE);
+    expect(row.label).toBe('Mindset 0 · 📝 Midterm Test (Unit 1–5)');
+    expect(row.meta).toBe('Mindset 0 · Bài thi');
+
+    const made = await request(app).post(`/api/classes/${cls._id}/assignments`).set(authH(t)).send({
+      title: 'Midterm', resources: [{ kind: 'internal', resourceType: 'mindset_course_lesson', resourceId: String(lesson._id), resourceCode: CODE }],
+    });
+    expect(made.status).toBe(201);
+    const asgId = String(made.body.assignment._id);
+    const mine = async () => (await request(app).get('/api/assignments/mine').set(authH(s))).body.assignments.find((x) => x._id === asgId);
+    expect((await mine()).status).not.toBe('completed');
+
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    await request(app).post(`/api/wt1/exam/${CODE}/submit`).set(authH(s)).send({ sessionId: st.body.session.id, answers: {} });
+    expect((await mine()).status).toBe('completed');
+  });
+
+  test('admin: tests + counts, sittings by class (+ not taken), detail, extend, hand in, delete (admin only)', async () => {
+    const t = await createTeacher();
+    const admin = await createAdmin();
+    const a = await createStudent({ firstName: 'An' });
+    const b = await createStudent({ firstName: 'Bình' });
+    const c = await createStudent({ firstName: 'Chi' });
+    const cls = await createClassGroup({ teacher: t });
+    for (const s of [a, b, c]) await enrollStudent(cls, s);
+    await seed();
+
+    // a hands in everything right, b is still on it, c never started
+    const sa = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(a));
+    await request(app).post(`/api/wt1/exam/${CODE}/submit`).set(authH(a)).send({ sessionId: sa.body.session.id, answers: keyAnswers() });
+    const sb = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(b));
+    const bid = sb.body.session.id;
+    await request(app).put(`/api/wt1/exam/${CODE}/answers`).set(authH(b)).send({ sessionId: bid, answers: { [exercises[1].code]: { q1: 'B' } } });
+
+    const list = await request(app).get('/api/admin/course-exams').set(authH(t));
+    expect(list.status).toBe(200);
+    expect(list.body.exams[0]).toMatchObject({ code: CODE, sittings: 2, submitted: 1, running: 1, avgPercent: 100, writingPending: 1 });
+    expect(list.body.classes.map((x) => x.id)).toContain(String(cls._id));
+
+    const ss = await request(app).get(`/api/admin/course-exams/sessions?lesson=${CODE}&classId=${cls._id}`).set(authH(t));
+    expect(ss.body.sessions).toHaveLength(2);
+    const rowA = ss.body.sessions.find((r) => r.userId === String(a._id));
+    expect(rowA.result.percent).toBe(100);
+    expect(rowA.writing).toMatchObject({ status: 'pending' });
+    expect(ss.body.notTaken.map((x) => x.userId).sort()).toEqual([String(b._id), String(c._id)].sort());
+    expect(ss.body.notTaken.find((x) => x.userId === String(b._id)).running).toBe(true);
+
+    const dA = await request(app).get(`/api/admin/course-exams/sessions/${rowA.id}`).set(authH(t));
+    expect(dA.body.exercises[0].items[0]).toMatchObject({ correct: true, correctAnswer: 'Dawson' });
+    const dB = await request(app).get(`/api/admin/course-exams/sessions/${bid}`).set(authH(t));
+    expect(dB.body.progress.listening).toEqual({ answered: 1, total: 20 });
+
+    const pv = await request(app).get(`/api/admin/course-exams/preview/${CODE}`).set(authH(t));
+    expect(pv.body.exam.audio[1].transcript).toMatch(/Lakeside/);
+    expect(pv.body.exercises[0].items[0].correctAnswer).toBe('Dawson');
+
+    const ext = await request(app).post(`/api/admin/course-exams/sessions/${bid}/extend`).set(authH(t)).send({ minutes: 10 });
+    expect(new Date(ext.body.endsAt) - new Date(sb.body.session.endsAt)).toBe(10 * 60000);
+    const fs = await request(app).post(`/api/admin/course-exams/sessions/${bid}/submit`).set(authH(t));
+    expect(fs.body.session).toMatchObject({ status: 'submitted', autoSubmitted: true });
+    expect(fs.body.session.result.correct).toBe(1);
+
+    expect((await request(app).delete(`/api/admin/course-exams/sessions/${bid}`).set(authH(t))).status).toBe(403);
+    expect((await request(app).delete(`/api/admin/course-exams/sessions/${bid}`).set(authH(admin))).status).toBe(200);
+    expect(await CourseExamSession.countDocuments({ lessonCode: CODE })).toBe(1);
+    expect((await request(app).get('/api/admin/course-exams').set(authH(a))).status).toBe(403);
+  });
+});

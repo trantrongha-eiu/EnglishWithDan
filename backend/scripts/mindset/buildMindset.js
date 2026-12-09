@@ -169,6 +169,65 @@ function buildUnit(lv, u) {
   return { module, lessons, exercises, passages, sections };
 }
 
+// ── Midterm / final tests (scripts/mindset/<level>/exams/*.js) ─────────
+// One module per test, ordered right after its last unit (afterUnit + 0.5),
+// holding ONE lesson whose `exam` block drives the timed exam page
+// (/app/mindset-exam?lesson=<code>). Exercises keep the authored order (the
+// test's question order) and carry examPart / examAudio. Audio is
+// "media:<file>" (data/<dir>/audio/<file>, made by examAudio.js) — seedCourse
+// swaps in the R2 URL. Transcripts ride on exam.audio[] and are only sent
+// to the student after they submit (courseExamService).
+function buildExam(lv, x) {
+  const tag = x.key.toUpperCase();
+  const mod = `${lv.prefix}-${tag}`;
+  const code = `${mod}-L1`;
+  const [u1, u2] = x.units;
+  const range = `Unit ${u1}–${u2}`;
+  const module = {
+    code: mod, order: x.afterUnit + 0.5,
+    title: `📝 ${x.titleVi} · ${range}`,
+    titleEn: `${x.title.toUpperCase()} — ${range.toUpperCase()}`,
+    outcomes: x.outcomes || [],
+  };
+  const parts = new Set(x.parts.map((p) => p.key));
+  const audioKeys = new Set((x.audio || []).map((a) => a.key));
+  const exercises = x.ex.map((e, i) => {
+    if (!parts.has(e.examPart)) throw new Error(`${code} bài ${i + 1}: examPart "${e.examPart}" không có trong parts`);
+    if (e.examPart === 'listening' && !audioKeys.has(e.examAudio)) throw new Error(`${code} bài ${i + 1}: thiếu examAudio`);
+    const objective = OBJECTIVE.has(e.type);
+    return {
+      code: `${code}-E${pad(i + 1)}`, lessonCode: code, order: i + 1,
+      autoGrade: objective, points: e.points || (objective ? (e.items || []).length : 10),
+      source: 'added', difficulty: 1,
+      ...e,
+    };
+  });
+  for (const p of x.parts) if (!exercises.some((e) => e.examPart === p.key)) throw new Error(`${code}: phần ${p.key} không có bài nào`);
+  const lesson = {
+    code, moduleCode: mod, order: 1,
+    title: `📝 ${x.title} (${range})`,
+    titleEn: `${x.titleVi} — ${range}`,
+    durationMinutes: x.minutes,
+    objectives: x.outcomes || [],
+    keyLanguage: [], theory: [],
+    // Nothing waits on the test: every unit stays open (the WT1 stack has no
+    // sequential gate anyway), the result only feeds homework / the teacher.
+    gate: { requireObjectiveCompletion: false, minObjectiveScorePercent: 0, minWritingSubmissions: 0 },
+    published: true,
+    exerciseCount: exercises.length,
+    totalPoints: exercises.reduce((s, e) => s + (e.points || 0), 0),
+    exam: {
+      kind: x.kind, units: x.units, minutes: x.minutes,
+      parts: x.parts.map((p) => ({ key: p.key, title: p.title, icon: p.icon || '', minutes: p.minutes, intro: p.intro || '' })),
+      audio: (x.audio || []).map((a) => ({
+        key: a.key, title: a.title, url: 'media:' + a.file, maxPlays: a.maxPlays || 2,
+        transcript: a.script.map(([who, line]) => `${who}: ${line}`).join('\n'),
+      })),
+    },
+  };
+  return { module, lesson, exercises };
+}
+
 function main() {
   const key = process.argv[2];
   const lv = LEVELS[key];
@@ -190,6 +249,16 @@ function main() {
     console.log(`  ${tag}: ${b.lessons.length} buổi · ${b.exercises.length} bài · ${b.passages.length} reading · ${b.sections.length} listening · ` +
       b.lessons.filter((l) => l.vocabSave).map((l) => `Sổ${l.vocabSave.slot}:${l.vocabSave.words.length}`).join(' '));
     first = false;
+  }
+  const examDir = path.join(srcDir, 'exams');
+  const exams = fs.existsSync(examDir) ? fs.readdirSync(examDir).filter((f) => /^\w+\.js$/.test(f)).sort() : [];
+  for (const f of exams) {
+    const b = buildExam(lv, require(path.join(examDir, f)));
+    const name = b.module.code.split('-').pop().toLowerCase();
+    fs.writeFileSync(path.join(outDir, `lessons-exam-${name}.json`), JSON.stringify({ modules: [b.module], lessons: [b.lesson] }, null, 1) + '\n');
+    fs.writeFileSync(path.join(outDir, `exercises-exam-${name}.json`), JSON.stringify({ exercises: b.exercises }, null, 1) + '\n');
+    const byPart = b.exercises.reduce((a, e) => ((a[e.examPart] = (a[e.examPart] || 0) + (e.items || []).length), a), {});
+    console.log(`  exam ${b.lesson.code}: ${b.lesson.exam.minutes}′ · ${b.exercises.length} bài · câu hỏi ${JSON.stringify(byPart)} · audio ${b.lesson.exam.audio.map((a) => a.url).join(', ')}`);
   }
   console.log(`→ ${outDir}`);
 }

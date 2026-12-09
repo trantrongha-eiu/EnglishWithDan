@@ -117,6 +117,18 @@ const WT1ExerciseSchema = new Schema(
     freeWrite: { type: Boolean, default: false },
     timerMinutes: Number,
 
+    // Mindset midterm / final tests (lesson.exam): which part of the timed
+    // test this exercise belongs to (listening | reading | language |
+    // writing) and, for listening, which recording (lesson.exam.audio[].key).
+    // Exam exercises are graded only through the exam page's submit
+    // (courseExamService), never by /wt1/check — that would leak the key.
+    examPart: String,
+    examAudio: String,
+    // gap_fill / word_form: compare exactly (case, spacing and punctuation
+    // aside) instead of fuzzyEqual's 1-typo tolerance — tests where "move"
+    // for "moved" or a misspelt name must be wrong.
+    exactMatch: { type: Boolean, default: undefined },
+
     // speaking_response only — which IELTS Speaking part this drills (1/2/3,
     // passed to speakingService.gradeSpeaking) and how many seconds of prep
     // the UI gives before recording (Part 2 cue cards = 60).

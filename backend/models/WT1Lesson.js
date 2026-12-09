@@ -82,6 +82,12 @@ const WT1LessonSchema = new Schema(
     // Mindset: images cut from the book (pictures the lesson talks about).
     images: [{ _id: false, url: String, caption: String }],
     isTest: { type: Boolean, default: false },
+    // Mindset midterm / final test (scripts/mindset/buildMindset.js buildExam):
+    // { kind: 'midterm'|'final', units: [from, to], minutes, parts: [{ key,
+    // title, icon, minutes, intro }], audio: [{ key, title, url, maxPlays,
+    // transcript }] } — taken in one timed sitting on /app/mindset-exam
+    // (courseExamService). Transcripts are only sent after submitting.
+    exam: { type: Schema.Types.Mixed, default: undefined },
     totalPoints: Number,
     exerciseCount: Number,
     // Điều kiện mở buổi kế tiếp

@@ -624,5 +624,6 @@ async function externalPrompt(source, id) {
 
 module.exports = {
   QUEUE_CUTOFF, WRITING_TYPES, AUTO_MAX_TRIES, list, counts, getDetail, submitReview, aiRegrade, autoRegradePending, externalPrompt,
+  saveAiFeedback,
   _messageBody: messageBody, _cleanReview: cleanReview, _speakingExternalPrompt: speakingExternalPrompt,
 };

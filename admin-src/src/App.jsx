@@ -53,6 +53,7 @@ const TipLecturePacks = lazy(() => import('./pages/TipLecturePacks'));
 const Tips = lazy(() => import('./pages/Tips'));
 const Shadowing = lazy(() => import('./pages/Shadowing'));
 const DictationReports = lazy(() => import('./pages/DictationReports'));
+const MindsetExams = lazy(() => import('./pages/MindsetExams'));
 const SpeakingPart2 = lazy(() => import('./pages/SpeakingPart2'));
 const Shop = lazy(() => import('./pages/Shop'));
 const VocabBattle = lazy(() => import('./pages/VocabBattle'));
@@ -121,6 +122,7 @@ export default function App() {
                 <Route path="messages" element={<Messages />} />
                 <Route path="writing-grades" element={<WritingGrades />} />
                 <Route path="submission-reviews" element={<SubmissionReviews />} />
+                <Route path="mindset-exams" element={<MindsetExams />} />
                 {/* Bài mẫu Writing was consolidated into WritingTests.jsx's "📄 Bài mẫu"
                     tab (was a second, drifted-UI page managing the exact same
                     WritingSample data) — redirect old bookmarks/links instead of 404ing. */}

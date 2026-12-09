@@ -1,0 +1,92 @@
+{
+ "modules": [
+  {
+   "code": "M0-MID",
+   "order": 5.5,
+   "title": "📝 Bài thi giữa khóa · Unit 1–5",
+   "titleEn": "MIDTERM TEST — UNIT 1–5",
+   "outcomes": [
+    "Kiểm tra từ vựng, ngữ pháp và 4 kỹ năng của Unit 1–5 trong một bài thi 80 phút",
+    "Listening 20 câu · Reading 20 câu · Từ vựng & Ngữ pháp 30 câu · Writing 1 email"
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "code": "M0-MID-L1",
+   "moduleCode": "M0-MID",
+   "order": 1,
+   "title": "📝 Midterm Test (Unit 1–5)",
+   "titleEn": "Bài thi giữa khóa — Unit 1–5",
+   "durationMinutes": 80,
+   "objectives": [
+    "Kiểm tra từ vựng, ngữ pháp và 4 kỹ năng của Unit 1–5 trong một bài thi 80 phút",
+    "Listening 20 câu · Reading 20 câu · Từ vựng & Ngữ pháp 30 câu · Writing 1 email"
+   ],
+   "keyLanguage": [],
+   "theory": [],
+   "gate": {
+    "requireObjectiveCompletion": false,
+    "minObjectiveScorePercent": 0,
+    "minWritingSubmissions": 0
+   },
+   "published": true,
+   "exerciseCount": 12,
+   "totalPoints": 100,
+   "exam": {
+    "kind": "midterm",
+    "units": [
+     1,
+     5
+    ],
+    "minutes": 80,
+    "parts": [
+     {
+      "key": "listening",
+      "title": "Listening",
+      "icon": "🎧",
+      "minutes": 20,
+      "intro": "Two recordings, 20 questions. You can play each recording TWICE. Answer while you listen."
+     },
+     {
+      "key": "reading",
+      "title": "Reading",
+      "icon": "📖",
+      "minutes": 25,
+      "intro": "Two texts, 20 questions. Read the text on the left and answer the questions on the right."
+     },
+     {
+      "key": "language",
+      "title": "Vocabulary & Grammar",
+      "icon": "🧩",
+      "minutes": 15,
+      "intro": "30 questions on the vocabulary and grammar of Units 1–5."
+     },
+     {
+      "key": "writing",
+      "title": "Writing",
+      "icon": "✍️",
+      "minutes": 20,
+      "intro": "Write one email (80–120 words). Your teacher marks this part."
+     }
+    ],
+    "audio": [
+     {
+      "key": "S1",
+      "title": "Recording 1 — Joining a sports club (Questions 1–10)",
+      "url": "media:M0_MID_S1.mp3",
+      "maxPlays": 2,
+      "transcript": "Receptionist: Good morning, Riverside Sports Club. How can I help you?\nLeo: Hi. I'd like to become a member of the club, please.\nReceptionist: Of course. I can fill in the form for you now. What's your name?\nLeo: It's Leo Dawson.\nReceptionist: Can you spell your surname, please?\nLeo: Yes. It's D - A - W - S - O - N.\nReceptionist: Thank you. And what's your address, Leo?\nLeo: I live at 27 Ashford Street. That's A - S - H - F - O - R - D.\nReceptionist: 27 Ashford Street. Great. And how old are you?\nLeo: I'm nineteen. I'll be twenty in June.\nReceptionist: OK, nineteen. Are you working or studying at the moment?\nLeo: I'm a student at the university. I study engineering.\nReceptionist: An engineering student. Lovely. Now, which sport would you like to do here?\nLeo: Well, my friends play table tennis on Mondays, but I'm not very good at it. I'd really like to play badminton. I played it a lot at school.\nReceptionist: Badminton. No problem. We have badminton groups on Tuesdays and Thursdays. Which day is better for you?\nLeo: I have lectures every Tuesday evening, so Thursday is better.\nReceptionist: Thursday it is. Now, let me tell you about the price. Normally, membership is twenty-five pounds a month, but students pay five pounds less.\nLeo: So that's twenty pounds a month for me?\nReceptionist: That's right.\nLeo: Great. Do I need to bring anything when I come for the first time? I haven't got a racket.\nReceptionist: Don't worry, we lend rackets to all our members. And you can wear any trainers. But please bring a passport photo. We need it for your membership card.\nLeo: OK, a photo. And where do I change?\nReceptionist: The changing rooms are on the ground floor, opposite the main hall. The café is upstairs, on the first floor.\nLeo: Thanks. Oh, one more question. Do you have any groups on Saturday mornings?\nReceptionist: We have a football group then. Are you interested?\nLeo: Not really. I played football on Saturdays when I was at school, but now I usually work in a clothes shop on Saturday mornings. And on Sundays I study in the library.\nReceptionist: Busy weekends! OK, Leo, that's everything. See you on Thursday.\nLeo: Thanks very much. Bye."
+     },
+     {
+      "key": "S2",
+      "title": "Recording 2 — A trip to a food festival (Questions 11–20)",
+      "url": "media:M0_MID_S2.mp3",
+      "maxPlays": 2,
+      "transcript": "Guide: Good afternoon, everyone, and welcome to our day trip to the Lakeside Food Festival. My name's Maria and I'm your guide today. Before we arrive, I'd like to give you some information about the festival.\nGuide: The festival is in the town of Lakeside. A lot of people think it's in the town square or in the park, but it isn't. It's in the old train station, which is a very big building with lots of space for food stalls. This is the festival's fifth year. It started with only ten stalls, and now there are more than a hundred.\nGuide: Now, about times. We arrive at about half past ten. Last year the coach left at five o'clock, but a lot of people wanted more time, so this year the coach leaves at half past five. Please don't be late!\nGuide: There are food stalls from many countries. Lots of visitors love the fish and the cakes, but the most popular stall every year is the Thai noodle stall, so go there early, because the queue gets very long.\nGuide: At two o'clock there is a free cooking class. Last year people learned how to make bread. This year the teacher is a chef from Korea, and she is going to show you how to make dumplings. There are only twenty places, so book at the information desk.\nGuide: The festival has five different areas, and I'll tell you what you can do in each one. First, the Green Tent. Here you can try spicy food from around the world. Some of it is very hot, so be careful! Next to it is the River Garden. There are no food stalls there, but you can take a boat trip on the lake. Tickets are three pounds.\nGuide: Children love the Kids' Corner. They can make their own pizzas there, and then eat them, of course! On the Main Stage, the famous chef Tom Baker is doing a cooking show at twelve o'clock and again at three. Last year there was live music on the Main Stage, but this year the band is playing in the Market Hall. And if you want to buy fresh vegetables, the farmers' stalls aren't in the Market Hall any more. They're outside, next to the car park.\nGuide: OK, we're almost there. Please take your bags with you, and enjoy the festival!"
+     }
+    ]
+   }
+  }
+ ]
+}

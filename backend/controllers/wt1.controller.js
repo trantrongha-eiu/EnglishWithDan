@@ -60,6 +60,9 @@ exports.check = async (req, res) => {
     if (!grading.OBJECTIVE_TYPES.has(ex.type)) {
       return res.status(400).json({ success: false, message: 'Bài này không chấm tự động — dùng /submit-writing.' });
     }
+    // Midterm / final test questions: graded only when the whole test is
+    // handed in (courseExamService) — /check would hand out the key.
+    if (ex.examPart) return res.status(400).json({ success: false, message: 'Câu hỏi của bài thi — nộp cả bài trên trang thi.', code: 'EXAM_EXERCISE' });
     await svc.assertLessonUnlocked(req.user._id, ex.lessonCode, gateOpts(req));
     // req.skipAIGrading: set by the /check route's rate limiter once a
     // student hits it — go straight to the local fallback instead of
@@ -100,6 +103,7 @@ exports.submitWriting = async (req, res) => {
     if (!WRITING.has(ex.type)) {
       return res.status(400).json({ success: false, message: 'Bài này chấm tự động — dùng /check.' });
     }
+    if (ex.examPart) return res.status(400).json({ success: false, message: 'Bài viết của bài thi — nộp cả bài trên trang thi.', code: 'EXAM_EXERCISE' });
     await svc.assertLessonUnlocked(req.user._id, ex.lessonCode, gateOpts(req));
 
     // The model answer is safe to return now (student has submitted) — the

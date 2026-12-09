@@ -111,3 +111,13 @@
 
 /* pictures cut from the book, on an exercise: whole picture in view (tap to zoom) */
 .t1-stim > img { max-height: 460px; width: auto; max-width: 100%; margin: 4px auto; }
+
+/* Midterm / final test lesson (lesson.exam) — the card that sends the
+   student to /app/mindset-exam (student-src pages/course/mindset.js examCard) */
+.ms-exam{border:1.5px solid rgba(34,197,94,.35);background:linear-gradient(135deg,rgba(34,197,94,.07),rgba(99,102,241,.05));border-radius:16px;padding:16px 18px}
+.ms-exam-h{font-weight:900;font-size:16px;color:var(--text);margin-bottom:10px}
+.ms-exam-parts{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.ms-exam-parts li{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--text);background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:7px 12px}
+.ms-exam-parts li span:last-child{color:var(--text3);font-size:13px}
+.ms-exam-note{font-size:13.5px;color:var(--text2);line-height:1.55;margin:0 0 12px}
+.ms-exam-go{display:inline-flex;text-decoration:none}

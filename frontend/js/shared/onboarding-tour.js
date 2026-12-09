@@ -27,7 +27,7 @@
     if (/^\/app\/task2-template(\/|$)/.test(location.pathname)) return 'task2-template.html';
     if (/^\/app\/task2-practice(\/|$)/.test(location.pathname)) return 'task2-practice.html';
     if (/^\/app\/reading-listening-strategy(\/|$)/.test(location.pathname)) return 'reading-listening-strategy.html'; // no tour
-    var course = location.pathname.match(/^\/app\/(writing-task1|writing-task2-course|speaking-course|mindset-[012]|mock-test|task2-foundations)(\/|$)/);
+    var course = location.pathname.match(/^\/app\/(writing-task1|writing-task2-course|speaking-course|mindset-(?:[012]|exam)|mock-test|task2-foundations)(\/|$)/);
     if (course) return course[1] + '.html'; // no tours
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading.html';
     if (/^\/app\/listening(\/|$)/.test(location.pathname)) return 'listening.html';

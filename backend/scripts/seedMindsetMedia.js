@@ -49,6 +49,9 @@ if (!COURSE) {
 const DRY = process.argv.includes('--dry');
 const DATA_DIR = path.join(__dirname, 'data', COURSE.dir);
 const IMG_DIR = path.join(DATA_DIR, 'img');
+// Midterm / final Listening audio (scripts/mindset/examAudio.js) — "media:<x>.mp3"
+const EXAM_AUDIO_DIR = path.join(DATA_DIR, 'audio');
+const mediaPath = (f) => path.join(/\.mp3$/i.test(f) ? EXAM_AUDIO_DIR : IMG_DIR, f);
 const MEDIA_FILE = path.join(DATA_DIR, 'media.json');
 
 function loadPractice() {
@@ -68,7 +71,7 @@ function mediaRefs() {
   const out = new Set();
   for (const f of fs.readdirSync(DATA_DIR).filter((x) => x.endsWith('.json') && x !== 'media.json')) {
     const raw = fs.readFileSync(path.join(DATA_DIR, f), 'utf8');
-    for (const m of raw.matchAll(/media:([A-Za-z0-9_.-]+\.(?:jpg|png|webp))/g)) out.add(m[1]);
+    for (const m of raw.matchAll(/media:([A-Za-z0-9_.-]+\.(?:jpg|png|webp|mp3))/g)) out.add(m[1]);
   }
   return [...out];
 }
@@ -100,7 +103,7 @@ function validate({ passages, sections }) {
     else if (!fs.existsSync(path.join(COURSE.audioDir, s.audioFile))) errs.push(`${s.courseRef}: không thấy file audio ${s.audioFile}`);
     qCheck(s.courseRef, s.questionGroups);
   }
-  for (const f of mediaRefs()) if (!fs.existsSync(path.join(IMG_DIR, f))) errs.push(`media:${f} — không có file ${path.join('img', f)}`);
+  for (const f of mediaRefs()) if (!fs.existsSync(mediaPath(f))) errs.push(`media:${f} — không có file ${path.relative(DATA_DIR, mediaPath(f))}`);
   return errs;
 }
 
@@ -141,6 +144,13 @@ async function main() {
   }
   for (const f of mediaRefs()) {
     if (media[f]) continue;
+    if (/\.mp3$/i.test(f)) {
+      const up = await r2.uploadAudio(mediaPath(f), { folder: COURSE.r2Folder + '/exam', public_id: f.replace(/\.mp3$/i, '') + '_' + Date.now() });
+      media[f] = up.secure_url;
+      saveMedia();
+      console.log(`  ↑ audio ${f} → ${up.secure_url}`);
+      continue;
+    }
     const up = await r2.uploadImageFrom(path.join(IMG_DIR, f), `${COURSE.r2Folder}/img/${f.replace(/\.[a-z]+$/, '')}`, { maxWidth: 1400 });
     media[f] = up.secure_url;
     saveMedia();
@@ -149,7 +159,7 @@ async function main() {
   // --upload-only: put audio/images on R2 now, write the DB later (e.g. after
   // the code that hides courseRef docs from the practice lists is deployed).
   if (process.argv.includes('--upload-only')) { console.log('\nĐã upload xong (--upload-only, chưa ghi DB).'); return; }
-  const resolve = (v) => JSON.parse(JSON.stringify(v).replace(/media:([A-Za-z0-9_.-]+\.(?:jpg|png|webp))/g, (m, f) => media[f] || m));
+  const resolve = (v) => JSON.parse(JSON.stringify(v).replace(/media:([A-Za-z0-9_.-]+\.(?:jpg|png|webp|mp3))/g, (m, f) => media[f] || m));
 
   // ── DB upserts ──
   const mongoose = require('mongoose');

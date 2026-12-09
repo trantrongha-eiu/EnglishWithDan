@@ -1,0 +1,346 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { apiFetch } from '../utils/api';
+import { siteConfirm, siteToast, useLeaveWarning } from '../utils/shell';
+import { AudioCard, ExerciseBlock, Rich } from './mindsetExam/parts';
+import { isAnswered, itemCount } from './mindsetExam/helpers';
+import Result from './mindsetExam/Result';
+
+// 📝 Mindset midterm / final test — /app/mindset-exam?lesson=M0-MID-L1
+// (backend services/courseExamService.js, content scripts/mindset/<m>/exams).
+//   intro   parts, minutes, rules, past sittings → "Bắt đầu"
+//   run     ONE clock for the whole test (the server's endsAt), parts as
+//           tabs, answers autosaved (server every 15 s + this browser), the
+//           recordings limited to N plays, auto hand-in at 0:00
+//   result  ?session=<id>: score per part + review with key and "why"
+// A sitting survives a reload / another device: start() resumes it.
+
+const SAVE_EVERY_MS = 15000;
+const SLOW = { timeout: 90000 };
+const post = (body) => ({ ...SLOW, method: 'POST', body: JSON.stringify(body || {}) });
+const localKey = (sid) => 'mx-ans:' + sid;
+function readLocal(sid) {
+  try { return JSON.parse(localStorage.getItem(localKey(sid)) || 'null'); } catch { return null; }
+}
+
+function courseOf(code) {
+  const m = /^M(\d+)-/.exec(code || '');
+  return m ? `/app/mindset-${m[1]}` : '/app/mindset-0';
+}
+function clock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(r).padStart(2, '0');
+}
+
+function Intro({ info, onStart, busy }) {
+  const { exam, sessions, lesson } = info;
+  const active = sessions.find((s) => s.status === 'active');
+  const done = sessions.filter((s) => s.status === 'submitted');
+  const q = exam.questionCounts || {};
+  const range = exam.units && exam.units.length ? `Unit ${exam.units[0]}–${exam.units[1]}` : '';
+  return (
+    <div className="mx-page">
+      <div className="mx-card mx-hero">
+        <div className="mx-kicker">Mindset for IELTS · {exam.kind === 'final' ? 'Final Test' : 'Midterm Test'}</div>
+        <h1 className="mx-h1">{lesson.title}</h1>
+        <p className="mx-sub">Bài thi tổng hợp {range}: {exam.minutes} phút làm một lượt, một đồng hồ chung cho cả bài.</p>
+        <div className="mx-plan">
+          {exam.parts.map((p) => (
+            <div key={p.key} className="mx-plan-i">
+              <div className="mx-plan-ic">{p.icon}</div>
+              <div><b>{p.title}</b><span>~{p.minutes} phút · {p.key === 'writing' ? '1 bài viết' : `${q[p.key] || 0} câu`}</span></div>
+            </div>
+          ))}
+        </div>
+        <ul className="mx-rules">
+          <li>⏱️ Đồng hồ chạy theo máy chủ: đóng trang hay tải lại vẫn tính giờ. Mở lại trang để làm tiếp.</li>
+          <li>💾 Bài làm tự lưu. Hết giờ bài tự nộp với những gì bạn đã làm.</li>
+          <li>🎧 Mỗi bài nghe được nghe tối đa 2 lần, không tua được. Hãy đọc câu hỏi trước khi bấm nghe.</li>
+          <li>🔀 Bạn làm các phần theo thứ tự nào cũng được. Nên làm Listening trước.</li>
+          <li>✍️ Writing do giáo viên chấm. Kết quả các phần còn lại có ngay sau khi nộp.</li>
+        </ul>
+        <div className="mx-actions">
+          <a className="mx-btn" href={courseOf(lesson.code) + '?lesson=' + encodeURIComponent(lesson.code)}><i className="fas fa-arrow-left" /> Về khóa học</a>
+          <button type="button" className="mx-btn mx-btn-primary mx-btn-big" disabled={busy} onClick={onStart}>
+            {busy ? <i className="fas fa-spinner fa-spin" /> : <i className="fas fa-play" />}{' '}
+            {active ? `Làm tiếp (hết giờ lúc ${new Date(active.endsAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })})` : done.length ? 'Thi lại' : 'Bắt đầu làm bài'}
+          </button>
+        </div>
+      </div>
+      {!!done.length && (
+        <div className="mx-card">
+          <h2 className="mx-h2">Các lần thi của bạn</h2>
+          <table className="mx-table">
+            <thead><tr><th>Lần</th><th>Ngày</th><th>Điểm (trừ Writing)</th><th /></tr></thead>
+            <tbody>
+              {done.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.attempt}</td>
+                  <td>{new Date(s.submittedAt).toLocaleString('vi-VN')}</td>
+                  <td><b>{s.result ? `${s.result.percent}%` : '–'}</b>{s.result ? ` (${s.result.correct}/${s.result.total})` : ''}</td>
+                  <td><a href={`/app/mindset-exam?lesson=${encodeURIComponent(lesson.code)}&session=${s.id}`}>Xem kết quả</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Runner({ data, onSubmitted }) {
+  const { exam, exercises, session } = data;
+  const code = data.lesson.code;
+  const sid = session.id;
+  const [part, setPart] = useState((exam.parts[0] || {}).key);
+  const [answers, setAnswers] = useState(() => ({ ...(session.answers || {}), ...(readLocal(sid) || {}) }));
+  const [plays, setPlays] = useState(session.plays || {});
+  const [submitting, setSubmitting] = useState(false);
+  const dirty = useRef(false);
+  // what save / submit send — written by the change handlers, never in render
+  const state = useRef({ answers, plays });
+  // server clock: endsAt is the server's; data.offset = server now − our
+  // now, measured when start() answered (MindsetExam)
+  const offset = data.offset || 0;
+  const endsAt = new Date(session.endsAt).getTime();
+  const [left, setLeft] = useState((endsAt - new Date(session.now).getTime()) / 1000);
+  const doneRef = useRef(false);
+
+  useLeaveWarning(!submitting);
+
+  const save = useCallback(async () => {
+    if (!dirty.current || doneRef.current) return;
+    dirty.current = false;
+    try {
+      const r = await apiFetch(`/wt1/exam/${code}/answers`, { method: 'PUT', body: JSON.stringify({ sessionId: sid, ...state.current }) });
+      if (r.expired) siteToast('Đã hết giờ — bài đang được nộp.', 'warning');
+    } catch { dirty.current = true; }
+  }, [code, sid]);
+
+  const submit = useCallback(async (auto) => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    setSubmitting(true);
+    try {
+      const r = await apiFetch(`/wt1/exam/${code}/submit`, post({ sessionId: sid, auto: !!auto, ...state.current }));
+      try { localStorage.removeItem(localKey(sid)); } catch { /* quota / private mode */ }
+      onSubmitted(r);
+    } catch (e) {
+      doneRef.current = false;
+      setSubmitting(false);
+      siteToast(e.message || 'Nộp bài lỗi — thử lại.', 'error');
+    }
+  }, [code, sid, onSubmitted]);
+
+  // tick + hand in at 0:00
+  useEffect(() => {
+    const t = setInterval(() => {
+      const s = (endsAt - (Date.now() + offset)) / 1000;
+      setLeft(s);
+      if (s <= 0) { clearInterval(t); submit(true); }
+    }, 500);
+    return () => clearInterval(t);
+  }, [endsAt, offset, submit]);
+  useEffect(() => {
+    const t = setInterval(save, SAVE_EVERY_MS);
+    const hide = () => { if (document.visibilityState === 'hidden') save(); };
+    document.addEventListener('visibilitychange', hide);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', hide); };
+  }, [save]);
+  useEffect(() => { save(); window.scrollTo(0, 0); }, [part, save]);
+
+  const setAnswer = (exCode, v) => {
+    dirty.current = true;
+    const next = { ...state.current.answers, [exCode]: v };
+    state.current = { ...state.current, answers: next };
+    try { localStorage.setItem(localKey(sid), JSON.stringify(next)); } catch { /* quota */ }
+    setAnswers(next);
+  };
+  const newPlay = (key) => {
+    dirty.current = true;
+    const next = { ...state.current.plays, [key]: (state.current.plays[key] || 0) + 1 };
+    state.current = { ...state.current, plays: next };
+    setPlays(next);
+    save();
+  };
+
+  // question numbers 1…N across the whole test, and what is answered
+  const { startOf, byPart, total, answered } = useMemo(() => {
+    const so = {}; const bp = {}; let n = 1, tot = 0, ans = 0;
+    for (const ex of exercises) {
+      so[ex.code] = n;
+      const list = (bp[ex.examPart] = bp[ex.examPart] || []);
+      if (ex.type === 'mcq' || ex.type === 'gap_fill') {
+        ex.items.forEach((it, i) => {
+          const ok = isAnswered(ex, it, answers[ex.code]);
+          list.push({ n: n + i, ok });
+          tot++; if (ok) ans++;
+        });
+      } else {
+        const ok = !!String(answers[ex.code] || '').trim();
+        list.push({ n: 'W', ok });
+        tot++; if (ok) ans++;
+      }
+      n += itemCount(ex);
+    }
+    return { startOf: so, byPart: bp, total: tot, answered: ans };
+  }, [exercises, answers]);
+
+  const askSubmit = () => {
+    const missing = total - answered;
+    siteConfirm('Nộp bài thi?', (missing ? `Bạn còn ${missing} câu chưa làm. ` : 'Bạn đã làm hết các câu. ') +
+      'Nộp rồi thì không sửa được nữa.', 'Nộp bài', () => submit(false));
+  };
+  const jump = (n) => {
+    const el = document.getElementById(n === 'W' ? 'mx-q-w' : `mx-q-${n}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  // Every part stays mounted (the others hidden): leaving Listening mid-play
+  // must not lose the play — its player pauses and "Nghe tiếp" is free.
+  // Reading: exercises on the same text share one split page.
+  const groupsOf = (pk) => {
+    const groups = [];
+    for (const ex of exercises.filter((e) => e.examPart === pk)) {
+      const g = groups[groups.length - 1];
+      const key = pk === 'listening' ? 'a:' + ex.examAudio : (ex.stimulus && ex.stimulus.text ? 't:' + ex.stimulus.text : 'x:' + ex.code);
+      if (g && g.key === key) g.list.push(ex); else groups.push({ key, list: [ex] });
+    }
+    return groups;
+  };
+  const low = left <= 300;
+
+  return (
+    <div className="mx-run">
+      <div className="mx-bar-top">
+        <div className="mx-bar-title">{data.lesson.title}</div>
+        <div className="mx-tabs" role="tablist">
+          {exam.parts.map((p) => {
+            const l = byPart[p.key] || [];
+            return (
+              <button key={p.key} type="button" role="tab" aria-selected={part === p.key} className={'mx-tab' + (part === p.key ? ' is-on' : '')} onClick={() => setPart(p.key)}>
+                {p.icon} {p.title} <span className="mx-tab-c">{l.filter((x) => x.ok).length}/{l.length}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className={'mx-timer' + (low ? ' is-low' : '')} aria-live={low ? 'polite' : 'off'}><i className="far fa-clock" /> {clock(left)}</div>
+        <button type="button" className="mx-btn mx-btn-primary" disabled={submitting} onClick={askSubmit}>
+          {submitting ? <><i className="fas fa-spinner fa-spin" /> Đang nộp…</> : <><i className="fas fa-paper-plane" /> Nộp bài</>}
+        </button>
+      </div>
+
+      <div className="mx-page">
+        {exam.parts.map((p) => (
+          <div key={p.key} className="mx-part" hidden={p.key !== part}>
+            {p.intro && <div className="mx-part-intro">{p.intro}</div>}
+            {groupsOf(p.key).map((g) => {
+              const first = g.list[0];
+              const blocks = g.list.map((ex) => (
+                <ExerciseBlock key={ex.code} ex={ex} start={startOf[ex.code]} answer={answers[ex.code]} onChange={(v) => setAnswer(ex.code, v)} />
+              ));
+              if (p.key === 'listening') {
+                const a = exam.audio.find((x) => x.key === first.examAudio);
+                return (
+                  <div key={g.key} className="mx-card">
+                    {a && <AudioCard a={a} used={plays[a.key] || 0} active={part === p.key} onNewPlay={() => newPlay(a.key)} />}
+                    {blocks}
+                  </div>
+                );
+              }
+              if (first.stimulus && first.stimulus.text) {
+                return (
+                  <div key={g.key} className="mx-split">
+                    <div className="mx-card mx-split-l"><Rich text={first.stimulus.text} className="mx-passage" /></div>
+                    <div className="mx-card mx-split-r">{blocks}</div>
+                  </div>
+                );
+              }
+              return <div key={g.key} className="mx-card">{blocks}</div>;
+            })}
+          </div>
+        ))}
+        <div className="mx-card mx-palette">
+          <div className="mx-pal-h">Câu hỏi phần này <span className="mx-muted">· đã làm {answered}/{total} câu cả bài</span></div>
+          <div className="mx-pal">
+            {(byPart[part] || []).map((x) => (
+              <button key={x.n} type="button" className={'mx-pal-n' + (x.ok ? ' is-done' : '')} onClick={() => jump(x.n)}>{x.n === 'W' ? '✍️' : x.n}</button>
+            ))}
+          </div>
+          <div className="mx-actions">
+            {exam.parts.findIndex((p) => p.key === part) < exam.parts.length - 1 && (
+              <button type="button" className="mx-btn" onClick={() => setPart(exam.parts[exam.parts.findIndex((p) => p.key === part) + 1].key)}>
+                Phần tiếp theo <i className="fas fa-arrow-right" />
+              </button>
+            )}
+            <button type="button" className="mx-btn mx-btn-primary" disabled={submitting} onClick={askSubmit}><i className="fas fa-paper-plane" /> Nộp bài</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function MindsetExam() {
+  const [params, setParams] = useSearchParams();
+  const code = params.get('lesson') || '';
+  const sessionId = params.get('session') || '';
+  const here = code + '|' + sessionId;
+  // view.for = the address it belongs to; anything else renders "Đang tải…"
+  const [view, setView] = useState({ kind: 'loading', for: '' });
+  // the result just handed back by submit — no second fetch when the URL
+  // gains ?session=<id>
+  const shown = useRef('');
+
+  useEffect(() => {
+    if (!code) return undefined;
+    if (sessionId && shown.current === sessionId) return undefined;
+    let alive = true;
+    const info = () => apiFetch(`/wt1/exam/${encodeURIComponent(code)}`).then((d) => ({ kind: 'intro', info: d }));
+    const load = sessionId
+      ? apiFetch(`/wt1/exam/${encodeURIComponent(code)}/result/${encodeURIComponent(sessionId)}`)
+        .then((d) => ({ kind: 'result', data: d })).catch(info)
+      : info();
+    load.catch((e) => ({ kind: 'error', message: e.message })).then((v) => {
+      if (!alive) return;
+      shown.current = v.kind === 'result' ? sessionId : '';
+      setView({ ...v, for: code + '|' + sessionId });
+    });
+    return () => { alive = false; };
+  }, [code, sessionId]);
+
+  const start = () => {
+    setView((v) => ({ ...v, busy: true }));
+    apiFetch(`/wt1/exam/${encodeURIComponent(code)}/start`, post({}))
+      .then((d) => {
+        if (d.expired) { siteToast('Lượt thi trước đã hết giờ và được nộp tự động.', 'info'); setParams({ lesson: code, session: d.sessionId }); return; }
+        setView({ kind: 'run', for: here, data: { ...d, offset: new Date(d.session.now).getTime() - Date.now() } });
+      })
+      .catch((e) => { siteToast(e.message || 'Không bắt đầu được bài thi.', 'error'); setView((v) => ({ ...v, busy: false })); });
+  };
+  const onSubmitted = useCallback((r) => {
+    shown.current = r.session.id;
+    setView({ kind: 'result', data: r, for: code + '|' + r.session.id });
+    setParams({ lesson: code, session: r.session.id }, { replace: true });
+    window.scrollTo(0, 0);
+  }, [code, setParams]);
+
+  const errorCard = (message) => (
+    <div className="mx-page"><div className="mx-card">
+      <h1 className="mx-h1">Không mở được bài thi</h1>
+      <p className="mx-muted">{message}</p>
+      <a className="mx-btn" href="/app/mindset-0"><i className="fas fa-arrow-left" /> Về khóa Mindset</a>
+    </div></div>
+  );
+  if (!code) return errorCard('Thiếu mã bài thi.');
+  if (view.for !== here) return <div className="route-loading">Đang tải…</div>;
+  if (view.kind === 'error') return errorCard(view.message);
+  if (view.kind === 'intro') return <Intro info={view.info} busy={!!view.busy} onStart={start} />;
+  if (view.kind === 'run') return <Runner data={view.data} onSubmitted={onSubmitted} />;
+  return (
+    <Result data={view.data} courseHref={courseOf(code) + '?lesson=' + encodeURIComponent(code)}
+      onRetake={() => { setParams({ lesson: code }); window.scrollTo(0, 0); }} />
+  );
+}

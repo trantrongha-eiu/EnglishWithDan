@@ -63,6 +63,25 @@ router.post('/submit-writing', auth, premiumOnly, writeLimiter, ctrl.submitWriti
 // Gemini cost, so it shares /submit-writing's hard rate limit.
 router.post('/submit-speaking', auth, premiumOnly, writeLimiter, optionalAudio('audio'), ctrl.submitSpeaking);
 
+// ── Mindset midterm / final tests (one timed sitting, courseExamService) ──
+// Starting a NEW sitting is "new work" (daily vocab lock); resuming the one
+// already running never is — a lock arriving mid-test must not stop it.
+const examCtrl = require('../controllers/courseExam.controller');
+const examDailyVocab = async (req, res, next) => {
+  try {
+    const CourseExamSession = require('../models/CourseExamSession');
+    const running = await CourseExamSession.exists({ userId: req.user._id, lessonCode: String(req.params.code || ''), status: 'active' });
+    if (running) return next();
+  } catch (e) { /* fall through to the normal gate */ }
+  return dailyVocab(req, res, next);
+};
+router.get('/exam/:code',                    auth, premiumOnly, examCtrl.info);
+router.post('/exam/:code/start',             auth, premiumOnly, examDailyVocab, examCtrl.start);
+router.put('/exam/:code/answers',            auth, premiumOnly, examCtrl.save);
+// The Writing part is AI-graded in the background — same hard cap as /submit-writing.
+router.post('/exam/:code/submit',            auth, premiumOnly, writeLimiter, examCtrl.submit);
+router.get('/exam/:code/result/:sessionId',  auth, examCtrl.result);
+
 // ── progress / review (auth only) ──────────────────────────────────
 router.get('/progress',            auth, ctrl.getProgress);
 router.get('/attempt/:attemptId',  auth, ctrl.getAttempt);

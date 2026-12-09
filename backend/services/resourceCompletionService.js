@@ -411,6 +411,9 @@ function staticDoc(catalog, id) {
 // Mindset for IELTS — every book in one homework type (mindset_course_lesson).
 const MINDSET_COURSES = ['MINDSET-0', 'MINDSET-1', 'MINDSET-2'];
 function mindsetLessonRow(d) {
+  // Midterm / final test lessons: M<book>-MID-L1 / M<book>-FIN-L1
+  const t = /^M(\d+)-(MID|FIN)\b/.exec(d.code || '');
+  if (t) return { _id: d._id, label: `Mindset ${t[1]} · ${d.title}`, meta: `Mindset ${t[1]} · Bài thi` };
   const m = /^M(\d+)-U(\d+)-L(\d+)/.exec(d.code || '');
   if (!m) return { _id: d._id, label: d.title, meta: d.moduleCode || '' };
   const unit = `Mindset ${m[1]} · Unit ${Number(m[2])}`;
@@ -1345,7 +1348,10 @@ async function checkCompleted(studentId, internalItems, since = null) {
       // used to throw here and fail the whole homework list.
       const ids = [...idSet].filter((x) => x !== '*' && mongoose.isValidObjectId(x)).map((x) => new mongoose.Types.ObjectId(x));
       if (!ids.length) return;
-      const lessons = await WT1Lesson.find({ _id: { $in: ids } }).select('_id code practiceLinks').lean();
+      const lessons = await WT1Lesson.find({ _id: { $in: ids } }).select('_id code practiceLinks exam.kind').lean();
+      // Mindset midterm / final: handing the test in IS the homework — no
+      // pass mark (the score is the test result, not a practice bar).
+      const examCodes = new Set(lessons.filter((l) => l.exam).map((l) => l.code));
       const codeToId = new Map(lessons.map((l) => [l.code, String(l._id)]));
       const codes = [...codeToId.keys()];
       if (!codes.length) return;
@@ -1386,7 +1392,7 @@ async function checkCompleted(studentId, internalItems, since = null) {
         const rlOk = rl.every((p) => p >= PASS_PERCENT);
         const parts = [...(scored ? [pct] : []), ...rl];
         out.set(resourceKey(type, lid), {
-          completed: (!scored || pct >= PASS_PERCENT) && rlOk, completedAt: r.completedAt,
+          completed: examCodes.has(r.lessonCode) || ((!scored || pct >= PASS_PERCENT) && rlOk), completedAt: r.completedAt,
           // the pre-2026-11-11 rule (every exercise done) — still the bar for
           // homework given before the score rule existed, see hitPasses
           legacyCompleted: true,

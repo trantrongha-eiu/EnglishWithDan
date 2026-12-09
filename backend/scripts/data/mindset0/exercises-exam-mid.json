@@ -1,0 +1,1590 @@
+{
+ "exercises": [
+  {
+   "code": "M0-MID-L1-E01",
+   "lessonCode": "M0-MID-L1",
+   "order": 1,
+   "autoGrade": true,
+   "points": 6,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Listening — Recording 1: Questions 1–6",
+   "instruction": "Complete the form. Write ONE WORD AND/OR A NUMBER for each answer.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Surname: Leo ____",
+     "blanks": [
+      {
+       "accept": [
+        "Dawson"
+       ]
+      }
+     ],
+     "explanation": "Leo đánh vần họ: \"D - A - W - S - O - N\" → Dawson. Phần đánh vần phải viết đúng chính tả."
+    },
+    {
+     "id": "g2",
+     "prompt": "Address: 27 ____ Street",
+     "blanks": [
+      {
+       "accept": [
+        "Ashford"
+       ]
+      }
+     ],
+     "explanation": "\"I live at 27 Ashford Street. That's A - S - H - F - O - R - D.\" Số 27 đã có sẵn trong đề, chỉ cần điền tên phố."
+    },
+    {
+     "id": "g3",
+     "prompt": "Age: ____",
+     "blanks": [
+      {
+       "accept": [
+        "19",
+        "nineteen"
+       ]
+      }
+     ],
+     "explanation": "\"I'm nineteen. I'll be twenty in June.\" → bây giờ 19 tuổi; \"twenty\" là tuổi sắp tới (bẫy)."
+    },
+    {
+     "id": "g4",
+     "prompt": "Course: ____ student",
+     "blanks": [
+      {
+       "accept": [
+        "engineering"
+       ]
+      }
+     ],
+     "explanation": "\"I'm a student at the university. I study engineering.\" → engineering student."
+    },
+    {
+     "id": "g5",
+     "prompt": "Sport: ____",
+     "blanks": [
+      {
+       "accept": [
+        "badminton"
+       ]
+      }
+     ],
+     "explanation": "Bạn bè chơi table tennis (bẫy), nhưng Leo nói \"I'd really like to play badminton.\""
+    },
+    {
+     "id": "g6",
+     "prompt": "Day: ____",
+     "blanks": [
+      {
+       "accept": [
+        "Thursday",
+        "Thursdays"
+       ]
+      }
+     ],
+     "explanation": "Có nhóm Tuesday và Thursday; Leo có lecture tối thứ Ba \"so Thursday is better.\""
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E02",
+   "lessonCode": "M0-MID-L1",
+   "order": 2,
+   "autoGrade": true,
+   "points": 4,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Recording 1: Questions 7–10",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "How much does Leo pay for membership?",
+     "options": [
+      {
+       "id": "A",
+       "text": "£15 a month"
+      },
+      {
+       "id": "B",
+       "text": "£20 a month"
+      },
+      {
+       "id": "C",
+       "text": "£25 a month"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Giá thường là £25 (\"Normally… twenty-five pounds\") nhưng sinh viên trả ít hơn £5 → £20. Leo xác nhận: \"So that's twenty pounds a month for me?\" – \"That's right.\""
+    },
+    {
+     "id": "q2",
+     "prompt": "What must Leo bring on his first visit?",
+     "options": [
+      {
+       "id": "A",
+       "text": "a photo"
+      },
+      {
+       "id": "B",
+       "text": "a racket"
+      },
+      {
+       "id": "C",
+       "text": "trainers"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Câu lạc bộ cho mượn vợt, giày nào cũng được, \"But please bring a passport photo\" → ảnh."
+    },
+    {
+     "id": "q3",
+     "prompt": "Where are the changing rooms?",
+     "options": [
+      {
+       "id": "A",
+       "text": "next to the café"
+      },
+      {
+       "id": "B",
+       "text": "on the first floor"
+      },
+      {
+       "id": "C",
+       "text": "opposite the main hall"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"The changing rooms are on the ground floor, opposite the main hall.\" Café mới ở first floor (bẫy)."
+    },
+    {
+     "id": "q4",
+     "prompt": "What does Leo usually do on Saturday mornings?",
+     "options": [
+      {
+       "id": "A",
+       "text": "He works in a shop."
+      },
+      {
+       "id": "B",
+       "text": "He plays football."
+      },
+      {
+       "id": "C",
+       "text": "He studies in the library."
+      }
+     ],
+     "answer": "A",
+     "explanation": "Chơi bóng đá là hồi còn đi học (\"when I was at school\"), học ở thư viện là Chủ nhật. Hiện tại: \"now I usually work in a clothes shop on Saturday mornings.\""
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E03",
+   "lessonCode": "M0-MID-L1",
+   "order": 3,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Recording 2: Questions 11–15",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Where is the food festival?",
+     "options": [
+      {
+       "id": "A",
+       "text": "in the town square"
+      },
+      {
+       "id": "B",
+       "text": "in the old train station"
+      },
+      {
+       "id": "C",
+       "text": "in the park"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"A lot of people think it's in the town square or in the park, but it isn't. It's in the old train station.\""
+    },
+    {
+     "id": "q2",
+     "prompt": "This year is the festival's",
+     "options": [
+      {
+       "id": "A",
+       "text": "first year."
+      },
+      {
+       "id": "B",
+       "text": "fifth year."
+      },
+      {
+       "id": "C",
+       "text": "tenth year."
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"This is the festival's fifth year.\" Số 10 là số gian hàng lúc đầu (\"only ten stalls\")."
+    },
+    {
+     "id": "q3",
+     "prompt": "What time does the coach leave the festival this year?",
+     "options": [
+      {
+       "id": "A",
+       "text": "5.00"
+      },
+      {
+       "id": "B",
+       "text": "5.30"
+      },
+      {
+       "id": "C",
+       "text": "10.30"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Năm ngoái xe về lúc 5 giờ; \"this year the coach leaves at half past five\" = 5.30. 10.30 là giờ đến nơi."
+    },
+    {
+     "id": "q4",
+     "prompt": "The most popular stall sells",
+     "options": [
+      {
+       "id": "A",
+       "text": "fish."
+      },
+      {
+       "id": "B",
+       "text": "cakes."
+      },
+      {
+       "id": "C",
+       "text": "noodles."
+      }
+     ],
+     "answer": "C",
+     "explanation": "Khách thích cá và bánh, \"but the most popular stall every year is the Thai noodle stall\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "In this year's cooking class, people learn to make",
+     "options": [
+      {
+       "id": "A",
+       "text": "bread."
+      },
+      {
+       "id": "B",
+       "text": "dumplings."
+      },
+      {
+       "id": "C",
+       "text": "pizza."
+      }
+     ],
+     "answer": "B",
+     "explanation": "Bread là lớp năm ngoái; năm nay đầu bếp người Hàn \"is going to show you how to make dumplings\"."
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E04",
+   "lessonCode": "M0-MID-L1",
+   "order": 4,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Recording 2: Questions 16–20",
+   "instruction": "What can visitors do in each area of the festival? Choose FIVE answers from the list (A–G). There are two letters you do not need.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "the Green Tent",
+     "options": [
+      {
+       "id": "A",
+       "text": "watch a cooking show"
+      },
+      {
+       "id": "B",
+       "text": "buy fresh vegetables"
+      },
+      {
+       "id": "C",
+       "text": "listen to live music"
+      },
+      {
+       "id": "D",
+       "text": "try spicy food"
+      },
+      {
+       "id": "E",
+       "text": "make pizzas"
+      },
+      {
+       "id": "F",
+       "text": "take a boat trip"
+      },
+      {
+       "id": "G",
+       "text": "learn to make bread"
+      }
+     ],
+     "answer": "D",
+     "explanation": "\"First, the Green Tent. Here you can try spicy food from around the world.\""
+    },
+    {
+     "id": "q2",
+     "prompt": "the River Garden",
+     "options": [
+      {
+       "id": "A",
+       "text": "watch a cooking show"
+      },
+      {
+       "id": "B",
+       "text": "buy fresh vegetables"
+      },
+      {
+       "id": "C",
+       "text": "listen to live music"
+      },
+      {
+       "id": "D",
+       "text": "try spicy food"
+      },
+      {
+       "id": "E",
+       "text": "make pizzas"
+      },
+      {
+       "id": "F",
+       "text": "take a boat trip"
+      },
+      {
+       "id": "G",
+       "text": "learn to make bread"
+      }
+     ],
+     "answer": "F",
+     "explanation": "\"There are no food stalls there, but you can take a boat trip on the lake.\""
+    },
+    {
+     "id": "q3",
+     "prompt": "the Kids' Corner",
+     "options": [
+      {
+       "id": "A",
+       "text": "watch a cooking show"
+      },
+      {
+       "id": "B",
+       "text": "buy fresh vegetables"
+      },
+      {
+       "id": "C",
+       "text": "listen to live music"
+      },
+      {
+       "id": "D",
+       "text": "try spicy food"
+      },
+      {
+       "id": "E",
+       "text": "make pizzas"
+      },
+      {
+       "id": "F",
+       "text": "take a boat trip"
+      },
+      {
+       "id": "G",
+       "text": "learn to make bread"
+      }
+     ],
+     "answer": "E",
+     "explanation": "\"They can make their own pizzas there.\""
+    },
+    {
+     "id": "q4",
+     "prompt": "the Main Stage",
+     "options": [
+      {
+       "id": "A",
+       "text": "watch a cooking show"
+      },
+      {
+       "id": "B",
+       "text": "buy fresh vegetables"
+      },
+      {
+       "id": "C",
+       "text": "listen to live music"
+      },
+      {
+       "id": "D",
+       "text": "try spicy food"
+      },
+      {
+       "id": "E",
+       "text": "make pizzas"
+      },
+      {
+       "id": "F",
+       "text": "take a boat trip"
+      },
+      {
+       "id": "G",
+       "text": "learn to make bread"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Đầu bếp Tom Baker \"is doing a cooking show\" ở Main Stage. Nhạc sống là năm ngoái (bẫy)."
+    },
+    {
+     "id": "q5",
+     "prompt": "the Market Hall",
+     "options": [
+      {
+       "id": "A",
+       "text": "watch a cooking show"
+      },
+      {
+       "id": "B",
+       "text": "buy fresh vegetables"
+      },
+      {
+       "id": "C",
+       "text": "listen to live music"
+      },
+      {
+       "id": "D",
+       "text": "try spicy food"
+      },
+      {
+       "id": "E",
+       "text": "make pizzas"
+      },
+      {
+       "id": "F",
+       "text": "take a boat trip"
+      },
+      {
+       "id": "G",
+       "text": "learn to make bread"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"This year the band is playing in the Market Hall.\" Gian rau tươi đã chuyển ra ngoài cạnh bãi đỗ xe, nên không phải B."
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E05",
+   "lessonCode": "M0-MID-L1",
+   "order": 5,
+   "autoGrade": true,
+   "points": 7,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 1: Questions 21–27",
+   "instruction": "Do the following statements agree with the information in the text? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**My Tiny House**\n\nHana Sato is 26 and works as a nurse in a busy hospital in the city. Two years ago, she moved out of her parents' big house and into a tiny house of her own. 'My friends think I'm crazy,' she laughs. 'But I love it.'\n\nHana's house is only 18 square metres. On the ground floor there is a kitchen, a small living room and a bathroom with a shower. There isn't a bath – there isn't enough space! Her bedroom is in the attic. 'I can't stand up in my bedroom because the ceiling is very low,' she says, 'but it's a great place to sleep. I can see the stars through the window in the roof.'\n\nThe house is on wheels, so Hana can move it. At the moment, it is in a friend's garden near the river. She pays her friend a small amount of money every month, and she helps in the garden at weekends.\n\nHana's daily routine is very simple. She usually gets up at six o'clock and has breakfast outside when the weather is nice. Then she cycles to the hospital. It takes about twenty minutes. She works long hours, so she often gets home after eight in the evening. 'I never watch TV,' she says. 'I don't have one! I usually read or chat to my friends online before I go to bed.'\n\nLiving in a tiny house has some problems. In winter, it is sometimes cold, and the small kitchen is difficult when friends come for dinner. 'I can only invite two people at a time,' Hana says. Also, she can't buy a lot of things, because there is nowhere to put them. 'Before I buy something new, I always ask myself: do I really need it?'\n\nBut for Hana, the advantages are more important. Her bills are very low, and she spends less time cleaning. 'It takes me ten minutes to tidy up the whole house,' she says. 'Now I have more time for the things I enjoy, like hiking and cooking.'",
+    "caption": "Reading Passage 1"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Hana lived with her parents before she moved into the tiny house.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"she moved out of her parents' big house\" → trước đó sống với bố mẹ."
+    },
+    {
+     "id": "q2",
+     "prompt": "Hana's friends think the tiny house is a good idea.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"My friends think I'm crazy\" → bạn bè không cho là ý hay."
+    },
+    {
+     "id": "q3",
+     "prompt": "There is a bath in Hana's bathroom.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"There isn't a bath – there isn't enough space!\""
+    },
+    {
+     "id": "q4",
+     "prompt": "Hana bought her house from a friend.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Bài chỉ nói nhà đang đặt trong vườn của một người bạn, không nói Hana mua nhà của ai."
+    },
+    {
+     "id": "q5",
+     "prompt": "Hana goes to work by bike.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"Then she cycles to the hospital.\" cycle = đi xe đạp."
+    },
+    {
+     "id": "q6",
+     "prompt": "Hana sometimes watches TV in the evening.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"I never watch TV… I don't have one!\" → never, trái với sometimes."
+    },
+    {
+     "id": "q7",
+     "prompt": "Hana's parents often visit her.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Bài không nhắc đến việc bố mẹ đến thăm."
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E06",
+   "lessonCode": "M0-MID-L1",
+   "order": 6,
+   "autoGrade": true,
+   "points": 3,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 1: Questions 28–30",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**My Tiny House**\n\nHana Sato is 26 and works as a nurse in a busy hospital in the city. Two years ago, she moved out of her parents' big house and into a tiny house of her own. 'My friends think I'm crazy,' she laughs. 'But I love it.'\n\nHana's house is only 18 square metres. On the ground floor there is a kitchen, a small living room and a bathroom with a shower. There isn't a bath – there isn't enough space! Her bedroom is in the attic. 'I can't stand up in my bedroom because the ceiling is very low,' she says, 'but it's a great place to sleep. I can see the stars through the window in the roof.'\n\nThe house is on wheels, so Hana can move it. At the moment, it is in a friend's garden near the river. She pays her friend a small amount of money every month, and she helps in the garden at weekends.\n\nHana's daily routine is very simple. She usually gets up at six o'clock and has breakfast outside when the weather is nice. Then she cycles to the hospital. It takes about twenty minutes. She works long hours, so she often gets home after eight in the evening. 'I never watch TV,' she says. 'I don't have one! I usually read or chat to my friends online before I go to bed.'\n\nLiving in a tiny house has some problems. In winter, it is sometimes cold, and the small kitchen is difficult when friends come for dinner. 'I can only invite two people at a time,' Hana says. Also, she can't buy a lot of things, because there is nowhere to put them. 'Before I buy something new, I always ask myself: do I really need it?'\n\nBut for Hana, the advantages are more important. Her bills are very low, and she spends less time cleaning. 'It takes me ten minutes to tidy up the whole house,' she says. 'Now I have more time for the things I enjoy, like hiking and cooking.'",
+    "caption": "Reading Passage 1"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Where is Hana's house at the moment?",
+     "options": [
+      {
+       "id": "A",
+       "text": "next to the hospital"
+      },
+      {
+       "id": "B",
+       "text": "in a friend's garden"
+      },
+      {
+       "id": "C",
+       "text": "in her parents' garden"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"At the moment, it is in a friend's garden near the river.\""
+    },
+    {
+     "id": "q2",
+     "prompt": "What is difficult for Hana in her tiny house?",
+     "options": [
+      {
+       "id": "A",
+       "text": "having friends for dinner"
+      },
+      {
+       "id": "B",
+       "text": "going to sleep"
+      },
+      {
+       "id": "C",
+       "text": "cleaning the house"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"the small kitchen is difficult when friends come for dinner… I can only invite two people at a time\". Phòng ngủ là \"a great place to sleep\", dọn nhà chỉ mất 10 phút."
+    },
+    {
+     "id": "q3",
+     "prompt": "What does Hana say about living in a tiny house?",
+     "options": [
+      {
+       "id": "A",
+       "text": "She wants to move soon."
+      },
+      {
+       "id": "B",
+       "text": "It gives her more free time."
+      },
+      {
+       "id": "C",
+       "text": "Her bills are higher now."
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"Now I have more time for the things I enjoy\". Hóa đơn \"very low\" nên C sai; bài không nói cô muốn chuyển đi."
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E07",
+   "lessonCode": "M0-MID-L1",
+   "order": 7,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 2: Questions 31–35",
+   "instruction": "Which holiday (A, B, C or D) is best for each person? You may use any letter more than once.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Holidays with a Difference**\n\n**A  Snowdon Adventure Week (Wales)**\nAre you looking for something exciting? Spend seven days in the mountains of North Wales. Try climbing, canoeing and hiking with our qualified instructors. No previous experience is required – most of our guests are beginners! You stay in a large wooden cabin with twelve other guests. Meals are included, and in the evening everyone cooks together over a campfire. Price: £450 per person.\n\n**B  Cook like an Italian (Tuscany, Italy)**\nJoin our five-day cookery holiday in a beautiful farmhouse. Every morning, a local chef teaches you how to make fresh pasta, sauces and traditional desserts. In the afternoons you are free to relax by the pool or visit the villages nearby. All the ingredients come from the farm's own garden. You stay in luxury rooms with views of the hills. Price: £980 per person.\n\n**C  Lisbon City Break (Portugal)**\nDiscover one of Europe's sunniest cities in just three days. Our guide shows you the famous buildings and the best local attractions, and you can visit the art gallery for free with your city card. Your hotel is in the old town, a short walk from shops and restaurants. Flights are not included. This holiday is perfect for people who don't have much time. Price: £320 per person.\n\n**D  Island Wildlife Holiday (Scotland)**\nStay on a small island and get close to nature. Watch seals and sea birds in their natural environment, and learn how local people protect them. There are no cars on the island, so you travel by bicycle or on foot. You stay with a host family and eat home-cooked meals. Please note: this holiday is not suitable for children under 12. Price: £600 per person.",
+    "caption": "Reading Passage 2"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Paolo is free for a long weekend only.",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      }
+     ],
+     "answer": "C",
+     "explanation": "C: \"in just three days… perfect for people who don't have much time\". Các kỳ nghỉ khác 5–7 ngày."
+    },
+    {
+     "id": "q2",
+     "prompt": "Emma has never tried climbing, but she wants to try it.",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      }
+     ],
+     "answer": "A",
+     "explanation": "A: \"Try climbing… No previous experience is required – most of our guests are beginners!\""
+    },
+    {
+     "id": "q3",
+     "prompt": "Jack wants to learn how to cook food from another country.",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      }
+     ],
+     "answer": "B",
+     "explanation": "B: \"a local chef teaches you how to make fresh pasta, sauces and traditional desserts\" (món Ý)."
+    },
+    {
+     "id": "q4",
+     "prompt": "Lucy loves animals and wants to stay with a local family.",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      }
+     ],
+     "answer": "D",
+     "explanation": "D: \"Watch seals and sea birds…\" và \"You stay with a host family\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "Mai wants to relax by a swimming pool in the afternoons.",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      }
+     ],
+     "answer": "B",
+     "explanation": "B: \"In the afternoons you are free to relax by the pool\"."
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E08",
+   "lessonCode": "M0-MID-L1",
+   "order": 8,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Reading Passage 2: Questions 36–40",
+   "instruction": "Complete the sentences. Write NO MORE THAN TWO WORDS from the text for each answer.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Holidays with a Difference**\n\n**A  Snowdon Adventure Week (Wales)**\nAre you looking for something exciting? Spend seven days in the mountains of North Wales. Try climbing, canoeing and hiking with our qualified instructors. No previous experience is required – most of our guests are beginners! You stay in a large wooden cabin with twelve other guests. Meals are included, and in the evening everyone cooks together over a campfire. Price: £450 per person.\n\n**B  Cook like an Italian (Tuscany, Italy)**\nJoin our five-day cookery holiday in a beautiful farmhouse. Every morning, a local chef teaches you how to make fresh pasta, sauces and traditional desserts. In the afternoons you are free to relax by the pool or visit the villages nearby. All the ingredients come from the farm's own garden. You stay in luxury rooms with views of the hills. Price: £980 per person.\n\n**C  Lisbon City Break (Portugal)**\nDiscover one of Europe's sunniest cities in just three days. Our guide shows you the famous buildings and the best local attractions, and you can visit the art gallery for free with your city card. Your hotel is in the old town, a short walk from shops and restaurants. Flights are not included. This holiday is perfect for people who don't have much time. Price: £320 per person.\n\n**D  Island Wildlife Holiday (Scotland)**\nStay on a small island and get close to nature. Watch seals and sea birds in their natural environment, and learn how local people protect them. There are no cars on the island, so you travel by bicycle or on foot. You stay with a host family and eat home-cooked meals. Please note: this holiday is not suitable for children under 12. Price: £600 per person.",
+    "caption": "Reading Passage 2"
+   },
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "On the adventure week in Wales, guests sleep in a wooden ____.",
+     "blanks": [
+      {
+       "accept": [
+        "cabin"
+       ]
+      }
+     ],
+     "explanation": "A: \"You stay in a large wooden cabin with twelve other guests.\""
+    },
+    {
+     "id": "g2",
+     "prompt": "In Tuscany, all the ingredients come from the farm's own ____.",
+     "blanks": [
+      {
+       "accept": [
+        "garden"
+       ]
+      }
+     ],
+     "explanation": "B: \"All the ingredients come from the farm's own garden.\""
+    },
+    {
+     "id": "g3",
+     "prompt": "In Lisbon, visitors can go into the ____ for free with a city card.",
+     "blanks": [
+      {
+       "accept": [
+        "art gallery"
+       ]
+      }
+     ],
+     "explanation": "C: \"you can visit the art gallery for free with your city card\"."
+    },
+    {
+     "id": "g4",
+     "prompt": "The price of the Lisbon holiday does not include ____.",
+     "blanks": [
+      {
+       "accept": [
+        "flights"
+       ]
+      }
+     ],
+     "explanation": "C: \"Flights are not included.\""
+    },
+    {
+     "id": "g5",
+     "prompt": "On the Scottish island, visitors travel by bicycle or ____.",
+     "blanks": [
+      {
+       "accept": [
+        "on foot"
+       ]
+      }
+     ],
+     "explanation": "D: \"There are no cars on the island, so you travel by bicycle or on foot.\""
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E09",
+   "lessonCode": "M0-MID-L1",
+   "order": 9,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Vocabulary: Questions 41–50",
+   "instruction": "Choose the correct word to complete each sentence.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "I usually ____ the bus to school at 7.30.",
+     "options": [
+      {
+       "id": "A",
+       "text": "catch"
+      },
+      {
+       "id": "B",
+       "text": "go"
+      },
+      {
+       "id": "C",
+       "text": "drive"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 1: catch the bus = bắt xe buýt. Không nói \"go the bus\" hay \"drive the bus\" (trừ khi là tài xế)."
+    },
+    {
+     "id": "q2",
+     "prompt": "On Friday nights I often ____ up late and watch films.",
+     "options": [
+      {
+       "id": "A",
+       "text": "get"
+      },
+      {
+       "id": "B",
+       "text": "stay"
+      },
+      {
+       "id": "C",
+       "text": "wash"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 1: stay up late = thức khuya. get up = thức dậy."
+    },
+    {
+     "id": "q3",
+     "prompt": "We keep the car in the ____ next to the house.",
+     "options": [
+      {
+       "id": "A",
+       "text": "attic"
+      },
+      {
+       "id": "B",
+       "text": "garage"
+      },
+      {
+       "id": "C",
+       "text": "hall"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 2: garage = nhà để xe. attic = gác mái, hall = sảnh/hành lang."
+    },
+    {
+     "id": "q4",
+     "prompt": "Please put the milk back in the ____ so it stays cold.",
+     "options": [
+      {
+       "id": "A",
+       "text": "oven"
+      },
+      {
+       "id": "B",
+       "text": "fridge"
+      },
+      {
+       "id": "C",
+       "text": "sink"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 2: fridge = tủ lạnh (giữ lạnh). oven = lò nướng, sink = bồn rửa."
+    },
+    {
+     "id": "q5",
+     "prompt": "My brother ____ judo every Wednesday.",
+     "options": [
+      {
+       "id": "A",
+       "text": "plays"
+      },
+      {
+       "id": "B",
+       "text": "goes"
+      },
+      {
+       "id": "C",
+       "text": "does"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 3: do + môn võ / môn cá nhân không dùng bóng (do judo, do yoga)."
+    },
+    {
+     "id": "q6",
+     "prompt": "Do you want to ____ cycling with us on Sunday?",
+     "options": [
+      {
+       "id": "A",
+       "text": "go"
+      },
+      {
+       "id": "B",
+       "text": "play"
+      },
+      {
+       "id": "C",
+       "text": "do"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 3: go + V-ing cho hoạt động di chuyển (go cycling, go hiking)."
+    },
+    {
+     "id": "q7",
+     "prompt": "Our team didn't ____ the match – we lost 3–1.",
+     "options": [
+      {
+       "id": "A",
+       "text": "win"
+      },
+      {
+       "id": "B",
+       "text": "beat"
+      },
+      {
+       "id": "C",
+       "text": "score"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 3: win a match = thắng trận; beat + đối thủ (beat the other team); score a goal = ghi bàn."
+    },
+    {
+     "id": "q8",
+     "prompt": "Two or three days in a big city like Paris is called a city ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "break"
+      },
+      {
+       "id": "B",
+       "text": "tour"
+      },
+      {
+       "id": "C",
+       "text": "way"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 4: city break = kỳ nghỉ ngắn ở thành phố."
+    },
+    {
+     "id": "q9",
+     "prompt": "____ the onions into small pieces, then fry them.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Boil"
+      },
+      {
+       "id": "B",
+       "text": "Chop"
+      },
+      {
+       "id": "C",
+       "text": "Bake"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 5: chop = thái/băm nhỏ (\"into small pieces\"). boil = luộc, bake = nướng lò."
+    },
+    {
+     "id": "q10",
+     "prompt": "Rice, bread and pasta are full of ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "carbohydrates"
+      },
+      {
+       "id": "B",
+       "text": "recipes"
+      },
+      {
+       "id": "C",
+       "text": "souvenirs"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 5: carbohydrates = tinh bột (nhóm thực phẩm của gạo, bánh mì, mì)."
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E10",
+   "lessonCode": "M0-MID-L1",
+   "order": 10,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Grammar: Questions 51–60",
+   "instruction": "Choose the correct answer, A, B or C.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "My sister ____ in a bank in the city centre.",
+     "options": [
+      {
+       "id": "A",
+       "text": "work"
+      },
+      {
+       "id": "B",
+       "text": "works"
+      },
+      {
+       "id": "C",
+       "text": "working"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Hiện tại đơn, chủ ngữ ngôi 3 số ít (my sister) → động từ thêm -s: works."
+    },
+    {
+     "id": "q2",
+     "prompt": "____ your brother like football?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Do"
+      },
+      {
+       "id": "B",
+       "text": "Does"
+      },
+      {
+       "id": "C",
+       "text": "Is"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Câu hỏi hiện tại đơn với he/she/it (your brother) → Does + S + V nguyên mẫu."
+    },
+    {
+     "id": "q3",
+     "prompt": "I ____ late for school.",
+     "options": [
+      {
+       "id": "A",
+       "text": "am never"
+      },
+      {
+       "id": "B",
+       "text": "never am"
+      },
+      {
+       "id": "C",
+       "text": "never"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Trạng từ tần suất đứng SAU động từ \"be\": I am never late. (Đứng trước động từ thường: I never walk.)"
+    },
+    {
+     "id": "q4",
+     "prompt": "Sorry, I can't talk now. We ____ dinner.",
+     "options": [
+      {
+       "id": "A",
+       "text": "have"
+      },
+      {
+       "id": "B",
+       "text": "are having"
+      },
+      {
+       "id": "C",
+       "text": "has"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"now\" → hành động đang diễn ra → hiện tại tiếp diễn: are having."
+    },
+    {
+     "id": "q5",
+     "prompt": "Where ____ your parents from?",
+     "options": [
+      {
+       "id": "A",
+       "text": "is"
+      },
+      {
+       "id": "B",
+       "text": "do"
+      },
+      {
+       "id": "C",
+       "text": "are"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Động từ be với chủ ngữ số nhiều (your parents) → are. Câu hỏi: Where + be + S + from?"
+    },
+    {
+     "id": "q6",
+     "prompt": "Last summer we ____ to Spain for two weeks.",
+     "options": [
+      {
+       "id": "A",
+       "text": "go"
+      },
+      {
+       "id": "B",
+       "text": "went"
+      },
+      {
+       "id": "C",
+       "text": "goes"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"Last summer\" → quá khứ đơn; go → went (bất quy tắc)."
+    },
+    {
+     "id": "q7",
+     "prompt": "____ you enjoy your holiday last year?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Do"
+      },
+      {
+       "id": "B",
+       "text": "Were"
+      },
+      {
+       "id": "C",
+       "text": "Did"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Câu hỏi quá khứ đơn với động từ thường: Did + S + V nguyên mẫu (enjoy)."
+    },
+    {
+     "id": "q8",
+     "prompt": "There isn't ____ milk in the fridge.",
+     "options": [
+      {
+       "id": "A",
+       "text": "any"
+      },
+      {
+       "id": "B",
+       "text": "some"
+      },
+      {
+       "id": "C",
+       "text": "many"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Câu phủ định → any. milk không đếm được nên không dùng many."
+    },
+    {
+     "id": "q9",
+     "prompt": "How ____ apples do we need for the cake?",
+     "options": [
+      {
+       "id": "A",
+       "text": "much"
+      },
+      {
+       "id": "B",
+       "text": "many"
+      },
+      {
+       "id": "C",
+       "text": "any"
+      }
+     ],
+     "answer": "B",
+     "explanation": "apples là danh từ đếm được số nhiều → How many."
+    },
+    {
+     "id": "q10",
+     "prompt": "I'd like ____ egg and some toast, please.",
+     "options": [
+      {
+       "id": "A",
+       "text": "a"
+      },
+      {
+       "id": "B",
+       "text": "an"
+      },
+      {
+       "id": "C",
+       "text": "some"
+      }
+     ],
+     "answer": "B",
+     "explanation": "egg bắt đầu bằng nguyên âm /e/ → an egg."
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E11",
+   "lessonCode": "M0-MID-L1",
+   "order": 11,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Grammar: Questions 61–70",
+   "instruction": "Write the correct form of the verb in brackets. Some answers need more than one word.",
+   "examPart": "language",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Tom ____ (not / like) getting up early.",
+     "blanks": [
+      {
+       "accept": [
+        "doesn't like",
+        "does not like",
+        "doesnt like"
+       ]
+      }
+     ],
+     "explanation": "Hiện tại đơn phủ định, ngôi 3 số ít: doesn't + V nguyên mẫu → doesn't like."
+    },
+    {
+     "id": "g2",
+     "prompt": "Look! The children ____ (play) in the garden.",
+     "blanks": [
+      {
+       "accept": [
+        "are playing",
+        "'re playing"
+       ]
+      }
+     ],
+     "explanation": "\"Look!\" → đang diễn ra → hiện tại tiếp diễn: are playing."
+    },
+    {
+     "id": "g3",
+     "prompt": "My mum always ____ (watch) the news after dinner.",
+     "blanks": [
+      {
+       "accept": [
+        "watches"
+       ]
+      }
+     ],
+     "explanation": "Thói quen (always) + ngôi 3 số ít; động từ tận cùng -ch thêm -es → watches."
+    },
+    {
+     "id": "g4",
+     "prompt": "Yesterday I ____ (buy) a new pair of trainers.",
+     "blanks": [
+      {
+       "accept": [
+        "bought"
+       ]
+      }
+     ],
+     "explanation": "\"Yesterday\" → quá khứ đơn; buy → bought (bất quy tắc)."
+    },
+    {
+     "id": "g5",
+     "prompt": "We ____ (not / go) out last night because it was very cold.",
+     "blanks": [
+      {
+       "accept": [
+        "didn't go",
+        "did not go",
+        "didnt go"
+       ]
+      }
+     ],
+     "explanation": "Quá khứ đơn phủ định: didn't + V nguyên mẫu → didn't go."
+    },
+    {
+     "id": "g6",
+     "prompt": "____ (she / study) English every day?",
+     "blanks": [
+      {
+       "accept": [
+        "Does she study"
+       ]
+      }
+     ],
+     "explanation": "Câu hỏi hiện tại đơn, ngôi 3 số ít: Does + she + V nguyên mẫu → Does she study."
+    },
+    {
+     "id": "g7",
+     "prompt": "In 2020, my family ____ (move) to a bigger flat.",
+     "blanks": [
+      {
+       "accept": [
+        "moved"
+       ]
+      }
+     ],
+     "explanation": "\"In 2020\" → quá khứ đơn; động từ có quy tắc: move → moved."
+    },
+    {
+     "id": "g8",
+     "prompt": "I can't answer the phone – I ____ (cook) dinner.",
+     "blanks": [
+      {
+       "accept": [
+        "am cooking",
+        "'m cooking",
+        "m cooking"
+       ]
+      }
+     ],
+     "explanation": "Đang làm ngay lúc nói → hiện tại tiếp diễn: am cooking / 'm cooking."
+    },
+    {
+     "id": "g9",
+     "prompt": "They ____ (have) a great time at the beach last weekend.",
+     "blanks": [
+      {
+       "accept": [
+        "had"
+       ]
+      }
+     ],
+     "explanation": "\"last weekend\" → quá khứ đơn; have → had."
+    },
+    {
+     "id": "g10",
+     "prompt": "There ____ (be) some cheese in the fridge, but there aren't any eggs.",
+     "blanks": [
+      {
+       "accept": [
+        "is"
+       ]
+      }
+     ],
+     "explanation": "cheese không đếm được → There is some cheese."
+    }
+   ]
+  },
+  {
+   "code": "M0-MID-L1-E12",
+   "lessonCode": "M0-MID-L1",
+   "order": 12,
+   "autoGrade": false,
+   "points": 30,
+   "source": "added",
+   "difficulty": 1,
+   "type": "paragraph_writing",
+   "title": "Writing: Email about your last holiday",
+   "instruction": "You recently came back from a holiday. Write an email to your English friend, Sam. In your email:\n• say where you went and who you went with\n• describe what you did there\n• tell Sam about the food you tried\n• say if you want to go there again, and why / why not.\nWrite 80–120 words. Start \"Hi Sam,\" and finish with an ending like \"Write soon,\".",
+   "responseSlots": 1,
+   "examPart": "writing",
+   "rubric": {
+    "bandFocus": [
+     "A2 (Mindset Foundation, mục tiêu Band 4.0–4.5)"
+    ],
+    "minWords": 80,
+    "maxWords": 120,
+    "checklist": [
+     "Có lời chào \"Hi Sam,\" và lời kết thân mật (Write soon / See you soon / Best wishes) + tên",
+     "Trả lời đủ 4 ý: đi đâu, với ai · đã làm gì · món ăn đã thử · có muốn quay lại không, vì sao",
+     "Dùng thì quá khứ đơn đúng cho chuyến đi đã xong (went, visited, tried, ate, was/were…)",
+     "Có từ nối và lý do: first, then, after that, finally, because, so, as",
+     "Dùng từ vựng Unit 4–5 về kỳ nghỉ và đồ ăn (city break, beach holiday, local attractions, delicious, spicy, traditional…)",
+     "Viết hoa và dấu câu đúng; độ dài 80–120 từ"
+    ],
+    "targetStructures": [
+     "Past simple (went, visited, tried, ate)",
+     "because / so / as",
+     "Sequencing words (first, then, after that, finally)",
+     "Informal email opening and closing"
+    ],
+    "targetVocab": [
+     "beach holiday",
+     "city break",
+     "local attractions",
+     "traditional food",
+     "delicious",
+     "spicy",
+     "souvenir",
+     "take photos"
+    ],
+    "mustUse": 3,
+    "commonErrors": [
+     "Dùng hiện tại thay cho quá khứ (\"I go to Da Nang last summer\")",
+     "Sai quá khứ bất quy tắc (\"eated\", \"buyed\", \"goed\")",
+     "Thiếu lời chào/lời kết của email",
+     "Câu quá dài không có dấu chấm, thiếu từ nối"
+    ],
+    "sampleAnswer": "Hi Sam,\n\nI'm back from my holiday! Last month I went to Da Nang with my family. We stayed in a small hotel near the beach.\n\nFirst, we swam in the sea every morning. Then we visited some local attractions, like the Marble Mountains, and I took lots of photos. On the last day we went shopping and I bought a souvenir for you.\n\nThe food was delicious. I tried Quang noodles, a traditional dish with pork and shrimp. It was a bit spicy, but I loved it.\n\nI really want to go there again because the people were very friendly and the beach was beautiful.\n\nWrite soon,\nLinh"
+   }
+  }
+ ]
+}

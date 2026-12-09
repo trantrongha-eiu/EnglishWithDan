@@ -1714,7 +1714,9 @@ function classMockTitle(cls, d = new Date()) {
 // (mirrors backend assignmentService.isExamAssignment).
 const EXAM_RES_TYPES = new Set(['writing_exam', 'mock_test', 'speaking_full_mock']);
 function autoIsExam(resources) {
-  return (resources || []).some((r) => r.kind === 'internal' && EXAM_RES_TYPES.has(r.resourceType));
+  // + a Mindset midterm / final test (lesson code M<book>-MID-L1 / -FIN-L1)
+  return (resources || []).some((r) => r.kind === 'internal' && (EXAM_RES_TYPES.has(r.resourceType)
+    || (r.resourceType === 'mindset_course_lesson' && /^M\d+-(MID|FIN)-/.test(r.resourceCode || ''))));
 }
 
 // One id per opening of the "Tạo bài tập" form — the server hands back the

@@ -44,6 +44,7 @@ const VocabDaily = lazy(() => import('./pages/VocabDaily'));
 const Roadmap = lazy(() => import('./pages/Roadmap'));
 const Course = lazy(() => import('./pages/Course'));
 const MockTest = lazy(() => import('./pages/MockTest'));
+const MindsetExam = lazy(() => import('./pages/MindsetExam'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Classic scripts a route needs (PageCss js=…), loaded only when it opens —
@@ -74,6 +75,8 @@ const AFFILIATE_CSS = ['pf-pages'];
 const MOCK_TEST_CSS = ['entrance-test', 'playful', 'pf-pages'];
 const VOCAB_DAILY_CSS = ['vocab-daily'];
 const ROADMAP_CSS = ['roadmap'];
+// Mindset midterm / final test page (pages/MindsetExam.jsx)
+const MINDSET_EXAM_CSS = ['mindset-exam'];
 const VOCAB_BATTLE_CSS = ['playful', 'vocab-battle'];
 const STRATEGY_CSS = ['reading-listening-strategy', 'playful', 'pf-pages'];
 const F2_CSS = ['task2-foundations', 'playful', 'pf-pages'];
@@ -155,6 +158,9 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="speaking" element={<PageCss names={SPEAKING_CSS}><VocabGate what="Speaking"><Speaking /></VocabGate></PageCss>} />
       <Route path="mock-test" element={<PageCss names={MOCK_TEST_CSS}><VocabGate what="Mock Test"><MockTest /></VocabGate></PageCss>} />
       <Route path="lo-trinh" element={<PageCss names={ROADMAP_CSS}><Roadmap /></PageCss>} />
+      {/* no VocabGate: a sitting already running must stay reachable — the
+          server's start route applies the daily-vocab lock to NEW sittings */}
+      <Route path="mindset-exam" element={<PageCss names={MINDSET_EXAM_CSS}><MindsetExam /></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
       {['writing-task1', 'writing-task2-course', 'speaking-course', 'mindset-0', 'mindset-1', 'mindset-2'].map((k) => (
         <Route key={k} path={k} element={<PageCss names={COURSE_CSS[k.startsWith('mindset-') ? 'mindset' : k]}><VocabGate what="khóa học"><Course kind={k} /></VocabGate></PageCss>} />

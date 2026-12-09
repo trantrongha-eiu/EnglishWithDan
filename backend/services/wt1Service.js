@@ -128,6 +128,8 @@ function sanitizeExercise(ex, courseCode) {
     title: ex.title, titleEn: ex.titleEn, instruction: ex.instruction,
     difficulty: ex.difficulty, estimatedMinutes: ex.estimatedMinutes, points: ex.points,
     autoGrade: ex.autoGrade, timerMinutes: ex.timerMinutes, freeWrite: !!ex.freeWrite,
+    // Mindset midterm / final: the test's part + recording (courseExamService)
+    ...(ex.examPart ? { examPart: ex.examPart, examAudio: ex.examAudio || '' } : {}),
     speakingPart: ex.speakingPart || null, speakingPrepSeconds: ex.speakingPrepSeconds || 0,
     stimulus: ex.stimulus || null, wordBank: ex.wordBank || [],
     categories: ex.categories || [], responseSlots: ex.responseSlots || 0,
@@ -254,6 +256,8 @@ function computeLessonStatuses(mlessons, counts, perLesson, unlockedTestLessons)
       // 'reading' | 'listening' | 'mixed' — the overview says "bài Listening"
       // instead of a generic "bài Reading/Listening"
       practiceKind: practiceKindOf(l.practiceLinks),
+      // Mindset midterm / final — the card opens the timed exam page
+      ...(l.exam ? { exam: { kind: l.exam.kind || 'midterm', minutes: l.exam.minutes || 0, units: l.exam.units || [] } } : {}),
     };
   });
 }
@@ -376,6 +380,8 @@ async function getLesson(code, userId, opts = {}) {
       practiceLinks: await coursePractice.withResults(userId, lesson.practiceLinks || []),
       images: lesson.images || [],
       totalPoints: lesson.totalPoints,
+      // Midterm / final: taken on the exam page, never transcripts here
+      exam: lesson.exam ? require('./courseExamService').publicExam(lesson) : null,
     },
     exercises: exercises.map((ex) => {
       const s = sanitizeExercise(ex, courseCode);

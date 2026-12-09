@@ -219,9 +219,12 @@ function leftBeforeAssigned(assignment, enrollment) {
 // Assignment.isExam); left unset (null) it's automatic — any Writing exam /
 // class mock / Speaking full mock item makes it one.
 const EXAM_TYPES = new Set(['writing_exam', 'mock_test', 'speaking_full_mock']);
+// A Mindset midterm / final test given as a mindset_course_lesson item
+// (lesson code M<book>-MID-L1 / M<book>-FIN-L1) is an exam too.
+const isMindsetTest = (r) => r.resourceType === 'mindset_course_lesson' && /^M\d+-(MID|FIN)-/.test(r.resourceCode || '');
 function isExamAssignment(a) {
   if (a.isExam === true || a.isExam === false) return a.isExam;
-  return (a.resources || []).some((r) => r.kind === 'internal' && EXAM_TYPES.has(r.resourceType));
+  return (a.resources || []).some((r) => r.kind === 'internal' && (EXAM_TYPES.has(r.resourceType) || isMindsetTest(r)));
 }
 function applyHomeworkLocks(rows, classMap) {
   const byClass = new Map();

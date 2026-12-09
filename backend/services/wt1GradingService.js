@@ -139,6 +139,8 @@ function gradeObjective(exercise, answers = {}) {
   const items = exercise.items || [];
   const out = [];
   let got = 0;
+  // exactMatch (Mindset tests): no 1-typo tolerance — "move" ≠ "moved".
+  const same = exercise.exactMatch ? (x, y) => !!normalize(x) && normalize(x) === normalize(y) : fuzzyEqual;
 
   for (const it of items) {
     const a = answers[it.id];
@@ -157,7 +159,7 @@ function gradeObjective(exercise, answers = {}) {
         const arr = Array.isArray(a) ? a : [a];
         correctAnswer = blanks.map((b) => (b.accept || [])[0] || '').join(' | ');
         correct = blanks.length > 0 && blanks.every((b, k) =>
-          (b.accept || []).some((acc) => fuzzyEqual(arr[k], acc)));
+          (b.accept || []).some((acc) => same(arr[k], acc)));
         break;
       }
       case 'error_correction': {
@@ -168,7 +170,7 @@ function gradeObjective(exercise, answers = {}) {
       case 'word_form': {
         const cands = [it.answer, ...(it.accept || [])].filter(Boolean);
         correctAnswer = it.answer || cands[0] || '';
-        correct = cands.some((c) => fuzzyEqual(a, c));
+        correct = cands.some((c) => same(a, c));
         break;
       }
       case 'categorize': {

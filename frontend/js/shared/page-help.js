@@ -44,7 +44,7 @@
   ];
   function pageKey() {
     var path = location.pathname.replace(/\/+$/, '');
-    var route = (path.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-[012]|mock-test)(?=\/|$)/) || [])[1];
+    var route = (path.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-(?:[012]|exam)|mock-test)(?=\/|$)/) || [])[1];
     if (route) return route === 'leaderboard' ? 'vocab-leaderboard.html' : route + '.html';
     if (/^\/app(\/|$)/.test(path)) return 'dashboard.html';
     var last = path.split('/').pop() || '';

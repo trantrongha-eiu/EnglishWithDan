@@ -57,6 +57,7 @@ function dedupeByCode(arr) {
 const EXERCISE_OPTIONAL_FIELDS = [
   'items', 'rubric', 'stimulus', 'wordBank', 'categories', 'responseSlots',
   'timerMinutes', 'speakingPart', 'speakingPrepSeconds', 'freeWrite',
+  'examPart', 'examAudio', 'exactMatch',
 ];
 
 async function upsert(Model, filter, doc, label, optionalFields = []) {
@@ -140,10 +141,10 @@ function load() {
   const mediaFile = path.join(DATA_DIR, 'media.json');
   if (fs.existsSync(mediaFile) || /media:/.test(JSON.stringify({ lessons, exercises }))) {
     const media = fs.existsSync(mediaFile) ? JSON.parse(fs.readFileSync(mediaFile, 'utf8')) : {};
-    const sub = (v) => JSON.parse(JSON.stringify(v).replace(/media:([A-Za-z0-9_.-]+\.(?:jpg|png|webp))/g, (m, f) => (typeof media[f] === 'string' ? media[f] : m)));
+    const sub = (v) => JSON.parse(JSON.stringify(v).replace(/media:([A-Za-z0-9_.-]+\.(?:jpg|png|webp|mp3))/g, (m, f) => (typeof media[f] === 'string' ? media[f] : m)));
     lessons = sub(lessons);
     exercises = sub(exercises);
-    const left = JSON.stringify({ lessons, exercises }).match(/media:[A-Za-z0-9_.-]+\.(?:jpg|png|webp)/g);
+    const left = JSON.stringify({ lessons, exercises }).match(/media:[A-Za-z0-9_.-]+\.(?:jpg|png|webp|mp3)/g);
     if (left) console.log(`  ⚠️  ${left.length} ảnh chưa upload (chạy seedMindsetMedia.js): ${[...new Set(left)].join(', ')}`);
   }
 
@@ -164,7 +165,7 @@ function tally(exercises) {
 // Lesson fields only the Mindset courses carry — $unset when the seed doc
 // drops them, same reason as EXERCISE_OPTIONAL_FIELDS. (Not theory/bookModels:
 // syncBookModels.js writes bookModels outside this seed.)
-const LESSON_OPTIONAL_FIELDS = ['vocabSave', 'practiceLinks', 'images'];
+const LESSON_OPTIONAL_FIELDS = ['vocabSave', 'practiceLinks', 'images', 'exam'];
 
 // practiceLinks[].ref = 'reading:<courseRef>' | 'listening:<courseRef>' →
 // the /app/reading / /app/listening URL of the Passage / ListeningSection
@@ -245,7 +246,7 @@ async function main() {
   tally(data.exercises);
 
   if (dry) process.exit(0);
-  if (/media:[A-Za-z0-9_.-]+\.(?:jpg|png|webp)/.test(JSON.stringify(data))) {
+  if (/media:[A-Za-z0-9_.-]+\.(?:jpg|png|webp|mp3)/.test(JSON.stringify(data))) {
     console.error('\n❌ Còn ảnh "media:" chưa upload — chạy scripts/seedMindsetMedia.js trước.');
     process.exit(1);
   }

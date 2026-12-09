@@ -94,3 +94,18 @@ Lần soạn đầu quyển 0 bị sót: G&V 4 (U2), G&V 6 + Ex. 15 (U3), G&V 1/
 7. Chạy bộ chấm thật với đáp án của chính bài (mọi bài tự chấm phải đạt 100%) và kiểm tra số `____` khớp số ô trống.
 8. Không tin chú thích "PDF không có" — mở trang PDF kiểm tra lại (G&V 6 của U3 thực ra có trong PDF).
 9. Rà soát 13/11/2026 (sau khi seed): so từng đáp án web với Answer Key (cắt cột key bằng pymupdf, tìm đáp án trong khối Unit) và **đếm số câu mỗi bài trong key so với web**. Đã sửa: M1 U6 Listening Ex. 7 câu 2 (art gallery, không phải restaurants), M0 U1 G&V 7 thiếu câu 6 và 10, M0 U3 Ex. 15 thiếu 3 câu, M0 U4 Ex. 17 thiếu ô 13 và 16, M0 U10 Ex. 10/12 thiếu ô, M2 U6 Ex. 16 làm lại đủ 8 câu như bảng trong sách. Sách tự mâu thuẫn: M0 U1 G&V 7 câu 9 (từ cho sẵn "father", key ghi "mother") → theo từ cho sẵn.
+
+## 6. Bài thi giữa khóa / cuối khóa (Midterm / Final)
+
+Mỗi quyển có 2 bài thi: **Midterm** (Unit 1–5, đặt giữa Unit 5 và Unit 6) và **Final** (Unit 6–10, sau Unit 10). Sách không có đề kiểm tra nên đề là nội dung soạn mới, dùng từ vựng và ngữ pháp của các unit đó. Đã có: **Mindset 0 Midterm** (`M0-MID-L1`, 09/12/2026). Chưa có: Final của quyển 0, và cả hai bài thi của quyển 1 và quyển 2.
+
+- **Hình thức**: trang thi riêng `/app/mindset-exam?lesson=<code>`, một đồng hồ chung 80 phút theo giờ máy chủ. Thứ tự làm: Listening (20 câu, mỗi bài nghe tối đa 2 lần, không tua được) → Reading (20) → Vocabulary & Grammar (30) → Writing (1 bài). Bài tự lưu. Hết giờ thì tự nộp, có 2 phút du di. Mỗi học sinh chỉ có 1 lượt đang làm tại một thời điểm, thi lại thì tính là lượt mới. Không có Speaking: giáo viên hỏi trực tiếp.
+- **Chấm**: phần trắc nghiệm chấm ngay khi nộp. Gap fill dùng `exactMatch` (không chấp nhận sai 1 ký tự). Writing được giữ chờ giáo viên chấm (hàng chờ *Chấm bài khóa học*), AI chấm nền làm gợi ý. Đáp án và transcript chỉ hiện sau khi nộp. `/wt1/check` từ chối câu hỏi thuộc bài thi.
+- **Soạn đề**: viết file `backend/scripts/mindset/m<N>/exams/<midterm|final>.js` (DSL: `parts`, `audio` với script và giọng đọc, `ex` có `examPart` / `examAudio`), sau đó chạy:
+  1. `node scripts/mindset/examAudio.js m<N> <midterm|final>` để tạo audio bằng Gemini TTS nhiều giọng, ra file `data/mindset<N>/audio/*.mp3`. Nên nghe lại hoặc kiểm tra tốc độ đọc bằng Whisper.
+  2. `node scripts/mindset/buildMindset.js m<N>` để sinh `lessons-exam-*.json` và `exercises-exam-*.json`.
+  3. `node scripts/seedMindsetMedia.js mindset<N>` để upload mp3 lên R2 vào thư mục `exam/`.
+  4. `node scripts/seedCourse.js mindset<N>`.
+- **Admin**: menu *Khóa học → 📝 Bài thi Mindset (Midterm / Final)* (`/admin/mindset-exams`). Trang này có thẻ thống kê từng đề, bảng lượt thi lọc theo lớp / trạng thái / điểm cao nhất của mỗi học sinh / tên, nút chấm Writing, nút Xem bài, Gia hạn và Nộp hộ cho lượt đang làm, Xoá (chỉ admin), danh sách học sinh trong lớp chưa nộp, xuất CSV, và Xem đề + đáp án.
+- **Giao bài về nhà**: giao `mindset_course_lesson` với mã bài thi. Bài thi tự được tính là "🧪 Bài thi", không bị khóa bởi bài về nhà. Học sinh nộp bài là hoàn thành, không cần đạt điểm tối thiểu.
+- **Test**: `backend/tests/integration/mindsetExam.test.js` và `e2e/mindset-exam.spec.js`.

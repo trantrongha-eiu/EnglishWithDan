@@ -183,6 +183,7 @@ export function mindsetOverride(level) {
   // order not done yet — a test not passed, or an exercise never submitted.
   // A test → its page; an exercise → null (the engine opens it).
   function lessonStart(l, exercises) {
+    if (l && l.exam) return { href: examUrl(l) };
     var flow = flowOf(l, exercises);
     for (var k = 0; k < flow.length; k++) {
       var f = flow[k];
@@ -235,10 +236,37 @@ export function mindsetOverride(level) {
       '<span class="ms-task-go">' + (r && r.total ? 'Làm lại' : k.cta) + ' <i class="fas fa-arrow-right"></i></span></a>';
   }
 
+  // ── Midterm / final test (lesson.exam) ────────────────────────────
+  // The lesson is ONE timed sitting on its own page (/app/mindset-exam,
+  // pages/MindsetExam.jsx): the lesson page shows what the test holds and
+  // sends "Bắt đầu" there instead of listing the questions as exercises.
+  function examUrl(l) { return '/app/mindset-exam?lesson=' + encodeURIComponent(l.code); }
+  var PART_COUNT = { listening: 'câu', reading: 'câu', language: 'câu' };
+  function examCard(l, exercises) {
+    var x = l.exam || {};
+    var count = {};
+    exercises.forEach(function (e) {
+      var k = e.examPart || 'other';
+      count[k] = (count[k] || 0) + (PART_COUNT[k] ? (e.items || []).length : 1);
+    });
+    var done = exercises.length && exercises.every(function (e) { return E && E.exDone(e); });
+    return '<div class="ms-exam">' +
+      '<div class="ms-exam-h">📝 Bài thi ' + (x.minutes || 80) + ' phút · ' + (x.units && x.units.length ? 'Unit ' + x.units[0] + '–' + x.units[1] : '') + '</div>' +
+      '<ul class="ms-exam-parts">' + (x.parts || []).map(function (p) {
+        return '<li><span>' + esc(p.icon || '') + ' <b>' + esc(p.title) + '</b></span><span>~' + (p.minutes || 0) + ' phút · ' +
+          (PART_COUNT[p.key] ? (count[p.key] || 0) + ' câu' : '1 bài viết') + '</span></li>';
+      }).join('') + '</ul>' +
+      '<p class="ms-exam-note">Làm trong một lượt với một đồng hồ chung. Bài tự lưu, hết giờ tự nộp. Mỗi bài nghe được nghe 2 lần. Writing do giáo viên chấm.' +
+        (done ? ' <b>Bạn đã nộp bài thi này.</b> Mở trang thi để xem kết quả từng lần thi.' : '') + '</p>' +
+      '<a class="cx-cta ms-exam-go" href="' + esc(examUrl(l)) + '"><i class="fas fa-' + (done ? 'square-poll-vertical' : 'play') + '"></i> ' + (done ? 'Xem kết quả / Thi lại' : 'Vào phòng thi') + '</a>' +
+    '</div>';
+  }
+
   // The lesson's steps, numbered, in book order (flowOf), each book
   // picture right before the exercise that uses it (placeImages).
   function lessonList(l, cards, exercises) {
     exercises = exercises || [];
+    if (l.exam) return examCard(l, exercises);
     var flow = flowOf(l, exercises);
     var imgs = placeImages(l, exercises).before;
     var tasks = tasksOf(l);
@@ -466,6 +494,10 @@ export function mindsetOverride(level) {
       // the sidebar's steps of the open lesson, in book order — a test opens
       // in a new tab (engine sideSteps)
       lessonSteps: function (l, exercises) {
+        if (l && l.exam) {
+          return [{ task: { title: 'Vào phòng thi', href: examUrl(l), kind: 'exam',
+            done: (exercises || []).length > 0 && exercises.every(function (e) { return E && E.exDone(e); }) } }];
+        }
         return flowOf(l, exercises || []).map(function (f) {
           return f.task
             ? { task: { title: f.task.title, href: taskUrl(l, f.task), kind: f.task.kind, done: passed(f.task) } }

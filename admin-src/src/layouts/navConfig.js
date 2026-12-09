@@ -77,6 +77,7 @@ export const NAV_GROUPS = [
     { to: '/wt1-course?course=MINDSET-0', icon: '🌱', label: 'Mindset Foundation', student: 'app/mindset-0' },
     { to: '/wt1-course?course=MINDSET-1', icon: '🍃', label: 'Mindset Level 1', student: 'app/mindset-1' },
     { to: '/wt1-course?course=MINDSET-2', icon: '🌿', label: 'Mindset Level 2', student: 'app/mindset-2' },
+    { to: '/mindset-exams', icon: '📝', label: 'Bài thi Mindset (Midterm / Final)' },
   ] },
   { id: 'mocktest', label: 'Mocktest', items: [
     { to: '/entrance-test', icon: '🚪', label: 'Test đầu vào', badge: 'pendingEntranceReviews', badgeTitle: 'Kết quả đang chờ duyệt', student: '/app/entrance-test.html' },
