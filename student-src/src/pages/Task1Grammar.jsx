@@ -4,8 +4,9 @@ import { apiFetch } from '../utils/api';
 import { hasPremiumAccess } from '../utils/plan';
 import { bindDict, openUpgrade, setActivePractice, siteToast, useLeaveWarning } from '../utils/shell';
 import {
-  addXP, completedSkillCount, doneTitle, loadOption, loadSkillScores, loadXP, MC_TYPES, questionText, saveOption,
-  saveSkillScore, SETS, SKILL_COUNT, SKILL_LABELS, SKILLS, stateFromSearch, stateQuery, TEST_LEVELS, TYPE_LABELS, wrongXP,
+  addXP, applyAnswer, completedSkillCount, doneTitle, loadOption, loadSkillScores, loadXP, MC_TYPES, progressCount, questionText,
+  saveOption, saveSkillScore, SETS, SKILL_COUNT, SKILL_LABELS, SKILLS, splitByProgress, stateFromSearch, stateQuery, TEST_LEVELS,
+  TYPE_LABELS, wrongXP,
 } from '../utils/task1Grammar';
 import { failFeedbackVi, requeue, shuffle } from '../utils/writingPractice';
 import { ExerciseCard, FeedbackCard } from './task1Grammar/Exercise';
@@ -18,12 +19,26 @@ import { HistoryDialog } from './task1Grammar/History';
 // task1-practice.html). Practice: one exercise at a time with instant
 // grading, XP and combos, per skill and set (Bộ 1 / Bộ 2); Thi thử: a timed
 // random set graded at the end. A link with a skill (homework) only selects it.
+// Every graded practice answer is saved at once (/task1/check save:true); the
+// server's "đã làm" list (/task1/my-progress) shows done/total per skill and,
+// back on a part already started, offers "Làm tiếp" / "Làm lại câu sai".
 
 const BASE = '/task1-practice';
 const AUTO_NEXT_MS = 1500;
 const TOUR_PAGE = 'task1-practice.html';
 
 const noSession = { exercises: [], idx: 0, done: 0, xp: 0, correct: 0, combo: 0, skipped: [], run: 0 };
+const newSessionId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// The questions of one skill in one set (meta counts)
+function partTotal(meta, set, skill) {
+  const row = (set ? meta?.setCounts?.[set] : meta?.counts?.all) || {};
+  return skill === 'all' ? (row._total || 0) : (row[skill] || 0);
+}
+const partName = (skill, set) => [
+  SKILLS.find((x) => x.id === skill)?.label || '',
+  SETS.find((x) => x.id === set)?.label || '',
+].filter(Boolean).join(' · ');
 
 function floatXP(amount) {
   const anchor = document.getElementById('header-xp');
@@ -60,12 +75,12 @@ function useRewriteReminder() {
   }, []);
 }
 
-function SkillList({ meta, set, skill, scores, onPick }) {
-  const data = (set ? meta?.setCounts?.[set] : meta?.counts?.all) || {};
+function SkillList({ meta, set, skill, scores, prog, onPick }) {
   return (
     <div className="t1-skill-list">
       {SKILLS.map((s) => {
-        const n = s.id === 'all' ? (data._total || 0) : (data[s.id] || 0);
+        const n = partTotal(meta, set, s.id);
+        const answered = Math.min(progressCount(prog, set, s.id).done, n);
         const done = s.id !== 'all' && scores[s.id]?.completed;
         return (
           <button key={s.id} className={`t1-skill-tab${s.id === skill ? ' active' : ''}`} data-skill={s.id}
@@ -73,7 +88,9 @@ function SkillList({ meta, set, skill, scores, onPick }) {
             {s.label}
             {done && <i className="fas fa-check-circle wp-item-done-icon" title="Đã hoàn thành (≥80%)" />}
             {done && <span className="t1-skill-redo-pill" title="Bấm để luyện lại kỹ năng này"><i className="fas fa-redo" style={{ fontSize: 8 }} /> Làm lại</span>}
-            {meta && <span className="wp-lc-badge">{n || ''}</span>}
+            {meta && (answered > 0
+              ? <span className="wp-lc-badge t1-badge-progress" title={`Đã làm ${answered}/${n} câu`}>{answered}/{n}</span>
+              : <span className="wp-lc-badge">{n || ''}</span>)}
           </button>
         );
       })}
@@ -171,6 +188,37 @@ function Welcome({ onStart, onHistory }) {
   );
 }
 
+// Back on a part already started: carry on, redo the wrong ones, or start over
+function ResumeCard({ r, onContinue, onWrong, onRestart }) {
+  const total = r.list.length;
+  const pct = total ? Math.round((r.done / total) * 100) : 0;
+  const finished = r.todo.length === 0;
+  return (
+    <div className="t1-resume" id="state-resume">
+      <div className="t1-resume-icon">{finished ? '🎉' : '📌'}</div>
+      <h3>{finished ? 'Bạn đã làm hết phần này!' : 'Bạn đang làm dở phần này'}</h3>
+      <p className="t1-resume-sub">{r.name}</p>
+      <div className="t1-resume-bar"><span style={{ width: `${pct}%` }} /></div>
+      <div className="t1-resume-stats" id="resume-stats">
+        Đã làm <b>{r.done}/{total}</b> câu · đúng <b>{r.right}</b> câu (tính lần làm gần nhất)
+      </div>
+      <div className="t1-resume-actions">
+        {!finished && (
+          <button className="t1-resume-main" id="resume-continue-btn" onClick={onContinue}>
+            <i className="fas fa-play" /> Làm tiếp {r.todo.length} câu chưa làm
+          </button>
+        )}
+        {r.wrong.length > 0 && (
+          <button className={finished ? 't1-resume-main' : 't1-resume-wrong'} id="resume-wrong-btn" onClick={onWrong}>
+            <i className="fas fa-redo-alt" /> Làm lại {r.wrong.length} câu sai
+          </button>
+        )}
+        <button id="resume-restart-btn" onClick={onRestart}><i className="fas fa-redo" /> Làm lại từ đầu ({total} câu)</button>
+      </div>
+    </div>
+  );
+}
+
 function DoneScreen({ summary, onRetryWrong, onRestart, onMore }) {
   const iconRef = useRef(null);
   useEffect(() => {
@@ -186,6 +234,11 @@ function DoneScreen({ summary, onRetryWrong, onRestart, onMore }) {
       <div className="wp-done-stats" id="done-stats">
         <span>✅ Đúng: {correct}</span><span>❌ Sai: {wrong.length}</span><span>⭐ XP: +{xp}</span>
       </div>
+      {summary.part?.total > 0 && (
+        <p id="done-part-progress" style={{ margin: '4px 0 8px', fontSize: 14 }}>
+          📌 Tiến độ {summary.part.name}: đã làm <b>{Math.min(summary.part.done, summary.part.total)}/{summary.part.total}</b> câu — đã lưu, lần sau vào lại sẽ làm tiếp được.
+        </p>
+      )}
       <div className="wp-status-row" id="done-skill-status" style={{ justifyContent: 'center' }}>
         {skill && (
           <>
@@ -244,7 +297,11 @@ export default function Task1Grammar() {
   const [quit, setQuit] = useState(null);
   const [histOpen, setHistOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [prog, setProg] = useState(null); // /task1/my-progress, kept current after each answer
+  const [resume, setResume] = useState(null); // { list, todo, wrong, done, right, name } for the resume card
   const t = useT1Test();
+  const sessionId = useRef('');
+  const progLoad = useRef(null);
 
   const attempts = useRef([]); // answers not yet sent (on the result screen, a change, leaving)
   const original = useRef(null); // the whole set while "Làm lại câu sai" runs a part of it
@@ -252,18 +309,20 @@ export default function Task1Grammar() {
   const submittingRef = useRef(false);
   const written = useRef(null); // the query this page last put in the address
   const live = useRef({});
-  useEffect(() => { live.current = { sess, view, feedback, quit, mode, skill, set, testRunning: t.running, testReset: t.reset }; });
+  useEffect(() => { live.current = { sess, view, feedback, quit, mode, skill, set, prog, meta, testRunning: t.running, testReset: t.reset }; });
 
   const ex = view === 'exercise' ? sess.exercises[sess.idx] : null;
 
+  // Answers the server has not stored yet (normally only a word-by-word drill
+  // given up after 3 tries — /check saves every graded answer itself).
   function saveBatch() {
-    const list = attempts.current;
+    const list = attempts.current.filter((a) => !a.saved);
     if (!list.length) return;
-    attempts.current = [];
+    list.forEach((a) => { a.saved = true; });
     // Never retried: /save-batch inserts rows, a lost reply would duplicate them.
     // keepalive lets it finish while the page closes.
-    const rows = list.map(({ shownAnswer, ...a }) => a); // eslint-disable-line no-unused-vars
-    apiFetch('/task1/save-batch', { method: 'POST', body: JSON.stringify({ attempts: rows, sessionId: Date.now().toString() }), keepalive: true })
+    const rows = list.map(({ exerciseId, userAnswer, isCorrect, score, xpEarned, skillType, module }) => ({ exerciseId, userAnswer, isCorrect, score, xpEarned, skillType, module }));
+    apiFetch('/task1/save-batch', { method: 'POST', body: JSON.stringify({ attempts: rows, sessionId: sessionId.current || newSessionId() }), keepalive: true })
       .catch(() => siteToast('Không lưu được kết quả buổi luyện tập lên server.', 'warn'));
   }
 
@@ -275,6 +334,8 @@ export default function Task1Grammar() {
 
   function startSession(list) {
     attempts.current = [];
+    sessionId.current = newSessionId();
+    setResume(null);
     setFeedback(null);
     setSummary(null);
     setSess({ ...noSession, exercises: list, run: ++loadSeq.current });
@@ -290,10 +351,18 @@ export default function Task1Grammar() {
     try {
       const q = new URLSearchParams({ level: 'all', skillType: sk });
       if (st) q.set('tag', st);
-      const d = await apiFetch(`/task1/exercises?${q}`);
+      const [d, firstProg] = await Promise.all([apiFetch(`/task1/exercises?${q}`), progLoad.current]);
       if (seq !== loadSeq.current) return;
       if (!d.success || !d.exercises?.length) { setView('empty'); return; }
-      startSession(shuffleOn ? shuffle(d.exercises) : d.exercises);
+      const list = shuffleOn ? shuffle(d.exercises) : d.exercises;
+      // Part of it done before (on any device): carry on / redo wrong / start over
+      const split = splitByProgress(list, live.current.prog || firstProg);
+      if (split.done > 0) {
+        setResume({ list, ...split, right: split.done - split.wrong.length, name: partName(sk, st) });
+        setView('resume');
+        return;
+      }
+      startSession(list);
     } catch (e) {
       if (seq !== loadSeq.current) return;
       if (e?.status === 403) { openUpgrade(); setView('welcome'); return; }
@@ -340,6 +409,18 @@ export default function Task1Grammar() {
   useEffect(() => {
     let alive = true;
     apiFetch('/task1/meta').then((d) => { if (alive && d.success) setMeta(d); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  // What this student has already answered (kept 3 months), for the badges and "Làm tiếp"
+  if (progLoad.current == null) {
+    progLoad.current = apiFetch('/task1/my-progress')
+      .then((d) => (d?.success && d.done ? d : null))
+      .catch(() => null);
+  }
+  useEffect(() => {
+    let alive = true;
+    progLoad.current.then((d) => { if (alive && d) setProg((p) => p || d); });
     return () => { alive = false; };
   }, []);
 
@@ -394,7 +475,7 @@ export default function Task1Grammar() {
   }, [sheetOpen]);
 
   // ── practice ──
-  function record(exercise, { userAnswer, shownAnswer, isCorrect, score, xpEarned, sampleAnswer, feedbackVi }) {
+  function record(exercise, { userAnswer, shownAnswer, isCorrect, score, xpEarned, sampleAnswer, feedbackVi, saved = false }) {
     const s = live.current.sess;
     const combo = isCorrect ? s.combo + 1 : 0;
     setSess((x) => ({ ...x, done: x.done + 1, xp: x.xp + xpEarned, correct: x.correct + (isCorrect ? 1 : 0), combo }));
@@ -410,7 +491,9 @@ export default function Task1Grammar() {
       sampleAnswer: sampleAnswer || '',
       feedbackVi: feedbackVi || '',
       type: exercise.type,
+      saved,
     });
+    setProg((p) => applyAnswer(p, exercise, isCorrect));
   }
 
   async function submitAnswer(answer, mcIdx) {
@@ -424,19 +507,19 @@ export default function Task1Grammar() {
     submittingRef.current = true;
     setSubmitting(true);
     try {
-      const d = await apiFetch('/task1/check', { method: 'POST', body: JSON.stringify({ exerciseId: exercise._id, userAnswer: answer }), timeout: 30000 });
+      const d = await apiFetch('/task1/check', { method: 'POST', body: JSON.stringify({ exerciseId: exercise._id, userAnswer: answer, save: true, sessionId: sessionId.current }), timeout: 30000 });
       if (!d.success) throw new Error(d.message || 'Lỗi server');
       if (live.current.sess.run !== run || live.current.sess.idx !== idx) return; // moved on meanwhile
       const isMc = MC_TYPES.includes(exercise.type);
       const shownAnswer = isMc ? (exercise.options?.[mcIdx] ?? answer) : answer;
       const earned = d.xpEarned || 5;
       setFeedback({
-        userAnswer: answer, isCorrect: !!d.isCorrect, sampleAnswer: d.sampleAnswer, feedbackVi: d.feedbackVi,
+        userAnswer: answer, isCorrect: !!d.isCorrect, sampleAnswer: d.sampleAnswer, filledSentence: d.filledSentence || '', feedbackVi: d.feedbackVi,
         grammarPoint: d.grammarPoint, explanation: d.explanation,
         mc: isMc ? { options: exercise.options || [], picked: mcIdx, correct: d.correctOptionIndex ?? (exercise.options || []).indexOf(d.sampleAnswer), isCorrect: !!d.isCorrect } : null,
         countdown: autoNext && d.isCorrect ? AUTO_NEXT_MS : 0,
       });
-      record(exercise, { userAnswer: answer, shownAnswer, isCorrect: d.isCorrect, score: d.score, xpEarned: earned, sampleAnswer: d.sampleAnswer, feedbackVi: d.feedbackVi });
+      record(exercise, { userAnswer: answer, shownAnswer, isCorrect: d.isCorrect, score: d.score, xpEarned: earned, sampleAnswer: d.sampleAnswer, feedbackVi: d.feedbackVi, saved: !!d.saved });
     } catch (err) {
       if (err?.status === 403) openUpgrade();
       else if (err?.coldStart) siteToast('Chấm bài quá lâu — server có thể đang khởi động. Hãy thử lại sau vài giây.', 'error', 7000);
@@ -463,6 +546,7 @@ export default function Task1Grammar() {
       sampleAnswer: exercise.translationAnswer || '', feedbackVi, grammarPoint: '', explanation: '', mc: null, countdown: 0,
     });
     record(exercise, { userAnswer: partial, isCorrect: false, score: 0, xpEarned: wrongXP(exercise), sampleAnswer: exercise.translationAnswer || '', feedbackVi });
+    saveBatch(); // /check never saw it — store it now
   }
 
   function skip() {
@@ -488,7 +572,9 @@ export default function Task1Grammar() {
       setScores(all);
       skillInfo = { score: all[sk], completed: completedSkillCount(all) };
     }
-    setSummary({ done: s.done, pct, correct: s.correct, wrong, xp: s.xp, skill: skillInfo });
+    const { meta: m, prog: p, set: st } = live.current;
+    const part = { name: partName(sk, st), total: partTotal(m, st, sk), done: progressCount(p, st, sk).done };
+    setSummary({ done: s.done, pct, correct: s.correct, wrong, xp: s.xp, skill: skillInfo, part });
     setFeedback(null);
     setView('done');
     saveBatch();
@@ -648,7 +734,7 @@ export default function Task1Grammar() {
                 <div className="wp-sidebar-title"><i className="fas fa-layer-group" /> Bộ bài</div>
                 <SetList set={set} onPick={pickSet} />
                 <div className="wp-sidebar-title"><i className="fas fa-brain" /> Kỹ năng</div>
-                <SkillList meta={meta} set={set} skill={skill} scores={scores} onPick={pickSkill} />
+                <SkillList meta={meta} set={set} skill={skill} scores={scores} prog={prog} onPick={pickSkill} />
                 {options('')}
               </div>
             </div>
@@ -672,6 +758,14 @@ export default function Task1Grammar() {
             <div id="mode-practice">
               {view === 'welcome' && <Welcome onStart={startPractice} onHistory={() => setHistOpen(true)} />}
               {view === 'loading' && <div className="wp-state-loading" id="state-loading"><div className="wp-spinner" /><p>Đang tải bài tập...</p></div>}
+              {view === 'resume' && resume && (
+                <ResumeCard
+                  r={resume}
+                  onContinue={() => startSession(resume.todo)}
+                  onWrong={() => startSession(resume.wrong)}
+                  onRestart={() => startSession(resume.list)}
+                />
+              )}
               {view === 'empty' && (
                 <div className="wp-state-empty" id="state-empty">
                   <div style={{ fontSize: 48, marginBottom: 12 }}>📭</div>
@@ -730,7 +824,7 @@ export default function Task1Grammar() {
               <div className="wp-sheet-section-title"><i className="fas fa-layer-group" /> Bộ bài</div>
               <div className="wp-sheet-filters"><SetList set={set} onPick={sheetSet} /></div>
               <div className="wp-sheet-section-title"><i className="fas fa-brain" /> Kỹ năng</div>
-              <div className="wp-sheet-filters"><SkillList meta={meta} set={set} skill={skill} scores={scores} onPick={setSkill} /></div>
+              <div className="wp-sheet-filters"><SkillList meta={meta} set={set} skill={skill} scores={scores} prog={prog} onPick={setSkill} /></div>
               {options('sheet-', { padding: '10px 0 2px' })}
               <button className="wp-start-learn-btn" onClick={sheetStart}><i className="fas fa-play" /> Bắt đầu học</button>
             </div>

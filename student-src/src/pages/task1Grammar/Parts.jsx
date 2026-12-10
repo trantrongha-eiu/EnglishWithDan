@@ -41,12 +41,58 @@ export function WhenGuide({ ex }) {
   );
 }
 
+// Text with the words to look at marked **like this** (shown bold)
+export function Rich({ text }) {
+  const parts = String(text || '').split(/\*\*(.+?)\*\*/g);
+  return parts.map((p, i) => (i % 2 ? <b key={i}>{p}</b> : <Fragment key={i}>{p}</Fragment>));
+}
+
 // "The figure rose ___ 20% ___ 35%." with every blank underlined
 export function Blanks({ text }) {
   const parts = String(text || '').split('___');
   return parts.map((p, i) => (
-    <Fragment key={i}>{p}{i < parts.length - 1 && <span className="wp-blank-underline">___</span>}</Fragment>
+    <Fragment key={i}><Rich text={p} />{i < parts.length - 1 && <span className="wp-blank-underline">___</span>}</Fragment>
   ));
+}
+
+// A sentence with 2+ blanks: one numbered box in place of each "___", so the
+// words never get mixed up. Enter moves to the next empty box, then submits.
+// The answer goes to the server as "a, b, c" (one part per blank, in order).
+export function FillBlanks({ text, values, onChange, onSubmit, idPrefix = 'fill', autoFocus = false }) {
+  const refs = useRef([]);
+  const parts = String(text || '').split('___');
+  useEffect(() => { if (autoFocus) refs.current[0]?.focus(); }, [autoFocus]);
+  const set = (i, v) => onChange(values.map((x, j) => (j === i ? v : x)));
+  const onKey = (i) => (e) => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    e.preventDefault();
+    const empty = values.findIndex((v, j) => j !== i && !v.trim());
+    if (!values[i].trim()) refs.current[i]?.focus();
+    else if (empty >= 0) refs.current[empty]?.focus();
+    else onSubmit?.();
+  };
+  return (
+    <div className="wp-fill-sentence t1-fill-multi" id={`${idPrefix}-sentence`}>
+      {parts.map((p, i) => (
+        <Fragment key={i}>
+          <Rich text={p} />
+          {i < parts.length - 1 && (
+            <span className="t1-fill-slot">
+              <span className="t1-fill-num">{i + 1}</span>
+              <input
+                ref={(el) => { refs.current[i] = el; }}
+                className="t1-fill-box" id={`${idPrefix}-blank-${i + 1}`} data-blank={i + 1}
+                type="text" autoComplete="off" autoCapitalize="off" spellCheck={false}
+                aria-label={`Chỗ trống ${i + 1}`} placeholder={`(${i + 1})`}
+                size={Math.max(7, (values[i] || '').length + 2)}
+                value={values[i] || ''} onChange={(e) => set(i, e.target.value)} onKeyDown={onKey(i)}
+              />
+            </span>
+          )}
+        </Fragment>
+      ))}
+    </div>
+  );
 }
 
 const LETTERS = ['A', 'B', 'C', 'D'];

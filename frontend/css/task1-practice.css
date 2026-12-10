@@ -248,3 +248,36 @@
 
 /* ── Skill list gap sync ── */
 .t1-settings-section{margin-top:8px}
+
+/* Câu có 2+ chỗ trống: mỗi chỗ trống một ô riêng, đánh số (2026-12-10) */
+.t1-fill-multi{line-height:2.3}
+.t1-fill-slot{display:inline-flex;align-items:center;gap:3px;margin:0 4px;vertical-align:baseline;white-space:nowrap}
+.t1-fill-num{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;font-weight:800;line-height:1}
+.t1-fill-box{font:inherit;font-size:17px;font-weight:600;color:#1d4ed8;background:#fff;border:2px solid #cbd5e1;border-bottom:3px solid #e53935;border-radius:8px;padding:2px 8px;min-width:5.5em;max-width:16em;outline:none;transition:border-color .15s,box-shadow .15s}
+.t1-fill-box:focus{border-color:#3d8bff;border-bottom-color:#3d8bff;box-shadow:0 0 0 3px rgba(61,139,255,.15)}
+.t1-fill-box::placeholder{color:#cbd5e1;font-weight:500}
+@media (max-width:600px){.t1-fill-box{font-size:16px;max-width:12em}}
+[data-theme="dark"] .t1-fill-box{background:#0f172a;color:#93c5fd;border-color:#334155;border-bottom-color:#f87171}
+[data-theme="dark"] .t1-fill-box:focus{border-color:#60a5fa}
+[data-theme="dark"] .t1-fill-box::placeholder{color:#475569}
+
+/* Làm tiếp / Làm lại câu sai khi quay lại một phần đã làm */
+.t1-resume{max-width:560px;margin:24px auto;text-align:center;background:#fff;border:2px solid #e5e7eb;border-radius:18px;padding:24px 20px}
+.t1-resume-icon{font-size:44px;line-height:1;margin-bottom:8px}
+.t1-resume h3{margin:0 0 6px;font-size:20px}
+.t1-resume-sub{margin:0 0 14px;color:#4b5563;font-size:14px}
+.t1-resume-bar{height:10px;border-radius:6px;background:#f1f5f9;overflow:hidden;margin:0 auto 6px;max-width:360px}
+.t1-resume-bar>span{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:6px}
+.t1-resume-stats{font-size:13px;color:#6b7280;margin-bottom:16px}
+.t1-resume-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch;max-width:360px;margin:0 auto}
+.t1-resume-actions button{font:inherit;font-weight:700;font-size:15px;border-radius:12px;padding:11px 14px;cursor:pointer;border:2px solid #111827;background:#fff;color:#111827}
+.t1-resume-actions .t1-resume-main{background:#f0645a;color:#fff;border-color:#111827}
+.t1-resume-actions .t1-resume-wrong{background:#fef3c7;border-color:#d97706;color:#92400e}
+[data-theme="dark"] .t1-resume{background:#1e293b;border-color:#334155}
+[data-theme="dark"] .t1-resume-sub,[data-theme="dark"] .t1-resume-stats{color:#cbd5e1}
+[data-theme="dark"] .t1-resume-bar{background:#0f172a}
+[data-theme="dark"] .t1-resume-actions button{background:#0f172a;color:#f1f5f9;border-color:#475569}
+[data-theme="dark"] .t1-resume-actions .t1-resume-main{background:#e53935;color:#fff}
+[data-theme="dark"] .t1-resume-actions .t1-resume-wrong{background:#451a03;color:#fcd34d;border-color:#78350f}
+.t1-skill-tab .wp-lc-badge.t1-badge-progress{background:#dcfce7;color:#166534}
+[data-theme="dark"] .t1-skill-tab .wp-lc-badge.t1-badge-progress{background:#14532d;color:#bbf7d0}

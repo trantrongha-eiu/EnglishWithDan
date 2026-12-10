@@ -36,6 +36,25 @@ function normalize(str) {
     .replace(/\s+/g, ' ');
 }
 
+// Word-order exercises: a time phrase ("in 2020", "between 2000 and 2020",
+// "from 2000 to 2010") may stand at the end or, with a comma, at the start —
+// "In 2020, X …" is as right as "X … in 2020". Works on normalize()d text.
+// Not for sentences with another year in them (moving one year away from its
+// verb changes the meaning) nor for Introductions / Overviews, which open
+// with the chart or "Overall".
+const TIME_PHRASE = '(?:(?:in|by) \\d{4}|(?:between|from) \\d{4} (?:and|to) \\d{4})';
+const TIME_AT_END = new RegExp(`^(.+) (${TIME_PHRASE})$`);
+const TIME_AT_START = new RegExp(`^(${TIME_PHRASE}) (.+)$`);
+const FIXED_OPENING = /^(the (line graph|bar chart|chart|charts|table|graph|diagram|map|pie charts?)|overall)\b/;
+function timeOrderVariants(norm) {
+  const out = [norm];
+  let m = norm.match(TIME_AT_END);
+  if (m && !/\b\d{4}\b/.test(m[1]) && !FIXED_OPENING.test(m[1])) out.push(`${m[2]} ${m[1]}`);
+  m = norm.match(TIME_AT_START);
+  if (m && !/\b\d{4}\b/.test(m[2])) out.push(`${m[2]} ${m[1]}`);
+  return out;
+}
+
 function localCheck(exercise, userAnswer) {
   const normUser = normalize(userAnswer);
 
@@ -90,7 +109,8 @@ function localCheck(exercise, userAnswer) {
   if (exercise.type === 'rearrange') {
     // primaryAnswer too: an exercise saved with only primaryAnswer had no
     // sampleAnswers and crashed here (TypeError → 500).
-    const accepted = [...(exercise.sampleAnswers || []), ...(exercise.primaryAnswer ? [exercise.primaryAnswer] : [])].map(normalize);
+    const accepted = [...(exercise.sampleAnswers || []), ...(exercise.primaryAnswer ? [exercise.primaryAnswer] : [])]
+      .map(normalize).flatMap(timeOrderVariants);
     const isCorrect = accepted.some(a => a === normUser);
     return {
       isCorrect, score: isCorrect ? 100 : 0,
@@ -220,16 +240,58 @@ async function listExercises({ level = 'all', skillType = 'all', module: mod = '
   return { exercises: safe, total: safe.length };
 }
 
-async function checkAnswer(exerciseId, userAnswer) {
+// "The figure ___ Japan was higher than ___ for Korea." + "for, that" →
+// the whole sentence, shown under the answer of a fill-in exercise.
+function filledSentence(exercise) {
+  const text = exercise.sentenceWithBlanks || '';
+  const blanks = (text.match(/___/g) || []).length;
+  if (!blanks || !exercise.primaryAnswer) return '';
+  const parts = blanks > 1 ? exercise.primaryAnswer.split(',').map(p => p.trim()) : [exercise.primaryAnswer.trim()];
+  if (parts.length !== blanks) return '';
+  let i = 0;
+  return text.replace(/___/g, () => parts[i++]).replace(/^ORIGINAL:.*?→\s*PARAPHRASE:\s*/i, '').replace(/\*\*/g, '').trim().replace(/^"(.*)"$/, '$1');
+}
+
+const xpFor = (exercise, isCorrect) => (isCorrect
+  ? (exercise.xpReward || 5)
+  : Math.max(1, Math.floor((exercise.xpReward || 5) * 0.1)));
+
+// Flames of a practice session, counted over every answer it saved so far:
+// >=70% +1 🔥, >=90% +2 🔥 once it has 5 graded answers (awardPracticeFlames
+// tops a key up, never twice); before that the day still counts.
+async function awardSession(userId, sessionId) {
+  const rows = await Task1Attempt.find({ userId, sessionId }).select('isCorrect').lean();
+  if (rows.length >= 5) {
+    const right = rows.filter(r => r.isCorrect).length;
+    await awardPracticeFlames(userId, `task1:${sessionId}`, drillBonusForAccuracy(right / rows.length));
+  } else {
+    await keepStreakAlive(userId);
+  }
+}
+
+// opts.userId + opts.save: the graded answer is stored right away (practice
+// progress survives a closed tab, homework ticks at once).
+async function checkAnswer(exerciseId, userAnswer, opts = {}) {
   if (!mongoose.isValidObjectId(exerciseId)) return null;
   const exercise = await Task1Exercise.findById(exerciseId).lean();
   if (!exercise) return null;
 
   const result = localCheck(exercise, userAnswer);
 
-  const xpEarned = result.isCorrect
-    ? (exercise.xpReward || 5)
-    : Math.max(1, Math.floor((exercise.xpReward || 5) * 0.1));
+  const xpEarned = xpFor(exercise, result.isCorrect);
+
+  let saved = false;
+  if (opts.save && opts.userId) {
+    const sessionId = typeof opts.sessionId === 'string' && opts.sessionId ? opts.sessionId.slice(0, 64) : null;
+    await Task1Attempt.create({
+      userId: opts.userId, exerciseId: exercise._id, userAnswer: userAnswer.slice(0, 2000) || '-',
+      isCorrect: result.isCorrect, score: result.score, xpEarned,
+      skillType: exercise.skillType, module: exercise.module, sessionId,
+    });
+    saved = true;
+    if (sessionId) await awardSession(opts.userId, sessionId);
+    else await keepStreakAlive(opts.userId);
+  }
 
   const mcTypes = ['multiple_choice', 'paraphrase_choose'];
   const sampleAnswer = exercise.primaryAnswer ||
@@ -248,7 +310,9 @@ async function checkAnswer(exerciseId, userAnswer) {
     correctOptionIndex: mcTypes.includes(exercise.type) ? exercise.correctOptionIndex : undefined,
     grammarPoint: exercise.grammarPoint,
     explanation: exercise.explanation,
-    hints: exercise.hints || []
+    hints: exercise.hints || [],
+    filledSentence: exercise.type === 'fill_blank' ? filledSentence(exercise) : undefined,
+    saved
   };
 }
 
@@ -340,15 +404,14 @@ async function saveBatch(userId, attempts, sessionId) {
 
   const docs = list.filter(a => exMap[String(a.exerciseId)]).map(a => {
     const exercise = exMap[String(a.exerciseId)];
-    const userAnswer = String(a.userAnswer == null ? '' : a.userAnswer).slice(0, 2000);
+    // A word-by-word drill given up after 3 wrong tries may have no word yet ('-').
+    const userAnswer = String(a.userAnswer == null ? '' : a.userAnswer).slice(0, 2000) || '-';
     let isCorrect = false, score = 0, xpEarned = 0;
     if (exercise) {
       const check = localCheck(exercise, userAnswer);
       isCorrect = check.isCorrect;
       score = check.score;
-      xpEarned = isCorrect
-        ? (exercise.xpReward || 5)
-        : Math.max(1, Math.floor((exercise.xpReward || 5) * 0.1));
+      xpEarned = xpFor(exercise, isCorrect);
     }
     return {
       userId,
@@ -364,12 +427,14 @@ async function saveBatch(userId, attempts, sessionId) {
   });
   if (!docs.length) return 0;
   await Task1Attempt.insertMany(docs);
-  // >=70% +1 🔥, >=90% +2 🔥 for a batch of at least 5 graded exercises.
-  const graded = docs.filter(d => exMap[String(d.exerciseId)]);
-  if (graded.length >= 5) {
-    const right = graded.filter(d => d.isCorrect).length;
-    await awardPracticeFlames(userId, `task1:${sessionId || graded[0].exerciseId}`, drillBonusForAccuracy(right / graded.length));
-  } else if (docs.length) {
+  if (sessionId) {
+    // The session's answers saved one by one (/check) count too.
+    await awardSession(userId, sessionId);
+  } else if (docs.length >= 5) {
+    // >=70% +1 🔥, >=90% +2 🔥 for a batch of at least 5 graded exercises.
+    const right = docs.filter(d => d.isCorrect).length;
+    await awardPracticeFlames(userId, `task1:${docs[0].exerciseId}`, drillBonusForAccuracy(right / docs.length));
+  } else {
     await keepStreakAlive(userId);
   }
   return docs.length;
@@ -394,6 +459,38 @@ async function getProgress(userId) {
   return { stats, totalXP: totalXP[0]?.xp || 0 };
 }
 
+// "Đã làm" per exercise and per skill/set for the practice page: which
+// exercises this student has answered (within the 3-month attempt history)
+// and whether the LAST answer was right. Only active exercises count.
+const PROGRESS_SKILLS = ['noun_phrase', 'data_description', 'comparison', 'trend_language', 'paraphrase', 'overview', 'introduction'];
+async function getMyProgress(userId) {
+  const uid = new mongoose.Types.ObjectId(String(userId));
+  const rows = await Task1Attempt.aggregate([
+    { $match: { userId: uid } },
+    { $sort: { createdAt: 1 } },
+    { $group: { _id: '$exerciseId', n: { $sum: 1 }, ok: { $last: '$isCorrect' } } }
+  ]);
+  const ids = rows.map(r => r._id);
+  const exercises = ids.length
+    ? await Task1Exercise.find({ _id: { $in: ids }, isActive: true }).select('skillType tags').lean()
+    : [];
+  const meta = new Map(exercises.map(e => [String(e._id), e]));
+  const blank = () => Object.fromEntries([...PROGRESS_SKILLS, '_total'].map(k => [k, 0]));
+  const done = { all: blank(), set1: blank(), set2: blank() };
+  const right = { all: blank(), set1: blank(), set2: blank() };
+  const answered = {};
+  rows.forEach(r => {
+    const e = meta.get(String(r._id));
+    if (!e || !PROGRESS_SKILLS.includes(e.skillType)) return;
+    answered[String(r._id)] = { ok: !!r.ok, n: r.n };
+    ['all', ...T1_SET_TAGS.filter(t => (e.tags || []).includes(t))].forEach(set => {
+      done[set][e.skillType]++; done[set]._total++;
+      if (r.ok) { right[set][e.skillType]++; right[set]._total++; }
+    });
+  });
+  return { answered, done, right };
+}
+
 async function getHistory(userId, limit) {
   return Task1Attempt.find({ userId })
     .sort({ createdAt: -1 })
@@ -404,5 +501,6 @@ async function getHistory(userId, limit) {
 
 module.exports = {
   getMeta, listExercises, checkAnswer, getTestQuestions, checkTest,
-  saveBatch, getProgress, getHistory,
+  saveBatch, getProgress, getMyProgress, getHistory,
+  filledSentence, localCheck,
 };

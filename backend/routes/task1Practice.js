@@ -28,6 +28,9 @@ router.post('/save-batch', auth, premiumOnly, task1PracticeController.saveBatch)
 // GET /api/task1/progress  (auth required)
 router.get('/progress', auth, task1PracticeController.getProgress);
 
+// GET /api/task1/my-progress — câu đã làm (theo câu / kỹ năng / bộ) để làm tiếp
+router.get('/my-progress', auth, task1PracticeController.getMyProgress);
+
 // GET /api/task1/history  (auth required)
 router.get('/history', auth, task1PracticeController.getHistory);
 

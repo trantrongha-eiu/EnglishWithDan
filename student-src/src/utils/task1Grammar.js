@@ -130,3 +130,59 @@ export function dataLine(dc, sep = ' · ') {
 }
 
 export const blankCount = (text) => (String(text || '').match(/___/g) || []).length;
+
+// ── "Đã làm" from the server (/task1/my-progress) ──
+// prog = { answered: { [exerciseId]: { ok, n } }, done: { all|set1|set2: { [skill]|_total: n } }, right: same }
+const SET_KEYS = ['set1', 'set2'];
+export const progressSetKey = (set) => (SET_KEYS.includes(set) ? set : 'all');
+
+// Answered / right-on-the-last-try counts of one skill ('all' = every skill) in one set
+export function progressCount(prog, set, skill) {
+  const k = progressSetKey(set);
+  const field = skill === 'all' ? '_total' : skill;
+  return { done: prog?.done?.[k]?.[field] || 0, right: prog?.right?.[k]?.[field] || 0 };
+}
+
+// The same progress after one more graded answer (no refetch needed)
+export function applyAnswer(prog, ex, isCorrect) {
+  if (!prog?.done || !ex?._id) return prog;
+  const id = String(ex._id);
+  const before = prog.answered?.[id];
+  const next = {
+    answered: { ...prog.answered, [id]: { ok: !!isCorrect, n: (before?.n || 0) + 1 } },
+    done: { ...prog.done },
+    right: { ...prog.right },
+  };
+  const sets = ['all', ...SET_KEYS.filter((t) => (ex.tags || []).includes(t))];
+  const bump = (table, set, by) => {
+    const row = { ...(table[set] || {}) };
+    row[ex.skillType] = (row[ex.skillType] || 0) + by;
+    row._total = (row._total || 0) + by;
+    table[set] = row;
+  };
+  sets.forEach((set) => {
+    if (!before) bump(next.done, set, 1);
+    const rightBy = (isCorrect ? 1 : 0) - (before?.ok ? 1 : 0);
+    if (rightBy) bump(next.right, set, rightBy);
+  });
+  return next;
+}
+
+// Where a list of exercises stands: not yet answered / last answer wrong
+export function splitByProgress(list, prog) {
+  const answered = prog?.answered || {};
+  const todo = list.filter((x) => !answered[String(x._id)]);
+  const wrong = list.filter((x) => answered[String(x._id)] && !answered[String(x._id)].ok);
+  return { todo, wrong, done: list.length - todo.length };
+}
+
+// Old instructions asked for "2 từ, cách nhau bằng dấu phẩy" — every blank has its own box now
+export const cleanFillLabel = (text) => String(text || '')
+  .replace(/\s*[—–-]?\s*,?\s*cách nhau bằng dấu phẩy/gi, '')
+  .replace(/\s+:/g, ':');
+
+// The boxes' answer for /check: "for, that"; '' while a box is still empty
+// (a comma typed inside one box would split it in two, so it is dropped).
+export const joinBlanks = (values) => (values.every((v) => v.trim())
+  ? values.map((v) => v.replace(/,/g, ' ').replace(/\s+/g, ' ').trim()).join(', ')
+  : '');

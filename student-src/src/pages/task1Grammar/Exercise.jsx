@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import SentenceWbw from '../../components/SentenceWbw';
 import { wbwUsable } from '../../utils/sentenceWbw';
-import { luluSay } from '../../utils/shell';
-import { blankCount, dataLine, MC_TYPES, TEXT_TYPES } from '../../utils/task1Grammar';
+import { luluSay, siteToast } from '../../utils/shell';
+import { blankCount, cleanFillLabel, joinBlanks, dataLine, MC_TYPES, TEXT_TYPES } from '../../utils/task1Grammar';
 import { Rearrange } from '../writingPractice/Inputs';
-import { Blanks, DiffText, McOptions, T1Chart, WhenGuide } from './Parts';
+import { Blanks, DiffText, FillBlanks, McOptions, Rich, T1Chart, WhenGuide } from './Parts';
 
 const Focus = ({ id, text }) => (text ? (
   <div className="t1-ctx-note" id={id}>
@@ -19,6 +19,10 @@ const Focus = ({ id, text }) => (text ? (
 export function ExerciseCard({ ex, hidden, submitting, skipped, onSubmit, onFail, onSkip }) {
   const [text, setText] = useState('');
   const [fill, setFill] = useState('');
+  const sentence = ex.sentenceWithBlanks || ex.questionEn || '';
+  const blanks = blankCount(sentence);
+  const multi = ex.type === 'fill_blank' && blanks > 1; // one box per blank
+  const [fills, setFills] = useState(() => Array(Math.max(blanks, 1)).fill(''));
   const [order, setOrder] = useState('');
   const [mc, setMc] = useState(-1);
   const [hintsShown, setHintsShown] = useState(0);
@@ -34,16 +38,23 @@ export function ExerciseCard({ ex, hidden, submitting, skipped, onSubmit, onFail
 
   useEffect(() => {
     if (isText && !useWbw) boxRef.current?.focus();
-    if (ex.type === 'fill_blank') fillRef.current?.focus();
-  }, [isText, useWbw, ex.type]);
+    if (ex.type === 'fill_blank' && !multi) fillRef.current?.focus();
+  }, [isText, useWbw, ex.type, multi]);
 
   function answer() {
     if (ex.type === 'rearrange') return order.trim();
+    if (multi) return joinBlanks(fills);
     if (ex.type === 'fill_blank') return fill.trim();
     if (isMc) return mc >= 0 ? String(mc) : '';
     return text.trim();
   }
-  const submit = () => onSubmit(answer(), mc);
+  const submit = () => {
+    if (multi && !joinBlanks(fills)) {
+      siteToast(`Điền đủ cả ${blanks} ô nhé (mỗi ô một chỗ trống)!`, 'warn');
+      return;
+    }
+    onSubmit(answer(), mc);
+  };
   const onEnter = (e) => {
     if (e.key !== 'Enter' || e.shiftKey) return;
     e.preventDefault();
@@ -57,10 +68,8 @@ export function ExerciseCard({ ex, hidden, submitting, skipped, onSubmit, onFail
     luluSay(e.currentTarget, `Thử dùng “${hints[n - 1]}” xem sao nè 🍊`);
   }
 
-  const sentence = ex.sentenceWithBlanks || ex.questionEn || '';
-  const blanks = blankCount(sentence);
-  let fillLabel = ex.instruction || 'Điền vào chỗ trống:';
-  if (blanks > 1 && !fillLabel.includes('dấu phẩy')) fillLabel += ` — điền ${blanks} chỗ trống, cách nhau bằng dấu phẩy`;
+  let fillLabel = cleanFillLabel(ex.instruction) || 'Điền vào chỗ trống:';
+  if (multi) fillLabel += ` (${blanks} ô — mỗi ô 1 chỗ trống)`;
   const fillHints = ex.hints?.length ? ex.hints.slice(0, (ex.answerWordCount || 1) <= 6 ? 2 : 3) : [];
   const dc = ex.dataContext;
 
@@ -84,7 +93,7 @@ export function ExerciseCard({ ex, hidden, submitting, skipped, onSubmit, onFail
               <div className="t1-error-text" id="error-orig-text">{ex.sentenceWithBlanks}</div>
             </div>
           )}
-          <div className="wp-question-text" id="question-text">{ex.questionVi || ex.questionEn || ''}</div>
+          <div className="wp-question-text" id="question-text"><Rich text={ex.questionVi || ex.questionEn || ''} /></div>
           {ex.answerWordCount && !useWbw ? (
             <div className="t1-answer-hint" id="answer-hint-row">
               <span className="t1-answer-hint-count" id="answer-hint-count">📏 {ex.answerWordCount} từ</span>
@@ -111,7 +120,7 @@ export function ExerciseCard({ ex, hidden, submitting, skipped, onSubmit, onFail
         <div id="view-rearrange">
           <div className="wp-task-label" id="rearrange-instruction">{ex.instruction || 'Sắp xếp các từ thành câu đúng:'}</div>
           <Focus id="rearrange-ctx-note" text={ex.grammarPoint} />
-          <div className="wp-question-text" id="rearrange-context">{ex.questionEn || ex.questionVi || ''}</div>
+          <div className="wp-question-text" id="rearrange-context"><Rich text={ex.questionEn || ex.questionVi || ''} /></div>
           <Rearrange words={ex.baseWords} onChange={setOrder} />
         </div>
       )}
@@ -126,7 +135,9 @@ export function ExerciseCard({ ex, hidden, submitting, skipped, onSubmit, onFail
             </div>
           )}
           <Focus id="fill-ctx-note" text={ex.grammarPoint} />
-          <div className="wp-fill-sentence" id="fill-sentence"><Blanks text={sentence} /></div>
+          {multi
+            ? <FillBlanks text={sentence} values={fills} onChange={setFills} onSubmit={() => { if (!hidden) submit(); }} idPrefix="fill" autoFocus />
+            : <div className="wp-fill-sentence" id="fill-sentence"><Blanks text={sentence} /></div>}
           <div className="t1-hints-row" id="fill-hints-row">
             {fillHints.length > 0 && (
               <>
@@ -135,16 +146,18 @@ export function ExerciseCard({ ex, hidden, submitting, skipped, onSubmit, onFail
               </>
             )}
           </div>
-          <input ref={fillRef} className="wp-fill-input" id="fill-input" type="text" autoComplete="off"
-            placeholder={blanks > 1 ? `Nhập ${blanks} từ theo thứ tự, cách nhau bằng dấu phẩy (vd: from, to, of)` : 'Nhập từ cần điền vào chỗ trống...'}
-            value={fill} onChange={(e) => setFill(e.target.value)} onKeyDown={onEnter} />
+          {!multi && (
+            <input ref={fillRef} className="wp-fill-input" id="fill-input" type="text" autoComplete="off"
+              placeholder="Nhập từ cần điền vào chỗ trống..."
+              value={fill} onChange={(e) => setFill(e.target.value)} onKeyDown={onEnter} />
+          )}
         </div>
       )}
       {isMc && (
         <div id="view-multiple-choice">
           <div className="wp-task-label" id="mc-instruction">{ex.instruction || ''}</div>
           <Focus id="mc-ctx-note" text={ex.grammarPoint} />
-          <div className="wp-question-text" id="mc-question">{ex.questionEn || ex.questionVi || ''}</div>
+          <div className="wp-question-text" id="mc-question"><Rich text={ex.questionEn || ex.questionVi || ''} /></div>
           <McOptions id="mc-options" options={ex.options} selected={mc} onSelect={setMc} />
         </div>
       )}
@@ -168,7 +181,7 @@ export function ExerciseCard({ ex, hidden, submitting, skipped, onSubmit, onFail
 }
 
 // The result of one answer.
-// fb = { userAnswer, isCorrect, sampleAnswer, feedbackVi, grammarPoint, explanation, mc: { options, picked, correct } | null, countdown }
+// fb = { userAnswer, isCorrect, sampleAnswer, filledSentence, feedbackVi, grammarPoint, explanation, mc: { options, picked, correct } | null, countdown }
 export function FeedbackCard({ fb, onNext }) {
   const ref = useRef(null);
   useEffect(() => { ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, []);
@@ -191,6 +204,12 @@ export function FeedbackCard({ fb, onNext }) {
             <span className="wp-cmp-label">✅ Đáp án mẫu:</span>
             <span className="wp-cmp-text" id="sample-answer-display">{fb.sampleAnswer || '—'}</span>
           </div>
+          {fb.filledSentence && (
+            <div className="wp-cmp-row wp-cmp-sample">
+              <span className="wp-cmp-label">📝 Câu hoàn chỉnh:</span>
+              <span className="wp-cmp-text" id="filled-sentence-display">{fb.filledSentence}</span>
+            </div>
+          )}
         </div>
       )}
       {exp && (

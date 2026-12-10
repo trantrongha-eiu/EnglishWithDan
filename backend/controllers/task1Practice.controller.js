@@ -32,7 +32,12 @@ exports.checkAnswer = async (req, res) => {
     return res.status(400).json({ success: false, message: 'Thiếu exerciseId hoặc câu trả lời' });
 
   try {
-    const result = await task1PracticeService.checkAnswer(String(exerciseId), userAnswer.slice(0, 2000).trim());
+    // save: practice mode stores the graded answer at once (progress kept
+    // even if the tab closes); the session id groups a run for the flames.
+    const { save, sessionId } = req.body || {};
+    const result = await task1PracticeService.checkAnswer(String(exerciseId), userAnswer.slice(0, 2000).trim(), {
+      save: save === true, userId: req.user?._id, sessionId: typeof sessionId === 'string' ? sessionId : null,
+    });
     if (!result) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     res.json({ success: true, ...result });
   } catch (err) {
@@ -61,6 +66,16 @@ exports.checkTest = async (req, res) => {
     res.json({ success: true, ...result });
   } catch (err) {
     console.error('[Task1] check-test error:', err);
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
+exports.getMyProgress = async (req, res) => {
+  try {
+    const progress = await task1PracticeService.getMyProgress(req.user._id);
+    res.json({ success: true, ...progress });
+  } catch (err) {
+    console.error('[Task1] my-progress error:', err);
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };

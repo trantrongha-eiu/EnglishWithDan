@@ -551,6 +551,7 @@ async function open(page, url, state = makeState()) {
         feedbackVi: ok ? '✅ Chính xác!' : '❌ Chưa đúng — xem đáp án mẫu bên dưới.',
         sampleAnswer: T1_SAMPLES[e._id], correctOptionIndex: mc ? 1 : undefined,
         grammarPoint: e.grammarPoint, explanation: e._id === 't2' ? 'Dùng danh từ increase.' : undefined,
+        saved: b.save === true, // the real /check stores a practice answer when asked
       });
     }
     if (p === '/task1/test-questions') return json({ success: true, exercises: T1_EXERCISES.slice(1, 5).map(({ translationAnswer, ...e }) => e) });
@@ -902,7 +903,7 @@ const PAGES = {
   },
   t1Fill: {
     app: '/app/task1-practice?skill=trend_language', root: '.wp-layout',
-    ready: t1Ready(async (p) => { await t1Start(p); await p.locator('#t1-chart svg').waitFor(); await p.locator('#fill-input').fill('from, to'); await p.evaluate(() => window.scrollTo(0, 0)); }),
+    ready: t1Ready(async (p) => { await t1Start(p); await p.locator('#t1-chart svg').waitFor(); await p.locator('#fill-blank-1').fill('from'); await p.locator('#fill-blank-2').fill('to'); await p.evaluate(() => window.scrollTo(0, 0)); }),
   },
   t1Mc: {
     app: '/app/task1-practice?skill=overview', root: '.wp-layout',
@@ -943,7 +944,8 @@ const PAGES = {
       await p.locator('#test-next-btn').click();
       for (const w of ['China', 'topped', 'the', 'list']) await p.locator('#test-rearrange-bank .wp-word-chip', { hasText: w }).click();
       await p.locator('#test-next-btn').click();
-      await p.locator('#test-fill-input').fill('from, to');
+      await p.locator('#test-fill-blank-1').fill('from');
+      await p.locator('#test-fill-blank-2').fill('to');
       await p.locator('#test-next-btn').click();
       await p.locator('#test-mc-options .t1-mc-option').nth(1).click();
       await p.locator('#test-next-btn').click();
@@ -1571,8 +1573,12 @@ async function t1Flow(page, log) {
   await expect(fb).toBeVisible();
   await next.click();
   await expect(page.locator('#type-tag')).toHaveText('✏️ Điền chỗ trống');
-  await page.locator('#fill-input').fill('from, to');
-  await page.locator('#fill-input').press('Enter');
+  // two blanks → two numbered boxes; Enter in the first one moves on, in the last one checks
+  await page.locator('#fill-blank-1').fill('from');
+  await page.locator('#fill-blank-1').press('Enter');
+  await expect(page.locator('#fill-blank-2')).toBeFocused();
+  await page.locator('#fill-blank-2').fill('to');
+  await page.locator('#fill-blank-2').press('Enter');
   await expect(fb).toBeVisible();
   await next.click();
   await expect(page.locator('#done-summary')).toHaveText('Hoàn thành 6 câu — tỉ lệ đúng 83%');
@@ -1591,8 +1597,9 @@ async function t1Flow(page, log) {
   await page.locator('#test-next-btn').click();
   for (const w of ['China', 'topped', 'the', 'list']) await page.locator('#test-rearrange-bank .wp-word-chip', { hasText: w }).click();
   await page.locator('#test-next-btn').click();
-  await page.locator('#test-fill-input').fill('from, to');
-  await page.locator('#test-fill-input').press('Enter');
+  await page.locator('#test-fill-blank-1').fill('from');
+  await page.locator('#test-fill-blank-2').fill('to');
+  await page.locator('#test-fill-blank-2').press('Enter');
   await page.locator('#test-mc-options .t1-mc-option').nth(1).click();
   await page.locator('#test-next-btn').click();
   await expect(page.locator('#test-score-header h2')).toHaveText('75%');
@@ -1605,7 +1612,8 @@ async function t1Flow(page, log) {
   await expect(page.locator('#quit-title')).toHaveText('Dừng luyện tập?');
   await page.locator('#quit-leave-btn').click();
   await expect(page.locator('#done-summary')).toHaveText('Hoàn thành 1 câu — tỉ lệ đúng 0%');
-  await expect.poll(() => log.length).toBe(11);
+  // every graded answer saved by its /check; only the given-up drill goes by /save-batch
+  await expect.poll(() => log.length).toBe(9);
 }
 
 const FLOWS = { t1Welcome: t1Flow, wpDrill: wpFlow, advSentences: advFlow, grammar: grammarFlow, leaderboard: leaderboardFlow, shop: shopFlow, inbox: inboxFlow, profile: profileFlow, tuition: tuitionFlow, dictation: dictationFlow, shadowing: shadowingFlow };

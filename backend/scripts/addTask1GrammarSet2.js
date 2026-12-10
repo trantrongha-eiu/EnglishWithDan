@@ -32,6 +32,13 @@ function checkExercise(ex) {
       if (a.split(',').length !== blanks) errs.push(`${id}: answer "${a}" has ${a.split(',').length} parts for ${blanks} blanks`);
     });
     if (!(ex.sampleAnswers || []).includes(ex.primaryAnswer)) errs.push(`${id}: primaryAnswer not in sampleAnswers`);
+    // Each blank has its own box on the page (2026-12-10) — no "comma-separated" instructions.
+    if (/dấu phẩy/i.test(ex.instruction)) errs.push(`${id}: instruction asks for commas — each blank has its own box`);
+    // fill_blank hints sit on screen from the start: they may offer a choice
+    // ("by | to"), never be nothing but the accepted answers ("number | quantity").
+    const accepted = new Set((ex.sampleAnswers || []).flatMap(a => a.split(',')).map(norm));
+    const hints = ex.hints || [];
+    if (hints.length && hints.every(h => accepted.has(norm(h)))) errs.push(`${id}: hints give the answer away (${hints.join(' | ')})`);
   }
   if (ex.type === 'rearrange') {
     const bank = norm(ex.baseWords.join(' ')).split(' ').sort().join(' ');

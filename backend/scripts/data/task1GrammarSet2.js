@@ -60,7 +60,7 @@ module.exports = [
   },
   {
     skillType: 'noun_phrase', module: 1, level: 'intermediate', type: 'fill_blank', orderIndex: 202,
-    instruction: 'Biến tiêu đề "Car ownership in Australia" thành noun phrase "the number of + N + V3" — điền 2 từ, cách nhau bằng dấu phẩy:',
+    instruction: 'Biến tiêu đề "Car ownership in Australia" thành noun phrase "the number of + N + V3" — điền 2 từ:',
     sentenceWithBlanks: 'The number of ___ ___ in Australia increased between 2010 and 2020.',
     blanksCount: 2,
     sampleAnswers: ['cars, owned'],
@@ -138,7 +138,7 @@ module.exports = [
   },
   {
     skillType: 'data_description', module: 1, level: 'intermediate', type: 'fill_blank', orderIndex: 207,
-    instruction: 'Đọc số liệu chính xác rồi điền từ ước lượng (Buổi 4.3) — 2 chỗ trống, cách nhau bằng dấu phẩy:',
+    instruction: 'Đọc số liệu chính xác rồi điền từ ước lượng (Buổi 4.3) — 2 chỗ trống:',
     sentenceWithBlanks: 'In 2019, Museum A attracted ___ 2 million visitors, while Museum B received ___ 1 million.',
     blanksCount: 2,
     sampleAnswers: combos(['nearly', 'almost', 'just under'], ['just over', 'slightly more than', 'slightly over']),
@@ -232,7 +232,7 @@ module.exports = [
   },
   {
     skillType: 'comparison', module: 1, level: 'intermediate', type: 'fill_blank', orderIndex: 213,
-    instruction: 'Điền 2 từ nối so sánh (cấu trúc 1 + 3, Buổi 3) — cách nhau bằng dấu phẩy:',
+    instruction: 'Điền 2 từ nối so sánh (cấu trúc 1 + 3, Buổi 3):',
     sentenceWithBlanks: 'In 2022, doctors and engineers earned $4,500 and $3,200 a month, ___, ___ teachers received only $1,800.',
     blanksCount: 2,
     sampleAnswers: ['respectively, while', 'respectively, whereas'],
@@ -294,7 +294,7 @@ module.exports = [
   },
   {
     skillType: 'trend_language', module: 2, level: 'intermediate', type: 'fill_blank', orderIndex: 217,
-    instruction: 'Tự tính mức chênh lệch rồi điền giới từ — 3 chỗ trống, cách nhau bằng dấu phẩy:',
+    instruction: 'Tự tính mức chênh lệch rồi điền giới từ — 3 chỗ trống:',
     sentenceWithBlanks: 'Cinema visits rose ___ 15 million ___ 135 million in 2015, before falling ___ 90 million in 2020.',
     blanksCount: 3,
     sampleAnswers: ['by, to, to'],
@@ -404,7 +404,7 @@ module.exports = [
   },
   {
     skillType: 'paraphrase', module: 3, level: 'intermediate', type: 'fill_blank', orderIndex: 224,
-    instruction: 'Đề: "…the contribution of tourism to the economies of three countries in 2019." Đổi danh từ → động từ + how (Phương pháp 2, Buổi 8.4) — 2 chỗ trống, cách nhau bằng dấu phẩy:',
+    instruction: 'Đề: "…the contribution of tourism to the economies of three countries in 2019." Đổi danh từ → động từ + how (Phương pháp 2, Buổi 8.4) — 2 chỗ trống:',
     sentenceWithBlanks: 'The bar chart illustrates how much tourism ___ ___ the economies of three countries in 2019.',
     blanksCount: 2,
     sampleAnswers: ['contributed, to'],
@@ -485,7 +485,7 @@ module.exports = [
   },
   {
     skillType: 'introduction', module: 3, level: 'intermediate', type: 'fill_blank', orderIndex: 229,
-    instruction: 'Điền 2 từ: (1) động từ giới thiệu bảng, (2) dạng đúng của "own" — cách nhau bằng dấu phẩy:',
+    instruction: 'Điền 2 từ: (1) động từ giới thiệu bảng, (2) dạng đúng của "own":',
     sentenceWithBlanks: 'The table ___ the percentage of adults who ___ a smartphone in five countries in 2015.',
     blanksCount: 2,
     sampleAnswers: combos(['compares', 'illustrates', 'shows', 'presents', 'demonstrates'], ['owned', 'had']),
@@ -549,7 +549,7 @@ module.exports = [
   },
   {
     skillType: 'overview', module: 4, level: 'intermediate', type: 'fill_blank', orderIndex: 233,
-    instruction: 'Nâng cấp câu Overview (Buổi 8.5 công thức 3 + Buổi 9.3) — 2 chỗ trống, cách nhau bằng dấu phẩy:',
+    instruction: 'Nâng cấp câu Overview (Buổi 8.5 công thức 3 + Buổi 9.3) — 2 chỗ trống:',
     sentenceWithBlanks: 'Overall, while sales of digital newspapers experienced an ___ trend, the ___ was true for print newspapers.',
     blanksCount: 2,
     sampleAnswers: ['upward, opposite', 'upward, reverse'],

@@ -17,8 +17,8 @@
   "grammarPoint": "The number / quantity of + N đếm được số nhiều + verb (Buổi 2.1)",
   "explanation": "\"Internet users\" đếm được → \"the number of\" (hoặc \"the quantity of\"). Đây là câu mẫu của Buổi 2.1: \"The number of Vietnamese Internet users in 2003 was 5 million people.\"",
   "hints": [
-   "number",
-   "quantity"
+   "\"users\" đếm được (số nhiều)",
+   "số lượng người → ?"
   ],
   "orderIndex": 1,
   "xpReward": 5,
@@ -58,8 +58,8 @@
   "grammarPoint": "The amount / quantity of + N không đếm được + verb (Buổi 2.1)",
   "explanation": "\"water\" không đếm được → \"the amount of\" (hoặc \"the quantity of\"). Câu mẫu Buổi 2.1: \"The amount of water used in the year 2010 was 5 million m³.\"",
   "hints": [
-   "amount",
-   "quantity"
+   "\"water\" không đếm được",
+   "lượng nước → ?"
   ],
   "orderIndex": 2,
   "xpReward": 5,
@@ -434,8 +434,8 @@
   "grammarPoint": "Cấu trúc 2: A was X, compared to / in comparison with Y (Buổi 3.3)",
   "explanation": "Cấu trúc 2 (Buổi 3.3): dấu phẩy + \"compared to / compared with / in comparison with\" + số liệu đối tượng thứ hai.",
   "hints": [
-   "compared to",
-   "compared with"
+   "\"so với\" (2 từ)",
+   "V3 + giới từ"
   ],
   "orderIndex": 10,
   "xpReward": 5,
@@ -786,7 +786,7 @@
   "module": 1,
   "level": "elementary",
   "type": "fill_blank",
-  "instruction": "Điền \"in comparison with\" hoặc \"compared to\" vào chỗ trống:",
+  "instruction": "Điền cụm từ \"so với\" thích hợp vào chỗ trống (Buổi 3.3 — Cấu trúc 2):",
   "sentenceWithBlanks": "The number of tourists visiting France in 2019 rose sharply ___ the previous year.",
   "blanksCount": 1,
   "baseWords": [],
@@ -799,7 +799,8 @@
   "primaryAnswer": "in comparison with",
   "grammarPoint": "in comparison with / compared to + mốc so sánh (Buổi 3.3)",
   "hints": [
-   "Cả hai cụm đều đúng ngữ pháp ở đây"
+   "so với năm trước",
+   "giới từ: with / to"
   ],
   "orderIndex": 23,
   "xpReward": 5,
@@ -1376,7 +1377,7 @@
   "module": 1,
   "level": "elementary",
   "type": "fill_blank",
-  "instruction": "Điền \"followed by\" vào chỗ trống để hoàn thành câu:",
+  "instruction": "Điền cụm từ mô tả THỨ HẠNG (cao → thấp) vào chỗ trống (Buổi 3.3 — Cấu trúc 7):",
   "sentenceWithBlanks": "Agriculture was the main cause of water pollution at 45%, ___ industrial waste at 30% and urban runoff at 15%.",
   "blanksCount": 1,
   "baseWords": [],
@@ -1387,7 +1388,8 @@
   "primaryAnswer": "followed by",
   "grammarPoint": "Cấu trúc 7: … at X, followed by B at Y and C at Z (Buổi 3.3)",
   "hints": [
-   "followed by liệt kê nguyên nhân theo thứ tự từ cao đến thấp"
+   "\"theo sau là…\" (2 từ)",
+   "V3 + by"
   ],
   "orderIndex": 33,
   "xpReward": 5,
@@ -1447,8 +1449,8 @@
   "grammarPoint": "The amount / quantity of + N không đếm được (Buổi 2.1)",
   "explanation": "\"CO₂\" (khí) không đếm được → \"the amount of\" (hoặc \"the quantity of\"), giống water / electricity / waste.",
   "hints": [
-   "amount",
-   "quantity"
+   "\"CO₂\" (khí) không đếm được",
+   "lượng khí thải → ?"
   ],
   "orderIndex": 37,
   "xpReward": 5,
@@ -1631,7 +1633,8 @@
   ],
   "options": [],
   "sampleAnswers": [
-   "Renewable energy accounted for 20% of Japan's total electricity in 2020."
+   "Renewable energy accounted for 20% of Japan's total electricity in 2020.",
+   "Japan's renewable energy accounted for 20% of total electricity in 2020."
   ],
   "primaryAnswer": "Renewable energy accounted for 20% of Japan's total electricity in 2020.",
   "grammarPoint": "Phần trăm ở GIỮA câu: N + accounted for + X% of … (Buổi 3.2)",
@@ -2972,7 +2975,16 @@
    "remained stable",
    "stayed constant",
    "levelled off",
-   "plateaued"
+   "plateaued",
+   "remained",
+   "stayed",
+   "remained constant",
+   "stayed stable",
+   "remained steady",
+   "held steady",
+   "stabilised",
+   "stabilized",
+   "leveled off"
   ],
   "primaryAnswer": "remained stable",
   "grammarPoint": "Ổn định: remained stable / stayed constant / levelled off (Buổi 5.1)",
@@ -3597,16 +3609,17 @@
   "baseWords": [],
   "options": [],
   "sampleAnswers": [
-   "The bar chart illustrates the percentages of three different areas, namely Agriculture, Manufacturing, and Business and Financial, in the economy of the UK from 1901 to 2000.",
-   "The bar chart illustrates how three areas, namely Industry, Agriculture, and Business and Financial Services, contributed to the economy of the UK from 1901 to 2000.",
-   "The bar chart compares three different areas, namely Agriculture, Manufacturing, and Business and Financial Services, in terms of their contribution to the economy of the UK from 1901 to 2000."
+   "The bar chart illustrates how three sectors, namely Agriculture, Manufacturing, and Business and Financial Services, contributed to the economy of the UK from 1901 to 2000.",
+   "The bar chart illustrates how three areas, namely Agriculture, Manufacturing, and Business and Financial Services, contributed to the economy of the UK from 1901 to 2000.",
+   "The bar chart compares three different areas, namely Agriculture, Manufacturing, and Business and Financial Services, in terms of their contribution to the economy of the UK from 1901 to 2000.",
+   "The bar chart illustrates the percentages of three different areas, namely Agriculture, Manufacturing, and Business and Financial Services, in the economy of the UK from 1901 to 2000."
   ],
-  "primaryAnswer": "The bar chart illustrates the percentages of three different areas, namely Agriculture, Manufacturing, and Business and Financial, in the economy of the UK from 1901 to 2000.",
+  "primaryAnswer": "The bar chart illustrates how three sectors, namely Agriculture, Manufacturing, and Business and Financial Services, contributed to the economy of the UK from 1901 to 2000.",
   "grammarPoint": "Phương pháp 2: contribution → how … contributed to … | in the twentieth century → from 1901 to 2000 | namely + A, B and C",
   "explanation": "\"the contribution of three sectors to the UK economy\" → \"how three sectors contributed to the economy of the UK\" (Phương pháp 2: danh từ hóa → how + S + V). \"in the twentieth century\" → ghi rõ năm.",
   "hints": [
-   "bar chart",
-   "illustrates/compares",
+   "The bar chart illustrates",
+   "how three sectors … contributed to",
    "namely",
    "from 1901 to 2000"
   ],
@@ -3840,7 +3853,7 @@
   "correctOptionIndex": 3,
   "sampleAnswers": [],
   "grammarPoint": "Thời gian: between X and Y = from X to Y = during the period from X to Y (Buổi 8.3)",
-  "explanation": "Tất cả đều đúng và có thể thay thế nhau khi paraphrase thời gian.",
+  "explanation": "Đề hỏi cách THAY THẾ \"between … and …\": \"from … to …\" và \"during the period from … to …\" đều thay được và giữ nguyên nghĩa → chọn D. Đáp án A chỉ giữ nguyên từ của đề, không phải paraphrase.",
   "hints": [],
   "orderIndex": 68,
   "xpReward": 5,
@@ -5081,14 +5094,15 @@
   "options": [],
   "sampleAnswers": [
    "percentage",
-   "rate"
+   "rate",
+   "share"
   ],
   "primaryAnswer": "percentage",
   "grammarPoint": "proportion → percentage / rate (dữ liệu %) (Buổi 2.1)",
   "explanation": "\"proportion\" (tỷ lệ) có thể paraphrase bằng \"percentage\" hoặc \"rate\" khi đề bài dùng số liệu %.",
   "hints": [
-   "percentage",
-   "rate"
+   "dữ liệu %",
+   "đồng nghĩa với \"proportion\""
   ],
   "orderIndex": 106,
   "xpReward": 5,
@@ -5129,7 +5143,7 @@
   "module": 3,
   "level": "intermediate",
   "type": "fill_blank",
-  "instruction": "Điền từ để hoàn thành cấu trúc liệt kê \"namely\" trong câu mở bài:",
+  "instruction": "Điền 1 từ có nghĩa \"cụ thể là\" để liệt kê ba khu vực ngay sau \"three different areas\":",
   "sentenceWithBlanks": "The bar chart compares three different areas, ___ Agriculture, Manufacturing, and Business and Financial Services.",
   "blanksCount": 1,
   "baseWords": [],
@@ -5141,7 +5155,8 @@
   "grammarPoint": "namely + A, B and C = liệt kê (Phụ lục D.5)",
   "explanation": "\"namely\" (cụ thể là) dùng để liệt kê các đối tượng ngay sau khi nhắc đến số lượng (\"three different areas\").",
   "hints": [
-   "namely"
+   "= cụ thể là",
+   "bắt đầu bằng \"n\""
   ],
   "orderIndex": 107,
   "xpReward": 5,
@@ -5566,7 +5581,7 @@
   "options": [],
   "sampleAnswers": [
    "Overall, it is clear that gas was the dominant energy source in the UK, accounting for the largest share of total production. Additionally, renewable energy was the second most significant source, while coal and oil contributed the least.",
-   "In general, gas dominated the UK's energy mix, with renewables coming in second place. By contrast, coal and oil played only a minor role in electricity generation."
+   "In general, gas dominated the UK's energy mix, with renewables coming in second place. By contrast, coal and oil played only a minor role in the country's energy supply."
   ],
   "primaryAnswer": "Overall, it is clear that gas was the dominant energy source in the UK, accounting for the largest share of total production. Additionally, renewable energy was the second most significant source, while coal and oil contributed the least.",
   "grammarPoint": "Overview biểu đồ tròn: phần lớn nhất + phần nhỏ nhất, không số liệu (Buổi 8.5, 11)",

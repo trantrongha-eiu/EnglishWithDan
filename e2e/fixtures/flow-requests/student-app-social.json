@@ -51,17 +51,15 @@
     "POST /shop/duels {\"toId\":\"u9\",\"stake\":10}"
   ],
   "t1Welcome": [
-    "POST /task1/check {\"exerciseId\":\"t1\",\"userAnswer\":\"The number of users rose.\"}",
-    "POST /task1/check {\"exerciseId\":\"t2\",\"userAnswer\":\"There was a wrong increase\"}",
-    "POST /task1/check {\"exerciseId\":\"t3\",\"userAnswer\":\"China topped the list\"}",
-    "POST /task1/check {\"exerciseId\":\"t5\",\"userAnswer\":\"1\"}",
-    "POST /task1/check {\"exerciseId\":\"t6\",\"userAnswer\":\"The number of people increased.\"}",
-    "POST /task1/check {\"exerciseId\":\"t4\",\"userAnswer\":\"from, to\"}",
-    "POST /task1/save-batch {\"attempts\":[{\"exerciseId\":\"t1\",\"userAnswer\":\"The number of users rose.\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"noun_phrase\",\"questionText\":\"Số người dùng tăng.\",\"instruction\":\"Dịch sang tiếng Anh:\",\"sampleAnswer\":\"The number of users rose.\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"translation\"},{\"exerciseId\":\"t2\",\"userAnswer\":\"There was a wrong increase\",\"isCorrect\":false,\"score\":0,\"xpEarned\":1,\"skillType\":\"data_description\",\"questionText\":\"Sales went up by 10%.\",\"instruction\":\"Viết lại câu:\",\"sampleAnswer\":\"There was an increase of 10%\",\"feedbackVi\":\"❌ Chưa đúng — xem đáp án mẫu bên dưới.\",\"type\":\"data_transform\"},{\"exerciseId\":\"t3\",\"userAnswer\":\"China topped the list\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"comparison\",\"questionText\":\"Trung Quốc đứng đầu.\",\"instruction\":\"\",\"sampleAnswer\":\"China topped the list\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"rearrange\"},{\"exerciseId\":\"t5\",\"userAnswer\":\"1\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"overview\",\"questionText\":\"Which sentence is the best overview?\",\"instruction\":\"Chọn câu overview tốt nhất:\",\"sampleAnswer\":\"Overall, sales rose steadily.\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"multiple_choice\"},{\"exerciseId\":\"t6\",\"userAnswer\":\"The number of people increased.\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"paraphrase\",\"questionText\":\"Viết lại câu đúng:\",\"instruction\":\"Sửa lỗi sai:\",\"sampleAnswer\":\"The number of people increased.\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"error_correction\"},{\"exerciseId\":\"t4\",\"userAnswer\":\"from, to\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"trend_language\",\"questionText\":\"\",\"instruction\":\"Điền giới từ\",\"sampleAnswer\":\"from, to\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"fill_blank\"}],\"sessionId\":\"x\"}",
-    "POST /task1/check {\"exerciseId\":\"t2\",\"userAnswer\":\"There was an increase of 10%\"}",
-    "POST /task1/save-batch {\"attempts\":[{\"exerciseId\":\"t2\",\"userAnswer\":\"There was an increase of 10%\",\"isCorrect\":true,\"score\":100,\"xpEarned\":10,\"skillType\":\"data_description\",\"questionText\":\"Sales went up by 10%.\",\"instruction\":\"Viết lại câu:\",\"sampleAnswer\":\"There was an increase of 10%\",\"feedbackVi\":\"✅ Chính xác!\",\"type\":\"data_transform\"}],\"sessionId\":\"x\"}",
+    "POST /task1/check {\"exerciseId\":\"t1\",\"userAnswer\":\"The number of users rose.\",\"save\":true,\"sessionId\":\"x\"}",
+    "POST /task1/check {\"exerciseId\":\"t2\",\"userAnswer\":\"There was a wrong increase\",\"save\":true,\"sessionId\":\"x\"}",
+    "POST /task1/check {\"exerciseId\":\"t3\",\"userAnswer\":\"China topped the list\",\"save\":true,\"sessionId\":\"x\"}",
+    "POST /task1/check {\"exerciseId\":\"t5\",\"userAnswer\":\"1\",\"save\":true,\"sessionId\":\"x\"}",
+    "POST /task1/check {\"exerciseId\":\"t6\",\"userAnswer\":\"The number of people increased.\",\"save\":true,\"sessionId\":\"x\"}",
+    "POST /task1/check {\"exerciseId\":\"t4\",\"userAnswer\":\"from, to\",\"save\":true,\"sessionId\":\"x\"}",
+    "POST /task1/check {\"exerciseId\":\"t2\",\"userAnswer\":\"There was an increase of 10%\",\"save\":true,\"sessionId\":\"x\"}",
     "POST /task1/check-test {\"answers\":[{\"exerciseId\":\"t2\",\"userAnswer\":\"There was an increase of 10%\"},{\"exerciseId\":\"t3\",\"userAnswer\":\"China topped the list\"},{\"exerciseId\":\"t4\",\"userAnswer\":\"from, to\"},{\"exerciseId\":\"t5\",\"userAnswer\":\"1\"}]}",
-    "POST /task1/save-batch {\"attempts\":[{\"exerciseId\":\"t1\",\"userAnswer\":\"\",\"isCorrect\":false,\"score\":0,\"xpEarned\":1,\"skillType\":\"noun_phrase\",\"questionText\":\"Số người dùng tăng.\",\"instruction\":\"Dịch sang tiếng Anh:\",\"sampleAnswer\":\"The number of users rose.\",\"feedbackVi\":\"Bạn gõ sai từ “The” 3 lần nên câu này tính là sai. Xem kỹ đáp án mẫu nhé — câu này sẽ quay lại ở phía sau để bạn làm lại 💪\",\"type\":\"translation\"}],\"sessionId\":\"x\"}"
+    "POST /task1/save-batch {\"attempts\":[{\"exerciseId\":\"t1\",\"userAnswer\":\"\",\"isCorrect\":false,\"score\":0,\"xpEarned\":1,\"skillType\":\"noun_phrase\"}],\"sessionId\":\"x\"}"
   ],
   "tuition": [
     "POST /tuition/f1/notify "

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { mascotHtml, scoreMessage } from '../../utils/shell';
-import { dataLine, MC_TYPES, SKILL_LABELS, TEXT_TYPES, TYPE_LABELS } from '../../utils/task1Grammar';
+import { mascotHtml, scoreMessage, siteToast } from '../../utils/shell';
+import { blankCount, cleanFillLabel, joinBlanks, dataLine, MC_TYPES, SKILL_LABELS, TEXT_TYPES, TYPE_LABELS } from '../../utils/task1Grammar';
 import { testResultImage } from '../../utils/writingPractice';
 import { Rearrange } from '../writingPractice/Inputs';
-import { Blanks, McOptions, T1Chart } from './Parts';
+import { Blanks, FillBlanks, McOptions, Rich, T1Chart } from './Parts';
 import { SECONDS_PER_QUESTION } from './useT1Test';
 import MemeImg from '../../components/MemeImg';
 
@@ -14,6 +14,10 @@ function mmss(s) {
 function Question({ ex, last, onNext }) {
   const [text, setText] = useState('');
   const [fill, setFill] = useState('');
+  const sentence = ex.sentenceWithBlanks || ex.questionEn || '';
+  const blanks = blankCount(sentence);
+  const multi = ex.type === 'fill_blank' && blanks > 1; // one box per blank
+  const [fills, setFills] = useState(() => Array(Math.max(blanks, 1)).fill(''));
   const [order, setOrder] = useState('');
   const [mc, setMc] = useState(-1);
   const isText = TEXT_TYPES.includes(ex.type);
@@ -21,11 +25,16 @@ function Question({ ex, last, onNext }) {
 
   const answer = () => {
     if (ex.type === 'rearrange') return order.trim();
+    if (multi) return joinBlanks(fills);
     if (ex.type === 'fill_blank') return fill.trim();
     if (isMc) return mc >= 0 ? String(mc) : '';
     return text.trim();
   };
-  const onEnter = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onNext(answer()); } };
+  const go = () => {
+    if (multi && !joinBlanks(fills)) { siteToast(`Điền đủ cả ${blanks} ô nhé (mỗi ô một chỗ trống)!`, 'warn'); return; }
+    onNext(answer());
+  };
+  const onEnter = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
 
   return (
     <div className="wp-card">
@@ -45,7 +54,7 @@ function Question({ ex, last, onNext }) {
               <div className="t1-error-text" id="test-error-orig">{ex.sentenceWithBlanks}</div>
             </div>
           )}
-          <div className="wp-question-text" id="test-question">{ex.questionVi || ex.questionEn || ''}</div>
+          <div className="wp-question-text" id="test-question"><Rich text={ex.questionVi || ex.questionEn || ''} /></div>
           <textarea className="wp-answer-box" id="test-answer-box" placeholder="Nhập câu trả lời..." rows={3}
             value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onEnter} />
         </div>
@@ -53,26 +62,34 @@ function Question({ ex, last, onNext }) {
       {ex.type === 'rearrange' && (
         <div id="test-view-rearrange">
           <div className="wp-task-label" id="test-rearrange-instruction">{ex.instruction || 'Sắp xếp các từ:'}</div>
-          <div className="wp-question-text" id="test-rearrange-context">{ex.questionEn || ex.questionVi || ''}</div>
+          <div className="wp-question-text" id="test-rearrange-context"><Rich text={ex.questionEn || ex.questionVi || ''} /></div>
           <Rearrange words={ex.baseWords} prefix="test-" onChange={setOrder} />
         </div>
       )}
       {ex.type === 'fill_blank' && (
         <div id="test-view-fill">
-          <div className="wp-task-label" id="test-fill-label">{ex.instruction || 'Điền vào chỗ trống:'}</div>
-          <div className="wp-fill-sentence" id="test-fill-sentence"><Blanks text={ex.sentenceWithBlanks || ex.questionEn || ''} /></div>
-          <input className="wp-fill-input" id="test-fill-input" type="text" autoComplete="off" placeholder="Nhập câu trả lời..."
-            value={fill} onChange={(e) => setFill(e.target.value)} onKeyDown={onEnter} />
+          <div className="wp-task-label" id="test-fill-label">
+            {cleanFillLabel(ex.instruction) || 'Điền vào chỗ trống:'}{multi ? ` (${blanks} ô — mỗi ô 1 chỗ trống)` : ''}
+          </div>
+          {multi ? (
+            <FillBlanks text={sentence} values={fills} onChange={setFills} onSubmit={go} idPrefix="test-fill" autoFocus />
+          ) : (
+            <>
+              <div className="wp-fill-sentence" id="test-fill-sentence"><Blanks text={sentence} /></div>
+              <input className="wp-fill-input" id="test-fill-input" type="text" autoComplete="off" placeholder="Nhập câu trả lời..."
+                value={fill} onChange={(e) => setFill(e.target.value)} onKeyDown={onEnter} />
+            </>
+          )}
         </div>
       )}
       {isMc && (
         <div id="test-view-mc">
           <div className="wp-task-label" id="test-mc-instruction">{ex.instruction || ''}</div>
-          <div className="wp-question-text" id="test-mc-question">{ex.questionEn || ex.questionVi || ''}</div>
+          <div className="wp-question-text" id="test-mc-question"><Rich text={ex.questionEn || ex.questionVi || ''} /></div>
           <McOptions id="test-mc-options" options={ex.options} selected={mc} onSelect={setMc} />
         </div>
       )}
-      <button className="wp-submit-btn" id="test-next-btn" onClick={() => onNext(answer())} style={{ marginTop: 8 }}>
+      <button className="wp-submit-btn" id="test-next-btn" onClick={go} style={{ marginTop: 8 }}>
         {last ? <>Nộp bài <i className="fas fa-check" /></> : <>Tiếp theo <i className="fas fa-arrow-right" /></>}
       </button>
     </div>
@@ -113,7 +130,7 @@ function Results({ result, onRetry }) {
               {' '}<span className="wp-wr-skill">{SKILL_LABELS[r.skillType] || ''}</span>
             </div>
             {r.instruction && <div className="wp-wr-instr">{r.instruction}</div>}
-            {(r.questionVi || r.questionEn) && <div className="wp-wr-q-i">{r.questionVi || r.questionEn}</div>}
+            {(r.questionVi || r.questionEn || r.sentenceWithBlanks) && <div className="wp-wr-q-i"><Rich text={r.type === 'fill_blank' && r.sentenceWithBlanks ? r.sentenceWithBlanks : (r.questionVi || r.questionEn)} /></div>}
             <div className="wp-wr-row"><span className="wp-wr-lbl-you">Bạn:</span> <span className={r.isCorrect ? 'wp-wr-ans' : 'wp-wr-your'}>{r.userAnswer || '(bỏ trống)'}</span></div>
             {!r.isCorrect && <div className="wp-wr-row"><span className="wp-wr-lbl-ans">Đáp án:</span> <span className="wp-wr-ans">{r.sampleAnswer || ''}</span></div>}
             {r.grammarPoint && <div className="wp-wr-gp">💡 {r.grammarPoint}</div>}
