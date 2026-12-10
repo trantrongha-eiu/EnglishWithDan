@@ -245,6 +245,37 @@ describe('Mindset midterm exam', () => {
     expect(await CourseExamSession.countDocuments({ lessonCode: CODE })).toBe(1);
     expect((await request(app).get('/api/admin/course-exams').set(authH(a))).status).toBe(403);
   });
+
+  test('admin list: hands in sittings left past their time, skips removed students in "chưa nộp", shows classes given the test', async () => {
+    const Assignment = require('../../models/Assignment');
+    const ClassEnrollment = require('../../models/ClassEnrollment');
+    const t = await createTeacher();
+    const [gone, left, stay] = [await createStudent({ firstName: 'Gone' }), await createStudent({ firstName: 'Left' }), await createStudent({ firstName: 'Stay' })];
+    const cls = await createClassGroup({ teacher: t, name: 'Lớp 7A' });
+    for (const s of [gone, left, stay]) await enrollStudent(cls, s);
+    const lesson = await seed();
+
+    // gone: started, closed the tab, never came back — its time ran out
+    const sg = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(gone)).send({ accessCode: KEY });
+    await request(app).put(`/api/wt1/exam/${CODE}/answers`).set(authH(gone)).send({ sessionId: sg.body.session.id, answers: { [exercises[1].code]: { q1: exercises[1].items[0].answer } } });
+    await CourseExamSession.updateOne({ _id: sg.body.session.id }, { $set: { endsAt: new Date(Date.now() - 10 * 60000) } });
+    // left: removed from the class
+    await ClassEnrollment.updateOne({ classId: cls._id, studentId: left._id }, { $set: { removedAt: new Date() } });
+    await Assignment.create({ classId: cls._id, teacherId: t._id, title: 'Thi giữa kỳ',
+      resources: [{ kind: 'internal', resourceType: 'mindset_course_lesson', resourceId: lesson._id, resourceCode: CODE }] });
+
+    const list = await request(app).get('/api/admin/course-exams').set(authH(t));
+    expect(list.body.exams[0]).toMatchObject({ submitted: 1, running: 0, assignedClasses: [{ id: String(cls._id), name: 'Lớp 7A' }] });
+    const s = await CourseExamSession.findById(sg.body.session.id).lean();
+    expect(s).toMatchObject({ status: 'submitted', autoSubmitted: true });
+    expect(s.result.correct).toBe(1);
+
+    const ss = await request(app).get(`/api/admin/course-exams/sessions?lesson=${CODE}&classId=${cls._id}`).set(authH(t));
+    expect(ss.body.notTaken.map((x) => x.studentName)).toEqual([expect.stringContaining('Stay')]);
+    // an archived homework no longer counts
+    await Assignment.updateMany({}, { $set: { status: 'archived' } });
+    expect((await request(app).get('/api/admin/course-exams').set(authH(t))).body.exams[0].assignedClasses).toEqual([]);
+  });
 });
 
 describe('Mindset exam access code', () => {

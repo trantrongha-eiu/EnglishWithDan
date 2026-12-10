@@ -17,6 +17,9 @@
 //   remove         delete a sitting (its WT1Submissions stay in history)
 //   setAccess      🔑 the test's access code (CourseExamAccess): set one
 //                  (typed or random) to open the test, clear it to lock it
+//   closeExpired   hands in sittings left open past their time (tab closed,
+//                  never came back) — run on every list, so the page never
+//                  shows "đang làm · hết giờ" for good and the score lands
 //
 // The Writing part is graded in the usual queue (admin "Chấm bài khóa học"
 // — teacherReviewService); rows here link there.
@@ -28,6 +31,7 @@ const CourseExamSession = require('../models/CourseExamSession');
 const CourseExamAccess = require('../models/CourseExamAccess');
 const ClassGroup = require('../models/ClassGroup');
 const ClassEnrollment = require('../models/ClassEnrollment');
+const Assignment = require('../models/Assignment');
 const User = require('../models/User');
 const exam = require('./courseExamService');
 const grading = require('./wt1GradingService');
@@ -44,11 +48,50 @@ async function writingCodesOf(lessonCodes) {
   return rows;
 }
 
+// Sittings whose time (+ grace) ran out while nobody was on the page: hand
+// them in with what was autosaved, exactly as the student's next visit
+// would (courseExamService.start). Capped per call; the claim inside
+// submit() makes a race with the student harmless.
+async function closeExpired(filter = {}, max = 30) {
+  const stale = await CourseExamSession.find({ ...filter, status: 'active', endsAt: { $lt: new Date(Date.now() - exam.GRACE_MS) } })
+    .select('userId lessonCode').limit(max).lean();
+  for (const s of stale) {
+    try { await exam.submit(s.userId, s.lessonCode, { sessionId: String(s._id), auto: true }); } catch { /* next list retries */ }
+  }
+  return stale.length;
+}
+
+// Classes that have each test as an active homework (Lớp học) — their
+// students start without a code (courseExamService.assignedTo).
+async function assignedClassesOf(lessons) {
+  const idToCode = new Map(lessons.map((l) => [String(l._id), l.code]));
+  const codes = lessons.map((l) => l.code);
+  const asgs = await Assignment.find({
+    status: 'active',
+    resources: { $elemMatch: { kind: 'internal', resourceType: 'mindset_course_lesson', $or: [{ resourceId: { $in: lessons.map((l) => l._id) } }, { resourceCode: { $in: codes } }] } },
+  }).select('classId resources').lean();
+  const cls = await ClassGroup.find({ _id: { $in: asgs.map((a) => a.classId) } }).select('name').lean();
+  const nameBy = new Map(cls.map((c) => [String(c._id), c.name]));
+  const out = new Map();
+  for (const a of asgs) {
+    for (const r of a.resources || []) {
+      if (r.kind !== 'internal' || r.resourceType !== 'mindset_course_lesson') continue;
+      const code = idToCode.get(String(r.resourceId)) || (codes.includes(r.resourceCode) ? r.resourceCode : '');
+      if (!code || !nameBy.has(String(a.classId))) continue;
+      const list = out.get(code) || [];
+      if (!list.some((c) => c.id === String(a.classId))) list.push({ id: String(a.classId), name: nameBy.get(String(a.classId)) });
+      out.set(code, list);
+    }
+  }
+  return out;
+}
+
 async function listExams() {
   const lessons = await WT1Lesson.find({ published: true, exam: { $exists: true, $ne: null } })
     .select('code title moduleCode exam').sort({ moduleCode: 1 }).lean();
   if (!lessons.length) return { exams: [] };
   const codes = lessons.map((l) => l.code);
+  await closeExpired({ lessonCode: { $in: codes } });
   const mods = await WT1Module.find({ code: { $in: lessons.map((l) => l.moduleCode) } }).select('code courseCode order').lean();
   const modBy = new Map(mods.map((m) => [m.code, m]));
   const stats = await CourseExamSession.aggregate([
@@ -71,6 +114,7 @@ async function listExams() {
   const pendBy = new Map(pending.map((p) => [p._id, p.n]));
   const access = await CourseExamAccess.find({ lessonCode: { $in: codes } }).select('lessonCode code updatedAt').lean();
   const accBy = new Map(access.map((a) => [a.lessonCode, a]));
+  const assignedBy = await assignedClassesOf(lessons);
   return {
     exams: lessons.map((l) => {
       const st = statBy.get(l.code) || {};
@@ -85,6 +129,7 @@ async function listExams() {
         writingPending: pendBy.get(l.code) || 0,
         accessCode: (accBy.get(l.code) || {}).code || '',
         accessUpdatedAt: (accBy.get(l.code) || {}).updatedAt || null,
+        assignedClasses: (assignedBy.get(l.code) || []).sort((a, b) => a.name.localeCompare(b.name, 'vi')),
       };
     }).sort((a, b) => a.courseCode.localeCompare(b.courseCode) || a.order - b.order),
   };
@@ -113,13 +158,16 @@ async function setAccess(lessonCode, body = {}, user = null) {
 }
 
 async function classStudentIds(classId) {
-  const rows = await ClassEnrollment.find({ classId, status: { $nin: ['dropped'] } }).select('studentId').lean();
+  // current members only — a student removed from the class (removedAt) is
+  // no longer "chưa nộp"
+  const rows = await ClassEnrollment.find({ classId, removedAt: null, status: { $nin: ['dropped'] } }).select('studentId').lean();
   return rows.map((r) => r.studentId);
 }
 
 async function listSessions(q = {}) {
   const lessonCode = String(q.lesson || '');
   if (!lessonCode) throw new ValidationError('Thiếu mã bài thi');
+  await closeExpired({ lessonCode });
   const page = Math.max(1, Number(q.page) || 1);
   const limit = Math.min(Math.max(Number(q.limit) || 50, 1), 200);
   const filter = { lessonCode };
@@ -272,4 +320,4 @@ async function classes(user) {
   return { classes: rows.map((c) => ({ id: String(c._id), name: c.name })) };
 }
 
-module.exports = { listExams, listSessions, detail, preview, forceSubmit, extend, remove, classes, setAccess };
+module.exports = { listExams, listSessions, detail, preview, forceSubmit, extend, remove, classes, setAccess, closeExpired };

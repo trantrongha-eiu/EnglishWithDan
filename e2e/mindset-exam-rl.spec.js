@@ -44,7 +44,7 @@ const EXAMS = [
 const breq = (m) => require(require.resolve(m, { paths: [BACKEND] }));
 const readJson = (n, f) => JSON.parse(fs.readFileSync(path.join(DATA_DIR(n), f), 'utf8'));
 
-let mongod, apiServer, staticServer, apiBase, student;
+let mongod, apiServer, staticServer, apiBase, student, admin;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css',
@@ -62,6 +62,7 @@ function startStatic() {
       else {
         if (p.endsWith('/')) p += 'index.html';
         if ((p.startsWith('/app/') && !p.startsWith('/app/assets/')) || p === '/app') p = '/app/index.html';
+        if (p.startsWith('/admin/') && !p.startsWith('/admin/assets/')) p = '/admin/index.html';
       }
       const file = path.join(base, p);
       if (!file.startsWith(base) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { send404(res); return; }
@@ -121,6 +122,8 @@ test.beforeAll(async () => {
   staticServer = await startStatic();
   student = await users.createPremiumStudent({ username: 'e2e_rl_student', firstName: 'Minh', lastName: 'Trần' });
   student.token = users.signTokenFor(student);
+  admin = await users.createAdmin({ username: 'e2e_rl_admin' });
+  admin.token = users.signTokenFor(admin);
 });
 
 test.afterAll(async () => {
@@ -192,7 +195,7 @@ for (const [book, CODE, key, title, units, afterUnit] of EXAMS) {
       const { createClassGroup, enrollStudent } = require(path.join(BACKEND, 'tests', 'factories', 'classFactory'));
       const users = require(path.join(BACKEND, 'tests', 'factories', 'userFactory'));
       const t = await users.createTeacher({ username: 'e2e_rl_teacher' });
-      const cls = await createClassGroup({ teacher: t });
+      const cls = await createClassGroup({ teacher: t, name: 'Lớp RL-9' });
       await enrollStudent(cls, student);
       const lesson = await breq('mongoose').model('WT1Lesson').findOne({ code: CODE }).lean();
       await breq('mongoose').model('Assignment').create({ classId: cls._id, teacherId: t._id, title: 'Final M2',
@@ -277,5 +280,27 @@ test('📅 vocab lock is the top lock: Start refused → the page says so and li
   await expect(box.getByRole('link', { name: /Học từ vựng ngay/ })).toHaveAttribute('href', '/app/vocab-daily');
   await expect(page.locator('.mx-timer')).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'vocab-lock-intro.png'), fullPage: false });
+  expect(errors).toEqual([]);
+});
+
+test('admin: a test given through Lớp học shows its classes (card + access panel), not "Đang khóa"', async ({ page }) => {
+  const errors = await wire(page, admin);
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await page.goto('/admin/mindset-exams?lesson=M2-FIN-L1');
+  const card = page.locator('button.card').filter({ hasText: 'MINDSET-2' }).filter({ hasText: 'Final' });
+  await expect(card).toContainText('📚 1 lớp được giao', { timeout: 20000 });
+  await expect(card).not.toContainText('Đang khóa');
+  await expect(page.getByTestId('exam-assigned-classes')).toContainText('Lớp RL-9');
+  // the other tests were opened with a code in the tests above, none was given to a class
+  await expect(page.locator('button.card').filter({ hasText: 'MINDSET-2' }).filter({ hasText: 'Midterm' })).toContainText('🔑 RL2026');
+  await expect(page.locator('button.card').filter({ hasText: 'MINDSET-2' }).filter({ hasText: 'Midterm' })).not.toContainText('lớp được giao');
+  // no Writing column: 3 parts + Học sinh/Lần/Thời gian/Tổng/actions
+  const table = page.locator('.table-wrap table').filter({ has: page.locator('th', { hasText: 'Học sinh' }) }).first();
+  await expect(table.locator('thead th')).toHaveCount(3 + 5);
+  await expect(table.locator('tbody tr').first()).toContainText('100%'); // the sitting above
+  // the admin shell's "chưa có học phí" reminder (the test class has no fees) covers the page
+  const later = page.getByRole('button', { name: 'Để sau' });
+  if (await later.isVisible().catch(() => false)) await later.click();
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'admin-assigned.png'), fullPage: false });
   expect(errors).toEqual([]);
 });

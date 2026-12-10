@@ -22,6 +22,8 @@ import ReviewGradeModal from './submissionReviews/ReviewGradeModal';
 // 🔑 Mã vào thi: a test stays locked until a teacher sets a code here;
 // students type it to START (resuming a running sitting never asks).
 // "Khóa lại" clears it — e.g. once a class has finished.
+// 📚 A class that has the test as homework in Lớp học starts without a code
+// (exam.assignedClasses) — shown on the card and the access panel.
 
 const PAGE_SIZE = 50;
 const STATUS_TABS = [
@@ -31,6 +33,7 @@ const STATUS_TABS = [
   { key: 'best', label: '🏆 Điểm cao nhất mỗi học sinh' },
 ];
 const PART_SHORT = { listening: '🎧 L', reading: '📖 R', language: '🧩 V&G' };
+const PART_NAME = { listening: '🎧 Listening', reading: '📖 Reading', language: '🧩 Vocabulary & Grammar', writing: '✍️ Writing' };
 const LETTERS = 'ABCDEFGHIJ';
 
 const pct = (r) => (r && r.total ? Math.round((r.correct / r.total) * 100) : 0);
@@ -156,7 +159,7 @@ function SessionModal({ id, onClose, onGrade }) {
         <div>
           <p>⏳ Đang làm — bắt đầu {formatDate(s.startedAt)}, {timeLeft(s.endsAt)}. Lượt nghe đã dùng: {Object.entries(s.plays || {}).map(([k, v]) => `${k}: ${v}`).join(', ') || '0'}.</p>
           <table className="table"><thead><tr><th>Phần</th><th>Đã làm</th></tr></thead><tbody>
-            {Object.entries(data.progress || {}).map(([k, v]) => <tr key={k}><td>{k}</td><td>{v.answered}/{v.total}</td></tr>)}
+            {Object.entries(data.progress || {}).map(([k, v]) => <tr key={k}><td>{PART_NAME[k] || k}</td><td>{v.answered}/{v.total}</td></tr>)}
           </tbody></table>
         </div>
       )}
@@ -216,6 +219,7 @@ function AccessPanel({ exam, onChanged }) {
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const code = exam.accessCode || '';
+  const assigned = exam.assignedClasses || [];
   const save = async (body, msg) => {
     setBusy(true);
     try {
@@ -229,7 +233,7 @@ function AccessPanel({ exam, onChanged }) {
     try { navigator.clipboard.writeText(code).then(() => toast('Đã copy mã')); } catch { /* old browser */ }
   };
   return (
-    <div className="card" style={{ padding: 14, marginBottom: 12, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', borderLeft: `4px solid ${code ? 'var(--green, #059669)' : 'var(--red, #dc2626)'}` }}>
+    <div className="card" style={{ padding: 14, marginBottom: 12, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', borderLeft: `4px solid ${code ? 'var(--green, #059669)' : assigned.length ? 'var(--blue, #2563eb)' : 'var(--red, #dc2626)'}` }}>
       <div style={{ minWidth: 200 }}>
         <div className="muted" style={{ fontSize: 12, fontWeight: 700 }}>🔑 Mã vào thi — {exam.title}</div>
         {code ? (
@@ -238,10 +242,15 @@ function AccessPanel({ exam, onChanged }) {
             <button type="button" className="btn btn-ghost btn-sm" onClick={copy} title="Copy mã">📋</button>
           </div>
         ) : (
-          <div style={{ fontWeight: 800, color: 'var(--red, #dc2626)' }}>🔒 Đang khóa: học sinh chưa vào thi được</div>
+          <div style={{ fontWeight: 800, color: 'var(--red, #dc2626)' }}>{assigned.length ? '🔒 Chưa có mã: chỉ lớp được giao vào thi được' : '🔒 Đang khóa: học sinh chưa vào thi được'}</div>
         )}
         <div className="muted" style={{ fontSize: 12 }}>
           {code ? 'Học sinh nhập mã này để bắt đầu. Lượt đang làm dở không cần nhập lại.' : 'Đặt mã khi bắt đầu giờ thi, rồi đọc hoặc ghi mã lên bảng cho lớp.'}
+        </div>
+        <div style={{ fontSize: 12.5, marginTop: 4 }} data-testid="exam-assigned-classes">
+          {assigned.length
+            ? <>📚 Giao qua Lớp học (vào thẳng, không cần mã): <b>{assigned.map((c) => c.name).join(', ')}</b>. Lưu trữ bài tập để đóng lại.</>
+            : <span className="muted">📚 Giao bài thi này trong Lớp học thì học sinh lớp đó vào thẳng, không cần mã.</span>}
         </div>
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginLeft: 'auto' }}>
@@ -347,7 +356,8 @@ export default function MindsetExams() {
                 {e.running > 0 && <span className="badge badge-yellow">{e.running} đang làm</span>}
                 {e.avgPercent != null && <span className={'badge ' + tone(e.avgPercent)}>TB {e.avgPercent}%</span>}
                 {e.writingPending > 0 && <span className="badge badge-red">✍️ {e.writingPending} chờ chấm</span>}
-                {e.accessCode ? <span className="badge badge-green">🔑 {e.accessCode}</span> : <span className="badge badge-gray">🔒 Đang khóa</span>}
+                {e.accessCode ? <span className="badge badge-green">🔑 {e.accessCode}</span> : !(e.assignedClasses || []).length && <span className="badge badge-gray">🔒 Đang khóa</span>}
+                {(e.assignedClasses || []).length > 0 && <span className="badge badge-blue" title={e.assignedClasses.map((c) => c.name).join(', ')}>📚 {e.assignedClasses.length} lớp được giao</span>}
               </div>
             </button>
           ))}
@@ -379,7 +389,7 @@ export default function MindsetExams() {
                   <th>Tổng</th>{hasWriting && <th>✍️ Writing</th>}<th />
                 </tr>
               </thead>
-              <TableBody loading={loading} error={error} onRetry={reload} colSpan={exam.parts.length + (hasWriting ? 5 : 4)}
+              <TableBody loading={loading} error={error} onRetry={reload} colSpan={exam.parts.filter((p) => p.key !== 'writing').length + (hasWriting ? 6 : 5)}
                 empty={!rows.length && <EmptyState icon="📭" title="Chưa có lượt thi nào" />}>
                 {rows.map((r) => {
                   const res = r.result || {};
