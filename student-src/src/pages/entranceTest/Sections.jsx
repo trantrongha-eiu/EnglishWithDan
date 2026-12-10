@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { entranceTest as ctl, SECTION_LABEL, fmtClock } from './controller';
+import { attachAudioRecovery } from '../../utils/audioRecovery';
 
 const countWords = (text) => String(text || '').trim().split(/\s+/).filter(Boolean).length;
 
@@ -71,12 +72,22 @@ function LockedAudio({ src }) {
     if (!audio) return undefined;
     let lastGood = 0;
     let started = false;
+    // Audio stuck mid-test (expired link, dropped stream) → reloaded from a
+    // fresh link at the same spot (utils/audioRecovery.js). That reload and
+    // its seek back aren't the student seeking — the guards below skip them.
+    const recovery = attachAudioRecovery(audio, {
+      onGiveUp: () => setPhase({ kind: 'error' }),
+    });
     const onTime = () => {
+      if (recovery.busy()) return;
       if (!audio.seeking) lastGood = audio.currentTime;
       setPos({ cur: audio.currentTime, dur: audio.duration || 0 });
       setPhase((p) => (p.kind === 'playing' ? p : { kind: 'playing' }));
     };
-    const onSeeking = () => { if (Math.abs(audio.currentTime - lastGood) > 1) audio.currentTime = lastGood; };
+    const onSeeking = () => {
+      if (recovery.busy()) return;
+      if (Math.abs(audio.currentTime - lastGood) > 1) audio.currentTime = lastGood;
+    };
     audio.addEventListener('timeupdate', onTime);
     audio.addEventListener('seeking', onSeeking);
     let remaining = AUTOPLAY_DELAY_SEC;
@@ -92,6 +103,7 @@ function LockedAudio({ src }) {
     }, 1000);
     return () => {
       clearInterval(handle);
+      recovery.detach();
       audio.removeEventListener('timeupdate', onTime);
       audio.removeEventListener('seeking', onSeeking);
       audio.pause();
@@ -114,6 +126,9 @@ function LockedAudio({ src }) {
               <i className="fas fa-play"></i> Nhấn để phát âm thanh
             </button>
           </div>
+        )}
+        {phase.kind === 'error' && (
+          <div className="et-warning">Lỗi tải âm thanh — tải lại trang để nghe tiếp.</div>
         )}
         {phase.kind === 'playing' && (
           <>

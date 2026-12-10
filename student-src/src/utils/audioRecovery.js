@@ -19,15 +19,30 @@ const TRY_WINDOW_MS = 120000;
 
 const isProxied = (u) => /\/api\/media\/listening\?token=/.test(u || '');
 
+// POST /api/media/refresh → the same link with a fresh token (or null).
+export async function refreshMediaUrl(url) {
+    const AS = window.AuthService;
+    const api = (AS && AS.API) || 'https://englishwithdan.onrender.com/api';
+    const res = await fetch(`${api}/media/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(AS ? AS.authHeader() : {}) },
+        body: JSON.stringify({ url }),
+    });
+    if (!res.ok) return null;
+    const d = await res.json().catch(() => null);
+    return (d && d.url) || null;
+}
+
 /**
  * @param {HTMLAudioElement} el
- * @param {{ refreshUrl: (url: string) => Promise<string|null>,
+ * @param {{ refreshUrl?: (url: string) => Promise<string|null>,  // default refreshMediaUrl
  *           isActive?: () => boolean,
  *           onNewUrl?: (oldUrl: string, newUrl: string) => void,
  *           onGiveUp?: () => void }} opts
  * @returns {{ detach: () => void, busy: () => boolean, canTry: () => boolean }}
  */
-export function attachAudioRecovery(el, opts) {
+export function attachAudioRecovery(el, opts = {}) {
+    const refreshUrl = opts.refreshUrl || refreshMediaUrl;
     const isActive = opts.isActive || (() => true);
     let busy = false;
     let tries = [];
@@ -63,7 +78,7 @@ export function attachAudioRecovery(el, opts) {
             : ((!el.paused && !el.ended) || Date.now() - lastPlayingAt < 3000);
         let next = src;
         try {
-            if (isProxied(src)) next = (await opts.refreshUrl(src)) || src;
+            if (isProxied(src)) next = (await refreshUrl(src)) || src;
         } catch { /* network blip — retry the same link */ }
         // The page moved on (another test, submitted) while we waited.
         if ((el.getAttribute('src') || '') !== src || !isActive()) { busy = false; return; }

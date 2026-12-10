@@ -17,7 +17,7 @@ import { store } from './store';
 import { TESTS_PATH } from './boot';
 import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
 import { entranceEmbedHost } from '../../utils/entranceEmbed';
-import { attachAudioRecovery } from '../../utils/audioRecovery';
+import { attachAudioRecovery, refreshMediaUrl } from '../../utils/audioRecovery';
 
 /* ── History: entries carry React Router's own shape ({usr,key,idx}) so
    the app router keeps counting them right (Back, blockers). ─────────── */
@@ -1149,12 +1149,6 @@ async function startTest(testId, mode = 'practice', parts = null) {
 // Audio stopped mid-test (expired media link, dropped stream) → reload it
 // from a fresh link at the same spot — utils/audioRecovery.js.
 let _audioRecovery = null;
-async function _refreshMediaUrl(url) {
-    const res = await fetch(`${API}/media/refresh`, { method: 'POST', headers: authH(), body: JSON.stringify({ url }) });
-    if (!res.ok) return null;
-    const d = await res.json().catch(() => null);
-    return (d && d.url) || null;
-}
 // Swap the old link for the fresh one everywhere the test keeps it, so a
 // section switch or a "Tiếp tục" resume doesn't pick up the dead one.
 function _swapAudioUrl(oldUrl, newUrl) {
@@ -1183,7 +1177,7 @@ function _showAudioLoadError() {
 function setupAudioEvents() {
     if (_audioRecovery) _audioRecovery.detach();
     _audioRecovery = attachAudioRecovery(audio, {
-        refreshUrl: _refreshMediaUrl,
+        refreshUrl: refreshMediaUrl,
         onNewUrl: _swapAudioUrl,
         onGiveUp: _showAudioLoadError,
     });
@@ -4543,9 +4537,24 @@ function _onGfKeydown(e) {
 }
 
 // #gf-audio is a new element on each visit — mount() wires it.
+let _gfRecovery = null;
 function _wireGfAudioEvents() {
     const gfAudio = _gfAudioEl();
     if (!gfAudio) return;
+    // Audio stuck mid-section (expired link, dropped stream) → reload from
+    // a fresh link at the same spot (utils/audioRecovery.js). Not while the
+    // src is being switched to the downloaded blob; a blob never needs it.
+    if (_gfRecovery) _gfRecovery.detach();
+    _gfRecovery = attachAudioRecovery(gfAudio, {
+        isActive: () => !!_gfSection && !_gfSwapping,
+        onNewUrl: (oldUrl, newUrl) => {
+            if (_gfSection && _gfSection.audioUrl === oldUrl) _gfSection.audioUrl = newUrl;
+            if (_gfBlobFor === oldUrl) _gfBlobFor = newUrl;
+            // The background download died with the old link — start it again.
+            if (!_gfBlobUrl) { _gfResetBlob(); _gfPrefetchAudio(newUrl); }
+        },
+        onGiveUp: () => toast('Không tải được audio — tải lại trang để nghe tiếp.', 'error'),
+    });
     gfAudio.addEventListener('play',  () => { document.getElementById('gf-play-icon').className = 'fas fa-pause'; });
     gfAudio.addEventListener('pause', () => { if (!_gfSwapping) document.getElementById('gf-play-icon').className = 'fas fa-play'; });
     gfAudio.addEventListener('loadedmetadata', () => {
@@ -5487,6 +5496,7 @@ export function unmount() {
     window.onbeforeunload = null;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (_audioRecovery) { _audioRecovery.detach(); _audioRecovery = null; }
+    if (_gfRecovery) { _gfRecovery.detach(); _gfRecovery = null; }
     if (audio) { audio.onended = null; audio.pause(); audio.removeAttribute('src'); }
     _stopGapFill();
     _clearLTPracticeTimer();
