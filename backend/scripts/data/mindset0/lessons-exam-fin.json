@@ -1,0 +1,92 @@
+{
+ "modules": [
+  {
+   "code": "M0-FIN",
+   "order": 10.5,
+   "title": "📝 Bài thi cuối khóa · Unit 6–10",
+   "titleEn": "FINAL TEST — UNIT 6–10",
+   "outcomes": [
+    "Kiểm tra từ vựng, ngữ pháp và 4 kỹ năng của Unit 6–10 trong một bài thi 80 phút",
+    "Listening 20 câu · Reading 20 câu · Từ vựng & Ngữ pháp 30 câu · Writing 1 email"
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "code": "M0-FIN-L1",
+   "moduleCode": "M0-FIN",
+   "order": 1,
+   "title": "📝 Final Test (Unit 6–10)",
+   "titleEn": "Bài thi cuối khóa — Unit 6–10",
+   "durationMinutes": 80,
+   "objectives": [
+    "Kiểm tra từ vựng, ngữ pháp và 4 kỹ năng của Unit 6–10 trong một bài thi 80 phút",
+    "Listening 20 câu · Reading 20 câu · Từ vựng & Ngữ pháp 30 câu · Writing 1 email"
+   ],
+   "keyLanguage": [],
+   "theory": [],
+   "gate": {
+    "requireObjectiveCompletion": false,
+    "minObjectiveScorePercent": 0,
+    "minWritingSubmissions": 0
+   },
+   "published": true,
+   "exerciseCount": 12,
+   "totalPoints": 100,
+   "exam": {
+    "kind": "final",
+    "units": [
+     6,
+     10
+    ],
+    "minutes": 80,
+    "parts": [
+     {
+      "key": "listening",
+      "title": "Listening",
+      "icon": "🎧",
+      "minutes": 20,
+      "intro": "Two recordings, 20 questions. You can play each recording TWICE. Answer while you listen."
+     },
+     {
+      "key": "reading",
+      "title": "Reading",
+      "icon": "📖",
+      "minutes": 25,
+      "intro": "Two texts, 20 questions. Read the text on the left and answer the questions on the right."
+     },
+     {
+      "key": "language",
+      "title": "Vocabulary & Grammar",
+      "icon": "🧩",
+      "minutes": 15,
+      "intro": "30 questions on the vocabulary and grammar of Units 6–10."
+     },
+     {
+      "key": "writing",
+      "title": "Writing",
+      "icon": "✍️",
+      "minutes": 20,
+      "intro": "Write one email (80–120 words). Your teacher marks this part."
+     }
+    ],
+    "audio": [
+     {
+      "key": "S1",
+      "title": "Recording 1 — Applying for a summer job (Questions 1–10)",
+      "url": "media:M0_FIN_S1.mp3",
+      "maxPlays": 2,
+      "transcript": "Manager: Hello, Greenfield Leisure Centre, Tom speaking. How can I help you?\nAnna: Hi. I saw your advertisement for summer jobs online, and I'd like to apply for one.\nManager: Great. I can take some details now. What's your name?\nAnna: Anna Kowalski.\nManager: Could you spell your surname for me, please?\nAnna: Yes, of course. K - O - W - A - L - S - K - I.\nManager: Thank you. And how old are you, Anna?\nAnna: I'm seventeen. My sister wants a job too, but she's only fifteen.\nManager: Sorry, we can't take people under sixteen. OK, seventeen. And what's your address?\nAnna: It's 14 Hill Road, in Bridgeton.\nManager: And the postcode?\nAnna: It's B - T - 7, 4 - R - N.\nManager: B T 7, 4 R N. Thanks. Now, which job are you interested in? We need lifeguards for the pool, sales assistants for the sports shop, and sports coaches for the children's summer camp.\nAnna: Well, I can't swim very well, so I can't be a lifeguard. I'd like to be a sports coach. I'm good at tennis, and I can talk to new people easily.\nManager: A sports coach. Perfect. Have you got any work experience?\nAnna: Yes. Last summer I worked as a receptionist in a hotel. My friend worked in a supermarket, and she said it was boring, so I chose the hotel!\nManager: Very good. And when can you start?\nAnna: My exams finish on the twentieth of June, so I can start on the twenty-fourth.\nManager: The twenty-fourth of June. Fine. Now, the camp is open from Monday to Friday. Our coaches usually work thirty hours a week, but you're under eighteen, so you can only work twenty hours.\nAnna: That's OK. Twenty hours is fine for me.\nManager: Good. You have to wear our blue T-shirt, but we give you that. You don't have to wear special shoes. Any trainers are fine. But please bring a cap, because it's often very hot outside.\nAnna: A cap. OK. Do I have to do a swimming test?\nManager: No, only lifeguards have to do that. But all coaches have to do a first aid course before they start. It's free, and it's here at the centre on Saturday the fifteenth of June.\nAnna: Great. Can I come and see you before then?\nManager: Yes. Can you come for an interview on Friday at ten? Reception is on the ground floor, but my office is upstairs, on the first floor, next to the café.\nAnna: Friday at ten, first floor, next to the café. Thank you very much!"
+     },
+     {
+      "key": "S2",
+      "title": "Recording 2 — A new museum exhibition (Questions 11–20)",
+      "url": "media:M0_FIN_S2.mp3",
+      "maxPlays": 2,
+      "transcript": "Guide: Hello, everyone, and welcome to the City Science Museum. My name's David, and I'm going to tell you about our new exhibition, Technology: Then and Now. It opened last month, and it's already the most popular exhibition in the museum.\nGuide: The exhibition is on the second floor. You can take the stairs or the lift. A lot of visitors look for the lift next to the entrance, but it isn't there. It's behind the gift shop.\nGuide: Tickets for the exhibition are normally eight pounds, but students only pay five pounds, and children under twelve don't have to pay at all.\nGuide: Now, a few rules. You don't have to leave your bags at reception, and the guidebooks are free, so please take one. You can take photos, but you have to turn off the flash on your camera or phone.\nGuide: People often ask me about the future of the exhibition. Will the tickets be more expensive next year? No, they won't. Will the exhibition move to another city? No, it won't. But next year we will open a new room about space travel, and we think it will be very popular.\nGuide: OK, let me tell you about the five rooms. In the first room, the Phone Room, you can see a landline telephone from nineteen hundred and the latest smartphones. You can also see the first mobile phone. It looked like a brick, and it was much heavier than the phones we have today.\nGuide: The second room is the Computer Room. The first computers were bigger than a car! Here you can try an old desktop computer and play the first computer games. Children love it.\nGuide: Next is the Robot Room. Our robot can't make tea yet, but it makes very good coffee for visitors, so don't miss it.\nGuide: In the fourth room, the Internet Room, you can learn how the internet works, and how a server sends information to your phone or laptop.\nGuide: And finally, the Future Room. Here you put on special glasses and see what our city will look like in the year twenty fifty. Will there be flying cars? Go and see!\nGuide: The exhibition closes at six, but on Fridays it is open until nine. Enjoy your visit!"
+     }
+    ]
+   }
+  }
+ ]
+}

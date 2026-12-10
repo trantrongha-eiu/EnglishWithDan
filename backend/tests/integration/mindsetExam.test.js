@@ -243,3 +243,33 @@ describe('Mindset midterm exam', () => {
     expect((await request(app).get('/api/admin/course-exams').set(authH(a))).status).toBe(403);
   });
 });
+
+// The final (Unit 6–10) uses the same exam page + service; check the built
+// file has the same shape and every item grades 100% with its own key.
+describe('Mindset 0 final exam (built data)', () => {
+  const fin = require(DATA + 'lessons-exam-fin.json');
+  const finEx = require(DATA + 'exercises-exam-fin.json').exercises;
+  const { gradeObjective } = jest.requireActual('../../services/wt1GradingService');
+
+  test('M0-FIN-L1 after Unit 10: 20 / 20 / 30 + 1 writing, 80′, own audio', () => {
+    expect(fin.lessons[0].code).toBe('M0-FIN-L1');
+    expect(fin.modules[0].order).toBe(10.5);
+    expect(fin.lessons[0].exam.kind).toBe('final');
+    expect(fin.lessons[0].exam.minutes).toBe(80);
+    const n = (p) => finEx.filter((e) => e.examPart === p).reduce((s, e) => s + (e.items || []).length, 0);
+    expect([n('listening'), n('reading'), n('language')]).toEqual([20, 20, 30]);
+    expect(finEx.filter((e) => e.examPart === 'writing')).toHaveLength(1);
+    expect(fin.lessons[0].exam.audio.map((a) => a.url)).toEqual(['media:M0_FIN_S1.mp3', 'media:M0_FIN_S2.mp3']);
+    for (const e of finEx.filter((x) => x.examPart === 'listening')) expect(['S1', 'S2']).toContain(e.examAudio);
+  });
+
+  test('every objective item is gradable with its own key', () => {
+    for (const ex of finEx.filter((e) => e.autoGrade)) {
+      const ans = ex.type === 'mcq'
+        ? Object.fromEntries(ex.items.map((it) => [it.id, it.answer]))
+        : Object.fromEntries(ex.items.map((it) => [it.id, it.blanks.map((b) => b.accept[0])]));
+      const r = gradeObjective(ex, ans);
+      expect([ex.code, r.percent ?? r.score]).toEqual([ex.code, 100]);
+    }
+  });
+});

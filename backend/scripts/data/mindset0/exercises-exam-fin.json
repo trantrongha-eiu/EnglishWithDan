@@ -1,0 +1,1503 @@
+{
+ "exercises": [
+  {
+   "code": "M0-FIN-L1-E01",
+   "lessonCode": "M0-FIN-L1",
+   "order": 1,
+   "autoGrade": true,
+   "points": 6,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Listening — Recording 1: Questions 1–6",
+   "instruction": "Complete the form. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Surname: Anna ____",
+     "blanks": [
+      {
+       "accept": [
+        "Kowalski"
+       ]
+      }
+     ],
+     "explanation": "Anna đánh vần họ: \"K - O - W - A - L - S - K - I\" → Kowalski. Phần đánh vần phải viết đúng chính tả."
+    },
+    {
+     "id": "g2",
+     "prompt": "Age: ____",
+     "blanks": [
+      {
+       "accept": [
+        "17",
+        "seventeen"
+       ]
+      }
+     ],
+     "explanation": "\"I'm seventeen.\" Số 15 là tuổi của em gái Anna (bẫy)."
+    },
+    {
+     "id": "g3",
+     "prompt": "Postcode: ____",
+     "blanks": [
+      {
+       "accept": [
+        "BT7 4RN",
+        "BT74RN"
+       ]
+      }
+     ],
+     "explanation": "Anna đọc \"B - T - 7, 4 - R - N\" và người quản lý nhắc lại \"B T 7, 4 R N\" → BT7 4RN (Unit 6: nghe mã bưu chính)."
+    },
+    {
+     "id": "g4",
+     "prompt": "Job: ____",
+     "blanks": [
+      {
+       "accept": [
+        "sports coach"
+       ]
+      }
+     ],
+     "explanation": "Anna bơi không giỏi nên không làm lifeguard; \"I'd like to be a sports coach.\" (Unit 7: tên công việc làm hè)."
+    },
+    {
+     "id": "g5",
+     "prompt": "Work experience: receptionist in a ____",
+     "blanks": [
+      {
+       "accept": [
+        "hotel"
+       ]
+      }
+     ],
+     "explanation": "\"Last summer I worked as a receptionist in a hotel.\" Supermarket là chỗ bạn của Anna làm (bẫy)."
+    },
+    {
+     "id": "g6",
+     "prompt": "Start date: ____ June",
+     "blanks": [
+      {
+       "accept": [
+        "24",
+        "24th",
+        "twenty fourth",
+        "twenty-fourth"
+       ]
+      }
+     ],
+     "explanation": "Thi xong ngày 20 (bẫy), \"so I can start on the twenty-fourth\" → 24 June."
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E02",
+   "lessonCode": "M0-FIN-L1",
+   "order": 2,
+   "autoGrade": true,
+   "points": 4,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Recording 1: Questions 7–10",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "How many hours a week can Anna work?",
+     "options": [
+      {
+       "id": "A",
+       "text": "20"
+      },
+      {
+       "id": "B",
+       "text": "24"
+      },
+      {
+       "id": "C",
+       "text": "30"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Huấn luyện viên thường làm 30 giờ, \"but you're under eighteen, so you can only work twenty hours.\" Số 24 là ngày bắt đầu (bẫy)."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does Anna have to bring?",
+     "options": [
+      {
+       "id": "A",
+       "text": "a blue T-shirt"
+      },
+      {
+       "id": "B",
+       "text": "special shoes"
+      },
+      {
+       "id": "C",
+       "text": "a cap"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Áo xanh trung tâm phát (\"we give you that\"), \"You don't have to wear special shoes\", \"But please bring a cap\" → mũ."
+    },
+    {
+     "id": "q3",
+     "prompt": "What do all coaches have to do before they start?",
+     "options": [
+      {
+       "id": "A",
+       "text": "a swimming test"
+      },
+      {
+       "id": "B",
+       "text": "a first aid course"
+      },
+      {
+       "id": "C",
+       "text": "an English test"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"only lifeguards have to do that\" (bài bơi là của lifeguard). \"all coaches have to do a first aid course before they start.\""
+    },
+    {
+     "id": "q4",
+     "prompt": "Where is the manager's office?",
+     "options": [
+      {
+       "id": "A",
+       "text": "on the ground floor"
+      },
+      {
+       "id": "B",
+       "text": "next to reception"
+      },
+      {
+       "id": "C",
+       "text": "next to the café"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"Reception is on the ground floor, but my office is upstairs, on the first floor, next to the café.\""
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E03",
+   "lessonCode": "M0-FIN-L1",
+   "order": 3,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Recording 2: Questions 11–15",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The exhibition Technology: Then and Now opened",
+     "options": [
+      {
+       "id": "A",
+       "text": "last week."
+      },
+      {
+       "id": "B",
+       "text": "last month."
+      },
+      {
+       "id": "C",
+       "text": "last year."
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"It opened last month, and it's already the most popular exhibition in the museum.\""
+    },
+    {
+     "id": "q2",
+     "prompt": "Where is the lift?",
+     "options": [
+      {
+       "id": "A",
+       "text": "next to the entrance"
+      },
+      {
+       "id": "B",
+       "text": "behind the gift shop"
+      },
+      {
+       "id": "C",
+       "text": "on the second floor"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"A lot of visitors look for the lift next to the entrance, but it isn't there. It's behind the gift shop.\" Second floor là chỗ của triển lãm."
+    },
+    {
+     "id": "q3",
+     "prompt": "How much is a ticket for a student?",
+     "options": [
+      {
+       "id": "A",
+       "text": "£5"
+      },
+      {
+       "id": "B",
+       "text": "£8"
+      },
+      {
+       "id": "C",
+       "text": "It is free."
+      }
+     ],
+     "answer": "A",
+     "explanation": "Vé thường £8, \"but students only pay five pounds\"; trẻ em dưới 12 tuổi mới miễn phí."
+    },
+    {
+     "id": "q4",
+     "prompt": "What do visitors have to do?",
+     "options": [
+      {
+       "id": "A",
+       "text": "leave their bags at reception"
+      },
+      {
+       "id": "B",
+       "text": "buy a guidebook"
+      },
+      {
+       "id": "C",
+       "text": "turn off the flash"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"You don't have to leave your bags\", \"the guidebooks are free\", \"you have to turn off the flash on your camera or phone\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "What will happen next year?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Tickets will be more expensive."
+      },
+      {
+       "id": "B",
+       "text": "The exhibition will move to another city."
+      },
+      {
+       "id": "C",
+       "text": "A new room will open."
+      }
+     ],
+     "answer": "C",
+     "explanation": "Vé tăng giá? \"No, they won't.\" Chuyển thành phố? \"No, it won't.\" \"But next year we will open a new room about space travel.\""
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E04",
+   "lessonCode": "M0-FIN-L1",
+   "order": 4,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Listening — Recording 2: Questions 16–20",
+   "instruction": "Complete the notes about the five rooms. Write ONE WORD AND/OR A NUMBER for each answer.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "The Phone Room: the first mobile phone looked like a ____",
+     "blanks": [
+      {
+       "accept": [
+        "brick"
+       ]
+      }
+     ],
+     "explanation": "\"You can also see the first mobile phone. It looked like a brick.\""
+    },
+    {
+     "id": "g2",
+     "prompt": "The Computer Room: visitors can play the first computer ____",
+     "blanks": [
+      {
+       "accept": [
+        "games"
+       ]
+      }
+     ],
+     "explanation": "\"Here you can try an old desktop computer and play the first computer games.\""
+    },
+    {
+     "id": "g3",
+     "prompt": "The Robot Room: the robot makes ____ for visitors",
+     "blanks": [
+      {
+       "accept": [
+        "coffee"
+       ]
+      }
+     ],
+     "explanation": "\"Our robot can't make tea yet, but it makes very good coffee for visitors.\" Tea là bẫy."
+    },
+    {
+     "id": "g4",
+     "prompt": "The Internet Room: learn how a ____ sends information to your phone",
+     "blanks": [
+      {
+       "accept": [
+        "server"
+       ]
+      }
+     ],
+     "explanation": "\"how a server sends information to your phone or laptop\" (Unit 10: server)."
+    },
+    {
+     "id": "g5",
+     "prompt": "The Future Room: see the city in the year ____",
+     "blanks": [
+      {
+       "accept": [
+        "2050",
+        "twenty fifty"
+       ]
+      }
+     ],
+     "explanation": "\"see what our city will look like in the year twenty fifty\" → 2050."
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E05",
+   "lessonCode": "M0-FIN-L1",
+   "order": 5,
+   "autoGrade": true,
+   "points": 7,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 1: Questions 21–27",
+   "instruction": "Do the following statements agree with the information in the text? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Learning a Language My Way**\n\nLan is 19 and studies business at a university in Hanoi. Her first language is Vietnamese, and she speaks English well. Two years ago, she decided to learn Korean. 'I didn't have money for classes,' she says, 'so I taught myself.'\n\nAt first, Lan watched videos online for one hour every evening. She also kept a vocabulary notebook and wrote ten new words in it every day. 'I always write an example sentence next to each word,' she says. 'It helps me to remember them.' She tried a language app too, but she stopped using it after a month because it was boring.\n\nAfter six months, Lan could read simple stories, but she couldn't hold a conversation. 'Speaking was the most difficult part,' she says. 'I was afraid of making mistakes.' Then she joined an online group where Korean and Vietnamese students chat with each other. Now she talks to her new friend Ji-woo twice a week: they speak Korean for thirty minutes and then Vietnamese for thirty minutes. 'Ji-woo is more patient than any teacher,' Lan laughs. 'When I make a mistake, she just smiles and helps me.'\n\nLan thinks the best way to make progress is to have fun. She listens to Korean music on the bus and watches Korean dramas at the weekend. She doesn't use Vietnamese subtitles any more – only Korean ones. 'It's harder, but I learn more,' she says.\n\nLearning on your own has some disadvantages. 'Nobody tells you what to study next, and sometimes I'm not very motivated,' Lan says. 'You have to plan your time carefully.' But she is very happy with her progress. Last month she took her first Korean test, and she passed it.\n\nLan has big plans for the future. Next year, she is going to study in Seoul for six months. 'I'm going to live with a Korean family,' she says. 'I think my Korean will improve very quickly there.'",
+    "caption": "Reading Passage 1"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Lan taught herself Korean because she could not pay for classes.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"I didn't have money for classes, so I taught myself.\" couldn't pay = didn't have money."
+    },
+    {
+     "id": "q2",
+     "prompt": "Lan writes example sentences in her vocabulary notebook.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"I always write an example sentence next to each word.\""
+    },
+    {
+     "id": "q3",
+     "prompt": "Lan still uses a language app to learn Korean.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"she stopped using it after a month because it was boring\" → không còn dùng nữa."
+    },
+    {
+     "id": "q4",
+     "prompt": "Lan's parents helped her to choose Korean.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Bài không nhắc đến bố mẹ Lan hay lý do chọn tiếng Hàn."
+    },
+    {
+     "id": "q5",
+     "prompt": "Lan and Ji-woo speak only Korean when they chat.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"they speak Korean for thirty minutes and then Vietnamese for thirty minutes\" → cả hai thứ tiếng."
+    },
+    {
+     "id": "q6",
+     "prompt": "Lan listens to Korean music when she travels by bus.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"She listens to Korean music on the bus.\""
+    },
+    {
+     "id": "q7",
+     "prompt": "Lan thought her first Korean test was very difficult.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Bài chỉ nói cô đã thi và đỗ (\"took her first Korean test, and she passed it\"), không nói bài thi khó hay dễ."
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E06",
+   "lessonCode": "M0-FIN-L1",
+   "order": 6,
+   "autoGrade": true,
+   "points": 3,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 1: Questions 28–30",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Learning a Language My Way**\n\nLan is 19 and studies business at a university in Hanoi. Her first language is Vietnamese, and she speaks English well. Two years ago, she decided to learn Korean. 'I didn't have money for classes,' she says, 'so I taught myself.'\n\nAt first, Lan watched videos online for one hour every evening. She also kept a vocabulary notebook and wrote ten new words in it every day. 'I always write an example sentence next to each word,' she says. 'It helps me to remember them.' She tried a language app too, but she stopped using it after a month because it was boring.\n\nAfter six months, Lan could read simple stories, but she couldn't hold a conversation. 'Speaking was the most difficult part,' she says. 'I was afraid of making mistakes.' Then she joined an online group where Korean and Vietnamese students chat with each other. Now she talks to her new friend Ji-woo twice a week: they speak Korean for thirty minutes and then Vietnamese for thirty minutes. 'Ji-woo is more patient than any teacher,' Lan laughs. 'When I make a mistake, she just smiles and helps me.'\n\nLan thinks the best way to make progress is to have fun. She listens to Korean music on the bus and watches Korean dramas at the weekend. She doesn't use Vietnamese subtitles any more – only Korean ones. 'It's harder, but I learn more,' she says.\n\nLearning on your own has some disadvantages. 'Nobody tells you what to study next, and sometimes I'm not very motivated,' Lan says. 'You have to plan your time carefully.' But she is very happy with her progress. Last month she took her first Korean test, and she passed it.\n\nLan has big plans for the future. Next year, she is going to study in Seoul for six months. 'I'm going to live with a Korean family,' she says. 'I think my Korean will improve very quickly there.'",
+    "caption": "Reading Passage 1"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "What was the most difficult part of learning Korean for Lan?",
+     "options": [
+      {
+       "id": "A",
+       "text": "reading stories"
+      },
+      {
+       "id": "B",
+       "text": "remembering new words"
+      },
+      {
+       "id": "C",
+       "text": "speaking"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"Speaking was the most difficult part… I was afraid of making mistakes.\" Sau 6 tháng cô đã đọc được truyện đơn giản."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does Lan say about learning a language on your own?",
+     "options": [
+      {
+       "id": "A",
+       "text": "You have to plan your time."
+      },
+      {
+       "id": "B",
+       "text": "It is always fun."
+      },
+      {
+       "id": "C",
+       "text": "It is faster than classes."
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"You have to plan your time carefully.\" Bài không so sánh tốc độ với lớp học; cô còn nói đôi khi \"not very motivated\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "What is Lan going to do next year?",
+     "options": [
+      {
+       "id": "A",
+       "text": "take her first Korean test"
+      },
+      {
+       "id": "B",
+       "text": "live with a family in Seoul"
+      },
+      {
+       "id": "C",
+       "text": "teach Vietnamese at a university"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"Next year, she is going to study in Seoul… I'm going to live with a Korean family.\" Bài thi đầu tiên đã thi tháng trước (bẫy)."
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E07",
+   "lessonCode": "M0-FIN-L1",
+   "order": 7,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 2: Questions 31–35",
+   "instruction": "The text has five paragraphs, A–E. Which paragraph contains the following information? Choose the correct letter, A–E.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**A City for People, Not Cars**\n\n**A**  Twenty years ago, the centre of Riverton was full of cars. There were traffic jams every morning, and the air was dirty. Today, things are very different. Cars can't go into the city centre any more, and the main square, which was once a car park, is now a park with trees, a fountain and a children's playground.\n\n**B**  So how do people get around? Most of them use public transport. The trams are fast and cheap, and they run every five minutes. You don't have to buy a ticket at the station: you just touch your phone or bank card on a small screen when you get on. There are also 3,000 bicycles which people can rent with an app. The first thirty minutes are free.\n\n**C**  Technology helps the city in other ways too. The bus stops have screens which show when the next bus will arrive, and the street lights turn on only when someone walks past. The bins in the streets have small sensors which tell the workers when they are full, so the workers don't have to check every bin every day.\n\n**D**  The changes are good for people's health. Doctors in Riverton say that people walk and cycle much more than before, and fewer children have problems with their breathing. 'The air here is cleaner than in any other city in the country,' says Dr Maya Patel. The shops in the centre are happy too: more people walk past, so more people come in and buy things.\n\n**E**  Not everyone likes the new Riverton, however. Some older people say the trams are too crowded in the mornings, and taxi drivers are unhappy because they have fewer customers. But the city has more plans. Next year, it will start using buses with no drivers, and by 2030, all public transport will use clean electricity.",
+    "caption": "Reading Passage 2"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "how people pay to travel by tram",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      }
+     ],
+     "answer": "B",
+     "explanation": "B: \"you just touch your phone or bank card on a small screen when you get on.\""
+    },
+    {
+     "id": "q2",
+     "prompt": "the city's plans for the future",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      }
+     ],
+     "answer": "E",
+     "explanation": "E: \"Next year, it will start using buses with no drivers, and by 2030…\""
+    },
+    {
+     "id": "q3",
+     "prompt": "what the city centre was like in the past",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      }
+     ],
+     "answer": "A",
+     "explanation": "A: \"Twenty years ago, the centre of Riverton was full of cars…\""
+    },
+    {
+     "id": "q4",
+     "prompt": "how technology makes work easier for city workers",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      }
+     ],
+     "answer": "C",
+     "explanation": "C: cảm biến trên thùng rác báo khi nào đầy \"so the workers don't have to check every bin every day.\""
+    },
+    {
+     "id": "q5",
+     "prompt": "why shop owners are happy with the changes",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      }
+     ],
+     "answer": "D",
+     "explanation": "D: \"The shops in the centre are happy too: more people walk past, so more people come in and buy things.\""
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E08",
+   "lessonCode": "M0-FIN-L1",
+   "order": 8,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Reading Passage 2: Questions 36–40",
+   "instruction": "Complete the sentences. Write NO MORE THAN TWO WORDS from the text for each answer.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**A City for People, Not Cars**\n\n**A**  Twenty years ago, the centre of Riverton was full of cars. There were traffic jams every morning, and the air was dirty. Today, things are very different. Cars can't go into the city centre any more, and the main square, which was once a car park, is now a park with trees, a fountain and a children's playground.\n\n**B**  So how do people get around? Most of them use public transport. The trams are fast and cheap, and they run every five minutes. You don't have to buy a ticket at the station: you just touch your phone or bank card on a small screen when you get on. There are also 3,000 bicycles which people can rent with an app. The first thirty minutes are free.\n\n**C**  Technology helps the city in other ways too. The bus stops have screens which show when the next bus will arrive, and the street lights turn on only when someone walks past. The bins in the streets have small sensors which tell the workers when they are full, so the workers don't have to check every bin every day.\n\n**D**  The changes are good for people's health. Doctors in Riverton say that people walk and cycle much more than before, and fewer children have problems with their breathing. 'The air here is cleaner than in any other city in the country,' says Dr Maya Patel. The shops in the centre are happy too: more people walk past, so more people come in and buy things.\n\n**E**  Not everyone likes the new Riverton, however. Some older people say the trams are too crowded in the mornings, and taxi drivers are unhappy because they have fewer customers. But the city has more plans. Next year, it will start using buses with no drivers, and by 2030, all public transport will use clean electricity.",
+    "caption": "Reading Passage 2"
+   },
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Before it became a park, the main square was a ____.",
+     "blanks": [
+      {
+       "accept": [
+        "car park"
+       ]
+      }
+     ],
+     "explanation": "A: \"the main square, which was once a car park, is now a park\" (diễn đạt lại: was once = before it became)."
+    },
+    {
+     "id": "g2",
+     "prompt": "A tram arrives every ____.",
+     "blanks": [
+      {
+       "accept": [
+        "five minutes",
+        "5 minutes"
+       ]
+      }
+     ],
+     "explanation": "B: \"they run every five minutes\"."
+    },
+    {
+     "id": "g3",
+     "prompt": "People need an ____ to rent one of the city's bicycles.",
+     "blanks": [
+      {
+       "accept": [
+        "app"
+       ]
+      }
+     ],
+     "explanation": "B: \"3,000 bicycles which people can rent with an app\"."
+    },
+    {
+     "id": "g4",
+     "prompt": "The street lights only turn on when somebody ____.",
+     "blanks": [
+      {
+       "accept": [
+        "walks past"
+       ]
+      }
+     ],
+     "explanation": "C: \"the street lights turn on only when someone walks past\"."
+    },
+    {
+     "id": "g5",
+     "prompt": "Taxi drivers are unhappy because they do not have as many ____ as before.",
+     "blanks": [
+      {
+       "accept": [
+        "customers"
+       ]
+      }
+     ],
+     "explanation": "E: \"taxi drivers are unhappy because they have fewer customers\" (fewer = not as many)."
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E09",
+   "lessonCode": "M0-FIN-L1",
+   "order": 9,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Vocabulary: Questions 41–50",
+   "instruction": "Choose the correct word to complete each sentence.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "We took the ____ from London to Oxford. It was cheaper than the train.",
+     "options": [
+      {
+       "id": "A",
+       "text": "coach"
+      },
+      {
+       "id": "B",
+       "text": "platform"
+      },
+      {
+       "id": "C",
+       "text": "car park"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 6: coach = xe khách đường dài (rẻ hơn tàu). platform = sân ga, car park = bãi đỗ xe."
+    },
+    {
+     "id": "q2",
+     "prompt": "The train to Leeds leaves from ____ 4.",
+     "options": [
+      {
+       "id": "A",
+       "text": "square"
+      },
+      {
+       "id": "B",
+       "text": "platform"
+      },
+      {
+       "id": "C",
+       "text": "station"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 6: platform + số = sân ga số mấy."
+    },
+    {
+     "id": "q3",
+     "prompt": "I'd like to ____ for the job of lifeguard at the pool.",
+     "options": [
+      {
+       "id": "A",
+       "text": "apply"
+      },
+      {
+       "id": "B",
+       "text": "earn"
+      },
+      {
+       "id": "C",
+       "text": "improve"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 7: apply for a job = nộp đơn xin việc. earn money = kiếm tiền."
+    },
+    {
+     "id": "q4",
+     "prompt": "She works as a ____ in a hotel. She answers the phone and helps the guests.",
+     "options": [
+      {
+       "id": "A",
+       "text": "lifeguard"
+      },
+      {
+       "id": "B",
+       "text": "cleaner"
+      },
+      {
+       "id": "C",
+       "text": "receptionist"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 7: receptionist = lễ tân (nghe điện thoại, giúp khách)."
+    },
+    {
+     "id": "q5",
+     "prompt": "You look stressed. Why don't you go for a walk and get some fresh ____?",
+     "options": [
+      {
+       "id": "A",
+       "text": "air"
+      },
+      {
+       "id": "B",
+       "text": "sleep"
+      },
+      {
+       "id": "C",
+       "text": "diet"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 8: fresh air = không khí trong lành. get enough sleep, healthy diet là cụm khác."
+    },
+    {
+     "id": "q6",
+     "prompt": "My personal ____ at the gym plans all my exercises.",
+     "options": [
+      {
+       "id": "A",
+       "text": "advisor"
+      },
+      {
+       "id": "B",
+       "text": "trainer"
+      },
+      {
+       "id": "C",
+       "text": "assistant"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 8: personal trainer = huấn luyện viên cá nhân. careers advisor = người tư vấn nghề nghiệp."
+    },
+    {
+     "id": "q7",
+     "prompt": "After six months, I could ____ a short conversation in Japanese.",
+     "options": [
+      {
+       "id": "A",
+       "text": "hold"
+      },
+      {
+       "id": "B",
+       "text": "make"
+      },
+      {
+       "id": "C",
+       "text": "take"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 9: hold a conversation = duy trì một cuộc hội thoại."
+    },
+    {
+     "id": "q8",
+     "prompt": "Don't worry if you ____ a mistake. That's how we learn.",
+     "options": [
+      {
+       "id": "A",
+       "text": "do"
+      },
+      {
+       "id": "B",
+       "text": "make"
+      },
+      {
+       "id": "C",
+       "text": "take"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 9: make a mistake (make progress, make a guess); take a test, take a picture."
+    },
+    {
+     "id": "q9",
+     "prompt": "My laptop ____ and I lost all my work, because I didn't have a backup.",
+     "options": [
+      {
+       "id": "A",
+       "text": "crashed"
+      },
+      {
+       "id": "B",
+       "text": "downloaded"
+      },
+      {
+       "id": "C",
+       "text": "streamed"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 10: crash = (máy tính) bị sập/treo đột ngột → mất bài vì không có bản sao lưu."
+    },
+    {
+     "id": "q10",
+     "prompt": "The number of students with a smartphone ____ from 60% to 90%.",
+     "options": [
+      {
+       "id": "A",
+       "text": "fell"
+      },
+      {
+       "id": "B",
+       "text": "rose"
+      },
+      {
+       "id": "C",
+       "text": "decreased"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 10: từ 60% lên 90% là tăng → rose (quá khứ của rise). fell / decreased = giảm."
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E10",
+   "lessonCode": "M0-FIN-L1",
+   "order": 10,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Grammar: Questions 51–60",
+   "instruction": "Choose the correct answer, A, B or C.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The underground is ____ than the bus.",
+     "options": [
+      {
+       "id": "A",
+       "text": "fast"
+      },
+      {
+       "id": "B",
+       "text": "faster"
+      },
+      {
+       "id": "C",
+       "text": "more fast"
+      }
+     ],
+     "answer": "B",
+     "explanation": "So sánh hơn tính từ 1 âm tiết: fast → faster + than. Không dùng \"more fast\"."
+    },
+    {
+     "id": "q2",
+     "prompt": "This is ____ building in the city.",
+     "options": [
+      {
+       "id": "A",
+       "text": "the tallest"
+      },
+      {
+       "id": "B",
+       "text": "the taller"
+      },
+      {
+       "id": "C",
+       "text": "tallest"
+      }
+     ],
+     "answer": "A",
+     "explanation": "So sánh nhất (trong cả thành phố) cần \"the\" + -est: the tallest."
+    },
+    {
+     "id": "q3",
+     "prompt": "The weather today is ____ than yesterday.",
+     "options": [
+      {
+       "id": "A",
+       "text": "badder"
+      },
+      {
+       "id": "B",
+       "text": "worst"
+      },
+      {
+       "id": "C",
+       "text": "worse"
+      }
+     ],
+     "answer": "C",
+     "explanation": "bad là tính từ bất quy tắc: bad → worse → the worst. Có \"than\" → so sánh hơn: worse."
+    },
+    {
+     "id": "q4",
+     "prompt": "When I was five, I ____ swim, but now I can.",
+     "options": [
+      {
+       "id": "A",
+       "text": "couldn't"
+      },
+      {
+       "id": "B",
+       "text": "can't"
+      },
+      {
+       "id": "C",
+       "text": "don't"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"When I was five\" → quá khứ → couldn't (không thể, trong quá khứ)."
+    },
+    {
+     "id": "q5",
+     "prompt": "I ____ play the guitar quite well now. I practise every day.",
+     "options": [
+      {
+       "id": "A",
+       "text": "could"
+      },
+      {
+       "id": "B",
+       "text": "can"
+      },
+      {
+       "id": "C",
+       "text": "am"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Khả năng ở hiện tại (\"now\") → can + V nguyên mẫu."
+    },
+    {
+     "id": "q6",
+     "prompt": "You look tired. You ____ go to bed earlier.",
+     "options": [
+      {
+       "id": "A",
+       "text": "should"
+      },
+      {
+       "id": "B",
+       "text": "shouldn't"
+      },
+      {
+       "id": "C",
+       "text": "don't have to"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Lời khuyên hợp lý cho người mệt: should go to bed earlier."
+    },
+    {
+     "id": "q7",
+     "prompt": "At my school, we ____ wear a uniform. It's a rule.",
+     "options": [
+      {
+       "id": "A",
+       "text": "should"
+      },
+      {
+       "id": "B",
+       "text": "have to"
+      },
+      {
+       "id": "C",
+       "text": "don't have to"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"It's a rule\" = quy định bắt buộc → have to. should chỉ là lời khuyên."
+    },
+    {
+     "id": "q8",
+     "prompt": "It's Sunday tomorrow, so I ____ get up early.",
+     "options": [
+      {
+       "id": "A",
+       "text": "have to"
+      },
+      {
+       "id": "B",
+       "text": "doesn't have to"
+      },
+      {
+       "id": "C",
+       "text": "don't have to"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Chủ nhật → không bắt buộc dậy sớm; chủ ngữ I → don't have to."
+    },
+    {
+     "id": "q9",
+     "prompt": "Next summer I ____ visit my cousins in Australia. I bought the tickets yesterday.",
+     "options": [
+      {
+       "id": "A",
+       "text": "am going to"
+      },
+      {
+       "id": "B",
+       "text": "going to"
+      },
+      {
+       "id": "C",
+       "text": "will to"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Kế hoạch đã quyết định (đã mua vé) → am/is/are going to + V. Thiếu \"am\" là sai."
+    },
+    {
+     "id": "q10",
+     "prompt": "I think robots ____ do most of the housework in the future.",
+     "options": [
+      {
+       "id": "A",
+       "text": "are"
+      },
+      {
+       "id": "B",
+       "text": "will"
+      },
+      {
+       "id": "C",
+       "text": "going"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Dự đoán tương lai với \"I think\" → will + V nguyên mẫu."
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E11",
+   "lessonCode": "M0-FIN-L1",
+   "order": 11,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Grammar: Questions 61–70",
+   "instruction": "Write the correct form of the word(s) in brackets. Some answers need more than one word.",
+   "examPart": "language",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Ho Chi Minh City is ____ (big) than Hue.",
+     "blanks": [
+      {
+       "accept": [
+        "bigger"
+       ]
+      }
+     ],
+     "explanation": "So sánh hơn tính từ 1 âm tiết tận cùng phụ âm–nguyên âm–phụ âm: gấp đôi phụ âm cuối → bigger."
+    },
+    {
+     "id": "g2",
+     "prompt": "What is ____ (expensive) restaurant in your town?",
+     "blanks": [
+      {
+       "accept": [
+        "the most expensive"
+       ]
+      }
+     ],
+     "explanation": "Tính từ dài (3 âm tiết) → so sánh nhất: the most expensive."
+    },
+    {
+     "id": "g3",
+     "prompt": "This is ____ (good) café in our street.",
+     "blanks": [
+      {
+       "accept": [
+        "the best"
+       ]
+      }
+     ],
+     "explanation": "good là bất quy tắc: good → better → the best."
+    },
+    {
+     "id": "g4",
+     "prompt": "You ____ (should / not) eat so much sugar. It's bad for your teeth.",
+     "blanks": [
+      {
+       "accept": [
+        "shouldn't",
+        "should not",
+        "shouldnt"
+       ]
+      }
+     ],
+     "explanation": "Lời khuyên không nên làm: shouldn't + V nguyên mẫu."
+    },
+    {
+     "id": "g5",
+     "prompt": "____ (you / have to) work at weekends?",
+     "blanks": [
+      {
+       "accept": [
+        "Do you have to"
+       ]
+      }
+     ],
+     "explanation": "Câu hỏi với have to dùng trợ động từ do: Do you have to…?"
+    },
+    {
+     "id": "g6",
+     "prompt": "My brother ____ (not / can) swim when he was six.",
+     "blanks": [
+      {
+       "accept": [
+        "couldn't",
+        "could not",
+        "couldnt"
+       ]
+      }
+     ],
+     "explanation": "\"when he was six\" → quá khứ → couldn't."
+    },
+    {
+     "id": "g7",
+     "prompt": "We ____ (visit) our grandparents next weekend. We have a plan.",
+     "blanks": [
+      {
+       "accept": [
+        "are going to visit",
+        "'re going to visit",
+        "re going to visit"
+       ]
+      }
+     ],
+     "explanation": "Kế hoạch đã có → be going to + V: are going to visit."
+    },
+    {
+     "id": "g8",
+     "prompt": "Don't worry. I'm sure you ____ (pass) your exam tomorrow.",
+     "blanks": [
+      {
+       "accept": [
+        "will pass",
+        "'ll pass",
+        "ll pass"
+       ]
+      }
+     ],
+     "explanation": "Dự đoán với \"I'm sure\" → will pass."
+    },
+    {
+     "id": "g9",
+     "prompt": "I ____ (not / forget) your birthday this year, I promise!",
+     "blanks": [
+      {
+       "accept": [
+        "won't forget",
+        "will not forget",
+        "wont forget"
+       ]
+      }
+     ],
+     "explanation": "Lời hứa về tương lai → won't + V nguyên mẫu."
+    },
+    {
+     "id": "g10",
+     "prompt": "She ____ (not / have to) wear a uniform at work, so she wears jeans.",
+     "blanks": [
+      {
+       "accept": [
+        "doesn't have to",
+        "does not have to",
+        "doesnt have to"
+       ]
+      }
+     ],
+     "explanation": "Không bắt buộc, chủ ngữ she → doesn't have to (không phải \"don't\" hay \"hasn't to\")."
+    }
+   ]
+  },
+  {
+   "code": "M0-FIN-L1-E12",
+   "lessonCode": "M0-FIN-L1",
+   "order": 12,
+   "autoGrade": false,
+   "points": 30,
+   "source": "added",
+   "difficulty": 1,
+   "type": "paragraph_writing",
+   "title": "Writing: Email giving advice to a friend",
+   "instruction": "Your English friend, Alex, is coming to study in your city for three months. Alex wrote to you:\n\"I'm a bit worried. I don't know the city, I don't speak your language, and I want to stay healthy too!\"\nWrite an email to Alex. In your email:\n• tell Alex the best way to get around your city\n• give Alex some advice about learning your language\n• give Alex some advice about staying healthy\n• tell Alex what you are going to do together when Alex arrives.\nWrite 80–120 words. Start \"Hi Alex,\" and finish with an ending like \"See you soon,\".",
+   "responseSlots": 1,
+   "examPart": "writing",
+   "rubric": {
+    "bandFocus": [
+     "A2 (Mindset Foundation, mục tiêu Band 4.0–4.5)"
+    ],
+    "minWords": 80,
+    "maxWords": 120,
+    "checklist": [
+     "Có lời chào \"Hi Alex,\" và lời kết thân mật (See you soon / Take care / Best wishes) + tên",
+     "Trả lời đủ 4 ý: cách đi lại · lời khuyên học ngôn ngữ · lời khuyên giữ sức khoẻ · kế hoạch khi Alex đến",
+     "Dùng should / shouldn't / have to / don't have to đúng để khuyên",
+     "Dùng be going to cho kế hoạch và so sánh hơn / nhất (the best way, cheaper than…)",
+     "Có từ nối và lý do: because, so, also, and, but, if",
+     "Dùng từ vựng Unit 6–9 (public transport, get around, the underground, make progress, chat with, fresh air, get enough sleep…)",
+     "Viết hoa và dấu câu đúng; độ dài 80–120 từ"
+    ],
+    "targetStructures": [
+     "should / shouldn't + V",
+     "have to / don't have to",
+     "be going to + V (plans)",
+     "Comparatives and superlatives (the best way, cheaper than)"
+    ],
+    "targetVocab": [
+     "get around",
+     "public transport",
+     "the best way to travel",
+     "make progress",
+     "chat with",
+     "keep a vocabulary notebook",
+     "fresh air",
+     "get enough sleep",
+     "healthy diet"
+    ],
+    "mustUse": 3,
+    "commonErrors": [
+     "Sai cấu trúc khuyên: \"You should to go…\", \"You should going…\" (should + V nguyên mẫu)",
+     "Sai going to: \"I going to show you…\" (thiếu am/is/are)",
+     "So sánh sai: \"more cheap\", \"the most good\", \"badder\"",
+     "Thiếu lời chào/lời kết của email, hoặc thiếu 1 trong 4 ý"
+    ],
+    "sampleAnswer": "Hi Alex,\n\nDon't worry, you're going to love it here!\n\nThe best way to get around the city is by bus. It's cheaper than a taxi, and you don't have to buy tickets at the station because you can pay with an app.\n\nTo learn Vietnamese, you should keep a vocabulary notebook and chat with local students. Don't be afraid of making mistakes. That's how you make progress!\n\nYou should also get enough sleep and eat lots of fruit. The park near my house is perfect for a run in the fresh air.\n\nWhen you arrive, I'm going to show you the old town, and we're going to try some street food together.\n\nSee you soon,\nMinh"
+   }
+  }
+ ]
+}

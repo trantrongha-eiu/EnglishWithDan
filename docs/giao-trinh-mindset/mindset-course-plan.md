@@ -97,7 +97,7 @@ Lần soạn đầu quyển 0 bị sót: G&V 4 (U2), G&V 6 + Ex. 15 (U3), G&V 1/
 
 ## 6. Bài thi giữa khóa / cuối khóa (Midterm / Final)
 
-Mỗi quyển có 2 bài thi: **Midterm** (Unit 1–5, đặt giữa Unit 5 và Unit 6) và **Final** (Unit 6–10, sau Unit 10). Sách không có đề kiểm tra nên đề là nội dung soạn mới, dùng từ vựng và ngữ pháp của các unit đó. Đã có: **Mindset 0 Midterm** (`M0-MID-L1`, 09/12/2026). Chưa có: Final của quyển 0, và cả hai bài thi của quyển 1 và quyển 2.
+Mỗi quyển có 2 bài thi: **Midterm** (Unit 1–5, đặt giữa Unit 5 và Unit 6) và **Final** (Unit 6–10, sau Unit 10). Sách không có đề kiểm tra nên đề là nội dung soạn mới, dùng từ vựng và ngữ pháp của các unit đó. Đã có: **Mindset 0 Midterm** (`M0-MID-L1`, 09/12/2026) và **Mindset 0 Final** (`M0-FIN-L1`, 10/12/2026: nghe xin việc hè + triển lãm bảo tàng công nghệ, đọc tự học tiếng Hàn + thành phố không ô tô, viết email khuyên bạn). Chưa có: cả hai bài thi của quyển 1 và quyển 2.
 
 - **Hình thức**: trang thi riêng `/app/mindset-exam?lesson=<code>`, một đồng hồ chung 80 phút theo giờ máy chủ. Thứ tự làm: Listening (20 câu, mỗi bài nghe tối đa 2 lần, không tua được) → Reading (20) → Vocabulary & Grammar (30) → Writing (1 bài). Bài tự lưu. Hết giờ thì tự nộp, có 2 phút du di. Mỗi học sinh chỉ có 1 lượt đang làm tại một thời điểm, thi lại thì tính là lượt mới. Không có Speaking: giáo viên hỏi trực tiếp.
 - **Chấm**: phần trắc nghiệm chấm ngay khi nộp. Gap fill dùng `exactMatch` (không chấp nhận sai 1 ký tự). Writing được giữ chờ giáo viên chấm (hàng chờ *Chấm bài khóa học*), AI chấm nền làm gợi ý. Đáp án và transcript chỉ hiện sau khi nộp. `/wt1/check` từ chối câu hỏi thuộc bài thi.
