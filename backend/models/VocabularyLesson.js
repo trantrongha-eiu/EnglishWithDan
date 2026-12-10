@@ -15,7 +15,11 @@ const LessonWordSchema = new mongoose.Schema({
   ipa:          { type: String, default: '' },
   partOfSpeech: { type: String, default: '' },
   example:      { type: String, default: '' },
-  definition:   { type: String, default: '' },
+  // Vietnamese of `example` — shown under the Rearrange quiz and on the Learn
+  // card. Filled by the server the first time a student opens the lesson
+  // (vocabularyLessonService.fillExampleTranslations), not typed by admin.
+  exampleVi:    { type: String, default: '' },
+  definition:  { type: String, default: '' },
   collocations: [{ type: String }],
   // Đáp án nhiễu cho câu hỏi Multiple Choice — admin tự cung cấp trong lúc
   // paste lesson, server không tự sinh (không gọi AI API).

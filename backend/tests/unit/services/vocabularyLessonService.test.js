@@ -798,3 +798,35 @@ describe('getLessonAttemptLeaderboard', () => {
     expect(await svc.getLessonAttemptLeaderboard(lesson._id, 2)).toHaveLength(2);
   });
 });
+
+describe('fillExampleTranslations', () => {
+  test('stores the Vietnamese of every example and returns it on the lesson', async () => {
+    const teacher = await createTeacher();
+    const created = await svc.importLesson(teacher._id, GOOD_LESSON);
+    const lesson = await VocabularyLesson.findById(created._id).lean();
+    const translate = jest.fn(async (s) => `VI: ${s}`);
+
+    await svc.fillExampleTranslations(lesson, { translate });
+
+    expect(translate).toHaveBeenCalledTimes(2);
+    expect(lesson.words[0].exampleVi).toBe('VI: Solar energy is a sustainable source of power.');
+    const saved = await VocabularyLesson.findById(created._id).lean();
+    expect(saved.words.map(w => w.exampleVi)).toEqual([
+      'VI: Solar energy is a sustainable source of power.',
+      'VI: Wind power is renewable.',
+    ]);
+
+    // Already stored → no second round of translation
+    const again = await VocabularyLesson.findById(created._id).lean();
+    await svc.fillExampleTranslations(again, { translate });
+    expect(translate).toHaveBeenCalledTimes(2);
+  });
+
+  test('a failed translation leaves the word empty (client falls back)', async () => {
+    const teacher = await createTeacher();
+    const created = await svc.importLesson(teacher._id, GOOD_LESSON);
+    const lesson = await VocabularyLesson.findById(created._id).lean();
+    await svc.fillExampleTranslations(lesson, { translate: async () => '' });
+    expect(lesson.words.every(w => !w.exampleVi)).toBe(true);
+  });
+});

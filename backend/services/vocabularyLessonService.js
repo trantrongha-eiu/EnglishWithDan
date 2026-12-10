@@ -50,6 +50,61 @@ async function getPublicLesson(id) {
   return VocabularyLesson.findOne({ _id: id, published: true }).select('-rawImport').lean();
 }
 
+// ── Vietnamese of each example sentence (Rearrange hint, Learn card) ──
+// Translated server-side once and stored on the word, so the hint no longer
+// depends on the student's browser reaching Google Translate. One job per
+// lesson at a time; the request waits at most `waitMs`, the rest keeps
+// running and is saved for the next visit.
+const TRANSLATE_CONCURRENCY = 5;
+const fillJobs = new Map(); // lessonId -> Promise<Map<index, vi>>
+
+function runExampleFill(lesson, translate) {
+  const key = String(lesson._id);
+  if (fillJobs.has(key)) return fillJobs.get(key);
+  const todo = (lesson.words || [])
+    .map((w, i) => ({ i, example: String(w.example || '').trim(), has: !!String(w.exampleVi || '').trim() }))
+    .filter(x => x.example && !x.has);
+  const done = new Map();
+  const job = (async () => {
+    let next = 0;
+    const worker = async () => {
+      while (next < todo.length) {
+        const { i, example } = todo[next++];
+        const vi = await translate(example);
+        if (!vi) continue;
+        done.set(i, vi);
+        // Guard on the example text: a reimport in between may have moved words
+        await VocabularyLesson.updateOne(
+          { _id: lesson._id, [`words.${i}.example`]: lesson.words[i].example },
+          { $set: { [`words.${i}.exampleVi`]: vi } },
+        ).catch(() => {});
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(TRANSLATE_CONCURRENCY, todo.length) }, worker));
+    return done;
+  })().finally(() => fillJobs.delete(key));
+  job.partial = done;
+  fillJobs.set(key, job);
+  return job;
+}
+
+async function fillExampleTranslations(lesson, { waitMs = 4000, translate } = {}) {
+  if (!lesson || !Array.isArray(lesson.words)) return lesson;
+  const missing = lesson.words.some(w => String(w.example || '').trim() && !String(w.exampleVi || '').trim());
+  if (!missing) return lesson;
+  // Tests never reach the real Google endpoint unless they inject `translate`
+  if (!translate && process.env.NODE_ENV === 'test') return lesson;
+  const tr =translate || require('../utils/translateVi').translateEnToVi;
+  const job = runExampleFill(lesson, tr);
+  let timer;
+  await Promise.race([job, new Promise(r => { timer = setTimeout(r, waitMs); })]);
+  clearTimeout(timer);
+  for (const [i, vi] of job.partial) {
+    if (lesson.words[i] && !lesson.words[i].exampleVi) lesson.words[i].exampleVi = vi;
+  }
+  return lesson;
+}
+
 // ══════════════════════════════════════════════════════
 // Student progress — one aggregate row per (userId, lessonId), written
 // only when a full quiz run is submitted (see vocabularyLessonQuizEngine
@@ -584,6 +639,7 @@ module.exports = {
   parseText,
   listPublicLessons,
   getPublicLesson,
+  fillExampleTranslations,
   getAttempt,
   submitAttempt,
   getAttemptHistory,

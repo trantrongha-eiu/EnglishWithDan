@@ -52,6 +52,7 @@ function LearnTab({ words }) {
       {w.ipa && <div className="vocab-phonetic">{w.ipa}</div>}
       <div className="vocab-meaning">{w.meaning}</div>
       {w.example && <div className="vocab-example">"{w.example}"</div>}
+      {w.example && w.exampleVi && <div className="vocab-example" style={{ fontStyle: 'normal', opacity: 0.85 }}>→ {w.exampleVi}</div>}
       {w.definition && <div className="vocab-example" style={{ marginTop: 4, fontStyle: 'normal' }}>{w.definition}</div>}
       {w.collocations?.length > 0 && (
         <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 8 }}><b>Collocations:</b> {w.collocations.join(', ')}</div>
@@ -111,10 +112,13 @@ function TypedQuestion({ q, answered, onAnswer }) {
   );
 }
 
-// Google Translate hint: best effort, 7s cap, dropped once the question changes
-function useSentenceHint(sentence) {
+// Vietnamese of the example: the server stores it on the word (exampleVi);
+// only when that's missing does the browser ask Google Translate (7s cap,
+// dropped once the question changes).
+function useSentenceHint(sentence, stored) {
   const [hint, setHint] = useState({ sentence: null, text: '' });
   useEffect(() => {
+    if (stored) return undefined;
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 7000);
     fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=${encodeURIComponent(sentence)}`, { signal: ctrl.signal })
@@ -123,13 +127,14 @@ function useSentenceHint(sentence) {
       .catch(() => setHint({ sentence, text: '' }))
       .finally(() => clearTimeout(t));
     return () => { clearTimeout(t); ctrl.abort(); };
-  }, [sentence]);
+  }, [sentence, stored]);
+  if (stored) return stored;
   return hint.sentence === sentence ? hint.text : null;
 }
 
 function RearrangeQuestion({ q, answered, onAnswer }) {
   const [picked, setPicked] = useState([]);
-  const hint = useSentenceHint(q.word.example);
+  const hint = useSentenceHint(q.word.example, q.word.exampleVi);
   const remaining = q.tiles.filter(t => !picked.includes(t));
   const pick = (tile) => {
     if (answered) return;
@@ -141,7 +146,11 @@ function RearrangeQuestion({ q, answered, onAnswer }) {
     <>
       <div className="question-number">Rearrange — sắp xếp lại câu đúng chứa từ "{q.word.word}" ({q.word.meaning})</div>
       <div className="rearrange-hint">
-        {hint === null ? <><i className="fas fa-spinner fa-spin" /> Đang dịch câu...</> : hint && <><i className="fas fa-language" /> {hint}</>}
+        {hint === null
+          ? <><i className="fas fa-spinner fa-spin" /> Đang dịch câu...</>
+          : hint
+            ? <><i className="fas fa-language" /> {hint}</>
+            : <><i className="fas fa-language" /> Chưa dịch được câu này — nghĩa của từ: {q.word.meaning}</>}
       </div>
       <div className="rearrange-slots">
         {picked.map(t => (

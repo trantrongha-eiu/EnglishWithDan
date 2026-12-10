@@ -17,6 +17,7 @@ exports.getPublicLesson = async (req, res) => {
   try {
     const lesson = await vocabularyLessonService.getPublicLesson(req.params.id);
     if (!lesson) return res.status(404).json({ success: false, message: 'Không tìm thấy bài học' });
+    await vocabularyLessonService.fillExampleTranslations(lesson);
     res.json({ success: true, lesson });
   } catch (err) {
     console.error('[VocabularyLesson]', err);
