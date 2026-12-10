@@ -17,6 +17,7 @@ import { store } from './store';
 import { TESTS_PATH } from './boot';
 import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
 import { entranceEmbedHost } from '../../utils/entranceEmbed';
+import { attachAudioRecovery } from '../../utils/audioRecovery';
 
 /* ── History: entries carry React Router's own shape ({usr,key,idx}) so
    the app router keeps counting them right (Back, blockers). ─────────── */
@@ -1145,7 +1146,47 @@ async function startTest(testId, mode = 'practice', parts = null) {
 // ══════════════════════════════════════════════
 // AUDIO PLAYER
 // ══════════════════════════════════════════════
+// Audio stopped mid-test (expired media link, dropped stream) → reload it
+// from a fresh link at the same spot — utils/audioRecovery.js.
+let _audioRecovery = null;
+async function _refreshMediaUrl(url) {
+    const res = await fetch(`${API}/media/refresh`, { method: 'POST', headers: authH(), body: JSON.stringify({ url }) });
+    if (!res.ok) return null;
+    const d = await res.json().catch(() => null);
+    return (d && d.url) || null;
+}
+// Swap the old link for the fresh one everywhere the test keeps it, so a
+// section switch or a "Tiếp tục" resume doesn't pick up the dead one.
+function _swapAudioUrl(oldUrl, newUrl) {
+    const seen = new WeakSet();
+    const walk = (node, depth) => {
+        if (!node || typeof node !== 'object' || depth > 8 || seen.has(node)) return;
+        seen.add(node);
+        for (const k of Object.keys(node)) {
+            if (node[k] === oldUrl) node[k] = newUrl;
+            else if (node[k] && typeof node[k] === 'object') walk(node[k], depth + 1);
+        }
+    };
+    walk(state.currentTest, 0);
+    if (state.reviewResult) walk(state.reviewResult, 0);
+}
+function _showAudioLoadError() {
+    if (state.isReview || state.submitted || !audio.getAttribute('src')) return;
+    const el = document.getElementById('exam-audio-status');
+    if (el) {
+        el.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Lỗi tải audio — tải lại trang để nghe tiếp';
+        el.style.color = '#dc2626';
+    }
+    if (_isOneShotExamAudio() && audio.currentTime > 0) _showPlayNowBtn('<i class="fas fa-exclamation-triangle"></i> Audio bị dừng — bấm "Phát tiếp"', 'Phát tiếp');
+}
+
 function setupAudioEvents() {
+    if (_audioRecovery) _audioRecovery.detach();
+    _audioRecovery = attachAudioRecovery(audio, {
+        refreshUrl: _refreshMediaUrl,
+        onNewUrl: _swapAudioUrl,
+        onGiveUp: _showAudioLoadError,
+    });
     audio.addEventListener('timeupdate', onTimeUpdate);
     audio.addEventListener('loadedmetadata', () => {
         const dur = audio.duration || 0;
@@ -1234,6 +1275,8 @@ function setupAudioEvents() {
         // though the audio itself was fine.
         if (state.isReview || state.submitted || !audio.getAttribute('src')) return;
         console.error('[audio] load error:', audio.error);
+        // Being reloaded from a fresh link — it says so itself if that fails.
+        if (_audioRecovery && _audioRecovery.busy()) return;
         const el = document.getElementById('exam-audio-status');
         if (el) {
             el.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Lỗi tải audio — vui lòng liên hệ giáo viên';
@@ -5443,6 +5486,7 @@ export function unmount() {
     if (window.ExamProctor && window.ExamProctor.isActive()) window.ExamProctor.stop();
     window.onbeforeunload = null;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (_audioRecovery) { _audioRecovery.detach(); _audioRecovery = null; }
     if (audio) { audio.onended = null; audio.pause(); audio.removeAttribute('src'); }
     _stopGapFill();
     _clearLTPracticeTimer();

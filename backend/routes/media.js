@@ -6,6 +6,7 @@
 const express = require('express');
 const router = express.Router();
 const { userRateLimiter } = require('../middleware/rateLimit');
+const auth = require('../middleware/auth');
 const mediaController = require('../controllers/media.controller');
 
 // Backstop against the proxy being used as a bandwidth sink with a leaked
@@ -23,5 +24,7 @@ const mediaLimiter = userRateLimiter({
 
 router.get('/listening', mediaLimiter, mediaController.streamListening);
 router.head('/listening', mediaLimiter, mediaController.streamListening);
+// Fresh token for an expired audio link (auth: only its own user).
+router.post('/refresh', auth, mediaLimiter, mediaController.refreshListening);
 
 module.exports = router;

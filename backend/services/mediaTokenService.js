@@ -69,11 +69,16 @@ function isProtectableUrl(url) {
  * @param {number} [ttlSeconds]
  * @returns {string} url-safe token
  */
-function sealMediaUrl(originUrl, userId, ttlSeconds = config.media.urlTtlSeconds) {
+function sealMediaUrl(originUrl, userId, ttlSeconds = config.media.urlTtlSeconds, opts = {}) {
+  const now = Math.floor(Date.now() / 1000);
   const payload = JSON.stringify({
     u: userId ? String(userId) : null,
     url: originUrl,
-    e: Math.floor(Date.now() / 1000) + Math.max(60, ttlSeconds),
+    e: now + Math.max(60, ttlSeconds),
+    // When the FIRST token of this chain was issued — a refresh
+    // (refreshMediaToken) carries it over, so refreshing can never stretch
+    // one legit issue past REFRESH_WINDOW_SECONDS.
+    o: Number.isFinite(opts.origin) ? opts.origin : now,
   });
   const iv = crypto.randomBytes(IV_LEN);
   const cipher = crypto.createCipheriv(ALG, key(), iv);
@@ -86,7 +91,7 @@ function sealMediaUrl(originUrl, userId, ttlSeconds = config.media.urlTtlSeconds
  * Open a sealed token.
  * @returns {{ ok: true, url: string, userId: string|null } | { ok: false, reason: 'malformed'|'expired' }}
  */
-function openMediaToken(token) {
+function openMediaToken(token, opts = {}) {
   let raw;
   try {
     raw = b64urlDecode(token);
@@ -112,15 +117,40 @@ function openMediaToken(token) {
   if (!payload || typeof payload.url !== 'string' || typeof payload.e !== 'number') {
     return { ok: false, reason: 'malformed' };
   }
-  if (Math.floor(Date.now() / 1000) >= payload.e) return { ok: false, reason: 'expired' };
   if (!isProtectableUrl(payload.url)) return { ok: false, reason: 'malformed' };
+  const now = Math.floor(Date.now() / 1000);
+  const origin = typeof payload.o === 'number' ? payload.o : payload.e - config.media.urlTtlSeconds;
+  if (now >= payload.e && !opts.allowExpired) return { ok: false, reason: 'expired' };
 
-  return { ok: true, url: payload.url, userId: payload.u || null };
+  return { ok: true, url: payload.url, userId: payload.u || null, origin, expired: now >= payload.e };
+}
+
+// A listening test can outlive its 1h token (a paused Practice run, a
+// "Tiếp tục" resume from localStorage): the browser's next Range request
+// then gets 403 and the audio just stops mid-test (reported 2026-12-10,
+// "audio đang nghe thì bị đứng im"). The player asks for a fresh token for
+// the SAME origin URL — only the user it was issued to, and only within
+// REFRESH_WINDOW_SECONDS of the chain's first issue, so a lapsed user can't
+// keep re-minting forever.
+const REFRESH_WINDOW_SECONDS = 6 * 3600;
+
+/**
+ * @returns {{ ok: true, token: string } | { ok: false, reason: 'malformed'|'not_owner'|'too_old' }}
+ */
+function refreshMediaToken(token, userId) {
+  const opened = openMediaToken(token, { allowExpired: true });
+  if (!opened.ok) return opened;
+  if (!opened.userId || String(opened.userId) !== String(userId)) return { ok: false, reason: 'not_owner' };
+  const now = Math.floor(Date.now() / 1000);
+  if (now - opened.origin > REFRESH_WINDOW_SECONDS) return { ok: false, reason: 'too_old' };
+  return { ok: true, token: sealMediaUrl(opened.url, opened.userId, undefined, { origin: opened.origin }) };
 }
 
 module.exports = {
   sealMediaUrl,
   openMediaToken,
+  refreshMediaToken,
+  REFRESH_WINDOW_SECONDS,
   isProtectableUrl,
   ALLOWED_MEDIA_HOSTS,
 };

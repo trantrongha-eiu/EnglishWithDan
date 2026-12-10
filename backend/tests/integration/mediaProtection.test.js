@@ -154,3 +154,63 @@ describe('GET /api/media/listening — the streaming proxy', () => {
     expect(res.headers['accept-ranges']).toBe('bytes');
   });
 });
+
+// An audio link that expired mid-test (paused Practice, "Tiếp tục" resume)
+// is re-issued for the same user so the player can carry on (2026-12-10).
+describe('POST /api/media/refresh — fresh token for an expired audio link', () => {
+  const { openMediaToken } = require('../../services/mediaTokenService');
+  const proxyUrl = (tok) => `https://api.example${PROXY_PREFIX}${encodeURIComponent(tok)}`;
+  const at = async (offsetMs, fn) => {
+    const realNow = Date.now;
+    Date.now = () => realNow() + offsetMs;
+    try { return await fn(); } finally { Date.now = realNow; }
+  };
+
+  test('own expired token → same URL with a fresh, working token', async () => {
+    const user = await createPremiumStudent();
+    const old = sealMediaUrl(CLOUD_AUDIO, String(user._id), 60);
+    await at(2 * 60 * 1000, async () => {
+      const res = await request(app).post('/api/media/refresh')
+        .set('Authorization', bearer(user)).send({ url: proxyUrl(old) });
+      expect(res.status).toBe(200);
+      expect(res.body.url.startsWith(`https://api.example${PROXY_PREFIX}`)).toBe(true);
+      const opened = openMediaToken(tokenFromProxyUrl(res.body.url));
+      expect(opened.ok).toBe(true);
+      expect(opened.url).toBe(CLOUD_AUDIO);
+    });
+  });
+
+  test("someone else's token → 403", async () => {
+    const owner = await createPremiumStudent();
+    const other = await createPremiumStudent();
+    const old = sealMediaUrl(CLOUD_AUDIO, String(owner._id));
+    const res = await request(app).post('/api/media/refresh')
+      .set('Authorization', bearer(other)).send({ url: proxyUrl(old) });
+    expect(res.status).toBe(403);
+  });
+
+  test('past the 6h window from the first issue → 403, even via chained refreshes', async () => {
+    const user = await createPremiumStudent();
+    const old = sealMediaUrl(CLOUD_AUDIO, String(user._id));
+    const refreshed = await at(5 * 3600 * 1000, async () => {
+      const res = await request(app).post('/api/media/refresh')
+        .set('Authorization', bearer(user)).send({ url: proxyUrl(old) });
+      expect(res.status).toBe(200);
+      return res.body.url;
+    });
+    await at(7 * 3600 * 1000, async () => {
+      const res = await request(app).post('/api/media/refresh')
+        .set('Authorization', bearer(user)).send({ url: refreshed });
+      expect(res.status).toBe(403);
+    });
+  });
+
+  test('no login → 401; no token in the URL → 400', async () => {
+    const user = await createPremiumStudent();
+    const anon = await request(app).post('/api/media/refresh').send({ url: proxyUrl(sealMediaUrl(CLOUD_AUDIO, 'x')) });
+    expect(anon.status).toBe(401);
+    const bad = await request(app).post('/api/media/refresh')
+      .set('Authorization', bearer(user)).send({ url: 'https://x/y.mp3' });
+    expect(bad.status).toBe(400);
+  });
+});

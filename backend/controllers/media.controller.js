@@ -20,7 +20,7 @@
 // endpoints that call protectListeningAudio are all behind auth +
 // requirePremium or own-content checks); the short TTL bounds sharing.
 const { Readable } = require('stream');
-const { openMediaToken, isProtectableUrl } = require('../services/mediaTokenService');
+const { openMediaToken, refreshMediaToken, isProtectableUrl } = require('../services/mediaTokenService');
 const logger = require('../utils/logger');
 
 // Headers worth relaying from Cloudinary → client for correct media playback.
@@ -132,4 +132,21 @@ exports.streamListening = async (req, res) => {
   Readable.fromWeb(upstream.body)
     .on('error', () => { if (!res.headersSent) res.status(502); res.end(); })
     .pipe(res);
+};
+
+// POST /api/media/refresh { url } — the player's audio link expired mid-test
+// (see mediaTokenService.refreshMediaToken): hand back the same proxy URL
+// with a fresh token so playback can carry on from where it stopped.
+exports.refreshListening = (req, res) => {
+  const raw = String((req.body && req.body.url) || '');
+  const m = raw.match(/[?&]token=([^&#]+)/);
+  if (!m) return res.status(400).json({ success: false, message: 'Thiếu liên kết media.' });
+  let token;
+  try { token = decodeURIComponent(m[1]); } catch { token = m[1]; }
+  const r = refreshMediaToken(token, req.user._id);
+  if (!r.ok) {
+    return res.status(403).json({ success: false, message: 'Liên kết media đã hết hạn — hãy mở lại bài.', code: 'MEDIA_REFRESH_DENIED' });
+  }
+  const base = raw.slice(0, m.index);
+  return res.json({ success: true, url: `${base}${m[0][0]}token=${encodeURIComponent(r.token)}` });
 };
