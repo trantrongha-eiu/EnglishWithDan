@@ -368,6 +368,117 @@ module.exports = [
     summary: "Mệnh đề quan hệ (who/which/whose) bổ sung thông tin về danh từ — nhớ không dùng \"that\" trong mệnh đề không xác định có dấu phẩy."
   }),
 
+  // Right after "Relative Clauses" (29) in the sidebar — fractional index so
+  // no other lesson has to be renumbered.
+  lesson({
+    category: CATEGORY, lessonKey: "reduced-relative-clauses", title: "Reduced Relative Clauses", icon: "✂️", orderIndex: 29.5,
+    overview: "Rút gọn mệnh đề quan hệ là bỏ từ quan hệ (who, whom, which, that…) để câu ngắn gọn và học thuật hơn — cực kỳ hay dùng trong IELTS Writing Task 1 (\"The number of tourists visiting Paris…\", \"The amount of fast food consumed in the UK…\"). Cách làm có 2 bước: (1) nhìn câu gốc (vẫn còn who/which/that) xem mệnh đề là CHỦ ĐỘNG hay BỊ ĐỘNG; (2) áp công thức — chủ động: bỏ từ quan hệ + đổi V thành V-ing; bị động: bỏ từ quan hệ + bỏ to be, giữ V3/ed. Lưu ý: chỉ rút gọn kiểu này khi từ quan hệ làm CHỦ NGỮ của mệnh đề.",
+    formula: [
+      { label: "Rút gọn mệnh đề CHỦ ĐỘNG", structure: "N + who/which/that + V → N + V-ing (bỏ từ quan hệ + biến V thành V-ing)", example: "The number of tourists who visited Paris stood at 38 million. → The number of tourists visiting Paris stood at 38 million." },
+      { label: "Rút gọn mệnh đề BỊ ĐỘNG", structure: "N + who/which/that + be + V3/ed → N + V3/ed (bỏ từ quan hệ + bỏ to be)", example: "The amount of fast food which was consumed in the UK was 7 million. → The amount of fast food consumed/eaten in the UK was 7 million." }
+    ],
+    usage: [
+      { title: "Bước 1 – Xác định chủ động hay bị động", description: "Hỏi: danh từ TỰ làm hành động hay BỊ tác động? Tourists visit Paris (khách tự đi thăm) → chủ động. Fast food is consumed (đồ ăn bị tiêu thụ) → bị động." },
+      { title: "Chủ động → bỏ từ quan hệ + V-ing (thì gốc không quan trọng)", description: "who visited / who visit / who will visit → visiting: The number of tourists visiting Paris stood at 38 million." },
+      { title: "Bị động → bỏ từ quan hệ + bỏ to be, giữ V3/ed", description: "which was consumed → consumed: The amount of fast food consumed in the UK was 7 million." },
+      { title: "Mệnh đề có dấu phẩy cũng rút gọn được — giữ nguyên dấu phẩy", description: "The bridge, which was completed in 2015, … → The bridge, completed in 2015, …" },
+      { title: "KHÔNG rút gọn thành V-ing khi từ quan hệ là tân ngữ", description: "The book which I bought … (đã có chủ ngữ I) → chỉ được lược bỏ which: The book I bought …, không viết \"The book I buying\"." }
+    ],
+    signalWords: ["who/which/that + V (chủ động) → V-ing", "who/which/that + be + V3 (bị động) → V3/ed", "who/which/that + be + V-ing → V-ing", "Task 1: the number / amount / proportion of + N + V-ing / V3"],
+    examples: [
+      { en: "The number of tourists visiting Paris stood at 38 million. (= who visited)", vi: "Số lượng khách du lịch đến thăm Paris đạt 38 triệu." },
+      { en: "The amount of fast food consumed in the UK was 7 million. (= which was consumed)", vi: "Lượng đồ ăn nhanh được tiêu thụ ở Anh là 7 triệu." },
+      { en: "The proportion of people using public transport rose steadily over the period. (= who used)", vi: "Tỉ lệ người sử dụng phương tiện công cộng tăng đều trong suốt giai đoạn." },
+      { en: "The amount of electricity produced by nuclear power doubled between 1990 and 2010. (= which was produced)", vi: "Lượng điện được sản xuất từ năng lượng hạt nhân tăng gấp đôi từ 1990 đến 2010." },
+      { en: "The percentage of households owning a car increased to 60% in 2020. (= which owned)", vi: "Tỉ lệ hộ gia đình sở hữu ô tô tăng lên 60% vào năm 2020." },
+      { en: "Most of the goods exported to Japan were electronic devices. (= which were exported)", vi: "Phần lớn hàng hóa được xuất khẩu sang Nhật Bản là thiết bị điện tử." },
+      { en: "The money spent on healthcare accounted for a quarter of the budget. (= which was spent)", vi: "Số tiền được chi cho y tế chiếm một phần tư ngân sách." },
+      { en: "Students living far from campus often feel isolated. (= who live)", vi: "Sinh viên sống xa trường thường cảm thấy cô lập." },
+      { en: "Young people working part-time tend to manage their time better. (= who work)", vi: "Người trẻ làm việc bán thời gian có xu hướng quản lý thời gian tốt hơn." },
+      { en: "Children exposed to violent video games may become more aggressive. (= who are exposed)", vi: "Trẻ em tiếp xúc với trò chơi điện tử bạo lực có thể trở nên hung hăng hơn." },
+      { en: "The bridge, completed in 2015, connects the two sides of the city. (= which was completed)", vi: "Cây cầu, được hoàn thành năm 2015, nối hai bờ thành phố." }
+    ],
+    mistakes: [
+      { wrong: "The number of tourists visited Paris stood at 38 million.", right: "The number of tourists visiting Paris stood at 38 million.", note: "Bỏ who nhưng giữ nguyên \"visited\" → câu có 2 động từ chính (visited, stood). Mệnh đề chủ động phải đổi V thành V-ing." },
+      { wrong: "The amount of fast food consuming in the UK was 7 million.", right: "The amount of fast food consumed in the UK was 7 million.", note: "Đồ ăn BỊ tiêu thụ → bị động → giữ V3 (consumed), không dùng V-ing." },
+      { wrong: "The amount of fast food was consumed in the UK was 7 million.", right: "The amount of fast food consumed in the UK was 7 million.", note: "Rút gọn bị động phải bỏ CẢ từ quan hệ LẪN to be; giữ \"was\" thì câu có 2 động từ chính." },
+      { wrong: "The number of tourists who visiting Paris stood at 38 million.", right: "The number of tourists visiting Paris stood at 38 million.", note: "Rút gọn là bỏ hẳn who. Nếu giữ who thì động từ phải chia thì: who visited." },
+      { wrong: "The proportion of people used the Internet rose to 80%.", right: "The proportion of people using the Internet rose to 80%.", note: "Người TỰ dùng Internet (chủ động) → using." },
+      { wrong: "The book I buying last week was interesting.", right: "The book (which) I bought last week was interesting.", note: "\"which\" ở đây là tân ngữ (mệnh đề đã có chủ ngữ I) → không rút gọn thành V-ing, chỉ được lược bỏ which." }
+    ],
+    tips: [
+      "Task 1: mẫu \"The number / amount / proportion of + N + V-ing / V3 …\" giúp mô tả số liệu gọn và tự nhiên: The number of cars sold in Germany… / The percentage of students studying abroad…",
+      "Kiểm tra nhanh: mỗi câu chỉ có MỘT động từ chính. Sau khi rút gọn, động từ trong mệnh đề phải là V-ing hoặc V3 — nếu còn động từ chia thì (visited, was consumed) là sai.",
+      "Phân vân V-ing hay V3? Hỏi danh từ TỰ làm hay BỊ làm: tourists visit → visiting; food is eaten → eaten. Có \"by + tác nhân\" phía sau thường là bị động: electricity produced by wind farms.",
+      "Rút gọn giúp tăng điểm Grammatical Range, nhưng nên xen kẽ với mệnh đề quan hệ đầy đủ để câu văn không bị đơn điệu."
+    ],
+    comparison: {
+      title: "Rút gọn mệnh đề quan hệ: Chủ động vs Bị động",
+      headers: ["Chủ động → V-ing", "Bị động → V3/ed"],
+      rows: [
+        ["Bỏ who/which/that + biến V thành V-ing", "Bỏ who/which/that + bỏ to be, giữ V3/ed"],
+        ["Danh từ TỰ làm hành động (tourists visit Paris)", "Danh từ BỊ tác động (fast food is consumed)"],
+        ["The number of tourists who visited Paris… → The number of tourists visiting Paris…", "The amount of fast food which was consumed in the UK… → The amount of fast food consumed in the UK…"]
+      ]
+    },
+    exercises: [
+      { type: "multiple_choice", question: "Chọn dạng rút gọn đúng: \"The number of people ___ in cities has risen sharply.\"", options: ["live", "living", "lived", "who living"], answerIndex: 1, explanation: "Người TỰ sống ở thành phố (chủ động) → bỏ who + V-ing: living." },
+      { type: "multiple_choice", question: "Chọn dạng rút gọn đúng: \"The amount of rice ___ in Vietnam increased in 2020.\"", options: ["producing", "produced", "was produced", "which produced"], answerIndex: 1, explanation: "Gạo BỊ sản xuất → bị động → bỏ which + was, giữ V3: produced." },
+      { type: "fill_blank", question: "Điền dạng rút gọn của động từ trong ngoặc: \"The percentage of students ___ (study) abroad doubled.\"", answer: "studying", explanation: "Sinh viên TỰ đi du học (chủ động) → studying (= who studied)." },
+      { type: "fill_blank", question: "Điền dạng rút gọn của động từ trong ngoặc: \"Most of the cars ___ (sell) in Germany were electric.\"", answer: "sold", explanation: "Xe BỊ bán → bị động → sold (= which were sold)." },
+      { type: "error_correction", question: "Sửa lỗi trong câu: \"The number of tourists visited Paris stood at 38 million.\"", answer: "The number of tourists visiting Paris stood at 38 million.", explanation: "Mệnh đề chủ động rút gọn phải dùng V-ing; giữ \"visited\" thì câu có 2 động từ chính." },
+      { type: "error_correction", question: "Sửa lỗi trong câu: \"The amount of water using by households fell.\"", answer: "The amount of water used by households fell.", explanation: "Nước BỊ sử dụng (có \"by households\") → bị động → used." },
+      { type: "translation_vn_en", question: "Dịch sang tiếng Anh (dùng mệnh đề quan hệ rút gọn): \"Số lượng khách du lịch đến thăm Paris đạt 38 triệu.\"", answer: "The number of tourists visiting Paris stood at 38 million.", explanation: "Khách TỰ đến thăm → chủ động → visiting." },
+      { type: "translation_vn_en", question: "Dịch sang tiếng Anh (dùng mệnh đề quan hệ rút gọn): \"Lượng đồ ăn nhanh được tiêu thụ ở Anh là 7 triệu.\"", answer: "The amount of fast food consumed/eaten in the UK was 7 million.", explanation: "Đồ ăn BỊ tiêu thụ → bị động → consumed/eaten (bỏ which was)." },
+      { type: "translation_en_vn", question: "Dịch sang tiếng Việt: \"The proportion of households owning a computer rose to 70%.\"", answer: "Tỉ lệ hộ gia đình sở hữu máy tính tăng lên 70%.", explanation: "owning = which owned (chủ động)." },
+      { type: "translation_en_vn", question: "Dịch sang tiếng Việt: \"The money spent on education accounted for 20% of the budget.\"", answer: "Số tiền được chi cho giáo dục chiếm 20% ngân sách.", explanation: "spent = which was spent (bị động) → dịch \"được chi\"." },
+      { type: "sentence_transformation", question: "Rút gọn mệnh đề quan hệ: \"The number of people who use public transport increased.\"", answer: "The number of people using public transport increased.", explanation: "Chủ động → bỏ who + use → using." },
+      { type: "sentence_transformation", question: "Rút gọn mệnh đề quan hệ: \"The goods which were exported to China were mainly rice and coffee.\"", answer: "The goods exported to China were mainly rice and coffee.", explanation: "Bị động → bỏ which + were, giữ V3 exported." },
+      { type: "rewrite", question: "Viết lại câu với mệnh đề quan hệ ĐẦY ĐỦ: \"The houses built in the 1990s are now expensive.\"", answer: "The houses which/that were built in the 1990s are now expensive.", explanation: "built (V3) = bị động → khôi phục which/that + were." },
+      { type: "rewrite", question: "Viết lại câu cho gọn bằng cách rút gọn mệnh đề quan hệ: \"Children who spend too much time online may sleep badly.\"", answer: "Children spending too much time online may sleep badly.", explanation: "Trẻ em TỰ dành thời gian (chủ động) → spending." },
+      { type: "find_mistake", question: "Tìm lỗi sai trong câu: \"The amount of fast food was eaten in the UK was 7 million.\"", answer: "Lỗi: thừa \"was\" trước \"eaten\" → The amount of fast food eaten in the UK was 7 million.", explanation: "Rút gọn bị động phải bỏ cả to be." },
+      { type: "find_mistake", question: "Tìm lỗi sai trong câu: \"The proportion of women who working full-time rose.\"", answer: "Lỗi: \"who working\" → bỏ who: women working full-time (hoặc giữ who và chia thì: women who worked full-time).", explanation: "Không để từ quan hệ đứng trước V-ing." },
+      { type: "mini_dialogue", question: "Hoàn thành đoạn hội thoại (dạng rút gọn của động từ trong ngoặc):\nA: How many tourists went to Paris?\nB: The number of tourists ___ (visit) Paris stood at 38 million.\nA: And fast food in the UK?\nB: The amount of fast food ___ (consume) there was 7 million.", answer: "visiting / consumed", explanation: "Khách tự thăm → visiting (chủ động); đồ ăn bị tiêu thụ → consumed (bị động)." },
+      { type: "mini_dialogue", question: "Hoàn thành đoạn hội thoại (dạng rút gọn của động từ trong ngoặc):\nA: Who often feels lonely at university?\nB: Students ___ (live) far from campus.\nA: Are the new dorms better?\nB: Yes, the dorms ___ (build) last year are much nicer.", answer: "living / built", explanation: "Sinh viên tự sống → living; ký túc xá bị xây → built." }
+    ],
+    conjugationDrills: [{
+      title: "Rút gọn: V-ing hay V3/ed?",
+      intro: "Điền dạng rút gọn của động từ trong ngoặc. Danh từ TỰ làm hành động (chủ động) → V-ing; danh từ BỊ tác động (bị động) → V3/ed.",
+      items: [
+        { sentence: "The number of tourists ___ (visit) Paris stood at 38 million.", answers: ["visiting"], explanation: "= who visited → chủ động → visiting." },
+        { sentence: "The amount of fast food ___ (consume) in the UK was 7 million.", answers: ["consumed"], explanation: "= which was consumed → bị động → consumed." },
+        { sentence: "The proportion of people ___ (use) the Internet rose to 80%.", answers: ["using"], explanation: "= who used → chủ động → using." },
+        { sentence: "The amount of electricity ___ (generate) by wind farms doubled.", answers: ["generated"], explanation: "= which was generated (by …) → bị động → generated." },
+        { sentence: "Students ___ (live) far from campus often feel lonely.", answers: ["living"], explanation: "= who live → chủ động → living." },
+        { sentence: "Most of the coffee ___ (export) from Vietnam goes to Europe.", answers: ["exported"], explanation: "= which is exported → bị động → exported." },
+        { sentence: "The percentage of households ___ (own) a car increased.", answers: ["owning"], explanation: "= which owned → chủ động → owning." },
+        { sentence: "The money ___ (spend) on healthcare reached $5 billion.", answers: ["spent"], explanation: "= which was spent → bị động → spent (V3 bất quy tắc)." },
+        { sentence: "Workers ___ (employ) in the service sector earned more.", answers: ["employed"], explanation: "= who were employed → bị động → employed." },
+        { sentence: "The number of students ___ (study) abroad fell in 2020.", answers: ["studying"], explanation: "= who studied → chủ động → studying." }
+      ]
+    }],
+    translationDrills: [{
+      title: "Dịch câu Task 1 với mệnh đề rút gọn",
+      intro: "Dịch sang tiếng Anh, dùng mệnh đề quan hệ rút gọn (V-ing cho chủ động, V3/ed cho bị động) thay vì who/which/that.",
+      items: [
+        { vi: "Số lượng khách du lịch đến thăm Paris đạt 38 triệu.", answers: ["The number of tourists visiting Paris stood at 38 million.", "The number of tourists visiting Paris reached 38 million.", "The number of tourists visiting Paris was 38 million."] },
+        { vi: "Lượng đồ ăn nhanh được tiêu thụ ở Anh là 7 triệu.", answers: ["The amount of fast food consumed in the UK was 7 million.", "The amount of fast food eaten in the UK was 7 million."] },
+        { vi: "Tỉ lệ người sử dụng phương tiện công cộng tăng nhẹ.", answers: ["The proportion of people using public transport rose slightly.", "The proportion of people using public transport increased slightly.", "The percentage of people using public transport rose slightly.", "The percentage of people using public transport increased slightly."] },
+        { vi: "Lượng điện được sản xuất từ than giảm mạnh.", answers: ["The amount of electricity produced from coal fell sharply.", "The amount of electricity produced from coal decreased sharply.", "The amount of electricity produced from coal dropped sharply.", "The amount of electricity generated from coal fell sharply.", "The amount of electricity generated from coal decreased sharply.", "The amount of electricity generated from coal dropped sharply."] },
+        { vi: "Sinh viên sống xa trường thường cảm thấy cô đơn.", answers: ["Students living far from campus often feel lonely.", "Students living far from school often feel lonely.", "Students living far from campus often feel isolated.", "Students living far from university often feel lonely."] },
+        { vi: "Số tiền được chi cho giáo dục chiếm 20% ngân sách.", answers: ["The money spent on education accounted for 20% of the budget.", "The amount of money spent on education accounted for 20% of the budget.", "The money spent on education made up 20% of the budget.", "The amount of money spent on education made up 20% of the budget."] }
+      ]
+    }],
+    quiz: [
+      { question: "Câu nào là dạng rút gọn đúng của \"The number of tourists who visited Paris stood at 38 million\"?", options: ["The number of tourists visited Paris stood at 38 million.", "The number of tourists visiting Paris stood at 38 million.", "The number of tourists who visiting Paris stood at 38 million.", "The number of tourists visit Paris stood at 38 million."], answerIndex: 1, explanation: "Chủ động → bỏ who + biến V thành V-ing: visiting." },
+      { question: "Rút gọn câu: \"The amount of fast food which was consumed in the UK was 7 million.\"", options: ["The amount of fast food consuming in the UK was 7 million.", "The amount of fast food was consumed in the UK was 7 million.", "The amount of fast food consumed in the UK was 7 million.", "The amount of fast food which consumed in the UK was 7 million."], answerIndex: 2, explanation: "Bị động → bỏ which + bỏ was, giữ V3: consumed." },
+      { question: "Công thức rút gọn mệnh đề quan hệ BỊ ĐỘNG là gì?", options: ["Bỏ từ quan hệ + đổi V thành V-ing", "Bỏ từ quan hệ + bỏ to be, giữ V3/ed", "Giữ từ quan hệ + bỏ to be", "Bỏ to be + đổi V3 thành V-ing"], answerIndex: 1, explanation: "Bị động: bỏ who/which/that + bỏ to be → còn V3/ed." },
+      { question: "Chọn đáp án đúng: \"The proportion of people ___ smartphones rose to 90%.\"", options: ["owned", "owning", "are owning", "who owning"], answerIndex: 1, explanation: "Người TỰ sở hữu điện thoại (chủ động) → owning." },
+      { question: "Câu nào KHÔNG thể rút gọn mệnh đề quan hệ thành V-ing?", options: ["The people who work here are friendly.", "The car which I bought last year is red.", "The students who live nearby walk to school.", "The firms which produce steel use a lot of energy."], answerIndex: 1, explanation: "\"which\" là tân ngữ (mệnh đề đã có chủ ngữ I) → chỉ lược bỏ which được (The car I bought…), không đổi thành V-ing." }
+    ],
+    summary: "Rút gọn mệnh đề quan hệ: chủ động → bỏ who/which/that + V-ing (tourists visiting Paris); bị động → bỏ who/which/that + bỏ to be, giữ V3/ed (fast food consumed in the UK). Chỉ áp dụng khi từ quan hệ làm chủ ngữ."
+  }),
+
   lesson({
     category: CATEGORY, lessonKey: "comparisons", title: "Comparisons", icon: "⚖️", orderIndex: 24,
     overview: "Cấu trúc so sánh (hơn, kém, bằng, so sánh nhất) là công cụ bắt buộc cho Task 1 khi so sánh số liệu giữa các đối tượng/thời điểm.",
