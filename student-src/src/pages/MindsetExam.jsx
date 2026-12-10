@@ -349,7 +349,7 @@ export default function MindsetExam() {
     <div className="mx-page"><div className="mx-card">
       <h1 className="mx-h1">Không mở được bài thi</h1>
       <p className="mx-muted">{message}</p>
-      <a className="mx-btn" href="/app/mindset-0"><i className="fas fa-arrow-left" /> Về khóa Mindset</a>
+      <a className="mx-btn" href={courseOf(code)}><i className="fas fa-arrow-left" /> Về khóa Mindset</a>
     </div></div>
   );
   if (!code) return errorCard('Thiếu mã bài thi.');
