@@ -32,6 +32,8 @@
 .mx-access-input:focus{outline:none;border-color:var(--brand,#e53935)}
 .mx-access-input::placeholder{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none}
 .mx-access-hint{font-size:12.5px;color:var(--text3);flex-basis:100%}
+.mx-access-code{font-size:15px;letter-spacing:2px;color:var(--text);background:var(--surface2,#f3f4f6);padding:1px 8px;border-radius:6px}
+.mx-access-staff .mx-access-hint a{color:var(--brand,#e53935);font-weight:700}
 .mx-table{width:100%;border-collapse:collapse;font-size:13.5px}
 .mx-table th,.mx-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border,#e5e7eb)}
 .mx-table th{font-size:12px;color:var(--text3);font-weight:700}

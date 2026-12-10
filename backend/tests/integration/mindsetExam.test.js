@@ -286,12 +286,16 @@ describe('Mindset exam access code', () => {
     const st = await createStudent();
     await seed();
     await CourseExamAccess.deleteMany({});
+    // staff see whether students are locked out, and the code once there is one
+    const tinfo = (await request(app).get(`/api/wt1/exam/${CODE}`).set(authH(t))).body.access;
+    expect(tinfo).toEqual({ needCode: false, open: true, staff: true, code: '', studentsOpen: false });
     const tr = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(t)).send({});
     expect(tr.status).toBe(200);
 
     const put = (body, who = t) => request(app).put(`/api/admin/course-exams/${CODE}/access`).set(authH(who)).send(body);
     expect((await put({ code: 'mid 2026' })).body.accessCode).toBe('MID2026');
     expect((await request(app).get('/api/admin/course-exams').set(authH(t))).body.exams[0].accessCode).toBe('MID2026');
+    expect((await request(app).get(`/api/wt1/exam/${CODE}`).set(authH(t))).body.access).toMatchObject({ code: 'MID2026', studentsOpen: true });
     const rnd = (await put({ random: true })).body.accessCode;
     expect(rnd).toMatch(/^[A-HJKMNP-Z2-9]{6}$/);
     expect((await put({ code: 'ab' })).status).toBe(400);
@@ -374,5 +378,48 @@ describe('Mindset 1 midterm (no Writing part)', () => {
     const subs = await WT1Submission.find({ userId: s._id }).lean();
     expect(subs).toHaveLength(m1Ex.length);
     expect(subs.some((x) => x.awaitingTeacher)).toBe(false);
+  });
+});
+
+// Mindset 1 final (Unit 5–8): same shape as the midterm, no Writing.
+// Every item grades right with each accepted answer and wrong with every
+// other option / an empty or near-miss answer.
+describe('Mindset 1 final (built data)', () => {
+  const D1 = '../../scripts/data/mindset1/';
+  const f1 = require(D1 + 'lessons-exam-fin.json');
+  const f1Ex = require(D1 + 'exercises-exam-fin.json').exercises;
+  const { gradeObjective } = jest.requireActual('../../services/wt1GradingService');
+
+  test('M1-FIN-L1 after Unit 8: 20 / 20 / 30, 3 parts, own audio', () => {
+    expect(f1.lessons[0].code).toBe('M1-FIN-L1');
+    expect(f1.modules[0].order).toBe(8.5);
+    expect(f1.lessons[0].exam).toMatchObject({ kind: 'final', minutes: 80, units: [5, 8] });
+    expect(f1.lessons[0].exam.parts.map((p) => p.key)).toEqual(['listening', 'reading', 'language']);
+    const n = (p) => f1Ex.filter((e) => e.examPart === p).reduce((s, e) => s + (e.items || []).length, 0);
+    expect([n('listening'), n('reading'), n('language')]).toEqual([20, 20, 30]);
+    expect(f1.lessons[0].exam.audio.map((a) => a.url)).toEqual(['media:M1_FIN_S1.mp3', 'media:M1_FIN_S2.mp3']);
+    const letters = new Set(f1Ex.filter((e) => e.type === 'mcq' && e.examPart === 'language').flatMap((e) => e.items.map((it) => it.answer)));
+    expect(letters.size).toBe(3);
+  });
+
+  test('every accepted answer scores, every other option does not', () => {
+    for (const ex of f1Ex) {
+      expect(ex.autoGrade).toBe(true);
+      for (const it of ex.items) {
+        const one = (v) => gradeObjective({ ...ex, items: [it] }, { [it.id]: v });
+        const pct = (r) => r.percent ?? r.score;
+        if (ex.type === 'mcq') {
+          expect([ex.code, it.id, pct(one(it.answer))]).toEqual([ex.code, it.id, 100]);
+          for (let k = 0; k < it.options.length; k++) {
+            const L = String.fromCharCode(65 + k);
+            if (L !== it.answer) expect([ex.code, it.id, L, pct(one(L))]).toEqual([ex.code, it.id, L, 0]);
+          }
+        } else {
+          for (const a of it.blanks[0].accept) expect([ex.code, it.id, a, pct(one([a]))]).toEqual([ex.code, it.id, a, 100]);
+          expect(pct(one(['']))).toBe(0);
+          expect(pct(one([it.blanks[0].accept[0] + 'x']))).toBe(0);
+        }
+      }
+    }
   });
 });

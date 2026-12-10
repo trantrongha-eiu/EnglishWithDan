@@ -366,5 +366,17 @@ test('admin: 🔑 access code panel — shows the code, random / typed code, loc
   await expect(page.getByText('Đang khóa: học sinh chưa vào thi được')).toBeVisible();
   const doc = await breq('mongoose').model('CourseExamAccess').findOne({ lessonCode: CODE }).lean();
   expect(doc.code).toBe('');
+
+  // the exam room tells staff whether students are locked out (no code box)
+  await page.goto(`/app/mindset-exam?lesson=${CODE}`);
+  const staffBox = page.locator('.mx-access-staff');
+  await expect(staffBox).toContainText('Học sinh đang bị khóa', { timeout: 20000 });
+  await expect(page.locator('#mx-access-code')).toHaveCount(0);
+  await breq('mongoose').model('CourseExamAccess').create({ lessonCode: 'M0-FIN-L1', code: 'FINAL7' });
+  await page.goto('/app/mindset-exam?lesson=M0-FIN-L1');
+  await expect(page.locator('.mx-hero h1')).toContainText('Final Test (Unit 6–10)', { timeout: 20000 });
+  await expect(page.locator('.mx-access-staff .mx-access-code')).toHaveText('FINAL7');
+  await expect(page.locator('.mx-access-staff a')).toHaveAttribute('href', '/admin/mindset-exams');
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mx-staff-intro.png'), fullPage: true });
   expect(errors).toEqual([]);
 });

@@ -207,18 +207,18 @@
      "options": [
       {
        "id": "A",
-       "text": "in the town square"
+       "text": "in the old train station"
       },
       {
        "id": "B",
-       "text": "in the old train station"
+       "text": "in the town square"
       },
       {
        "id": "C",
        "text": "in the park"
       }
      ],
-     "answer": "B",
+     "answer": "A",
      "explanation": "\"A lot of people think it's in the town square or in the park, but it isn't. It's in the old train station.\""
     },
     {
@@ -291,14 +291,14 @@
       },
       {
        "id": "B",
-       "text": "dumplings."
+       "text": "pizza."
       },
       {
        "id": "C",
-       "text": "pizza."
+       "text": "dumplings."
       }
      ],
-     "answer": "B",
+     "answer": "C",
      "explanation": "Bread là lớp năm ngoái; năm nay đầu bếp người Hàn \"is going to show you how to make dumplings\"."
     }
    ]
@@ -979,18 +979,18 @@
      "options": [
       {
        "id": "A",
-       "text": "catch"
-      },
-      {
-       "id": "B",
        "text": "go"
       },
       {
-       "id": "C",
+       "id": "B",
        "text": "drive"
+      },
+      {
+       "id": "C",
+       "text": "catch"
       }
      ],
-     "answer": "A",
+     "answer": "C",
      "explanation": "Unit 1: catch the bus = bắt xe buýt. Không nói \"go the bus\" hay \"drive the bus\" (trừ khi là tài xế)."
     },
     {
@@ -999,18 +999,18 @@
      "options": [
       {
        "id": "A",
-       "text": "get"
+       "text": "stay"
       },
       {
        "id": "B",
-       "text": "stay"
+       "text": "get"
       },
       {
        "id": "C",
        "text": "wash"
       }
      ],
-     "answer": "B",
+     "answer": "A",
      "explanation": "Unit 1: stay up late = thức khuya. get up = thức dậy."
     },
     {
@@ -1043,14 +1043,14 @@
       },
       {
        "id": "B",
-       "text": "fridge"
+       "text": "sink"
       },
       {
        "id": "C",
-       "text": "sink"
+       "text": "fridge"
       }
      ],
-     "answer": "B",
+     "answer": "C",
      "explanation": "Unit 2: fridge = tủ lạnh (giữ lạnh). oven = lò nướng, sink = bồn rửa."
     },
     {
@@ -1063,14 +1063,14 @@
       },
       {
        "id": "B",
-       "text": "goes"
+       "text": "does"
       },
       {
        "id": "C",
-       "text": "does"
+       "text": "goes"
       }
      ],
-     "answer": "C",
+     "answer": "B",
      "explanation": "Unit 3: do + môn võ / môn cá nhân không dùng bóng (do judo, do yoga)."
     },
     {
@@ -1119,18 +1119,18 @@
      "options": [
       {
        "id": "A",
-       "text": "break"
-      },
-      {
-       "id": "B",
        "text": "tour"
       },
       {
-       "id": "C",
+       "id": "B",
        "text": "way"
+      },
+      {
+       "id": "C",
+       "text": "break"
       }
      ],
-     "answer": "A",
+     "answer": "C",
      "explanation": "Unit 4: city break = kỳ nghỉ ngắn ở thành phố."
     },
     {
@@ -1159,18 +1159,18 @@
      "options": [
       {
        "id": "A",
-       "text": "carbohydrates"
-      },
-      {
-       "id": "B",
        "text": "recipes"
       },
       {
-       "id": "C",
+       "id": "B",
        "text": "souvenirs"
+      },
+      {
+       "id": "C",
+       "text": "carbohydrates"
       }
      ],
-     "answer": "A",
+     "answer": "C",
      "explanation": "Unit 5: carbohydrates = tinh bột (nhóm thực phẩm của gạo, bánh mì, mì)."
     }
    ]
@@ -1198,14 +1198,14 @@
       },
       {
        "id": "B",
-       "text": "works"
+       "text": "working"
       },
       {
        "id": "C",
-       "text": "working"
+       "text": "works"
       }
      ],
-     "answer": "B",
+     "answer": "C",
      "explanation": "Hiện tại đơn, chủ ngữ ngôi 3 số ít (my sister) → động từ thêm -s: works."
     },
     {
@@ -1214,18 +1214,18 @@
      "options": [
       {
        "id": "A",
-       "text": "Do"
+       "text": "Does"
       },
       {
        "id": "B",
-       "text": "Does"
+       "text": "Do"
       },
       {
        "id": "C",
        "text": "Is"
       }
      ],
-     "answer": "B",
+     "answer": "A",
      "explanation": "Câu hỏi hiện tại đơn với he/she/it (your brother) → Does + S + V nguyên mẫu."
     },
     {
@@ -1258,14 +1258,14 @@
       },
       {
        "id": "B",
-       "text": "are having"
+       "text": "has"
       },
       {
        "id": "C",
-       "text": "has"
+       "text": "are having"
       }
      ],
-     "answer": "B",
+     "answer": "C",
      "explanation": "\"now\" → hành động đang diễn ra → hiện tại tiếp diễn: are having."
     },
     {
@@ -1278,14 +1278,14 @@
       },
       {
        "id": "B",
-       "text": "do"
+       "text": "are"
       },
       {
        "id": "C",
-       "text": "are"
+       "text": "do"
       }
      ],
-     "answer": "C",
+     "answer": "B",
      "explanation": "Động từ be với chủ ngữ số nhiều (your parents) → are. Câu hỏi: Where + be + S + from?"
     },
     {
@@ -1314,18 +1314,18 @@
      "options": [
       {
        "id": "A",
-       "text": "Do"
+       "text": "Did"
       },
       {
        "id": "B",
-       "text": "Were"
+       "text": "Do"
       },
       {
        "id": "C",
-       "text": "Did"
+       "text": "Were"
       }
      ],
-     "answer": "C",
+     "answer": "A",
      "explanation": "Câu hỏi quá khứ đơn với động từ thường: Did + S + V nguyên mẫu (enjoy)."
     },
     {
@@ -1334,18 +1334,18 @@
      "options": [
       {
        "id": "A",
-       "text": "any"
+       "text": "some"
       },
       {
        "id": "B",
-       "text": "some"
+       "text": "any"
       },
       {
        "id": "C",
        "text": "many"
       }
      ],
-     "answer": "A",
+     "answer": "B",
      "explanation": "Câu phủ định → any. milk không đếm được nên không dùng many."
     },
     {
@@ -1358,14 +1358,14 @@
       },
       {
        "id": "B",
-       "text": "many"
+       "text": "any"
       },
       {
        "id": "C",
-       "text": "any"
+       "text": "many"
       }
      ],
-     "answer": "B",
+     "answer": "C",
      "explanation": "apples là danh từ đếm được số nhiều → How many."
     },
     {
@@ -1374,18 +1374,18 @@
      "options": [
       {
        "id": "A",
-       "text": "a"
+       "text": "an"
       },
       {
        "id": "B",
-       "text": "an"
+       "text": "a"
       },
       {
        "id": "C",
        "text": "some"
       }
      ],
-     "answer": "B",
+     "answer": "A",
      "explanation": "egg bắt đầu bằng nguyên âm /e/ → an egg."
     }
    ]

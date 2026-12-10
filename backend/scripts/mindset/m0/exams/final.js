@@ -16,7 +16,7 @@
 // taken the test, only append.
 'use strict';
 
-const { mcq, gap, write, passage } = require('../../dsl');
+const { keyAt, mcq, gap, write, passage } = require('../../dsl');
 
 const TFNG = ['TRUE', 'FALSE', 'NOT GIVEN'];
 const PARAS = ['A', 'B', 'C', 'D', 'E'];
@@ -225,7 +225,7 @@ module.exports = {
     // ── VOCABULARY & GRAMMAR ─────────────────────────────────────────
     mcq('Vocabulary: Questions 41–50',
       'Choose the correct word to complete each sentence.',
-      [
+      keyAt([
         ['We took the ____ from London to Oxford. It was cheaper than the train.', ['coach', 'platform', 'car park'], 'A', 'Unit 6: coach = xe khách đường dài (rẻ hơn tàu). platform = sân ga, car park = bãi đỗ xe.'],
         ['The train to Leeds leaves from ____ 4.', ['square', 'platform', 'station'], 'B', 'Unit 6: platform + số = sân ga số mấy.'],
         ['I\'d like to ____ for the job of lifeguard at the pool.', ['apply', 'earn', 'improve'], 'A', 'Unit 7: apply for a job = nộp đơn xin việc. earn money = kiếm tiền.'],
@@ -236,10 +236,10 @@ module.exports = {
         ['Don\'t worry if you ____ a mistake. That\'s how we learn.', ['do', 'make', 'take'], 'B', 'Unit 9: make a mistake (make progress, make a guess); take a test, take a picture.'],
         ['My laptop ____ and I lost all my work, because I didn\'t have a backup.', ['crashed', 'downloaded', 'streamed'], 'A', 'Unit 10: crash = (máy tính) bị sập/treo đột ngột → mất bài vì không có bản sao lưu.'],
         ['The number of students with a smartphone ____ from 60% to 90%.', ['fell', 'rose', 'decreased'], 'B', 'Unit 10: từ 60% lên 90% là tăng → rose (quá khứ của rise). fell / decreased = giảm.'],
-      ], G),
+      ], 'BCAABCCBAC'), G),
     mcq('Grammar: Questions 51–60',
       'Choose the correct answer, A, B or C.',
-      [
+      keyAt([
         ['The underground is ____ than the bus.', ['fast', 'faster', 'more fast'], 'B', 'So sánh hơn tính từ 1 âm tiết: fast → faster + than. Không dùng "more fast".'],
         ['This is ____ building in the city.', ['the tallest', 'the taller', 'tallest'], 'A', 'So sánh nhất (trong cả thành phố) cần "the" + -est: the tallest.'],
         ['The weather today is ____ than yesterday.', ['badder', 'worst', 'worse'], 'C', 'bad là tính từ bất quy tắc: bad → worse → the worst. Có "than" → so sánh hơn: worse.'],
@@ -250,7 +250,7 @@ module.exports = {
         ['It\'s Sunday tomorrow, so I ____ get up early.', ['have to', 'doesn\'t have to', 'don\'t have to'], 'C', 'Chủ nhật → không bắt buộc dậy sớm; chủ ngữ I → don\'t have to.'],
         ['Next summer I ____ visit my cousins in Australia. I bought the tickets yesterday.', ['am going to', 'going to', 'will to'], 'A', 'Kế hoạch đã quyết định (đã mua vé) → am/is/are going to + V. Thiếu "am" là sai.'],
         ['I think robots ____ do most of the housework in the future.', ['are', 'will', 'going'], 'B', 'Dự đoán tương lai với "I think" → will + V nguyên mẫu.'],
-      ], G),
+      ], 'BCACABBCAB'), G),
     gap('Grammar: Questions 61–70',
       'Write the correct form of the word(s) in brackets. Some answers need more than one word.',
       [

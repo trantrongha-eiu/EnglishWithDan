@@ -78,6 +78,18 @@ function Intro({ info, onStart, busy }) {
             </span>
           </div>
         )}
+        {access.staff && (
+          <div className={'mx-access mx-access-staff' + (access.studentsOpen ? '' : ' is-locked')}>
+            <label>🔑 Mã vào thi (giáo viên / admin)</label>
+            <span className="mx-access-hint">
+              {access.studentsOpen
+                ? <>Học sinh đang vào thi bằng mã <b className="mx-access-code">{access.code}</b>. </>
+                : <>🔒 Học sinh đang bị khóa: chưa có mã vào thi. </>}
+              Bạn vào thử không cần mã. Đặt mã / khóa lại ở{' '}
+              <a href="/admin/mindset-exams" target="_blank" rel="noopener noreferrer">trang admin Bài thi Mindset</a>.
+            </span>
+          </div>
+        )}
         <div className="mx-actions">
           <a className="mx-btn" href={courseOf(lesson.code) + '?lesson=' + encodeURIComponent(lesson.code)}><i className="fas fa-arrow-left" /> Về khóa học</a>
           <button type="button" className="mx-btn mx-btn-primary mx-btn-big" disabled={busy || (askCode && key.length < 4)} onClick={go}>

@@ -16,7 +16,7 @@
 // append (same rule as the units).
 'use strict';
 
-const { mcq, gap, write, passage } = require('../../dsl');
+const { keyAt, mcq, gap, write, passage } = require('../../dsl');
 
 const TFNG = ['TRUE', 'FALSE', 'NOT GIVEN'];
 
@@ -160,7 +160,7 @@ module.exports = {
     // ── LISTENING ── Recording 2 ─────────────────────────────────────
     mcq('Listening — Recording 2: Questions 11–15',
       'Choose the correct letter, A, B or C.',
-      [
+      keyAt([
         ['Where is the food festival?', ['in the town square', 'in the old train station', 'in the park'], 'B',
           '"A lot of people think it\'s in the town square or in the park, but it isn\'t. It\'s in the old train station."'],
         ['This year is the festival\'s', ['first year.', 'fifth year.', 'tenth year.'], 'B',
@@ -171,7 +171,7 @@ module.exports = {
           'Khách thích cá và bánh, "but the most popular stall every year is the Thai noodle stall".'],
         ['In this year\'s cooking class, people learn to make', ['bread.', 'dumplings.', 'pizza.'], 'B',
           'Bread là lớp năm ngoái; năm nay đầu bếp người Hàn "is going to show you how to make dumplings".'],
-      ], { ...L, examAudio: 'S2' }),
+      ], 'ABBCC'), { ...L, examAudio: 'S2' }),
     mcq('Listening — Recording 2: Questions 16–20',
       'What can visitors do in each area of the festival? Choose FIVE answers from the list (A–G). There are two letters you do not need.',
       [
@@ -228,7 +228,7 @@ module.exports = {
     // ── VOCABULARY & GRAMMAR ─────────────────────────────────────────
     mcq('Vocabulary: Questions 41–50',
       'Choose the correct word to complete each sentence.',
-      [
+      keyAt([
         ['I usually ____ the bus to school at 7.30.', ['catch', 'go', 'drive'], 'A', 'Unit 1: catch the bus = bắt xe buýt. Không nói "go the bus" hay "drive the bus" (trừ khi là tài xế).'],
         ['On Friday nights I often ____ up late and watch films.', ['get', 'stay', 'wash'], 'B', 'Unit 1: stay up late = thức khuya. get up = thức dậy.'],
         ['We keep the car in the ____ next to the house.', ['attic', 'garage', 'hall'], 'B', 'Unit 2: garage = nhà để xe. attic = gác mái, hall = sảnh/hành lang.'],
@@ -239,10 +239,10 @@ module.exports = {
         ['Two or three days in a big city like Paris is called a city ____.', ['break', 'tour', 'way'], 'A', 'Unit 4: city break = kỳ nghỉ ngắn ở thành phố.'],
         ['____ the onions into small pieces, then fry them.', ['Boil', 'Chop', 'Bake'], 'B', 'Unit 5: chop = thái/băm nhỏ ("into small pieces"). boil = luộc, bake = nướng lò.'],
         ['Rice, bread and pasta are full of ____.', ['carbohydrates', 'recipes', 'souvenirs'], 'A', 'Unit 5: carbohydrates = tinh bột (nhóm thực phẩm của gạo, bánh mì, mì).'],
-      ], G),
+      ], 'CABCBAACBC'), G),
     mcq('Grammar: Questions 51–60',
       'Choose the correct answer, A, B or C.',
-      [
+      keyAt([
         ['My sister ____ in a bank in the city centre.', ['work', 'works', 'working'], 'B', 'Hiện tại đơn, chủ ngữ ngôi 3 số ít (my sister) → động từ thêm -s: works.'],
         ['____ your brother like football?', ['Do', 'Does', 'Is'], 'B', 'Câu hỏi hiện tại đơn với he/she/it (your brother) → Does + S + V nguyên mẫu.'],
         ['I ____ late for school.', ['am never', 'never am', 'never'], 'A', 'Trạng từ tần suất đứng SAU động từ "be": I am never late. (Đứng trước động từ thường: I never walk.)'],
@@ -253,7 +253,7 @@ module.exports = {
         ['There isn\'t ____ milk in the fridge.', ['any', 'some', 'many'], 'A', 'Câu phủ định → any. milk không đếm được nên không dùng many.'],
         ['How ____ apples do we need for the cake?', ['much', 'many', 'any'], 'B', 'apples là danh từ đếm được số nhiều → How many.'],
         ['I\'d like ____ egg and some toast, please.', ['a', 'an', 'some'], 'B', 'egg bắt đầu bằng nguyên âm /e/ → an egg.'],
-      ], G),
+      ], 'CAACBBABCA'), G),
     gap('Grammar: Questions 61–70',
       'Write the correct form of the verb in brackets. Some answers need more than one word.',
       [

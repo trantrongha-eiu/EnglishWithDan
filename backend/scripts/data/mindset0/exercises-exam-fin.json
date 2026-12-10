@@ -885,18 +885,18 @@
      "options": [
       {
        "id": "A",
-       "text": "coach"
+       "text": "platform"
       },
       {
        "id": "B",
-       "text": "platform"
+       "text": "coach"
       },
       {
        "id": "C",
        "text": "car park"
       }
      ],
-     "answer": "A",
+     "answer": "B",
      "explanation": "Unit 6: coach = xe khách đường dài (rẻ hơn tàu). platform = sân ga, car park = bãi đỗ xe."
     },
     {
@@ -909,14 +909,14 @@
       },
       {
        "id": "B",
-       "text": "platform"
+       "text": "station"
       },
       {
        "id": "C",
-       "text": "station"
+       "text": "platform"
       }
      ],
-     "answer": "B",
+     "answer": "C",
      "explanation": "Unit 6: platform + số = sân ga số mấy."
     },
     {
@@ -945,18 +945,18 @@
      "options": [
       {
        "id": "A",
-       "text": "lifeguard"
+       "text": "receptionist"
       },
       {
        "id": "B",
-       "text": "cleaner"
+       "text": "lifeguard"
       },
       {
        "id": "C",
-       "text": "receptionist"
+       "text": "cleaner"
       }
      ],
-     "answer": "C",
+     "answer": "A",
      "explanation": "Unit 7: receptionist = lễ tân (nghe điện thoại, giúp khách)."
     },
     {
@@ -965,18 +965,18 @@
      "options": [
       {
        "id": "A",
-       "text": "air"
+       "text": "sleep"
       },
       {
        "id": "B",
-       "text": "sleep"
+       "text": "air"
       },
       {
        "id": "C",
        "text": "diet"
       }
      ],
-     "answer": "A",
+     "answer": "B",
      "explanation": "Unit 8: fresh air = không khí trong lành. get enough sleep, healthy diet là cụm khác."
     },
     {
@@ -989,14 +989,14 @@
       },
       {
        "id": "B",
-       "text": "trainer"
+       "text": "assistant"
       },
       {
        "id": "C",
-       "text": "assistant"
+       "text": "trainer"
       }
      ],
-     "answer": "B",
+     "answer": "C",
      "explanation": "Unit 8: personal trainer = huấn luyện viên cá nhân. careers advisor = người tư vấn nghề nghiệp."
     },
     {
@@ -1005,18 +1005,18 @@
      "options": [
       {
        "id": "A",
-       "text": "hold"
-      },
-      {
-       "id": "B",
        "text": "make"
       },
       {
-       "id": "C",
+       "id": "B",
        "text": "take"
+      },
+      {
+       "id": "C",
+       "text": "hold"
       }
      ],
-     "answer": "A",
+     "answer": "C",
      "explanation": "Unit 9: hold a conversation = duy trì một cuộc hội thoại."
     },
     {
@@ -1069,14 +1069,14 @@
       },
       {
        "id": "B",
-       "text": "rose"
+       "text": "decreased"
       },
       {
        "id": "C",
-       "text": "decreased"
+       "text": "rose"
       }
      ],
-     "answer": "B",
+     "answer": "C",
      "explanation": "Unit 10: từ 60% lên 90% là tăng → rose (quá khứ của rise). fell / decreased = giảm."
     }
    ]
@@ -1120,18 +1120,18 @@
      "options": [
       {
        "id": "A",
-       "text": "the tallest"
-      },
-      {
-       "id": "B",
        "text": "the taller"
       },
       {
-       "id": "C",
+       "id": "B",
        "text": "tallest"
+      },
+      {
+       "id": "C",
+       "text": "the tallest"
       }
      ],
-     "answer": "A",
+     "answer": "C",
      "explanation": "So sánh nhất (trong cả thành phố) cần \"the\" + -est: the tallest."
     },
     {
@@ -1140,18 +1140,18 @@
      "options": [
       {
        "id": "A",
-       "text": "badder"
+       "text": "worse"
       },
       {
        "id": "B",
-       "text": "worst"
+       "text": "badder"
       },
       {
        "id": "C",
-       "text": "worse"
+       "text": "worst"
       }
      ],
-     "answer": "C",
+     "answer": "A",
      "explanation": "bad là tính từ bất quy tắc: bad → worse → the worst. Có \"than\" → so sánh hơn: worse."
     },
     {
@@ -1160,18 +1160,18 @@
      "options": [
       {
        "id": "A",
-       "text": "couldn't"
-      },
-      {
-       "id": "B",
        "text": "can't"
       },
       {
-       "id": "C",
+       "id": "B",
        "text": "don't"
+      },
+      {
+       "id": "C",
+       "text": "couldn't"
       }
      ],
-     "answer": "A",
+     "answer": "C",
      "explanation": "\"When I was five\" → quá khứ → couldn't (không thể, trong quá khứ)."
     },
     {
@@ -1180,18 +1180,18 @@
      "options": [
       {
        "id": "A",
-       "text": "could"
+       "text": "can"
       },
       {
        "id": "B",
-       "text": "can"
+       "text": "could"
       },
       {
        "id": "C",
        "text": "am"
       }
      ],
-     "answer": "B",
+     "answer": "A",
      "explanation": "Khả năng ở hiện tại (\"now\") → can + V nguyên mẫu."
     },
     {
@@ -1200,18 +1200,18 @@
      "options": [
       {
        "id": "A",
-       "text": "should"
+       "text": "shouldn't"
       },
       {
        "id": "B",
-       "text": "shouldn't"
+       "text": "should"
       },
       {
        "id": "C",
        "text": "don't have to"
       }
      ],
-     "answer": "A",
+     "answer": "B",
      "explanation": "Lời khuyên hợp lý cho người mệt: should go to bed earlier."
     },
     {

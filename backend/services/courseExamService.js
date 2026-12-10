@@ -132,9 +132,17 @@ async function info(userId, code, { staff = false } = {}) {
     lesson: lessonHead(lesson, courseCode),
     exam: { ...publicExam(lesson), questionCounts: counts },
     sessions: sessions.map(sessionSummary),
-    // never the code itself — only whether one is needed / set
-    access: { needCode: !staff, open: staff || !!(await accessCodeOf(code)) },
+    access: await accessView(code, staff),
   };
+}
+
+// Students never get the code itself — only whether one is needed / set.
+// Staff (who start without one) see the current code, so a teacher trying
+// the test can tell whether the class's sitting is open.
+async function accessView(lessonCode, staff) {
+  const current = await accessCodeOf(lessonCode);
+  if (!staff) return { needCode: true, open: !!current };
+  return { needCode: false, open: true, staff: true, code: current, studentsOpen: !!current };
 }
 
 async function start(userId, code, { accessCode = '', staff = false } = {}) {

@@ -264,7 +264,24 @@ function html(text) {
   }).join('\n\n');
 }
 
+// Exam MCQ sets: move each item's right option to the letter in `at` (one
+// letter per item); the other options keep their order. Keeps a set's key
+// balanced and without a pattern (A/B/A/B…, no C at all). Items are
+// [prompt, options, answerLetter, why] as for mcq(). Explanations of these
+// sets must never name a letter.
+function keyAt(items, at) {
+  if (at.length !== items.length) throw new Error('keyAt(): ' + at.length + ' letters for ' + items.length + ' items');
+  return items.map(([prompt, opts, ans, why], i) => {
+    const from = ans.charCodeAt(0) - 65;
+    const to = at.charCodeAt(i) - 65;
+    if (!opts[from] || to < 0 || to >= opts.length) throw new Error('keyAt(): bad letter for ' + prompt);
+    const o = opts.filter((_, k) => k !== from);
+    o.splice(to, 0, opts[from]);
+    return [prompt, o, at[i], why];
+  });
+}
+
 module.exports = {
-  mcq, gap, match, order, cat, fix, write, speak, passage, picture, card, mark,
+  keyAt, mcq, gap, match, order, cat, fix, write, speak, passage, picture, card, mark,
   qMcq, qMulti, qTF, qTFNG, qYNNG, qMatch, qHeadings, qSummary, qEndings, qNote, qTable, qFill, lx, html,
 };
