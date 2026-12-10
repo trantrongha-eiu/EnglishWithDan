@@ -7,6 +7,7 @@ import { bindDict, luluSay, openUpgrade, siteToast } from '../utils/shell';
 import { PASS_RATIO, fmtTime, diffSentence } from '../utils/dictation';
 import { LULU_MAX, MISTAKE_TYPES, analyzeMistakes, linkingGuide, luluDrillMask, luluHintWord, tallyMistakes } from '../utils/dictationInsights';
 import Modal from '../components/Modal';
+import { attachAudioRecovery } from '../utils/audioRecovery';
 
 // Homework counts a dictation once this share of its sentences were typed
 // right (resourceCompletionService PRACTICE_PASS_PERCENT).
@@ -317,6 +318,8 @@ function Practice({ lesson, onBack, reportConfig }) {
     audio.playbackRate = live.current.prefs.speed;
     audio.play().then(() => setPlaying(true)).catch(() => {
       setPlaying(false);
+      // a broken link being reloaded (utils/audioRecovery.js) isn't a failure yet
+      if (live.current.recovery?.busy()) return;
       if (!silent) siteToast('Không phát được audio — thử lại hoặc tải lại trang.', 'error');
     });
   }, []);
@@ -343,6 +346,19 @@ function Practice({ lesson, onBack, reportConfig }) {
     if (!sentences.length) return undefined;
     audio.src = sentences[0].audioUrl;
     audio.playbackRate = l.prefs.speed;
+    // A section's audio link expires after 1h (a long dictation outlives
+    // it) and streams can drop: reload from a fresh link at the same spot
+    // (utils/audioRecovery.js) before calling it an error.
+    const recovery = attachAudioRecovery(audio, {
+      onNewUrl: (oldUrl, newUrl) => sentences.forEach((s) => { if (s.audioUrl === oldUrl) s.audioUrl = newUrl; }),
+      onGiveUp: () => {
+        setPlaying(false);
+        siteToast('Lỗi tải audio — tải lại trang để nghe tiếp.', 'error');
+      },
+    });
+    l.recovery = recovery;
+    // The whole-section player: its src stays React's, so no URL swap here.
+    const fullRecovery = fullAudio ? attachAudioRecovery(fullAudio) : null;
     let frame = 0;
     const current = () => sentences[l.index];
     // atEnd: the clip played to its end (🔁 may replay it), not a pause
@@ -354,6 +370,7 @@ function Practice({ lesson, onBack, reportConfig }) {
     };
     const onError = () => {
       setPlaying(false);
+      if (recovery.busy()) return;
       siteToast('Lỗi tải audio của bài này — vui lòng liên hệ giáo viên.', 'error');
     };
     const onTime = () => {
@@ -379,6 +396,9 @@ function Practice({ lesson, onBack, reportConfig }) {
     audio.addEventListener('play', onPlay);
     audio.addEventListener('ended', onEnded);
     return () => {
+      recovery.detach();
+      fullRecovery?.detach();
+      l.recovery = null;
       cancelAnimationFrame(frame);
       clearTimeout(l.autoNext);
       clearTimeout(l.loopTimer);

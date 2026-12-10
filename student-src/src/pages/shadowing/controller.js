@@ -193,6 +193,29 @@ export function createShadowing({ lesson, onModeChange }) {
   let pollTimer = null;
   let lastPollT = null;
   let isPlaying = false;
+  // Video stuck "loading" mid-play (dropped stream, flaky Wi-Fi) — reported
+  // for Listening as "audio đang nghe thì bị đứng im" (2026-12-10). After
+  // STUCK_MS of buffering, seek to the same spot so YouTube refetches;
+  // a few tries per 2 minutes, then leave it be.
+  const STUCK_MS = 8000;
+  let bufTimer = null;
+  let bufTries = [];
+  function watchBuffering(state, p) {
+    clearTimeout(bufTimer);
+    bufTimer = null;
+    if (state !== window.YT.PlayerState.BUFFERING) return;
+    bufTimer = setTimeout(() => {
+      bufTimer = null;
+      if (!attached || p !== player || p.getPlayerState?.() !== window.YT.PlayerState.BUFFERING) return;
+      const now = Date.now();
+      bufTries = bufTries.filter((t) => now - t < 120000);
+      if (bufTries.length >= 3) return;
+      bufTries.push(now);
+      const t = p.getCurrentTime?.() || 0;
+      console.warn('[shadowing] video stuck buffering — reloading at', Math.round(t), 's');
+      try { p.seekTo(t, true); p.playVideo(); } catch { /* player gone */ }
+    }, STUCK_MS);
+  }
 
   const ready = async () => {
     const p = await playerReady.catch(() => null);
@@ -269,6 +292,7 @@ export function createShadowing({ lesson, onModeChange }) {
   }
 
   function onPlayerState(e) {
+    watchBuffering(e.data, player);
     isPlaying = e.data === window.YT.PlayerState.PLAYING;
     set({ playing: isPlaying, paused: !isPlaying });
     if (isPlaying) startPoll(); else stopPoll();
@@ -913,6 +937,8 @@ export function createShadowing({ lesson, onModeChange }) {
       window.removeEventListener('pagehide', save);
       document.removeEventListener('visibilitychange', onHidden);
       stopPoll();
+      clearTimeout(bufTimer);
+      bufTimer = null;
       stopAt = null;
       isPlaying = false;
       myAudio?.pause();
