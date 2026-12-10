@@ -24,6 +24,14 @@
 .mx-plan-i span{font-size:12.5px;color:var(--text3)}
 .mx-plan-ic{font-size:24px}
 .mx-rules{margin:12px 0 0;padding-left:4px;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--text2);line-height:1.5}
+/* 🔑 access code (a new sitting needs the teacher's code) */
+.mx-access{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--brand,#e53935);background:var(--surface,#fff)}
+.mx-access.is-locked{border-color:var(--border,#e5e7eb)}
+.mx-access label{font-weight:800;font-size:14px;color:var(--text)}
+.mx-access-input{width:190px;max-width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text);font:inherit;font-size:18px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+.mx-access-input:focus{outline:none;border-color:var(--brand,#e53935)}
+.mx-access-input::placeholder{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none}
+.mx-access-hint{font-size:12.5px;color:var(--text3);flex-basis:100%}
 .mx-table{width:100%;border-collapse:collapse;font-size:13.5px}
 .mx-table th,.mx-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border,#e5e7eb)}
 .mx-table th{font-size:12px;color:var(--text3);font-weight:700}

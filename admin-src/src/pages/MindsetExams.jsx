@@ -19,6 +19,9 @@ import ReviewGradeModal from './submissionReviews/ReviewGradeModal';
 // delete it (admin). The Writing part is graded right here with the usual
 // "Chấm bài khóa học" form (ReviewGradeModal). "Xem đề + đáp án" shows the
 // test itself with the key and the recordings' transcripts.
+// 🔑 Mã vào thi: a test stays locked until a teacher sets a code here;
+// students type it to START (resuming a running sitting never asks).
+// "Khóa lại" clears it — e.g. once a class has finished.
 
 const PAGE_SIZE = 50;
 const STATUS_TABS = [
@@ -205,6 +208,56 @@ function downloadCsv(rows, exam) {
   URL.revokeObjectURL(url);
 }
 
+// 🔑 The selected test's access code: random / typed / lock.
+function AccessPanel({ exam, onChanged }) {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const code = exam.accessCode || '';
+  const save = async (body, msg) => {
+    setBusy(true);
+    try {
+      const r = await apiFetch(`/admin/course-exams/${encodeURIComponent(exam.code)}/access`, { method: 'PUT', body: JSON.stringify(body) });
+      toast(msg(r.accessCode));
+      setTyped('');
+      onChanged();
+    } catch (e) { toast(e.message, 'error'); } finally { setBusy(false); }
+  };
+  const copy = () => {
+    try { navigator.clipboard.writeText(code).then(() => toast('Đã copy mã')); } catch { /* old browser */ }
+  };
+  return (
+    <div className="card" style={{ padding: 14, marginBottom: 12, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', borderLeft: `4px solid ${code ? 'var(--green, #059669)' : 'var(--red, #dc2626)'}` }}>
+      <div style={{ minWidth: 200 }}>
+        <div className="muted" style={{ fontSize: 12, fontWeight: 700 }}>🔑 Mã vào thi — {exam.title}</div>
+        {code ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span data-testid="exam-access-code" style={{ fontSize: 26, fontWeight: 900, letterSpacing: 4, fontFamily: 'ui-monospace, monospace' }}>{code}</span>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={copy} title="Copy mã">📋</button>
+          </div>
+        ) : (
+          <div style={{ fontWeight: 800, color: 'var(--red, #dc2626)' }}>🔒 Đang khóa: học sinh chưa vào thi được</div>
+        )}
+        <div className="muted" style={{ fontSize: 12 }}>
+          {code ? 'Học sinh nhập mã này để bắt đầu. Lượt đang làm dở không cần nhập lại.' : 'Đặt mã khi bắt đầu giờ thi, rồi đọc hoặc ghi mã lên bảng cho lớp.'}
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginLeft: 'auto' }}>
+        <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => save({ random: true }, (c) => `Mã mới: ${c}`)}>🎲 {code ? 'Đổi mã ngẫu nhiên' : 'Mở thi (tạo mã)'}</button>
+        <input className="form-input" style={{ width: 130, textTransform: 'uppercase' }} placeholder="Tự đặt mã…" maxLength={12} value={typed}
+          onChange={(e) => setTyped(e.target.value.replace(/[^a-z0-9]/gi, '').toUpperCase())} aria-label="Tự đặt mã vào thi" />
+        <button type="button" className="btn btn-ghost btn-sm" disabled={busy || typed.length < 4} onClick={() => save({ code: typed }, (c) => `Đã đặt mã ${c}`)}>Đặt mã</button>
+        {code && (
+          <button type="button" className="btn btn-danger btn-sm" disabled={busy}
+            onClick={() => confirm('Khóa bài thi? Học sinh sẽ không bắt đầu lượt mới được nữa (lượt đang làm dở vẫn làm tiếp và nộp bình thường).',
+              () => save({ code: '' }, () => 'Đã khóa bài thi'))}>🔒 Khóa lại</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function MindsetExams() {
   const toast = useToast();
   const confirm = useConfirm();
@@ -249,7 +302,7 @@ export default function MindsetExams() {
 
   const act = async (key, fn, okMsg) => {
     setBusy(key);
-    try { await fn(); toast.success(okMsg); refresh(); } catch (e) { toast.error(e.message); } finally { setBusy(''); }
+    try { await fn(); toast(okMsg); refresh(); } catch (e) { toast(e.message, 'error'); } finally { setBusy(''); }
   };
   const extend = (r) => {
     const v = window.prompt(`Gia hạn cho ${r.studentName} thêm bao nhiêu phút?`, '10');
@@ -291,6 +344,7 @@ export default function MindsetExams() {
                 {e.running > 0 && <span className="badge badge-yellow">{e.running} đang làm</span>}
                 {e.avgPercent != null && <span className={'badge ' + tone(e.avgPercent)}>TB {e.avgPercent}%</span>}
                 {e.writingPending > 0 && <span className="badge badge-red">✍️ {e.writingPending} chờ chấm</span>}
+                {e.accessCode ? <span className="badge badge-green">🔑 {e.accessCode}</span> : <span className="badge badge-gray">🔒 Đang khóa</span>}
               </div>
             </button>
           ))}
@@ -299,6 +353,7 @@ export default function MindsetExams() {
 
       {exam && (
         <>
+          <AccessPanel exam={exam} onChanged={reloadList} />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
             <select className="form-input" style={{ width: 220 }} value={classId} onChange={(e) => setParam('class', e.target.value)} aria-label="Lớp">
               <option value="">Tất cả học sinh</option>

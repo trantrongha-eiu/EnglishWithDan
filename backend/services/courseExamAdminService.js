@@ -15,6 +15,8 @@
 //   forceSubmit    hand in a running sitting now (its autosaved answers)
 //   extend         give a running sitting more minutes
 //   remove         delete a sitting (its WT1Submissions stay in history)
+//   setAccess      🔑 the test's access code (CourseExamAccess): set one
+//                  (typed or random) to open the test, clear it to lock it
 //
 // The Writing part is graded in the usual queue (admin "Chấm bài khóa học"
 // — teacherReviewService); rows here link there.
@@ -23,6 +25,7 @@ const WT1Lesson = require('../models/WT1Lesson');
 const WT1Module = require('../models/WT1Module');
 const WT1Submission = require('../models/WT1Submission');
 const CourseExamSession = require('../models/CourseExamSession');
+const CourseExamAccess = require('../models/CourseExamAccess');
 const ClassGroup = require('../models/ClassGroup');
 const ClassEnrollment = require('../models/ClassEnrollment');
 const User = require('../models/User');
@@ -66,6 +69,8 @@ async function listExams() {
     { $group: { _id: '$lessonCode', n: { $sum: 1 } } },
   ]) : [];
   const pendBy = new Map(pending.map((p) => [p._id, p.n]));
+  const access = await CourseExamAccess.find({ lessonCode: { $in: codes } }).select('lessonCode code updatedAt').lean();
+  const accBy = new Map(access.map((a) => [a.lessonCode, a]));
   return {
     exams: lessons.map((l) => {
       const st = statBy.get(l.code) || {};
@@ -78,9 +83,33 @@ async function listExams() {
         students: (st.students || []).length,
         avgPercent: st.avg == null ? null : Math.round(st.avg),
         writingPending: pendBy.get(l.code) || 0,
+        accessCode: (accBy.get(l.code) || {}).code || '',
+        accessUpdatedAt: (accBy.get(l.code) || {}).updatedAt || null,
       };
     }).sort((a, b) => a.courseCode.localeCompare(b.courseCode) || a.order - b.order),
   };
+}
+
+// No 0/O/1/I/L — read aloud or written on the board without mix-ups.
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function randomCode(n = 6) {
+  const bytes = require('crypto').randomBytes(n);
+  return Array.from(bytes, (b) => CODE_ABC[b % CODE_ABC.length]).join('');
+}
+
+// body: { code: 'ABC123' } sets it, { random: true } makes one, { code: '' } locks.
+async function setAccess(lessonCode, body = {}, user = null) {
+  const lesson = await WT1Lesson.findOne({ code: String(lessonCode || ''), exam: { $exists: true, $ne: null } }).select('code').lean();
+  if (!lesson) throw new NotFoundError('Không tìm thấy bài thi');
+  let code = body.random ? randomCode() : exam.normCode(body.code);
+  if (code && !/^[A-Z0-9]{4,12}$/.test(code)) throw new ValidationError('Mã vào thi gồm 4–12 chữ cái hoặc chữ số, không dấu');
+  if (!code) code = '';
+  const doc = await CourseExamAccess.findOneAndUpdate(
+    { lessonCode: lesson.code },
+    { $set: { code, updatedBy: (user && user._id) || null } },
+    { upsert: true, returnDocument: 'after' },
+  ).lean();
+  return { lessonCode: lesson.code, accessCode: doc.code, accessUpdatedAt: doc.updatedAt };
 }
 
 async function classStudentIds(classId) {
@@ -243,4 +272,4 @@ async function classes(user) {
   return { classes: rows.map((c) => ({ id: String(c._id), name: c.name })) };
 }
 
-module.exports = { listExams, listSessions, detail, preview, forceSubmit, extend, remove, classes };
+module.exports = { listExams, listSessions, detail, preview, forceSubmit, extend, remove, classes, setAccess };

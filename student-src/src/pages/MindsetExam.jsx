@@ -8,7 +8,8 @@ import Result from './mindsetExam/Result';
 
 // 📝 Mindset midterm / final test — /app/mindset-exam?lesson=M0-MID-L1
 // (backend services/courseExamService.js, content scripts/mindset/<m>/exams).
-//   intro   parts, minutes, rules, past sittings → "Bắt đầu"
+//   intro   parts, minutes, rules, past sittings → "Bắt đầu" (a NEW sitting
+//           needs the teacher's 🔑 access code — info.access.needCode)
 //   run     ONE clock for the whole test (the server's endsAt), parts as
 //           tabs, answers autosaved (server every 15 s + this browser), the
 //           recordings limited to N plays, auto hand-in at 0:00
@@ -35,7 +36,11 @@ function clock(sec) {
 
 function Intro({ info, onStart, busy }) {
   const { exam, sessions, lesson } = info;
+  const access = info.access || {};
   const active = sessions.find((s) => s.status === 'active');
+  const [key, setKey] = useState('');
+  const askCode = !active && !!access.needCode;
+  const go = () => onStart(askCode ? key : '');
   const done = sessions.filter((s) => s.status === 'submitted');
   const q = exam.questionCounts || {};
   const range = exam.units && exam.units.length ? `Unit ${exam.units[0]}–${exam.units[1]}` : '';
@@ -60,9 +65,20 @@ function Intro({ info, onStart, busy }) {
           <li>🔀 Bạn làm các phần theo thứ tự nào cũng được. Nên làm Listening trước.</li>
           <li>✍️ Writing do giáo viên chấm. Kết quả các phần còn lại có ngay sau khi nộp.</li>
         </ul>
+        {askCode && (
+          <div className={'mx-access' + (access.open ? '' : ' is-locked')}>
+            <label htmlFor="mx-access-code">🔑 Mã vào thi</label>
+            <input id="mx-access-code" className="mx-access-input" value={key} maxLength={12} autoComplete="off" spellCheck={false}
+              placeholder="Nhập mã giáo viên đưa" onChange={(e) => setKey(e.target.value.replace(/[^a-z0-9]/gi, '').toUpperCase())}
+              onKeyDown={(e) => { if (e.key === 'Enter' && key.length >= 4 && !busy) go(); }} />
+            <span className="mx-access-hint">
+              {access.open ? 'Giáo viên sẽ đọc hoặc ghi mã lên bảng khi bắt đầu giờ thi.' : '🔒 Bài thi chưa mở. Chờ giáo viên cho mã vào thi.'}
+            </span>
+          </div>
+        )}
         <div className="mx-actions">
           <a className="mx-btn" href={courseOf(lesson.code) + '?lesson=' + encodeURIComponent(lesson.code)}><i className="fas fa-arrow-left" /> Về khóa học</a>
-          <button type="button" className="mx-btn mx-btn-primary mx-btn-big" disabled={busy} onClick={onStart}>
+          <button type="button" className="mx-btn mx-btn-primary mx-btn-big" disabled={busy || (askCode && key.length < 4)} onClick={go}>
             {busy ? <i className="fas fa-spinner fa-spin" /> : <i className="fas fa-play" />}{' '}
             {active ? `Làm tiếp (hết giờ lúc ${new Date(active.endsAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })})` : done.length ? 'Thi lại' : 'Bắt đầu làm bài'}
           </button>
@@ -311,9 +327,9 @@ export default function MindsetExam() {
     return () => { alive = false; };
   }, [code, sessionId]);
 
-  const start = () => {
+  const start = (accessCode) => {
     setView((v) => ({ ...v, busy: true }));
-    apiFetch(`/wt1/exam/${encodeURIComponent(code)}/start`, post({}))
+    apiFetch(`/wt1/exam/${encodeURIComponent(code)}/start`, post({ accessCode: accessCode || '' }))
       .then((d) => {
         if (d.expired) { siteToast('Lượt thi trước đã hết giờ và được nộp tự động.', 'info'); setParams({ lesson: code, session: d.sessionId }); return; }
         setView({ kind: 'run', for: here, data: { ...d, offset: new Date(d.session.now).getTime() - Date.now() } });

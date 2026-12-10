@@ -16,6 +16,11 @@
 //   result  → the score sheet + per-question review (answer, key, why) +
 //             the recordings' transcripts — only once submitted
 //
+// 🔑 Access code (CourseExamAccess, set on /admin/mindset-exams): a test is
+// locked until a teacher sets a code; starting a NEW sitting needs it
+// (case / spaces ignored). Resuming a running sitting never does. Staff
+// (teacher / admin) start without one, to try the test.
+//
 // The exam's exercises are never graded by /wt1/check or /submit-writing
 // (wt1.controller refuses examPart exercises) — those return the key.
 const WT1Lesson = require('../models/WT1Lesson');
@@ -23,6 +28,7 @@ const WT1Module = require('../models/WT1Module');
 const WT1Exercise = require('../models/WT1Exercise');
 const WT1Submission = require('../models/WT1Submission');
 const CourseExamSession = require('../models/CourseExamSession');
+const CourseExamAccess = require('../models/CourseExamAccess');
 const wt1 = require('./wt1Service');
 const grading = require('./wt1GradingService');
 const { NotFoundError, ValidationError, AuthorizationError } = require('../errors/AppError');
@@ -98,7 +104,22 @@ function cleanPlays(raw, lesson) {
   return out;
 }
 
-async function info(userId, code) {
+const normCode = (v) => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, '');
+
+async function accessCodeOf(lessonCode) {
+  const a = await CourseExamAccess.findOne({ lessonCode }).select('code').lean();
+  return normCode(a && a.code);
+}
+
+// Throws unless this new sitting may begin.
+async function checkAccess(lessonCode, given, staff) {
+  if (staff) return;
+  const want = await accessCodeOf(lessonCode);
+  if (!want) throw Object.assign(new AuthorizationError('Bài thi chưa mở. Chờ giáo viên cho mã vào thi rồi thử lại.'), { code: 'EXAM_LOCKED' });
+  if (normCode(given) !== want) throw Object.assign(new AuthorizationError('Mã vào thi không đúng. Kiểm tra lại mã giáo viên đưa.'), { code: 'EXAM_CODE_WRONG' });
+}
+
+async function info(userId, code, { staff = false } = {}) {
   const { lesson, courseCode, exercises } = await loadExam(code);
   const sessions = await CourseExamSession.find({ userId, lessonCode: code })
     .sort({ createdAt: -1 }).limit(HISTORY_LIMIT).lean();
@@ -111,10 +132,12 @@ async function info(userId, code) {
     lesson: lessonHead(lesson, courseCode),
     exam: { ...publicExam(lesson), questionCounts: counts },
     sessions: sessions.map(sessionSummary),
+    // never the code itself — only whether one is needed / set
+    access: { needCode: !staff, open: staff || !!(await accessCodeOf(code)) },
   };
 }
 
-async function start(userId, code) {
+async function start(userId, code, { accessCode = '', staff = false } = {}) {
   const { lesson, courseCode, exercises } = await loadExam(code);
   let session = await CourseExamSession.findOne({ userId, lessonCode: code, status: 'active' });
   // A sitting left open past its time (tab closed) is handed in with what
@@ -124,6 +147,7 @@ async function start(userId, code) {
     return { expired: true, sessionId: done.session.id };
   }
   if (!session) {
+    await checkAccess(code, accessCode, staff);
     const last = await CourseExamSession.findOne({ userId, lessonCode: code }).sort({ attempt: -1 }).select('attempt').lean();
     const now = new Date();
     try {
@@ -321,4 +345,4 @@ function reviewExercises(exercises, answers = {}, writing = [], subById = new Ma
   });
 }
 
-module.exports = { GRACE_MS, info, start, save, submit, result, publicExam, loadExam, reviewExercises, writingView, sessionSummary };
+module.exports = { GRACE_MS, normCode, info, start, save, submit, result, publicExam, loadExam, reviewExercises, writingView, sessionSummary };

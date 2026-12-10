@@ -34,6 +34,8 @@ router.get('/course-exams/sessions/:id', auth, teacherOnly, wrap((req) => svc.de
 router.post('/course-exams/sessions/:id/submit', auth, teacherOnly, wrap((req) => svc.forceSubmit(req.params.id)));
 // POST /api/admin/course-exams/sessions/:id/extend { minutes }
 router.post('/course-exams/sessions/:id/extend', auth, teacherOnly, wrap((req) => svc.extend(req.params.id, (req.body || {}).minutes)));
+// PUT /api/admin/course-exams/:code/access { code } | { random: true } | { code: '' } (= lock)
+router.put('/course-exams/:code/access', auth, teacherOnly, wrap((req) => svc.setAccess(req.params.code, req.body || {}, req.user)));
 // DELETE /api/admin/course-exams/sessions/:id
 router.delete('/course-exams/sessions/:id', auth, adminOnly, wrap((req) => svc.remove(req.params.id)));
 

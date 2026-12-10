@@ -12,7 +12,9 @@
  * GEMINI_API_KEY is blanked, so the Writing gets no AI grade (it waits for
  * the teacher either way).
  *
- * Covers: the course card between Unit 5 and Unit 6 → intro → start → the
+ * Covers: the course card between Unit 5 and Unit 6 → intro (🔑 locked:
+ * Start disabled until a code is typed, wrong code refused, the teacher's
+ * code works) → start → the
  * play limit survives leaving the Listening tab → answers survive a reload
  * ("Làm tiếp") → every question answered from the key → submit → 100% on the
  * auto-graded parts, Writing "chờ giáo viên chấm" → admin sees the sitting,
@@ -200,8 +202,19 @@ test('student: start → plays survive a tab switch → reload resumes → all f
   await expect(page.locator('.mx-hero h1')).toContainText('Midterm Test (Unit 1–5)');
   await expect(page.locator('.mx-plan-i')).toHaveCount(4);
   await expect(page.locator('.mx-plan')).toContainText('30 câu');
+  // 🔑 locked until the teacher sets a code; Start needs one typed
+  const startBtn = page.getByRole('button', { name: /Bắt đầu làm bài/ });
+  await expect(page.locator('.mx-access')).toContainText('Bài thi chưa mở');
+  await expect(startBtn).toBeDisabled();
+  await breq('mongoose').model('CourseExamAccess').create({ lessonCode: CODE, code: 'LOP7A' });
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mx-intro.png'), fullPage: true });
-  await page.getByRole('button', { name: /Bắt đầu làm bài/ }).click();
+  await page.locator('#mx-access-code').fill('wrong9');
+  await expect(page.locator('#mx-access-code')).toHaveValue('WRONG9');
+  await startBtn.click();
+  await expect(page.getByText(/Mã vào thi không đúng/)).toBeVisible();
+  await expect(page.locator('.mx-timer')).toHaveCount(0);
+  await page.locator('#mx-access-code').fill('lop7a');
+  await startBtn.click();
 
   // runner
   await expect(page.locator('.mx-timer')).toHaveText(/1:(19:5\d|20:00)/);
@@ -323,5 +336,35 @@ test('admin: the sitting is listed with its scores; Xem bài, đề + đáp án,
   await expect(pv).toContainText('đề + đáp án');
   await pv.locator('summary').first().click();
   await expect(pv).toContainText('Dawson');
+  expect(errors).toEqual([]);
+});
+
+test('admin: 🔑 access code panel — shows the code, random / typed code, lock again', async ({ page }) => {
+  const errors = await wire(page, admin);
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await page.goto(`/admin/mindset-exams?lesson=${CODE}`);
+
+  const shown = page.getByTestId('exam-access-code');
+  await expect(shown).toHaveText('LOP7A', { timeout: 20000 });
+  await expect(page.locator('button.card').filter({ hasText: 'Midterm Test' })).toContainText('🔑 LOP7A');
+  // the final has no code yet
+  await expect(page.locator('button.card').filter({ hasText: 'Final Test' })).toContainText('🔒 Đang khóa');
+
+  await page.getByRole('button', { name: /Đổi mã ngẫu nhiên/ }).click();
+  await expect(shown).not.toHaveText('LOP7A');
+  await expect(shown).toHaveText(/^[A-Z2-9]{6}$/);
+  await expect(page.locator('.toast-msg').filter({ hasText: 'Mã mới' })).toBeVisible();
+
+  await page.getByLabel('Tự đặt mã vào thi').fill('ca-chieu 2');
+  await expect(page.getByLabel('Tự đặt mã vào thi')).toHaveValue('CACHIEU2');
+  await page.getByRole('button', { name: 'Đặt mã', exact: true }).click();
+  await expect(shown).toHaveText('CACHIEU2');
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mx-admin-access.png'), fullPage: true });
+
+  await page.getByRole('button', { name: /Khóa lại/ }).click();
+  await page.locator('.modal').getByRole('button', { name: 'Xác nhận' }).click();
+  await expect(page.getByText('Đang khóa: học sinh chưa vào thi được')).toBeVisible();
+  const doc = await breq('mongoose').model('CourseExamAccess').findOne({ lessonCode: CODE }).lean();
+  expect(doc.code).toBe('');
   expect(errors).toEqual([]);
 });

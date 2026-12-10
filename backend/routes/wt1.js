@@ -76,7 +76,16 @@ const examDailyVocab = async (req, res, next) => {
   return dailyVocab(req, res, next);
 };
 router.get('/exam/:code',                    auth, premiumOnly, examCtrl.info);
-router.post('/exam/:code/start',             auth, premiumOnly, examDailyVocab, examCtrl.start);
+// Wrong access codes count against a small budget (guessing); a start that
+// works doesn't.
+const examStartLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  keyGenerator: req => req.user?._id?.toString() || ipKeyGenerator(req.ip),
+  message: { success: false, message: 'Nhập sai mã quá nhiều lần. Thử lại sau 15 phút.' },
+});
+router.post('/exam/:code/start',             auth, premiumOnly, examStartLimiter, examDailyVocab, examCtrl.start);
 router.put('/exam/:code/answers',            auth, premiumOnly, examCtrl.save);
 // The Writing part is AI-graded in the background — same hard cap as /submit-writing.
 router.post('/exam/:code/submit',            auth, premiumOnly, writeLimiter, examCtrl.submit);

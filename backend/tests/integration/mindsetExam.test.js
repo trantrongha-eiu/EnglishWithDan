@@ -14,6 +14,7 @@ const WT1Module = require('../../models/WT1Module');
 const WT1Exercise = require('../../models/WT1Exercise');
 const WT1Submission = require('../../models/WT1Submission');
 const CourseExamSession = require('../../models/CourseExamSession');
+const CourseExamAccess = require('../../models/CourseExamAccess');
 
 jest.mock('../../services/wt1GradingService', () => {
   const real = jest.requireActual('../../services/wt1GradingService');
@@ -24,6 +25,7 @@ const DATA = '../../scripts/data/mindset0/';
 const { modules, lessons } = require(DATA + 'lessons-exam-mid.json');
 const { exercises } = require(DATA + 'exercises-exam-mid.json');
 const CODE = lessons[0].code;
+const KEY = 'TEST42';
 
 const authH = (u) => ({ Authorization: `Bearer ${signTokenFor(u)}` });
 
@@ -33,6 +35,7 @@ async function seed() {
   const json = (v) => JSON.parse(JSON.stringify(v).replace(/media:([\w.-]+\.mp3)/g, 'https://cdn.test/$1'));
   const lesson = await WT1Lesson.create(json(lessons[0]));
   await WT1Exercise.insertMany(exercises.map((e) => ({ ...e, published: true })));
+  await CourseExamAccess.create({ lessonCode: CODE, code: KEY });
   return lesson;
 }
 
@@ -62,7 +65,7 @@ describe('Mindset midterm exam', () => {
     const s = await createStudent();
     await seed();
 
-    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s)).send({ accessCode: KEY });
     expect(st.status).toBe(200);
     const raw = JSON.stringify(st.body);
     expect(raw).not.toMatch(/"answer"|"blanks"|"accept"|transcript|sampleAnswer/);
@@ -72,7 +75,7 @@ describe('Mindset midterm exam', () => {
     const ends = new Date(st.body.session.endsAt) - new Date(st.body.session.startedAt);
     expect(ends).toBe(80 * 60000);
 
-    // resume = same sitting
+    // resume = same sitting, no access code needed
     const again = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
     expect(again.body.session.id).toBe(sid);
 
@@ -122,7 +125,7 @@ describe('Mindset midterm exam', () => {
   test('exactMatch: "move" for "moved" and a misspelt surname are wrong', async () => {
     const s = await createStudent();
     await seed();
-    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s)).send({ accessCode: KEY });
     const form = exercises[0];
     const verbs = exercises.find((e) => e.examPart === 'language' && e.type === 'gap_fill');
     const moved = verbs.items.findIndex((it) => it.blanks[0].accept[0] === 'moved');
@@ -140,7 +143,7 @@ describe('Mindset midterm exam', () => {
   test('a sitting past its time is handed in with the autosaved draft on the next start', async () => {
     const s = await createStudent();
     await seed();
-    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s)).send({ accessCode: KEY });
     const sid = st.body.session.id;
     const mcq = exercises.find((e) => e.examPart === 'reading' && e.type === 'mcq');
     await request(app).put(`/api/wt1/exam/${CODE}/answers`).set(authH(s))
@@ -150,7 +153,7 @@ describe('Mindset midterm exam', () => {
     // a late save is refused, a late submit only counts the draft
     const late = await request(app).put(`/api/wt1/exam/${CODE}/answers`).set(authH(s)).send({ sessionId: sid, answers: keyAnswers() });
     expect(late.body).toMatchObject({ saved: false, expired: true });
-    const next = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    const next = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s)).send({ accessCode: KEY });
     expect(next.body).toMatchObject({ expired: true, sessionId: sid });
     const r = await request(app).get(`/api/wt1/exam/${CODE}/result/${sid}`).set(authH(s));
     expect(r.body.session).toMatchObject({ status: 'submitted', autoSubmitted: true });
@@ -161,7 +164,7 @@ describe('Mindset midterm exam', () => {
     const a = await createStudent();
     const b = await createStudent();
     await seed();
-    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(a));
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(a)).send({ accessCode: KEY });
     const sid = st.body.session.id;
     expect((await request(app).get(`/api/wt1/exam/${CODE}/result/${sid}`).set(authH(a))).status).toBe(403);
     expect((await request(app).get(`/api/wt1/exam/${CODE}/result/${sid}`).set(authH(b))).status).toBe(404);
@@ -187,7 +190,7 @@ describe('Mindset midterm exam', () => {
     const mine = async () => (await request(app).get('/api/assignments/mine').set(authH(s))).body.assignments.find((x) => x._id === asgId);
     expect((await mine()).status).not.toBe('completed');
 
-    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s));
+    const st = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s)).send({ accessCode: KEY });
     await request(app).post(`/api/wt1/exam/${CODE}/submit`).set(authH(s)).send({ sessionId: st.body.session.id, answers: {} });
     expect((await mine()).status).toBe('completed');
   });
@@ -203,9 +206,9 @@ describe('Mindset midterm exam', () => {
     await seed();
 
     // a hands in everything right, b is still on it, c never started
-    const sa = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(a));
+    const sa = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(a)).send({ accessCode: KEY });
     await request(app).post(`/api/wt1/exam/${CODE}/submit`).set(authH(a)).send({ sessionId: sa.body.session.id, answers: keyAnswers() });
-    const sb = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(b));
+    const sb = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(b)).send({ accessCode: KEY });
     const bid = sb.body.session.id;
     await request(app).put(`/api/wt1/exam/${CODE}/answers`).set(authH(b)).send({ sessionId: bid, answers: { [exercises[1].code]: { q1: 'B' } } });
 
@@ -241,6 +244,61 @@ describe('Mindset midterm exam', () => {
     expect((await request(app).delete(`/api/admin/course-exams/sessions/${bid}`).set(authH(admin))).status).toBe(200);
     expect(await CourseExamSession.countDocuments({ lessonCode: CODE })).toBe(1);
     expect((await request(app).get('/api/admin/course-exams').set(authH(a))).status).toBe(403);
+  });
+});
+
+describe('Mindset exam access code', () => {
+  test('locked without a code; wrong code refused; right code (any case / spaces) starts; info never leaks it', async () => {
+    const s = await createStudent();
+    await seed();
+    await CourseExamAccess.deleteMany({});
+    const start = (code) => request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(s)).send(code == null ? {} : { accessCode: code });
+
+    let info = await request(app).get(`/api/wt1/exam/${CODE}`).set(authH(s));
+    expect(info.body.access).toEqual({ needCode: true, open: false });
+    let r = await start('ANY1');
+    expect(r.status).toBe(403);
+    expect(r.body.code).toBe('EXAM_LOCKED');
+
+    await CourseExamAccess.create({ lessonCode: CODE, code: 'AB12CD' });
+    info = await request(app).get(`/api/wt1/exam/${CODE}`).set(authH(s));
+    expect(info.body.access).toEqual({ needCode: true, open: true });
+    expect(JSON.stringify(info.body)).not.toContain('AB12CD');
+    r = await start('WRONG1');
+    expect(r.status).toBe(403);
+    expect(r.body.code).toBe('EXAM_CODE_WRONG');
+    r = await start();
+    expect(r.status).toBe(403);
+    expect(await CourseExamSession.countDocuments({})).toBe(0);
+
+    r = await start(' ab12 cd ');
+    expect(r.status).toBe(200);
+    const sid = r.body.session.id;
+    // teacher locks it mid-test: the running sitting goes on, a retake needs a code again
+    await CourseExamAccess.updateOne({ lessonCode: CODE }, { $set: { code: '' } });
+    expect((await start()).body.session.id).toBe(sid);
+    await request(app).post(`/api/wt1/exam/${CODE}/submit`).set(authH(s)).send({ sessionId: sid, answers: {} });
+    expect((await start('AB12CD')).body.code).toBe('EXAM_LOCKED');
+  });
+
+  test('staff start without a code; teachers set / randomise / clear it on the admin API', async () => {
+    const t = await createTeacher();
+    const st = await createStudent();
+    await seed();
+    await CourseExamAccess.deleteMany({});
+    const tr = await request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(t)).send({});
+    expect(tr.status).toBe(200);
+
+    const put = (body, who = t) => request(app).put(`/api/admin/course-exams/${CODE}/access`).set(authH(who)).send(body);
+    expect((await put({ code: 'mid 2026' })).body.accessCode).toBe('MID2026');
+    expect((await request(app).get('/api/admin/course-exams').set(authH(t))).body.exams[0].accessCode).toBe('MID2026');
+    const rnd = (await put({ random: true })).body.accessCode;
+    expect(rnd).toMatch(/^[A-HJKMNP-Z2-9]{6}$/);
+    expect((await put({ code: 'ab' })).status).toBe(400);
+    expect((await put({ code: 'MÃ-SỐ-1' })).status).toBe(400);
+    expect((await put({ code: '' })).body.accessCode).toBe('');
+    expect((await put({ code: 'X1234' }, st)).status).toBe(403);
+    expect((await request(app).put('/api/admin/course-exams/NOPE-L1/access').set(authH(t)).send({ code: 'ABCD' })).status).toBe(404);
   });
 });
 

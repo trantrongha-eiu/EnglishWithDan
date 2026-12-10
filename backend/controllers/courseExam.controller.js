@@ -4,6 +4,8 @@
 const svc = require('../services/courseExamService');
 
 const codeOf = (v) => (typeof v === 'string' ? v.trim().slice(0, 80) : '');
+// teachers / admins try the test without the access code
+const isStaff = (req) => ['teacher', 'admin'].includes(req.user && req.user.role);
 
 function fail(res, err, where) {
   if (err.statusCode) return res.status(err.statusCode).json({ success: false, message: err.message, code: err.code });
@@ -12,11 +14,14 @@ function fail(res, err, where) {
 }
 
 exports.info = async (req, res) => {
-  try { res.json({ success: true, ...(await svc.info(req.user._id, codeOf(req.params.code))) }); } catch (err) { fail(res, err, 'info'); }
+  try { res.json({ success: true, ...(await svc.info(req.user._id, codeOf(req.params.code), { staff: isStaff(req) })) }); } catch (err) { fail(res, err, 'info'); }
 };
 
 exports.start = async (req, res) => {
-  try { res.json({ success: true, ...(await svc.start(req.user._id, codeOf(req.params.code))) }); } catch (err) { fail(res, err, 'start'); }
+  try { res.json({ success: true, ...(await svc.start(req.user._id, codeOf(req.params.code), {
+      accessCode: typeof (req.body || {}).accessCode === 'string' ? req.body.accessCode.slice(0, 40) : '',
+      staff: isStaff(req),
+    })) }); } catch (err) { fail(res, err, 'start'); }
 };
 
 exports.save = async (req, res) => {
