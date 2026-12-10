@@ -19,7 +19,9 @@ async function setup() {
   const t = await createTeacher();
   const s = await createPremiumStudent();
   const cls = await createClassGroup({ teacher: t });
-  await enrollStudent(cls, s);
+  // joined before the "old homework" the last test backdates to the rule date
+  // (the factory's "30 days ago" would pass that fixed date in Jan 2027)
+  await enrollStudent(cls, s, { enrolledAt: new Date(rcs.SHADOWING_SCORE_RULE_FROM.getTime() - 7 * 86400000) });
   const lesson = await ShadowingLesson.create({
     slug: `sp-${Date.now()}`, title: 'Part 1: Hometown', youtubeId: 'abcdefghijk', category: 'ielts-part1', clipStart: 0, clipEnd: 40,
     segments: [

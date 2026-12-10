@@ -623,7 +623,10 @@ describe('completion tracking', () => {
   test('course lesson given BEFORE the ≥70% rule went live keeps the old rule (every exercise done)', async () => {
     const t = await createTeacher();
     const s = await createStudent();
-    const { cls } = await makeClassWith(t, [s]);
+    const { cls, enrs } = await makeClassWith(t, [s]);
+    // the student joined before the old homework was given — the factory's
+    // "30 days ago" stops being earlier than the fixed rule date after 2026-12-10
+    await ClassEnrollment.updateOne({ _id: enrs[0]._id }, { $set: { enrolledAt: new Date(rcs.COURSE_SCORE_RULE_FROM.getTime() - 7 * 864e5) } });
     const lesson = await createWT1Lesson({ code: 'BUOI-OLD', title: 'Buổi giao trước' });
     await WT1Exercise.create({ code: 'BUOI-OLD-E1', lessonCode: 'BUOI-OLD', type: 'mcq', title: 'Quiz', published: true });
     const oldAsg = await createAssignment(cls, { resources: [{ kind: 'internal', resourceType: 'task1_lesson', resourceId: lesson._id }] });
