@@ -44,7 +44,7 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
   const [tplData, setTplData] = useState(cachedTemplates());
   const [compose, setComposeState] = useState(() => ({
     phase: 'class', tab: 'sentences', lastFocus: 'intro', refOpen: false, revealed: {},
-    tplOpen: false, tplLevel: 'band7', tplVi: false, tplType: ESSAY_TYPE_ID[t.essayType] || window.Task2GenericTpl?.guessType?.(t.prompt || '') || null,
+    tplLevel: 'band7',
   }));
   const [run, setRun] = useState(null);
   const [dialog, setDialog] = useState(null); // 'guide' | 'preview' | { short }

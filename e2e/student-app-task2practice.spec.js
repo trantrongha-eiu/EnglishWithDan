@@ -258,10 +258,6 @@ const PAGES = {
       // the old page redraws the tab row on a click (scrolled back to the start)
       await p.locator('.t2c-tabs').evaluate((el) => { el.scrollLeft = 0; }); await p.locator('.t2c-tplsec').first().waitFor(); },
   },
-  composeTpl: { drop: '.t2c-sec-en',
-    url: W + '&write=1', patch: (s) => unlocked(s),
-    ready: async (p) => { await p.locator('.t2c-ta').first().waitFor(); await p.locator('#t2c-tpl-btn').click(); await p.locator('#pw-tpl-body .gtpl-sec, #pw-tpl-body > *').first().waitFor(); await p.locator('#pw-tpl-vi-btn').click(); await openRef(p); await p.locator('.t2c-tab').nth(1).click(); },
-  },
   teacherGuide: { url: W, root: '.t2-tg-modal', ready: async (p) => { await hubReady(p); await p.locator('.t2-guide-btn').click(); await p.locator('.t2-tg-step').first().waitFor(); await p.locator('#t2-tg-body .t2-flow').first().waitFor(); } },
   history: { url: '', root: '.t2-hist-modal', patch: (s) => { s.history = HISTORY; }, ready: async (p) => { await p.locator('#t2w-hist-btn').click(); await p.locator('.t2-hist-entry').first().waitFor(); } },
   historyDetail: { url: '', root: '.t2-hist-modal', patch: (s) => { s.history = HISTORY; }, ready: async (p) => { await p.locator('#t2w-hist-btn').click(); await p.locator('.t2-hist-entry').first().click(); await p.locator('.wp-wr-item').first().waitFor(); } },

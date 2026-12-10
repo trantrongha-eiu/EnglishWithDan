@@ -4,7 +4,7 @@ import {
   sectionsFilled, sectionsWords, templateFor, tplSection, wc,
 } from '../../utils/task2Practice';
 import { ideaSides } from './lib';
-import { BusyButton, Html, TplLine } from './Parts';
+import { BusyButton, TplLine } from './Parts';
 import { CoWrite } from './CoWrite';
 
 // The split-screen writer: reference (left) · essay (right). Sections are
@@ -46,43 +46,6 @@ function Section({ s, c }) {
       <textarea ref={ref} className="t2c-ta" id={`t2c-ta-${s.key}`} data-key={s.key} rows={active ? 8 : 3} spellCheck="false" placeholder={s.ph} value={txt}
         onChange={(e) => c.setSection(s.key, e.target.value)} onFocus={() => c.setCompose({ lastFocus: s.key })} />
     </section>
-  );
-}
-
-// "Xem template": any of the 7 essay types, Band 6+ / 7+, Vietnamese on/off
-// (js/shared/task2-generic-tpl.js — the same panel as writing.html)
-function TplPanel({ c }) {
-  const G = window.Task2GenericTpl;
-  if (!G) return null;
-  const C = c.compose;
-  let body = '';
-  if (C.tplType) {
-    if (c.tplData === null) body = '<div class="gtpl-empty">⏳ Đang tải...</div>';
-    else if (c.tplData === 'error' || !Object.keys(c.tplData || {}).length) body = '<div class="gtpl-empty">Không tải được nội dung. Vui lòng thử lại.</div>';
-    else body = G.html(c.tplData, C.tplLevel, C.tplType, !!C.tplVi);
-  }
-  return (
-    <>
-      <button type="button" className={`t2-secondary t2c-tpl-btn${C.tplOpen ? ' is-open' : ''}`} id="t2c-tpl-btn" onClick={() => c.setCompose({ tplOpen: !C.tplOpen })}>
-        {C.tplOpen ? <><i className="fas fa-chevron-up" /> Ẩn template</> : <><i className="fas fa-file-lines" /> Xem template</>}
-      </button>
-      <div id="pw-tpl-inline" className="pw-tpl t2c-tpl" style={C.tplOpen ? undefined : { display: 'none' }}>
-        <div className="pw-tpl-ask">Chọn dạng bài bạn muốn xem template:</div>
-        <div className="pw-tpl-types">{G.TYPES.map((x, i) => (
-          <button key={x.id} type="button" className={`pw-tpl-type${C.tplType === x.id ? ' active' : ''}`} data-type={x.id} onClick={() => c.setCompose({ tplType: x.id })}>
-            <span className="pw-tpl-type-no">{String(i + 1).padStart(2, '0')}</span> {x.label}
-          </button>
-        ))}</div>
-        <div className="pw-tpl-bar">
-          <div className="pw-tpl-levels">
-            <button type="button" className={`pw-tpl-level${C.tplLevel === 'band6' ? ' active' : ''}`} data-level="band6" onClick={() => c.setCompose({ tplLevel: 'band6' })}>🌱 Band 6+</button>
-            <button type="button" className={`pw-tpl-level${C.tplLevel === 'band7' ? ' active' : ''}`} data-level="band7" onClick={() => c.setCompose({ tplLevel: 'band7' })}>🏆 Band 7+</button>
-          </div>
-          <button type="button" className="pw-tpl-vi-btn" id="pw-tpl-vi-btn" onClick={() => c.setCompose({ tplVi: !C.tplVi })}>{C.tplVi ? '🇻🇳 Ẩn tiếng Việt' : '🇻🇳 Hiện tiếng Việt'}</button>
-        </div>
-        <Html as="div" id="pw-tpl-body" className="pw-tpl-body" html={C.tplOpen ? body : ''} />
-      </div>
-    </>
   );
 }
 
@@ -247,7 +210,6 @@ export function Compose({ c }) {
             <p>{t.prompt}</p>
           </details>
           <CoWrite t={t} sections={L.sections} ready={L.status === 'ready'} phase={C.phase} />
-          <TplPanel c={c} />
           {C.phase === 'class'
             ? <div className="t2c-tip"><b>🏫 Trên lớp:</b> viết <b>Mở bài</b> (cá nhân) rồi <b>Thân bài 1</b> (thảo luận nhóm → tự viết). Dùng câu đã dịch ở cột trái làm điểm tựa — {isStaff() ? <>bấm <b>＋</b> để chèn vào chỗ con trỏ rồi sửa cho liền mạch</> : <><b>tự gõ lại</b> từng câu (không dán) để nhớ lâu hơn, rồi sửa cho liền mạch</>}.</div>
             : <div className="t2c-tip is-home"><b>🏠 Về nhà:</b> viết <b>Thân bài 2</b> + <b>Kết bài</b> theo template Band 6+ / 7+ (tab <b>Template</b>). Dùng ý tưởng và câu đã dịch, nhưng <b>viết bằng lời của bạn</b> — đừng chép nguyên bài mẫu.</div>}
