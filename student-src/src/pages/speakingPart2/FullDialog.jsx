@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { apiFetch } from '../../utils/api';
 import { boxTone } from '../../utils/speakingPart2';
+import { openUpgrade } from '../../utils/shell';
 
 const cache = {};
 
@@ -45,9 +46,42 @@ function Blocks({ blocks }) {
   });
 }
 
+// Why the story didn't load, with the one button that fixes it. The route is
+// behind requirePremium + requireDailyVocab, so a 403 is a lock, not an
+// outage: a student who opened the page via "Chỉ xem lại bài đã làm", or whose
+// 2nd vocab session came due while the page was open, lands here.
+function Failed({ err, onRetry }) {
+  const code = err?.body?.code;
+  if (code === 'VOCAB_DAILY_REQUIRED') {
+    return (
+      <div className="sp2-boot">
+        <span>🔒 {err.message}</span>
+        <a className="btn btn-primary" href="/app/vocab-daily?go=1"><i className="fas fa-play" /> Học từ vựng ngay</a>
+      </div>
+    );
+  }
+  if (code === 'PLAN_REQUIRED') {
+    return (
+      <div className="sp2-boot">
+        <span>🔒 {err.message}</span>
+        <button type="button" className="btn btn-primary" onClick={() => openUpgrade()}>
+          <i className="fas fa-crown" /> Nâng cấp Premium
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="sp2-boot">
+      <span>Không tải được bài mẫu — kiểm tra mạng rồi thử lại nha.</span>
+      <button type="button" className="btn btn-primary" onClick={onRetry}><i className="fas fa-redo" /> Thử lại</button>
+    </div>
+  );
+}
+
 export default function FullDialog({ st, onClose }) {
   const [full, setFull] = useState(() => cache[st.id] || null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null); // the apiFetch error
+  const [attempt, setAttempt] = useState(0);
   const closeRef = useRef(null);
 
   useEffect(() => {
@@ -55,9 +89,9 @@ export default function FullDialog({ st, onClose }) {
     let alive = true;
     apiFetch('/speaking-part2/full/' + encodeURIComponent(st.id))
       .then((d) => { cache[st.id] = d.full; if (alive) setFull(d.full); })
-      .catch(() => { if (alive) setFailed(true); });
+      .catch((e) => { if (alive) setFailed(e || new Error('failed')); });
     return () => { alive = false; };
-  }, [st.id]);
+  }, [st.id, attempt]);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -75,7 +109,7 @@ export default function FullDialog({ st, onClose }) {
           <button ref={closeRef} type="button" className="t2-icon-btn" aria-label="Đóng" onClick={onClose}><i className="fas fa-times" /></button></div>
         <div className="sp2-full-body">
           {full ? <Blocks blocks={full.blocks} />
-            : failed ? <div className="sp2-boot">Không tải được bài mẫu — thử lại sau nha.</div>
+            : failed ? <Failed err={failed} onRetry={() => { setFailed(null); setAttempt((n) => n + 1); }} />
               : <div className="sp2-boot"><i className="fas fa-spinner fa-spin" /> Đang tải…</div>}
         </div>
       </div>
