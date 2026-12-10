@@ -145,7 +145,7 @@ module.exports = {
     mcq('Listening — Section 3: Questions 1–4',
       'Choose the correct letter, A, B or C.',
       [
-        ["What was the main complaint about last year's festival?", ['the food', 'the ticket prices', 'last-minute cancellations'], 'C',
+        ["What was the main complaint about last year's festival?", ['the quality of the food', 'the price of the tickets', 'last-minute cancellations'], 'C',
           'Đồ ăn được khen ("got really good comments"), không ai phàn nàn giá vé → "so many events were cancelled at the last minute".'],
         ['When will the festival take place this year?', ['in March', 'in April', 'in May'], 'B',
           'Tháng 3 quá gần kỳ thi, tháng 5 sinh viên đã về quê → "April, just after the Easter break… Let\'s go for the third week."'],
@@ -183,7 +183,7 @@ module.exports = {
           '"The biggest challenge… isn\'t finding customers. It\'s getting the money they need to grow."'],
         ['What does the lecturer say about consumers?', ['Most of them do not trust social enterprises.', 'Young people will pay more to support a good cause.', 'They prefer to give money to charities.'], 'B',
           '"young people in particular are willing to pay a little more if they know their money is doing some good".'],
-        ['Why do banks often refuse to lend to social enterprises?', ['The businesses are usually very small.', 'The founders lack business experience.', 'The businesses do not try to make as much profit as possible.'], 'C',
+        ['Why do banks often refuse to lend to social enterprises?', ['They are usually smaller and riskier than other firms.', 'Their founders often have little experience of running a business.', 'They do not aim to make as much profit as possible.'], 'C',
           '"Banks are often unwilling to lend to businesses that don\'t aim to make as much profit as possible, even when those businesses are no smaller or riskier…" → không phải vì quy mô nhỏ.'],
         ["What must students do for next week's seminar?", ['prepare a short presentation', 'write an essay', 'visit a social enterprise as a group'], 'A',
           '"prepare a short presentation about it, no more than five minutes. You don\'t need to write an essay this time." Mỗi người tự tìm một doanh nghiệp ở khu mình, không đi chung.'],
@@ -278,7 +278,7 @@ module.exports = {
       [
         ['I think the price of petrol ____ (rise) next year.', "will rise|'ll rise|ll rise", 'Dự đoán theo ý kiến ("I think") → will + V: will rise.'],
         ['We ____ (have) a party on Saturday. We\'ve already sent the invitations.', "are going to have|'re going to have|re going to have|are having|'re having|re having", 'Kế hoạch đã sắp xếp (đã gửi thiệp mời) → be going to (hoặc hiện tại tiếp diễn): are going to have.'],
-        ['"I can\'t come on Friday." "I ____ (can / either)."', "can't either|cannot either|cant either", 'Đồng ý với câu phủ định: I can\'t either (= Neither can I).'],
+        ['"I can\'t come on Friday." "I ____ (can / either)."', "can't either|cannot either|can not either|cant either", 'Đồng ý với câu phủ định: I can\'t either (= Neither can I).'],
         ['Students ____ (not / have to) wear a uniform here. You can wear what you like.', "don't have to|do not have to|dont have to", 'Không bắt buộc ("You can wear what you like") → don\'t have to.'],
         ['Last year, we ____ (have to) work every Saturday.', 'had to', 'Bắt buộc trong quá khứ ("Last year") → had to (must không có dạng quá khứ).'],
         ['If it ____ (rain) tomorrow, the parade will be cancelled.', 'rains', 'Câu điều kiện loại 1: mệnh đề If dùng hiện tại đơn → rains.'],

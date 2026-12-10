@@ -188,7 +188,7 @@ module.exports = {
           'Bãi chính đang đóng để sửa ("closed this month for repairs"); cạnh hồ là chỗ của nhân viên ("for staff only") → "the small car park behind the sports hall".'],
         ['What should the children wear on their feet?', ['old trainers', 'sandals', 'boots'], 'A',
           'Sandals tuột ra trong nước, boots bị nặng khi ướt → "Old trainers are best".'],
-        ['What does Leo say about lunch?', ['It is included in the price.', 'Families can eat their own food at the centre.', 'The café only sells cold food.'], 'B',
+        ['What does Leo say about lunch?', ['Lunch is included in the price of the activity day.', 'Families can eat their own food at the centre.', 'The café on site only serves cold food.'], 'B',
           '"No, it isn\'t [included]… A lot of families bring their own food. There\'s a picnic area by the river". Café có cả "hot meals" nên C sai.'],
         ['What will Leo email to Asha today?', ['a map', 'a discount code', 'a safety form'], 'C',
           '"We used to send everyone a map" (trước đây — bẫy); "What I\'ll email you today is a safety form." Mã giảm giá nhận vào ngày tham gia.'],

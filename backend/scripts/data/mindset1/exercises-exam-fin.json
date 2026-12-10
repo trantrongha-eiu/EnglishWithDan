@@ -150,7 +150,7 @@
      "options": [
       {
        "id": "A",
-       "text": "It is included in the price."
+       "text": "Lunch is included in the price of the activity day."
       },
       {
        "id": "B",
@@ -158,7 +158,7 @@
       },
       {
        "id": "C",
-       "text": "The café only sells cold food."
+       "text": "The café on site only serves cold food."
       }
      ],
      "answer": "B",

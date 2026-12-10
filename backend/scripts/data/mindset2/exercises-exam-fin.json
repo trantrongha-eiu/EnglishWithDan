@@ -20,11 +20,11 @@
      "options": [
       {
        "id": "A",
-       "text": "the food"
+       "text": "the quality of the food"
       },
       {
        "id": "B",
-       "text": "the ticket prices"
+       "text": "the price of the tickets"
       },
       {
        "id": "C",
@@ -336,15 +336,15 @@
      "options": [
       {
        "id": "A",
-       "text": "The businesses are usually very small."
+       "text": "They are usually smaller and riskier than other firms."
       },
       {
        "id": "B",
-       "text": "The founders lack business experience."
+       "text": "Their founders often have little experience of running a business."
       },
       {
        "id": "C",
-       "text": "The businesses do not try to make as much profit as possible."
+       "text": "They do not aim to make as much profit as possible."
       }
      ],
      "answer": "C",
@@ -1415,6 +1415,7 @@
        "accept": [
         "can't either",
         "cannot either",
+        "can not either",
         "cant either"
        ]
       }
