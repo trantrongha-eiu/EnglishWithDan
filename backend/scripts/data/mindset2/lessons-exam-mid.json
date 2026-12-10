@@ -1,0 +1,85 @@
+{
+ "modules": [
+  {
+   "code": "M2-MID",
+   "order": 4.5,
+   "title": "📝 Bài thi giữa khóa · Unit 1–4",
+   "titleEn": "MIDTERM TEST — UNIT 1–4",
+   "outcomes": [
+    "Kiểm tra từ vựng, ngữ pháp và kỹ năng Reading & Listening của Unit 1–4 trong một bài thi 80 phút",
+    "Listening 20 câu (Section 1 + Section 3) · Reading 20 câu (2 bài đọc) · Từ vựng & Ngữ pháp 30 câu"
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "code": "M2-MID-L1",
+   "moduleCode": "M2-MID",
+   "order": 1,
+   "title": "📝 Midterm Test (Unit 1–4)",
+   "titleEn": "Bài thi giữa khóa — Unit 1–4",
+   "durationMinutes": 80,
+   "objectives": [
+    "Kiểm tra từ vựng, ngữ pháp và kỹ năng Reading & Listening của Unit 1–4 trong một bài thi 80 phút",
+    "Listening 20 câu (Section 1 + Section 3) · Reading 20 câu (2 bài đọc) · Từ vựng & Ngữ pháp 30 câu"
+   ],
+   "keyLanguage": [],
+   "theory": [],
+   "gate": {
+    "requireObjectiveCompletion": false,
+    "minObjectiveScorePercent": 0,
+    "minWritingSubmissions": 0
+   },
+   "published": true,
+   "exerciseCount": 11,
+   "totalPoints": 70,
+   "exam": {
+    "kind": "midterm",
+    "units": [
+     1,
+     4
+    ],
+    "minutes": 80,
+    "parts": [
+     {
+      "key": "listening",
+      "title": "Listening",
+      "icon": "🎧",
+      "minutes": 25,
+      "intro": "Two recordings (Section 1 and Section 3), 20 questions. You can play each recording TWICE. Read the questions first, then answer while you listen."
+     },
+     {
+      "key": "reading",
+      "title": "Reading",
+      "icon": "📖",
+      "minutes": 35,
+      "intro": "Two passages, 20 questions. Read the passage on the left and answer the questions on the right. Check the word limit in each set of questions."
+     },
+     {
+      "key": "language",
+      "title": "Vocabulary & Grammar",
+      "icon": "🧩",
+      "minutes": 20,
+      "intro": "30 questions on the vocabulary and grammar of Units 1–4."
+     }
+    ],
+    "audio": [
+     {
+      "key": "S1",
+      "title": "Section 1 — Renting a flat (Questions 1–10)",
+      "url": "media:M2_MID_S1.mp3",
+      "maxPlays": 2,
+      "transcript": "Tom: Good morning, Harbourside Lettings, Tom speaking.\nPriya: Hi. I'm calling about the two-bedroom flat on your website, the one on Kestrel Road.\nTom: Ah yes, number 27 Kestrel Road. That's K - E - S - T - R - E - L. It only came on the market yesterday, so you're lucky. Is it for yourself?\nPriya: For me and a friend. We're both starting new jobs in the city in September.\nTom: Well, it's very well connected. The bus stop is right outside, and the station is about ten minutes' walk away.\nPriya: Great. The website says the rent is nine hundred and twenty-five pounds a month. Is that right?\nTom: Actually, that's a mistake on the website. Nine hundred and twenty-five is the price of the larger flat upstairs. This one is eight hundred and seventy-five.\nPriya: Even better. Can you tell me a bit about the rooms?\nTom: Sure. Both bedrooms are doubles, and the main bedroom has an en-suite bathroom. The kitchen is fully fitted, with a new cooker and a new fridge, although there's no dishwasher, I'm afraid. And the living room is quite spacious. It's about twenty-three square metres.\nPriya: Twenty-three. Is the flat furnished?\nTom: Partly. The beds and the wardrobes are staying, but the owner is taking the sofa and the dining table with her.\nPriya: OK. And when would it be available?\nTom: The current tenants are leaving at the end of July. Then it's being cleaned and painted, so you could move in from the fifteenth of August.\nPriya: The fifteenth. That would be perfect. Could we arrange a viewing?\nTom: Of course. Can I take your name first?\nPriya: It's Priya Desai. That's D - E - S - A - I.\nTom: Thank you. I can do Saturday morning at ten, or Monday evening at six.\nPriya: My friend works on Saturdays, so Monday evening would be better.\nTom: Monday at six, then. Is there anything else you'd like to know?\nPriya: Yes. My friend has a car. Is there anywhere to park?\nTom: There's no driveway, unfortunately, and you can't use the station car park overnight. But residents can park on the street if they buy a permit from the council. It costs sixty pounds a year.\nPriya: That sounds fine. And are any bills included in the rent?\nTom: Water is included, but you'd pay for the electricity and the internet yourselves.\nPriya: OK. Thanks very much. See you on Monday.\nTom: See you then. Goodbye."
+     },
+     {
+      "key": "S2",
+      "title": "Section 3 — A student transport project (Questions 11–20)",
+      "url": "media:M2_MID_S2.mp3",
+      "maxPlays": 2,
+      "transcript": "Jack: So, Mei, we need to decide what our transport project is actually going to focus on. Dr Collins wants a plan by Friday.\nMei: Right. I know we talked about bus fares, but I think that's too narrow. What about looking at the town centre as a whole? The high volume of traffic there is the real problem.\nJack: I agree. But the thing people really complain about isn't the traffic jams. It's the air quality. Pollution levels on Market Street were above the safe limit on forty days last year.\nMei: Forty days? That's worse than I thought. OK, so air quality in the centre is our main focus.\nJack: Where should we get our data from? The town council published a survey last year.\nMei: I had a look at it, and to be honest, I wasn't impressed. It's quite recent, and the questions were fine, but most of the people they asked were drivers. It doesn't really tell us what pedestrians or cyclists think.\nJack: So we'd better do our own survey as well. Where should we do it? The shopping centre?\nMei: That's private property, so we'd need permission. And the library is very quiet on weekdays. I think the bus station is the best place. We'd meet lots of people who don't drive.\nJack: Good idea. Now, Dr Collins said we should look at several possible solutions and point out the disadvantages of each one.\nMei: OK. Let's start with a pedestrian zone on Market Street. I think the shops would actually benefit, because people spend more time in streets without cars.\nJack: True, but deliveries would be a problem. Lorries would have to come very early in the morning, and the people who live above the shops wouldn't be happy about the noise.\nMei: What about a park and ride scheme? People leave their cars outside town and take a bus in.\nJack: It works well in other towns. But the initial cost is huge. You have to buy the land for the car park, and the council says it hasn't got the money.\nMei: Then there was the idea of a one-way system around the centre.\nJack: That's cheap, because you only need new signs. But research shows that drivers tend to go faster on one-way roads, so the accident rate could go up.\nMei: And a bypass? Most of the lorries don't even need to come through the centre. They're going to the factories on the other side of town.\nJack: A bypass would take them away from the centre, definitely. But it would have to go through Elm Park, which is the only green space we've got, and it's really popular. People would protest.\nMei: And finally, what about making the buses free?\nJack: Some cities have tried that. The trouble is that it mainly attracts people who used to walk or cycle. Drivers carry on driving, so the number of cars hardly falls.\nMei: Interesting. So which solution do we recommend?\nJack: I like the pedestrian zone.\nMei: Me too, but on its own it won't solve the problem. Why don't we suggest a pedestrian zone together with better bus services?\nJack: Fine, let's do that. And for the presentation, shall we use lots of statistics?\nMei: Some, but Dr Collins said last time that our slides had too many numbers on them. Let's use maps and photos this time instead.\nJack: OK. I'll start on the survey questions tonight."
+     }
+    ]
+   }
+  }
+ ]
+}

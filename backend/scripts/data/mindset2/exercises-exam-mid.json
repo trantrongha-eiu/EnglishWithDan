@@ -1,0 +1,1714 @@
+{
+ "exercises": [
+  {
+   "code": "M2-MID-L1-E01",
+   "lessonCode": "M2-MID-L1",
+   "order": 1,
+   "autoGrade": true,
+   "points": 6,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Listening — Section 1: Questions 1–6",
+   "instruction": "Complete the notes. Write ONE WORD AND/OR A NUMBER for each answer.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Address: 27 ____ Road",
+     "blanks": [
+      {
+       "accept": [
+        "Kestrel"
+       ]
+      }
+     ],
+     "explanation": "Tom đánh vần \"K - E - S - T - R - E - L\" → Kestrel (Unit 1: nghe đánh vần địa chỉ)."
+    },
+    {
+     "id": "g2",
+     "prompt": "Rent: £____ per month",
+     "blanks": [
+      {
+       "accept": [
+        "875"
+       ]
+      }
+     ],
+     "explanation": "£925 là giá căn lớn ở tầng trên (\"a mistake on the website\" — bẫy) → \"This one is eight hundred and seventy-five.\""
+    },
+    {
+     "id": "g3",
+     "prompt": "The main bedroom has an ____ bathroom.",
+     "blanks": [
+      {
+       "accept": [
+        "en-suite",
+        "ensuite",
+        "en suite"
+       ]
+      }
+     ],
+     "explanation": "\"the main bedroom has an en-suite bathroom\" (Unit 1: en-suite bathroom = phòng tắm riêng trong phòng ngủ)."
+    },
+    {
+     "id": "g4",
+     "prompt": "Living room: about ____ square metres",
+     "blanks": [
+      {
+       "accept": [
+        "23",
+        "twenty-three"
+       ]
+      }
+     ],
+     "explanation": "\"It's about twenty-three square metres.\""
+    },
+    {
+     "id": "g5",
+     "prompt": "Available from: ____ August",
+     "blanks": [
+      {
+       "accept": [
+        "15",
+        "15th",
+        "fifteenth"
+       ]
+      }
+     ],
+     "explanation": "Người thuê cũ đi cuối tháng 7 (bẫy), sau đó dọn và sơn lại → \"you could move in from the fifteenth of August\"."
+    },
+    {
+     "id": "g6",
+     "prompt": "Name: Priya ____",
+     "blanks": [
+      {
+       "accept": [
+        "Desai"
+       ]
+      }
+     ],
+     "explanation": "Đánh vần \"D - E - S - A - I\" → Desai."
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E02",
+   "lessonCode": "M2-MID-L1",
+   "order": 2,
+   "autoGrade": true,
+   "points": 4,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Section 1: Questions 7–10",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "What does Tom say about the kitchen?",
+     "options": [
+      {
+       "id": "A",
+       "text": "It has a new dishwasher."
+      },
+      {
+       "id": "B",
+       "text": "It has a new cooker and fridge."
+      },
+      {
+       "id": "C",
+       "text": "It needs to be painted."
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"fully fitted, with a new cooker and a new fridge, although there's no dishwasher\". Việc sơn lại là cả căn hộ sau khi người thuê cũ đi, không riêng bếp."
+    },
+    {
+     "id": "q2",
+     "prompt": "Which furniture will stay in the flat?",
+     "options": [
+      {
+       "id": "A",
+       "text": "the sofa"
+      },
+      {
+       "id": "B",
+       "text": "the dining table"
+      },
+      {
+       "id": "C",
+       "text": "the beds"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"The beds and the wardrobes are staying, but the owner is taking the sofa and the dining table\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "Where can Priya's friend park?",
+     "options": [
+      {
+       "id": "A",
+       "text": "on the street, with a permit"
+      },
+      {
+       "id": "B",
+       "text": "on the driveway"
+      },
+      {
+       "id": "C",
+       "text": "in the station car park"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"There's no driveway… you can't use the station car park overnight. But residents can park on the street if they buy a permit\"."
+    },
+    {
+     "id": "q4",
+     "prompt": "Which bill is included in the rent?",
+     "options": [
+      {
+       "id": "A",
+       "text": "water"
+      },
+      {
+       "id": "B",
+       "text": "electricity"
+      },
+      {
+       "id": "C",
+       "text": "the internet"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"Water is included, but you'd pay for the electricity and the internet yourselves.\""
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E03",
+   "lessonCode": "M2-MID-L1",
+   "order": 3,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Section 3: Questions 11–15",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "What will be the main focus of the students' project?",
+     "options": [
+      {
+       "id": "A",
+       "text": "bus fares"
+      },
+      {
+       "id": "B",
+       "text": "air quality"
+      },
+      {
+       "id": "C",
+       "text": "traffic jams"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Bus fares \"too narrow\"; điều người dân phàn nàn \"isn't the traffic jams. It's the air quality\" → \"air quality in the centre is our main focus\"."
+    },
+    {
+     "id": "q2",
+     "prompt": "What is Mei's opinion of the council's survey?",
+     "options": [
+      {
+       "id": "A",
+       "text": "It is out of date."
+      },
+      {
+       "id": "B",
+       "text": "It did not include enough different groups of people."
+      },
+      {
+       "id": "C",
+       "text": "Its questions were badly written."
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"It's quite recent, and the questions were fine\" (loại A, C), \"but most of the people they asked were drivers\" → thiếu người đi bộ, đi xe đạp."
+    },
+    {
+     "id": "q3",
+     "prompt": "Where will the students carry out their own survey?",
+     "options": [
+      {
+       "id": "A",
+       "text": "at the bus station"
+      },
+      {
+       "id": "B",
+       "text": "at the shopping centre"
+      },
+      {
+       "id": "C",
+       "text": "at the library"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Trung tâm mua sắm là tài sản tư (cần xin phép), thư viện vắng vào ngày thường → \"the bus station is the best place\"."
+    },
+    {
+     "id": "q4",
+     "prompt": "What will the students use most in their presentation?",
+     "options": [
+      {
+       "id": "A",
+       "text": "statistics"
+      },
+      {
+       "id": "B",
+       "text": "video interviews"
+      },
+      {
+       "id": "C",
+       "text": "maps and photos"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Lần trước thầy chê \"too many numbers\" → \"Let's use maps and photos this time instead.\""
+    },
+    {
+     "id": "q5",
+     "prompt": "What do the students decide to recommend?",
+     "options": [
+      {
+       "id": "A",
+       "text": "a pedestrian zone only"
+      },
+      {
+       "id": "B",
+       "text": "a bypass"
+      },
+      {
+       "id": "C",
+       "text": "a pedestrian zone and better buses"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"on its own it won't solve the problem… a pedestrian zone together with better bus services\" → không phải \"only\"."
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E04",
+   "lessonCode": "M2-MID-L1",
+   "order": 4,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Section 3: Questions 16–20",
+   "instruction": "What disadvantage do the students mention for each solution? Choose FIVE answers from the list (A–G). There are two letters you do not need.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "a pedestrian zone",
+     "options": [
+      {
+       "id": "A",
+       "text": "It would damage a popular green space."
+      },
+      {
+       "id": "B",
+       "text": "It would cost a lot at the start."
+      },
+      {
+       "id": "C",
+       "text": "Drivers might travel more quickly."
+      },
+      {
+       "id": "D",
+       "text": "It would not change the habits of drivers."
+      },
+      {
+       "id": "E",
+       "text": "It would cause noise problems for residents."
+      },
+      {
+       "id": "F",
+       "text": "It would take too long to build."
+      },
+      {
+       "id": "G",
+       "text": "Shop owners would lose customers."
+      }
+     ],
+     "answer": "E",
+     "explanation": "\"Lorries would have to come very early… the people who live above the shops wouldn't be happy about the noise.\" Mei nói các cửa hàng còn có lợi → không phải G."
+    },
+    {
+     "id": "q2",
+     "prompt": "a park and ride scheme",
+     "options": [
+      {
+       "id": "A",
+       "text": "It would damage a popular green space."
+      },
+      {
+       "id": "B",
+       "text": "It would cost a lot at the start."
+      },
+      {
+       "id": "C",
+       "text": "Drivers might travel more quickly."
+      },
+      {
+       "id": "D",
+       "text": "It would not change the habits of drivers."
+      },
+      {
+       "id": "E",
+       "text": "It would cause noise problems for residents."
+      },
+      {
+       "id": "F",
+       "text": "It would take too long to build."
+      },
+      {
+       "id": "G",
+       "text": "Shop owners would lose customers."
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"the initial cost is huge. You have to buy the land\" (Unit 4: initial cost = chi phí ban đầu)."
+    },
+    {
+     "id": "q3",
+     "prompt": "a one-way system",
+     "options": [
+      {
+       "id": "A",
+       "text": "It would damage a popular green space."
+      },
+      {
+       "id": "B",
+       "text": "It would cost a lot at the start."
+      },
+      {
+       "id": "C",
+       "text": "Drivers might travel more quickly."
+      },
+      {
+       "id": "D",
+       "text": "It would not change the habits of drivers."
+      },
+      {
+       "id": "E",
+       "text": "It would cause noise problems for residents."
+      },
+      {
+       "id": "F",
+       "text": "It would take too long to build."
+      },
+      {
+       "id": "G",
+       "text": "Shop owners would lose customers."
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"drivers tend to go faster on one-way roads, so the accident rate could go up\"."
+    },
+    {
+     "id": "q4",
+     "prompt": "a bypass",
+     "options": [
+      {
+       "id": "A",
+       "text": "It would damage a popular green space."
+      },
+      {
+       "id": "B",
+       "text": "It would cost a lot at the start."
+      },
+      {
+       "id": "C",
+       "text": "Drivers might travel more quickly."
+      },
+      {
+       "id": "D",
+       "text": "It would not change the habits of drivers."
+      },
+      {
+       "id": "E",
+       "text": "It would cause noise problems for residents."
+      },
+      {
+       "id": "F",
+       "text": "It would take too long to build."
+      },
+      {
+       "id": "G",
+       "text": "Shop owners would lose customers."
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"it would have to go through Elm Park, which is the only green space… and it's really popular\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "free buses",
+     "options": [
+      {
+       "id": "A",
+       "text": "It would damage a popular green space."
+      },
+      {
+       "id": "B",
+       "text": "It would cost a lot at the start."
+      },
+      {
+       "id": "C",
+       "text": "Drivers might travel more quickly."
+      },
+      {
+       "id": "D",
+       "text": "It would not change the habits of drivers."
+      },
+      {
+       "id": "E",
+       "text": "It would cause noise problems for residents."
+      },
+      {
+       "id": "F",
+       "text": "It would take too long to build."
+      },
+      {
+       "id": "G",
+       "text": "Shop owners would lose customers."
+      }
+     ],
+     "answer": "D",
+     "explanation": "\"it mainly attracts people who used to walk or cycle. Drivers carry on driving\" → không thay đổi thói quen của người lái xe."
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E05",
+   "lessonCode": "M2-MID-L1",
+   "order": 5,
+   "autoGrade": true,
+   "points": 6,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Reading Passage 1: Questions 21–26",
+   "instruction": "Complete the sentences. Write NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The Village in the Sky**\n\nWhen the architect Lena Hartmann presented her design for a 32-storey residential tower in the port city of Kerrow, many people laughed. The building she proposed would have more than 900 trees growing on its balconies, a vegetable garden on every tenth floor and a 'village square' halfway up, with a café, a small library and a playground. 'Critics called it a skyscraper for hobbits,' she remembers. 'They said the trees would fall off in the first storm.' Six years later, the Linden Tower is one of the most desirable addresses in the city, and more than 2,000 people are on the waiting list for its 240 flats.\n\nHartmann's aim was to bring the advantages of village life into the city. 'In a normal tower block, you can share a lift with your neighbours for twenty years and never learn their names,' she says. In the Linden Tower, residents are encouraged to interact. Each garden floor is looked after by volunteers from the floors around it, and the vegetables they grow are shared out at a market which is held in the village square every Saturday morning.\n\nThe trees are more than decoration. Engineers have calculated that together they absorb around 30 tonnes of carbon dioxide a year, and in summer they keep the flats up to four degrees cooler than those in neighbouring buildings, which reduces the need for air conditioning. They also provide a habitat for birds and insects: a recent survey recorded 26 species of bird living on the tower, compared with just five in the surrounding streets.\n\nKeeping the trees alive at such a height was the biggest technical challenge. Each one grows in a deep concrete container, and the largest are fixed to the building with steel cables, so that strong winds cannot blow them over. Rainwater is collected on the roof and pumped down to the balconies through an automatic watering system. Twice a year, a team of specialist gardeners, known locally as the 'flying gardeners', is lowered down the outside of the building on ropes to cut back the branches.\n\nLiving in the tower is not cheap. Rents are about 20 per cent higher than for similar flats elsewhere in Kerrow, partly because of the cost of maintenance, which is shared by all the residents. Some critics argue that 'green' buildings like this are becoming a luxury for the wealthy, and Hartmann accepts that this is a fair point. Her next project, which is now being built on the edge of the city, uses the same ideas on a smaller scale, and a third of its flats will be reserved for key workers, such as nurses and teachers, at a lower rent.\n\nFor the residents, the attraction is clear. 'I grew up on a farm, and when I moved to the city, I really missed nature,' says Tomas Brenner, who has lived on the eighteenth floor since the tower opened. 'Now I wake up to birdsong, and I know everyone on my floor. It's the opposite of what I expected from city life.'",
+    "caption": "Reading Passage 1"
+   },
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Halfway up the tower, there is a 'village ____' with a café, a library and a playground.",
+     "blanks": [
+      {
+       "accept": [
+        "square"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 1: \"a 'village square' halfway up, with a café, a small library and a playground\"."
+    },
+    {
+     "id": "g2",
+     "prompt": "More than ____ people are waiting to rent a flat in the Linden Tower.",
+     "blanks": [
+      {
+       "accept": [
+        "2,000",
+        "2000",
+        "two thousand"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 1: \"more than 2,000 people are on the waiting list for its 240 flats\". 240 là số căn hộ (bẫy)."
+    },
+    {
+     "id": "g3",
+     "prompt": "The vegetables grown on the garden floors are shared out at a weekly ____.",
+     "blanks": [
+      {
+       "accept": [
+        "market"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 2: \"shared out at a market which is held in the village square every Saturday morning\" (every Saturday = weekly)."
+    },
+    {
+     "id": "g4",
+     "prompt": "Because the trees keep the flats cooler, residents need less ____.",
+     "blanks": [
+      {
+       "accept": [
+        "air conditioning"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 3: \"which reduces the need for air conditioning\" (reduces the need = need less)."
+    },
+    {
+     "id": "g5",
+     "prompt": "The biggest trees are held in place with steel ____.",
+     "blanks": [
+      {
+       "accept": [
+        "cables"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 4: \"the largest are fixed to the building with steel cables\" (fixed = held in place)."
+    },
+    {
+     "id": "g6",
+     "prompt": "The 'flying gardeners' cut back the branches ____ a year.",
+     "blanks": [
+      {
+       "accept": [
+        "twice",
+        "two times"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 4: \"Twice a year, a team of specialist gardeners… to cut back the branches\"."
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E06",
+   "lessonCode": "M2-MID-L1",
+   "order": 6,
+   "autoGrade": true,
+   "points": 4,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 1: Questions 27–30",
+   "instruction": "Choose the correct letter, A, B, C or D.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The Village in the Sky**\n\nWhen the architect Lena Hartmann presented her design for a 32-storey residential tower in the port city of Kerrow, many people laughed. The building she proposed would have more than 900 trees growing on its balconies, a vegetable garden on every tenth floor and a 'village square' halfway up, with a café, a small library and a playground. 'Critics called it a skyscraper for hobbits,' she remembers. 'They said the trees would fall off in the first storm.' Six years later, the Linden Tower is one of the most desirable addresses in the city, and more than 2,000 people are on the waiting list for its 240 flats.\n\nHartmann's aim was to bring the advantages of village life into the city. 'In a normal tower block, you can share a lift with your neighbours for twenty years and never learn their names,' she says. In the Linden Tower, residents are encouraged to interact. Each garden floor is looked after by volunteers from the floors around it, and the vegetables they grow are shared out at a market which is held in the village square every Saturday morning.\n\nThe trees are more than decoration. Engineers have calculated that together they absorb around 30 tonnes of carbon dioxide a year, and in summer they keep the flats up to four degrees cooler than those in neighbouring buildings, which reduces the need for air conditioning. They also provide a habitat for birds and insects: a recent survey recorded 26 species of bird living on the tower, compared with just five in the surrounding streets.\n\nKeeping the trees alive at such a height was the biggest technical challenge. Each one grows in a deep concrete container, and the largest are fixed to the building with steel cables, so that strong winds cannot blow them over. Rainwater is collected on the roof and pumped down to the balconies through an automatic watering system. Twice a year, a team of specialist gardeners, known locally as the 'flying gardeners', is lowered down the outside of the building on ropes to cut back the branches.\n\nLiving in the tower is not cheap. Rents are about 20 per cent higher than for similar flats elsewhere in Kerrow, partly because of the cost of maintenance, which is shared by all the residents. Some critics argue that 'green' buildings like this are becoming a luxury for the wealthy, and Hartmann accepts that this is a fair point. Her next project, which is now being built on the edge of the city, uses the same ideas on a smaller scale, and a third of its flats will be reserved for key workers, such as nurses and teachers, at a lower rent.\n\nFor the residents, the attraction is clear. 'I grew up on a farm, and when I moved to the city, I really missed nature,' says Tomas Brenner, who has lived on the eighteenth floor since the tower opened. 'Now I wake up to birdsong, and I know everyone on my floor. It's the opposite of what I expected from city life.'",
+    "caption": "Reading Passage 1"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "What did critics say when Hartmann first presented her design?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The building would be too expensive."
+      },
+      {
+       "id": "B",
+       "text": "The tower was too small for the city."
+      },
+      {
+       "id": "C",
+       "text": "The trees would not survive bad weather."
+      },
+      {
+       "id": "D",
+       "text": "The tower would block views of the port."
+      }
+     ],
+     "answer": "C",
+     "explanation": "Đoạn 1: \"They said the trees would fall off in the first storm.\" (storm = bad weather). Các ý kia không được nhắc đến."
+    },
+    {
+     "id": "q2",
+     "prompt": "What was Hartmann's main aim?",
+     "options": [
+      {
+       "id": "A",
+       "text": "to help neighbours get to know each other"
+      },
+      {
+       "id": "B",
+       "text": "to grow food for the whole city"
+      },
+      {
+       "id": "C",
+       "text": "to build the tallest tower in Kerrow"
+      },
+      {
+       "id": "D",
+       "text": "to make flats in the centre cheaper"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Đoạn 2: \"to bring the advantages of village life into the city… residents are encouraged to interact\" — đối lập với nhà cao tầng thường nơi hàng xóm \"never learn their names\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "What did the survey of birds show?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The birds have damaged some of the trees."
+      },
+      {
+       "id": "B",
+       "text": "More kinds of birds live on the tower than in the streets nearby."
+      },
+      {
+       "id": "C",
+       "text": "The number of birds has fallen since the tower opened."
+      },
+      {
+       "id": "D",
+       "text": "Most of the birds only stay in summer."
+      }
+     ],
+     "answer": "B",
+     "explanation": "Đoạn 3: \"26 species of bird living on the tower, compared with just five in the surrounding streets\" (species = kinds)."
+    },
+    {
+     "id": "q4",
+     "prompt": "How is Hartmann's next project different from the Linden Tower?",
+     "options": [
+      {
+       "id": "A",
+       "text": "It will be taller than the Linden Tower."
+      },
+      {
+       "id": "B",
+       "text": "It will have no trees on its balconies."
+      },
+      {
+       "id": "C",
+       "text": "It is being built in the city centre."
+      },
+      {
+       "id": "D",
+       "text": "Some of its flats will be cheaper for certain workers."
+      }
+     ],
+     "answer": "D",
+     "explanation": "Đoạn 5: \"a third of its flats will be reserved for key workers… at a lower rent\". Dự án mới nhỏ hơn (\"on a smaller scale\") và ở rìa thành phố (\"on the edge of the city\")."
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E07",
+   "lessonCode": "M2-MID-L1",
+   "order": 7,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 2: Questions 31–35",
+   "instruction": "Reading Passage 2 has seven paragraphs, A–G. Choose the correct heading for paragraphs B–F from the list of headings (A–H). There are three headings you do not need.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The Rise of Slow Travel**\n\n**A**  For most of the last fifty years, the aim of a holiday was to get as far as possible as quickly as possible. Cheap flights meant that a weekend in a city two thousand kilometres away often cost less than a train ticket to the next town. Recently, however, a growing number of travellers have been choosing to do the opposite. 'Slow travel', as it is known, means fewer destinations, longer stays and, very often, journeys by train, bus, bicycle or even on foot.\n\n**B**  Concern about the environment is one reason for the change. Travellers are increasingly aware that flying is one of the most polluting ways to get from one place to another, and a survey carried out by one European rail company found that 40 per cent of its international passengers had chosen the train mainly for environmental reasons.\n\n**C**  For many slow travellers, though, the journey itself has become part of the holiday. Mark Ellis, a teacher from Manchester, travelled to Istanbul by train last summer. The trip took four days. 'On a plane, you look at a screen for three hours and arrive exhausted,' he says. 'On the train, I watched the landscape change from flat green fields to snowy mountains, and I had dinner with fellow passengers from six different countries. Two of them are now close friends.'\n\n**D**  Staying longer in one place also changes the way people experience a destination. Instead of rushing between famous sights, slow travellers rent a flat, shop in local markets and get to know the neighbourhood. Many take short courses in cooking, painting or the local language. 'You get a real feel for the place,' says the travel writer Anna Kovac. 'After two weeks, the man in the bakery knows your name. You stop being a tourist and start being a temporary local.'\n\n**E**  The trend has been good news for some businesses. Night train services, which had almost disappeared in Europe by the 2010s, have been brought back on several routes, and some of them are fully booked months in advance. Small towns that were ignored by tour groups have also benefited, because slow travellers tend to stay outside the big cities, where accommodation is cheaper and quieter.\n\n**F**  Slow travel has its problems, however. Train tickets are often more expensive than flights, especially if they are booked late, and long journeys require more holiday time than many workers have. Delays and cancellations can also turn a relaxing journey into a stressful one. 'Slow travel is wonderful if you have the time and the money,' says Kovac. 'Many families simply don't.'\n\n**G**  Nevertheless, the travel industry expects the trend to continue. Several governments are investing in faster international rail connections, and a number of companies now give their employees extra days of holiday if they travel by train instead of flying. For a growing number of people, it seems, the old saying is true: it is not the destination that matters, but the journey.",
+    "caption": "Reading Passage 2"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Paragraph B",
+     "options": [
+      {
+       "id": "A",
+       "text": "Living like a local"
+      },
+      {
+       "id": "B",
+       "text": "The end of cheap flights"
+      },
+      {
+       "id": "C",
+       "text": "Not an option for everyone"
+      },
+      {
+       "id": "D",
+       "text": "Enjoying the journey itself"
+      },
+      {
+       "id": "E",
+       "text": "The dangers of travelling alone"
+      },
+      {
+       "id": "F",
+       "text": "A choice based on the environment"
+      },
+      {
+       "id": "G",
+       "text": "Good news for trains and small towns"
+      },
+      {
+       "id": "H",
+       "text": "Learning a language before you go"
+      }
+     ],
+     "answer": "F",
+     "explanation": "B: \"Concern about the environment is one reason… chosen the train mainly for environmental reasons\"."
+    },
+    {
+     "id": "q2",
+     "prompt": "Paragraph C",
+     "options": [
+      {
+       "id": "A",
+       "text": "Living like a local"
+      },
+      {
+       "id": "B",
+       "text": "The end of cheap flights"
+      },
+      {
+       "id": "C",
+       "text": "Not an option for everyone"
+      },
+      {
+       "id": "D",
+       "text": "Enjoying the journey itself"
+      },
+      {
+       "id": "E",
+       "text": "The dangers of travelling alone"
+      },
+      {
+       "id": "F",
+       "text": "A choice based on the environment"
+      },
+      {
+       "id": "G",
+       "text": "Good news for trains and small towns"
+      },
+      {
+       "id": "H",
+       "text": "Learning a language before you go"
+      }
+     ],
+     "answer": "D",
+     "explanation": "C: \"the journey itself has become part of the holiday\" — ví dụ chuyến tàu 4 ngày đến Istanbul."
+    },
+    {
+     "id": "q3",
+     "prompt": "Paragraph D",
+     "options": [
+      {
+       "id": "A",
+       "text": "Living like a local"
+      },
+      {
+       "id": "B",
+       "text": "The end of cheap flights"
+      },
+      {
+       "id": "C",
+       "text": "Not an option for everyone"
+      },
+      {
+       "id": "D",
+       "text": "Enjoying the journey itself"
+      },
+      {
+       "id": "E",
+       "text": "The dangers of travelling alone"
+      },
+      {
+       "id": "F",
+       "text": "A choice based on the environment"
+      },
+      {
+       "id": "G",
+       "text": "Good news for trains and small towns"
+      },
+      {
+       "id": "H",
+       "text": "Learning a language before you go"
+      }
+     ],
+     "answer": "A",
+     "explanation": "D: thuê nhà, đi chợ địa phương… \"You stop being a tourist and start being a temporary local.\" Khóa học ngôn ngữ là học TẠI nơi đến, không phải \"before you go\" (heading thừa)."
+    },
+    {
+     "id": "q4",
+     "prompt": "Paragraph E",
+     "options": [
+      {
+       "id": "A",
+       "text": "Living like a local"
+      },
+      {
+       "id": "B",
+       "text": "The end of cheap flights"
+      },
+      {
+       "id": "C",
+       "text": "Not an option for everyone"
+      },
+      {
+       "id": "D",
+       "text": "Enjoying the journey itself"
+      },
+      {
+       "id": "E",
+       "text": "The dangers of travelling alone"
+      },
+      {
+       "id": "F",
+       "text": "A choice based on the environment"
+      },
+      {
+       "id": "G",
+       "text": "Good news for trains and small towns"
+      },
+      {
+       "id": "H",
+       "text": "Learning a language before you go"
+      }
+     ],
+     "answer": "G",
+     "explanation": "E: tàu đêm được khôi phục (\"brought back\") và các thị trấn nhỏ \"have also benefited\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "Paragraph F",
+     "options": [
+      {
+       "id": "A",
+       "text": "Living like a local"
+      },
+      {
+       "id": "B",
+       "text": "The end of cheap flights"
+      },
+      {
+       "id": "C",
+       "text": "Not an option for everyone"
+      },
+      {
+       "id": "D",
+       "text": "Enjoying the journey itself"
+      },
+      {
+       "id": "E",
+       "text": "The dangers of travelling alone"
+      },
+      {
+       "id": "F",
+       "text": "A choice based on the environment"
+      },
+      {
+       "id": "G",
+       "text": "Good news for trains and small towns"
+      },
+      {
+       "id": "H",
+       "text": "Learning a language before you go"
+      }
+     ],
+     "answer": "C",
+     "explanation": "F: vé tàu đắt, cần nhiều ngày nghỉ → \"Many families simply don't [have the time and the money].\""
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E08",
+   "lessonCode": "M2-MID-L1",
+   "order": 8,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 2: Questions 36–40",
+   "instruction": "Which paragraph, A–G, contains the following information? You may use any letter more than once.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The Rise of Slow Travel**\n\n**A**  For most of the last fifty years, the aim of a holiday was to get as far as possible as quickly as possible. Cheap flights meant that a weekend in a city two thousand kilometres away often cost less than a train ticket to the next town. Recently, however, a growing number of travellers have been choosing to do the opposite. 'Slow travel', as it is known, means fewer destinations, longer stays and, very often, journeys by train, bus, bicycle or even on foot.\n\n**B**  Concern about the environment is one reason for the change. Travellers are increasingly aware that flying is one of the most polluting ways to get from one place to another, and a survey carried out by one European rail company found that 40 per cent of its international passengers had chosen the train mainly for environmental reasons.\n\n**C**  For many slow travellers, though, the journey itself has become part of the holiday. Mark Ellis, a teacher from Manchester, travelled to Istanbul by train last summer. The trip took four days. 'On a plane, you look at a screen for three hours and arrive exhausted,' he says. 'On the train, I watched the landscape change from flat green fields to snowy mountains, and I had dinner with fellow passengers from six different countries. Two of them are now close friends.'\n\n**D**  Staying longer in one place also changes the way people experience a destination. Instead of rushing between famous sights, slow travellers rent a flat, shop in local markets and get to know the neighbourhood. Many take short courses in cooking, painting or the local language. 'You get a real feel for the place,' says the travel writer Anna Kovac. 'After two weeks, the man in the bakery knows your name. You stop being a tourist and start being a temporary local.'\n\n**E**  The trend has been good news for some businesses. Night train services, which had almost disappeared in Europe by the 2010s, have been brought back on several routes, and some of them are fully booked months in advance. Small towns that were ignored by tour groups have also benefited, because slow travellers tend to stay outside the big cities, where accommodation is cheaper and quieter.\n\n**F**  Slow travel has its problems, however. Train tickets are often more expensive than flights, especially if they are booked late, and long journeys require more holiday time than many workers have. Delays and cancellations can also turn a relaxing journey into a stressful one. 'Slow travel is wonderful if you have the time and the money,' says Kovac. 'Many families simply don't.'\n\n**G**  Nevertheless, the travel industry expects the trend to continue. Several governments are investing in faster international rail connections, and a number of companies now give their employees extra days of holiday if they travel by train instead of flying. For a growing number of people, it seems, the old saying is true: it is not the destination that matters, but the journey.",
+    "caption": "Reading Passage 2"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "an example of employers rewarding staff who choose not to fly",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      },
+      {
+       "id": "G",
+       "text": "G"
+      }
+     ],
+     "answer": "G",
+     "explanation": "G: \"companies now give their employees extra days of holiday if they travel by train instead of flying\"."
+    },
+    {
+     "id": "q2",
+     "prompt": "a comparison between the price of a flight and a train ticket in the past",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      },
+      {
+       "id": "G",
+       "text": "G"
+      }
+     ],
+     "answer": "A",
+     "explanation": "A: \"a weekend in a city two thousand kilometres away often cost less than a train ticket to the next town\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "a reference to a service that returned after nearly disappearing",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      },
+      {
+       "id": "G",
+       "text": "G"
+      }
+     ],
+     "answer": "E",
+     "explanation": "E: \"Night train services, which had almost disappeared… have been brought back\"."
+    },
+    {
+     "id": "q4",
+     "prompt": "the results of a survey of rail passengers",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      },
+      {
+       "id": "G",
+       "text": "G"
+      }
+     ],
+     "answer": "B",
+     "explanation": "B: \"a survey carried out by one European rail company found that 40 per cent of its international passengers…\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "a description of how the scenery changed during a journey",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      },
+      {
+       "id": "G",
+       "text": "G"
+      }
+     ],
+     "answer": "C",
+     "explanation": "C: \"I watched the landscape change from flat green fields to snowy mountains\" (landscape = scenery)."
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E09",
+   "lessonCode": "M2-MID-L1",
+   "order": 9,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Vocabulary: Questions 41–50",
+   "instruction": "Choose the correct word to complete each sentence.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The house has been completely ____: it has a new kitchen, new windows and central heating.",
+     "options": [
+      {
+       "id": "A",
+       "text": "inherited"
+      },
+      {
+       "id": "B",
+       "text": "modernised"
+      },
+      {
+       "id": "C",
+       "text": "accommodated"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 1: modernised = được hiện đại hóa, cải tạo mới. inherit = thừa kế."
+    },
+    {
+     "id": "q2",
+     "prompt": "The flat is well ____: there is a bus stop outside and the station is five minutes away.",
+     "options": [
+      {
+       "id": "A",
+       "text": "kept"
+      },
+      {
+       "id": "B",
+       "text": "equipped"
+      },
+      {
+       "id": "C",
+       "text": "connected"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 1: well connected = giao thông thuận tiện. well kept = được giữ gìn tốt (không nói về xe buýt)."
+    },
+    {
+     "id": "q3",
+     "prompt": "They put in an ____ on the house, but the owner wanted more money.",
+     "options": [
+      {
+       "id": "A",
+       "text": "offer"
+      },
+      {
+       "id": "B",
+       "text": "deposit"
+      },
+      {
+       "id": "C",
+       "text": "estimate"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 1: put in an offer = trả giá, đề nghị mua."
+    },
+    {
+     "id": "q4",
+     "prompt": "Serena made her professional ____ at the age of fourteen.",
+     "options": [
+      {
+       "id": "A",
+       "text": "origin"
+      },
+      {
+       "id": "B",
+       "text": "debut"
+      },
+      {
+       "id": "C",
+       "text": "upbringing"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 2: make one's debut = ra mắt, thi đấu lần đầu."
+    },
+    {
+     "id": "q5",
+     "prompt": "After the fight, the player was ____ negatively by the media.",
+     "options": [
+      {
+       "id": "A",
+       "text": "portrayed"
+      },
+      {
+       "id": "B",
+       "text": "boasted"
+      },
+      {
+       "id": "C",
+       "text": "imposed"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 2: be portrayed negatively by the media = bị truyền thông khắc họa xấu."
+    },
+    {
+     "id": "q6",
+     "prompt": "Most young people now ____ the news on their phones rather than in newspapers.",
+     "options": [
+      {
+       "id": "A",
+       "text": "attend"
+      },
+      {
+       "id": "B",
+       "text": "reach"
+      },
+      {
+       "id": "C",
+       "text": "access"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 3: access the news = tiếp cận, đọc tin tức."
+    },
+    {
+     "id": "q7",
+     "prompt": "I always check several sources, because the ____ of some news websites is low.",
+     "options": [
+      {
+       "id": "A",
+       "text": "convenience"
+      },
+      {
+       "id": "B",
+       "text": "coverage"
+      },
+      {
+       "id": "C",
+       "text": "reliability"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 3: reliability = độ tin cậy (lý do phải kiểm tra nhiều nguồn)."
+    },
+    {
+     "id": "q8",
+     "prompt": "We were stuck in a traffic ____ on the motorway for two hours.",
+     "options": [
+      {
+       "id": "A",
+       "text": "crowd"
+      },
+      {
+       "id": "B",
+       "text": "jam"
+      },
+      {
+       "id": "C",
+       "text": "line"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 4: traffic jam = kẹt xe."
+    },
+    {
+     "id": "q9",
+     "prompt": "The council plans to turn the old market into a ____ zone, so cars will not be allowed.",
+     "options": [
+      {
+       "id": "A",
+       "text": "pedestrian"
+      },
+      {
+       "id": "B",
+       "text": "residential"
+      },
+      {
+       "id": "C",
+       "text": "passenger"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 4: pedestrian zone = khu dành cho người đi bộ."
+    },
+    {
+     "id": "q10",
+     "prompt": "The view from the top of the mountain was absolutely ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "approximate"
+      },
+      {
+       "id": "B",
+       "text": "breathtaking"
+      },
+      {
+       "id": "C",
+       "text": "polite"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 4: breathtaking views = cảnh đẹp ngoạn mục."
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E10",
+   "lessonCode": "M2-MID-L1",
+   "order": 10,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Grammar: Questions 51–60",
+   "instruction": "Choose the correct answer, A, B or C.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Please be quiet! The baby ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "is sleeping"
+      },
+      {
+       "id": "B",
+       "text": "sleeps"
+      },
+      {
+       "id": "C",
+       "text": "slept"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Việc đang xảy ra ngay lúc nói → hiện tại tiếp diễn: is sleeping."
+    },
+    {
+     "id": "q2",
+     "prompt": "This bag ____ to my sister.",
+     "options": [
+      {
+       "id": "A",
+       "text": "is belonging"
+      },
+      {
+       "id": "B",
+       "text": "belonging"
+      },
+      {
+       "id": "C",
+       "text": "belongs"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"belong\" là động từ trạng thái (stative) → không dùng tiếp diễn: belongs."
+    },
+    {
+     "id": "q3",
+     "prompt": "While I ____ home, it started to rain.",
+     "options": [
+      {
+       "id": "A",
+       "text": "walked"
+      },
+      {
+       "id": "B",
+       "text": "was walking"
+      },
+      {
+       "id": "C",
+       "text": "am walking"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Hành động đang diễn ra (quá khứ tiếp diễn) thì một hành động ngắn xen vào (quá khứ đơn): While I was walking…, it started…."
+    },
+    {
+     "id": "q4",
+     "prompt": "She ____ her leg while she was skiing in Austria.",
+     "options": [
+      {
+       "id": "A",
+       "text": "was breaking"
+      },
+      {
+       "id": "B",
+       "text": "broke"
+      },
+      {
+       "id": "C",
+       "text": "has broken"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Hành động ngắn, xen vào hành động đang diễn ra trong quá khứ → quá khứ đơn: broke."
+    },
+    {
+     "id": "q5",
+     "prompt": "English ____ in many countries around the world.",
+     "options": [
+      {
+       "id": "A",
+       "text": "speaks"
+      },
+      {
+       "id": "B",
+       "text": "is speaking"
+      },
+      {
+       "id": "C",
+       "text": "is spoken"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Câu bị động thì hiện tại đơn (sự thật chung): is spoken."
+    },
+    {
+     "id": "q6",
+     "prompt": "The bridge ____ in 1932.",
+     "options": [
+      {
+       "id": "A",
+       "text": "was built"
+      },
+      {
+       "id": "B",
+       "text": "built"
+      },
+      {
+       "id": "C",
+       "text": "has built"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Bị động quá khứ đơn (năm cụ thể trong quá khứ): was built."
+    },
+    {
+     "id": "q7",
+     "prompt": "The main road ____ at the moment, so we have to use the bypass.",
+     "options": [
+      {
+       "id": "A",
+       "text": "is repairing"
+      },
+      {
+       "id": "B",
+       "text": "is being repaired"
+      },
+      {
+       "id": "C",
+       "text": "repairs"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"at the moment\" + con đường không tự sửa → bị động hiện tại tiếp diễn: is being repaired."
+    },
+    {
+     "id": "q8",
+     "prompt": "Three new schools ____ in our town since 2020.",
+     "options": [
+      {
+       "id": "A",
+       "text": "have been built"
+      },
+      {
+       "id": "B",
+       "text": "were built"
+      },
+      {
+       "id": "C",
+       "text": "have built"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"since 2020\" → hiện tại hoàn thành; trường học \"được xây\" → bị động: have been built."
+    },
+    {
+     "id": "q9",
+     "prompt": "I ____ for the bus for forty minutes, and it still hasn't come!",
+     "options": [
+      {
+       "id": "A",
+       "text": "waited"
+      },
+      {
+       "id": "B",
+       "text": "am waiting"
+      },
+      {
+       "id": "C",
+       "text": "have been waiting"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Hành động bắt đầu trong quá khứ, kéo dài đến bây giờ, nhấn mạnh quá trình (\"for forty minutes… still\") → hiện tại hoàn thành tiếp diễn."
+    },
+    {
+     "id": "q10",
+     "prompt": "We ____ to Spain three times, and we're going again next year.",
+     "options": [
+      {
+       "id": "A",
+       "text": "have been going"
+      },
+      {
+       "id": "B",
+       "text": "have been"
+      },
+      {
+       "id": "C",
+       "text": "were going"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Số lần trải nghiệm tính đến hiện tại (\"three times\") → hiện tại hoàn thành đơn: have been."
+    }
+   ]
+  },
+  {
+   "code": "M2-MID-L1-E11",
+   "lessonCode": "M2-MID-L1",
+   "order": 11,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Grammar: Questions 61–70",
+   "instruction": "Complete each sentence with the correct form of the word(s) in brackets. Some answers need more than one word.",
+   "examPart": "language",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "My brother usually works in London, but this month he ____ (work) in Paris.",
+     "blanks": [
+      {
+       "accept": [
+        "is working",
+        "'s working",
+        "s working"
+       ]
+      }
+     ],
+     "explanation": "\"this month\" = tình huống tạm thời ở hiện tại → hiện tại tiếp diễn: is working."
+    },
+    {
+     "id": "g2",
+     "prompt": "How often ____ (you / check) the news?",
+     "blanks": [
+      {
+       "accept": [
+        "do you check"
+       ]
+      }
+     ],
+     "explanation": "Hỏi về thói quen (How often) → hiện tại đơn: do you check."
+    },
+    {
+     "id": "g3",
+     "prompt": "I ____ (watch) the match when the lights went out.",
+     "blanks": [
+      {
+       "accept": [
+        "was watching"
+       ]
+      }
+     ],
+     "explanation": "Đang xem (quá khứ tiếp diễn) thì mất điện (quá khứ đơn) → was watching."
+    },
+    {
+     "id": "g4",
+     "prompt": "The museum ____ (visit) by over a million people every year.",
+     "blanks": [
+      {
+       "accept": [
+        "is visited"
+       ]
+      }
+     ],
+     "explanation": "Bị động hiện tại đơn (\"every year\") → is visited."
+    },
+    {
+     "id": "g5",
+     "prompt": "The thief ____ (catch) by the police yesterday.",
+     "blanks": [
+      {
+       "accept": [
+        "was caught"
+       ]
+      }
+     ],
+     "explanation": "Bị động quá khứ đơn (\"yesterday\"), catch → caught: was caught."
+    },
+    {
+     "id": "g6",
+     "prompt": "A new motorway ____ (build) right now, so expect delays.",
+     "blanks": [
+      {
+       "accept": [
+        "is being built"
+       ]
+      }
+     ],
+     "explanation": "Bị động hiện tại tiếp diễn (\"right now\") → is being built."
+    },
+    {
+     "id": "g7",
+     "prompt": "She ____ (learn) Spanish for two years, and she can already have a conversation.",
+     "blanks": [
+      {
+       "accept": [
+        "has been learning",
+        "'s been learning",
+        "s been learning",
+        "has learned",
+        "has learnt",
+        "'s learned",
+        "'s learnt"
+       ]
+      }
+     ],
+     "explanation": "Bắt đầu 2 năm trước, vẫn đang học → hiện tại hoàn thành tiếp diễn (has been learning); hiện tại hoàn thành đơn cũng chấp nhận."
+    },
+    {
+     "id": "g8",
+     "prompt": "Have you ever ____ (be) to Japan?",
+     "blanks": [
+      {
+       "accept": [
+        "been"
+       ]
+      }
+     ],
+     "explanation": "Hiện tại hoàn thành hỏi trải nghiệm: Have you ever been…? (V3 của be = been)."
+    },
+    {
+     "id": "g9",
+     "prompt": "Where ____ (you / go) on holiday last summer?",
+     "blanks": [
+      {
+       "accept": [
+        "did you go"
+       ]
+      }
+     ],
+     "explanation": "\"last summer\" = thời điểm xác định trong quá khứ → quá khứ đơn: did you go."
+    },
+    {
+     "id": "g10",
+     "prompt": "The exam results ____ (just / publish). Have a look online!",
+     "blanks": [
+      {
+       "accept": [
+        "have just been published",
+        "'ve just been published",
+        "ve just been published"
+       ]
+      }
+     ],
+     "explanation": "Vừa mới xảy ra (just) → hiện tại hoàn thành; kết quả \"được công bố\" → bị động: have just been published."
+    }
+   ]
+  }
+ ]
+}

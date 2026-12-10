@@ -381,29 +381,35 @@ describe('Mindset 1 midterm (no Writing part)', () => {
   });
 });
 
-// Mindset 1 final (Unit 5–8): same shape as the midterm, no Writing.
+// Mindset 1 final (Unit 5–8) and Mindset 2 midterm (Unit 1–4) / final
+// (Unit 5–8): R&L books → same shape as the M1 midterm, no Writing.
 // Every item grades right with each accepted answer and wrong with every
 // other option / an empty or near-miss answer.
-describe('Mindset 1 final (built data)', () => {
-  const D1 = '../../scripts/data/mindset1/';
-  const f1 = require(D1 + 'lessons-exam-fin.json');
-  const f1Ex = require(D1 + 'exercises-exam-fin.json').exercises;
+describe.each([
+  ['mindset1', 'fin', 'M1-FIN-L1', 'final', [5, 8], 8.5, 'M1_FIN'],
+  ['mindset2', 'mid', 'M2-MID-L1', 'midterm', [1, 4], 4.5, 'M2_MID'],
+  ['mindset2', 'fin', 'M2-FIN-L1', 'final', [5, 8], 8.5, 'M2_FIN'],
+])('%s exam-%s (built data)', (dir, key, code, kind, units, order, media) => {
+  const D = '../../scripts/data/' + dir + '/';
+  const built = require(D + 'lessons-exam-' + key + '.json');
+  const exs = require(D + 'exercises-exam-' + key + '.json').exercises;
   const { gradeObjective } = jest.requireActual('../../services/wt1GradingService');
 
-  test('M1-FIN-L1 after Unit 8: 20 / 20 / 30, 3 parts, own audio', () => {
-    expect(f1.lessons[0].code).toBe('M1-FIN-L1');
-    expect(f1.modules[0].order).toBe(8.5);
-    expect(f1.lessons[0].exam).toMatchObject({ kind: 'final', minutes: 80, units: [5, 8] });
-    expect(f1.lessons[0].exam.parts.map((p) => p.key)).toEqual(['listening', 'reading', 'language']);
-    const n = (p) => f1Ex.filter((e) => e.examPart === p).reduce((s, e) => s + (e.items || []).length, 0);
+  test(code + ': 20 / 20 / 30, 3 parts, own audio, key spread over A/B/C', () => {
+    expect(built.lessons[0].code).toBe(code);
+    expect(built.modules[0].order).toBe(order);
+    expect(built.lessons[0].exam).toMatchObject({ kind, minutes: 80, units });
+    expect(built.lessons[0].exam.parts.map((p) => p.key)).toEqual(['listening', 'reading', 'language']);
+    const n = (p) => exs.filter((e) => e.examPart === p).reduce((s, e) => s + (e.items || []).length, 0);
     expect([n('listening'), n('reading'), n('language')]).toEqual([20, 20, 30]);
-    expect(f1.lessons[0].exam.audio.map((a) => a.url)).toEqual(['media:M1_FIN_S1.mp3', 'media:M1_FIN_S2.mp3']);
-    const letters = new Set(f1Ex.filter((e) => e.type === 'mcq' && e.examPart === 'language').flatMap((e) => e.items.map((it) => it.answer)));
+    expect(built.lessons[0].exam.audio.map((a) => a.url)).toEqual(['media:' + media + '_S1.mp3', 'media:' + media + '_S2.mp3']);
+    for (const e of exs.filter((x) => x.examPart === 'listening')) expect(['S1', 'S2']).toContain(e.examAudio);
+    const letters = new Set(exs.filter((e) => e.type === 'mcq' && e.examPart === 'language').flatMap((e) => e.items.map((it) => it.answer)));
     expect(letters.size).toBe(3);
   });
 
   test('every accepted answer scores, every other option does not', () => {
-    for (const ex of f1Ex) {
+    for (const ex of exs) {
       expect(ex.autoGrade).toBe(true);
       for (const it of ex.items) {
         const one = (v) => gradeObjective({ ...ex, items: [it] }, { [it.id]: v });

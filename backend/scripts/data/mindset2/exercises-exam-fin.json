@@ -1,0 +1,1518 @@
+{
+ "exercises": [
+  {
+   "code": "M2-FIN-L1-E01",
+   "lessonCode": "M2-FIN-L1",
+   "order": 1,
+   "autoGrade": true,
+   "points": 4,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Section 3: Questions 1–4",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "What was the main complaint about last year's festival?",
+     "options": [
+      {
+       "id": "A",
+       "text": "the food"
+      },
+      {
+       "id": "B",
+       "text": "the ticket prices"
+      },
+      {
+       "id": "C",
+       "text": "last-minute cancellations"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Đồ ăn được khen (\"got really good comments\"), không ai phàn nàn giá vé → \"so many events were cancelled at the last minute\"."
+    },
+    {
+     "id": "q2",
+     "prompt": "When will the festival take place this year?",
+     "options": [
+      {
+       "id": "A",
+       "text": "in March"
+      },
+      {
+       "id": "B",
+       "text": "in April"
+      },
+      {
+       "id": "C",
+       "text": "in May"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Tháng 3 quá gần kỳ thi, tháng 5 sinh viên đã về quê → \"April, just after the Easter break… Let's go for the third week.\""
+    },
+    {
+     "id": "q3",
+     "prompt": "Who has offered to sponsor the festival?",
+     "options": [
+      {
+       "id": "A",
+       "text": "a local bookshop"
+      },
+      {
+       "id": "B",
+       "text": "a bank"
+      },
+      {
+       "id": "C",
+       "text": "the Student Union"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Ngân hàng chỉ là gợi ý của anh họ Hana (\"suggested asking a bank\") → \"the bookshop on Church Street has already offered to sponsor us\"."
+    },
+    {
+     "id": "q4",
+     "prompt": "Where will the concerts be held?",
+     "options": [
+      {
+       "id": "A",
+       "text": "in the open-air theatre"
+      },
+      {
+       "id": "B",
+       "text": "in the main hall"
+      },
+      {
+       "id": "C",
+       "text": "in the sports centre"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Hội trường chính quá nhỏ, nhà thi đấu âm thanh kém → \"the open-air theatre in the park\"; nhà thi đấu chỉ là phương án dự phòng khi mưa."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E02",
+   "lessonCode": "M2-FIN-L1",
+   "order": 2,
+   "autoGrade": true,
+   "points": 6,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Listening — Section 3: Questions 5–10",
+   "instruction": "Complete the notes. Write ONE WORD AND/OR A NUMBER for each answer.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Pottery workshop: maximum ____ people",
+     "blanks": [
+      {
+       "accept": [
+        "20",
+        "twenty"
+       ]
+      }
+     ],
+     "explanation": "Năm ngoái 15 chỗ (bẫy) → \"this year we can take twenty people\"."
+    },
+    {
+     "id": "g2",
+     "prompt": "Portrait competition: the winning portrait will be displayed in the ____",
+     "blanks": [
+      {
+       "accept": [
+        "library"
+       ]
+      }
+     ],
+     "explanation": "Năm ngoái đăng trên website (bẫy) → \"this year it will be displayed in the library for a month\"."
+    },
+    {
+     "id": "g3",
+     "prompt": "Student play: still need someone to make the ____",
+     "blanks": [
+      {
+       "accept": [
+        "costumes"
+       ]
+      }
+     ],
+     "explanation": "\"they have enough actors, but they still need someone to make the costumes\"."
+    },
+    {
+     "id": "g4",
+     "prompt": "Poetry evening: tickets cost £____",
+     "blanks": [
+      {
+       "accept": [
+        "4",
+        "four"
+       ]
+      }
+     ],
+     "explanation": "Năm ngoái £3 (bẫy) → \"Let's make it four.\""
+    },
+    {
+     "id": "g5",
+     "prompt": "Closing event on Sunday night: a ____ show",
+     "blanks": [
+      {
+       "accept": [
+        "light"
+       ]
+      }
+     ],
+     "explanation": "Pháo hoa bị hội đồng không cho (\"The council said no\") → \"we're having a light show instead\"."
+    },
+    {
+     "id": "g6",
+     "prompt": "Advertising: mainly ____ around the campus",
+     "blanks": [
+      {
+       "accept": [
+        "posters"
+       ]
+      }
+     ],
+     "explanation": "Năm ngoái dựa vào mạng xã hội (bẫy) → \"this year we'll mainly use posters\"."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E03",
+   "lessonCode": "M2-FIN-L1",
+   "order": 3,
+   "autoGrade": true,
+   "points": 6,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Listening — Section 4: Questions 11–16",
+   "instruction": "Complete the notes. Write ONE WORD ONLY for each answer.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Social enterprises — main purpose: to solve a social or environmental ____",
+     "blanks": [
+      {
+       "accept": [
+        "problem"
+       ]
+      }
+     ],
+     "explanation": "\"a business that exists mainly to solve a social or environmental problem\"."
+    },
+    {
+     "id": "g2",
+     "prompt": "At least ____ of the profit goes back into the business or its social aims.",
+     "blanks": [
+      {
+       "accept": [
+        "half"
+       ]
+      }
+     ],
+     "explanation": "\"most of the profit, usually at least half, is put back into the business or used for its social aims\"."
+    },
+    {
+     "id": "g3",
+     "prompt": "Unlike charities, they earn most of their income through ____.",
+     "blanks": [
+      {
+       "accept": [
+        "trade"
+       ]
+      }
+     ],
+     "explanation": "\"A charity depends mainly on donations. A social enterprise earns most of its income through trade\". Donations là của charity (bẫy)."
+    },
+    {
+     "id": "g4",
+     "prompt": "Example 1: a bakery trains ex-prisoners for one ____.",
+     "blanks": [
+      {
+       "accept": [
+        "year"
+       ]
+      }
+     ],
+     "explanation": "\"It trains them for a year\". 70% là tỉ lệ tìm được việc sau đó."
+    },
+    {
+     "id": "g5",
+     "prompt": "Example 2: old ____ is repaired and sold cheaply to poorer families.",
+     "blanks": [
+      {
+       "accept": [
+        "furniture"
+       ]
+      }
+     ],
+     "explanation": "\"collects old furniture that would otherwise go to waste, repairs it, and sells it at low prices\"."
+    },
+    {
+     "id": "g6",
+     "prompt": "Start-ups can now raise money from the public through ____ websites.",
+     "blanks": [
+      {
+       "accept": [
+        "crowdfunding"
+       ]
+      }
+     ],
+     "explanation": "\"Crowdfunding websites have made it much easier for small start-ups to raise money directly from the public\"."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E04",
+   "lessonCode": "M2-FIN-L1",
+   "order": 4,
+   "autoGrade": true,
+   "points": 4,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Section 4: Questions 17–20",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "According to most founders, what is the biggest challenge for a social enterprise?",
+     "options": [
+      {
+       "id": "A",
+       "text": "finding customers"
+      },
+      {
+       "id": "B",
+       "text": "getting money to grow"
+      },
+      {
+       "id": "C",
+       "text": "finding staff"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"The biggest challenge… isn't finding customers. It's getting the money they need to grow.\""
+    },
+    {
+     "id": "q2",
+     "prompt": "What does the lecturer say about consumers?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Most of them do not trust social enterprises."
+      },
+      {
+       "id": "B",
+       "text": "Young people will pay more to support a good cause."
+      },
+      {
+       "id": "C",
+       "text": "They prefer to give money to charities."
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"young people in particular are willing to pay a little more if they know their money is doing some good\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "Why do banks often refuse to lend to social enterprises?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The businesses are usually very small."
+      },
+      {
+       "id": "B",
+       "text": "The founders lack business experience."
+      },
+      {
+       "id": "C",
+       "text": "The businesses do not try to make as much profit as possible."
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"Banks are often unwilling to lend to businesses that don't aim to make as much profit as possible, even when those businesses are no smaller or riskier…\" → không phải vì quy mô nhỏ."
+    },
+    {
+     "id": "q4",
+     "prompt": "What must students do for next week's seminar?",
+     "options": [
+      {
+       "id": "A",
+       "text": "prepare a short presentation"
+      },
+      {
+       "id": "B",
+       "text": "write an essay"
+      },
+      {
+       "id": "C",
+       "text": "visit a social enterprise as a group"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"prepare a short presentation about it, no more than five minutes. You don't need to write an essay this time.\" Mỗi người tự tìm một doanh nghiệp ở khu mình, không đi chung."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E05",
+   "lessonCode": "M2-FIN-L1",
+   "order": 5,
+   "autoGrade": true,
+   "points": 7,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 1: Questions 21–27",
+   "instruction": "Do the following statements agree with the information given in the passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The Festival that Saved a Village**\n\nTwenty years ago, the mountain village of Valdera seemed to be dying. Its population had fallen from over 2,000 in the 1950s to fewer than 300, most of them over sixty. The school had closed, the last shop was about to shut, and young people left as soon as they finished their education. 'We used to say that the only thing growing in Valdera was the age of the residents,' jokes the mayor, Giulia Ferro.\n\nToday, the village is busy all year round, and the reason is a festival. It began in 2006, when a group of residents decided to bring back an old tradition that had not been celebrated since the Second World War: the Night of Lanterns. On the first Saturday of October, to mark the end of the chestnut harvest, villagers used to walk through the streets carrying paper lanterns, before sharing a meal in the main square.\n\nThe first modern festival was a small affair, attended by about 400 people, most of them relatives of the villagers. However, photographs of the lantern parade were widely shared online, and visitor numbers grew quickly. Last year, more than 25,000 people came over the festival weekend, and tickets for the dinner in the square, which has room for 1,200 guests, sold out in under an hour.\n\nThe organisers have worked hard to keep the festival true to its origins. All the lanterns are still made by hand, using the same techniques as a century ago, and every child in the village learns how to make them at a workshop held each September. The dinner menu is based on traditional recipes, and every ingredient must come from within 30 kilometres of the village. 'We could make more money by inviting big food companies,' says Ferro, 'but then it would just be another festival. People come here because it's real.'\n\nThe economic effects have been remarkable. Three restaurants and two small hotels have opened, and several empty houses have been bought and restored by families from the city. In 2019, the village school reopened with eleven pupils; it now has thirty-four. Perhaps most importantly, some young people who had left Valdera are now coming back. Marco Bellini, 31, returned from Milan to open a shop selling lanterns and other local crafts. 'Ten years ago, there was no future here for someone my age,' he says. 'Now there is.'\n\nNot everyone is completely happy, however. Some older residents complain that the narrow streets are far too crowded on the festival weekend, and parking has become a serious problem. In response, the organisers now run free buses from a car park in the valley below, and the festival has been extended from one day to a whole weekend to spread the crowds. Ferro admits that there is a limit. 'If the festival became too big, it would destroy the very thing that people come to see,' she says.",
+    "caption": "Reading Passage 1"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Twenty years ago, most of the people living in Valdera were elderly.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Đoạn 1: \"fewer than 300, most of them over sixty\" → TRUE."
+    },
+    {
+     "id": "q2",
+     "prompt": "The Night of Lanterns was celebrated every year until 2006.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Đoạn 2: truyền thống \"had not been celebrated since the Second World War\", năm 2006 là năm khôi phục → FALSE."
+    },
+    {
+     "id": "q3",
+     "prompt": "The original celebration marked the end of the harvest.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Đoạn 2: \"to mark the end of the chestnut harvest\" → TRUE."
+    },
+    {
+     "id": "q4",
+     "prompt": "Most of the people at the first modern festival were tourists.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Đoạn 3: \"about 400 people, most of them relatives of the villagers\" → không phải khách du lịch → FALSE."
+    },
+    {
+     "id": "q5",
+     "prompt": "The children's lantern workshop is paid for by the local council.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Đoạn 4 chỉ nói trẻ em học làm đèn ở một workshop mỗi tháng 9; không nói ai trả tiền → NOT GIVEN."
+    },
+    {
+     "id": "q6",
+     "prompt": "Ferro has turned down offers from large food companies.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Ferro chỉ nói \"We could make more money by inviting big food companies\" — không nói các công ty đó từng đề nghị và bị từ chối → NOT GIVEN."
+    },
+    {
+     "id": "q7",
+     "prompt": "The village school has more pupils now than when it reopened.",
+     "options": [
+      {
+       "id": "A",
+       "text": "TRUE"
+      },
+      {
+       "id": "B",
+       "text": "FALSE"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Đoạn 5: mở lại với 11 học sinh, \"it now has thirty-four\" → TRUE."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E06",
+   "lessonCode": "M2-FIN-L1",
+   "order": 6,
+   "autoGrade": true,
+   "points": 3,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 1: Questions 28–30",
+   "instruction": "Complete the summary. Choose the correct word from the list (A–H) for each answer.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The Festival that Saved a Village**\n\nTwenty years ago, the mountain village of Valdera seemed to be dying. Its population had fallen from over 2,000 in the 1950s to fewer than 300, most of them over sixty. The school had closed, the last shop was about to shut, and young people left as soon as they finished their education. 'We used to say that the only thing growing in Valdera was the age of the residents,' jokes the mayor, Giulia Ferro.\n\nToday, the village is busy all year round, and the reason is a festival. It began in 2006, when a group of residents decided to bring back an old tradition that had not been celebrated since the Second World War: the Night of Lanterns. On the first Saturday of October, to mark the end of the chestnut harvest, villagers used to walk through the streets carrying paper lanterns, before sharing a meal in the main square.\n\nThe first modern festival was a small affair, attended by about 400 people, most of them relatives of the villagers. However, photographs of the lantern parade were widely shared online, and visitor numbers grew quickly. Last year, more than 25,000 people came over the festival weekend, and tickets for the dinner in the square, which has room for 1,200 guests, sold out in under an hour.\n\nThe organisers have worked hard to keep the festival true to its origins. All the lanterns are still made by hand, using the same techniques as a century ago, and every child in the village learns how to make them at a workshop held each September. The dinner menu is based on traditional recipes, and every ingredient must come from within 30 kilometres of the village. 'We could make more money by inviting big food companies,' says Ferro, 'but then it would just be another festival. People come here because it's real.'\n\nThe economic effects have been remarkable. Three restaurants and two small hotels have opened, and several empty houses have been bought and restored by families from the city. In 2019, the village school reopened with eleven pupils; it now has thirty-four. Perhaps most importantly, some young people who had left Valdera are now coming back. Marco Bellini, 31, returned from Milan to open a shop selling lanterns and other local crafts. 'Ten years ago, there was no future here for someone my age,' he says. 'Now there is.'\n\nNot everyone is completely happy, however. Some older residents complain that the narrow streets are far too crowded on the festival weekend, and parking has become a serious problem. In response, the organisers now run free buses from a car park in the valley below, and the festival has been extended from one day to a whole weekend to spread the crowds. Ferro admits that there is a limit. 'If the festival became too big, it would destroy the very thing that people come to see,' she says.",
+    "caption": "Reading Passage 1"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The festival has brought new businesses to Valdera and has persuaded some young people to ____ to the village.",
+     "options": [
+      {
+       "id": "A",
+       "text": "leave"
+      },
+      {
+       "id": "B",
+       "text": "parking"
+      },
+      {
+       "id": "C",
+       "text": "housing"
+      },
+      {
+       "id": "D",
+       "text": "return"
+      },
+      {
+       "id": "E",
+       "text": "money"
+      },
+      {
+       "id": "F",
+       "text": "food"
+      },
+      {
+       "id": "G",
+       "text": "transport"
+      },
+      {
+       "id": "H",
+       "text": "workshops"
+      }
+     ],
+     "answer": "D",
+     "explanation": "Đoạn 5: \"some young people who had left Valdera are now coming back\" (coming back = return). \"leave\" là bẫy (ngược nghĩa)."
+    },
+    {
+     "id": "q2",
+     "prompt": "However, it has also caused problems, such as crowded streets and a lack of ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "leave"
+      },
+      {
+       "id": "B",
+       "text": "parking"
+      },
+      {
+       "id": "C",
+       "text": "housing"
+      },
+      {
+       "id": "D",
+       "text": "return"
+      },
+      {
+       "id": "E",
+       "text": "money"
+      },
+      {
+       "id": "F",
+       "text": "food"
+      },
+      {
+       "id": "G",
+       "text": "transport"
+      },
+      {
+       "id": "H",
+       "text": "workshops"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Đoạn 6: \"the narrow streets are far too crowded… and parking has become a serious problem\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "To deal with this, the organisers provide free ____ and have made the festival longer.",
+     "options": [
+      {
+       "id": "A",
+       "text": "leave"
+      },
+      {
+       "id": "B",
+       "text": "parking"
+      },
+      {
+       "id": "C",
+       "text": "housing"
+      },
+      {
+       "id": "D",
+       "text": "return"
+      },
+      {
+       "id": "E",
+       "text": "money"
+      },
+      {
+       "id": "F",
+       "text": "food"
+      },
+      {
+       "id": "G",
+       "text": "transport"
+      },
+      {
+       "id": "H",
+       "text": "workshops"
+      }
+     ],
+     "answer": "G",
+     "explanation": "Đoạn 6: \"the organisers now run free buses from a car park\" (buses = transport) \"and the festival has been extended\"."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E07",
+   "lessonCode": "M2-FIN-L1",
+   "order": 7,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 2: Questions 31–35",
+   "instruction": "Look at the following statements and the list of people. Match each statement with the correct person, A, B, C or D. You may use any letter more than once.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Is Four the New Five?**\n\nFor more than a century, the five-day working week has been treated as a fact of life. Yet in recent years, hundreds of companies around the world have experimented with something that once sounded like a dream: a four-day week with no cut in pay. In most of these trials, employees work around 32 hours instead of 40, on condition that they produce as much as they did before. The results have been surprisingly positive, and in my view they deserve to be taken seriously.\n\nConsider the experience of Harlow & Price, a small accounting firm with 40 staff. Its managing director, Ruth Okoye, admits that she was nervous before the trial. 'Accountants are paid for their time, so I assumed we would lose money,' she says. Instead, the firm's income rose slightly during the six-month trial, and the number of days that staff took off sick fell by almost half. 'When people know they have a long weekend coming, they stop wasting time in meetings,' Okoye explains. The firm has now made the four-day week permanent.\n\nEmployees, unsurprisingly, are enthusiastic. Sam Reid, a software developer at a different company, uses his extra day to look after his two young children, which saves his family around £400 a month in childcare. 'I'm less tired, and I actually enjoy my work more,' he says. Not every worker feels the same, however. Claire Dunn, a marketing manager, says that fitting five days of work into four means she rarely has time for a proper lunch break. 'Fridays off are lovely,' she says, 'but Monday to Thursday are exhausting.'\n\nEconomists are more divided. Professor Martin Hale, who has studied several of the trials, points out that most of the companies that volunteered were small offices, where work can easily be reorganised. 'It's much harder in a hospital or a school, where someone has to be there every day,' he says. 'You can't just ask a nurse to treat patients faster.' He also suspects that some firms took part partly for the publicity.\n\nThese are fair points, but I do not think they are reasons to give up on the idea. It is true that a four-day week will not suit every organisation in the same form; hospitals, for example, could offer staff more flexible shift patterns instead. What the trials show clearly is that the number of hours people spend at work is a poor measure of what they achieve.\n\nOf course, the change will not happen overnight. Many managers still believe that staff who are seen at their desks are the ones working hardest, and this attitude may be the biggest obstacle of all. Governments could help by supporting further trials in sectors such as education and healthcare. In my opinion, within twenty years the five-day week will look as old-fashioned as the six-day week does today.",
+    "caption": "Reading Passage 2"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The shorter week has made it harder to take breaks during the working day.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ruth Okoye"
+      },
+      {
+       "id": "B",
+       "text": "Sam Reid"
+      },
+      {
+       "id": "C",
+       "text": "Claire Dunn"
+      },
+      {
+       "id": "D",
+       "text": "Martin Hale"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Claire Dunn: \"she rarely has time for a proper lunch break… Monday to Thursday are exhausting\"."
+    },
+    {
+     "id": "q2",
+     "prompt": "The companies in the trials were not typical of the whole economy.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ruth Okoye"
+      },
+      {
+       "id": "B",
+       "text": "Sam Reid"
+      },
+      {
+       "id": "C",
+       "text": "Claire Dunn"
+      },
+      {
+       "id": "D",
+       "text": "Martin Hale"
+      }
+     ],
+     "answer": "D",
+     "explanation": "Martin Hale: \"most of the companies that volunteered were small offices, where work can easily be reorganised. It's much harder in a hospital or a school\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "Staff started using their working time more efficiently.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ruth Okoye"
+      },
+      {
+       "id": "B",
+       "text": "Sam Reid"
+      },
+      {
+       "id": "C",
+       "text": "Claire Dunn"
+      },
+      {
+       "id": "D",
+       "text": "Martin Hale"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Ruth Okoye: \"they stop wasting time in meetings\"."
+    },
+    {
+     "id": "q4",
+     "prompt": "The extra day off has reduced a family's costs.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ruth Okoye"
+      },
+      {
+       "id": "B",
+       "text": "Sam Reid"
+      },
+      {
+       "id": "C",
+       "text": "Claire Dunn"
+      },
+      {
+       "id": "D",
+       "text": "Martin Hale"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Sam Reid trông con vào ngày nghỉ thêm, \"which saves his family around £400 a month in childcare\"."
+    },
+    {
+     "id": "q5",
+     "prompt": "Some organisations may have joined the trials to get attention.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Ruth Okoye"
+      },
+      {
+       "id": "B",
+       "text": "Sam Reid"
+      },
+      {
+       "id": "C",
+       "text": "Claire Dunn"
+      },
+      {
+       "id": "D",
+       "text": "Martin Hale"
+      }
+     ],
+     "answer": "D",
+     "explanation": "Martin Hale: \"some firms took part partly for the publicity\" (publicity = attention)."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E08",
+   "lessonCode": "M2-FIN-L1",
+   "order": 8,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 2: Questions 36–40",
+   "instruction": "Do the following statements agree with the views of the writer? Choose YES if the statement agrees with the views of the writer, NO if the statement contradicts the views of the writer, or NOT GIVEN if it is impossible to say what the writer thinks about this.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Is Four the New Five?**\n\nFor more than a century, the five-day working week has been treated as a fact of life. Yet in recent years, hundreds of companies around the world have experimented with something that once sounded like a dream: a four-day week with no cut in pay. In most of these trials, employees work around 32 hours instead of 40, on condition that they produce as much as they did before. The results have been surprisingly positive, and in my view they deserve to be taken seriously.\n\nConsider the experience of Harlow & Price, a small accounting firm with 40 staff. Its managing director, Ruth Okoye, admits that she was nervous before the trial. 'Accountants are paid for their time, so I assumed we would lose money,' she says. Instead, the firm's income rose slightly during the six-month trial, and the number of days that staff took off sick fell by almost half. 'When people know they have a long weekend coming, they stop wasting time in meetings,' Okoye explains. The firm has now made the four-day week permanent.\n\nEmployees, unsurprisingly, are enthusiastic. Sam Reid, a software developer at a different company, uses his extra day to look after his two young children, which saves his family around £400 a month in childcare. 'I'm less tired, and I actually enjoy my work more,' he says. Not every worker feels the same, however. Claire Dunn, a marketing manager, says that fitting five days of work into four means she rarely has time for a proper lunch break. 'Fridays off are lovely,' she says, 'but Monday to Thursday are exhausting.'\n\nEconomists are more divided. Professor Martin Hale, who has studied several of the trials, points out that most of the companies that volunteered were small offices, where work can easily be reorganised. 'It's much harder in a hospital or a school, where someone has to be there every day,' he says. 'You can't just ask a nurse to treat patients faster.' He also suspects that some firms took part partly for the publicity.\n\nThese are fair points, but I do not think they are reasons to give up on the idea. It is true that a four-day week will not suit every organisation in the same form; hospitals, for example, could offer staff more flexible shift patterns instead. What the trials show clearly is that the number of hours people spend at work is a poor measure of what they achieve.\n\nOf course, the change will not happen overnight. Many managers still believe that staff who are seen at their desks are the ones working hardest, and this attitude may be the biggest obstacle of all. Governments could help by supporting further trials in sectors such as education and healthcare. In my opinion, within twenty years the five-day week will look as old-fashioned as the six-day week does today.",
+    "caption": "Reading Passage 2"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The results of the four-day week trials should be considered carefully.",
+     "options": [
+      {
+       "id": "A",
+       "text": "YES"
+      },
+      {
+       "id": "B",
+       "text": "NO"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Đoạn 1: \"in my view they deserve to be taken seriously\" → YES."
+    },
+    {
+     "id": "q2",
+     "prompt": "A four-day week will work in the same way in every type of organisation.",
+     "options": [
+      {
+       "id": "A",
+       "text": "YES"
+      },
+      {
+       "id": "B",
+       "text": "NO"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Đoạn 5: \"a four-day week will not suit every organisation in the same form\" → NO."
+    },
+    {
+     "id": "q3",
+     "prompt": "The number of hours people work is a good way to judge how much they achieve.",
+     "options": [
+      {
+       "id": "A",
+       "text": "YES"
+      },
+      {
+       "id": "B",
+       "text": "NO"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Đoạn 5: \"the number of hours people spend at work is a poor measure of what they achieve\" → NO."
+    },
+    {
+     "id": "q4",
+     "prompt": "Most employees would accept lower pay in exchange for a four-day week.",
+     "options": [
+      {
+       "id": "A",
+       "text": "YES"
+      },
+      {
+       "id": "B",
+       "text": "NO"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Các thử nghiệm là \"with no cut in pay\"; tác giả không nói người lao động có chấp nhận lương thấp hơn hay không → NOT GIVEN."
+    },
+    {
+     "id": "q5",
+     "prompt": "Managers' attitudes may be the greatest barrier to change.",
+     "options": [
+      {
+       "id": "A",
+       "text": "YES"
+      },
+      {
+       "id": "B",
+       "text": "NO"
+      },
+      {
+       "id": "C",
+       "text": "NOT GIVEN"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Đoạn 6: \"this attitude may be the biggest obstacle of all\" (obstacle = barrier) → YES."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E09",
+   "lessonCode": "M2-FIN-L1",
+   "order": 9,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Vocabulary: Questions 41–50",
+   "instruction": "Choose the correct word to complete each sentence.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "After ten years at a bank, she decided to set ____ her own company.",
+     "options": [
+      {
+       "id": "A",
+       "text": "off"
+      },
+      {
+       "id": "B",
+       "text": "out"
+      },
+      {
+       "id": "C",
+       "text": "up"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 5: set up a company = thành lập công ty."
+    },
+    {
+     "id": "q2",
+     "prompt": "As a ____ trader, he runs the business alone and keeps all the profits.",
+     "options": [
+      {
+       "id": "A",
+       "text": "sole"
+      },
+      {
+       "id": "B",
+       "text": "single"
+      },
+      {
+       "id": "C",
+       "text": "lonely"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 5: sole trader = người kinh doanh cá thể (một mình làm chủ)."
+    },
+    {
+     "id": "q3",
+     "prompt": "If a company cannot pay its debts, it may go ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "broken"
+      },
+      {
+       "id": "B",
+       "text": "bankrupt"
+      },
+      {
+       "id": "C",
+       "text": "bankrupted"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 5: go bankrupt = phá sản."
+    },
+    {
+     "id": "q4",
+     "prompt": "Wind and solar power are ____ sources of energy.",
+     "options": [
+      {
+       "id": "A",
+       "text": "polluting"
+      },
+      {
+       "id": "B",
+       "text": "renewable"
+      },
+      {
+       "id": "C",
+       "text": "extracted"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 6: renewable energy = năng lượng tái tạo."
+    },
+    {
+     "id": "q5",
+     "prompt": "Some animals are kept in ____ because they could not survive in the wild.",
+     "options": [
+      {
+       "id": "A",
+       "text": "habitat"
+      },
+      {
+       "id": "B",
+       "text": "territory"
+      },
+      {
+       "id": "C",
+       "text": "captivity"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 6: in captivity = bị nuôi nhốt (trái nghĩa: in the wild)."
+    },
+    {
+     "id": "q6",
+     "prompt": "Hunters still ____ elephants for their ivory.",
+     "options": [
+      {
+       "id": "A",
+       "text": "poach"
+      },
+      {
+       "id": "B",
+       "text": "safeguard"
+      },
+      {
+       "id": "C",
+       "text": "repopulate"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 6: poach = săn trộm."
+    },
+    {
+     "id": "q7",
+     "prompt": "In the UK, education is ____ until the age of sixteen.",
+     "options": [
+      {
+       "id": "A",
+       "text": "optional"
+      },
+      {
+       "id": "B",
+       "text": "compulsory"
+      },
+      {
+       "id": "C",
+       "text": "tertiary"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 7: compulsory = bắt buộc. optional = tự chọn, tertiary = bậc đại học/cao đẳng."
+    },
+    {
+     "id": "q8",
+     "prompt": "When you apply to university, you have to write a personal ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "statement"
+      },
+      {
+       "id": "B",
+       "text": "assignment"
+      },
+      {
+       "id": "C",
+       "text": "dissertation"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 7: personal statement = bài luận cá nhân trong hồ sơ xét tuyển."
+    },
+    {
+     "id": "q9",
+     "prompt": "The concert was ____ off because the singer had a throat infection.",
+     "options": [
+      {
+       "id": "A",
+       "text": "cut"
+      },
+      {
+       "id": "B",
+       "text": "got"
+      },
+      {
+       "id": "C",
+       "text": "called"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 8: call off = hủy (sự kiện)."
+    },
+    {
+     "id": "q10",
+     "prompt": "The carnival takes ____ every February in the main square.",
+     "options": [
+      {
+       "id": "A",
+       "text": "part"
+      },
+      {
+       "id": "B",
+       "text": "place"
+      },
+      {
+       "id": "C",
+       "text": "host"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 8: take place = diễn ra (= be held). take part = tham gia."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E10",
+   "lessonCode": "M2-FIN-L1",
+   "order": 10,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Grammar: Questions 51–60",
+   "instruction": "Choose the correct answer, A, B or C.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "\"We've run out of milk.\" \"Don't worry. I ____ get some.\"",
+     "options": [
+      {
+       "id": "A",
+       "text": "am going to"
+      },
+      {
+       "id": "B",
+       "text": "will"
+      },
+      {
+       "id": "C",
+       "text": "get"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Quyết định ngay lúc nói → will."
+    },
+    {
+     "id": "q2",
+     "prompt": "The company ____ open a new office in Hanoi next year. They have already bought the building.",
+     "options": [
+      {
+       "id": "A",
+       "text": "is going to"
+      },
+      {
+       "id": "B",
+       "text": "will be"
+      },
+      {
+       "id": "C",
+       "text": "opens to"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Kế hoạch đã quyết định trước, có bằng chứng (đã mua tòa nhà) → be going to."
+    },
+    {
+     "id": "q3",
+     "prompt": "\"I don't like cold weather.\" \"____ do I.\"",
+     "options": [
+      {
+       "id": "A",
+       "text": "So"
+      },
+      {
+       "id": "B",
+       "text": "Either"
+      },
+      {
+       "id": "C",
+       "text": "Neither"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Đồng ý với câu phủ định → Neither + trợ động từ + chủ ngữ: Neither do I."
+    },
+    {
+     "id": "q4",
+     "prompt": "\"I've been to Japan.\" \"So ____ I.\"",
+     "options": [
+      {
+       "id": "A",
+       "text": "am"
+      },
+      {
+       "id": "B",
+       "text": "have"
+      },
+      {
+       "id": "C",
+       "text": "do"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Đồng ý với câu khẳng định hiện tại hoàn thành (I've been) → So have I."
+    },
+    {
+     "id": "q5",
+     "prompt": "\"My sister can't swim.\" \"My brother can't, ____.\"",
+     "options": [
+      {
+       "id": "A",
+       "text": "neither"
+      },
+      {
+       "id": "B",
+       "text": "too"
+      },
+      {
+       "id": "C",
+       "text": "either"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Đồng ý với câu phủ định, đặt cuối câu → either."
+    },
+    {
+     "id": "q6",
+     "prompt": "At this school, you ____ wear a uniform. It's one of the rules.",
+     "options": [
+      {
+       "id": "A",
+       "text": "have to"
+      },
+      {
+       "id": "B",
+       "text": "don't have to"
+      },
+      {
+       "id": "C",
+       "text": "should to"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Bắt buộc theo quy định → have to."
+    },
+    {
+     "id": "q7",
+     "prompt": "You ____ bring food into the library. It isn't allowed.",
+     "options": [
+      {
+       "id": "A",
+       "text": "mustn't"
+      },
+      {
+       "id": "B",
+       "text": "don't have to"
+      },
+      {
+       "id": "C",
+       "text": "shouldn't to"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Cấm (\"isn't allowed\") → mustn't. don't have to = không cần (không cấm)."
+    },
+    {
+     "id": "q8",
+     "prompt": "The concert is free, so you ____ buy a ticket.",
+     "options": [
+      {
+       "id": "A",
+       "text": "mustn't"
+      },
+      {
+       "id": "B",
+       "text": "don't have to"
+      },
+      {
+       "id": "C",
+       "text": "have to"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Không cần thiết (miễn phí) → don't have to."
+    },
+    {
+     "id": "q9",
+     "prompt": "If I ____ a million pounds, I would travel around the world.",
+     "options": [
+      {
+       "id": "A",
+       "text": "have"
+      },
+      {
+       "id": "B",
+       "text": "will have"
+      },
+      {
+       "id": "C",
+       "text": "had"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Câu điều kiện loại 2 (giả định không có thật ở hiện tại): If + quá khứ đơn, would + V → had."
+    },
+    {
+     "id": "q10",
+     "prompt": "If you don't hurry, you ____ the train.",
+     "options": [
+      {
+       "id": "A",
+       "text": "would miss"
+      },
+      {
+       "id": "B",
+       "text": "will miss"
+      },
+      {
+       "id": "C",
+       "text": "missed"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Câu điều kiện loại 1 (có thể xảy ra): If + hiện tại đơn, will + V → will miss."
+    }
+   ]
+  },
+  {
+   "code": "M2-FIN-L1-E11",
+   "lessonCode": "M2-FIN-L1",
+   "order": 11,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Grammar: Questions 61–70",
+   "instruction": "Complete each sentence with the correct form of the word(s) in brackets. Some answers need more than one word.",
+   "examPart": "language",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "I think the price of petrol ____ (rise) next year.",
+     "blanks": [
+      {
+       "accept": [
+        "will rise",
+        "'ll rise",
+        "ll rise"
+       ]
+      }
+     ],
+     "explanation": "Dự đoán theo ý kiến (\"I think\") → will + V: will rise."
+    },
+    {
+     "id": "g2",
+     "prompt": "We ____ (have) a party on Saturday. We've already sent the invitations.",
+     "blanks": [
+      {
+       "accept": [
+        "are going to have",
+        "'re going to have",
+        "re going to have",
+        "are having",
+        "'re having",
+        "re having"
+       ]
+      }
+     ],
+     "explanation": "Kế hoạch đã sắp xếp (đã gửi thiệp mời) → be going to (hoặc hiện tại tiếp diễn): are going to have."
+    },
+    {
+     "id": "g3",
+     "prompt": "\"I can't come on Friday.\" \"I ____ (can / either).\"",
+     "blanks": [
+      {
+       "accept": [
+        "can't either",
+        "cannot either",
+        "cant either"
+       ]
+      }
+     ],
+     "explanation": "Đồng ý với câu phủ định: I can't either (= Neither can I)."
+    },
+    {
+     "id": "g4",
+     "prompt": "Students ____ (not / have to) wear a uniform here. You can wear what you like.",
+     "blanks": [
+      {
+       "accept": [
+        "don't have to",
+        "do not have to",
+        "dont have to"
+       ]
+      }
+     ],
+     "explanation": "Không bắt buộc (\"You can wear what you like\") → don't have to."
+    },
+    {
+     "id": "g5",
+     "prompt": "Last year, we ____ (have to) work every Saturday.",
+     "blanks": [
+      {
+       "accept": [
+        "had to"
+       ]
+      }
+     ],
+     "explanation": "Bắt buộc trong quá khứ (\"Last year\") → had to (must không có dạng quá khứ)."
+    },
+    {
+     "id": "g6",
+     "prompt": "If it ____ (rain) tomorrow, the parade will be cancelled.",
+     "blanks": [
+      {
+       "accept": [
+        "rains"
+       ]
+      }
+     ],
+     "explanation": "Câu điều kiện loại 1: mệnh đề If dùng hiện tại đơn → rains."
+    },
+    {
+     "id": "g7",
+     "prompt": "If I ____ (be) you, I would apply for the job.",
+     "blanks": [
+      {
+       "accept": [
+        "were",
+        "was"
+       ]
+      }
+     ],
+     "explanation": "Câu điều kiện loại 2 để khuyên: If I were you (was cũng được chấp nhận trong văn nói)."
+    },
+    {
+     "id": "g8",
+     "prompt": "If she studied harder, she ____ (pass) the exam.",
+     "blanks": [
+      {
+       "accept": [
+        "would pass",
+        "'d pass",
+        "d pass"
+       ]
+      }
+     ],
+     "explanation": "Câu điều kiện loại 2: mệnh đề chính would + V → would pass."
+    },
+    {
+     "id": "g9",
+     "prompt": "What ____ (you / do) if you lost your phone?",
+     "blanks": [
+      {
+       "accept": [
+        "would you do"
+       ]
+      }
+     ],
+     "explanation": "Câu điều kiện loại 2 (tình huống giả định, \"lost\") → would you do."
+    },
+    {
+     "id": "g10",
+     "prompt": "If we ____ (not / find) a sponsor, we will have to cut the budget.",
+     "blanks": [
+      {
+       "accept": [
+        "don't find",
+        "do not find",
+        "dont find"
+       ]
+      }
+     ],
+     "explanation": "Câu điều kiện loại 1: mệnh đề If phủ định ở hiện tại đơn → don't find."
+    }
+   ]
+  }
+ ]
+}

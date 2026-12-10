@@ -1,0 +1,85 @@
+{
+ "modules": [
+  {
+   "code": "M2-FIN",
+   "order": 8.5,
+   "title": "📝 Bài thi cuối khóa · Unit 5–8",
+   "titleEn": "FINAL TEST — UNIT 5–8",
+   "outcomes": [
+    "Kiểm tra từ vựng, ngữ pháp và kỹ năng Reading & Listening của Unit 5–8 trong một bài thi 80 phút",
+    "Listening 20 câu (Section 3 + Section 4) · Reading 20 câu (2 bài đọc) · Từ vựng & Ngữ pháp 30 câu"
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "code": "M2-FIN-L1",
+   "moduleCode": "M2-FIN",
+   "order": 1,
+   "title": "📝 Final Test (Unit 5–8)",
+   "titleEn": "Bài thi cuối khóa — Unit 5–8",
+   "durationMinutes": 80,
+   "objectives": [
+    "Kiểm tra từ vựng, ngữ pháp và kỹ năng Reading & Listening của Unit 5–8 trong một bài thi 80 phút",
+    "Listening 20 câu (Section 3 + Section 4) · Reading 20 câu (2 bài đọc) · Từ vựng & Ngữ pháp 30 câu"
+   ],
+   "keyLanguage": [],
+   "theory": [],
+   "gate": {
+    "requireObjectiveCompletion": false,
+    "minObjectiveScorePercent": 0,
+    "minWritingSubmissions": 0
+   },
+   "published": true,
+   "exerciseCount": 11,
+   "totalPoints": 70,
+   "exam": {
+    "kind": "final",
+    "units": [
+     5,
+     8
+    ],
+    "minutes": 80,
+    "parts": [
+     {
+      "key": "listening",
+      "title": "Listening",
+      "icon": "🎧",
+      "minutes": 25,
+      "intro": "Two recordings (Section 3 and Section 4), 20 questions. You can play each recording TWICE. Read the questions first, then answer while you listen."
+     },
+     {
+      "key": "reading",
+      "title": "Reading",
+      "icon": "📖",
+      "minutes": 35,
+      "intro": "Two passages, 20 questions. Read the passage on the left and answer the questions on the right. Check the word limit in each set of questions."
+     },
+     {
+      "key": "language",
+      "title": "Vocabulary & Grammar",
+      "icon": "🧩",
+      "minutes": 20,
+      "intro": "30 questions on the vocabulary and grammar of Units 5–8."
+     }
+    ],
+    "audio": [
+     {
+      "key": "S1",
+      "title": "Section 3 — Planning a student arts festival (Questions 1–10)",
+      "url": "media:M2_FIN_S1.mp3",
+      "maxPlays": 2,
+      "transcript": "Hana: Ben, have you had a chance to read the feedback forms from last year's arts festival?\nBen: Yes, all hundred and fifty of them. Most people enjoyed it, but the main complaint wasn't what I expected.\nHana: Let me guess. The food?\nBen: No, actually the catering got really good comments, and nobody minded the ticket prices. What people didn't like was that so many events were cancelled at the last minute. Three concerts were called off on the day itself.\nHana: That's because two bands let us down. OK, so this year we need a back-up for every headline act.\nBen: Agreed. Now, the date. Last year it was in March, but that's far too close to the exams.\nHana: The Student Union suggested May, but a lot of students have already gone home by then. What about April, just after the Easter break?\nBen: April's perfect. Let's go for the third week. And the budget? The university has cut spending again.\nHana: Our grant has gone down from eight thousand pounds to five thousand, so we'll need a sponsor. My cousin suggested asking a bank, but I'd rather work with a local business. And the good news is that the bookshop on Church Street has already offered to sponsor us.\nBen: Brilliant. What about the concerts? Last year the main hall was much too small.\nHana: The sports centre is bigger, but the sound in there is awful. I think we should use the open-air theatre in the park this time.\nBen: Weather permitting! But you're right. We can keep the sports centre as a back-up if it rains.\nHana: OK. Let's go through the other events. Saturday morning is the pottery workshop.\nBen: Last year we had fifteen places and it was fully booked, so this year we can take twenty people.\nHana: Twenty. Then on Saturday afternoon, the portrait competition. Last year the winning portrait went on the website, but this year it will be displayed in the library for a month.\nBen: Nice. And the student play on Saturday evening? The drama society has written it and they have enough actors, but they still need someone to make the costumes.\nHana: I'll put a notice up. Then on Sunday, the poetry evening. Tickets were three pounds last year. Shall we keep that?\nBen: Let's make it four. The bookshop is giving every guest a free book, so it's still good value.\nHana: Four pounds, fine. And to finish the festival on Sunday night, we wanted a fireworks display.\nBen: The council said no, because of the animals in the park. So we're having a light show instead.\nHana: A light show will look great. Finally, advertising. Last year we relied on social media, but the forms say most people found out about the festival from posters around the campus.\nBen: So this year we'll mainly use posters, and just a few online posts."
+     },
+     {
+      "key": "S2",
+      "title": "Section 4 — A lecture on social enterprises (Questions 11–20)",
+      "url": "media:M2_FIN_S2.mp3",
+      "maxPlays": 2,
+      "transcript": "Lecturer: Good morning, everyone. In our last lecture, we looked at the three most common types of business: sole traders, partnerships and limited companies. Today, I want to talk about a type of business that has grown rapidly over the last twenty years: the social enterprise.\nLecturer: So, what is a social enterprise? Put simply, it's a business that exists mainly to solve a social or environmental problem. Like any other business, it sells products or services, and it tries to make a profit. The difference is what happens to that profit. In an ordinary company, profits are paid to the shareholders. In a social enterprise, most of the profit, usually at least half, is put back into the business or used for its social aims.\nLecturer: It's important not to confuse social enterprises with charities. A charity depends mainly on donations. A social enterprise earns most of its income through trade, in other words by selling things, and that makes it far more independent.\nLecturer: Let me give you some examples. One common type employs people who find it hard to get a job, for example people who have been homeless, or who have been in prison. A bakery in this city employs ex-prisoners. It trains them for a year, and around seventy per cent of them then find permanent jobs elsewhere.\nLecturer: Another type focuses on the environment. One company I have studied collects old furniture that would otherwise go to waste, repairs it, and sells it at low prices to families on low incomes.\nLecturer: So why are social enterprises becoming so popular? One reason is consumers. Surveys show that young people in particular are willing to pay a little more if they know their money is doing some good. Another reason is technology. Crowdfunding websites have made it much easier for small start-ups to raise money directly from the public, without going to a bank.\nLecturer: However, running a social enterprise isn't easy. The biggest challenge, according to most founders, isn't finding customers. It's getting the money they need to grow. Banks are often unwilling to lend to businesses that don't aim to make as much profit as possible, even when those businesses are no smaller or riskier than other start-ups.\nLecturer: Another difficulty is balancing the two goals. If the business focuses too much on its social aims, it may not survive financially. But if it focuses too much on profit, it may lose its purpose.\nLecturer: Right. For next week's seminar, I'd like each of you to find a social enterprise in your own area and prepare a short presentation about it, no more than five minutes. You don't need to write an essay this time. See you next week."
+     }
+    ]
+   }
+  }
+ ]
+}

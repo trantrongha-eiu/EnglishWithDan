@@ -1,0 +1,85 @@
+{
+ "modules": [
+  {
+   "code": "M1-FIN",
+   "order": 8.5,
+   "title": "📝 Bài thi cuối khóa · Unit 5–8",
+   "titleEn": "FINAL TEST — UNIT 5–8",
+   "outcomes": [
+    "Kiểm tra từ vựng, ngữ pháp và kỹ năng Reading & Listening của Unit 5–8 trong một bài thi 80 phút",
+    "Listening 20 câu (Section 1 + Section 2) · Reading 20 câu (2 bài đọc) · Từ vựng & Ngữ pháp 30 câu"
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "code": "M1-FIN-L1",
+   "moduleCode": "M1-FIN",
+   "order": 1,
+   "title": "📝 Final Test (Unit 5–8)",
+   "titleEn": "Bài thi cuối khóa — Unit 5–8",
+   "durationMinutes": 80,
+   "objectives": [
+    "Kiểm tra từ vựng, ngữ pháp và kỹ năng Reading & Listening của Unit 5–8 trong một bài thi 80 phút",
+    "Listening 20 câu (Section 1 + Section 2) · Reading 20 câu (2 bài đọc) · Từ vựng & Ngữ pháp 30 câu"
+   ],
+   "keyLanguage": [],
+   "theory": [],
+   "gate": {
+    "requireObjectiveCompletion": false,
+    "minObjectiveScorePercent": 0,
+    "minWritingSubmissions": 0
+   },
+   "published": true,
+   "exerciseCount": 11,
+   "totalPoints": 70,
+   "exam": {
+    "kind": "final",
+    "units": [
+     5,
+     8
+    ],
+    "minutes": 80,
+    "parts": [
+     {
+      "key": "listening",
+      "title": "Listening",
+      "icon": "🎧",
+      "minutes": 25,
+      "intro": "Two recordings (Section 1 and Section 2), 20 questions. You can play each recording TWICE. Read the questions first, then answer while you listen."
+     },
+     {
+      "key": "reading",
+      "title": "Reading",
+      "icon": "📖",
+      "minutes": 35,
+      "intro": "Two passages, 20 questions. Read the passage on the left and answer the questions on the right. Check the word limit in each set of questions."
+     },
+     {
+      "key": "language",
+      "title": "Vocabulary & Grammar",
+      "icon": "🧩",
+      "minutes": 20,
+      "intro": "30 questions on the vocabulary and grammar of Units 5–8."
+     }
+    ],
+    "audio": [
+     {
+      "key": "S1",
+      "title": "Section 1 — Booking a family activity day (Questions 1–10)",
+      "url": "media:M1_FIN_S1.mp3",
+      "maxPlays": 2,
+      "transcript": "Leo: Good afternoon, Riverside Activity Centre, Leo speaking. How can I help?\nAsha: Hi. I'd like to book a family day during the school holidays. I've got three children.\nLeo: Lovely. How old are they?\nAsha: Nine, eleven and fourteen.\nLeo: OK. Did you have an activity in mind?\nAsha: Well, my son really wants to try archery.\nLeo: I'm afraid archery is only for children aged twelve and over, so your two younger ones couldn't do it.\nAsha: Oh, that's a shame. What about rock climbing?\nLeo: The climbing wall is closed for repairs until September, unfortunately. But kayaking is open to everyone over eight, and it's very popular with families.\nAsha: Kayaking, then. They'll love that.\nLeo: Great. And how many people will there be in your group?\nAsha: My husband and me, and the three children. My father was going to come too, but he's hurt his back, so it'll just be the five of us.\nLeo: Five people. And which day would you like?\nAsha: Is Wednesday the twelfth possible?\nLeo: Let me see… no, Wednesday is fully booked, I'm afraid. But Thursday the thirteenth is free.\nAsha: Thursday's fine.\nLeo: Can I take your name, please?\nAsha: Yes, it's Asha Hallworth.\nLeo: Could you spell your surname for me?\nAsha: Sure. H - A - L - L - W - O - R - T - H.\nLeo: Thank you. Now, tickets are fifteen pounds for adults and twelve for children, but for five people the family ticket is cheaper. That's fifty-eight pounds altogether.\nAsha: Fifty-eight pounds. Does that include the equipment?\nLeo: Yes, the kayaks, paddles and life jackets are all included, and we give everyone a towel. But you must bring a change of clothes, because everybody gets wet!\nAsha: A change of clothes, OK. Where should we park when we arrive?\nLeo: Normally I'd say the main car park, but it's closed this month for repairs. So please use the small car park behind the sports hall. Don't park next to the lake, because that's for staff only.\nAsha: Behind the sports hall. And what should the children wear on their feet?\nLeo: Not sandals, because they come off in the water. And boots get very heavy when they're wet. Old trainers are best, ones you don't mind getting wet.\nAsha: What about lunch? Is it included?\nLeo: No, it isn't. The café sells sandwiches and hot meals, but it gets very busy at lunchtime. A lot of families bring their own food. There's a picnic area by the river, and it's free to use.\nAsha: Good idea. Will you send me anything before the day?\nLeo: Yes. We used to send everyone a map, but that's on our website now. What I'll email you today is a safety form. Each adult needs to sign it and bring it with them. And on the day, you'll get a discount code for your next visit.\nAsha: Brilliant. Thanks so much for your help.\nLeo: You're welcome. See you on the thirteenth!"
+     },
+     {
+      "key": "S2",
+      "title": "Section 2 — A wildlife hospital (Questions 11–20)",
+      "url": "media:M1_FIN_S2.mp3",
+      "maxPlays": 2,
+      "transcript": "Guide: Hello everyone, and welcome to Hollybrook Wildlife Hospital. I'm Nina, and I'm one of the nurses here. Before we start the tour, I'll tell you a little about how we work, and how you can help.\nGuide: The hospital was started in 1998 by a retired teacher, Margaret Lowe. She began by looking after injured birds in her kitchen. People often think the local council set us up, but in fact the council only gave us this land later, in 2005. Even today, we don't get any money from the government. Everything comes from donations.\nGuide: Now, which animal do you think we treat most often? Most people guess foxes, but we only see about fifty foxes a year. Birds come second, with around four hundred. The animal we see most is the hedgehog: we had over six hundred last year.\nGuide: And what injures them? Many people think it's cars, and of course traffic is a problem. But the biggest cause of injuries here is garden machines, like grass cutters. So please check your garden for animals before you cut long grass.\nGuide: Let me explain what happens when an animal arrives. First, we put it in a quiet, dark room. Light and noise make wild animals very stressed, and a calm animal recovers much faster. After an hour or so, the animal is examined by a vet. Our volunteers do a fantastic job, but they aren't allowed to treat injuries.\nGuide: Next, the animal is weighed, and it's given a number. Visitors often ask what names we give them, but we don't use names. It's too easy to get attached, and these are wild animals, not pets.\nGuide: Young animals need feeding every two hours, day and night, and that's done by our volunteers. When the animal is strong enough, it moves to an outdoor enclosure, so it can get used to the weather again. Finally, it's released, as close as possible to the place where it was found.\nGuide: A quick word about what you can do at home. If a hedgehog visits your garden, please don't give it milk. It makes them very ill. Just leave out a dish of water, and some cat food if you like.\nGuide: And lastly, how can you help us? We've been very lucky this year. The money for our new hospital building has already been raised, and we have plenty of volunteers at weekends. What we really need right now is old towels. We use about two hundred a week! So if you have any at home, please bring them in.\nGuide: Right, let's start the tour."
+     }
+    ]
+   }
+  }
+ ]
+}
