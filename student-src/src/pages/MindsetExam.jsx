@@ -78,6 +78,12 @@ function Intro({ info, onStart, busy }) {
             </span>
           </div>
         )}
+        {!active && access.assigned && (
+          <div className="mx-access is-assigned">
+            <label>📚 Bài thi lớp đã giao</label>
+            <span className="mx-access-hint">Giáo viên đã giao bài thi này cho lớp bạn trong Lớp học, nên bạn vào thi không cần mã.</span>
+          </div>
+        )}
         {access.staff && (
           <div className={'mx-access mx-access-staff' + (access.studentsOpen ? '' : ' is-locked')}>
             <label>🔑 Mã vào thi (giáo viên / admin)</label>
@@ -85,6 +91,7 @@ function Intro({ info, onStart, busy }) {
               {access.studentsOpen
                 ? <>Học sinh đang vào thi bằng mã <b className="mx-access-code">{access.code}</b>. </>
                 : <>🔒 Học sinh đang bị khóa: chưa có mã vào thi. </>}
+              Lớp nào được giao bài thi này trong Lớp học thì học sinh lớp đó vào thẳng, không cần mã.
               Bạn vào thử không cần mã. Đặt mã / khóa lại ở{' '}
               <a href="/admin/mindset-exams" target="_blank" rel="noopener noreferrer">trang admin Bài thi Mindset</a>.
             </span>

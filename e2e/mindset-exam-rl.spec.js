@@ -187,9 +187,26 @@ for (const [book, CODE, key, title, units, afterUnit] of EXAMS) {
     await expect(page.locator('.mx-plan-i')).toHaveCount(3);
     const startBtn = page.getByRole('button', { name: /Bắt đầu làm bài/ });
     await expect(startBtn).toBeDisabled();
-    await breq('mongoose').model('CourseExamAccess').create({ lessonCode: CODE, code: 'RL2026' });
-    await page.locator('#mx-access-code').fill('rl2026');
-    await startBtn.click();
+    if (CODE === 'M2-FIN-L1') {
+      // 📚 given through Lớp học instead: no code box, Start straight away
+      const { createClassGroup, enrollStudent } = require(path.join(BACKEND, 'tests', 'factories', 'classFactory'));
+      const users = require(path.join(BACKEND, 'tests', 'factories', 'userFactory'));
+      const t = await users.createTeacher({ username: 'e2e_rl_teacher' });
+      const cls = await createClassGroup({ teacher: t });
+      await enrollStudent(cls, student);
+      const lesson = await breq('mongoose').model('WT1Lesson').findOne({ code: CODE }).lean();
+      await breq('mongoose').model('Assignment').create({ classId: cls._id, teacherId: t._id, title: 'Final M2',
+        resources: [{ kind: 'internal', resourceType: 'mindset_course_lesson', resourceId: lesson._id, resourceCode: CODE }] });
+      await page.reload();
+      await expect(page.locator('.mx-access.is-assigned')).toContainText('không cần mã', { timeout: 20000 });
+      await expect(page.locator('#mx-access-code')).toHaveCount(0);
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${tag}-assigned-intro.png`), fullPage: false });
+      await startBtn.click();
+    } else {
+      await breq('mongoose').model('CourseExamAccess').create({ lessonCode: CODE, code: 'RL2026' });
+      await page.locator('#mx-access-code').fill('rl2026');
+      await startBtn.click();
+    }
 
     // runner: 3 parts, 2 recordings
     await expect(page.locator('.mx-timer')).toHaveText(/1:(19:5\d|20:00)/);

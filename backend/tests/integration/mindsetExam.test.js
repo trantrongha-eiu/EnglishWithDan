@@ -281,6 +281,48 @@ describe('Mindset exam access code', () => {
     expect((await start('AB12CD')).body.code).toBe('EXAM_LOCKED');
   });
 
+  test('given through Lớp học: the class starts without a code; other classes, archived or pre-join homework still need one', async () => {
+    const Assignment = require('../../models/Assignment');
+    const ClassEnrollment = require('../../models/ClassEnrollment');
+    const t = await createTeacher();
+    const [inClass, other, late] = [await createStudent(), await createStudent(), await createStudent()];
+    const lesson = await seed();
+    await CourseExamAccess.deleteMany({}); // no code at all: only the assignment opens it
+    const cls = await createClassGroup({ teacher: t });
+    const otherCls = await createClassGroup({ teacher: t });
+    await enrollStudent(cls, inClass);
+    await enrollStudent(otherCls, other);
+    const asg = await Assignment.create({
+      classId: cls._id, teacherId: t._id, title: 'Thi giữa kỳ',
+      resources: [{ kind: 'internal', resourceType: 'mindset_course_lesson', resourceId: lesson._id, resourceCode: CODE }],
+    });
+    // joined AFTER the test was given → not theirs (same rule as the homework list)
+    await enrollStudent(cls, late, { enrolledAt: new Date(Date.now() + 60000) });
+    const info = (u) => request(app).get(`/api/wt1/exam/${CODE}`).set(authH(u));
+    const start = (u, body = {}) => request(app).post(`/api/wt1/exam/${CODE}/start`).set(authH(u)).send(body);
+
+    expect((await info(inClass)).body.access).toEqual({ needCode: false, open: true, assigned: true });
+    const ok = await start(inClass);
+    expect(ok.status).toBe(200);
+    expect(ok.body.session.attempt).toBe(1);
+
+    expect((await info(other)).body.access).toEqual({ needCode: true, open: false });
+    expect((await start(other)).body.code).toBe('EXAM_LOCKED');
+    expect((await info(late)).body.access).toEqual({ needCode: true, open: false });
+    expect((await start(late)).body.code).toBe('EXAM_LOCKED');
+
+    // removed from the class → the assignment no longer opens it
+    await request(app).post(`/api/wt1/exam/${CODE}/submit`).set(authH(inClass)).send({ sessionId: ok.body.session.id, answers: {} });
+    await ClassEnrollment.updateOne({ classId: cls._id, studentId: inClass._id }, { $set: { removedAt: new Date() } });
+    expect((await start(inClass)).body.code).toBe('EXAM_LOCKED');
+    await ClassEnrollment.updateOne({ classId: cls._id, studentId: inClass._id }, { $set: { removedAt: null } });
+    // archived by the teacher → closed again, a code still works
+    await Assignment.updateOne({ _id: asg._id }, { $set: { status: 'archived' } });
+    expect((await start(inClass)).body.code).toBe('EXAM_LOCKED');
+    await CourseExamAccess.create({ lessonCode: CODE, code: 'OPEN22' });
+    expect((await start(inClass, { accessCode: 'open22' })).status).toBe(200);
+  });
+
   test('staff start without a code; teachers set / randomise / clear it on the admin API', async () => {
     const t = await createTeacher();
     const st = await createStudent();

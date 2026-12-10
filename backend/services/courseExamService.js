@@ -20,6 +20,9 @@
 // locked until a teacher sets a code; starting a NEW sitting needs it
 // (case / spaces ignored). Resuming a running sitting never does. Staff
 // (teacher / admin) start without one, to try the test.
+// 📚 A test given through Lớp học needs no code: a student whose class has it
+// as an active assignment (a mindset_course_lesson item, given after they
+// joined) starts straight away — the assignment is the teacher's "open".
 //
 // The exam's exercises are never graded by /wt1/check or /submit-writing
 // (wt1.controller refuses examPart exercises) — those return the key.
@@ -29,6 +32,8 @@ const WT1Exercise = require('../models/WT1Exercise');
 const WT1Submission = require('../models/WT1Submission');
 const CourseExamSession = require('../models/CourseExamSession');
 const CourseExamAccess = require('../models/CourseExamAccess');
+const ClassEnrollment = require('../models/ClassEnrollment');
+const Assignment = require('../models/Assignment');
 const wt1 = require('./wt1Service');
 const grading = require('./wt1GradingService');
 const { NotFoundError, ValidationError, AuthorizationError } = require('../errors/AppError');
@@ -111,10 +116,34 @@ async function accessCodeOf(lessonCode) {
   return normCode(a && a.code);
 }
 
+// Is this test given to this student as homework in one of their classes?
+// Same rules as their homework list: current enrollment, assignment still
+// active (archiving it closes the test again), not given before they joined.
+async function assignedTo(userId, lesson) {
+  if (!userId) return false;
+  const enrollments = await ClassEnrollment.find({ studentId: userId, removedAt: null })
+    .select('classId enrolledAt createdAt').lean();
+  if (!enrollments.length) return false;
+  const byClass = new Map(enrollments.map((e) => [String(e.classId), e]));
+  const asgs = await Assignment.find({
+    classId: { $in: enrollments.map((e) => e.classId) },
+    status: 'active',
+    resources: { $elemMatch: {
+      kind: 'internal', resourceType: 'mindset_course_lesson',
+      $or: [{ resourceId: lesson._id }, { resourceCode: lesson.code }],
+    } },
+  }).select('classId createdAt').lean();
+  // lazy: assignmentService pulls in the whole homework stack
+  const { assignedBeforeEnrollment } = require('./assignmentService');
+  return asgs.some((a) => !assignedBeforeEnrollment(a, byClass.get(String(a.classId))));
+}
+
 // Throws unless this new sitting may begin.
-async function checkAccess(lessonCode, given, staff) {
+async function checkAccess(lesson, given, staff, userId) {
   if (staff) return;
+  const lessonCode = lesson.code;
   const want = await accessCodeOf(lessonCode);
+  if (await assignedTo(userId, lesson)) return;
   if (!want) throw Object.assign(new AuthorizationError('Bài thi chưa mở. Chờ giáo viên cho mã vào thi rồi thử lại.'), { code: 'EXAM_LOCKED' });
   if (normCode(given) !== want) throw Object.assign(new AuthorizationError('Mã vào thi không đúng. Kiểm tra lại mã giáo viên đưa.'), { code: 'EXAM_CODE_WRONG' });
 }
@@ -132,16 +161,19 @@ async function info(userId, code, { staff = false } = {}) {
     lesson: lessonHead(lesson, courseCode),
     exam: { ...publicExam(lesson), questionCounts: counts },
     sessions: sessions.map(sessionSummary),
-    access: await accessView(code, staff),
+    access: await accessView(lesson, staff, userId),
   };
 }
 
 // Students never get the code itself — only whether one is needed / set.
 // Staff (who start without one) see the current code, so a teacher trying
 // the test can tell whether the class's sitting is open.
-async function accessView(lessonCode, staff) {
-  const current = await accessCodeOf(lessonCode);
-  if (!staff) return { needCode: true, open: !!current };
+async function accessView(lesson, staff, userId) {
+  const current = await accessCodeOf(lesson.code);
+  if (!staff) {
+    if (await assignedTo(userId, lesson)) return { needCode: false, open: true, assigned: true };
+    return { needCode: true, open: !!current };
+  }
   return { needCode: false, open: true, staff: true, code: current, studentsOpen: !!current };
 }
 
@@ -155,7 +187,7 @@ async function start(userId, code, { accessCode = '', staff = false } = {}) {
     return { expired: true, sessionId: done.session.id };
   }
   if (!session) {
-    await checkAccess(code, accessCode, staff);
+    await checkAccess(lesson, accessCode, staff, userId);
     const last = await CourseExamSession.findOne({ userId, lessonCode: code }).sort({ attempt: -1 }).select('attempt').lean();
     const now = new Date();
     try {
