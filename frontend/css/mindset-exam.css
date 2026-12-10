@@ -28,6 +28,7 @@
 .mx-access{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--brand,#e53935);background:var(--surface,#fff)}
 .mx-access.is-locked{border-color:var(--border,#e5e7eb)}
 .mx-access.is-assigned{border-style:solid;border-color:#16a34a;background:rgba(22,163,74,.07)}
+.mx-access.mx-vocab-lock{border-style:solid;border-color:#f59e0b;background:rgba(245,158,11,.08)}
 .mx-access label{font-weight:800;font-size:14px;color:var(--text)}
 .mx-access-input{width:190px;max-width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text);font:inherit;font-size:18px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
 .mx-access-input:focus{outline:none;border-color:var(--brand,#e53935)}

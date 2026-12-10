@@ -259,3 +259,23 @@ for (const [book, CODE, key, title, units, afterUnit] of EXAMS) {
     expect(errors).toEqual([]);
   });
 }
+
+test('📅 vocab lock is the top lock: Start refused → the page says so and links to today\'s vocab session', async ({ page }) => {
+  const errors = await wire(page, student);
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  // the server's answer while today's vocab session is owed (requireDailyVocab)
+  await page.route('**/wt1/exam/*/start', (route) => route.fulfill({
+    status: 403, contentType: 'application/json',
+    body: JSON.stringify({ success: false, code: 'VOCAB_DAILY_REQUIRED', message: 'Hoàn thành phiên học từ vựng hôm nay để mở Reading, Listening, Writing, Speaking và Mock Test.' }),
+  }));
+  await page.goto('/app/mindset-exam?lesson=M1-FIN-L1');
+  await expect(page.locator('.mx-hero h1')).toContainText('Final Test (Unit 5–8)', { timeout: 20000 });
+  await page.locator('#mx-access-code').fill('rl2026');
+  await page.getByRole('button', { name: /Bắt đầu làm bài|Thi lại/ }).click();
+  const box = page.locator('.mx-vocab-lock');
+  await expect(box).toContainText('Học từ vựng trước đã');
+  await expect(box.getByRole('link', { name: /Học từ vựng ngay/ })).toHaveAttribute('href', '/app/vocab-daily');
+  await expect(page.locator('.mx-timer')).toHaveCount(0);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'vocab-lock-intro.png'), fullPage: false });
+  expect(errors).toEqual([]);
+});

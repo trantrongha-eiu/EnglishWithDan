@@ -34,7 +34,7 @@ function clock(sec) {
   return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(r).padStart(2, '0');
 }
 
-function Intro({ info, onStart, busy }) {
+function Intro({ info, onStart, busy, vocabLock }) {
   const { exam, sessions, lesson } = info;
   const access = info.access || {};
   const active = sessions.find((s) => s.status === 'active');
@@ -95,6 +95,13 @@ function Intro({ info, onStart, busy }) {
               Bạn vào thử không cần mã. Đặt mã / khóa lại ở{' '}
               <a href="/admin/mindset-exams" target="_blank" rel="noopener noreferrer">trang admin Bài thi Mindset</a>.
             </span>
+          </div>
+        )}
+        {vocabLock && (
+          <div className="mx-access mx-vocab-lock" role="alert">
+            <label>🔒 Học từ vựng trước đã</label>
+            <span className="mx-access-hint">{vocabLock} Học xong quay lại đây bấm Bắt đầu.</span>
+            <a className="mx-btn mx-btn-primary" href="/app/vocab-daily">📅 Học từ vựng ngay</a>
           </div>
         )}
         <div className="mx-actions">
@@ -355,7 +362,13 @@ export default function MindsetExam() {
         if (d.expired) { siteToast('Lượt thi trước đã hết giờ và được nộp tự động.', 'info'); setParams({ lesson: code, session: d.sessionId }); return; }
         setView({ kind: 'run', for: here, data: { ...d, offset: new Date(d.session.now).getTime() - Date.now() } });
       })
-      .catch((e) => { siteToast(e.message || 'Không bắt đầu được bài thi.', 'error'); setView((v) => ({ ...v, busy: false })); });
+      .catch((e) => {
+        // 📅 Học từ vựng bắt buộc is the top lock — the exam too (a running
+        // sitting is never stopped): say so on the page, with the way out
+        const vocabLock = e.body && e.body.code === 'VOCAB_DAILY_REQUIRED' ? e.message : '';
+        if (!vocabLock) siteToast(e.message || 'Không bắt đầu được bài thi.', 'error');
+        setView((v) => ({ ...v, busy: false, vocabLock }));
+      });
   };
   const onSubmitted = useCallback((r) => {
     shown.current = r.session.id;
@@ -374,7 +387,7 @@ export default function MindsetExam() {
   if (!code) return errorCard('Thiếu mã bài thi.');
   if (view.for !== here) return <div className="route-loading">Đang tải…</div>;
   if (view.kind === 'error') return errorCard(view.message);
-  if (view.kind === 'intro') return <Intro info={view.info} busy={!!view.busy} onStart={start} />;
+  if (view.kind === 'intro') return <Intro info={view.info} busy={!!view.busy} vocabLock={view.vocabLock || ''} onStart={start} />;
   if (view.kind === 'run') return <Runner data={view.data} onSubmitted={onSubmitted} />;
   return (
     <Result data={view.data} courseHref={courseOf(code) + '?lesson=' + encodeURIComponent(code)}
