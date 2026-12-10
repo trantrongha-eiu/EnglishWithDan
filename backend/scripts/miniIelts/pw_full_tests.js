@@ -1,3 +1,4 @@
+/* global _doStartExam, state, switchPassage, clearExamStorage -- page functions, only used inside page.evaluate() */
 // Playwright check of FIXED full Reading tests in the real exam UI without touching the DB: POST /api/reading/start
 // is answered locally with exactly what readingService.startTest() would return for that test (its 3 passages from
 // passages.json, answers/explanations stripped); every other non-GET request is aborted. For each test: the exam

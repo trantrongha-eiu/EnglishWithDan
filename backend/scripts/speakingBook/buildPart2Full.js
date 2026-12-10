@@ -26,7 +26,7 @@ const blocks = JSON.parse(fs.readFileSync(src, 'utf8'));
 const DATA = require('../../data/speakingPart2');
 const OUT = path.join(__dirname, '..', '..', 'data', 'speakingPart2Full.js');
 
-const norm = (s) => String(s || '').replace(/ /g, ' ').replace(/\t/g, ' ').replace(/\*\*\s*\*\*/g, '').trim();
+const norm = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/\t/g, ' ').replace(/\*\*\s*\*\*/g, '').trim();
 const unbold = (s) => norm(s).replace(/\*\*/g, '').trim();
 const allBold = (s) => { const t = norm(s); return /^\*\*[^*]+\*\*$/.test(t); };
 const cellText = (cell) => cell.map(norm).filter(Boolean).join('\n');

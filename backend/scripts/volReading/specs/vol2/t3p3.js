@@ -77,7 +77,7 @@ module.exports = {
       '“The only defect in his invention was the comparative slowness with which a succession of symbols could be transmitted.”',
       '“The only defect” = nhược điểm. Đoạn C cũng có “The system was slow” nên C cũng được chấp nhận → D'],
     40: ['Đóng góp của Ronalds trong nghiên cứu điện báo được nhà chức trách công nhận.', 'Đoạn I',
-      '“to receive belated official recognition: in 1870, three years before he died, he was knighted” … “for his \"early and remarkable labors in telegraphic investigations.\"”',
+      '“to receive belated official recognition: in 1870, three years before he died, he was knighted” … “for his "early and remarkable labors in telegraphic investigations."”',
       '“official recognition” + được phong tước vì “telegraphic investigations” → I'],
   },
 };

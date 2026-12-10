@@ -1,3 +1,4 @@
+/* global apiFetch, state, submitRetry -- page functions, only used inside page.evaluate() */
 // End-to-end grading check on the live site: open each passage in PRACTICE mode as teacher "test", fill every
 // question with the answer key (first "/" alternative — what a student would type/pick), press the real
 // "check" flow (submitRetry) and read the grading result from the /practice/save request body.
@@ -18,7 +19,7 @@ const only = process.argv[2] ? new RegExp(process.argv[2], 'i') : null;
   await Promise.all([page.waitForNavigation({ timeout: 30000 }).catch(() => {}), page.click('#loginForm button[type=submit]')]);
   await page.waitForTimeout(1500);
 
-  let saved = null, blocked = 0;
+  let saved, blocked = 0;
   await page.route('**/api/**', route => {
     const req = route.request();
     if (req.method() === 'GET') return route.continue();

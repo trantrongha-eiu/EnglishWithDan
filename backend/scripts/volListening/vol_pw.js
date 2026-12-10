@@ -1,3 +1,4 @@
+/* global toggleMultiAnswer, pickRadio, state, _doSubmitLTPractice -- page functions, only used inside page.evaluate() */
 // Playwright check of VOL drafts (web/vol<V>/draft/t<T>p<P>.json) in the real listening.html practice screen — same
 // harness as dolListening/pw_dol.js: /practice/by-id and /answer-key answered from the draft, /save stubbed.
 // Map groups get their PDF crop (_crop) as a data: image.   node vol_pw.js <vol> <t6p1 …>   (LIVE=1: DB sections)

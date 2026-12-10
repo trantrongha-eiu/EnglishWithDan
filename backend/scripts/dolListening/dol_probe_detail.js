@@ -11,7 +11,7 @@ const url = process.argv[2];
     if (!/dolenglish|vcdn|\.mp3|\.m4a|audio/i.test(u) || /page-view|user-interactions|cdn-cgi|_next\/static/.test(u)) return;
     const ct = r.headers()['content-type'] || '';
     console.log(r.status(), r.request().method(), u.slice(0, 200), ct);
-    if (ct.includes('json')) { try { fs.writeFileSync(path.join(__dirname, 'web', `probe_${n++}.json`), await r.text()); } catch {} }
+    if (ct.includes('json')) { try { fs.writeFileSync(path.join(__dirname, 'web', `probe_${n++}.json`), await r.text()); } catch { /* not JSON / gone — skip */ } }
   });
   await page.goto(url, { waitUntil: 'networkidle', timeout: 90000 });
   await page.waitForTimeout(3000);

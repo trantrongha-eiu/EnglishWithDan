@@ -1,3 +1,4 @@
+/* global apiFetch -- page functions, only used inside page.evaluate() */
 // Playwright debug pass over every Reading passage on the live site, as teacher "test".
 // Opens each passage in PRACTICE mode (GET-only: /practice/by-id + /practice/answer-key; nothing is saved)
 // and checks what the student actually sees.

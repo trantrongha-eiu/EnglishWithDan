@@ -53,14 +53,14 @@ const unbold = (s) => String(s || '').replace(/\*\*/g, '');
 // spaces ("**O **— Opinion", "**▸ **The number…"). Re-split on ** so spaces
 // move outside the bold, and bold that is only symbols/punctuation is dropped.
 function clean(s) {
-  const parts = String(s || '').replace(/ /g, ' ').replace(/\t/g, ' ').split('**');
+  const parts = String(s || '').replace(/\u00a0/g, ' ').replace(/\t/g, ' ').split('**');
   if (parts.length % 2 === 0) parts.push(''); // unbalanced → treat the tail as plain
   let t = '';
   parts.forEach((seg, i) => {
     if (i % 2 === 0) { t += seg; return; }
     const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(seg);
     const core = m[2];
-    if (!core || /^[\s▸•→✔✘❌✅☐⚠️①②③④⑤⑥⑦⑧⑨\-–—·:.,;()[\]/'"“”‘’]*$/u.test(core)) t += seg;
+    if (!core || /^[\ufe0f\s▸•→✔✘❌✅☐⚠①②③④⑤⑥⑦⑧⑨\-–—·:.,;()[\]/'"“”‘’]*$/u.test(core)) t += seg;
     else t += m[1] + '**' + core + '**' + m[3];
   });
   return t.replace(/\*\*\*\*/g, '').replace(/[ ]{2,}/g, ' ').trim();
@@ -262,27 +262,26 @@ function parseTask2(blocks) {
   const start = blocks.findIndex((b) => b.k === 'p' && b.s === '2' && /^PHẦN A — NỀN TẢNG/.test(unbold(b.t)));
   const out = {};
   const phanC = {}; // '01'..'12' → { examples[[en, vi]], where }
-  let lesson = null;
   let C = null;
   let mode = null; // 'A' | 'B' | 'TYPE' | 'C' | 'CEND' | null
   let cNum = null;
   const cardsOf = (code) => (out[code] = out[code] || makeCards());
-  const startCard = (code, title) => { lesson = code; C = cardsOf(code); C.start(title); };
+  const startCard = (code, title) => { C = cardsOf(code); C.start(title); };
 
   for (let i = start; i < blocks.length; i++) {
     const b = blocks[i];
     const t = b.k === 'p' ? unbold(b.t).trim() : '';
     if (b.k === 'p' && b.s === '2') {
       cNum = null;
-      if (/^PHẦN A/.test(t)) { mode = 'A'; lesson = null; C = null; continue; }
+      if (/^PHẦN A/.test(t)) { mode = 'A'; C = null; continue; }
       if (/^PHẦN B/.test(t)) { mode = 'B'; startCard('T2-L04', 'Phần B — Bảy dạng đề, hai tầng template'); continue; }
       const ty = /^TYPE 0(\d) — (.+)$/.exec(t);
-      if (ty) { mode = 'TYPE'; lesson = 'T2-L' + String(4 + Number(ty[1])).padStart(2, '0'); C = cardsOf(lesson); C.stop(); continue; }
+      if (ty) { mode = 'TYPE'; C = cardsOf('T2-L' + String(4 + Number(ty[1])).padStart(2, '0')); C.stop(); continue; }
       if (/^PHẦN C/.test(t)) { mode = 'C'; startCard('T2-L12', 'Phần C — Ngữ pháp nâng band: nguyên tắc vàng'); continue; }
       if (/^BẢNG TRA NHANH/.test(t)) { mode = 'CEND'; startCard('T2-L18', t); continue; }
       if (/^BA LỖI NGỮ PHÁP|^CHECKLIST BA PHÚT/.test(t)) { mode = 'CEND'; startCard('T2-L18', t); continue; }
-      if (/^\d\d\.\s/.test(t)) { mode = 'CPRACTICE'; lesson = null; C = null; continue; } // translation practice
-      mode = null; lesson = null; C = null; continue;
+      if (/^\d\d\.\s/.test(t)) { mode = 'CPRACTICE'; C = null; continue; } // translation practice
+      mode = null; C = null; continue;
     }
     if (b.k === 'p' && b.s === '3') {
       if (mode === 'A') {
@@ -311,7 +310,7 @@ function parseTask2(blocks) {
     }
     // New edition: "PHẦN III · BÀI TẬP LUYỆN DỊCH" cover box ends the theory
     // (the translation sentences are the Phần C lessons' exercises).
-    if (b.k === 'tbl' && /^PHẦN III\b/.test(unbold((b.rows[0] && b.rows[0][0] || [])[0] || '').trim())) { mode = null; lesson = null; C = null; continue; }
+    if (b.k === 'tbl' && /^PHẦN III\b/.test(unbold((b.rows[0] && b.rows[0][0] || [])[0] || '').trim())) { mode = null; C = null; continue; }
     if (!C || !C.cur) continue;
     // The English subtitle right under a heading ("The four marking criteria").
     if (b.k === 'p' && b.s === '' && !C.cur.blocks.length && !C.cur.titleEn && !hasVi(t) && t.length < 90) { C.cur.titleEn = t; continue; }

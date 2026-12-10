@@ -9,7 +9,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const clean = s => String(s || '').replace(/ /g, ' ').replace(/[\t ]+/g, ' ').trim();
+const clean = s => String(s || '').replace(/\u00a0/g, ' ').replace(/[\t ]+/g, ' ').trim();
 
 // ── Slate editor value → HTML-ish lines ─────────────────────────────────────
 function leafHtml(n) {

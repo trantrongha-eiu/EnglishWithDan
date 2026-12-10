@@ -1,3 +1,4 @@
+/* global apiFetch, state, submitRetry -- page functions, only used inside page.evaluate() */
 // Playwright check of the practice REVIEW screen on the live site (teacher "test", every non-GET request aborted →
 // nothing is saved). For N random passages: answer ~1/3 correctly, ~1/3 wrongly, leave ~1/3 blank (choose-N
 // clusters are answered correctly), press "check" like a student, then verify on the review screen that

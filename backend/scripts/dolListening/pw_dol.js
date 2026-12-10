@@ -1,3 +1,4 @@
+/* global toggleMultiAnswer, pickRadio, state, _doSubmitLTPractice -- page functions, only used inside page.evaluate() */
 // Playwright check of DOL drafts in the real listening.html practice screen (live site, teacher "test").
 // Nothing is written: /practice/by-id and /practice/answer-key are answered from the local draft,
 // /practice/save is aborted. Per section: every question has an answer control, then the correct

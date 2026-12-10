@@ -104,7 +104,7 @@ function toIpa(spelling, phones) {
       if (!out[k].vowel) continue;
       const st = out[k].stress;
       if (st === 1 || st === 2) {
-        let start = k;
+        let start;
         if (prevV >= 0) {
           // consonants between the previous vowel and this one
           const between = [];

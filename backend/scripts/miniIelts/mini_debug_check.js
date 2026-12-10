@@ -32,6 +32,7 @@ for (const p of mine) {
 
   // content garbage
   const raw = String(p.content || '') + JSON.stringify(p.questionGroups);
+  // eslint-disable-next-line no-control-regex -- detecting stray control chars is the point
   const junk = raw.match(/##a|##qi|&lt;div|&lt;p|\{[A-Z]\}|[\u0000-\u0008\u000b\u000c\u000e-\u001f]|\bhttps?:\/\/(?!res\.cloudinary|upload\.wikimedia|commons\.wikimedia)[^\s"'<]+|�/g);
   if (junk) add(p, `garbage: ${[...new Set(junk)].slice(0, 5).join(' ')}`);
   const glued = String(p.content).replace(/<[^>]+>/g, ' ').match(/\b(the|and|of|to|in|that|with)(the|and|of|which|this|that|was|were|is|are)\b/gi);

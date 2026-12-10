@@ -15,7 +15,7 @@ const ent = s => s.replace(/&#8217;|&rsquo;/g, '’').replace(/&#8216;|&lsquo;/g
   .replace(/&#8211;|&ndash;/g, '–').replace(/&#8212;|&mdash;/g, '—').replace(/&#8230;|&hellip;/g, '…').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&')
   .replace(/&#038;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#8242;/g, '′').replace(/&#215;/g, '×').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
   .replace(/‟/g, '’');
-const txt = s => ent(s.replace(/<br\s*\/?>/g, '\n').replace(/<input[^>]*>/g, ' ___ ').replace(/<[^>]+>/g, '')).replace(/[ \t ]+/g, ' ').replace(/ *\n */g, '\n').trim();
+const txt = s => ent(s.replace(/<br\s*\/?>/g, '\n').replace(/<input[^>]*>/g, ' ___ ').replace(/<[^>]+>/g, '')).replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').trim();
 
 let h = clean(fs.readFileSync(W('ito', `r${B}t${T}.html`), 'utf8'));
 h = h.slice(h.indexOf('<h1'));

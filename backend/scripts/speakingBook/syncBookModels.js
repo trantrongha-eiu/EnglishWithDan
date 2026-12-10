@@ -47,7 +47,7 @@ function collect() {
     }
     if (!cur) continue;
     const paras = b.rows.flat(2)
-      .map((s) => s.replace(/ /g, ' ').replace(/[ \t]+/g, ' ').trim())
+      .map((s) => s.replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ').trim())
       .filter(Boolean);
     const head = unbold(paras[0] || '').trim();
     if (!/^(MODEL|UPGRADE)/.test(head)) continue;

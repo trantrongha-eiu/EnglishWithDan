@@ -12,7 +12,7 @@ const args = process.argv.slice(2), force = args.includes('--force');
 const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv'];
 const L = k => String.fromCharCode(65 + k);
 const J = s => JSON.stringify(s);
-const tidy = s => String(s).replace(/ /g, ' ').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
+const tidy = s => String(s).replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
 const variants = v => tidy(v).split(/\s*\/\s*/).filter(Boolean).join(' / ');
 
 // Slate rich text → lines (one per block / hard line break); blanks → __Qn__ via blankNo(id)

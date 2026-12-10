@@ -26,7 +26,7 @@ function pageText(file) {
   let h = fs.readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
   h = h.slice(h.indexOf('<h1'));
   return ent(h.replace(/<br\s*\/?>/g, '\n').replace(/<\/(p|h\d|li|tr|div)>/g, '\n').replace(/<[^>]+>/g, ''))
-    .replace(/[ \t ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n');
+    .replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n');
 }
 // audioscript of one section → "Name:\ntext" turns (monologue: plain lines), markers and separator lines removed
 function transcriptOf(spec) {

@@ -70,7 +70,7 @@ module.exports = {
       '“However, in reality, only 11% of the students with mugs and 10% of those with chocolate bars wanted to exchange their products.”',
       'Khoảng 90% không muốn đổi → gần như tất cả không chịu đổi. A sai: lẽ ra khoảng một nửa phải đổi nếu hành xử logic → C'],
     33: ['Lý thuyết “lợi thế tương đối” dựa trên giả định rằng ______', 'Đoạn 3',
-      '“Companies have long assumed that they have only to develop innovations that are objectively superior to existing products, and consumers will have sufficient incentive to purchase them. In the 1960s, communications scholar Everett Rogers called the concept \"relative advantage\"”',
+      '“Companies have long assumed that they have only to develop innovations that are objectively superior to existing products, and consumers will have sufficient incentive to purchase them. In the 1960s, communications scholar Everett Rogers called the concept "relative advantage"”',
       'Giả định: sản phẩm tốt hơn khách quan thì người ta sẽ mua → B'],
     34: ['Giải Nobel kinh tế 2002 được trao cho nghiên cứu giải thích vì sao ______', 'Đoạn 3',
       '“Daniel Kahneman won the Nobel Prize in economics for his research into the reasons why individuals deviate from rational economic behavior.”',
@@ -91,7 +91,7 @@ module.exports = {
       '“Having worked on a new product for years, developers operate in a world where their innovation is the reference point.”',
       'Bài nói họ làm sản phẩm nhiều năm, nhưng không đánh giá đó là lãng phí thời gian → NOT GIVEN'],
     40: ['“Product champion” là người phát triển một sản phẩm mới bán chạy nhất.', 'Đoạn 8',
-      '“Companies call those developers \"product champions\" or \"believers\", suggesting that they have embraced a world the rest of us haven\'t yet.”',
+      '“Companies call those developers "product champions" or "believers", suggesting that they have embraced a world the rest of us haven\'t yet.”',
       'Product champion là những nhà phát triển tin tưởng vào sản phẩm, sống trong “thế giới” mà người khác chưa chấp nhận – không phải người làm ra sản phẩm bán chạy → NO'],
   },
 };

@@ -1,4 +1,4 @@
-/* global document, lessonState, renderLearnTab, renderQuizQuestion, buildQuizQueue */
+/* global lessonState, renderLearnTab, renderQuizQuestion, buildQuizQueue */
 // Preview the idiom illustrations BEFORE deploy, without logging in: a local harness page that
 // loads the working tree's CSS + js/dashboard-lesson.js and feeds it the lesson straight from
 // the DB (read-only). Renders the Learn grid and one Quiz question of each type.

@@ -1,4 +1,3 @@
-/* global document, innerWidth */
 // Contact sheet of cover candidates, to choose by eye (~10 lessons per sheet).
 //   node cover_sheet.js <from> [count=10]   → shots/covers_<from>.png
 //   node cover_sheet.js 2,4,14              → shots/covers_2.png (just those rows)

@@ -1,3 +1,4 @@
+/* global apiFetch -- page functions, only used inside page.evaluate() */
 // Playwright check of the Reading practice-list covers on the live site (GET only, nothing saved).
 // For each category: counts `thumbnail` in /api/reading/practice/list, opens the list page,
 // checks every card image actually loads, and screenshots the list → shots/covers_list_<cat>.png

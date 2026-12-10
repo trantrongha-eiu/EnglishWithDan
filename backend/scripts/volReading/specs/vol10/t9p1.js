@@ -61,7 +61,7 @@ module.exports = {
       '“What they show is how Palladio drew on the buildings of ancient Rome as models. The major theme of both his rural and urban building was temple architecture”',
       'Lấy công trình La Mã cổ làm mẫu; chủ đề chính là kiến trúc đền thờ → temple architecture'],
     12: ['Văn bản nào củng cố danh tiếng của Palladio?', 'Đoạn 7',
-      '“In the wider world, Palladio’s reputation has been nurtured by a text he wrote and illustrated, \"Quattro Libri dell’Architettura\".”',
+      '“In the wider world, Palladio’s reputation has been nurtured by a text he wrote and illustrated, "Quattro Libri dell’Architettura".”',
       '“nurtured” = strengthened; văn bản ông tự viết và minh họa → Quattro Libri dell’Architettura'],
     13: ['Theo tác giả, khách tham quan sẽ cảm thấy thế nào về triển lãm?', 'Đoạn 8',
       '“the impact of harmonious lines and satisfying proportions is to impart in a viewer a feeling of benevolent calm”',

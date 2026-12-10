@@ -1,4 +1,3 @@
-/* global document, innerWidth */
 // Preview the Writing Task 2 prompt list with covers BEFORE deploy: the live writing page, but writing.js and
 // writing.css come from the local working tree and /api/writing/practice/tasks gets `thumbnail` added from the DB
 // (same transform as listPracticeTasks). Read-only. → shots/list.png (+ list_dark.png, list_mobile.png)

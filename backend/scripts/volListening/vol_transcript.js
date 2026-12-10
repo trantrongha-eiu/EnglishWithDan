@@ -115,7 +115,7 @@ function fromWhisper(wh, rawPart, { speakers = null, wfix: fix = [], keepFrom = 
   const lines = [];
   let prev;
   for (const s of sents) {
-    let label = null;
+    let label;
     if (speakers) {
       const st = toks(s);
       let best = { score: -1, i: ptr };

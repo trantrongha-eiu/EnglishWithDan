@@ -36,7 +36,7 @@ function conclusion(e) {
   const m = last.match(/^(NOT GIVEN|TRUE|FALSE|YES|NO|[A-L]|[ivx]{1,5}|[IVX]{1,5})(?=$|[\s.,;:)–—-])/i);
   if (!m) return null;
   if (/^[A-L]$/i.test(m[1]) && m[1] !== m[1].toUpperCase()) return null; // "a map"
-  if (/^\s*(bị loại|sai|không|is wrong|incorrect|,\s*[A-L]|và [A-L]|thêm)/i.test(last.slice(m[1].length))) return null;
+  if (/^\s*(bị loại|sai|không|is wrong|incorrect|,\s*[A-L]\b|và [A-L]\b|thêm)/i.test(last.slice(m[1].length))) return null;
   return { raw: last.slice(0, 60), tok: m[1] };
 }
 
@@ -66,7 +66,7 @@ function conclusion(e) {
       const closes = (content.match(/<\/(p|strong|em|b|i|ul|ol|li|table|h\d)>/g) || []).length;
       if (opens !== closes) add('FORMAT', `content tags unbalanced (${opens} open / ${closes} close)`);
       if (!plain(content).trim()) add('FORMAT', 'content empty');
-      if (/<!DOCTYPE|<\/?(html|head|body|meta|title|style|script|link)/i.test(content)) add('FORMAT', 'content holds page markup (doctype/html/head/style/script)');
+      if (/<!DOCTYPE|<\/?(html|head|body|meta|title|style|script|link)\b/i.test(content)) add('FORMAT', 'content holds page markup (doctype/html/head/style/script)');
 
       const explSeen = {};
       for (const [gi, g] of (p.questionGroups || []).entries()) {
@@ -111,7 +111,7 @@ function conclusion(e) {
           if (/<\/?[a-z][^>]*>|&[a-z]+;|&#\d+;/i.test(q.questionText || '')) add('FORMAT', `Q${n} text shows raw HTML: "${q.questionText.slice(0, 70)}"`);
           if (/â€|Ã[\x80-\xbf]|�/.test(JSON.stringify(q))) add('FORMAT', `Q${n} mojibake`);
           if (/\\n/.test(q.questionText || '') || /\\n/.test(e)) add('FORMAT', `Q${n} literal \\n`);
-          if (/^\s*(Q(uestion)?\s*)?\d+\s*([.):]\s*|\s{2,}|\s+(?=[A-Z]))\S/.test(q.questionText || '') && !/^\s*(Q(uestion)?\s*)?\d+\s*$/i.test(q.questionText || '') && !/^\d{3,4}/.test(q.questionText || '')) add('FORMAT', `Q${n} text starts with its own number: "${q.questionText.slice(0, 50)}"`);
+          if (/^\s*(Q(uestion)?\s*)?\d+\s*([.):]\s*|\s{2,}|\s+(?=[A-Z]))\S/.test(q.questionText || '') && !/^\s*(Q(uestion)?\s*)?\d+\s*$/i.test(q.questionText || '') && !/^\d{3,4}\b/.test(q.questionText || '')) add('FORMAT', `Q${n} text starts with its own number: "${q.questionText.slice(0, 50)}"`);
           (q.options || []).forEach((o, i) => {
             if (/<\/?[a-z][^>]*>|&[a-z]+;/i.test(o)) add('FORMAT', `Q${n} option ${i + 1} raw HTML`);
             if (q.type === 'multiple-choice' && /^\s*\(?[A-H]\s*[.):]\s*\S/.test(o)) add('FORMAT', `Q${n} MC option has its own letter (renders "A. A."): "${o.slice(0, 40)}"`);

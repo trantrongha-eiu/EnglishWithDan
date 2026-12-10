@@ -46,7 +46,7 @@ function lines(file, onLine) {
 // A usable example: modern spelling, 5–14 words, has the word itself
 function goodExample(text, w) {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
-  if (!t || /[ſ\[\]{}<>|…_]/.test(t) || /[^\x20-\x7E‘’“”—–]/.test(t)) return '';
+  if (!t || /[ſ[\]{}<>|…_]/.test(t) || /[^\x20-\x7E‘’“”—–]/.test(t)) return '';
   const n = t.split(' ').length;
   if (n < 5 || n > 14 || !/^[A-Z"'‘“]/.test(t) || !/[.!?]["'’”]?$/.test(t)) return '';
   return new RegExp(`\\b${w}\\b`, 'i').test(t) ? t : '';

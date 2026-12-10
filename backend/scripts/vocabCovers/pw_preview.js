@@ -1,4 +1,3 @@
-/* global document, innerWidth */
 // Preview the Vocab Topics grid with covers BEFORE deploy: the live dashboard, but dashboard-browse.js and
 // dashboard.css come from the local working tree and /api/vocabulary-lessons gets `thumbnail` added from the DB
 // (same transform as listPublicLessons). Read-only. → shots/topics.png (+ topics_dark.png, topics_mobile.png)

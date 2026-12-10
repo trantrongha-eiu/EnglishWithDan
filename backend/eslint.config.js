@@ -9,7 +9,9 @@ const globals = require('globals');
 // how this is run non-blocking (reports issues without failing the build).
 module.exports = [
   {
-    ignores: ['node_modules/**', 'coverage/**', 'tests/**'],
+    // scripts/**/web/preview = copies of student-page browser files kept
+    // next to a one-off content job for previewing, not backend code.
+    ignores: ['node_modules/**', 'coverage/**', 'tests/**', 'scripts/**/web/preview/**'],
   },
   {
     files: ['**/*.js'],
@@ -24,5 +26,12 @@ module.exports = [
       'no-unused-vars': 'warn',
       'no-console': 'off',
     },
+  },
+  {
+    // One-off content scripts drive the site with Playwright: the callbacks
+    // passed to page.evaluate() run in the browser (document, window…).
+    // Page-specific functions are declared per file with /* global */.
+    files: ['scripts/**/*.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ];

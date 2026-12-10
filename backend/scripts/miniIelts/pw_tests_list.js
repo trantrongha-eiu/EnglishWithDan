@@ -1,3 +1,4 @@
+/* global apiFetch -- page functions, only used inside page.evaluate() */
 // Playwright (GET only, every non-GET aborted): does /api/reading/tests list every active full test, and does the
 // full-test list on reading.html show them? Screenshot: shots/tests_list.png.  Usage: node pw_tests_list.js
 require('dotenv').config({ path: require('path').join(__dirname, '..', '..', '.env'), quiet: true });

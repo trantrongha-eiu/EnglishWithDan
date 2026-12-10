@@ -35,7 +35,7 @@ module.exports = {
       '“they\'re characterised by a lack of conversation or by meaningless small talk, which unfortunately represents an obligatory part of the job.”',
       'Bảo vệ, tài xế xe tải, nhân viên bán hàng – những nghề thiếu trò chuyện hoặc chỉ có chuyện phiếm vô nghĩa → vii Some occupations involve little or no interesting conversation'],
     15: ['Đoạn B', 'Đoạn B',
-      '“then catalogued each overheard conversation as either \"small talk\" … or \"substantive\"”',
+      '“then catalogued each overheard conversation as either "small talk" … or "substantive"”',
       'Nghiên cứu phân loại các cuộc trò chuyện thành chuyện phiếm và chuyện có nội dung → iv A study that categorised types of spoken exchanges'],
     16: ['Đoạn C', 'Đoạn C',
       '“tested the relationship between vocal exchanges and grooming in lemurs.” … “vocal exchanges indicate strong social bonds between the group members.”',

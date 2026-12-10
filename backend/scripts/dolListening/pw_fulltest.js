@@ -1,3 +1,4 @@
+/* global startTest, renderPartQuestions -- page functions, only used inside page.evaluate() */
 // Check full tests built by build_full_tests.js (hidden or live): server-side grading with the key gives
 // 40/40 (listeningService.gradeQuestionGroups), audio URL answers, and the real listening.html exam screen
 // renders an answer control for every question of all 4 parts with images loaded. /start is answered

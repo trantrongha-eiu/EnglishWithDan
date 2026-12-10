@@ -342,7 +342,7 @@ async function run() {
       }
     } else {
       console.log(`CREATE ${t.chartType}  sample ${words}w  "${t.prompt.slice(0, 70)}…"`);
-      if (APPLY) doc = await WritingTask1.create($set);
+      if (APPLY) await WritingTask1.create($set);
     }
   }
 
