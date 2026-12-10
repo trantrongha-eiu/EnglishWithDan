@@ -256,7 +256,9 @@ export function mindsetOverride(level) {
         return '<li><span>' + esc(p.icon || '') + ' <b>' + esc(p.title) + '</b></span><span>~' + (p.minutes || 0) + ' phút · ' +
           (PART_COUNT[p.key] ? (count[p.key] || 0) + ' câu' : '1 bài viết') + '</span></li>';
       }).join('') + '</ul>' +
-      '<p class="ms-exam-note">Làm trong một lượt với một đồng hồ chung. Bài tự lưu, hết giờ tự nộp. Mỗi bài nghe được nghe 2 lần. Writing do giáo viên chấm.' +
+      '<p class="ms-exam-note">Làm trong một lượt với một đồng hồ chung. Bài tự lưu, hết giờ tự nộp. Mỗi bài nghe được nghe 2 lần.' +
+        ((x.parts || []).some(function (p) { return p.key === 'writing'; }) ? ' Writing do giáo viên chấm.' : '') +
+        ' 🔑 Cần mã vào thi do giáo viên cho khi bắt đầu giờ thi.' +
         (done ? ' <b>Bạn đã nộp bài thi này.</b> Mở trang thi để xem kết quả từng lần thi.' : '') + '</p>' +
       '<a class="cx-cta ms-exam-go" href="' + esc(examUrl(l)) + '"><i class="fas fa-' + (done ? 'square-poll-vertical' : 'play') + '"></i> ' + (done ? 'Xem kết quả / Thi lại' : 'Vào phòng thi') + '</a>' +
     '</div>';

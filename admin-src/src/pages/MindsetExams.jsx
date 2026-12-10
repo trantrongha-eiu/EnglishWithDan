@@ -188,14 +188,15 @@ function PreviewModal({ code, onClose }) {
 
 function downloadCsv(rows, exam) {
   const parts = (exam.parts || []).filter((p) => p.key !== 'writing');
-  const head = ['Học sinh', 'Username', 'Lần', 'Trạng thái', 'Bắt đầu', 'Nộp', ...parts.map((p) => p.title), 'Tổng đúng', 'Tổng câu', '%', 'Writing'];
+  const hasW = parts.length !== (exam.parts || []).length;
+  const head = ['Học sinh', 'Username', 'Lần', 'Trạng thái', 'Bắt đầu', 'Nộp', ...parts.map((p) => p.title), 'Tổng đúng', 'Tổng câu', '%', ...(hasW ? ['Writing'] : [])];
   const lines = rows.map((r) => {
     const res = r.result || {};
     return [r.studentName, r.username, r.attempt, r.status === 'submitted' ? 'Đã nộp' : 'Đang làm',
       formatDate(r.startedAt), r.submittedAt ? formatDate(r.submittedAt) : '',
       ...parts.map((p) => { const x = (res.parts || {})[p.key]; return x ? `${x.correct}/${x.total}` : ''; }),
       res.correct ?? '', res.total ?? '', res.percent ?? '',
-      r.writing ? (r.writing.status === 'reviewed' ? `Band ${r.writing.band ?? ''}` : r.writing.status === 'blank' ? 'Bỏ trống' : 'Chờ chấm') : ''];
+      ...(hasW ? [r.writing ? (r.writing.status === 'reviewed' ? `Band ${r.writing.band ?? ''}` : r.writing.status === 'blank' ? 'Bỏ trống' : 'Chờ chấm') : ''] : [])];
   });
   const csv = [head, ...lines].map((l) => l.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
@@ -278,6 +279,8 @@ export default function MindsetExams() {
   const { data: list, error: listErr, loading: listLoading, reload: reloadList } = useApi('/admin/course-exams');
   const exams = list?.exams || [];
   const exam = exams.find((e) => e.code === lesson) || exams[0] || null;
+  // Mindset 1/2 tests are Reading & Listening books — no Writing part
+  const hasWriting = !!exam && exam.parts.some((p) => p.key === 'writing');
 
   useEffect(() => {
     const id = setTimeout(() => setQ(search.trim()), 300);
@@ -373,10 +376,10 @@ export default function MindsetExams() {
                 <tr>
                   <th>Học sinh</th><th>Lần</th><th>Thời gian</th>
                   {exam.parts.filter((p) => p.key !== 'writing').map((p) => <th key={p.key}>{p.icon} {p.title}</th>)}
-                  <th>Tổng</th><th>✍️ Writing</th><th />
+                  <th>Tổng</th>{hasWriting && <th>✍️ Writing</th>}<th />
                 </tr>
               </thead>
-              <TableBody loading={loading} error={error} onRetry={reload} colSpan={exam.parts.length + 5}
+              <TableBody loading={loading} error={error} onRetry={reload} colSpan={exam.parts.length + (hasWriting ? 5 : 4)}
                 empty={!rows.length && <EmptyState icon="📭" title="Chưa có lượt thi nào" />}>
                 {rows.map((r) => {
                   const res = r.result || {};
@@ -397,7 +400,7 @@ export default function MindsetExams() {
                         return <td key={p.key}>{x ? <span title={`${pct(x)}%`}>{x.correct}/{x.total}</span> : <span className="muted">–</span>}</td>;
                       })}
                       <td>{r.status === 'submitted' ? <span className={'badge ' + tone(res.percent)}>{res.percent}%</span> : <span className="muted">–</span>}</td>
-                      <td><WritingCell w={r.writing} onGrade={() => r.writing?.submissionId && setGrade(r.writing.submissionId)} /></td>
+                      {hasWriting && <td><WritingCell w={r.writing} onGrade={() => r.writing?.submissionId && setGrade(r.writing.submissionId)} /></td>}
                       <td style={{ whiteSpace: 'nowrap' }}>
                         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpenId(r.id)}>Xem bài</button>
                         {r.status === 'active' && (

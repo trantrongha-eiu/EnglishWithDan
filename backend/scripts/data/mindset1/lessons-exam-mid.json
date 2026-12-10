@@ -1,0 +1,85 @@
+{
+ "modules": [
+  {
+   "code": "M1-MID",
+   "order": 4.5,
+   "title": "📝 Bài thi giữa khóa · Unit 1–4",
+   "titleEn": "MIDTERM TEST — UNIT 1–4",
+   "outcomes": [
+    "Kiểm tra từ vựng, ngữ pháp và kỹ năng Reading & Listening của Unit 1–4 trong một bài thi 80 phút",
+    "Listening 20 câu (Section 1 + Section 2) · Reading 20 câu (2 bài đọc) · Từ vựng & Ngữ pháp 30 câu"
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "code": "M1-MID-L1",
+   "moduleCode": "M1-MID",
+   "order": 1,
+   "title": "📝 Midterm Test (Unit 1–4)",
+   "titleEn": "Bài thi giữa khóa — Unit 1–4",
+   "durationMinutes": 80,
+   "objectives": [
+    "Kiểm tra từ vựng, ngữ pháp và kỹ năng Reading & Listening của Unit 1–4 trong một bài thi 80 phút",
+    "Listening 20 câu (Section 1 + Section 2) · Reading 20 câu (2 bài đọc) · Từ vựng & Ngữ pháp 30 câu"
+   ],
+   "keyLanguage": [],
+   "theory": [],
+   "gate": {
+    "requireObjectiveCompletion": false,
+    "minObjectiveScorePercent": 0,
+    "minWritingSubmissions": 0
+   },
+   "published": true,
+   "exerciseCount": 11,
+   "totalPoints": 70,
+   "exam": {
+    "kind": "midterm",
+    "units": [
+     1,
+     4
+    ],
+    "minutes": 80,
+    "parts": [
+     {
+      "key": "listening",
+      "title": "Listening",
+      "icon": "🎧",
+      "minutes": 25,
+      "intro": "Two recordings (Section 1 and Section 2), 20 questions. You can play each recording TWICE. Read the questions first, then answer while you listen."
+     },
+     {
+      "key": "reading",
+      "title": "Reading",
+      "icon": "📖",
+      "minutes": 35,
+      "intro": "Two passages, 20 questions. Read the passage on the left and answer the questions on the right. Check the word limit in each set of questions."
+     },
+     {
+      "key": "language",
+      "title": "Vocabulary & Grammar",
+      "icon": "🧩",
+      "minutes": 20,
+      "intro": "30 questions on the vocabulary and grammar of Units 1–4."
+     }
+    ],
+    "audio": [
+     {
+      "key": "S1",
+      "title": "Section 1 — Booking a cookery course (Questions 1–10)",
+      "url": "media:M1_MID_S1.mp3",
+      "maxPlays": 2,
+      "transcript": "Receptionist: Good morning, Harbour Cookery School, Jenny speaking.\nMarcus: Oh, hello. I'd like to book a place on one of your courses. It's a present for my niece. She's just finished her degree, so it's a kind of graduation gift.\nReceptionist: What a lovely idea. Did you have a particular course in mind?\nMarcus: Well, I looked at the bread-making course on your website, but it says it's fully booked.\nReceptionist: I'm afraid it is, yes, until the summer.\nMarcus: And the Italian course looked great, but it's a bit too expensive for me. So I was thinking of the street food course.\nReceptionist: Street Food from Asia. That's one of our most popular courses. Is your niece interested in Asian cooking?\nMarcus: Very. She spent six months travelling in Vietnam and Thailand last year, and she's been talking about the street food ever since. She isn't a very confident cook, though.\nReceptionist: That's no problem, it's a course for beginners. Now, we have places on Saturday the seventh of March, or Saturday the fourteenth.\nMarcus: Her graduation ceremony is on the seventh, so the fourteenth would be better.\nReceptionist: The fourteenth of March, then. The course runs from half past nine until four o'clock.\nMarcus: Half past nine? I thought your courses started at ten.\nReceptionist: They used to, but we changed the times in January. Our students wanted more time to cook.\nMarcus: OK. Can I put her name on the gift voucher?\nReceptionist: Of course. What's her name?\nMarcus: Chloe Wainwright.\nReceptionist: Could you spell the surname for me?\nMarcus: Sure. It's W - A - I - N - W - R - I - G - H - T.\nReceptionist: Thank you. Now, the price. The course is normally ninety-five pounds, but we have a sale on this month, so it's twenty per cent off.\nMarcus: So how much does that come to?\nReceptionist: That comes to seventy-six pounds.\nMarcus: Great. Can you post the voucher to me? I'd like to give it to her myself.\nReceptionist: Certainly. What's your address?\nMarcus: It's 18 Elmwood Avenue, in Southport. That's E - L - M - W - O - O - D.\nReceptionist: 18 Elmwood Avenue. Would you like us to giftwrap it? It's an extra two pounds.\nMarcus: No, thanks. I'll put it in a card. Can I ask a few questions about the day itself? Does Chloe need to bring anything?\nReceptionist: We provide aprons, knives and all the other equipment, so she doesn't need any of that. But she should bring a container with a lid, because she'll take home everything she cooks.\nMarcus: A container. Right. And how big are the classes? I know she'd prefer a small group.\nReceptionist: Most of our courses are limited to twelve participants, but the street food course is smaller. There are only eight people, so everyone gets a lot of attention from the chef.\nMarcus: Excellent. And will she get a certificate or anything at the end?\nReceptionist: We used to give certificates, but students told us they never looked at them again. So now, at the end of the day, everyone gets a recipe book with all the dishes they've made, so they can cook them again at home.\nMarcus: That's much more useful. Thanks very much for your help.\nReceptionist: You're welcome. I'll post the voucher today. Goodbye."
+     },
+     {
+      "key": "S2",
+      "title": "Section 2 — A new food hall (Questions 11–20)",
+      "url": "media:M1_MID_S2.mp3",
+      "maxPlays": 2,
+      "transcript": "Manager: Good evening, and thanks for listening to City Talk. My name's Rachel Owen, and I'm the manager of the Old Mill Food Hall, which opens on the riverside next month. I'd like to tell you a little about the building and what you'll find inside.\nManager: First, some history. A lot of people think the building was once a railway station, because the railway line runs right behind it. In fact, it was built in 1885 as a flour mill, and for almost a century it produced flour for bakeries across the region. It closed in the 1970s, and it has been empty for over twenty years.\nManager: When the architects started work, they decided to keep the original brick walls and the huge wooden beams. What they added was a glass roof, so now the whole hall is full of daylight.\nManager: Now, opening hours. We'll be open from eight in the morning until eleven at night. Originally we planned to close on Mondays, like many restaurants in the city, but our stall holders told us that Tuesday is usually their quietest day, so we'll close on Tuesdays instead.\nManager: The building has three floors. On the ground floor, you'll find the main food hall, with twenty-four stalls. The first floor has a seating area with views over the river. And the top floor? We were going to use it for a restaurant, but we've decided to turn it into a cookery school, where local chefs will run evening classes.\nManager: A lot of people have asked about prices. Each stall sets its own prices, but if you download the Old Mill app, you'll get ten per cent off everything you buy during your first month. We did think about a membership card, but most people prefer to use their phones these days.\nManager: As for getting here, the car park next to the building is very small, and the buses along the river are often full at the weekend. So the best option is to cycle. We have space for two hundred bikes right outside the main entrance.\nManager: Finally, let me tell you about five of the stalls you mustn't miss. Spice Route is run by a family from the south of India. Their fish curry won first prize at the National Street Food Awards last year, so expect a queue.\nManager: At The Dumpling House, you can stand at the counter and watch the cooks fold the dumplings by hand. They're incredibly skilful, and it's quite a show.\nManager: Green Bowl serves salads and soups. Many people think it's a vegetarian stall, but there's meat on the menu too. What makes it special is that all the vegetables are grown on the owners' own farm, just ten miles away.\nManager: If you're hungry late in the evening, head to Hotpot Corner. Most of the stalls close at ten, but Hotpot Corner stays open until eleven.\nManager: And finally, Grandma's Bakery. People often think the owner was once a famous restaurant chef, but actually she learned everything from her grandmother. Nothing there costs more than three pounds, so it's perfect if you're on a budget.\nManager: We're really looking forward to welcoming you. Now, let's take some of your calls."
+     }
+    ]
+   }
+  }
+ ]
+}

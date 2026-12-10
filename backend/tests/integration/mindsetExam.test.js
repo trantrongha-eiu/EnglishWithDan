@@ -331,3 +331,48 @@ describe('Mindset 0 final exam (built data)', () => {
     }
   });
 });
+
+// Mindset 1 is a Reading & Listening book: its midterm (Unit 1–4) has NO
+// Writing part — the whole test is graded on submit, nothing waits for the
+// teacher. Seeds the real built file, start → submit all correct → 100%.
+describe('Mindset 1 midterm (no Writing part)', () => {
+  const D1 = '../../scripts/data/mindset1/';
+  const m1 = require(D1 + 'lessons-exam-mid.json');
+  const m1Ex = require(D1 + 'exercises-exam-mid.json').exercises;
+  const C1 = m1.lessons[0].code;
+
+  test('M1-MID-L1 after Unit 4: 20 / 20 / 30, 3 parts, graded fully on submit', async () => {
+    expect(C1).toBe('M1-MID-L1');
+    expect(m1.modules[0].order).toBe(4.5);
+    expect(m1.lessons[0].exam.parts.map((p) => p.key)).toEqual(['listening', 'reading', 'language']);
+    // the key isn't all one letter (options were placed on purpose)
+    const letters = new Set(m1Ex.filter((e) => e.type === 'mcq' && e.examPart === 'language').flatMap((e) => e.items.map((it) => it.answer)));
+    expect(letters.size).toBe(3);
+
+    const s = await createStudent();
+    await WT1Course.create({ code: 'MINDSET-1', title: 'Mindset 1' });
+    await WT1Module.create({ ...m1.modules[0], courseCode: 'MINDSET-1' });
+    await WT1Lesson.create(JSON.parse(JSON.stringify(m1.lessons[0]).replace(/media:([\w.-]+\.mp3)/g, 'https://cdn.test/$1')));
+    await WT1Exercise.insertMany(m1Ex.map((e) => ({ ...e, published: true })));
+    await CourseExamAccess.create({ lessonCode: C1, code: 'M1MID' });
+
+    const info = await request(app).get(`/api/wt1/exam/${C1}`).set(authH(s));
+    expect(info.body.exam.questionCounts).toEqual({ listening: 20, reading: 20, language: 30 });
+    const st = await request(app).post(`/api/wt1/exam/${C1}/start`).set(authH(s)).send({ accessCode: 'm1mid' });
+    expect(st.status).toBe(200);
+    const ans = {};
+    for (const ex of m1Ex) {
+      ans[ex.code] = ex.type === 'mcq'
+        ? Object.fromEntries(ex.items.map((it) => [it.id, it.answer]))
+        : Object.fromEntries(ex.items.map((it) => [it.id, it.blanks.map((b) => b.accept[0])]));
+    }
+    const sub = await request(app).post(`/api/wt1/exam/${C1}/submit`).set(authH(s)).send({ sessionId: st.body.session.id, answers: ans });
+    expect(sub.status).toBe(200);
+    expect(sub.body.session.result).toMatchObject({ correct: 70, total: 70, percent: 100 });
+    expect(sub.body.exercises.some((e) => e.examPart === 'writing')).toBe(false);
+    expect(sub.body.exam.audio[0].transcript).toMatch(/Wainwright/);
+    const subs = await WT1Submission.find({ userId: s._id }).lean();
+    expect(subs).toHaveLength(m1Ex.length);
+    expect(subs.some((x) => x.awaitingTeacher)).toBe(false);
+  });
+});

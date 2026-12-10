@@ -63,7 +63,9 @@ function Intro({ info, onStart, busy }) {
           <li>💾 Bài làm tự lưu. Hết giờ bài tự nộp với những gì bạn đã làm.</li>
           <li>🎧 Mỗi bài nghe được nghe tối đa 2 lần, không tua được. Hãy đọc câu hỏi trước khi bấm nghe.</li>
           <li>🔀 Bạn làm các phần theo thứ tự nào cũng được. Nên làm Listening trước.</li>
-          <li>✍️ Writing do giáo viên chấm. Kết quả các phần còn lại có ngay sau khi nộp.</li>
+          {exam.parts.some((p) => p.key === 'writing')
+            ? <li>✍️ Writing do giáo viên chấm. Kết quả các phần còn lại có ngay sau khi nộp.</li>
+            : <li>✅ Kết quả, đáp án và giải thích có ngay sau khi nộp.</li>}
         </ul>
         {askCode && (
           <div className={'mx-access' + (access.open ? '' : ' is-locked')}>

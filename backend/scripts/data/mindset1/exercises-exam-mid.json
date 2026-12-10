@@ -1,0 +1,1590 @@
+{
+ "exercises": [
+  {
+   "code": "M1-MID-L1-E01",
+   "lessonCode": "M1-MID-L1",
+   "order": 1,
+   "autoGrade": true,
+   "points": 6,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Listening — Section 1: Questions 1–6",
+   "instruction": "Complete the form. Write ONE WORD AND/OR A NUMBER for each answer.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Course: Street Food from ____",
+     "blanks": [
+      {
+       "accept": [
+        "Asia"
+       ]
+      }
+     ],
+     "explanation": "\"Street Food from Asia. That's one of our most popular courses.\" Bread-making đã kín chỗ, khóa Italian quá đắt (bẫy)."
+    },
+    {
+     "id": "g2",
+     "prompt": "Date: Saturday ____ March",
+     "blanks": [
+      {
+       "accept": [
+        "14",
+        "14th",
+        "fourteenth"
+       ]
+      }
+     ],
+     "explanation": "Có hai ngày 7 và 14; lễ tốt nghiệp vào ngày 7 \"so the fourteenth would be better\" → 14 (Unit 1: nghe chọn đúng số giữa nhiều số)."
+    },
+    {
+     "id": "g3",
+     "prompt": "Course starts at: ____ a.m.",
+     "blanks": [
+      {
+       "accept": [
+        "9.30",
+        "9:30",
+        "half past nine"
+       ]
+      }
+     ],
+     "explanation": "\"The course runs from half past nine\". 10 giờ là giờ cũ (\"They used to\") → bẫy."
+    },
+    {
+     "id": "g4",
+     "prompt": "Name on voucher: Chloe ____",
+     "blanks": [
+      {
+       "accept": [
+        "Wainwright"
+       ]
+      }
+     ],
+     "explanation": "Đánh vần \"W - A - I - N - W - R - I - G - H - T\" → Wainwright (Unit 2: nghe đánh vần tên riêng)."
+    },
+    {
+     "id": "g5",
+     "prompt": "Price: £____",
+     "blanks": [
+      {
+       "accept": [
+        "76"
+       ]
+      }
+     ],
+     "explanation": "Giá thường £95 (bẫy), giảm 20% → \"That comes to seventy-six pounds.\" Phí gói quà £2 Marcus không lấy."
+    },
+    {
+     "id": "g6",
+     "prompt": "Address: 18 ____ Avenue, Southport",
+     "blanks": [
+      {
+       "accept": [
+        "Elmwood"
+       ]
+      }
+     ],
+     "explanation": "\"18 Elmwood Avenue… E - L - M - W - O - O - D.\" Số 18 và Southport đã có sẵn."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E02",
+   "lessonCode": "M1-MID-L1",
+   "order": 2,
+   "autoGrade": true,
+   "points": 4,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Section 1: Questions 7–10",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S1",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Why does Marcus choose the street food course for Chloe?",
+     "options": [
+      {
+       "id": "A",
+       "text": "It is the cheapest course."
+      },
+      {
+       "id": "B",
+       "text": "She enjoyed the food on a trip."
+      },
+      {
+       "id": "C",
+       "text": "She is an experienced cook."
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"She spent six months travelling in Vietnam and Thailand… she's been talking about the street food ever since.\" Chloe \"isn't a very confident cook\" nên C sai; không ai nói khóa này rẻ nhất."
+    },
+    {
+     "id": "q2",
+     "prompt": "What does Chloe need to take to the course?",
+     "options": [
+      {
+       "id": "A",
+       "text": "an apron"
+      },
+      {
+       "id": "B",
+       "text": "a knife"
+      },
+      {
+       "id": "C",
+       "text": "a container"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Trường cung cấp \"aprons, knives and all the other equipment\"; \"she should bring a container with a lid\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "How many people are there on the street food course?",
+     "options": [
+      {
+       "id": "A",
+       "text": "8"
+      },
+      {
+       "id": "B",
+       "text": "12"
+      },
+      {
+       "id": "C",
+       "text": "14"
+      }
+     ],
+     "answer": "A",
+     "explanation": "12 là số người của các khóa khác (\"Most of our courses are limited to twelve\"); khóa street food \"only eight people\". 14 là ngày học (bẫy)."
+    },
+    {
+     "id": "q4",
+     "prompt": "At the end of the course, students receive",
+     "options": [
+      {
+       "id": "A",
+       "text": "a certificate."
+      },
+      {
+       "id": "B",
+       "text": "a recipe book."
+      },
+      {
+       "id": "C",
+       "text": "a gift voucher."
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"We used to give certificates\" (trước đây — bẫy); bây giờ \"everyone gets a recipe book\". Gift voucher là thứ Marcus mua."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E03",
+   "lessonCode": "M1-MID-L1",
+   "order": 3,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Section 2: Questions 11–15",
+   "instruction": "Choose the correct letter, A, B or C.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "What was the building originally used as?",
+     "options": [
+      {
+       "id": "A",
+       "text": "a railway station"
+      },
+      {
+       "id": "B",
+       "text": "a flour mill"
+      },
+      {
+       "id": "C",
+       "text": "a bakery"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"A lot of people think the building was once a railway station… In fact, it was built in 1885 as a flour mill\". Bakery là nơi mua bột của xưởng (bẫy)."
+    },
+    {
+     "id": "q2",
+     "prompt": "What did the architects add to the building?",
+     "options": [
+      {
+       "id": "A",
+       "text": "new brick walls"
+      },
+      {
+       "id": "B",
+       "text": "wooden beams"
+      },
+      {
+       "id": "C",
+       "text": "a glass roof"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Họ giữ nguyên tường gạch và dầm gỗ cũ (\"keep the original…\"); \"What they added was a glass roof\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "On which day will the food hall be closed?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Monday"
+      },
+      {
+       "id": "B",
+       "text": "Tuesday"
+      },
+      {
+       "id": "C",
+       "text": "Sunday"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"Originally we planned to close on Mondays… so we'll close on Tuesdays instead.\""
+    },
+    {
+     "id": "q4",
+     "prompt": "What will be on the top floor?",
+     "options": [
+      {
+       "id": "A",
+       "text": "a restaurant"
+      },
+      {
+       "id": "B",
+       "text": "a seating area"
+      },
+      {
+       "id": "C",
+       "text": "a cookery school"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"We were going to use it for a restaurant, but we've decided to turn it into a cookery school\". Seating area ở tầng 1."
+    },
+    {
+     "id": "q5",
+     "prompt": "How can visitors get a discount?",
+     "options": [
+      {
+       "id": "A",
+       "text": "by using an app"
+      },
+      {
+       "id": "B",
+       "text": "by buying a membership card"
+      },
+      {
+       "id": "C",
+       "text": "by cycling to the food hall"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"if you download the Old Mill app, you'll get ten per cent off\". Thẻ thành viên chỉ là ý định cũ; đi xe đạp là lời khuyên về cách đến, không giảm giá."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E04",
+   "lessonCode": "M1-MID-L1",
+   "order": 4,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Listening — Section 2: Questions 16–20",
+   "instruction": "What does the speaker say about each stall? Choose FIVE answers from the list (A–G). There are two letters you do not need.",
+   "examPart": "listening",
+   "examAudio": "S2",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Spice Route",
+     "options": [
+      {
+       "id": "A",
+       "text": "grows its own ingredients"
+      },
+      {
+       "id": "B",
+       "text": "is run by a former restaurant chef"
+      },
+      {
+       "id": "C",
+       "text": "lets customers watch the food being made"
+      },
+      {
+       "id": "D",
+       "text": "is good for people who do not want to spend much"
+      },
+      {
+       "id": "E",
+       "text": "serves only vegetarian food"
+      },
+      {
+       "id": "F",
+       "text": "stays open later than most stalls"
+      },
+      {
+       "id": "G",
+       "text": "has won a national prize"
+      }
+     ],
+     "answer": "G",
+     "explanation": "\"Their fish curry won first prize at the National Street Food Awards\" → giải thưởng quốc gia."
+    },
+    {
+     "id": "q2",
+     "prompt": "The Dumpling House",
+     "options": [
+      {
+       "id": "A",
+       "text": "grows its own ingredients"
+      },
+      {
+       "id": "B",
+       "text": "is run by a former restaurant chef"
+      },
+      {
+       "id": "C",
+       "text": "lets customers watch the food being made"
+      },
+      {
+       "id": "D",
+       "text": "is good for people who do not want to spend much"
+      },
+      {
+       "id": "E",
+       "text": "serves only vegetarian food"
+      },
+      {
+       "id": "F",
+       "text": "stays open later than most stalls"
+      },
+      {
+       "id": "G",
+       "text": "has won a national prize"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"you can stand at the counter and watch the cooks fold the dumplings by hand\"."
+    },
+    {
+     "id": "q3",
+     "prompt": "Green Bowl",
+     "options": [
+      {
+       "id": "A",
+       "text": "grows its own ingredients"
+      },
+      {
+       "id": "B",
+       "text": "is run by a former restaurant chef"
+      },
+      {
+       "id": "C",
+       "text": "lets customers watch the food being made"
+      },
+      {
+       "id": "D",
+       "text": "is good for people who do not want to spend much"
+      },
+      {
+       "id": "E",
+       "text": "serves only vegetarian food"
+      },
+      {
+       "id": "F",
+       "text": "stays open later than most stalls"
+      },
+      {
+       "id": "G",
+       "text": "has won a national prize"
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"all the vegetables are grown on the owners' own farm\". \"Many people think it's a vegetarian stall, but there's meat on the menu too\" → không phải E."
+    },
+    {
+     "id": "q4",
+     "prompt": "Hotpot Corner",
+     "options": [
+      {
+       "id": "A",
+       "text": "grows its own ingredients"
+      },
+      {
+       "id": "B",
+       "text": "is run by a former restaurant chef"
+      },
+      {
+       "id": "C",
+       "text": "lets customers watch the food being made"
+      },
+      {
+       "id": "D",
+       "text": "is good for people who do not want to spend much"
+      },
+      {
+       "id": "E",
+       "text": "serves only vegetarian food"
+      },
+      {
+       "id": "F",
+       "text": "stays open later than most stalls"
+      },
+      {
+       "id": "G",
+       "text": "has won a national prize"
+      }
+     ],
+     "answer": "F",
+     "explanation": "\"Most of the stalls close at ten, but Hotpot Corner stays open until eleven.\""
+    },
+    {
+     "id": "q5",
+     "prompt": "Grandma's Bakery",
+     "options": [
+      {
+       "id": "A",
+       "text": "grows its own ingredients"
+      },
+      {
+       "id": "B",
+       "text": "is run by a former restaurant chef"
+      },
+      {
+       "id": "C",
+       "text": "lets customers watch the food being made"
+      },
+      {
+       "id": "D",
+       "text": "is good for people who do not want to spend much"
+      },
+      {
+       "id": "E",
+       "text": "serves only vegetarian food"
+      },
+      {
+       "id": "F",
+       "text": "stays open later than most stalls"
+      },
+      {
+       "id": "G",
+       "text": "has won a national prize"
+      }
+     ],
+     "answer": "D",
+     "explanation": "\"Nothing there costs more than three pounds, so it's perfect if you're on a budget.\" Chủ quán KHÔNG phải đầu bếp nhà hàng (\"actually she learned everything from her grandmother\") → không phải B."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E05",
+   "lessonCode": "M1-MID-L1",
+   "order": 5,
+   "autoGrade": true,
+   "points": 6,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Reading Passage 1: Questions 21–26",
+   "instruction": "Answer the questions. Write NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Three Generations Under One Roof**\n\nIn many parts of the world, it has always been normal for grandparents, parents and children to live together. In Western Europe and North America, however, this way of life almost disappeared during the twentieth century, as young people moved away to study and work and families became more geographically mobile. Now the multigenerational home is coming back. In the UK, the number of households with three generations has risen by more than a third since 2010, and estate agents report that 'granny annexes' – small flats built next to or inside a family house – are among the features that buyers ask for most often.\n\nMoney is one obvious reason. House prices have grown much faster than salaries, and many young couples cannot afford a home of their own. By sharing one large house, three generations can pay one set of bills instead of three. Childcare is another. When both parents work full-time, grandparents who live in the same house can collect the children from school and look after them during the holidays, which saves families thousands of pounds a year.\n\nBut the benefits are not only financial. Dr Helen Marsh, a psychologist at the University of Leeds, has studied 120 multigenerational families. 'Older people who live with their children and grandchildren are much less likely to feel lonely,' she says. 'They feel useful, and that has a clear effect on their mental and physical health.' Children gain too. According to Marsh, children who grow up with a grandparent at home usually have a wider vocabulary, because they spend more time in conversation with adults.\n\nLiving together is not always easy, of course. The most common problem in Marsh's study was a lack of privacy, followed by disagreements about how children should be brought up. 'Grandparents sometimes have very different ideas about bedtimes, sweets and screen time,' she explains. Architects say that good design can help. The Okafor family in Bristol, for example, have turned their garage into a separate flat, with its own kitchen and front door, for the children's grandmother, Grace. 'We see each other every day, but we can also close the door,' says Grace, who is 74 and retired from teaching six years ago. 'That's the secret.'\n\nFamilies who have made it work often say that clear rules are essential. The Okafors hold a 'family meeting' every Sunday evening, where they plan the week's meals, share out the housework and talk about any problems before they become serious. 'It sounds very formal,' admits Grace's son, Michael, 'but it has saved us from a lot of arguments.'\n\nNot everyone is convinced that the trend will last. Some experts believe that, as soon as house prices fall, young people will want their independence again. Marsh disagrees. 'For many families, this started as a financial decision,' she says, 'but they stay together because they have discovered how much they value each other's company.'",
+    "caption": "Reading Passage 1"
+   },
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Since which year has the number of three-generation households in the UK risen by over a third? ____",
+     "blanks": [
+      {
+       "accept": [
+        "2010"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 1: \"has risen by more than a third since 2010\". over a third = more than a third."
+    },
+    {
+     "id": "g2",
+     "prompt": "What do estate agents call the small flats built for older relatives? ____",
+     "blanks": [
+      {
+       "accept": [
+        "granny annexes",
+        "granny annexe"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 1: \"'granny annexes' – small flats built next to or inside a family house\"."
+    },
+    {
+     "id": "g3",
+     "prompt": "Apart from money, what is the other practical reason for sharing a house? ____",
+     "blanks": [
+      {
+       "accept": [
+        "childcare"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 2: \"Money is one obvious reason… Childcare is another.\""
+    },
+    {
+     "id": "g4",
+     "prompt": "How many families has Dr Marsh studied? ____",
+     "blanks": [
+      {
+       "accept": [
+        "120"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 3: \"has studied 120 multigenerational families\"."
+    },
+    {
+     "id": "g5",
+     "prompt": "What do children who live with a grandparent usually have, according to Marsh? a ____",
+     "blanks": [
+      {
+       "accept": [
+        "wider vocabulary"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 3: \"usually have a wider vocabulary\". Chữ \"a\" đã có sẵn, viết 2 từ: wider vocabulary."
+    },
+    {
+     "id": "g6",
+     "prompt": "The most common problem in Marsh's study was a lack of what? ____",
+     "blanks": [
+      {
+       "accept": [
+        "privacy"
+       ]
+      }
+     ],
+     "explanation": "Đoạn 4: \"The most common problem… was a lack of privacy\". Đáp án chỉ 1 từ: privacy (không chép lại \"a lack of\")."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E06",
+   "lessonCode": "M1-MID-L1",
+   "order": 6,
+   "autoGrade": true,
+   "points": 4,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 1: Questions 27–30",
+   "instruction": "Choose the correct letter, A, B, C or D.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Three Generations Under One Roof**\n\nIn many parts of the world, it has always been normal for grandparents, parents and children to live together. In Western Europe and North America, however, this way of life almost disappeared during the twentieth century, as young people moved away to study and work and families became more geographically mobile. Now the multigenerational home is coming back. In the UK, the number of households with three generations has risen by more than a third since 2010, and estate agents report that 'granny annexes' – small flats built next to or inside a family house – are among the features that buyers ask for most often.\n\nMoney is one obvious reason. House prices have grown much faster than salaries, and many young couples cannot afford a home of their own. By sharing one large house, three generations can pay one set of bills instead of three. Childcare is another. When both parents work full-time, grandparents who live in the same house can collect the children from school and look after them during the holidays, which saves families thousands of pounds a year.\n\nBut the benefits are not only financial. Dr Helen Marsh, a psychologist at the University of Leeds, has studied 120 multigenerational families. 'Older people who live with their children and grandchildren are much less likely to feel lonely,' she says. 'They feel useful, and that has a clear effect on their mental and physical health.' Children gain too. According to Marsh, children who grow up with a grandparent at home usually have a wider vocabulary, because they spend more time in conversation with adults.\n\nLiving together is not always easy, of course. The most common problem in Marsh's study was a lack of privacy, followed by disagreements about how children should be brought up. 'Grandparents sometimes have very different ideas about bedtimes, sweets and screen time,' she explains. Architects say that good design can help. The Okafor family in Bristol, for example, have turned their garage into a separate flat, with its own kitchen and front door, for the children's grandmother, Grace. 'We see each other every day, but we can also close the door,' says Grace, who is 74 and retired from teaching six years ago. 'That's the secret.'\n\nFamilies who have made it work often say that clear rules are essential. The Okafors hold a 'family meeting' every Sunday evening, where they plan the week's meals, share out the housework and talk about any problems before they become serious. 'It sounds very formal,' admits Grace's son, Michael, 'but it has saved us from a lot of arguments.'\n\nNot everyone is convinced that the trend will last. Some experts believe that, as soon as house prices fall, young people will want their independence again. Marsh disagrees. 'For many families, this started as a financial decision,' she says, 'but they stay together because they have discovered how much they value each other's company.'",
+    "caption": "Reading Passage 1"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "What did the Okafor family do to make living together easier?",
+     "options": [
+      {
+       "id": "A",
+       "text": "They built a new house."
+      },
+      {
+       "id": "B",
+       "text": "They turned the garage into a flat."
+      },
+      {
+       "id": "C",
+       "text": "They moved closer to a school."
+      },
+      {
+       "id": "D",
+       "text": "They made the kitchen bigger."
+      }
+     ],
+     "answer": "B",
+     "explanation": "Đoạn 4: \"have turned their garage into a separate flat, with its own kitchen and front door\". Bếp riêng là một phần của căn hộ, không phải nới rộng bếp."
+    },
+    {
+     "id": "q2",
+     "prompt": "According to Grace, what is the secret of living with her family?",
+     "options": [
+      {
+       "id": "A",
+       "text": "seeing her grandchildren every day"
+      },
+      {
+       "id": "B",
+       "text": "having retired from her job"
+      },
+      {
+       "id": "C",
+       "text": "cooking meals for everyone"
+      },
+      {
+       "id": "D",
+       "text": "being able to have time on her own"
+      }
+     ],
+     "answer": "D",
+     "explanation": "\"We see each other every day, but we can also close the door… That's the secret.\" → bí quyết là có không gian riêng (close the door), không phải gặp nhau hằng ngày."
+    },
+    {
+     "id": "q3",
+     "prompt": "What happens at the Okafors' family meetings?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The children choose the week's meals."
+      },
+      {
+       "id": "B",
+       "text": "A new house rule is chosen each week."
+      },
+      {
+       "id": "C",
+       "text": "Problems are discussed before they get worse."
+      },
+      {
+       "id": "D",
+       "text": "Michael tells everyone what to do."
+      }
+     ],
+     "answer": "C",
+     "explanation": "Đoạn 5: \"talk about any problems before they become serious\" = before they get worse. Cả nhà cùng lên thực đơn, không phải chỉ bọn trẻ."
+    },
+    {
+     "id": "q4",
+     "prompt": "What is Dr Marsh's opinion about the future of multigenerational homes?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Many families will continue to live together."
+      },
+      {
+       "id": "B",
+       "text": "They will disappear when house prices fall."
+      },
+      {
+       "id": "C",
+       "text": "Only wealthy families will choose them."
+      },
+      {
+       "id": "D",
+       "text": "Young people will soon want more independence."
+      }
+     ],
+     "answer": "A",
+     "explanation": "\"Biến mất khi giá nhà giảm\" và \"giới trẻ sẽ muốn tự lập\" là ý của \"some experts\" — \"Marsh disagrees\": các gia đình ở lại với nhau \"because they have discovered how much they value each other's company\"."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E07",
+   "lessonCode": "M1-MID-L1",
+   "order": 7,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 2: Questions 31–35",
+   "instruction": "The passage has six paragraphs, A–F. Which paragraph contains the following information? You may use any letter more than once.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**From the Classroom to the Kitchen**\n\n**A**  In the centre of Glasgow, an old Victorian primary school that stood empty for fifteen years has found a new purpose. The classrooms on the ground floor have become a 60-seat restaurant called The Schoolroom, and the former headteacher's office is now a busy kitchen. The building's tall windows and wooden floors have been kept, and diners can still see the names of former pupils carved into the original desks, which now serve as tables.\n\n**B**  The Schoolroom is not an ordinary restaurant. Every one of its cooks and waiters is an apprentice aged between 16 and 24, and most of them left school without any qualifications. The project was started in 2021 by head chef Sofia Reyes, who grew up in a children's home herself. 'Nobody expected anything from me when I was sixteen,' she says. 'Then a chef gave me a chance, and it changed my life. I wanted to do the same for other young people.'\n\n**C**  The apprenticeship lasts eighteen months. Apprentices spend four days a week working in the restaurant and one day at a local college, where they study food safety, nutrition and basic business skills. They are paid a salary from the first day, and each one has a mentor – an experienced chef from another restaurant in the city – who meets them once a month. So far, 85 young people have completed the programme, and more than 70 of them are now working in the food industry.\n\n**D**  For Tom Becker, 19, the most valuable part has been the practical experience. 'At school I couldn't concentrate. I was always in trouble,' he says. 'Here, I learn by doing. If I burn something, I see the result straight away, and I do it better the next time.' Tom has already won a regional competition for young chefs, and next year he hopes to work in a restaurant in Paris. 'My mum still can't believe I eat vegetables now,' he laughs.\n\n**E**  Education researcher Dr Anil Shah, who has been following the project since it began, believes it shows how vocational training can succeed where traditional classrooms fail. 'For some students, sitting at a desk all day is simply the wrong way to learn,' he says. However, he warns that projects like The Schoolroom depend too heavily on one inspiring person. 'If Sofia left tomorrow, I'm not sure the project would survive. We need a national system, not a few heroes.'\n\n**F**  The restaurant itself has been a success. Its menu changes every week and uses seasonal produce from farms near the city, and the cheapest lunch costs just £8. Tables are often fully booked a month ahead. Reyes now plans to open a second restaurant in a former fire station in Edinburgh next spring. 'People come for the story,' she says, 'but they come back for the food.'",
+    "caption": "Reading Passage 2"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "details of how the apprentices' working week is divided",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      }
+     ],
+     "answer": "C",
+     "explanation": "C: \"four days a week working in the restaurant and one day at a local college\"."
+    },
+    {
+     "id": "q2",
+     "prompt": "a reference to furniture from the building's past",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      }
+     ],
+     "answer": "A",
+     "explanation": "A: \"the names of former pupils carved into the original desks, which now serve as tables\" (desks = furniture)."
+    },
+    {
+     "id": "q3",
+     "prompt": "an example of a competition one apprentice has won",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      }
+     ],
+     "answer": "D",
+     "explanation": "D: \"Tom has already won a regional competition for young chefs\"."
+    },
+    {
+     "id": "q4",
+     "prompt": "information about where the restaurant's ingredients come from",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      }
+     ],
+     "answer": "F",
+     "explanation": "F: \"uses seasonal produce from farms near the city\" (produce = ingredients)."
+    },
+    {
+     "id": "q5",
+     "prompt": "a description of the apprentices' educational background",
+     "options": [
+      {
+       "id": "A",
+       "text": "A"
+      },
+      {
+       "id": "B",
+       "text": "B"
+      },
+      {
+       "id": "C",
+       "text": "C"
+      },
+      {
+       "id": "D",
+       "text": "D"
+      },
+      {
+       "id": "E",
+       "text": "E"
+      },
+      {
+       "id": "F",
+       "text": "F"
+      }
+     ],
+     "answer": "B",
+     "explanation": "B: \"most of them left school without any qualifications\"."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E08",
+   "lessonCode": "M1-MID-L1",
+   "order": 8,
+   "autoGrade": true,
+   "points": 5,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Reading Passage 2: Questions 36–40",
+   "instruction": "Look at the following statements and the list of people. Match each statement with the correct person, A, B or C. You may use any letter more than once.",
+   "examPart": "reading",
+   "stimulus": {
+    "kind": "passage",
+    "text": "**From the Classroom to the Kitchen**\n\n**A**  In the centre of Glasgow, an old Victorian primary school that stood empty for fifteen years has found a new purpose. The classrooms on the ground floor have become a 60-seat restaurant called The Schoolroom, and the former headteacher's office is now a busy kitchen. The building's tall windows and wooden floors have been kept, and diners can still see the names of former pupils carved into the original desks, which now serve as tables.\n\n**B**  The Schoolroom is not an ordinary restaurant. Every one of its cooks and waiters is an apprentice aged between 16 and 24, and most of them left school without any qualifications. The project was started in 2021 by head chef Sofia Reyes, who grew up in a children's home herself. 'Nobody expected anything from me when I was sixteen,' she says. 'Then a chef gave me a chance, and it changed my life. I wanted to do the same for other young people.'\n\n**C**  The apprenticeship lasts eighteen months. Apprentices spend four days a week working in the restaurant and one day at a local college, where they study food safety, nutrition and basic business skills. They are paid a salary from the first day, and each one has a mentor – an experienced chef from another restaurant in the city – who meets them once a month. So far, 85 young people have completed the programme, and more than 70 of them are now working in the food industry.\n\n**D**  For Tom Becker, 19, the most valuable part has been the practical experience. 'At school I couldn't concentrate. I was always in trouble,' he says. 'Here, I learn by doing. If I burn something, I see the result straight away, and I do it better the next time.' Tom has already won a regional competition for young chefs, and next year he hopes to work in a restaurant in Paris. 'My mum still can't believe I eat vegetables now,' he laughs.\n\n**E**  Education researcher Dr Anil Shah, who has been following the project since it began, believes it shows how vocational training can succeed where traditional classrooms fail. 'For some students, sitting at a desk all day is simply the wrong way to learn,' he says. However, he warns that projects like The Schoolroom depend too heavily on one inspiring person. 'If Sofia left tomorrow, I'm not sure the project would survive. We need a national system, not a few heroes.'\n\n**F**  The restaurant itself has been a success. Its menu changes every week and uses seasonal produce from farms near the city, and the cheapest lunch costs just £8. Tables are often fully booked a month ahead. Reyes now plans to open a second restaurant in a former fire station in Edinburgh next spring. 'People come for the story,' she says, 'but they come back for the food.'",
+    "caption": "Reading Passage 2"
+   },
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Learning from my mistakes in practice works well for me.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Sofia Reyes"
+      },
+      {
+       "id": "B",
+       "text": "Tom Becker"
+      },
+      {
+       "id": "C",
+       "text": "Anil Shah"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Tom (D): \"I learn by doing. If I burn something, I see the result straight away, and I do it better the next time.\""
+    },
+    {
+     "id": "q2",
+     "prompt": "The project might not continue without its founder.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Sofia Reyes"
+      },
+      {
+       "id": "B",
+       "text": "Tom Becker"
+      },
+      {
+       "id": "C",
+       "text": "Anil Shah"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Shah (E): \"If Sofia left tomorrow, I'm not sure the project would survive.\""
+    },
+    {
+     "id": "q3",
+     "prompt": "Someone once gave me an opportunity that changed my future.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Sofia Reyes"
+      },
+      {
+       "id": "B",
+       "text": "Tom Becker"
+      },
+      {
+       "id": "C",
+       "text": "Anil Shah"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Sofia (B): \"Then a chef gave me a chance, and it changed my life.\""
+    },
+    {
+     "id": "q4",
+     "prompt": "Customers return because of the quality of the cooking.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Sofia Reyes"
+      },
+      {
+       "id": "B",
+       "text": "Tom Becker"
+      },
+      {
+       "id": "C",
+       "text": "Anil Shah"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Sofia (F): \"People come for the story, but they come back for the food.\""
+    },
+    {
+     "id": "q5",
+     "prompt": "This kind of training should be organised across the whole country.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Sofia Reyes"
+      },
+      {
+       "id": "B",
+       "text": "Tom Becker"
+      },
+      {
+       "id": "C",
+       "text": "Anil Shah"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Shah (E): \"We need a national system, not a few heroes.\" national = across the whole country."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E09",
+   "lessonCode": "M1-MID-L1",
+   "order": 9,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Vocabulary: Questions 41–50",
+   "instruction": "Choose the correct word to complete each sentence.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "My grandmother has had a big ____ on the way I see the world.",
+     "options": [
+      {
+       "id": "A",
+       "text": "opinion"
+      },
+      {
+       "id": "B",
+       "text": "influence"
+      },
+      {
+       "id": "C",
+       "text": "contact"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 1: have an influence on = có ảnh hưởng đến."
+    },
+    {
+     "id": "q2",
+     "prompt": "Even though my cousins live in Australia, we keep in close ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "contact"
+      },
+      {
+       "id": "B",
+       "text": "relation"
+      },
+      {
+       "id": "C",
+       "text": "company"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 1: keep in close contact (with) = giữ liên lạc thường xuyên. enjoy sb's company = thích ở cạnh ai."
+    },
+    {
+     "id": "q3",
+     "prompt": "Living in a treehouse, you feel very close to ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "natural"
+      },
+      {
+       "id": "B",
+       "text": "the environmental"
+      },
+      {
+       "id": "C",
+       "text": "nature"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 2: be close to nature = gần gũi thiên nhiên. Sau \"to\" cần danh từ: nature."
+    },
+    {
+     "id": "q4",
+     "prompt": "The new library is very eco-____: it uses solar power and rainwater.",
+     "options": [
+      {
+       "id": "A",
+       "text": "kind"
+      },
+      {
+       "id": "B",
+       "text": "helpful"
+      },
+      {
+       "id": "C",
+       "text": "friendly"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 2: eco-friendly = thân thiện với môi trường."
+    },
+    {
+     "id": "q5",
+     "prompt": "After leaving school, Minh started an ____ with an engineering company and learned on the job.",
+     "options": [
+      {
+       "id": "A",
+       "text": "apprenticeship"
+      },
+      {
+       "id": "B",
+       "text": "qualification"
+      },
+      {
+       "id": "C",
+       "text": "retirement"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 3: apprenticeship = học nghề (vừa làm vừa học tại công ty)."
+    },
+    {
+     "id": "q6",
+     "prompt": "Many universities now offer ____ learning, which mixes online study with classroom lessons.",
+     "options": [
+      {
+       "id": "A",
+       "text": "lifelong"
+      },
+      {
+       "id": "B",
+       "text": "blended"
+      },
+      {
+       "id": "C",
+       "text": "primary"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 3: blended learning = học kết hợp (online + trên lớp). lifelong learning = học suốt đời."
+    },
+    {
+     "id": "q7",
+     "prompt": "Her degree is internationally ____, so she can work in many countries.",
+     "options": [
+      {
+       "id": "A",
+       "text": "attended"
+      },
+      {
+       "id": "B",
+       "text": "recognised"
+      },
+      {
+       "id": "C",
+       "text": "competed"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Unit 3: internationally recognised = được công nhận quốc tế."
+    },
+    {
+     "id": "q8",
+     "prompt": "I can't ____ very spicy food, so I always ask for mild dishes.",
+     "options": [
+      {
+       "id": "A",
+       "text": "allow"
+      },
+      {
+       "id": "B",
+       "text": "get"
+      },
+      {
+       "id": "C",
+       "text": "stand"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 2/4: can't stand sth = không chịu nổi."
+    },
+    {
+     "id": "q9",
+     "prompt": "Burgers, chips and fizzy drinks are often called ____ food.",
+     "options": [
+      {
+       "id": "A",
+       "text": "junk"
+      },
+      {
+       "id": "B",
+       "text": "raw"
+      },
+      {
+       "id": "C",
+       "text": "steamed"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Unit 4: junk food = đồ ăn vặt kém dinh dưỡng. raw = sống, steamed = hấp."
+    },
+    {
+     "id": "q10",
+     "prompt": "____ the potatoes in hot water for twenty minutes.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Fry"
+      },
+      {
+       "id": "B",
+       "text": "Bake"
+      },
+      {
+       "id": "C",
+       "text": "Boil"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Unit 4: boil = luộc (trong nước sôi). fry = chiên, bake = nướng lò."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E10",
+   "lessonCode": "M1-MID-L1",
+   "order": 10,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "mcq",
+   "title": "Grammar: Questions 51–60",
+   "instruction": "Choose the correct answer, A, B or C.",
+   "examPart": "language",
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Water ____ at 100°C.",
+     "options": [
+      {
+       "id": "A",
+       "text": "is boiling"
+      },
+      {
+       "id": "B",
+       "text": "boiled"
+      },
+      {
+       "id": "C",
+       "text": "boils"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Sự thật hiển nhiên (general truth) → hiện tại đơn: water boils."
+    },
+    {
+     "id": "q2",
+     "prompt": "My brother ____ late for work.",
+     "options": [
+      {
+       "id": "A",
+       "text": "is never"
+      },
+      {
+       "id": "B",
+       "text": "never is"
+      },
+      {
+       "id": "C",
+       "text": "never are"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Trạng từ tần suất đứng SAU động từ \"be\": is never late."
+    },
+    {
+     "id": "q3",
+     "prompt": "We ____ to Da Lat last summer and stayed in a guest house.",
+     "options": [
+      {
+       "id": "A",
+       "text": "have gone"
+      },
+      {
+       "id": "B",
+       "text": "went"
+      },
+      {
+       "id": "C",
+       "text": "go"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"last summer\" = thời điểm xác định trong quá khứ → quá khứ đơn: went."
+    },
+    {
+     "id": "q4",
+     "prompt": "I ____ in this city since 2019.",
+     "options": [
+      {
+       "id": "A",
+       "text": "lived"
+      },
+      {
+       "id": "B",
+       "text": "have lived"
+      },
+      {
+       "id": "C",
+       "text": "am living"
+      }
+     ],
+     "answer": "B",
+     "explanation": "\"since 2019\" (bắt đầu trong quá khứ, vẫn còn ở hiện tại) → hiện tại hoàn thành: have lived."
+    },
+    {
+     "id": "q5",
+     "prompt": "____ you ever been to Japan?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Have"
+      },
+      {
+       "id": "B",
+       "text": "Did"
+      },
+      {
+       "id": "C",
+       "text": "Were"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Hỏi về trải nghiệm với \"ever\" + been → hiện tại hoàn thành: Have you ever been…?"
+    },
+    {
+     "id": "q6",
+     "prompt": "She ____ her assignment yet.",
+     "options": [
+      {
+       "id": "A",
+       "text": "didn't finish"
+      },
+      {
+       "id": "B",
+       "text": "doesn't finish"
+      },
+      {
+       "id": "C",
+       "text": "hasn't finished"
+      }
+     ],
+     "answer": "C",
+     "explanation": "\"yet\" trong câu phủ định → hiện tại hoàn thành: hasn't finished."
+    },
+    {
+     "id": "q7",
+     "prompt": "There isn't ____ milk left in the fridge.",
+     "options": [
+      {
+       "id": "A",
+       "text": "much"
+      },
+      {
+       "id": "B",
+       "text": "many"
+      },
+      {
+       "id": "C",
+       "text": "some"
+      }
+     ],
+     "answer": "A",
+     "explanation": "milk không đếm được, câu phủ định → much (many dùng cho danh từ đếm được)."
+    },
+    {
+     "id": "q8",
+     "prompt": "How ____ eggs do we need for this recipe?",
+     "options": [
+      {
+       "id": "A",
+       "text": "much"
+      },
+      {
+       "id": "B",
+       "text": "many"
+      },
+      {
+       "id": "C",
+       "text": "any"
+      }
+     ],
+     "answer": "B",
+     "explanation": "eggs đếm được số nhiều → How many."
+    },
+    {
+     "id": "q9",
+     "prompt": "Can you give me ____ advice about choosing a course?",
+     "options": [
+      {
+       "id": "A",
+       "text": "an"
+      },
+      {
+       "id": "B",
+       "text": "many"
+      },
+      {
+       "id": "C",
+       "text": "some"
+      }
+     ],
+     "answer": "C",
+     "explanation": "advice không đếm được (không có \"an advice\", không dùng many) → some advice."
+    },
+    {
+     "id": "q10",
+     "prompt": "____ good for your health.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Fruit is"
+      },
+      {
+       "id": "B",
+       "text": "Fruits is"
+      },
+      {
+       "id": "C",
+       "text": "The fruit are"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Nói chung chung: fruit (không đếm được, không \"the\") + động từ số ít is."
+    }
+   ]
+  },
+  {
+   "code": "M1-MID-L1-E11",
+   "lessonCode": "M1-MID-L1",
+   "order": 11,
+   "autoGrade": true,
+   "points": 10,
+   "source": "added",
+   "difficulty": 1,
+   "type": "gap_fill",
+   "title": "Grammar: Questions 61–70",
+   "instruction": "Complete each sentence with the correct form of the word(s) in brackets. Some answers need more than one word.",
+   "examPart": "language",
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "My family usually ____ (have) dinner together on Sundays.",
+     "blanks": [
+      {
+       "accept": [
+        "has"
+       ]
+      }
+     ],
+     "explanation": "Thói quen (usually) + chủ ngữ số ít \"my family\" → has."
+    },
+    {
+     "id": "g2",
+     "prompt": "When I was a child, we ____ (live) in a small flat near the harbour.",
+     "blanks": [
+      {
+       "accept": [
+        "lived"
+       ]
+      }
+     ],
+     "explanation": "\"When I was a child\" → quá khứ đơn: lived."
+    },
+    {
+     "id": "g3",
+     "prompt": "I ____ (never / try) Korean food before.",
+     "blanks": [
+      {
+       "accept": [
+        "have never tried",
+        "'ve never tried",
+        "ve never tried"
+       ]
+      }
+     ],
+     "explanation": "Trải nghiệm tính đến hiện tại + \"never… before\" → hiện tại hoàn thành: have never tried."
+    },
+    {
+     "id": "g4",
+     "prompt": "She ____ (work) at the bank for five years, and she still enjoys it.",
+     "blanks": [
+      {
+       "accept": [
+        "has worked",
+        "'s worked",
+        "s worked",
+        "has been working",
+        "'s been working",
+        "s been working"
+       ]
+      }
+     ],
+     "explanation": "Bắt đầu trong quá khứ và vẫn tiếp tục (\"still\") → hiện tại hoàn thành: has worked."
+    },
+    {
+     "id": "g5",
+     "prompt": "Last year, our school ____ (open) a new science building.",
+     "blanks": [
+      {
+       "accept": [
+        "opened"
+       ]
+      }
+     ],
+     "explanation": "\"Last year\" → quá khứ đơn: opened."
+    },
+    {
+     "id": "g6",
+     "prompt": "____ (you / finish) your project yet?",
+     "blanks": [
+      {
+       "accept": [
+        "Have you finished"
+       ]
+      }
+     ],
+     "explanation": "Câu hỏi với \"yet\" → hiện tại hoàn thành: Have you finished…?"
+    },
+    {
+     "id": "g7",
+     "prompt": "How ____ (much / many) time do you spend on homework each day?",
+     "blanks": [
+      {
+       "accept": [
+        "much"
+       ]
+      }
+     ],
+     "explanation": "time không đếm được → How much time."
+    },
+    {
+     "id": "g8",
+     "prompt": "There aren't ____ (some / any) vegetables in the fridge.",
+     "blanks": [
+      {
+       "accept": [
+        "any"
+       ]
+      }
+     ],
+     "explanation": "Câu phủ định → any."
+    },
+    {
+     "id": "g9",
+     "prompt": "My cousin ____ (not / visit) us since she moved to Canada.",
+     "blanks": [
+      {
+       "accept": [
+        "hasn't visited",
+        "has not visited",
+        "hasnt visited"
+       ]
+      }
+     ],
+     "explanation": "\"since she moved\" → hiện tại hoàn thành phủ định: hasn't visited."
+    },
+    {
+     "id": "g10",
+     "prompt": "Every year, thousands of students ____ (go) abroad to study.",
+     "blanks": [
+      {
+       "accept": [
+        "go"
+       ]
+      }
+     ],
+     "explanation": "Sự thật chung, lặp lại hằng năm, chủ ngữ số nhiều → go (hiện tại đơn)."
+    }
+   ]
+  }
+ ]
+}
