@@ -25,7 +25,7 @@ describe('sealMediaUrl / openMediaToken', () => {
     expect(token).not.toContain('listening');
 
     const opened = openMediaToken(token);
-    expect(opened).toEqual({ ok: true, url: CLOUD, userId: 'user-123' });
+    expect(opened).toEqual({ ok: true, url: CLOUD, userId: 'user-123', expired: false, origin: expect.any(Number) });
   });
 
   test('a token is rejected once its expiry passes', () => {
@@ -112,7 +112,7 @@ describe('P4 — MEDIA_TOKEN_SECRET vs JWT_SECRET fallback (config.media.tokenSe
 
     const svc = require('../../../services/mediaTokenService');
     const opened = svc.openMediaToken(svc.sealMediaUrl(CLOUD, 'u1'));
-    expect(opened).toEqual({ ok: true, url: CLOUD, userId: 'u1' });
+    expect(opened).toEqual({ ok: true, url: CLOUD, userId: 'u1', expired: false, origin: expect.any(Number) });
   });
 
   test('2. a token sealed with MEDIA_TOKEN_SECRET does NOT open under JWT_SECRET (they are not the same key)', () => {
@@ -134,7 +134,7 @@ describe('P4 — MEDIA_TOKEN_SECRET vs JWT_SECRET fallback (config.media.tokenSe
       expect(cfg.media.tokenSecret).toBe('jwt-fallback-value'); // never empty → no 500 on the listening review
 
       const svc = require('../../../services/mediaTokenService');
-      expect(svc.openMediaToken(svc.sealMediaUrl(CLOUD, 'u1'))).toEqual({ ok: true, url: CLOUD, userId: 'u1' });
+      expect(svc.openMediaToken(svc.sealMediaUrl(CLOUD, 'u1'))).toEqual({ ok: true, url: CLOUD, userId: 'u1', expired: false, origin: expect.any(Number) });
       jest.resetModules();
     }
   });
