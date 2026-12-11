@@ -207,6 +207,20 @@ exports.saveDictationAttempt = async (req, res) => {
   }
 };
 
+// GET /dictation/progress?sectionId=|drillSlug= — the unfinished session to continue
+exports.getDictationProgress = async (req, res) => {
+  try {
+    const { sectionId, drillSlug } = req.query || {};
+    if (!sectionId && !drillSlug) return res.status(400).json({ success: false, message: 'Thiếu dữ liệu' });
+    const result = await listeningService.getDictationProgress({ sectionId, drillSlug }, req.user._id);
+    if (!result) return res.status(404).json({ success: false, message: 'Không tìm thấy bài' });
+    res.json({ success: true, ...result });
+  } catch (err) {
+    console.error('[Dictation progress]', err);
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
 exports.getDictationMistakeStats = async (req, res) => {
   try {
     const stats = await listeningService.getDictationMistakeStats(req.user._id);

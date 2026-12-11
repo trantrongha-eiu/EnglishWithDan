@@ -252,6 +252,7 @@ export default function EssentialGrammar() {
         prev={lessons[index - 1] || null} next={lessons[index + 1] || null}
         score={scores[currentKey] || null} doneCount={doneCount} lessonCount={lessons.length} percent={percent}
         homework={homework[String(currentId)] || []} retried={attempt > 0}
+        draftKey={`eg_draft:${uid || 'guest'}:${currentId}`}
         onSelect={select} onScore={saveScore} onHomeworkChange={loadHomework}
         onRetry={() => setRun({ key: currentKey, n: attempt + 1 })} />
     );

@@ -81,6 +81,8 @@ router.get('/dictation/section/:id/translations', auth, contentLimiter, requireP
 // was the one practice-save route with no plan gate. Same posture as
 // reading/listening /practice/save (BUG-009) and the section-fetch route
 // just above: full access for a free account's first 24h, then locked.
+// "Làm tiếp": the latest unfinished session of one lesson (listeningService.getDictationProgress)
+router.get('/dictation/progress', auth, contentLimiter, listeningController.getDictationProgress);
 router.post('/dictation/save-attempt', auth, requirePremium('Bạn cần nâng cấp lên Premium để luyện tập.'), listeningController.saveDictationAttempt);
 
 // "🚩 Báo lỗi câu này" — a student reports one dictation sentence as wrong

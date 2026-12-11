@@ -299,6 +299,30 @@ test('Task 1: an mcq exercise is graded and saved', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a writing exercise keeps its unsent text as a draft: a reload brings it back', async ({ page }) => {
+  const errors = await wire(page);
+  const ex = builtExercise('writingTask1', 'T1-PLD1-E03');
+  const url = `${BASE}/app/writing-task1?lesson=${ex.lessonCode}&ex=${ex.code}`;
+  await page.goto(url);
+  await expect(page.locator('#t1-submit')).toBeVisible();
+  const boxes = page.locator('#t1-body textarea[data-slot]');
+  await expect(boxes.first()).toBeVisible();
+  await boxes.nth(0).fill('The number of visitors rose sharply.');
+  await boxes.nth(1).fill('Sales fell slightly in 2010.');
+  await boxes.nth(1).blur();
+  await page.reload();
+  await expect(boxes.nth(0)).toHaveValue('The number of visitors rose sharply.');
+  await expect(boxes.nth(1)).toHaveValue('Sales fell slightly in 2010.');
+  await expect(boxes.nth(2)).toHaveValue('');
+  // emptied boxes leave no draft behind
+  await boxes.nth(0).fill('');
+  await boxes.nth(1).fill('');
+  await boxes.nth(1).blur();
+  await page.reload();
+  await expect(boxes.nth(0)).toHaveValue('');
+  expect(errors).toEqual([]);
+});
+
 test('Task 2: own sentences are written freely (no typing drill) and graded', async ({ page }) => {
   const errors = await wire(page);
   const ex = builtExercise('writingTask2', 'T2-L12-E10');

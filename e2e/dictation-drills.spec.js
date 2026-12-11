@@ -330,3 +330,42 @@ test('Listening section: 80% to pass, meaning via Lulu, no auto-next below 100%,
   await shot(page, 'section-phone.png');
   expect(errors).toEqual([]);
 });
+
+test('Listening section: leaving halfway and coming back carries on ("Làm tiếp"), "Làm lại từ đầu" starts over', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(`/app/dictation?sectionId=${section._id}`);
+  await expect(counter(page)).toHaveText('Câu 1/2');
+  // the finished session of the test above is not one to continue
+  await expect(page.locator('#dict-resume-note')).toHaveCount(0);
+
+  await answer(page, S1);
+  await expect(page.locator('#dict-session-score')).toHaveText('1/2 ✓');
+  // leaving the lesson saves it (a 2nd attempt next to the finished one)
+  await page.locator('#dict-back-btn, .dict-back-btn').first().click();
+  await expect.poll(async () => DictationAttempt.countDocuments({ userId: student._id, sectionId: section._id })).toBe(2);
+
+  await page.goto(`/app/dictation?sectionId=${section._id}`);
+  await expect(page.locator('#dict-resume-note')).toContainText('1/2 câu đã xong');
+  await expect(page.locator('#dict-session-score')).toHaveText('1/2 ✓');
+  await expect(counter(page)).toHaveText('Câu 2/2');
+
+  // finishing it fills the SAME attempt — no 3rd row
+  await answer(page, S2);
+  await expect(page.locator('#dict-summary')).toBeVisible();
+  await expect.poll(async () => (await DictationAttempt.findOne({ userId: student._id, sectionId: section._id }).sort({ submittedAt: -1 }).lean())?.correctCount).toBe(2);
+  expect(await DictationAttempt.countDocuments({ userId: student._id, sectionId: section._id })).toBe(2);
+
+  // a half-done session again, then "Làm lại từ đầu"
+  await page.goto(`/app/dictation?sectionId=${section._id}`);
+  await expect(page.locator('#dict-resume-note')).toHaveCount(0);
+  await answer(page, S1);
+  await page.locator('#dict-back-btn, .dict-back-btn').first().click();
+  await expect.poll(async () => DictationAttempt.countDocuments({ userId: student._id, sectionId: section._id })).toBe(3);
+  await page.goto(`/app/dictation?sectionId=${section._id}`);
+  await expect(page.locator('#dict-resume-note')).toBeVisible();
+  await page.locator('#dict-resume-reset').click();
+  await expect(page.locator('#dict-resume-note')).toHaveCount(0);
+  await expect(page.locator('#dict-session-score')).toHaveText('0/2 ✓');
+  await expect(counter(page)).toHaveText('Câu 1/2');
+  expect(errors).toEqual([]);
+});

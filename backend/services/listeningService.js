@@ -787,6 +787,46 @@ async function saveDictationAttempt({ sectionId, drillSlug, answers, sessionId }
   return { attemptId: attempt._id, correctCount, totalSentences: section.total, answered: safeAnswers.length };
 }
 
+// "Làm tiếp" on the Dictation page: the student's latest UNFINISHED session
+// of one lesson (some sentence not typed right yet), from the last 14 days.
+// The page marks its right sentences done, opens the first one left and
+// keeps saving into the SAME attempt (its sessionId), so leaving halfway no
+// longer means starting the lesson again from sentence 1.
+const DICTATION_RESUME_DAYS = 14;
+async function getDictationProgress({ sectionId, drillSlug }, userId) {
+  let target;
+  if (drillSlug) {
+    if (typeof drillSlug !== 'string') return null;
+    const drill = await DictationDrill.findOne({ slug: drillSlug }).select('_id').lean();
+    if (!drill) return null;
+    target = { drillId: drill._id };
+  } else {
+    if (!mongoose.isValidObjectId(sectionId)) return null;
+    target = { sectionId: new mongoose.Types.ObjectId(String(sectionId)) };
+  }
+  const since = new Date(Date.now() - DICTATION_RESUME_DAYS * 24 * 60 * 60 * 1000);
+  const last = await DictationAttempt.findOne({ userId, ...target, submittedAt: { $gte: since } })
+    .sort({ submittedAt: -1 })
+    .select('sessionId answers totalSentences correctCount submittedAt')
+    .lean();
+  if (!last || !last.totalSentences || last.correctCount >= last.totalSentences) return { progress: null };
+  return {
+    progress: {
+      sessionId: last.sessionId || null,
+      totalSentences: last.totalSentences,
+      correctCount: last.correctCount,
+      submittedAt: last.submittedAt,
+      answers: (last.answers || []).map(a => ({
+        sentenceIndex: a.sentenceIndex,
+        isCorrect: !!a.isCorrect,
+        matchedWords: a.matchedWords || 0,
+        totalWords: a.totalWords || 0,
+        ...(a.mistakes && a.mistakes.length ? { mistakes: a.mistakes } : {}),
+      })),
+    },
+  };
+}
+
 // ── Gap-fill practice (full transcript, blanks while listening) ─────────
 // Same review-exempt drill shape as Dictation above: its own gate-free
 // content route (GET /listening/gapfill/section/:id, no
@@ -1743,7 +1783,7 @@ module.exports = {
   uploadTestAudio, uploadStandaloneAudio, uploadMapImage, uploadSectionAudio,
   updateTranscript,
   listAdminAttempts, getAdminAttemptsStats,
-  listPracticeSections, getPracticeSectionById, getSectionAnswerKey, listDictationSections, listDictationDrills, getDictationDrill, getDictationTranslations, saveDictationAttempt, getDictationMistakeStats,
+  listPracticeSections, getPracticeSectionById, getSectionAnswerKey, listDictationSections, listDictationDrills, getDictationDrill, getDictationTranslations, saveDictationAttempt, getDictationProgress, getDictationMistakeStats,
   listGapFillSections, gapFillSectionIdsFor, getGapFillSectionById, getGapFillGlossary, saveGapFillAttempt, generateSectionGapFill, updateSectionGapFill,
   getWarmUpSectionById, buildSectionWarmUp, generateSectionWarmUp, getSectionWarmUp, updateSectionWarmUp,
   listAdminSections, getAdminSection, createAdminSection, updateAdminSection, hideAdminSection, deleteAdminSectionPermanent, bulkSetSectionsActive,

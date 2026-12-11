@@ -190,3 +190,45 @@ describe('dictation mistakes ("🎯 Bạn hay nghe sai")', () => {
     expect(res.body.types).toHaveLength(2);
   });
 });
+
+describe('GET /api/listening/dictation/progress ("Làm tiếp")', () => {
+  test('returns the latest unfinished session to continue; nothing once the lesson is all right', async () => {
+    const student = await createStudent();
+    const other = await createStudent();
+    const token = signTokenFor(student);
+    const section = await createListeningSection({ title: 'Part 2', extra: { dictationSentences: sentences(4) } });
+    const save = (tok, answers, sessionId) => request(app)
+      .post('/api/listening/dictation/save-attempt')
+      .set('Authorization', `Bearer ${tok}`)
+      .send({ sectionId: section._id, sessionId, answers });
+    const progress = (tok) => request(app)
+      .get(`/api/listening/dictation/progress?sectionId=${section._id}`)
+      .set('Authorization', `Bearer ${tok}`);
+
+    expect((await progress(token)).body).toEqual({ success: true, progress: null });
+
+    await save(token, [
+      { sentenceIndex: 0, isCorrect: true, matchedWords: 3, totalWords: 3 },
+      { sentenceIndex: 1, isCorrect: false, matchedWords: 1, totalWords: 3, mistakes: [{ type: 'sound', typed: 'nunber', word: 'number' }] },
+    ], 'sessA12345');
+    const res = await progress(token);
+    expect(res.status).toBe(200);
+    expect(res.body.progress.sessionId).toBe('sessA12345');
+    expect(res.body.progress.totalSentences).toBe(4);
+    expect(res.body.progress.answers.map((a) => [a.sentenceIndex, a.isCorrect])).toEqual([[0, true], [1, false]]);
+    expect(res.body.progress.answers[1].mistakes[0].word).toBe('number');
+    // someone else's session is never theirs to continue
+    expect((await progress(signTokenFor(other))).body.progress).toBeNull();
+
+    // continuing the same session until every sentence is right: nothing left
+    await save(token, [0, 1, 2, 3].map((i) => ({ sentenceIndex: i, isCorrect: true, matchedWords: 3, totalWords: 3 })), 'sessA12345');
+    expect(await DictationAttempt.countDocuments({ userId: student._id })).toBe(1);
+    expect((await progress(token)).body.progress).toBeNull();
+  });
+
+  test('400 without a lesson, 404 for an unknown drill', async () => {
+    const token = signTokenFor(await createStudent());
+    expect((await request(app).get('/api/listening/dictation/progress').set('Authorization', `Bearer ${token}`)).status).toBe(400);
+    expect((await request(app).get('/api/listening/dictation/progress?drillSlug=nope').set('Authorization', `Bearer ${token}`)).status).toBe(404);
+  });
+});

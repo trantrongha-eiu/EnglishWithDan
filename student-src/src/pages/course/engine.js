@@ -1732,7 +1732,61 @@ function restoreHighlights(el) {
         if (gx) bindObjectiveBody(gx, root);
       });
       bindAfterBody(ex);
+      bindWritingDraft(ex);
     }
+
+    // ✍️ Writing exercises (essay / paragraphs / sentences) keep what's typed
+    // on this device, per account + exercise, until it is submitted: a
+    // reload, a dropped connection or leaving the lesson no longer throws
+    // the text away. Cleared once /wt1/submit-writing has it.
+    var DRAFT_MAX_AGE = 30 * 86400000;
+    function writingDraftKey(ex) { return 'ce-draft:' + _userTag() + '|' + cfg.courseCode + '|' + ex.code; }
+    function writingBoxes() {
+      var root = document.getElementById('t1-body') || document;
+      var slots = root.querySelectorAll('textarea[data-slot]');
+      if (slots.length) return Array.prototype.slice.call(slots);
+      var essay = document.getElementById('t1-essay');
+      return essay ? [essay] : [];
+    }
+    function isWritingEx(ex) {
+      if (!ex || OBJECTIVE[ex.type]) return false;
+      var plug = TYPES[ex.type];
+      if (plug && plug.submit) return false; // speaking etc. save their own way
+      var pr = pageRange(state.exIdx);
+      return pr[1] === pr[0];
+    }
+    function bindWritingDraft(ex) {
+      if (!isWritingEx(ex)) return;
+      var boxes = writingBoxes();
+      if (!boxes.length) return;
+      var key = writingDraftKey(ex);
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { saved = null; }
+      if (saved && Array.isArray(saved.v) && saved.v.length === boxes.length && Date.now() - (saved.at || 0) < DRAFT_MAX_AGE &&
+          saved.v.some(function (s) { return String(s || '').trim(); })) {
+        boxes.forEach(function (b, i) {
+          b.value = saved.v[i] || '';
+          // word counters and the like follow the restored text
+          b.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        toast('Đã khôi phục bài viết nháp chưa nộp của bạn — viết tiếp nhé.', 'info');
+      }
+      var timer = null;
+      function store() {
+        timer = null;
+        if (state.answered) return;
+        var v = boxes.map(function (b) { return b.value; });
+        try {
+          if (v.some(function (s) { return s.trim(); })) localStorage.setItem(key, JSON.stringify({ v: v, at: Date.now() }));
+          else localStorage.removeItem(key);
+        } catch (e) { /* private mode / full: the page still works */ }
+      }
+      boxes.forEach(function (b) {
+        b.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(store, 500); });
+        b.addEventListener('blur', function () { if (timer) { clearTimeout(timer); store(); } });
+      });
+    }
+    function clearWritingDraft(ex) { try { localStorage.removeItem(writingDraftKey(ex)); } catch (e) { /* private mode */ } }
 
     // ordering: press a row anywhere and drag — it tracks the pointer via a
     // live transform (instead of only jumping once the cursor crosses a
@@ -1984,6 +2038,7 @@ function restoreHighlights(el) {
         try {
           var d = await api('/wt1/submit-writing', { method: 'POST', body: JSON.stringify({ exerciseCode: ex.code, responses: responses }) });
           state.answered = true; stopTimer();
+          clearWritingDraft(ex);
           showWritingFeedback(d);
         } catch (e) {
           state._submitting = false; btn.disabled = false;

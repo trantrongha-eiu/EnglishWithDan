@@ -30,6 +30,48 @@ function fmtDuration(sec) {
   return `${m} phút${s % 60 ? ` ${s % 60} giây` : ''}`;
 }
 
+// Answers given so far stay on this device (per account + lesson, see
+// EssentialGrammar's draftKey) until the lesson is graded: leaving halfway
+// and coming back carries on from there instead of an empty lesson.
+const DRAFT_MAX_AGE = 30 * 24 * 3600 * 1000;
+
+// The right option of a graded item, null if the ref no longer names one
+function answerIndexOf(blocks, ref) {
+  const [kind, bi, i] = String(ref).split(':');
+  const b = blocks[Number(bi)];
+  if (!b) return null;
+  if (kind === 'q' && b.type === 'quiz') return (b.data.questions || [])[Number(i)]?.answerIndex ?? null;
+  if (kind === 'ex' && b.type === 'practice_exercises') {
+    const ex = (b.data.exercises || [])[Number(i)];
+    return ex?.type === 'multiple_choice' ? ex.answerIndex ?? null : null;
+  }
+  return null;
+}
+
+function readDraft(key, blocks) {
+  if (!key) return null;
+  try {
+    const d = JSON.parse(localStorage.getItem(key) || 'null');
+    if (!d || !Array.isArray(d.picks) || Date.now() - (d.at || 0) > DRAFT_MAX_AGE) return null;
+    const seen = new Set();
+    // correctness is worked out again: the lesson may have been edited since
+    const picks = d.picks.map((p) => {
+      const ai = answerIndexOf(blocks, p?.ref);
+      if (ai == null || !Number.isInteger(p.chosen) || seen.has(p.ref)) return null;
+      seen.add(p.ref);
+      return { ref: p.ref, chosen: p.chosen, correct: p.chosen === ai };
+    }).filter(Boolean);
+    return picks.length ? { picks, spent: Math.max(0, Number(d.spent) || 0) } : null;
+  } catch { return null; }
+}
+function writeDraft(key, picks, spent) {
+  if (!key) return;
+  try {
+    if (picks.length) localStorage.setItem(key, JSON.stringify({ picks: picks.map(({ ref, chosen }) => ({ ref, chosen })), spent, at: Date.now() }));
+    else localStorage.removeItem(key);
+  } catch { /* private mode: memory is enough */ }
+}
+
 function countGradeable(blocks) {
   return blocks.reduce((n, b) => {
     if (b.type === 'quiz') return n + (b.data.questions || []).length;
@@ -213,16 +255,30 @@ function NavButton({ lesson, dir, onSelect }) {
   );
 }
 
-export default function Lesson({ lesson, blocks, prev, next, score, doneCount, lessonCount, percent, homework, retried, onSelect, onScore, onRetry, onHomeworkChange }) {
+export default function Lesson({ lesson, blocks, prev, next, score, doneCount, lessonCount, percent, homework, retried, draftKey, onSelect, onScore, onRetry, onHomeworkChange }) {
   const total = countGradeable(blocks);
   const hasQuiz = blocks.some((b) => b.type === 'quiz');
   const firstQuiz = blocks.findIndex((b) => b.type === 'quiz');
   const root = useRef(null);
   const resultRef = useRef(null);
-  const [startedAt] = useState(() => Date.now());
-  const [picks, setPicks] = useState([]); // { ref, chosen, correct } in answer order
+  // "Làm lại bài" starts empty; otherwise the unfinished answers come back
+  const [draft] = useState(() => {
+    if (retried) { writeDraft(draftKey, [], 0); return null; }
+    const d = readDraft(draftKey, blocks);
+    return d && d.picks.length < countGradeable(blocks) ? d : null;
+  });
+  // time already spent before the reload counts towards this attempt
+  const [startedAt] = useState(() => Date.now() - (draft ? draft.spent * 1000 : 0));
+  const [picks, setPicks] = useState(() => draft?.picks || []); // { ref, chosen, correct } in answer order
   const [final, setFinal] = useState(null);
   const [historyVersion, setHistoryVersion] = useState(0);
+
+  useEffect(() => {
+    if (!draft) return;
+    siteToast(`Đang làm tiếp bài dở: đã trả lời ${draft.picks.length}/${total} câu.`, 'info', 4000);
+    // once, when the lesson opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (final && hasQuiz) resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -246,6 +302,7 @@ export default function Lesson({ lesson, blocks, prev, next, score, doneCount, l
     else if (isHomework) hwNote = ` Bài tập về nhà cần đạt từ ${HW_PASS_PERCENT}% mới được tính — hãy làm lại!`;
     const summary = `Bạn đạt ${value}% (${correct}/${total} câu đúng).${passed ? ' Bài học đã được đánh dấu hoàn thành!' : ` Cần đạt từ ${COMPLETE_THRESHOLD}% để đánh dấu hoàn thành bài học.`}${hwNote}`;
     setFinal({ score: value, passed, summary });
+    writeDraft(draftKey, [], 0); // graded: nothing left to carry on
     onScore(value);
     // Without a Mini Quiz there is no result box on the page
     if (!hasQuiz) siteToast(`${passed ? '🏆 ' : '🔁 '}${summary}`, passed ? 'success' : 'warn', 5000);
@@ -271,6 +328,7 @@ export default function Lesson({ lesson, blocks, prev, next, score, doneCount, l
     const next2 = [...picks, { ref, chosen, correct }];
     setPicks(next2);
     if (next2.length >= total) finalize(next2);
+    else writeDraft(draftKey, next2, Math.round((Date.now() - startedAt) / 1000));
   }
 
   const quiz = { picks, final, total, answer, retry: onRetry, resultRef };

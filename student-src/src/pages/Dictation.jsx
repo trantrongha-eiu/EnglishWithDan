@@ -256,6 +256,7 @@ function Practice({ lesson, onBack, reportConfig }) {
   const [translations, setTranslations] = useState(lesson.kind === 'section' ? null : []);
   const [reportFor, setReportFor] = useState(null); // sentence index whose 🚩 dialog is open
   const [reported, setReported] = useState(NO_SET);
+  const [resumed, setResumed] = useState(null); // { done, total } of a "làm tiếp" session
   const canReport = !!reportConfig?.enabled && !!reportConfig.reasons?.length && lesson.kind !== 'loading';
   const openReport = (i) => {
     audioRef.current?.pause();
@@ -434,6 +435,51 @@ function Practice({ lesson, onBack, reportConfig }) {
       .then((list) => { if (alive) setTranslations(list); });
     return () => { alive = false; };
   }, [lesson]);
+
+  // "Làm tiếp": the last unfinished session of this lesson (≤14 days, see
+  // listeningService.getDictationProgress) comes back — its right sentences
+  // done, the first one left opened, and the saves keep going into the same
+  // attempt. Skipped once the student has already typed in this visit.
+  useEffect(() => {
+    if (lesson.kind !== 'section' && lesson.kind !== 'drill') return undefined;
+    let alive = true;
+    const q = lesson.kind === 'drill' ? `drillSlug=${encodeURIComponent(lesson.slug)}` : `sectionId=${encodeURIComponent(lesson._id)}`;
+    apiFetch(`/listening/dictation/progress?${q}`).then((d) => {
+      const p = d?.progress;
+      const l = live.current;
+      if (!alive || !p || l.answers.length || p.totalSentences !== total) return;
+      const rows = (p.answers || []).filter((a) => Number.isInteger(a.sentenceIndex) && a.sentenceIndex >= 0 && a.sentenceIndex < total);
+      if (!rows.length) return;
+      l.answers = rows.map((a) => ({ ...a, mistakes: a.mistakes || [] }));
+      if (p.sessionId) l.sessionId = p.sessionId;
+      l.saved = true; // nothing new to send yet
+      const doneSet = new Set(rows.filter((a) => a.isCorrect).map((a) => a.sentenceIndex));
+      setDone(doneSet);
+      setResumed({ done: doneSet.size, total });
+      let first = -1;
+      for (let i = 0; i < total; i++) if (!doneSet.has(i)) { first = i; break; }
+      if (first > 0) goTo(first, { noAutoplay: true });
+    }).catch(() => { /* no saved session: a fresh start */ });
+    return () => { alive = false; };
+    // goTo only reads refs + `sentences`, which come with `lesson`
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson, total]);
+
+  // "Làm lại từ đầu" on a resumed lesson: the old session stays in the
+  // history as it is, a new one starts at sentence 1
+  function startOver() {
+    const l = live.current;
+    save();
+    l.answers = [];
+    l.sessionId = '';
+    l.saved = false;
+    setDone(NO_SET);
+    setResults({});
+    setFirstMistakes({});
+    setHints({});
+    setResumed(null);
+    goTo(0, { noAutoplay: true });
+  }
 
   useEffect(() => {
     bindDict('screen-practice', 'dictation');
@@ -661,6 +707,12 @@ function Practice({ lesson, onBack, reportConfig }) {
               <div className="dict-media-src" id="dict-media-src">{sentence?.sourceTitle ? `🎧 ${sentence.sourceTitle}` : ''}</div>
             </div>
             <div className="dict-sidebar-head"><span>Danh sách câu</span> <span id="dict-session-score">{total ? `${done.size}/${total} ✓` : ''}</span></div>
+            {resumed && (
+              <div className="dx-resume-note" id="dict-resume-note">
+                <i className="fas fa-rotate-right" /> Làm tiếp bài dở: {resumed.done}/{resumed.total} câu đã xong.{' '}
+                <button type="button" className="dx-resume-reset" id="dict-resume-reset" onClick={startOver}>Làm lại từ đầu</button>
+              </div>
+            )}
             <div className="dict-num-grid" id="dict-num-grid">
               {sentences.map((_, i) => (
                 <button key={i} className={`dict-num-btn${i === index ? ' current' : ''}${done.has(i) ? ' done' : ''}`} data-i={i} onClick={() => goTo(i)}>{i + 1}</button>

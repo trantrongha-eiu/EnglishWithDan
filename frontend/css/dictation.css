@@ -331,3 +331,8 @@ body { background: var(--bg); }
 .dx-lulu-count { color: var(--text3); font-size: 13px; }
 .dict-t-locked { color: var(--text3); font-style: italic; }
 .dict-t-locked i { margin-right: 4px; font-size: 12px; }
+
+/* "Làm tiếp bài dở" note under the sentence grid (a resumed session) */
+.dx-resume-note { margin: 8px 0 4px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; color: var(--text, #333); background: var(--brand-light, #fdecea); border-radius: var(--radius-sm, 8px); }
+.dx-resume-note .fa-rotate-right { color: var(--brand, #e53935); margin-right: 4px; }
+.dx-resume-reset { border: none; background: none; padding: 0; color: var(--brand-dark, #c62828); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
