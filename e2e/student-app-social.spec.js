@@ -536,6 +536,7 @@ async function open(page, url, state = makeState()) {
     if (p === '/task1/meta') return json(T1_META);
     if (p === '/task1/exercises') {
       if (state.user?.plan === 'free') return json({ success: false, message: 'Premium', requiresPremium: true }, 403);
+      if (state.vocabLock) return json({ success: false, code: 'VOCAB_DAILY_REQUIRED', message: 'Đến giờ học phiên từ vựng thứ 2 hôm nay — học xong để mở lại các bài khác nhé.' }, 403);
       const sk = u.searchParams.get('skillType');
       const tag = u.searchParams.get('tag');
       return json({ success: true, exercises: T1_EXERCISES.filter((e) => (sk === 'all' || e.skillType === sk) && (!tag || e.tags.includes(tag))) });
@@ -1639,6 +1640,23 @@ for (const [name, flow] of Object.entries(FLOWS)) {
 
 test.describe('inside the React app', () => {
   test.beforeEach(({ page }) => page.setViewportSize({ width: 1280, height: 900 }));
+
+  // 2026-12-12: the 2nd daily vocab session comes due at 12:30 while the page
+  // is open; the 403 VOCAB_DAILY_REQUIRED used to open "Gia hạn Premium" for
+  // a paying student (every 403 was read as "no Premium").
+  test('task 1 grammar: a vocab lock asks for vocab, not a Premium renewal', async ({ page }) => {
+    const state = { ...makeState(), vocabLock: true };
+    await open(page, '/app/task1-practice', state);
+    await t1Ready()(page);
+    await page.locator('.wp-welcome-start').click();
+    const dlg = page.locator('#shared-confirm-modal');
+    await expect(dlg).toBeVisible();
+    await expect(dlg).toContainText('Học từ vựng trước đã nhé');
+    await expect(dlg).toContainText('phiên từ vựng thứ 2');
+    await expect(page.locator('#um-overlay.open')).toHaveCount(0);
+    await dlg.locator('button:has-text("Học từ vựng ngay")').click();
+    await page.waitForURL('**/app/vocab-daily?go=1');
+  });
 
   for (const [from, to] of [
     ['/vocab-leaderboard.html', '/app/leaderboard'], ['/shop.html', '/app/shop'],

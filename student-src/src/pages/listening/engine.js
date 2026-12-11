@@ -17,6 +17,7 @@ import { store } from './store';
 import { TESTS_PATH } from './boot';
 import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
 import { entranceEmbedHost } from '../../utils/entranceEmbed';
+import { handleLockError } from '../../utils/shell';
 import { attachAudioRecovery, refreshMediaUrl } from '../../utils/audioRecovery';
 
 /* ── History: entries carry React Router's own shape ({usr,key,idx}) so
@@ -1135,6 +1136,8 @@ async function startTest(testId, mode = 'practice', parts = null) {
         }
         if (err.status === 429 && err.body && err.body.code === 'SIMULATION_COOLDOWN') {
             toast(err.body.message || 'Vui lòng đợi trước khi bắt đầu Test Simulation mới', 'error');
+        } else if (err.body && err.body.code === 'VOCAB_DAILY_REQUIRED') {
+            handleLockError(err);
         } else if (err.body && err.body.code === 'REVIEW_REQUIRED') {
             toast('Bạn cần hoàn thành review bài trước đó trước khi bắt đầu bài mới', 'warning');
             _goToPendingReview(err.body);
@@ -3980,7 +3983,9 @@ async function startPracticeSection(sectionId, partNum, _silent = false, mode = 
         }
         _enterLTPracticeScreen(data.section, partNum, sectionId, mode, simAttemptId);
     } catch(e) {
-        if (e.body && e.body.code === 'REVIEW_REQUIRED') {
+        if (e.body && e.body.code === 'VOCAB_DAILY_REQUIRED') {
+            handleLockError(e);
+        } else if (e.body && e.body.code === 'REVIEW_REQUIRED') {
             toast('Bạn cần hoàn thành review bài trước đó trước khi bắt đầu bài mới', 'warning');
             _goToPendingReview(e.body);
         } else {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
 import { hasPremiumAccess } from '../utils/plan';
-import { bindDict, openUpgrade, setActivePractice, siteToast, useLeaveWarning } from '../utils/shell';
+import { bindDict, handleLockError, openUpgrade, setActivePractice, siteToast, useLeaveWarning } from '../utils/shell';
 import {
   addXP, applyAnswer, completedSkillCount, doneTitle, loadOption, loadSkillScores, loadXP, MC_TYPES, progressCount, questionText,
   saveOption, saveSkillScore, SETS, SKILL_COUNT, SKILL_LABELS, SKILLS, splitByProgress, stateFromSearch, stateQuery, TEST_LEVELS,
@@ -365,7 +365,7 @@ export default function Task1Grammar() {
       startSession(list);
     } catch (e) {
       if (seq !== loadSeq.current) return;
-      if (e?.status === 403) { openUpgrade(); setView('welcome'); return; }
+      if (handleLockError(e)) { setView('welcome'); return; }
       setView('empty');
     }
   }
@@ -521,7 +521,7 @@ export default function Task1Grammar() {
       });
       record(exercise, { userAnswer: answer, shownAnswer, isCorrect: d.isCorrect, score: d.score, xpEarned: earned, sampleAnswer: d.sampleAnswer, feedbackVi: d.feedbackVi, saved: !!d.saved });
     } catch (err) {
-      if (err?.status === 403) openUpgrade();
+      if (handleLockError(err)) { /* lock shown */ }
       else if (err?.coldStart) siteToast('Chấm bài quá lâu — server có thể đang khởi động. Hãy thử lại sau vài giây.', 'error', 7000);
       else siteToast('Lỗi khi chấm bài: ' + err.message, 'error');
     } finally {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../../utils/api';
-import { luluSay, mascotHtml, openUpgrade, siteToast } from '../../utils/shell';
+import { handleLockError, luluSay, mascotHtml, siteToast } from '../../utils/shell';
 import { remainingOf, saveGroupScore } from '../../utils/advSentences';
 import { Mascot, Spinner } from './common';
 
@@ -183,7 +183,7 @@ export default function Practice({ groupId, showHints, onLoadFailed, onDone, onB
     }).catch((e) => {
       if (!alive) return;
       // Practising is Premium (the server answers 403): offer the upgrade
-      if (e?.status === 403) openUpgrade();
+      if (handleLockError(e)) { /* lock shown */ }
       else siteToast('Lỗi tải nhóm', 'error');
       failRef.current();
     });

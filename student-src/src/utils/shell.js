@@ -4,6 +4,24 @@ import { useEffect, useState } from 'react';
 
 export const openUpgrade = (reason) => window.openUpgradeModal?.(reason);
 
+// A 403 from a practice API is not always a plan problem: the 📅 daily-vocab
+// lock (VOCAB_DAILY_REQUIRED, middleware/requireDailyVocab.js) comes back
+// on at 12:30 while the page is already open. Treating every 403 as "no
+// Premium" showed paying students the "Gia hạn Premium" popup. Returns true
+// when the error was a lock and has been shown to the student.
+export function handleLockError(e) {
+  if (e?.status !== 403) return false;
+  const body = e.body || {};
+  if (body.code === 'VOCAB_DAILY_REQUIRED') {
+    const go = () => { window.location.href = '/app/vocab-daily?go=1'; };
+    siteConfirm('🔒 Học từ vựng trước đã nhé!', body.message || e.message, 'Học từ vựng ngay', go);
+    return true;
+  }
+  if (body.code === 'PLAN_REQUIRED' || body.requiresPremium) { openUpgrade(); return true; }
+  siteToast(body.message || e.message || 'Chưa mở được bài này', 'error', 6000);
+  return true;
+}
+
 // The site's own toast and confirm popup (js/shared/toast.js, confirm-dialog.js)
 export const siteToast = (msg, type = 'info', ms) => window.showToast?.(msg, type, ms);
 export const siteToastTitled = (type, title, msg, ms) => window.showToastWithTitle?.(type, title, msg, ms);

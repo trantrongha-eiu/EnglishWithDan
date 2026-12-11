@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../../utils/api';
 import { hasPremiumAccess } from '../../utils/plan';
-import { openUpgrade, siteToast } from '../../utils/shell';
+import { handleLockError, openUpgrade, siteToast } from '../../utils/shell';
 
 export const SECONDS_PER_QUESTION = 90;
 
@@ -37,7 +37,7 @@ export function useT1Test() {
       setResult(null);
       setPhase('progress');
     } catch (e) {
-      if (e?.status === 403) openUpgrade();
+      if (handleLockError(e)) { /* lock shown */ }
       else siteToast('Lỗi tải đề: ' + e.message, 'error');
       setPhase('intro');
     }

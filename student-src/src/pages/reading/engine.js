@@ -17,6 +17,7 @@ import { store } from './store';
 import { TESTS_PATH } from './boot';
 import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
 import { entranceEmbedHost } from '../../utils/entranceEmbed';
+import { handleLockError } from '../../utils/shell';
 
 const DURATION = 3600;  // 60 min in seconds
 
@@ -765,6 +766,7 @@ async function _doStartExam(testId, mode = 'practice', parts = null) {
     // Trial expired between the proactive hasPremiumAccess() check and this
     // request — show the paywall, not a generic "Lỗi kết nối server".
     if (e.body && e.body.requiresPremium) { openUpgradeModal(); return; }
+    if (e.body && e.body.code === 'VOCAB_DAILY_REQUIRED') { handleLockError(e); return; }
     // Mandatory Review System — same reactive pattern as the premium gate:
     // don't just show a generic error, jump straight into the pending review.
     if (e.body && e.body.code === 'REVIEW_REQUIRED') {
@@ -1046,6 +1048,7 @@ async function resumePractice() {
     // trying to resume an old draft while a review is pending just saw a
     // confusing generic error with no explanation or way forward.
     if (e.body && e.body.requiresPremium) { openUpgradeModal(); return; }
+    if (e.body && e.body.code === 'VOCAB_DAILY_REQUIRED') { handleLockError(e); return; }
     if (e.body && e.body.code === 'REVIEW_REQUIRED') {
       showVocabToast('Bạn cần hoàn thành review bài trước đó trước khi tiếp tục', 'warning');
       _goToPendingReview(e.body);
@@ -1174,6 +1177,7 @@ async function startPractice(passageId, category, _silent = false, mode = null, 
     _enterPracticeScreen(res.passage, category, passageId, mode, simAttemptId, simDurationSec);
   } catch (e) {
     if (e.body && e.body.requiresPremium) { openUpgradeModal(); return; }
+    if (e.body && e.body.code === 'VOCAB_DAILY_REQUIRED') { handleLockError(e); return; }
     if (e.body && e.body.code === 'REVIEW_REQUIRED') {
       showVocabToast('Bạn cần hoàn thành review bài trước đó trước khi bắt đầu bài mới', 'warning');
       _goToPendingReview(e.body);

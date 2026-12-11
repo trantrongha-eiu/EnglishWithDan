@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
 import { hasPremiumAccess } from '../utils/plan';
-import { bindDict, openUpgrade, setActivePractice, siteToast } from '../utils/shell';
+import { bindDict, handleLockError, openUpgrade, setActivePractice, siteToast } from '../utils/shell';
 import { loadScores, remainingOf } from '../utils/advSentences';
 import { Spinner } from './advSentences/common';
 import Practice from './advSentences/Practice';
@@ -216,7 +216,7 @@ export default function AdvancedSentences() {
       setExam({ week, questions, id: Date.now() });
       navigate(`${BASE}?week=${week}&mode=exam`);
     } catch (e) {
-      if (e?.status === 403) openUpgrade();
+      if (handleLockError(e)) { /* lock shown */ }
       else siteToast('Lỗi tải đề thi', 'error');
     } finally {
       setExamLoading(false);
