@@ -172,3 +172,13 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   "which, Goodman (1995) maintains,". pw_mini lần đầu 13/15 do máy bận (phiên khác chạy e2e) → chạy lại 15/15. audit 0 (3 cũ Mindset),
   pw_admin 15/15, pw_grade 15/15 100%, rd_deep_audit 0 ở lô này. Ảnh bìa `web/voldol/covers13.json` (Eigg = pin mặt trời trên mái vì
   Commons không có ảnh Eigg tự do; Reputation = sông băng).
+- **Lô 14 — 2026-12-11 (bật, 4 bài — lô cuối)**: PTP3 Sustainable Growth at Didcot (R6 P2), The Construction of Roads and Bridges,
+  Neanderthals and Modern Humans, The Future of Fish (R7). Tests 156–159, 53 câu; đánh số mặc định đúng. Key DOL khớp bài cả 53 câu
+  (Neanderthals Q23 = E — đối chiếu thêm các bộ key ngoài, đều E). Sửa đề: Didcot tiêu đề rút gọn + sapo "# The outline of a report…",
+  "List of Statements"; Roads sơ đồ mặt đường (ảnh DOL) → notes "Flexible pavement", bảng cầu thêm `<br>`/"–", Q2 thêm "5 cm"…;
+  Neanderthals "List of Species", Q24 biến thể đầu có soft hyphen → bỏ; Fish "mean by the question", chỉ dẫn MC/summary chuẩn. Sửa bài:
+  chú thích [1][2][3] (Neanderthals), "greenfield" (Didcot), "NOTE: Species reintroduction" (Fish) → kiểu "*"; Roads "## Roads"/
+  "## Bridges"; Fish "on their own – other". vr_build 0 cảnh báo, pw_mini 4/4, audit 0 (3 cũ Mindset), pw_admin 4/4, pw_grade 4/4 100%,
+  rd_deep_audit 0 ở lô này. Ảnh bìa `web/voldol/covers14.json` (Didcot = khu nhà mới nhìn từ trên cao, Commons không có ảnh Didcot tự do).
+- **XONG (2026-12-11)**: hết bài DOL Reading mới không thuộc CAM. Phần còn lại trong triage_v2 là CAM (đã có từ Quýt 10–21), bài trùng
+  ngân hàng, và PTP3 R5 P3 (bỏ vì trùng). Lần sau: quét lại tuhoc.dolenglish.vn để tìm bài mới rồi chạy cùng quy trình.
