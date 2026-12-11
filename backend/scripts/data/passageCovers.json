@@ -243,6 +243,15 @@
   "artist": "Wmpearl"
  },
  {
+  "id": "6b1b5e4aeb8ac5522b0169cc",
+  "title": "America’s oldest art?",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Insc_Rupestres_PPedras.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "file": "File:Insc Rupestres PPedras.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Insc_Rupestres_PPedras.jpg",
+  "license": "Public domain",
+  "artist": "Andre Brunckhorst"
+ },
+ {
   "id": "6ae34c04dab75921860129a6",
   "title": "An enterprise education programme in Hong Kong",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Hong_Kong%2C_Part_4_-_HongKong8623.jpg/1280px-Hong_Kong%2C_Part_4_-_HongKong8623.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -828,6 +837,15 @@
   "artist": ""
  },
  {
+  "id": "6b1b5e4aeb8ac5522b0169e4",
+  "title": "Communicating in Colour",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Chamaelio_calyptratus.jpg/1280px-Chamaelio_calyptratus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Chamaelio calyptratus.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Chamaelio_calyptratus.jpg",
+  "license": "Public domain",
+  "artist": "BS Thurner Hof"
+ },
+ {
   "id": "6adc803e29781001e793e95d",
   "title": "Computer games",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Pong_-_Tekniska_museet_-_Stockholm%2C_Sweden_-_DSC01683.JPG/1280px-Pong_-_Tekniska_museet_-_Stockholm%2C_Sweden_-_DSC01683.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -891,6 +909,15 @@
   "artist": "Photos Public Domain"
  },
  {
+  "id": "6b1b5e48eb8ac5522b016948",
+  "title": "Creating artificial reefs",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Dumping_South_Coast_Rail_debris_for_an_artificial_reef%2C_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "file": "File:Dumping South Coast Rail debris for an artificial reef, 2022.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Dumping_South_Coast_Rail_debris_for_an_artificial_reef,_2022.jpg",
+  "license": "Public domain",
+  "artist": "Massachusetts Bay Transportation Authority"
+ },
+ {
   "id": "6b08caa1c4573f85be962188",
   "title": "Crop-growing skyscrapers",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Hydroponic_farming%2C_USA_%289386%29.jpg/1280px-Hydroponic_farming%2C_USA_%289386%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -934,6 +961,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Humanoid_robot_at_Science_Square_Tsukuba.jpg",
   "license": "CC0",
   "artist": "Syced"
+ },
+ {
+  "id": "6b1b5e47eb8ac5522b0168fa",
+  "title": "Decision Fatigue",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Produce_Choices_%289563613284%29.jpg/1280px-Produce_Choices_%289563613284%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Produce Choices (9563613284).jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Produce_Choices_(9563613284).jpg",
+  "license": "Public domain",
+  "artist": "USDAgov"
  },
  {
   "id": "6ae4084e5d64e36c52327fc4",
@@ -1077,6 +1113,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Elephant_Herd_Of_Elephants_African_Bush_Elephant.jpg",
   "license": "CC0",
   "artist": "cocoparisienne"
+ },
+ {
+  "id": "6b1b5e4aeb8ac5522b0169a3",
+  "title": "Endangered languages",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Showell%27s_Dictionary_of_Birmingham_-_title_page.jpg/1280px-Showell%27s_Dictionary_of_Birmingham_-_title_page.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Showell's Dictionary of Birmingham - title page.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Showell%27s_Dictionary_of_Birmingham_-_title_page.jpg",
+  "license": "Public domain",
+  "artist": "Thomas T Harman"
  },
  {
   "id": "6a2a6d10e802f36848df9588",
@@ -2047,6 +2092,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Owls_in_the_studio.png",
   "license": "CC0",
   "artist": "Owls and Skillman Studio"
+ },
+ {
+  "id": "6b1b5e4aeb8ac5522b0169bc",
+  "title": "Nature on display in American zoos",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Philadelphia_Zoological_Garden_%281904%29.jpg/1280px-Philadelphia_Zoological_Garden_%281904%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Philadelphia Zoological Garden (1904).jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Philadelphia_Zoological_Garden_(1904).jpg",
+  "license": "Public domain",
+  "artist": "Shelden Company, Inc."
  },
  {
   "id": "6a550c3e7451993d82bcd14b",
@@ -3237,6 +3291,15 @@
   "artist": "KetefHinnomFan"
  },
  {
+  "id": "6b1b5e4aeb8ac5522b016a06",
+  "title": "The Deep Sea",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Bathyscaphe_Trieste.jpg/1280px-Bathyscaphe_Trieste.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Bathyscaphe Trieste.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Bathyscaphe_Trieste.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author"
+ },
+ {
   "id": "6a29265485253ef89ef3e14c",
   "title": "The Desolenator: producing clean water",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Solar_Panel_Farm.jpg/1280px-Solar_Panel_Farm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3642,6 +3705,15 @@
   "artist": "After Thomas Lawrence"
  },
  {
+  "id": "6b1b5e4aeb8ac5522b016987",
+  "title": "The Long Road to Artificial Intelligence",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Humanoid_robot_at_Science_Square_Tsukuba.jpg/1280px-Humanoid_robot_at_Science_Square_Tsukuba.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Humanoid robot at Science Square Tsukuba.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Humanoid_robot_at_Science_Square_Tsukuba.jpg",
+  "license": "CC0",
+  "artist": "Syced"
+ },
+ {
   "id": "6adcc26ef8a4c8187d3ff21d",
   "title": "The long view",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Crystal_ball_-_Fairbanks_Museum_and_Planetarium_-_DSC04367.JPG/1280px-Crystal_ball_-_Fairbanks_Museum_and_Planetarium_-_DSC04367.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3894,6 +3966,15 @@
   "artist": "Rakoon"
  },
  {
+  "id": "6b1b5e4aeb8ac5522b0169f4",
+  "title": "The Pursuit of Happiness",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Happy_young_people_near_fire_%28Unsplash%29.jpg/1280px-Happy_young_people_near_fire_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Happy young people near fire (Unsplash).jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Happy_young_people_near_fire_(Unsplash).jpg",
+  "license": "CC0",
+  "artist": "Phil Coffman philcoffman"
+ },
+ {
   "id": "6a6f2468d8db9307733d8b7e",
   "title": "The relationship between bees and flowering plants",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/European_honey_bee_extracts_nectar.jpg/1280px-European_honey_bee_extracts_nectar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3939,6 +4020,15 @@
   "artist": "PtiBzh"
  },
  {
+  "id": "6b1b5e49eb8ac5522b01695a",
+  "title": "The Robbers Cave Study",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Boys_Sitting_on_Junior_Dock_Lake_George_Summer_Camp_NY.jpg/1280px-Boys_Sitting_on_Junior_Dock_Lake_George_Summer_Camp_NY.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Boys Sitting on Junior Dock Lake George Summer Camp NY.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Boys_Sitting_on_Junior_Dock_Lake_George_Summer_Camp_NY.jpg",
+  "license": "CC0",
+  "artist": "ADKPhoto"
+ },
+ {
   "id": "6b161ad9e5f3fab1f8417f06",
   "title": "The Robots Are Coming",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Curiosity_-_Robot_Geologist_and_Chemist_in_One%21.jpg/1280px-Curiosity_-_Robot_Geologist_and_Chemist_in_One%21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3975,6 +4065,15 @@
   "artist": "Alessandro Zangrilli"
  },
  {
+  "id": "6b1b5e48eb8ac5522b01692d",
+  "title": "The search for extra-terrestrial life",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Giant_Microwave_Radio_Telescope.jpg/1280px-Giant_Microwave_Radio_Telescope.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Giant Microwave Radio Telescope.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Giant_Microwave_Radio_Telescope.jpg",
+  "license": "CC0",
+  "artist": "Igoressen"
+ },
+ {
   "id": "6b083d38e18399293648ec7e",
   "title": "The secret of staying young",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Ant_queens_on_brood_%28Pheidole_dentata%29_%2842171519822%29.jpg/1280px-Ant_queens_on_brood_%28Pheidole_dentata%29_%2842171519822%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -4000,6 +4099,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Primary_Laos.jpg",
   "license": "Public domain",
   "artist": "Masae"
+ },
+ {
+  "id": "6b1b5e47eb8ac5522b01690b",
+  "title": "The Slow Food Organization",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Turkey_farm_-_DPLA_-_485b8a62143e2c4ddc10e75517fee86c.jpg/1280px-Turkey_farm_-_DPLA_-_485b8a62143e2c4ddc10e75517fee86c.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Turkey farm - DPLA - 485b8a62143e2c4ddc10e75517fee86c.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Turkey_farm_-_DPLA_-_485b8a62143e2c4ddc10e75517fee86c.jpg",
+  "license": "Public domain",
+  "artist": "Sanromá, John B., 1900-1997"
  },
  {
   "id": "6b083fd750c603344890a88a",
@@ -4117,6 +4225,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Bushmen_Hottentots_armed_for_an_expedition.png",
   "license": "Public domain",
   "artist": "Samuel Daniell"
+ },
+ {
+  "id": "6b1b5e47eb8ac5522b0168ea",
+  "title": "The unsung sense",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Human_Nose.JPG/1280px-Human_Nose.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Human Nose.JPG",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Human_Nose.JPG",
+  "license": "Public domain",
+  "artist": "Faceofwiki"
  },
  {
   "id": "6adc803d29781001e793e817",
@@ -4344,6 +4461,15 @@
   "artist": "Unknown authorUnknown author"
  },
  {
+  "id": "6b1b5e47eb8ac5522b01691c",
+  "title": "Walking and shoes in eighteenth-century London",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/4/45/Trivia-_or%2C_the_art_of_walking_the_streets_of_London._By_Mr._Gay._Fleuron_T013931-4.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "file": "File:Trivia- or, the art of walking the streets of London. By Mr. Gay. Fleuron T013931-4.png",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Trivia-_or,_the_art_of_walking_the_streets_of_London._By_Mr._Gay._Fleuron_T013931-4.png",
+  "license": "Public domain",
+  "artist": "Gay, John"
+ },
+ {
   "id": "6b161ad8e5f3fab1f8417ef5",
   "title": "Walking with Dinosaurs",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Dinosaur_Skeleton_%2836324464642%29.jpg/1280px-Dinosaur_Skeleton_%2836324464642%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -4450,6 +4576,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Chambers%27s_twentieth_century_dictionary_of_the_english_language_1902_(152348089).jpg",
   "license": "Public domain",
   "artist": "Thomas Davidson"
+ },
+ {
+  "id": "6b1b5e49eb8ac5522b01696d",
+  "title": "What is social history?",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/%22Oscar_Cloud_and_family%2C_living_in_the_Norris_townsite_area._Cloud_has_been_a_quarryman_and_farmer._His_oldest_son_is..._-_NARA_-_532732.jpg/1280px-%22Oscar_Cloud_and_family%2C_living_in_the_Norris_townsite_area._Cloud_has_been_a_quarryman_and_farmer._His_oldest_son_is..._-_NARA_-_532732.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:\"Oscar Cloud and family, living in the Norris townsite area. Cloud has been a quarryman and farmer. His oldest son is... - NARA - 532732.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:%22Oscar_Cloud_and_family,_living_in_the_Norris_townsite_area._Cloud_has_been_a_quarryman_and_farmer._His_oldest_son_is..._-_NARA_-_532732.jpg",
+  "license": "Public domain",
+  "artist": "Lewis Hine"
  },
  {
   "id": "6a6f4f104b80c822c59a645e",

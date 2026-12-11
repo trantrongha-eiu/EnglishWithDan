@@ -110,3 +110,24 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   CC0/PD (`web/voldol/covers*.json`), audit + pw_admin, `--activate`, pw_grade 100%. Tag `dol-practice`.
 - **XONG 2026-12-07**: hết bài DOL mới (lô 1–9, 95 bài, tests 1–95). Còn lại trong `web/triage.txt` chỉ là CAM (Cam 9 chưa lấy theo quy tắc
   Cam < 10; Cam 10/11/13/14/20 đã có Quýt) và các bài dup/related/rewrite — bỏ. Nếu DOL thêm bài mới: chạy lại dol_meta + dol_dedupe.
+- **Quét lại 2026-12-11** (thầy: "seed tiếp lô mới, mỗi lô 15 bài xong thì debug lại và push"): `dol_list` ra 34 id chưa từng thấy (DOL đổi
+  thứ tự trang, phân trang xô lệch: 1 bài lặp 2 lần) → **gộp danh sách cũ + mới** (`web/dol_items.prev.json` = bản cũ) rồi dol_meta →
+  dump_reading (715 bài) → dol_titlecmp → dol_fetch (72 bài mới tải) → dol_dedupe (`web/triage_v2.txt`). Ngoài 33 bài mới lên DOL, có cả
+  loạt PTP2/PTP3/AT hôm 04/12 bị coi là "trùng tên ngân hàng" mà nay ngân hàng không có tên nào khớp (so 5-gram với cả 715 bài: tối đa
+  0.007, trừ "Learning lessons from the past" 0.126 ~ "Drawing Lessons from History" → kiểm tay trước khi lấy). **Còn 66 bài mới
+  (không tính CAM)** → lô 10–14. Danh sách id từng lô: `web/batch<N>.txt`.
+- **Lô 10 — 2026-12-11 (bật, 15 bài)**: RT2026 The unsung sense (Q2 R2 P1), Decision Fatigue (Q2 R4 P2), The Slow Food Organization
+  (Q3 R3 P1), Walking and shoes in eighteenth-century London (Q3 R3 P2); FC2026 The search for extra-terrestrial life (Q3 R4 P3),
+  Creating artificial reefs (Q4 R1 P1), The Robbers Cave Study (Q4 R2 P3), What is social history? (Q4 R3 P3), The Long Road to
+  Artificial Intelligence (Q4 R4 P3); IT Endangered languages (R1 P3), Nature on display in American zoos, America's oldest art? (R5),
+  Communicating in Colour, The Pursuit of Happiness, The Deep Sea (R6). Tests 96–110, 203 câu. Key DOL khớp bài cả 203 câu; chỉ nhận
+  thêm biến thể: Walking Q23 "comfort" ("improved fit and comfort"), Robbers Q37 "common goals", Unsung Q6 "95 per cent"; bỏ biến thể
+  sai/chung chung: Reefs Q10 "sea floor / sea bottom" (bài: "destroying seagrass beds"), Colour Q3 "forest / a forest" + bản 4 chữ.
+  **Bảng DOL `hasColumnHeading: false` → dol2spec lấy hàng đầu làm tiêu đề**: Slow Food Q7–9 (thêm ô đầu trống, bỏ cột "Cost" rỗng),
+  Zoos Q8–13 (hàng "Up to 1940" thành dữ liệu, tiêu đề Period / Developments) — gặp lại thì sửa tay. Sửa bài: Reefs đoạn 3 bỏ mảnh câu
+  hỏng "Strong currents, for example,"; Endangered languages thêm chú giải "* creole" (có dấu * mà DOL thiếu); America's oldest art bỏ
+  gạch nối có dấu cách ("palaeo – anthropologists"). Chỉ dẫn chuẩn đề (boxes, –, NB reuse thật, ONE WORD ONLY). vr_build 0 cảnh báo,
+  pw_mini 15/15, audit 0 (3 cảnh báo cũ của Mindset), pw_admin 15/15, rd_deep_audit 0 ở lô này, pw_grade 15/15 100%. Ảnh bìa
+  `web/voldol/covers10.json` (Slow Food, Endangered languages, America's oldest art, social history tìm lại: trại gà tây / trang
+  từ điển cổ / tranh đá Brazil / gia đình lao động — Lewis Hine-era). **Lời giải thích**: kết luận phải là "→ <một biến thể key>"
+  (không thêm "(E)", không "a / b"); trích dẫn không lồng “ ” bên trong — vr_build cắt ở dấu ” đầu tiên.

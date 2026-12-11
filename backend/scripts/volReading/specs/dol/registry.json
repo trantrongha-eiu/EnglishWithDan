@@ -568,5 +568,95 @@
   "test": 95,
   "src": "AT6_R2_P2 ",
   "title": "The Study of Chimpanzee Culture"
+ },
+ "6a4b8c1aeec13924f783f909": {
+  "slug": "the-unsung-sense",
+  "test": 96,
+  "src": "RT2026Q2_R2_P1",
+  "title": "The unsung sense"
+ },
+ "6a54d220f0d6b74fde25ec45": {
+  "slug": "decision-fatigue",
+  "test": 97,
+  "src": "RT2026Q2_R4_P2",
+  "title": "Decision Fatigue"
+ },
+ "6aca1fdd7fde5b538ee37b98": {
+  "slug": "the-slow-food-organization",
+  "test": 98,
+  "src": "RT2026Q3_R3_P1",
+  "title": "The Slow Food Organization"
+ },
+ "6aca22817ddec70248868478": {
+  "slug": "walking-and-shoes-in-eighteenth-century-",
+  "test": 99,
+  "src": "RT2026Q3_R3_P2",
+  "title": "Walking and shoes in eighteenth-century London"
+ },
+ "6ae6d8dc8095e53576d73df6": {
+  "slug": "the-search-for-extra-terrestrial-life",
+  "test": 100,
+  "src": "FC2026Q3_R4_P3",
+  "title": "The search for extra-terrestrial life"
+ },
+ "6ae70ac71b7eee6ac215f523": {
+  "slug": "creating-artificial-reefs",
+  "test": 101,
+  "src": "FC2026Q4_R1_P1",
+  "title": "Creating artificial reefs"
+ },
+ "6ae710561b7eee6ac215f5a6": {
+  "slug": "the-robbers-cave-study",
+  "test": 102,
+  "src": "FC2026Q4_R2_P3",
+  "title": "The Robbers Cave Study"
+ },
+ "6ae711808095e53576d74363": {
+  "slug": "what-is-social-history",
+  "test": 103,
+  "src": "FC2026Q4_R3_P3",
+  "title": "What is social history?"
+ },
+ "6ae712041b7eee6ac215f5d0": {
+  "slug": "the-long-road-to-artificial-intelligence",
+  "test": 104,
+  "src": "FC2026Q4_R4_P3",
+  "title": "The Long Road to Artificial Intelligence"
+ },
+ "605c295c8a6f3269445724b5": {
+  "slug": "endangered-languages",
+  "test": 105,
+  "src": "IT_R1_P3",
+  "title": "Endangered languages"
+ },
+ "605c4b338a6f3269445724c9": {
+  "slug": "nature-on-display-in-american-zoos",
+  "test": 106,
+  "src": "IT_R5_P1",
+  "title": "Nature on display in American zoos"
+ },
+ "605c5c5a8a6f3269445724d3": {
+  "slug": "america-s-oldest-art",
+  "test": 107,
+  "src": "IT_R5_P3",
+  "title": "America’s oldest art?"
+ },
+ "605c5dc88a6f3269445724d6": {
+  "slug": "communicating-in-colour",
+  "test": 108,
+  "src": "IT_R6_P1",
+  "title": "Communicating in Colour"
+ },
+ "605c5f5d8a6f3269445724d7": {
+  "slug": "the-pursuit-of-happiness",
+  "test": 109,
+  "src": "IT_R6_P2",
+  "title": "The Pursuit of Happiness"
+ },
+ "605c62fd8a6f3269445724d8": {
+  "slug": "the-deep-sea",
+  "test": 110,
+  "src": "IT_R6_P3",
+  "title": "The Deep Sea"
  }
 }
