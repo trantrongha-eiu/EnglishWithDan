@@ -92,7 +92,8 @@ export default function VocabDaily() {
   }
   if (error) return <div className="vd-page"><div className="vd-card vd-empty">{error} <button type="button" className="btn btn-ghost btn-sm" onClick={load}>Thử lại</button></div></div>;
   if (!status) return <div className="route-loading">Đang tải…</div>;
-  if (session) return <SessionRunner initial={session} onExit={exit} />;
+  // keyed: "Bắt đầu phiên N+1" on the done screen swaps in a new session
+  if (session) return <SessionRunner key={session._id} initial={session} onExit={exit} onStartNext={() => start(session.levelKey)} busy={busy} />;
   // ?book=<key> (from a book page's "Vào phiên học"): that book comes first
   return <DailyHome status={status} busy={busy} notice={notice} onStart={start} focusKey={params.get('book')} />;
 }
@@ -300,7 +301,7 @@ function History({ history, books }) {
 
 /* ───────────────────────── Session ───────────────────────── */
 
-function SessionRunner({ initial, onExit }) {
+function SessionRunner({ initial, onExit, onStartNext, busy }) {
   const navigate = useNavigate();
   const [s, setS] = useState(initial);
   const [result, setResult] = useState(null); // feedback of the last answer
@@ -351,7 +352,7 @@ function SessionRunner({ initial, onExit }) {
     setResult(null);
   }
 
-  if (s.status === 'completed' && !result) return <DoneScreen s={s} final={final} onExit={onExit} onHome={() => navigate('/dashboard')} />;
+  if (s.status === 'completed' && !result) return <DoneScreen s={s} final={final} busy={busy} onExit={onExit} onNext={onStartNext} onHome={() => navigate('/dashboard')} />;
 
   const stepIdx = STEPS.findIndex(x => x.key === s.step);
   return (
@@ -610,11 +611,43 @@ function QuestionCard({ q, result, sending, onSubmit, onNext }) {
   );
 }
 
-function DoneScreen({ s, final, onExit, onHome }) {
+// After a session: what today still asks for (answer response `today`,
+// null for an extra session or one finished past midnight) — the student is
+// told plainly whether they can stop now.
+function DoneScreen({ s, final, busy, onExit, onNext, onHome }) {
   const c = s.counts;
   const pct = c.answered ? Math.round((c.correct / c.answered) * 100) : 100;
   useEffect(() => { spawnConfetti(70); }, []);
   const streak = final?.practice?.streak;
+  const today = s.counted ? final?.today : null;
+  const allDone = !!today && today.completed >= today.need;
+  const nextNow = !!today && !allDone && today.available; // next session already due
+  let verdict = null;
+  if (allDone) {
+    verdict = (
+      <div className="vd-done-verdict is-done">
+        <b>✅ Đã xong {today.need}/{today.need} phiên hôm nay — bạn có thể dừng học.</b>
+        <span>{today.required ? 'Reading, Listening, Writing, Speaking và Mock Test đã mở. ' : ''}Mai quay lại ôn tiếp nhé!</span>
+      </div>
+    );
+  } else if (nextNow) {
+    verdict = (
+      <div className="vd-done-verdict is-next">
+        <b>⏰ Phiên {today.completed + 1} cũng đã đến giờ.</b>
+        <span>{today.locked ? 'Các bài khác vẫn khóa cho tới khi bạn học xong phiên này — học luôn nhé.' : 'Học luôn để xong phần hôm nay.'}</span>
+      </div>
+    );
+  } else if (today) {
+    verdict = (
+      <div className="vd-done-verdict is-done">
+        <b>✅ Xong phiên này — bạn có thể dừng học.</b>
+        <span>
+          {today.required ? 'Các bài khác đã mở. ' : ''}
+          Phiên {today.completed + 1} mở {whenText(today.nextSessionAt)}{today.required ? ' — khi đó các bài sẽ khóa lại cho tới khi bạn học xong' : ''}.
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="vd-page">
       <section className="vd-card vd-done">
@@ -630,10 +663,14 @@ function DoneScreen({ s, final, onExit, onHome }) {
         {s.carryCount > 0
           ? <p><b>{s.carryCount}</b> từ bạn đã sai sẽ được ôn lại đầu phiên sau — dù hôm nay đã làm lại đúng.</p>
           : <p>Không có từ nào phải mang sang phiên sau. Giỏi lắm!</p>}
-        {s.counted && <p className="vd-unlock"><i className="fas fa-unlock" /> Các bài Reading, Listening, Writing, Speaking và Mock Test đã được mở.</p>}
+        {verdict}
+        {s.counted && !today && <p className="vd-unlock"><i className="fas fa-unlock" /> Đã ghi nhận phiên {s.sessionNumber}.</p>}
         {streak != null && <p className="vd-muted">🔥 Chuỗi ngày học: {streak}</p>}
         <div className="vd-actions">
-          <button type="button" className="btn btn-primary" onClick={onExit}>Xem tiến độ</button>
+          {nextNow && onNext && (
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={onNext}><i className="fas fa-play" /> Bắt đầu phiên {today.completed + 1}</button>
+          )}
+          <button type="button" className={`btn ${nextNow ? 'btn-ghost' : 'btn-primary'}`} onClick={onExit}>Xem tiến độ</button>
           <button type="button" className="btn btn-ghost" onClick={onHome}>Về trang từ vựng</button>
         </div>
       </section>

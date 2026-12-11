@@ -698,6 +698,16 @@ async function answer(user, id, { qid, choice, text } = {}, now = Date.now()) {
   if (!wasMastered && word.status === 'da-thuoc') {
     newlyUnlocked = (await badgeService.checkAndAwardNewBadges(user._id).catch(() => ({ newlyUnlocked: [] }))).newlyUnlocked || [];
   }
+  // Just finished a counted session: where today stands now, so the done
+  // screen says "xong hết — dừng được rồi", "phiên sau mở lúc …" or "phiên
+  // sau đã đến giờ (vẫn khóa)" instead of always "đã mở các bài".
+  // Skipped when it was finished in the grace period past midnight (it
+  // counted for yesterday; today's state would say something else).
+  let today = null;
+  if (completed && s.counted && s.studyDate === vnDate(now)) {
+    const st = await dailyState(user, await getSettings(), now).catch(() => null);
+    if (st) today = { completed: st.completed, need: st.need, available: st.available, nextSessionAt: st.nextSessionAt, locked: st.locked, required: st.required };
+  }
   const shown = withContent(word, s.levelKey);
   return {
     status: 'ok',
@@ -709,6 +719,7 @@ async function answer(user, id, { qid, choice, text } = {}, now = Date.now()) {
     question: publicQuestion(q, shown),
     retry: retry ? publicQuestion(retry, shown) : null,
     completed,
+    today,
     session: publicSession(s, book),
     newlyUnlocked,
   };
