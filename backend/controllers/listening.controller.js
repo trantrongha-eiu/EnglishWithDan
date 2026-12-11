@@ -435,7 +435,7 @@ exports.getCombinedHistory = async (req, res) => {
   try {
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 50, 1), 200);
     const { items, total } = await attemptHistoryService.getListeningHistory(req.user._id, limit);
-    res.json({ success: true, items, total, hasMore: items.length < total });
+    res.json({ success: true, items, total, hasMore: items.length < total && limit < 200 }); // 200 = the cap above: past it "Tải thêm" would fetch the same rows
   } catch (err) { console.error('[Listening combined history]', err); res.status(500).json({ success: false, message: 'Lỗi server' }); }
 };
 

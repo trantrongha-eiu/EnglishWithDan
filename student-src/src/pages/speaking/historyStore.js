@@ -40,7 +40,9 @@ export function errorsOf(a) {
   if (t && t.reviewedAt && Array.isArray(t.highlights)) {
     t.highlights.forEach((h) => {
       if (!h || !h.quote) return;
-      out.push({ wrong: h.quote, fix: h.fix || '', note: h.note || '', kind: h.type === 'unnatural' ? 'unnatural' : 'error', by: 'teacher', question: a.question || '', part: a.part });
+      out.push({ wrong: h.quote, fix: h.fix || '', note: h.note || '', kind: h.type === 'unnatural' ? 'unnatural' : 'error', by: 'teacher', question: a.question || '', part: a.part,
+        // a single answer's question → "Luyện lại" on the teacher's mistakes too
+        questionId: a.questionId && !isSession(a) ? String(a.questionId) : '' });
     });
   }
   const answers = Array.isArray(a.sessionAnswers) ? a.sessionAnswers : [];

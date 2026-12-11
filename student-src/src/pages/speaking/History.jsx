@@ -166,7 +166,7 @@ function Summary({ snap }) {
   const recent = graded.slice(0, 10).map((a) => a.aiFeedback.overallBand);
   const avg = recent.length ? Math.round((recent.reduce((x, y) => x + y, 0) / recent.length) * 2) / 2 : null;
   const best = graded.length ? Math.max(...graded.map((a) => a.aiFeedback.overallBand)) : null;
-  const errs = snap.attempts.reduce((n, a) => n + errorsOf(a).length, 0);
+  const errs = groupErrors(snap.attempts).length; // same count as the Sổ lỗi tab
   const trend = graded.slice(0, 12).reverse();
   return (
     <div className="sph-summary">
@@ -192,6 +192,8 @@ function Summary({ snap }) {
 function AttemptsTab({ snap }) {
   const [filter, setFilter] = useState('all');
   const list = useMemo(() => snap.attempts.filter((a) => matchFilter(a, filter)), [snap.attempts, filter]);
+  // Over the loaded attempts (the pager below says when more are on the server)
+  const counts = useMemo(() => Object.fromEntries(FILTERS.map(([k]) => [k, snap.attempts.filter((a) => matchFilter(a, k)).length])), [snap.attempts]);
   const groups = useMemo(() => {
     const out = [];
     list.forEach((a) => {
@@ -205,7 +207,7 @@ function AttemptsTab({ snap }) {
     <>
       <div className="sph-filters" role="group" aria-label="Lọc bài đã làm">
         {FILTERS.map(([k, l]) => (
-          <button type="button" key={k} className={`sph-chip${filter === k ? ' active' : ''}`} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
+          <button type="button" key={k} className={`sph-chip${filter === k ? ' active' : ''}`} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l} ({counts[k]})</button>
         ))}
       </div>
       {!list.length && <div className="sph-empty-small">Không có bài nào khớp bộ lọc này.</div>}
@@ -235,33 +237,50 @@ function readKnown() {
   try { return new Set(JSON.parse(localStorage.getItem(KNOWN_KEY()) || '[]')); } catch { return new Set(); }
 }
 
+// The same mistake (same wrong → fix) counted once, with how often it came
+// back. The Sổ lỗi list, its tab count and the home page's "Sổ lỗi (N)" all
+// count these, so the numbers agree (they used to count every raw mistake).
+function groupErrors(attempts) {
+  const map = new Map();
+  attempts.forEach((a) => {
+    errorsOf(a).forEach((e) => {
+      const key = `${norm(e.wrong)}→${norm(e.fix)}`;
+      if (!norm(e.wrong)) return;
+      let it = map.get(key);
+      if (!it) { it = { key, ...e, count: 0, attempts: [], questions: new Set(), last: a.createdAt }; map.set(key, it); }
+      it.count += 1;
+      if (e.question) it.questions.add(e.question);
+      if (!it.attempts.includes(a)) it.attempts.push(a);
+      if (!it.note && e.note) it.note = e.note;
+      if (!it.questionId && e.questionId) it.questionId = e.questionId;
+      if (e.by === 'teacher') it.by = 'teacher';
+    });
+  });
+  return [...map.values()].sort((x, y) => y.count - x.count || new Date(y.last) - new Date(x.last));
+}
+
+// How many other questions the same mistake came up in
+const otherQs = (it) => Math.max(0, it.questions.size - 1);
+
+const KIND_TEST = {
+  all: () => true,
+  repeat: (it) => it.count >= 2,
+  error: (it) => it.kind === 'error',
+  unnatural: (it) => it.kind === 'unnatural',
+  teacher: (it) => it.by === 'teacher',
+};
+const KIND_LABEL = [['all', 'Tất cả'], ['repeat', 'Lặp lại'], ['error', 'Lỗi sai'], ['unnatural', 'Chưa tự nhiên'], ['teacher', 'Giáo viên chỉ ra']];
+
 function ErrorsTab({ snap }) {
   const [kind, setKind] = useState('all');
   const [q, setQ] = useState('');
   const [hideKnown, setHideKnown] = useState(true);
   const [known, setKnown] = useState(readKnown);
-  const items = useMemo(() => {
-    const map = new Map();
-    snap.attempts.forEach((a) => {
-      errorsOf(a).forEach((e) => {
-        const key = `${norm(e.wrong)}→${norm(e.fix)}`;
-        if (!norm(e.wrong)) return;
-        let it = map.get(key);
-        if (!it) { it = { key, ...e, count: 0, attempts: [], last: a.createdAt }; map.set(key, it); }
-        it.count += 1;
-        if (!it.attempts.includes(a)) it.attempts.push(a);
-        if (!it.note && e.note) it.note = e.note;
-        if (e.by === 'teacher') it.by = 'teacher';
-      });
-    });
-    return [...map.values()].sort((x, y) => y.count - x.count || new Date(y.last) - new Date(x.last));
-  }, [snap.attempts]);
-  const shown = items.filter((it) => {
-    if (kind === 'error' && it.kind !== 'error') return false;
-    if (kind === 'unnatural' && it.kind !== 'unnatural') return false;
-    if (kind === 'teacher' && it.by !== 'teacher') return false;
-    if (kind === 'repeat' && it.count < 2) return false;
-    if (hideKnown && known.has(it.key)) return false;
+  const items = useMemo(() => groupErrors(snap.attempts), [snap.attempts]);
+  // Chip counts = what each chip would list (known ones left out while hidden)
+  const visible = hideKnown ? items.filter((it) => !known.has(it.key)) : items;
+  const shown = visible.filter((it) => {
+    if (!KIND_TEST[kind](it)) return false;
     if (q.trim()) {
       const hay = `${it.wrong} ${it.fix} ${it.note} ${it.question}`;
       return window.SearchMatch ? window.SearchMatch.matches([hay], q) : hay.toLowerCase().includes(q.toLowerCase());
@@ -274,7 +293,6 @@ function ErrorsTab({ snap }) {
     setKnown(next);
     try { localStorage.setItem(KNOWN_KEY(), JSON.stringify([...next])); } catch { /* private mode */ }
   };
-  const repeats = items.filter((it) => it.count >= 2).length;
   const knownCount = items.filter((it) => known.has(it.key)).length;
   return (
     <>
@@ -283,8 +301,8 @@ function ErrorsTab({ snap }) {
         Đọc to câu đã sửa vài lần, rồi bấm <b>Đã nhớ</b> để cất khỏi danh sách.
       </p>
       <div className="sph-filters" role="group" aria-label="Lọc lỗi">
-        {[['all', `Tất cả (${items.length})`], ['repeat', `Lặp lại (${repeats})`], ['error', 'Lỗi sai'], ['unnatural', 'Chưa tự nhiên'], ['teacher', 'Giáo viên chỉ ra']].map(([k, l]) => (
-          <button type="button" key={k} className={`sph-chip${kind === k ? ' active' : ''}`} aria-pressed={kind === k} onClick={() => setKind(k)}>{l}</button>
+        {KIND_LABEL.map(([k, l]) => (
+          <button type="button" key={k} className={`sph-chip${kind === k ? ' active' : ''}`} aria-pressed={kind === k} onClick={() => setKind(k)}>{l} ({visible.filter(KIND_TEST[k]).length})</button>
         ))}
       </div>
       <div className="sph-errtools">
@@ -292,7 +310,9 @@ function ErrorsTab({ snap }) {
         <label className="sph-check"><input type="checkbox" checked={hideKnown} onChange={(e) => setHideKnown(e.target.checked)} /> Ẩn lỗi đã nhớ ({knownCount})</label>
       </div>
       {!items.length && <div className="sph-empty-small">Chưa có lỗi nào được ghi nhận — luyện thêm vài câu để AI chỉ ra chỗ cần sửa nhé.</div>}
-      {items.length > 0 && !shown.length && <div className="sph-empty-small">Không có lỗi nào khớp bộ lọc này.</div>}
+      {items.length > 0 && !visible.length && !q.trim() && <div className="sph-empty-small">🎉 Bạn đã nhớ hết các lỗi trong sổ. Bỏ tick “Ẩn lỗi đã nhớ” để ôn lại.</div>}
+      {visible.length > 0 && !shown.length && <div className="sph-empty-small">Không có lỗi nào khớp bộ lọc này.</div>}
+      {items.length > 0 && !visible.length && q.trim() && <div className="sph-empty-small">Không có lỗi nào khớp bộ lọc này.</div>}
       <div className="sph-errlist">
         {shown.map((it) => {
           const isKnown = known.has(it.key);
@@ -309,7 +329,7 @@ function ErrorsTab({ snap }) {
                   {it.count >= 2 && <span className="sph-tag sph-tag--repeat">Gặp {it.count} lần</span>}
                   <span className={`sph-tag ${it.kind === 'unnatural' ? 'sph-tag--soft' : 'sph-tag--err'}`}>{it.kind === 'unnatural' ? 'Chưa tự nhiên' : 'Lỗi sai'}</span>
                   {it.by === 'teacher' && <span className="sph-tag sph-tag--gv">💬 GV</span>}
-                  {it.question && <span className="sph-err-q" title={it.question}>Câu: {it.question}</span>}
+                  {it.question && <span className="sph-err-q" title={it.question}>Câu: {it.question}{otherQs(it) > 0 ? ` (+${otherQs(it)} câu khác)` : ''}</span>}
                 </div>
               </div>
               <div className="sph-err-actions">
@@ -359,7 +379,7 @@ export function HistoryScreen() {
   useEffect(() => onHistoryView(setView), []);
   useEffect(() => { writeView(view); }, [view]);
   useRefreshWhileGrading(snap);
-  const errCount = useMemo(() => snap.attempts.reduce((n, a) => n + errorsOf(a).length, 0), [snap.attempts]);
+  const errCount = useMemo(() => groupErrors(snap.attempts).length, [snap.attempts]);
   const first = snap.status === 'loading' && !snap.attempts.length;
   return (
     <>
@@ -415,9 +435,9 @@ export function RecentHistory() {
   const snap = useHistory();
   useEffect(() => { historyStore.load(); }, []);
   useRefreshWhileGrading(snap);
+  const errs = useMemo(() => groupErrors(snap.attempts).length, [snap.attempts]);
   if (snap.status !== 'loading' && !snap.attempts.length) return null;
   const recent = snap.attempts.slice(0, 5);
-  const errs = snap.attempts.reduce((n, a) => n + errorsOf(a).length, 0);
   return (
     <section className="sph-recent" aria-labelledby="sph-recent-title">
       <div className="sph-recent-head">

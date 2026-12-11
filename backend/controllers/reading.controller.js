@@ -96,7 +96,7 @@ exports.getHistory = guard(null, async (req, res) => {
 exports.getCombinedHistory = guard('[Reading combined history]', async (req, res) => {
   const limit = Math.min(Math.max(parseInt(req.query.limit) || 50, 1), 200);
   const { items, total } = await attemptHistoryService.getReadingHistory(req.user._id, limit);
-  res.json({ success: true, items, total, hasMore: items.length < total });
+  res.json({ success: true, items, total, hasMore: items.length < total && limit < 200 }); // 200 = the cap above: past it "Tải thêm" would fetch the same rows
 });
 
 exports.listPracticePassages = guard(null, async (req, res) => {

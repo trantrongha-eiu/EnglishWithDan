@@ -1445,6 +1445,8 @@
   // "Luyện tập" (drills / practice tools), "Ngữ pháp" (grammar & sentences).
   // "Chiến lược luyện đề" is a Reading + Listening guide, so it sits under
   // both of those (it used to be misfiled under Vocab).
+  // "Lịch sử làm bài" (2026-12-11) closes each skill's top group: R/L/W open
+  // the page's own history modal (?history=1), Speaking its History tab.
   var LINKS = [
     { href: 'app/reading',           icon: 'fa-book-open',   label: 'Reading', premium: true,
       children: [
@@ -1452,6 +1454,7 @@
         { href: 'app/reading?mode=single', icon: 'fa-book-open',  label: 'Bài lẻ' },
         { href: 'app/reading?mode=tips',   icon: 'fa-lightbulb',  label: 'Reading Tips' },
         { href: 'app/reading-listening-strategy', icon: 'fa-chess-knight', label: 'Chiến lược luyện đề' },
+        { href: 'app/reading?history=1',   icon: 'fa-history',    label: 'Lịch sử làm bài' },
         { divider: true, label: 'Khóa học' },
         { href: 'app/mindset-0',            icon: 'fa-seedling',   label: 'Mindset Foundation' },
         { href: 'app/mindset-1',            icon: 'fa-leaf',       label: 'Mindset Level 1' },
@@ -1464,6 +1467,7 @@
         { href: 'app/listening?mode=single', icon: 'fa-music',      label: 'Bài lẻ' },
         { href: 'app/listening?mode=tips',   icon: 'fa-lightbulb',  label: 'Listening Tips' },
         { href: 'app/reading-listening-strategy', icon: 'fa-chess-knight', label: 'Chiến lược luyện đề' },
+        { href: 'app/listening?history=1',   icon: 'fa-history',    label: 'Lịch sử làm bài' },
         { divider: true, label: 'Khóa học' },
         { href: 'app/mindset-0',            icon: 'fa-seedling',   label: 'Mindset Foundation' },
         { href: 'app/mindset-1',            icon: 'fa-leaf',       label: 'Mindset Level 1' },
@@ -1481,6 +1485,7 @@
         { href: 'app/writing?taskType=1',  icon: 'fa-chart-bar', label: 'Task 1', badgeId: 'navWritingTask1Badge' },
         { href: 'app/writing?taskType=2',  icon: 'fa-edit',      label: 'Task 2', badgeId: 'navWritingTask2Badge' },
         { href: 'app/writing?view=writing-tips', icon: 'fa-lightbulb', label: 'Writing Tips' },
+        { href: 'app/writing?history=1',   icon: 'fa-history',   label: 'Lịch sử làm bài' },
         { divider: true, label: 'Khóa học' },
         { href: 'app/writing-task1',         icon: 'fa-chart-line', label: 'Task 1 Writing' },
         { href: 'app/writing-task2-course',  icon: 'fa-edit',       label: 'Task 2 Writing' },
@@ -1498,6 +1503,7 @@
         { href: 'app/speaking',                     icon: 'fa-microphone', label: 'Speaking forecast' },
         { href: 'app/speaking?tab=materials',       icon: 'fa-book-open',  label: 'Tài liệu' },
         { href: 'app/speaking?tab=speaking-tips',   icon: 'fa-lightbulb',  label: 'Speaking Tips' },
+        { href: 'app/speaking?tab=history',         icon: 'fa-history',    label: 'Lịch sử làm bài' },
         { divider: true, label: 'Khóa học' },
         { href: 'app/speaking-course',              icon: 'fa-graduation-cap', label: 'Khóa học Speaking' },
         { divider: true, label: 'Luyện tập' },
@@ -1602,7 +1608,7 @@
       // app/writing (Full đề) sits beside app/writing?taskType=1 …: like a
       // static child without a query, it is active only on the bare page.
       if (target === '/writing') return route === target && !/[?&](taskType|view)=/.test(location.search);
-      if (target === '/speaking') return route === target && !/[?&]tab=(materials|speaking-tips)(&|$)/.test(location.search);
+      if (target === '/speaking') return route === target && !/[?&]tab=(materials|speaking-tips|history)(&|$)/.test(location.search);
       if (target !== '/dashboard') return route === target;
       return /^\/dashboard(\/|$)/.test(route) && !/^\/dashboard\/(paraphrase|topics)$/.test(route);
     }
@@ -2049,7 +2055,7 @@
   if (!document.getElementById('ews-i18n-js')) {
     var i18nScript = document.createElement('script');
     i18nScript.id = 'ews-i18n-js';
-    i18nScript.src = '/js/shared/i18n.js?v=d5bbf54a63';
+    i18nScript.src = '/js/shared/i18n.js?v=a3fb5cac6b';
     document.body.appendChild(i18nScript);
   }
 

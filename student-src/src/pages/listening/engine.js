@@ -612,6 +612,9 @@ async function init() {
         hReplace({ screen: 'list', mode: 'full' }, '', '?mode=full');
         setListeningMode('full', false);
         showScreen('list');
+        // ?history=1 — the menu's "Lịch sử" item: the list with the "Lịch
+        // sử làm bài" modal open on top (address back to ?mode=full).
+        if (params.get('history') === '1' && !testIdParam) showHistoryModal();
         // ?testId= (shareable link to one test, homework): open its "Chọn
         // chế độ" popup — or, reloading a running exam's URL, point at its
         // "Tiếp tục" banner instead (starting a new attempt here would
@@ -3530,7 +3533,7 @@ async function loadListeningHistoryPage() {
             onMore: _loadMoreListeningHistory,
         });
     } catch (err) {
-        window.AttemptHistory.loading(root, 'Không tải được lịch sử: ' + err.message);
+        window.AttemptHistory.error(root, 'Không tải được lịch sử: ' + err.message, loadListeningHistoryPage);
     }
 }
 

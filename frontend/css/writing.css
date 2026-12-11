@@ -392,6 +392,30 @@ body {
 .history-table td { color: #555; }
 .history-table tr:last-child td { border-bottom: none; }
 .history-table tr:hover td { background: #fafafa; }
+/* Phones: the Writing history rows become cards (name, a grid of numbers,
+   the buttons) instead of an 8-column table cut off at the screen edge. */
+@media (max-width: 600px) {
+  #history-content .history-table,
+  #history-content .history-table tbody,
+  #history-content .history-table tr,
+  #history-content .history-table td { display: block; width: auto; }
+  #history-content .history-table { border: 0; background: none; min-width: 0 !important; }
+  #history-content .history-table thead { display: none; }
+  #history-content .history-table tr {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px;
+    border: 1px solid var(--border, #e5e7eb); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    background: var(--surface, #fff);
+  }
+  #history-content .history-table td { padding: 0; border: 0; text-align: left !important; }
+  #history-content .history-table tr:hover td { background: none; }
+  #history-content .history-table td[data-l]::before {
+    content: attr(data-l); display: block; font-size: 10.5px; font-weight: 600;
+    color: var(--text3, #6b7280); text-transform: uppercase; letter-spacing: .02em; margin-bottom: 2px;
+  }
+  #history-content .history-table td.wh-name { grid-column: 1 / -1; font-weight: 600; color: var(--text, #111827); }
+  #history-content .history-table td.wh-act { grid-column: 1 / -1; display: flex; gap: 8px; }
+  #history-content .history-table td.wh-act .btn-view-attempt { flex: 1; margin-left: 0 !important; padding: 8px; }
+}
 
 .badge-wc {
   display: inline-block;
@@ -430,6 +454,8 @@ body {
 }
 .btn-hist-filter:hover { border-color: #9ca3af; color: var(--text2, #333333); }
 .btn-hist-filter.active { background: #3d8bff; border-color: #3d8bff; color: #fff; }
+.btn-hist-filter .hf-n { opacity: .7; font-weight: 500; margin-left: 2px; }
+.btn-hist-filter .hf-n:empty { display: none; }
 
 /* ══════════════════════════════════════════════
    REVIEW MODAL  (xem lại bài làm)
@@ -1792,7 +1818,8 @@ s.fb-sent-wrong { text-decoration-color: #ef4444; text-decoration-thickness: 2px
   /* Single-column practice task pick list */
   #practice-task-items > div { grid-template-columns: 1fr !important; }
 
-  /* History table: enable horizontal scroll */
+  /* History table: enable horizontal scroll (≤600px the Writing history
+     rows are cards instead — see the 600px block near .history-table) */
   #history-content        { overflow-x: auto; }
   .history-table          { min-width: 480px; }
 

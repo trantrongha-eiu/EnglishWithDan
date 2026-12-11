@@ -570,6 +570,10 @@ async function init() {
     setReadingMode('tips', false);
   } else {
     hReplace({ screen: 'list', mode: 'full' }, '', '?mode=full');
+    // ?history=1 — the menu's "Lịch sử" item: the list with the "Lịch sử
+    // làm bài" modal open on top (the address goes back to ?mode=full, so a
+    // reload doesn't reopen it).
+    if (params.get('history') === '1') showHistoryModal();
   }
 }
 
@@ -3973,8 +3977,7 @@ async function loadHistoryModalPage() {
       onMore: _loadMoreReadingHistory,
     });
   } catch {
-    window.AttemptHistory.loading(root, 'Không tải được lịch sử, thử lại sau.');
-    showVocabToast('Lỗi tải lịch sử');
+    window.AttemptHistory.error(root, 'Không tải được lịch sử, thử lại sau.', loadHistoryModalPage);
   }
 }
 

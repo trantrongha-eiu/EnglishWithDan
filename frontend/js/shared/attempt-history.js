@@ -44,7 +44,21 @@
       '.ah-empty{text-align:center;padding:22px 8px;color:var(--text3,#9ca3af)}' +
       '.ah-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--text3,#6b7280)}' +
       '.ah-footer button{padding:6px 14px;border-radius:8px;border:1px solid var(--border,#e5e7eb);background:var(--surface,#fff);color:var(--text,#111827);font-family:inherit;cursor:pointer}' +
-      '.ah-table-wrap{overflow-x:auto}';
+      '.ah-table-wrap{overflow-x:auto}' +
+      // Phones: each attempt is a card (name on top, numbers in a grid,
+      // button below) instead of an 8-column table cut off at the edge.
+      '@media (max-width:600px){' +
+        '.ah-table-wrap{overflow:visible}' +
+        '.ah-table-wrap table,.ah-table-wrap tbody,.ah-table-wrap tr,.ah-table-wrap td{display:block;width:auto}' +
+        '.ah-table-wrap thead{display:none}' +
+        '.ah-table-wrap tr{border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px}' +
+        '.ah-table-wrap td{padding:0!important;border:0!important;background:none!important;font-size:13px}' +
+        '.ah-table-wrap td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:600;color:var(--text3,#6b7280);text-transform:uppercase;letter-spacing:.02em}' +
+        '.ah-table-wrap td.ah-td-name,.ah-table-wrap td.ah-td-act{grid-column:1/-1}' +
+        '.ah-table-wrap td.ah-td-act .ah-btn{width:100%;padding:8px}' +
+        '.ah-name{min-width:0;max-width:none}' +
+        '.ah-row-pending{border-color:#f59e0b!important;background:rgba(245,158,11,.06)}' +
+      '}';
     document.head.appendChild(s);
   }
 
@@ -90,20 +104,20 @@
     var result;
     if (r.status === 'disqualified') result = '<span class="ah-rv void">Bị huỷ</span>';
     else if (r.kind === 'full') result = '<strong>' + (r.bandScore != null ? Number(r.bandScore).toFixed(1) : '–') + '</strong>';
-    else result = (r.totalQuestions ? Math.round(r.correctCount / r.totalQuestions * 100) : 0) + '%';
+    else result = r.totalQuestions ? Math.round((r.correctCount || 0) / r.totalQuestions * 100) + '%' : '–';
     return '<tr class="' + (pending ? 'ah-row-pending' : '') + '">' +
-      '<td><div class="ah-name">' +
+      '<td class="ah-td-name"><div class="ah-name">' +
         '<div class="ah-name-top"><span class="ah-tag ' + tagCls + '">' + _esc(r.tag) + '</span>' +
           '<span class="ah-title">' + _esc(r.title) + '</span>' + _reviewBadge(r) + '</div>' +
         (r.detail ? '<div class="ah-detail">' + _esc(r.detail) + '</div>' : '') +
       '</div></td>' +
-      '<td>' + _date(r.date) + '</td>' +
-      '<td>' + _dur(r.duration) + '</td>' +
-      '<td class="ah-c">' + (r.correctCount != null ? r.correctCount : '–') + '/' + (r.totalQuestions || '–') + '</td>' +
-      '<td>' + (r.wrongCount != null ? r.wrongCount : '–') + '</td>' +
-      '<td>' + (r.skippedCount != null ? r.skippedCount : '–') + '</td>' +
-      '<td>' + result + '</td>' +
-      '<td><button class="ah-btn' + (pending ? ' review' : '') + '" data-ah-idx="' + i + '">' + (pending ? 'Review' : 'Xem lại') + '</button></td>' +
+      '<td data-l="Ngày nộp">' + _date(r.date) + '</td>' +
+      '<td data-l="Thời gian">' + _dur(r.duration) + '</td>' +
+      '<td class="ah-c" data-l="Đúng">' + (r.correctCount != null ? r.correctCount : '–') + '/' + (r.totalQuestions || '–') + '</td>' +
+      '<td data-l="Sai">' + (r.wrongCount != null ? r.wrongCount : '–') + '</td>' +
+      '<td data-l="Bỏ qua">' + (r.skippedCount != null ? r.skippedCount : '–') + '</td>' +
+      '<td data-l="Kết quả">' + result + '</td>' +
+      '<td class="ah-td-act"><button class="ah-btn' + (pending ? ' review' : '') + '" data-ah-idx="' + i + '">' + (pending ? 'Review' : 'Xem lại') + '</button></td>' +
     '</tr>';
   }
 
@@ -122,14 +136,15 @@
         x.label + '<span class="ah-n">' + n + '</span></button>';
     }).join('') + '</div>';
 
-    var body = shown.length
-      ? shown.map(function (r) { return _row(r, items.indexOf(r)); }).join('')
-      : '<tr><td colspan="8" class="ah-empty">' + (items.length ? 'Không có bài nào trong mục này.' : 'Chưa có lịch sử làm bài.') + '</td></tr>';
+    // Nothing to list: the message on its own (inside the wide table it was
+    // cut off on a phone)
+    var empty = shown.length ? '' : '<div class="ah-empty">' + (items.length ? 'Không có bài nào trong mục này.' : 'Chưa có lịch sử làm bài.') + '</div>';
+    var body = shown.map(function (r) { return _row(r, items.indexOf(r)); }).join('');
 
-    root.innerHTML = chips +
+    root.innerHTML = chips + (empty ||
       '<div class="ah-table-wrap"><table class="history-table"><thead><tr>' +
         '<th>Tên bài</th><th>Ngày nộp</th><th>Thời gian</th><th>Đúng</th><th>Sai</th><th>Bỏ qua</th><th>Kết quả</th><th></th>' +
-      '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+      '</tr></thead><tbody>' + body + '</tbody></table></div>') +
       (items.length
         ? '<div class="ah-footer"><span>Đang hiển thị ' + items.length + '/' + (data.total || items.length) + ' lần làm bài</span>' +
           (data.hasMore && opts.onMore ? '<button data-ah-more="1">Tải thêm</button>' : '') + '</div>'
@@ -157,5 +172,17 @@
     root.innerHTML = '<div class="ah-empty">' + _esc(text || 'Đang tải...') + '</div>';
   }
 
-  window.AttemptHistory = { render: render, loading: loading };
+  // A failed load: the message + "Thử lại" (it used to be text only, so the
+  // student had to close and reopen the modal).
+  function error(root, text, onRetry) {
+    if (!root) return;
+    _injectStyles();
+    root.innerHTML = '<div class="ah-empty">' + _esc(text || 'Không tải được lịch sử, thử lại sau.') +
+      (onRetry ? '<div style="margin-top:10px"><button class="ah-btn" data-ah-retry="1"><i class="fas fa-rotate-right"></i> Thử lại</button></div>' : '') +
+      '</div>';
+    var b = root.querySelector('[data-ah-retry]');
+    if (b) b.addEventListener('click', function () { loading(root); onRetry(); });
+  }
+
+  window.AttemptHistory = { render: render, loading: loading, error: error };
 })();

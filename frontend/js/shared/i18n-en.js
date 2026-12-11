@@ -689,6 +689,7 @@
     'Chiến lược': 'Strategy',
     'chiến lược làm từng dạng câu hỏi, có bài tập đi kèm.': 'strategies for each question type, with exercises.',
     'Chiến lược luyện đề': 'Practice strategy',
+    'Lịch sử làm bài': 'Test history',
     'chiến lược nghe theo từng dạng câu hỏi.': 'listening strategies for each question type.',
     'Chiến lược Part 1, 2, 3 và cách phát triển câu trả lời theo từng band điểm': 'Part 1, 2, 3 strategies and how to develop your answers for each band',
     'Chiến lược từng dạng bài': 'Strategy for each question type',

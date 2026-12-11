@@ -324,6 +324,12 @@ function _initRoute() {
   }
 
   checkRestoreBanner();
+
+  // ?history=1 — the menu's "Lịch sử" item: the key screen with the
+  // "Lịch sử làm bài Writing" modal open on top. The param stays while the
+  // modal is open (a reload — or a second mount of the page — opens it
+  // again) and goes when it closes (closeHistoryModal).
+  if (params.get('history') === '1') openHistoryModal();
 }
 
 // Back/Forward between the engine's own entries (and onto an entry the
@@ -1005,13 +1011,19 @@ function _renderHistory() {
     ? _allAttempts
     : _allAttempts.filter(a => (a.submissionType || 'exam') === _historyFilter);
 
+  // Count on each filter button (same as the Reading / Listening history)
+  const counts = { all: _allAttempts.length, exam: 0, practice: 0 };
+  _allAttempts.forEach(a => { counts[(a.submissionType || 'exam') === 'practice' ? 'practice' : 'exam'] += 1; });
+  document.querySelectorAll('[data-hf-n]').forEach(el => { el.textContent = counts[el.dataset.hfN] ?? ''; });
+
   if (!filtered.length) {
-    container.innerHTML = '<p style="color:#6b7280;font-size:14px;text-align:center;padding:40px">Chưa có bài nộp nào.</p>';
+    container.innerHTML = `<p style="color:#6b7280;font-size:14px;text-align:center;padding:40px">${_allAttempts.length ? 'Không có bài nào trong mục này.' : 'Chưa có bài nộp nào.'}</p>`;
     return;
   }
 
   const rows = filtered.map(a => {
-    const date = new Date(a.submittedAt).toLocaleString('vi-VN');
+    const _when = a.submittedAt || a.createdAt;
+    const date = _when ? new Date(_when).toLocaleString('vi-VN') : '–';
     const isPractice = a.submissionType === 'practice';
     const timeStr = (!isPractice && (a.timeTaken || 0) > 0)
       ? `${String(Math.floor(a.timeTaken / 60)).padStart(2,'0')}:${String(a.timeTaken % 60).padStart(2,'0')}`
@@ -1044,14 +1056,14 @@ function _renderHistory() {
     }
     return `
       <tr>
-        <td>${typeBadge}${escHtml(a.examName || '–')}${_unreadTag(a)}</td>
-        <td>${t1badge}</td>
-        <td>${t2badge}</td>
-        <td>${scoreBadge}</td>
-        <td style="text-align:center">${rwCell}</td>
-        <td style="font-size:12px;color:#6b7280">${date}</td>
-        <td style="font-size:12px;color:#6b7280;text-align:center">${timeStr}</td>
-        <td>
+        <td class="wh-name">${typeBadge}${escHtml(a.examName || '–')}${_unreadTag(a)}</td>
+        <td data-l="Task 1">${t1badge}</td>
+        <td data-l="Task 2">${t2badge}</td>
+        <td data-l="Band">${scoreBadge}</td>
+        <td data-l="Viết lại" style="text-align:center">${rwCell}</td>
+        <td data-l="Ngày nộp" style="font-size:12px;color:#6b7280">${date}</td>
+        <td data-l="TG" style="font-size:12px;color:#6b7280;text-align:center">${timeStr}</td>
+        <td class="wh-act">
           <button class="btn-view-attempt" onclick="viewAttempt('${a._id}')"><i class="fas fa-eye"></i> Xem</button>
           <button class="btn-view-attempt" onclick="downloadAttemptById('${a._id}')" style="margin-left:4px"><i class="fas fa-download"></i> Tải</button>
         </td>
@@ -1100,7 +1112,8 @@ async function loadHistory() {
     _allAttempts = data.attempts || [];
     _renderHistory();
   } catch (e) {
-    container.innerHTML = `<p style="color:#e53935;font-size:14px;text-align:center;padding:40px">${e.message}</p>`;
+    container.innerHTML = `<div style="text-align:center;padding:40px"><p style="color:#e53935;font-size:14px;margin-bottom:12px">${escHtml(e.message || 'Lỗi tải lịch sử')}</p>`
+      + '<button class="btn-secondary" onclick="loadHistory()"><i class="fas fa-rotate-right"></i> Thử lại</button></div>';
   }
 }
 
@@ -2452,6 +2465,7 @@ function openHistoryModal() {
 
 function closeHistoryModal() {
   document.getElementById('wr-history-modal').classList.remove('open');
+  if (new URLSearchParams(location.search).get('history') === '1') hReplace({ screen: 'key' }, '', PAGE);
 }
 
 // Keyboard shortcuts
@@ -2462,7 +2476,10 @@ function _onKeydown(e) {
                    'review-modal-overlay', 'rewrite-modal-overlay', 'practice-exit-modal', 'practice-submit-modal'];
   for (const id of overlay) {
     const el = document.getElementById(id);
-    if (el && el.classList.contains('open')) { el.classList.remove('open'); break; }
+    if (el && el.classList.contains('open')) {
+      if (id === 'wr-history-modal') closeHistoryModal(); else el.classList.remove('open');
+      break;
+    }
   }
 }
 
@@ -4241,7 +4258,7 @@ let _restoreGlobals = null;
 // exactly as on the old page.
 const INLINE_HANDLERS = {
   closeReviewModal, copySampleImage, copySampleSection, discardPracticeAutoSave, downloadAttemptById,
-  filterByEssayType, goToTaskPage, openRewrite, openSamplePdf, pickPracticeTemplate,
+  filterByEssayType, goToTaskPage, loadHistory, openRewrite, openSamplePdf, pickPracticeTemplate,
   restorePracticeWrite, savePracticeVocab, setPracticeTemplateLevel, setSampleFilter,
   speakPracticeVocab, startPracticeTask, toggleAnalysisPanel, togglePracticeTemplate,
   togglePracticeTemplateVi, togglePracticeVocabMore, toggleRewriteSample, viewAttempt,

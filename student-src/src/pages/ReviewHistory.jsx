@@ -95,7 +95,7 @@ function MockCard({ a }) {
   if (a.status === 'in-progress') links.push(['/app/mock-test', 'Tiếp tục thi thử']);
   if (steps.listening?.attemptId) links.push([`/app/listening?review=${steps.listening.attemptId}`, 'Xem lại Listening']);
   if (steps.reading?.attemptId) links.push([`/app/reading?review=${steps.reading.attemptId}`, 'Xem lại Reading']);
-  links.push(['/app/speaking?tab=history', 'Lịch sử Speaking'], ['/app/writing', 'Lịch sử Writing']);
+  links.push(['/app/speaking?tab=history', 'Lịch sử Speaking'], ['/app/writing?history=1', 'Lịch sử Writing']);
   return (
     <div className="card rh-item">
       <div className="card-body">

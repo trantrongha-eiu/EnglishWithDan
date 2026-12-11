@@ -254,9 +254,9 @@ function Screens() {
           <div className="review-modal-header">
             <h3><i className="fas fa-history" /> Lịch sử làm bài Writing</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <button className="btn-hist-filter active" id="hf-all" onClick={(e) => E.setHistoryFilter('all', e.currentTarget)}>Tất cả</button>
-              <button className="btn-hist-filter" id="hf-exam" onClick={(e) => E.setHistoryFilter('exam', e.currentTarget)}><i className="fas fa-trophy" /> Thi</button>
-              <button className="btn-hist-filter" id="hf-practice" onClick={(e) => E.setHistoryFilter('practice', e.currentTarget)}><i className="fas fa-pencil-alt" /> Luyện</button>
+              <button className="btn-hist-filter active" id="hf-all" onClick={(e) => E.setHistoryFilter('all', e.currentTarget)}>Tất cả <span className="hf-n" data-hf-n="all" /></button>
+              <button className="btn-hist-filter" id="hf-exam" onClick={(e) => E.setHistoryFilter('exam', e.currentTarget)}><i className="fas fa-trophy" /> Thi <span className="hf-n" data-hf-n="exam" /></button>
+              <button className="btn-hist-filter" id="hf-practice" onClick={(e) => E.setHistoryFilter('practice', e.currentTarget)}><i className="fas fa-pencil-alt" /> Luyện <span className="hf-n" data-hf-n="practice" /></button>
               <button className="review-modal-close" aria-label="Đóng" onClick={() => E.closeHistoryModal()}><i className="fas fa-times" /></button>
             </div>
           </div>
