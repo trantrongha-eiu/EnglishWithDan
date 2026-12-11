@@ -35,14 +35,14 @@ const wrap = (fn) => async (req, res) => {
 const FIELDS = {
   gateEnabled: (v) => v === true || v === false ? v : undefined,
   newPerSession: (v) => (Number.isFinite(+v) ? Math.min(50, Math.max(5, Math.round(+v))) : undefined),
-  sessionsPerDay: (v) => (Number.isFinite(+v) ? Math.min(3, Math.max(1, Math.round(+v))) : undefined),
-  minGapHours: (v) => (Number.isFinite(+v) ? Math.min(12, Math.max(0, Math.round(+v * 2) / 2)) : undefined),
+  // fixed opening time of each session (VN "HH:MM", 1–3, ascending)
+  sessionTimes: (v) => (Array.isArray(v) ? svc.cleanTimes(v) : undefined),
   maxReviewPerSession: (v) => (Number.isFinite(+v) ? Math.min(100, Math.max(0, Math.round(+v))) : undefined),
 };
 
 const pick = (d) => ({
-  gateEnabled: d.gateEnabled !== false, newPerSession: d.newPerSession, sessionsPerDay: d.sessionsPerDay,
-  minGapHours: d.minGapHours, maxReviewPerSession: d.maxReviewPerSession,
+  gateEnabled: d.gateEnabled !== false, newPerSession: d.newPerSession,
+  sessionTimes: svc.cleanTimes(d.sessionTimes), maxReviewPerSession: d.maxReviewPerSession,
 });
 
 router.get('/vocab-daily/settings', auth, teacherOnly, wrap(async () => ({ settings: pick(await VocabDailySettings.getSingleton()) })));
@@ -53,6 +53,7 @@ router.put('/vocab-daily/settings', auth, adminOnly, wrap(async (req) => {
     const v = clean((req.body || {})[k]);
     if (v !== undefined) doc[k] = v;
   }
+  doc.sessionsPerDay = svc.cleanTimes(doc.sessionTimes).length;
   await doc.save();
   VocabDailySettings.clearCache();
   return { settings: pick(doc) };

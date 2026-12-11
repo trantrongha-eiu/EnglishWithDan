@@ -5,9 +5,11 @@ const mongoose = require('mongoose');
 //   gateEnabled      lock Reading/Listening/Writing/Speaking/Mock Test for
 //                    class students until today's vocab session is done
 //   newPerSession    new words per session (30–50)
-//   sessionsPerDay   sessions a day needs (2)
-//   minGapHours      wait after session 1 before session 2 is due; the lock
-//                    comes back then until session 2 is done
+//   sessionTimes     fixed opening time (VN, "HH:MM") of each session of the
+//                    day — one entry per session, 1–3 (default 04:00 + 12:30;
+//                    user 2026-12-11). Session N is due from its time on; the
+//                    lock comes back then until it is done.
+//   sessionsPerDay   kept = sessionTimes.length (older readers)
 //   maxReviewPerSession  cap on golden-time reviews (due words) per session,
 //                    on top of last session's mistakes
 const VocabDailySettingsSchema = new mongoose.Schema({
@@ -15,7 +17,7 @@ const VocabDailySettingsSchema = new mongoose.Schema({
   gateEnabled:    { type: Boolean, default: true },
   newPerSession:  { type: Number, default: 30, min: 5, max: 50 },
   sessionsPerDay: { type: Number, default: 2, min: 1, max: 3 },
-  minGapHours:    { type: Number, default: 4, min: 0, max: 12 },
+  sessionTimes:   { type: [String], default: () => ['04:00', '12:30'] },
   maxReviewPerSession: { type: Number, default: 40, min: 0, max: 100 },
 }, { timestamps: true });
 

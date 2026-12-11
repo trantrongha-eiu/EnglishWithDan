@@ -5,7 +5,8 @@
 //
 // Every day a student does `sessionsPerDay` (2) sessions of the book their
 // class assigned (ClassGroup.vocabLevelKey; without one: the book their
-// target band suggests, self-study only), at least `minGapHours` (4) apart.
+// target band suggests, self-study only); each opens at a fixed VN time
+// (`sessionTimes`, default 04:00 and 12:30).
 // One session:
 //   ① review   — every word missed in the last session (carried until
 //                answered right in a later one) + golden-time words due now
@@ -20,8 +21,8 @@
 // Gate (middleware/requireDailyVocab.js): for students of a running class
 // (active, endDate not passed) that assigned a book,
 // Reading / Listening / Writing / Speaking / Mock Test refuse to START new
-// work until session 1 of today is done; `minGapHours` after it the lock
-// comes back until session 2 is done. Anything already under way (a running
+// work while a session is owed: from 04:00 until session 1 is done, and from
+// 12:30 until session 2 is done (a student who starts late owes both). Anything already under way (a running
 // mock test, submitting an answer) is never blocked.
 
 const mongoose = require('mongoose');
@@ -51,13 +52,25 @@ const vnDayStart = (t = Date.now()) => Math.floor((t + VN_OFFSET) / 864e5) * 864
 const idStr = (x) => String(x);
 
 // ── Settings ──
+const DEFAULT_TIMES = ['04:00', '12:30'];
+const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
+// "HH:MM" list → valid, ascending, 1–3 entries (else the defaults)
+function cleanTimes(v) {
+  const t = [...new Set((Array.isArray(v) ? v : []).map((x) => String(x || '').trim()).filter((x) => HHMM.test(x)))].sort().slice(0, 3);
+  return t.length ? t : [...DEFAULT_TIMES];
+}
+const minutesOf = (hhmm) => { const m = HHMM.exec(hhmm); return m ? +m[1] * 60 + +m[2] : 0; };
+// when session `n` (1-based) of the VN day containing `now` opens
+const sessionOpensAt = (settings, n, now = Date.now()) => vnDayStart(now) + minutesOf(settings.sessionTimes[n - 1]) * 60e3;
+
 async function getSettings() {
   const s = await VocabDailySettings.getCached();
+  const sessionTimes = cleanTimes(s.sessionTimes);
   return {
     gateEnabled: s.gateEnabled !== false,
     newPerSession: s.newPerSession || 30,
-    sessionsPerDay: s.sessionsPerDay || 2,
-    minGapHours: s.minGapHours ?? 4,
+    sessionTimes,
+    sessionsPerDay: sessionTimes.length,
     maxReviewPerSession: s.maxReviewPerSession ?? 40,
   };
 }
@@ -111,11 +124,12 @@ async function dailyState(user, settings, now = Date.now()) {
   let available = true;
   let nextSessionAt = null;
   if (completed >= need) available = false;
-  else if (completed > 0) {
-    const dueAt = new Date(done[completed - 1].completedAt).getTime() + settings.minGapHours * HOUR;
-    if (now < dueAt) { available = false; nextSessionAt = new Date(dueAt); }
+  else {
+    // fixed opening times (VN): session N is due from sessionTimes[N-1] on
+    const opensAt = sessionOpensAt(settings, completed + 1, now);
+    if (now < opensAt) { available = false; nextSessionAt = new Date(opensAt); }
   }
-  // locked: a session is owed right now (session 1, or session 2 once due)
+  // locked: a session is owed right now (its opening time has passed)
   const owed = completed < need && available;
   return {
     key, studyDate, required, completed, need, available, nextSessionAt,
@@ -715,7 +729,7 @@ async function status(user, now = Date.now()) {
     .sort({ createdAt: -1 }).limit(20).lean();
   const last = history.find((h) => h.levelKey === state.key && h.status !== 'active');
   return {
-    settings: { newPerSession: settings.newPerSession, sessionsPerDay: settings.sessionsPerDay, minGapHours: settings.minGapHours, gateEnabled: settings.gateEnabled },
+    settings: { newPerSession: settings.newPerSession, sessionsPerDay: settings.sessionsPerDay, sessionTimes: settings.sessionTimes, gateEnabled: settings.gateEnabled },
     assigned: { key: state.key, ...(levelBookDef(state.key) || {}), targetBand: user.targetBand || null, fromClass: state.fromClass, className: state.className },
     today: {
       studyDate: state.studyDate, required: state.required, locked: state.locked,
@@ -762,5 +776,5 @@ async function wordHistory(user, bookId, wordId) {
 
 module.exports = {
   getSettings, isInActiveClass, dailyState, gateFor, bookStats, carryOf, start, getSession, markSeen, answer, status,
-  wordHistory, vnDate, normType, typable, assignedFor, classRequirement,
+  wordHistory, vnDate, normType, typable, assignedFor, classRequirement, cleanTimes, sessionOpensAt,
 };

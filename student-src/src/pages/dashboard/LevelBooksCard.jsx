@@ -73,7 +73,9 @@ export default function LevelBooksCard({ books }) {
   let sub;
   if (allDone) sub = `Tuyệt! Hôm nay đã xong ${today.need}/${today.need} phiên 🎉 — mai quay lại ôn tiếp nhé.`;
   else if (today.available) sub = `Đến giờ phiên ${today.completed + 1}: ôn ${carryCount} từ sai + ${mine.dueNow || 0} từ đến hạn + ${st.settings.newPerSession} từ mới.`;
-  else sub = `Đã xong phiên ${today.completed}. Phiên ${today.completed + 1} mở ${whenText(today.nextSessionAt)}.`;
+  else sub = today.completed
+    ? `Đã xong phiên ${today.completed}. Phiên ${today.completed + 1} mở ${whenText(today.nextSessionAt)}.`
+    : `Phiên 1 mở ${whenText(today.nextSessionAt)}.`;
 
   return (
     <section className={`level-home${allDone ? ' is-done' : ''}${today.locked ? ' is-locked' : ''}`} id="level-books-card">

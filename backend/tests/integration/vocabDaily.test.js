@@ -82,7 +82,24 @@ async function runSession(user, session, { wrongTest = 0, wrongReview = new Set(
   return last.body;
 }
 
-beforeEach(() => VocabDailySettings.clearCache());
+// Sessions open at fixed VN times (default 04:00 / 12:30, user 2026-12-11):
+// pin the clock to a VN time of today so results don't depend on when the
+// suite runs. The pinned clock keeps ticking with the real one.
+const realNow = Date.now.bind(Date);
+const VN = 7 * 3600e3;
+const vnTodayAt = (hhmm) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return Math.floor((realNow() + VN) / DAY) * DAY - VN + (h * 60 + m) * MIN;
+};
+let clockOffset = 0;
+const setClock = (hhmm) => { clockOffset = vnTodayAt(hhmm) - realNow(); };
+
+beforeEach(() => {
+  VocabDailySettings.clearCache();
+  jest.spyOn(Date, 'now').mockImplementation(() => realNow() + clockOffset);
+  setClock('13:00'); // both sessions open
+});
+afterAll(() => jest.restoreAllMocks());
 
 describe('5 memory levels (level books)', () => {
   const fresh = () => ({ word: 'x', srsBox: 0, lastPracticedAt: null, nextReviewAt: null, correctCount: 0, wrongCount: 0, lastPracticeCorrect: null });
@@ -145,6 +162,7 @@ describe('5 memory levels (level books)', () => {
 
 describe('daily sessions', () => {
   test('session 1: steps in order, graded on the server, unlocks the gate', async () => {
+    setClock('10:00'); // session 1 open (04:00), session 2 not yet (12:30)
     const { student } = await classStudent({ targetBand: 4 });
     const gate0 = await request(app).get('/api/vocabbook/daily/gate').set(H(student));
     expect(gate0.body).toMatchObject({ locked: true, required: true, completed: 0, need: 2, book: 'ielts4' });
@@ -204,19 +222,22 @@ describe('daily sessions', () => {
     const gate1 = await request(app).get('/api/vocabbook/daily/gate').set(H(student));
     expect(gate1.body).toMatchObject({ locked: false, completed: 1 });
     expect((await request(app).post('/api/reading/start').set(H(student)).send({})).body.code).not.toBe('VOCAB_DAILY_REQUIRED');
-    // session 2 waits 4 h
+    // session 2 waits for 12:30
     const wait = await request(app).post('/api/vocabbook/daily/start').set(H(student)).send({});
     expect(wait.body).toMatchObject({ session: null, status: 'wait' });
+    expect(new Date(wait.body.nextSessionAt).getTime()).toBe(vnTodayAt('12:30'));
   });
 
-  test('session 2: due after 4 h (gate locks again), starts with last session\'s mistakes', async () => {
+  test('session 2: due at 12:30 (gate locks again), starts with last session\'s mistakes', async () => {
+    setClock('09:00');
     const { student } = await classStudent({ targetBand: 7 });
     const s1 = (await request(app).post('/api/vocabbook/daily/start').set(H(student)).send({})).body.session;
     expect(s1.levelKey).toBe('ielts7');
     await runSession(student, s1, { wrongTest: 2 });
     const missed = s1.test.slice(0, 2).map((q) => String(q.wordId)).sort();
 
-    await VocabDailySession.updateOne({ _id: s1._id }, { $set: { completedAt: new Date(Date.now() - 4 * 3600e3 - MIN) } });
+    expect((await request(app).get('/api/vocabbook/daily/gate').set(H(student))).body).toMatchObject({ locked: false, completed: 1 });
+    setClock('12:30');
     const gate = await request(app).get('/api/vocabbook/daily/gate').set(H(student));
     expect(gate.body).toMatchObject({ locked: true, completed: 1 });
     const mk = await request(app).post('/api/mock-test/start').set(H(student)).send({});
@@ -303,6 +324,25 @@ describe('daily sessions', () => {
 });
 
 describe('gate', () => {
+  test('fixed opening times: nothing owed before 04:00; a late student owes both sessions', async () => {
+    setClock('03:30');
+    const { student } = await classStudent();
+    expect(await svc.gateFor(student)).toMatchObject({ locked: false, required: true, completed: 0, available: false });
+    const early = await request(app).post('/api/vocabbook/daily/start').set(H(student)).send({});
+    expect(early.body).toMatchObject({ session: null, status: 'wait' });
+    expect(new Date(early.body.nextSessionAt).getTime()).toBe(vnTodayAt('04:00'));
+    const st = await request(app).get('/api/vocabbook/daily/status').set(H(student));
+    expect(st.body.settings).toMatchObject({ sessionTimes: ['04:00', '12:30'], sessionsPerDay: 2 });
+    setClock('04:00');
+    expect((await svc.gateFor(student)).locked).toBe(true);
+    // session 1 done after 12:30 → session 2 is owed straight away
+    setClock('14:00');
+    const settings = await svc.getSettings();
+    const fake = { userId: student._id, levelKey: (await svc.gateFor(student)).key, studyDate: svc.vnDate(Date.now()), counted: true, sessionNumber: 1, status: 'completed', completedAt: new Date() };
+    await VocabDailySession.collection.insertOne({ ...fake, bookId: student._id, questions: [] });
+    expect(await svc.dailyState(student, settings)).toMatchObject({ completed: 1, available: true, locked: true });
+  });
+
   test('students without a class, teachers and admins are never locked', async () => {
     const solo = await createPremiumStudent();
     expect((await request(app).get('/api/vocabbook/daily/gate').set(H(solo))).body.locked).toBe(false);
@@ -326,6 +366,10 @@ describe('gate', () => {
     const admin = await createAdmin();
     const ok = await request(app).put('/api/admin/vocab-daily/settings').set(H(admin)).send({ gateEnabled: false, newPerSession: 80 });
     expect(ok.body.settings).toMatchObject({ gateEnabled: false, newPerSession: 50 });
+    // opening times: valid "HH:MM" only, sorted, 1–3
+    const times = await request(app).put('/api/admin/vocab-daily/settings').set(H(admin)).send({ sessionTimes: ['13:00', '5:00', 'x', '05:00'] });
+    expect(times.body.settings.sessionTimes).toEqual(['05:00', '13:00']);
+    await request(app).put('/api/admin/vocab-daily/settings').set(H(admin)).send({ sessionTimes: ['04:00', '12:30'] });
     expect((await svc.gateFor(student)).locked).toBe(false);
     await request(app).put('/api/admin/vocab-daily/settings').set(H(admin)).send({ gateEnabled: true, newPerSession: 30 });
     expect((await svc.gateFor(student)).locked).toBe(true);

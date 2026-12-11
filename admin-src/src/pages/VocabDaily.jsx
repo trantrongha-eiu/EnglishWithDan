@@ -63,8 +63,23 @@ function Settings() {
       </label>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 14 }}>
         {num('newPerSession', 'Từ mới mỗi phiên', '5–50 (mặc định 30)', { min: 5, max: 50 })}
-        {num('sessionsPerDay', 'Số phiên mỗi ngày', '1–3 (mặc định 2)', { min: 1, max: 3 })}
-        {num('minGapHours', 'Cách nhau tối thiểu (giờ)', 'Hết khoảng này, phiên sau đến hạn và các bài khóa lại', { min: 0, max: 12, step: 0.5 })}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+          <b>Giờ mở từng phiên (giờ VN)</b>
+          {(form.sessionTimes || []).map((t, i) => (
+            <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ minWidth: 52 }}>Phiên {i + 1}</span>
+              <input className="form-input" type="time" value={t} disabled={!isAdmin} style={{ maxWidth: 120 }}
+                onChange={(e) => set('sessionTimes', form.sessionTimes.map((x, j) => (j === i ? e.target.value : x)))} />
+              {isAdmin && form.sessionTimes.length > 1 && (
+                <button type="button" className="btn btn-ghost btn-sm" title="Bỏ phiên này" onClick={() => set('sessionTimes', form.sessionTimes.filter((_, j) => j !== i))}>✕</button>
+              )}
+            </span>
+          ))}
+          {isAdmin && (form.sessionTimes || []).length < 3 && (
+            <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => set('sessionTimes', [...(form.sessionTimes || []), '18:00'])}>+ Thêm phiên</button>
+          )}
+          <span style={{ color: 'var(--text3)', fontSize: 12 }}>Mặc định 04:00 và 12:30. Đến giờ, phiên đó đến hạn và các bài khóa lại cho tới khi học xong.</span>
+        </div>
         {num('maxReviewPerSession', 'Tối đa từ “giờ vàng” mỗi phiên', 'Ngoài các từ sai phiên trước (mặc định 40)', { min: 0, max: 100 })}
       </div>
       <div style={{ fontSize: 12.5, color: 'var(--text3)', lineHeight: 1.55 }}>

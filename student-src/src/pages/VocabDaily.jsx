@@ -163,7 +163,7 @@ function DailyHome({ status, busy, notice, onStart, focusKey }) {
             return (
               <div key={i} className={`vd-dot${s ? ' is-done' : ''}`}>
                 <span>{s ? '✓' : i + 1}</span>
-                <small>{s ? `Phiên ${i + 1} · ${whenText(s.completedAt)}` : `Phiên ${i + 1}`}</small>
+                <small>{s ? `Phiên ${i + 1} · ${whenText(s.completedAt)}` : `Phiên ${i + 1}${settings.sessionTimes?.[i] ? ` · mở ${settings.sessionTimes[i]}` : ''}`}</small>
               </div>
             );
           })}
@@ -173,16 +173,16 @@ function DailyHome({ status, busy, notice, onStart, focusKey }) {
         {today.locked && (
           <div className="vd-lock"><i className="fas fa-lock" /> Reading, Listening, Writing, Speaking và Mock Test đang khóa — học xong phiên này sẽ tự mở.</div>
         )}
-        {today.required && !today.locked && !done && today.completed > 0 && (
-          <div className="vd-lock is-soft"><i className="fas fa-unlock" /> Đã mở các bài khác. Phiên {today.completed + 1} sẽ khóa lại các bài lúc {whenText(today.nextSessionAt)} cho tới khi bạn học xong.</div>
+        {today.required && !today.locked && !done && today.nextSessionAt && (
+          <div className="vd-lock is-soft"><i className="fas fa-unlock" /> Các bài khác đang mở. Phiên {today.completed + 1} sẽ khóa lại các bài lúc {whenText(today.nextSessionAt)} cho tới khi bạn học xong.</div>
         )}
         {!today.required && !assigned.fromClass && (
           <div className="vd-lock is-soft"><i className="fas fa-book-open" /> Không bắt buộc: bạn chưa ở lớp nào được giao sổ từ vựng. Bạn vẫn tự học được bất cứ lúc nào, các bài khác không bị khóa.</div>
         )}
-        {notice?.status === 'wait' && <div className="vd-note">Phiên tiếp theo mở lúc {whenText(notice.nextSessionAt)} (cách phiên trước ít nhất {settings.minGapHours} tiếng).</div>}
+        {notice?.status === 'wait' && <div className="vd-note">Phiên tiếp theo mở lúc {whenText(notice.nextSessionAt)}.</div>}
         <div className="vd-actions">{action}</div>
         <div className="vd-rules">
-          Mỗi ngày <b>{settings.sessionsPerDay} phiên</b>, cách nhau ít nhất <b>{settings.minGapHours} tiếng</b>. Mỗi phiên: ① ôn lại từ sai của phiên trước + từ đến “giờ vàng” → ② học <b>{settings.newPerSession} từ mới</b> → ③ kiểm tra → ④ làm lại câu sai đến khi đúng.
+          Mỗi ngày <b>{settings.sessionsPerDay} phiên</b> mở theo giờ cố định: {(settings.sessionTimes || []).map((t, i) => <span key={i}>{i ? ', ' : ''}phiên {i + 1} lúc <b>{t}</b></span>)}. Mỗi phiên: ① ôn lại từ sai của phiên trước + từ đến “giờ vàng” → ② học <b>{settings.newPerSession} từ mới</b> → ③ kiểm tra → ④ làm lại câu sai đến khi đúng.
         </div>
       </section>
 

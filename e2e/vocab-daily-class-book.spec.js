@@ -51,6 +51,9 @@ test.beforeAll(async () => {
   admin = await users.createAdmin({ username: 'e2e_vd_admin' });
   classStudent = await users.createPremiumStudent({ username: 'e2e_vd_class', extra: { targetBand: 7, firstName: 'Lan', lastName: 'Lớp' } });
   soloStudent = await users.createPremiumStudent({ username: 'e2e_vd_solo', extra: { targetBand: 4 } });
+  // sessions open at fixed VN times (04:00 / 12:30 by default): open session 1
+  // at midnight so the run doesn't depend on the time of day
+  await require(path.join(BACKEND, 'models', 'VocabDailySettings')).create({ _singleton: 'main', sessionTimes: ['00:00', '23:59'] });
 
   await new Promise((resolve) => { apiServer = app.listen(0, resolve); });
   apiBase = `http://127.0.0.1:${apiServer.address().port}`;

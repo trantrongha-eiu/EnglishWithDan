@@ -2,8 +2,8 @@
  * backend/middleware/requireDailyVocab.js
  * 📅 Học từ vựng bắt buộc: a student in an active class can't START new
  * Reading / Listening / Writing / Speaking / Mock Test work while today's
- * vocab session is owed (session 1, or session 2 once `minGapHours` have
- * passed since session 1 — services/vocabDailyService.js dailyState).
+ * vocab session is owed (session 1 from 04:00, session 2 from 12:30 VN —
+ * settings.sessionTimes, services/vocabDailyService.js dailyState).
  * Put it on the routes that open new work only, never on submit/save
  * routes, so nothing already started is lost when the lock comes back.
  * A mock test already under way is never interrupted.
