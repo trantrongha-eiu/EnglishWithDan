@@ -2303,6 +2303,69 @@ test.describe('inside the React app', () => {
     await page.locator('.sh-card').first().waitFor();
   });
 
+  // 2026-12-12: "đọc đôi khi không nhận âm ở các chữ ở sau, đôi lúc không
+  // nghe được luôn". Chrome's recognizer ends by itself (a pause, "no-speech",
+  // a dropped connection) — the take used to end right there: half the
+  // sentence, or "Chưa nghe thấy bạn nói" before the student spoke. And the
+  // recognizer stopped mid-word dropped the last word ("I'm Neil and I'm").
+  for (const [name, script] of [
+    // ends after "hello there"; the next one hears the rest, its last word only after stop()
+    ['ends mid-sentence, the last word comes after stop', [
+      [[50, 'hello there', false], [100, 'end']],
+      [[50, 'my', false], ['stop', 150, 'my friend', true], ['stop', 200, 'end']],
+    ]],
+    // ends at once having heard nothing, then the student speaks
+    ['ends before the student speaks', [
+      [[10, 'end']],
+      [[80, 'hello there my friend', true]],
+    ]],
+  ]) {
+    test(`shadowing: the recognizer ${name} — the whole sentence is still heard`, async ({ page }) => {
+      await page.addInitScript((plan) => {
+        let n = 0;
+        window.__srStarts = 0;
+        window.SpeechRecognition = function () {
+          const self = this;
+          const steps = plan[Math.min(n++, plan.length - 1)];
+          let said = [];
+          const run = ([ms, text, final]) => setTimeout(() => {
+            if (text === 'end') { self.onend?.(); return; }
+            const result = Object.assign([{ transcript: text }], { isFinal: final });
+            said = final ? [result] : [...said.filter((r) => r.isFinal), result];
+            self.onresult?.({ results: said });
+          }, ms);
+          self.start = () => { window.__srStarts++; steps.filter((s) => s[0] !== 'stop').forEach(run); };
+          self.stop = () => steps.filter((s) => s[0] === 'stop').forEach((s) => run(s.slice(1)));
+          self.abort = () => {};
+        };
+      }, script);
+      await open(page, '/app/shadowing?lesson=l0&mode=shadowing');
+      await page.waitForFunction(() => window.__yt?.length === 1);
+      await page.locator('#sh-rec').click();
+      await expect(page.locator('#sh-score')).toContainText('100%', { timeout: 6000 });
+      await expect(page.locator('#sh-sentence .w-match')).toHaveCount(4);
+      expect(await page.evaluate(() => window.__srStarts)).toBe(2);
+    });
+  }
+
+  test('shadowing: leaving in the middle of a take still saves what was said', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.SpeechRecognition = function () {
+        const self = this;
+        self.start = () => setTimeout(() => self.onresult?.({ results: [Object.assign([{ transcript: 'hello there' }], { isFinal: false })] }), 50);
+        self.stop = () => {};
+        self.abort = () => {};
+      };
+    });
+    const { log } = await open(page, '/app/shadowing?lesson=l0&mode=shadowing');
+    await page.waitForFunction(() => window.__yt?.length === 1);
+    await page.locator('#sh-rec').click();
+    await expect(page.locator('#sh-interim')).toHaveText('hello there');
+    await page.click('.sh-back');
+    await expect.poll(() => log.length).toBe(1);
+    expect(log[0]).toContain('"mode":"shadowing"');
+  });
+
   test('shadowing homework (?hw=1): Cả bài counts earlier sessions, reaching 70% saves at once', async ({ page }) => {
     const state = makeState();
     state.fakeSpeech = true;

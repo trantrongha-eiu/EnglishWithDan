@@ -19,6 +19,7 @@ export const hasSpeechRecognition = () => !!SR();
 // the server — Shadowing homework needs a score, a phone must not be stuck.
 const UA = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
 const IS_IOS = /iPad|iPhone|iPod/.test(UA) || (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_ANDROID = /Android/i.test(UA);
 const IN_APP = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|GSA\/|; wv\)/i.test(UA);
 const canRec = () => !!(window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
 const SERVER_KEY = 'ews_shadowing_server';
@@ -451,18 +452,32 @@ export function createShadowing({ lesson, onModeChange }) {
   let mediaStream = null;
   let myAudioUrl = null;
   let myAudio = null;
+  // What the browser heard this take. One take can need several recognizers:
+  // Chrome's stops by itself after a pause / a "no-speech" / a dropped
+  // connection, Android's at the first pause — srBank keeps the ones that ended.
+  let srBank = '';
   let finalText = '';
   let interimText = ''; // iOS Safari often never marks the sentence final
   let silenceTimer = null;
   let hardTimer = null;
+  let takeEnds = 0; // when the hard timer stops the take
   let recSession = 0; // a late mic grant / server answer from an older take is dropped
   let recMode = 'sr';
   let recIdx = 0;
-  let srDead = false; // recognition ended with nothing: the recording finishes the take
-  let onBlob = null; // set by stopRecord when the take goes to the server
+  let srDead = false; // no recognizer for the rest of the take: the recording finishes it
+  let srRestarts = 0;
+  let onBlob = null; // set by stopRecord, gets the take's recording
   let misses = 0; // voiced takes 'sr' heard nothing of (2 → server for good)
   let audioCtx = null;
-  let meter = null; // { timer, src, voiced }
+  let meter = null; // { timer, src, voiced, quietSince }
+
+  const heard = () => `${srBank} ${finalText}${interimText}`.replace(/\s+/g, ' ').trim();
+  // Share of sentence i's words in `said` (0–1)
+  function coverage(said, i = recIdx) {
+    const ref = tokens(segs[i]?.text);
+    if (!ref.length) return 1;
+    return diffWords(ref, tokens(said)).refHit.size / ref.length;
+  }
 
   function dropMyAudio() {
     if (myAudioUrl) URL.revokeObjectURL(myAudioUrl);
@@ -508,9 +523,8 @@ export function createShadowing({ lesson, onModeChange }) {
       an.fftSize = 1024;
       src.connect(an);
       const buf = new Float32Array(an.fftSize);
-      const m = { src, voiced: false, samples: 0 };
+      const m = { src, voiced: false, samples: 0, quietSince: 0 };
       let loud = 0;
-      let quietSince = 0;
       m.timer = setInterval(() => {
         if (!view.recording || session !== recSession || audioCtx.state !== 'running') return;
         an.getFloatTimeDomainData(buf);
@@ -518,8 +532,8 @@ export function createShadowing({ lesson, onModeChange }) {
         for (let k = 0; k < buf.length; k++) sum += buf[k] * buf[k];
         const rms = Math.sqrt(sum / buf.length);
         m.samples++;
-        if (rms > VOICE_LEVEL) { loud++; quietSince = 0; if (loud >= 2) m.voiced = true; } else if (!quietSince) quietSince = Date.now();
-        if (m.voiced && quietSince && Date.now() - quietSince > 1700 && (recMode === 'server' || srDead)) stopRecord();
+        if (rms > VOICE_LEVEL) { loud++; m.quietSince = 0; if (loud >= 2) m.voiced = true; } else if (!m.quietSince) m.quietSince = Date.now();
+        if (m.voiced && m.quietSince && Date.now() - m.quietSince > 1700 && (recMode === 'server' || srDead)) stopRecord();
       }, 100);
       meter = m;
     } catch { meter = null; }
@@ -534,10 +548,13 @@ export function createShadowing({ lesson, onModeChange }) {
     return { measured: m.samples >= 5, voiced: m.voiced };
   }
 
-  function serverGrade(blob, session, i, mode) {
+  // fallback: what the browser's recognizer heard of the take (part of it) —
+  // the better of it and the server's transcript counts, and it stands in
+  // when the server can't answer
+  function serverGrade(blob, session, i, mode, fallback = '') {
     const stale = () => session !== recSession || !attached;
     const done = () => { if (!stale()) set({ grading: false }); };
-    if (!blob || blob.size < 800) { done(); if (!stale()) gradeShadow('', i); return; }
+    if (!blob || blob.size < 800) { done(); if (!stale()) gradeShadow(fallback, i); return; }
     const type = blob.type || '';
     const fd = new FormData();
     fd.append('audio', blob, `take.${/mp4|m4a|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : /wav/.test(type) ? 'wav' : 'webm'}`);
@@ -558,49 +575,94 @@ export function createShadowing({ lesson, onModeChange }) {
         const t = String(d.transcript || '').trim();
         // The browser's recognizer missed a take that had words in it: twice
         // and this device grades on the server from now on
-        if (t && mode === 'sr' && ++misses >= 2) { try { localStorage.setItem(SERVER_KEY, '1'); } catch { /* storage off */ } }
-        gradeShadow(t, i);
+        if (t && mode === 'sr' && !fallback && ++misses >= 2) { try { localStorage.setItem(SERVER_KEY, '1'); } catch { /* storage off */ } }
+        gradeShadow(fallback && coverage(fallback, i) >= coverage(t, i) ? fallback : t, i);
       })
       .catch((e) => {
         done();
-        if (stale() || i !== view.idx) return;
+        if (stale()) return;
+        if (fallback) { gradeShadow(fallback, i); return; }
+        if (i !== view.idx) return;
         set({ interim: '', shScore: { cls: 'low', title: e?.name === 'AbortError' || e instanceof TypeError ? 'Mất kết nối khi gửi bản ghi' : (e?.message || 'Chưa chấm được lần này'), sub: 'Kiểm tra mạng rồi bấm "Nói theo" thử lại nhé.' } });
       });
   }
 
-  function stopRecord() {
+  // A recognizer stopped mid-word drops the words it was still working on —
+  // the last one or two of the sentence ("I'm Neil and I'm" without "Pippa").
+  // Ask it to stop and wait for its final results, up to 1 s.
+  function flushRecognition(sr) {
+    if (!sr) return Promise.resolve();
+    return new Promise((resolve) => {
+      let t = null;
+      const done = () => {
+        clearTimeout(t);
+        sr.onresult = null;
+        sr.onend = null;
+        sr.onerror = null;
+        try { sr.abort(); } catch { /* already ended */ }
+        resolve();
+      };
+      sr.onend = done;
+      t = setTimeout(done, 1000);
+      try { sr.stop(); } catch { done(); }
+    });
+  }
+
+  // now: grade at once from what is already heard (leaving the lesson — the
+  // save that follows must include this take)
+  function stopRecord(now = false) {
     if (!view.recording) return;
     clearTimeout(silenceTimer);
     clearTimeout(hardTimer);
-    set({ recording: false });
-    if (recognition) {
-      recognition.onend = null;
-      recognition.onresult = null;
-      try { recognition.stop(); } catch { /* already stopped */ }
-      recognition = null;
-    }
+    const session = recSession;
+    const i = recIdx;
+    const mode = recMode;
+    const sr = recognition;
+    recognition = null;
     const { measured, voiced } = stopMeter();
     const mr = mediaRecorder;
     const live = !!(mr && mr.state !== 'inactive');
-    const text = `${finalText}${interimText}`.trim();
-    // Nothing recognised but there is a recording → the server hears it. In
-    // 'sr' mode only when the meter heard a voice (or couldn't tell): a silent
-    // desktop take stays "Chưa nghe thấy bạn nói" without a Whisper call.
-    const toServer = !text && live && (recMode === 'server' || voiced || !measured);
-    if (toServer) {
-      const session = recSession;
-      const i = recIdx;
-      const mode = recMode;
-      onBlob = (blob) => serverGrade(blob, session, i, mode);
-    }
+    const blob = live ? new Promise((res) => { onBlob = res; }) : null;
     if (live) { try { mr.stop(); } catch { /* done */ } }
     mediaRecorder = null;
     mediaStream?.getTracks().forEach((t) => t.stop());
     mediaStream = null;
-    if (toServer) { set({ grading: true, interim: 'Đang chấm phát âm…' }); return; }
-    if (text) { if (recMode === 'sr') misses = 0; gradeShadow(text, recIdx); return; }
-    if (SR() || recMode === 'server') gradeShadow('', recIdx);
-    else set({ interim: '' });
+    const finish = () => {
+      clearTimeout(silenceTimer);
+      if (session !== recSession || !attached) return;
+      set({ grading: false });
+      const text = heard();
+      // Nothing recognised but there is a recording → the server hears it. In
+      // 'sr' mode only when the meter heard a voice (or couldn't tell): a silent
+      // desktop take stays "Chưa nghe thấy bạn nói" without a Whisper call.
+      // Part of the sentence heard and then the recognizer quit (Android's ends
+      // at the first pause, a dropped connection): the server hears the whole
+      // take, and the better of the two counts.
+      const toServer = !now && live && (text
+        ? mode === 'sr' && srDead && voiced && coverage(text, i) < 1
+        : mode === 'server' || voiced || !measured);
+      if (toServer) {
+        set({ grading: true, interim: 'Đang chấm phát âm…' });
+        // a recorder that never hands its take over must not leave the
+        // button on "Đang chấm…" for good
+        const late = new Promise((res) => { setTimeout(() => res(null), 4000); });
+        Promise.race([blob, late]).then((b) => serverGrade(b, session, i, mode, text));
+        return;
+      }
+      if (text) { if (mode === 'sr') misses = 0; gradeShadow(text, i); return; }
+      if (SR() || mode === 'server') gradeShadow('', i);
+      else set({ interim: '' });
+    };
+    // The whole sentence already in (or leaving): nothing worth waiting for
+    if (!sr || now || coverage(heard(), i) >= 1) {
+      if (sr) { sr.onresult = null; sr.onend = null; sr.onerror = null; try { sr.abort(); } catch { /* ended */ } }
+      set({ recording: false });
+      finish();
+      return;
+    }
+    // "Đang chấm…" (button off) while the recognizer hands over its last words
+    set({ recording: false, grading: true });
+    flushRecognition(sr).then(finish);
   }
 
   // The recording: "Giọng của tôi", and what the server grades when the
@@ -639,14 +701,101 @@ export function createShadowing({ lesson, onModeChange }) {
     }
   }
 
+  // No recognizer for the rest of the take. With a recording the meter ends
+  // the take (a fresh quiet window: the pause that ended the recognizer is not
+  // the end of the sentence) and stopRecord sends it to the server; with
+  // nothing to record, the take ends now.
+  function srGone() {
+    srDead = true;
+    clearTimeout(silenceTimer); // the meter decides from here
+    if (meter) meter.quietSince = 0;
+    if (!canRec()) { stopRecord(); return; }
+    // No working meter by then (no AudioContext, iOS kept it suspended, the
+    // mic never came): nothing would end the take before the hard timer
+    silenceTimer = setTimeout(() => {
+      if (!meter || !meter.samples || audioCtx?.state !== 'running') stopRecord();
+    }, 2500);
+  }
+
+  function startRecognition(session) {
+    let r;
+    try {
+      r = new (SR())();
+      r.lang = 'en-US';
+      // Android Chrome repeats words across results in continuous mode
+      r.continuous = !IS_ANDROID;
+      r.interimResults = true;
+      r.maxAlternatives = 1;
+    } catch (err) { console.warn('[shadowing] recognition unavailable', err); srGone(); return; }
+    recognition = r;
+    let failed = false;
+    r.onresult = (e) => {
+      if (session !== recSession) return;
+      let interim = '';
+      finalText = '';
+      for (let k = 0; k < e.results.length; k++) {
+        if (e.results[k].isFinal) finalText += `${e.results[k][0].transcript} `;
+        else interim += e.results[k][0].transcript;
+      }
+      interimText = interim;
+      const said = heard();
+      if (recIdx === view.idx) set({ interim: said || 'Đang nghe bạn nói…' });
+      if (!view.recording) return; // stopRecord is collecting the last words
+      clearTimeout(silenceTimer);
+      // Quiet for a moment once the whole sentence is in; a longer wait while
+      // words are still missing (a breath in the middle of the sentence)
+      silenceTimer = setTimeout(stopRecord, coverage(said) >= 1 ? 800 : 2000);
+    };
+    r.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      // The recognizer gave up (mic clash, offline, blocked): the recording
+      // carries on and the server grades the take
+      failed = true;
+      if ((e.error === 'not-allowed' || e.error === 'service-not-allowed') && !canRec()) {
+        siteToast('Không truy cập được micro — hãy cho phép quyền micro trên trình duyệt.', 'error');
+      } else if (e.error !== 'not-allowed' && e.error !== 'service-not-allowed' && e.error !== 'network') {
+        console.warn('[shadowing] recognition error', e.error);
+      }
+    };
+    r.onend = () => {
+      if (session !== recSession || !view.recording || recognition !== r) return;
+      // Bank its words: the next recognizer starts from nothing
+      srBank = heard();
+      finalText = '';
+      interimText = '';
+      recognition = null;
+      if (srBank && coverage(srBank) >= 1) { stopRecord(); return; }
+      // Ended early — words still to come, or none yet (it used to end the
+      // take right there: "Chưa nghe thấy bạn nói" before the student spoke).
+      // Listen on with a new one; not on Android while the recorder holds the
+      // mic (there the recording finishes the take and the server hears it).
+      const recorderLive = !!(mediaRecorder && mediaRecorder.state === 'recording');
+      if (!failed && !(IS_ANDROID && recorderLive) && srRestarts < 4 && Date.now() < takeEnds - 1000) {
+        srRestarts++;
+        setTimeout(() => {
+          if (session === recSession && view.recording && !recognition && !srDead) startRecognition(session);
+        }, 120);
+        return;
+      }
+      srGone();
+    };
+    try { r.start(); } catch (err) {
+      recognition = null;
+      console.warn('[shadowing] recognition start failed', err);
+      srGone();
+    }
+  }
+
   function startRecord() {
     if (view.recording || view.grading) return;
     const session = ++recSession;
     recMode = SR() && !serverMode() ? 'sr' : 'server';
     recIdx = view.idx;
     srDead = false;
+    srRestarts = 0;
     onBlob = null;
     if (player && isPlaying) { player.pauseVideo(); stopAt = null; }
+    srBank = '';
     finalText = '';
     interimText = '';
     set({ continuous: false, recording: true, interim: recMode === 'sr' ? 'Đang nghe bạn nói…' : 'Đang ghi âm — đọc to câu trên…', shScore: null });
@@ -659,49 +808,13 @@ export function createShadowing({ lesson, onModeChange }) {
 
     const seg = segs[view.idx];
     const length = (seg.end - seg.start) / SPEEDS[view.speedIdx];
-    hardTimer = setTimeout(stopRecord, Math.max(6000, length * 2500 + 3000));
+    const limit = Math.max(6000, length * 2500 + 3000);
+    takeEnds = Date.now() + limit;
+    hardTimer = setTimeout(stopRecord, limit);
 
     // Recognition first: on Android only one of them can hold the mic, and the
     // score matters more than the playback button.
-    if (recMode === 'sr') {
-      recognition = new (SR())();
-      recognition.lang = 'en-US';
-      // Android Chrome repeats words across results in continuous mode
-      recognition.continuous = !/Android/i.test(navigator.userAgent);
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      recognition.onresult = (e) => {
-        let interim = '';
-        finalText = '';
-        for (let k = 0; k < e.results.length; k++) {
-          if (e.results[k].isFinal) finalText += `${e.results[k][0].transcript} `;
-          else interim += e.results[k][0].transcript;
-        }
-        interimText = interim;
-        set({ interim: `${finalText}${interim}`.trim() || 'Đang nghe bạn nói…' });
-        clearTimeout(silenceTimer);
-        silenceTimer = setTimeout(stopRecord, 1500); // ~1.5 s after going quiet
-      };
-      recognition.onerror = (e) => {
-        if (e.error === 'no-speech' || e.error === 'aborted') return;
-        // The recognizer gave up (mic clash, offline, blocked): the recording
-        // carries on and the server grades the take
-        srDead = true;
-        if ((e.error === 'not-allowed' || e.error === 'service-not-allowed') && !canRec()) {
-          siteToast('Không truy cập được micro — hãy cho phép quyền micro trên trình duyệt.', 'error');
-        } else if (e.error !== 'not-allowed' && e.error !== 'service-not-allowed' && e.error !== 'network') {
-          console.warn('[shadowing] recognition error', e.error);
-        }
-      };
-      recognition.onend = () => {
-        if (!view.recording) return;
-        // Ended having heard nothing while the recording still runs: let the
-        // recording finish the take (silence / Dừng / hard timer)
-        if (!`${finalText}${interimText}`.trim() && mediaRecorder && mediaRecorder.state === 'recording') { srDead = true; return; }
-        stopRecord();
-      };
-      try { recognition.start(); } catch (err) { srDead = true; console.warn('[shadowing] recognition start failed', err); }
-    }
+    if (recMode === 'sr') startRecognition(session);
     startAudioCapture(session, view.idx);
   }
 
@@ -924,7 +1037,7 @@ export function createShadowing({ lesson, onModeChange }) {
 
     // Leaving the lesson. Returns the save, so the list can show the new scores.
     detach() {
-      if (view.recording) stopRecord();
+      if (view.recording) stopRecord(true);
       clearTimeout(saveTimer);
       const saved = save();
       attached = false;
