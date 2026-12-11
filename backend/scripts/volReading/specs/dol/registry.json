@@ -838,5 +838,95 @@
   "test": 140,
   "src": "PTP2_R6_P3",
   "title": "Running on empty"
+ },
+ "60ed9480fbd81c3fcad13103": {
+  "slug": "reducing-electricity-consumption-on-the-",
+  "test": 141,
+  "src": "PTP3_R1_P1",
+  "title": "Reducing electricity consumption on the Isle of Eigg"
+ },
+ "60f55ff9e3ac133970517d2e": {
+  "slug": "change-in-business-organisations",
+  "test": 142,
+  "src": "PTP3_R1_P2",
+  "title": "Change in business organisations"
+ },
+ "6125caee7b3acb587301fa93": {
+  "slug": "the-creation-of-lasting-memories",
+  "test": 143,
+  "src": "PTP3_R1_P3",
+  "title": "The creation of lasting memories"
+ },
+ "612617fa96672622b61b975d": {
+  "slug": "sport-science-in-australia",
+  "test": 144,
+  "src": "PTP3_R2_P1",
+  "title": "Sport Science in Australia"
+ },
+ "6126f026c91d2252cc37eacf": {
+  "slug": "an-assessment-of-micro-wind-turbines",
+  "test": 145,
+  "src": "PTP3_R2_P2",
+  "title": "An assessment of micro-wind turbines"
+ },
+ "61272ea7774df9559f2ae383": {
+  "slug": "pottery-production-in-ancient-akrotiri",
+  "test": 146,
+  "src": "PTP3_R2_P3",
+  "title": "Pottery production in ancient Akrotiri"
+ },
+ "6127639e6948852ef7609282": {
+  "slug": "the-rufous-hare-wallaby",
+  "test": 147,
+  "src": "PTP3_R3_P1",
+  "title": "The Rufous Hare-Wallaby"
+ },
+ "6128cb75fb99c025aca5ed14": {
+  "slug": "measures-to-combat-infectious-disease-in",
+  "test": 148,
+  "src": "PTP3_R3_P2",
+  "title": "Measures to combat infectious disease in tsarist Russia"
+ },
+ "6128ce5dfb99c025aca5ed15": {
+  "slug": "recovering-a-damaged-reputation",
+  "test": 149,
+  "src": "PTP3_R3_P3",
+  "title": "Recovering a damaged reputation"
+ },
+ "612c3705a8c0b54ee77dfba2": {
+  "slug": "geoff-brash",
+  "test": 150,
+  "src": "PTP3_R4_P1",
+  "title": "Geoff Brash"
+ },
+ "612c537b4c68cf7aab26fcdc": {
+  "slug": "early-occupations-around-the-river-thame",
+  "test": 151,
+  "src": "PTP3_R4_P2",
+  "title": "Early occupations around the river Thames"
+ },
+ "612c9e64838f55260492aaec": {
+  "slug": "video-game-research",
+  "test": 152,
+  "src": "PTP3_R4_P3",
+  "title": "Video game research"
+ },
+ "612d89533547224595d3f9a9": {
+  "slug": "the-economic-importance-of-coral-reefs",
+  "test": 153,
+  "src": "PTP3_R5_P1",
+  "title": "The economic importance of coral reefs"
+ },
+ "612dafdaffd3372aaf8520df": {
+  "slug": "acquiring-the-principles-of-mathematics-",
+  "test": 154,
+  "src": "PTP3_R5_P2",
+  "title": "Acquiring the principles of mathematics and science"
+ },
+ "612edcd1ffd3372aaf8520e1": {
+  "slug": "trends-in-the-indian-fashion-and-textile",
+  "test": 155,
+  "src": "PTP3_R6_P1",
+  "title": "Trends in the Indian fashion and textile industries"
  }
 }

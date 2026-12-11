@@ -157,3 +157,18 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   Consumer "brain’s", "Marketing"; Green sand "sand, but". NB reuse thật ở Coffee 20–23; tiêu đề danh sách (List of People/Opinions).
   vr_build 0 cảnh báo, pw_mini 15/15, audit 0 (3 cảnh báo cũ Mindset), pw_admin 15/15, pw_grade 15/15 100%, rd_deep_audit 0 ở lô này.
   Ảnh bìa `web/voldol/covers12.json` (CC0/PD; Consumer = xe đẩy siêu thị vì không có ảnh fMRI tự do).
+- **Lô 13 — 2026-12-11 (bật, 15 bài)**: PTP3 Reducing Electricity Consumption on the Isle of Eigg, Change in Business Organisations,
+  The Creation of Lasting Memories (R1), Sport Science in Australia, An Assessment of Micro-wind Turbines, Pottery Production in Ancient
+  Akrotiri (R2), The Rufous Hare-Wallaby, Measures to Combat Infectious Disease in Tsarist Russia, Recovering a Damaged Reputation (R3),
+  Geoff Brash (664 chữ — đủ bài), Early Occupations around the River Thames, Video Game Research (R4), The Economic Importance of Coral
+  Reefs, Acquiring the Principles of Mathematics and Science (R5), Trends in the Indian Fashion and Textile Industries (R6 P1). Tests
+  141–155, 200 câu; PTP3 mọi round 13/13/14 → không cần đánh số lại. **Bỏ PTP3 R5 P3 "Learning lessons from the past"**: cùng đoạn mở
+  đầu sách Collapse (Jared Diamond) với bài ngân hàng "Drawing Lessons from History" (bản viết lại) → trùng. Key DOL khớp bài cả 200
+  câu; bỏ biến thể vượt số chữ (Eigg Q1 "about a hundred", Wallaby Q5 "extinct in the wild"), bỏ biến thể lặp (Brash Q6). Sửa đề:
+  2 summary có chỉ dẫn sai dạng ("Complete each sentence…") → "Complete the summary using the list of words"; Business "(Questions
+  6-10)" → 19–23; Thames 24–26 thêm NO MORE THAN TWO WORDS; notes dồn dòng → tách (Coral Reefs, Brash, Indian fashion theo thập kỷ).
+  Sửa bài: **ký tự soft hyphen U+00AD** (Sport Science "side­line", Micro-wind, Pottery — xoá; bài cũ twist-in-the-tale còn 1, vô hại);
+  Eigg tách tiêu đề mục thành "## …"; Memories bỏ số "1." … "10." đầu đoạn; Indian fashion chú thích [1][2][3] → "*"; Business
+  "which, Goodman (1995) maintains,". pw_mini lần đầu 13/15 do máy bận (phiên khác chạy e2e) → chạy lại 15/15. audit 0 (3 cũ Mindset),
+  pw_admin 15/15, pw_grade 15/15 100%, rd_deep_audit 0 ở lô này. Ảnh bìa `web/voldol/covers13.json` (Eigg = pin mặt trời trên mái vì
+  Commons không có ảnh Eigg tự do; Reputation = sông băng).
