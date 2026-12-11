@@ -184,6 +184,24 @@ export function collectVocabGoals(data) {
   return out;
 }
 
+// Every vocab homework item ("học N từ" + "Bộ từ của lớp"), finished or not:
+// key (same as collectVocabGoals) → { done, label, title }. The practice
+// screen watches it to say "xong rồi" when the server ticks one mid-session.
+export function vocabItemStates(data) {
+  const out = new Map();
+  for (const a of data?.assignments || []) {
+    for (const r of a.resources || []) {
+      if (r.kind !== 'vocab_goal' && r.kind !== 'vocab_list') continue;
+      out.set(`${a._id}:${r.itemId}`, {
+        done: !!r.completed || a.status === 'completed',
+        label: r.kind === 'vocab_list' ? `📚 ${r.label || r.title || 'Bộ từ của lớp'}` : (r.label || `Học ${r.wordCount} từ`),
+        title: a.title || '',
+      });
+    }
+  }
+  return out;
+}
+
 // Last /assignments/mine answer, painted at once on the next visit (marked
 // "đang cập nhật"). Same key + login tag (djb2 of the auth header) as the
 // static dashboard, so the two pages share it.

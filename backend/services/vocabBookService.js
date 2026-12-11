@@ -795,7 +795,25 @@ async function startClassList(userId, listWords) {
     }
     byKey = await findCopies();
   }
-  const items = list.map((w) => byKey.get(wordKey(w.word))).filter(Boolean);
+  const items = [];
+  const fills = [];
+  for (const lw of list) {
+    const it = byKey.get(wordKey(lw.word));
+    if (!it) continue;
+    // A copy the student saved without a meaning never shows up in practice
+    // (no meaning = skipped), so the list could never be finished: give it
+    // the teacher's meaning, in the book too.
+    const meaning = String(lw.meaning || '').trim();
+    if (meaning && !String(it.word.meaning || '').trim()) {
+      it.word = { ...it.word, meaning };
+      fills.push(VocabBook.updateOne(
+        { _id: it.bookId, userId, words: { $elemMatch: { _id: it.word._id, meaning: { $in: [null, ''] } } } },
+        { $set: { 'words.$.meaning': meaning } },
+      ).catch(() => {}));
+    }
+    items.push(it);
+  }
+  await Promise.all(fills);
   return { items, added, skippedLimit };
 }
 

@@ -27,7 +27,13 @@ const pctOf = (n, t) => Math.round((Math.min(n, t) / t) * 1000) / 10;
 function GoalCard({ g, p, inSession, onStart }) {
   const t = g.target;
   const where = g.requiredSlot ? slotName(g.requiredSlot) : 'một sổ bất kỳ';
-  const head = (
+  // "Bộ từ của lớp" (?src=hw): the teacher's list, every word must be practised
+  const head = g.list ? (
+    <>
+      <span className="vgoal-tag">📌 Bài tập · Bộ từ của lớp</span>
+      <span className="vgoal-title">📚 {g.title || 'Bộ từ'}: luyện hết <b>{t} từ</b>, đúng ≥70%</span>
+    </>
+  ) : (
     <>
       <span className="vgoal-tag">📌 Bài tập{g.title ? ` · ${g.title}` : ''}</span>
       <span className="vgoal-title">Học <b>{t} từ</b> trong {where}</span>
@@ -46,8 +52,11 @@ function GoalCard({ g, p, inSession, onStart }) {
   const blockedByMeaning = p.size >= t && p.practiced < t && p.practiced + p.fresh < t && p.noMeaning > 0;
   let status;
   let warn = false;
-  if (p.done) status = <>🎉 Đã đủ chỉ tiêu! Bài tập sẽ được tính là hoàn thành.</>;
-  else if (p.size < t) {
+  if (p.done) status = <>🎉 Đã đủ chỉ tiêu! Bài tập được tính là hoàn thành — bạn có thể dừng học.</>;
+  else if (g.list && p.size < t) {
+    warn = true;
+    status = <>⚠️ Còn <b>{t - p.size} từ</b> chưa vào được sổ "📚 Từ của lớp" (sổ đã đầy) — xoá bớt từ cũ trong sổ đó rồi bấm "Bắt đầu" lại ở bài tập.</>;
+  } else if (p.size < t) {
     warn = true;
     status = <>⚠️ Sổ mới có <b>{p.size}/{t}</b> từ — hãy <b>lưu thêm {t - p.size} từ</b> (+ Add word, Nhập hàng loạt, hoặc lưu từ khi làm bài) rồi luyện tập.</>;
   } else if (blockedByMeaning) {

@@ -147,6 +147,33 @@ describe('student: Bắt đầu + progress', () => {
     expect(r.assignment.status).toBe('completed');
   });
 
+  test('Bắt đầu returns where the student stands: goal snapshot + each word\'s state', async () => {
+    const { student, assignment, item } = await setup(); // 5 words → need 4 right
+    let { body } = await start(student, assignment, item);
+    expect(body.goal).toMatchObject({ target: 5, needCorrect: 4, practiced: 0, correct: 0, completed: false });
+    expect(new Date(body.goal.since).getTime()).toBe(new Date(assignment.createdAt).getTime());
+    expect(body.words.every((w) => w.hwState === null)).toBe(true);
+
+    await answer(student, [[body.words[0], true], [body.words[1], false]]);
+    ({ body } = await start(student, assignment, item));
+    expect(body.goal).toMatchObject({ practiced: 2, correct: 1, completed: false });
+    expect(body.words.map((w) => w.hwState)).toEqual([true, false, null, null, null]);
+
+    await answer(student, body.words.slice(1).map((w) => [w, true]));
+    ({ body } = await start(student, assignment, item));
+    expect(body.goal).toMatchObject({ practiced: 5, correct: 5, completed: true });
+  });
+
+  test('a copy saved without a meaning gets the teacher\'s meaning (else it could never be practised)', async () => {
+    const { student, assignment, item } = await setup();
+    const own = await createVocabBook({ userId: student._id, name: 'Mine', words: [{ word: 'mitigate', meaning: '' }] });
+    const { body } = await start(student, assignment, item);
+    expect(String(body.words[0].bookId)).toBe(String(own._id));
+    expect(body.words[0].word.meaning).toBe('giảm nhẹ');
+    const saved = await VocabBook.findById(own._id).lean();
+    expect(saved.words[0].meaning).toBe('giảm nhẹ');
+  });
+
   test('another class / unknown item: 403 / 404', async () => {
     const { assignment, item } = await setup();
     const outsider = await createStudent();

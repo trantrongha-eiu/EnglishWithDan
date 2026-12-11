@@ -23,6 +23,9 @@ export function goalsForBook(goals, book) {
 // undefined = not practised for this goal yet, true/false = latest answer
 function wordState(w, sinceMs) {
   if (w._id && answers.has(String(w._id))) return answers.get(String(w._id));
+  // "Bộ từ của lớp" words come with the server's verdict (newest answer in
+  // ANY book since the homework was given — POST …/vocab-list/start)
+  if (w._hwState !== undefined) return w._hwState === null ? undefined : w._hwState;
   if (w.lastPracticedAt && new Date(w.lastPracticedAt).getTime() >= sinceMs) return w.lastPracticeCorrect === true;
   return undefined;
 }
@@ -31,6 +34,8 @@ const goalSince = (g) => (g.since ? new Date(g.since).getTime() : 0);
 
 // Not practised for this goal yet → it would count if it came up now
 export const isGoalFresh = (g, w) => wordState(w, goalSince(g)) === undefined;
+// undefined = not practised for this goal yet, true / false = latest answer
+export const goalWordState = (g, w) => wordState(w, goalSince(g));
 
 export function goalProgress(g, words = []) {
   const sinceMs = goalSince(g);

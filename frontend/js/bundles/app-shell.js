@@ -988,6 +988,9 @@
     try {
       if (!document.body) return false;
       if (!document.body.classList.contains('has-global-nav')) return true;
+      // /app vocab practice keeps the nav: a question on screen holds the
+      // queue too ("Hôm nay học gì?" used to drop over a running quiz)
+      if (typeof window._isActivePractice === 'function' && window._isActivePractice()) return true;
       var ms = document.getElementById('ews-mode-select-modal');
       if (ms && !ms.classList.contains('hidden')) return true;
       return !!document.getElementById('ews-pc-gate');

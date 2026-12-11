@@ -15,7 +15,8 @@ import {
   queueAnswer, flushEvidence, startStreakSession, countStreakAnswer, endStreakSession,
   getSaveState, onSaveState, onStreakResult,
 } from '../../utils/practiceSync';
-import { goalsForBook, goalProgress, noteGoalAnswer } from '../../utils/vocabGoal';
+import { goalsForBook, goalProgress, goalWordState, noteGoalAnswer } from '../../utils/vocabGoal';
+import { vocabItemStates } from '../../utils/homework';
 import VocabGoalCards from './VocabGoalCards';
 import {
   bindDict, luluSay, mascotHtml, openUpgrade, reportLearningResult, resultImage, scoreMessage, setActivePractice, spawnConfetti, useLeaveWarning,
@@ -91,8 +92,14 @@ const CROSS_SOURCES = {
   hw: {
     title: '📚 Bộ từ của lớp', source: 'Bộ từ của lớp', empty: 'Bộ từ này chưa có từ nào để luyện.',
     key: (p) => `${p.get('a') || ''}:${p.get('i') || ''}`,
+    // goal = where the student stands on the list (live bar + "xong rồi"
+    // popup); each word carries the server's verdict for it (_hwState)
     load: (p) => apiFetch(`/assignments/${encodeURIComponent(p.get('a') || '')}/items/${encodeURIComponent(p.get('i') || '')}/vocab-list/start`, { method: 'POST' })
-      .then(d => ({ words: fromBookItems(d), title: d.title ? `📚 ${d.title}` : null, added: d.added || 0, skippedLimit: d.skippedLimit || 0 })),
+      .then(d => ({
+        words: (d.words || []).map(it => ({ ...it.word, _reviewBookId: it.bookId, ...(d.goal ? { _hwState: it.hwState ?? null } : {}) })),
+        title: d.title ? `📚 ${d.title}` : null, listTitle: d.title || '', goal: d.goal || null,
+        added: d.added || 0, skippedLimit: d.skippedLimit || 0,
+      })),
   },
   difficult: {
     title: '🔥 Ôn lại từ hay sai', source: 'Từ hay sai', empty: 'Chưa có từ nào trong danh sách từ hay sai.',
@@ -395,7 +402,7 @@ function ClozeEmpty({ onSwitch }) {
 }
 
 /* ── Results ── */
-function Results({ s, hammer, backLabel, onRetryWrong, onRestart, onBack }) {
+function Results({ s, hammer, backLabel, goalNote, onRetryWrong, onRestart, onBack }) {
   const answered = s.correct + s.wrong;
   const pct = answered ? Math.round((s.correct / answered) * 100) : 0;
   const circ = 2 * Math.PI * 68;
@@ -434,6 +441,7 @@ function Results({ s, hammer, backLabel, onRetryWrong, onRestart, onBack }) {
           <span className="res-correct">✓ Correct: <b>{s.correct}</b></span>
           <span className="res-wrong">✗ Wrong: <b>{s.wrong}</b></span>
         </div>
+        {goalNote}
         {lulu
           ? <div style={{ margin: '6px 0' }} dangerouslySetInnerHTML={{ __html: lulu }} />
           : <div style={{ fontSize: 13, color: 'var(--text2)', margin: '6px 0' }}>{msg.emoji} {msg.message}</div>}
@@ -471,11 +479,18 @@ function Results({ s, hammer, backLabel, onRetryWrong, onRestart, onBack }) {
 }
 
 /* ── Session ── */
-function newSession(mode, words, { smart: useSmart, level = false, pool, streakUnit, goals }) {
+function newSession(mode, words, { smart: useSmart, level = false, pool, streakUnit, goals, listGoal = null }) {
   const usable = words.filter(w => w.word && w.meaning);
   // IELTS 6+ / 7+: today's reviews + the next new words, never the whole ~2000
   const smart = useSmart ? (level ? buildLevelSession(usable, goals) : buildSmartSession(usable, goals)) : null;
   let list = smart ? [...smart.list] : shuffle([...usable]);
+  // "Bộ từ của lớp" not finished yet: the words that still count for it
+  // (not practised since it was given, or last answered wrong) come first,
+  // so the "xong rồi" popup arrives before the words already right.
+  if (listGoal && !listGoal.completed) {
+    const needed = list.filter(w => goalWordState(listGoal, w) !== true);
+    list = [...needed, ...list.filter(w => goalWordState(listGoal, w) === true)];
+  }
   const before = new Set(list).size;
   if (mode === 'cloze') list = list.filter(w => clozeFor(w));
   const clozeSkipped = before - new Set(list).size;
@@ -513,24 +528,61 @@ function newSession(mode, words, { smart: useSmart, level = false, pool, streakU
 // Goals whose "reached" popup already showed in this tab (dashboard.js _goalDoneToasted)
 const goalReachedShown = new Set();
 
-function GoalReachedModal({ g, p, onContinue, onStop }) {
+// The homework is done: say so plainly and offer to stop. `p` = this tab's
+// count (null when the server ticked it, e.g. from a cross-book review).
+function GoalReachedModal({ g, p, label, onContinue, onStop }) {
+  const what = g?.list
+    ? <>bộ từ <b>📚 {g.title || 'của lớp'}</b> ({g.target} từ)</>
+    : g ? <>chỉ tiêu học <b>{g.target} từ</b> trong {g.requiredSlot ? slotName(g.requiredSlot) : 'sổ từ vựng'}</>
+      : <b>{label}</b>;
   return (
     <div className="modal-overlay">
-      <div className="modal-box modal-sm" role="dialog" aria-modal="true" style={{ overflow: 'hidden', padding: 0 }}>
+      <div className="modal-box modal-sm vgoal-reached" role="dialog" aria-modal="true" aria-labelledby="vgoal-reached-title" style={{ overflow: 'hidden', padding: 0 }}>
         <div className="quit-mascot-wrap">
           <div className="quit-mascot">🎉</div>
-          <p className="quit-title">Bạn đã học đạt số từ yêu cầu trong ngày hôm nay!</p>
+          <p className="quit-title" id="vgoal-reached-title">Xong bài tập từ vựng rồi — bạn có thể dừng học!</p>
           <p className="quit-sub">
-            Chỉ tiêu: học <b>{g.target} từ</b> trong {g.requiredSlot ? slotName(g.requiredSlot) : 'sổ này'} — bạn đã luyện{' '}
-            <b>{Math.min(p.practiced, g.target)}/{g.target}</b> từ, đúng <b>{p.correct}</b> (cần ≥{g.needCorrect}).
-            <br />Bạn muốn tiếp tục học hay dừng lại?
+            Bạn đã hoàn thành {what}
+            {p && <>: đã luyện <b>{Math.min(p.practiced, g.target)}/{g.target}</b> từ, đúng <b>{p.correct}</b> (cần ≥{g.needCorrect})</>}.
+            <br />Bài tập được <b>tự động tính là hoàn thành</b>, không cần học thêm. Muốn ôn tiếp thì bấm "Học tiếp".
           </p>
         </div>
         <div className="quit-actions">
-          <button className="quit-btn-continue" onClick={onContinue} autoFocus><i className="fas fa-play-circle" /> Tiếp tục học</button>
-          <button className="quit-btn-leave" onClick={onStop}>Dừng lại</button>
+          <button className="quit-btn-continue" onClick={onStop} autoFocus><i className="fas fa-check-circle" /> Dừng học</button>
+          <button className="quit-btn-leave" onClick={onContinue}>Học tiếp</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Results screen: where each homework goal of this session stands, so the
+// student knows whether to stop or what is still missing.
+function GoalResultNote({ goals, words }) {
+  if (!goals?.length) return null;
+  return (
+    <div className="vgoal-result">
+      {goals.map((g) => {
+        const p = goalProgress(g, words);
+        const name = g.list ? `📚 ${g.title || 'Bộ từ của lớp'}` : `Học ${g.target} từ${g.requiredSlot ? ` trong ${slotName(g.requiredSlot)}` : ''}`;
+        if (g.completed || p.done) {
+          return <div key={g.key} className="vgoal-result-row is-done">🎉 Bài tập <b>{name}</b> đã hoàn thành — bạn có thể dừng học.</div>;
+        }
+        const left = Math.max(0, g.target - p.practiced);
+        const needOk = Math.max(0, g.needCorrect - p.correct);
+        let todo;
+        if (p.size < g.target) {
+          todo = g.list
+            ? <>Còn <b>{g.target - p.size} từ</b> chưa vào được sổ "Từ của lớp" (sổ đầy) — xoá bớt từ cũ rồi bấm "Bắt đầu" lại.</>
+            : <>Sổ mới có <b>{p.size}/{g.target}</b> từ — lưu thêm <b>{g.target - p.size} từ</b> rồi luyện.</>;
+        } else if (left > 0) todo = <>Còn <b>{left} từ</b> chưa luyện — bấm "Luyện lại".</>;
+        else todo = <>Cần thêm <b>{needOk} từ</b> trả lời đúng — bấm "Ôn lại từ sai" hoặc "Luyện lại" để làm lại các từ đang sai.</>;
+        return (
+          <div key={g.key} className="vgoal-result-row">
+            📌 Bài tập <b>{name}</b> chưa xong: đã luyện {Math.min(p.practiced, g.target)}/{g.target} từ, đúng {p.correct} (cần ≥{g.needCorrect}). {todo}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -619,11 +671,11 @@ export default function Practice() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { book: cached, loadBook, bookError, vocabGoals, refreshHomeworkSoon, stats, loadDifficultCount } = useOutletContext();
+  const { book: cached, loadBook, bookError, homework, vocabGoals, refreshHomeworkSoon, stats, loadDifficultCount } = useOutletContext();
   const book = bookId && cached?._id === bookId ? cached : null;
-  const goals = goalsForBook(vocabGoals, book);
-  const [reached, setReached] = useState(null); // { g, p } — homework quota just reached
+  const [reached, setReached] = useState(null); // { g, p } | { label } — homework just reached
   const reachedOpen = useRef(false);
+  const itemStates = useMemo(() => vocabItemStates(homework?.data), [homework]);
 
   // Cross-book sessions (/dashboard/practice?src=weak|due|difficult)
   const src = !bookId && !unitNumber && CROSS_SOURCES[params.get('src')] ? params.get('src') : null;
@@ -670,6 +722,19 @@ export default function Practice() {
 
   const srcWords = srcData?.words;
   const words0 = useMemo(() => (book ? book.words || [] : unit ? unit.words : srcWords || null), [book, unit, srcWords]);
+
+  // Homework goals this session counts for: the book's "học N từ" quotas,
+  // or the "Bộ từ của lớp" list being practised (?src=hw).
+  const hwKey = src === 'hw' ? `${params.get('a') || ''}:${params.get('i') || ''}` : null;
+  const hwInfo = srcData?.goal;
+  const hwTitle = srcData?.listTitle || '';
+  const hwDone = !!(hwKey && itemStates.get(hwKey)?.done);
+  const listGoal = useMemo(() => (hwKey && hwInfo ? {
+    key: hwKey, list: true, title: hwTitle, since: hwInfo.since,
+    target: hwInfo.target, needCorrect: hwInfo.needCorrect, completed: !!hwInfo.completed || hwDone,
+  } : null), [hwKey, hwInfo, hwDone, hwTitle]);
+  const bookGoals = useMemo(() => goalsForBook(vocabGoals, book), [vocabGoals, book]);
+  const goals = useMemo(() => (listGoal ? [listGoal] : bookGoals), [listGoal, bookGoals]);
   const from = params.get('from');
   const listBack = from === 'paraphrase' ? '/dashboard/paraphrase' : from === 'topics' ? '/dashboard/topics' : '/dashboard';
   const backTo = bookId ? `/dashboard/book/${bookId}` : listBack;
@@ -737,7 +802,7 @@ export default function Practice() {
     practiceAll.current = false;
     // Búa Daniel counts per Paraphrase Unit
     const streakUnit = unit?._id && unit.words.some(w => w.type === 'paraphrase') ? { unitId: unit._id, unitType: 'paraphrase' } : null;
-    const next = newSession(mode, words, { smart: useSmart, level: levelBook, pool: words0, streakUnit, goals });
+    const next = newSession(mode, words, { smart: useSmart, level: levelBook, pool: words0, streakUnit, goals, listGoal: isRetry ? null : listGoal });
     if (!next.queue.length && mode === 'cloze' && next.words.length) {
       // nothing has an example sentence containing the word → empty state
       sRef.current = null;
@@ -836,7 +901,7 @@ export default function Practice() {
     }
     for (const g of goals) {
       if (g.completed || goalReachedShown.has(g.key)) continue;
-      const p = goalProgress(g, book?.words);
+      const p = goalProgress(g, g.list ? prev.pool : book?.words);
       if (!p.done) continue;
       goalReachedShown.add(g.key);
       flushEvidence(); // the ✔ lands now, whichever button they pick
@@ -849,6 +914,27 @@ export default function Practice() {
       correct: prev.correct + (correct ? 1 : 0), wrong: prev.wrong + (correct ? 0 : 1),
     });
   }, [bookId, commit, goals, book?.words]);
+
+  // The server can tick a vocab homework item this tab didn't see coming
+  // (answers from a cross-book review, another book counting for "1 sổ bất
+  // kỳ", another device). Every open item seen while practising is watched;
+  // the moment /assignments/mine says it is done, the same "xong rồi" popup.
+  const watched = useRef(new Set());
+  const hwFresh = !!homework && !homework.stale; // the cached copy painted at load can be days old
+  useEffect(() => {
+    if (!hwFresh) return;
+    for (const [k, st] of itemStates) {
+      if (!st.done) { watched.current.add(k); continue; }
+      if (!watched.current.has(k)) continue;
+      watched.current.delete(k);
+      const cur = sRef.current;
+      if (goalReachedShown.has(k) || reachedOpen.current || !cur || cur.done) continue;
+      goalReachedShown.add(k);
+      reachedOpen.current = true;
+      const g = goals.find(x => x.key === k);
+      setReached(g ? { g, p: null } : { label: st.label });
+    }
+  }, [itemStates, hwFresh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Once per run, whether it finished, was stopped, restarted or left
   // half-way (Back / sidebar): the paraphrase ratings and the "từ hay sai"
@@ -997,7 +1083,7 @@ export default function Practice() {
       </div>
 
       <div className="mode-body" id="practice-area">
-        {!studying && <VocabGoalCards goals={goals} words={words0} inSession />}
+        {!studying && !s?.done && <VocabGoalCards goals={goals} words={words0} inSession />}
         {studying && studyUnit && <UnitStudy unit={studyUnit} />}
         {quit && s && (
           <QuitModal s={s} streak={stats?.streak || 0} onStay={() => setQuit(null)} onLeave={() => { const { go } = quit; setQuit(null); go(); }} />
@@ -1022,6 +1108,7 @@ export default function Practice() {
           <GoalReachedModal
             g={reached.g}
             p={reached.p}
+            label={reached.label}
             onContinue={() => {
               reachedOpen.current = false;
               setReached(null);
@@ -1057,6 +1144,7 @@ export default function Practice() {
         {s?.clozeEmpty && <ClozeEmpty onSwitch={switchMode} />}
         {s?.done && (
           <Results s={s} hammer={!!hammerFor && hammerFor === s.streak} backLabel="View words"
+            goalNote={<GoalResultNote goals={goals} words={s.pool} />}
             onRetryWrong={retryWrong} onRestart={s.wrongSet.size ? retryWrong : restart} onBack={switchToStudy} />
         )}
 

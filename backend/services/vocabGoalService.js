@@ -117,11 +117,11 @@ const wordKey = (w) => String(w || '').toLowerCase().trim().replace(/\s+/g, ' ')
 // Done = every listed word practised AND >= PASS_PERCENT of them right.
 // `present` = listed words the student has in some book (the rest still
 // have to be added — the homework "Bắt đầu" button does that).
-function evaluateList(listWords, books, since) {
+// Newest graded answer since `since` of every word in `books`, by wordKey:
+// key -> { at, correct }. `present` = every word key found in some book.
+function latestAnswers(books, since) {
   const sinceMs = since ? new Date(since).getTime() : 0;
-  const keys = [...new Set((listWords || []).map((w) => wordKey(w.word || w)).filter(Boolean))];
-  const target = keys.length;
-  const latest = new Map(); // key -> { at, correct } (newest answer since `since`)
+  const latest = new Map();
   const present = new Set();
   let classBook = null;
   for (const b of books || []) {
@@ -137,6 +137,13 @@ function evaluateList(listWords, books, since) {
       if (!prev || at > prev.at) latest.set(k, { at, correct: w.lastPracticeCorrect === true });
     }
   }
+  return { latest, present, classBook };
+}
+
+function evaluateList(listWords, books, since) {
+  const keys = [...new Set((listWords || []).map((w) => wordKey(w.word || w)).filter(Boolean))];
+  const target = keys.length;
+  const { latest, present, classBook } = latestAnswers(books, since);
   const evidence = keys.map((k) => latest.get(k)).filter(Boolean).sort((a, b) => a.at - b.at);
   const needCorrect = Math.ceil((target * PASS_PERCENT) / 100);
   let practiced = 0, correct = 0, reachedAt = null;
@@ -211,6 +218,6 @@ async function loadBooksForGoal(studentId, bookSlot = null, { since = null, list
 }
 
 module.exports = {
-  evaluateBook, evaluateBooks, evaluateList, loadBooksForGoal, wordKey,
+  evaluateBook, evaluateBooks, evaluateList, latestAnswers, loadBooksForGoal, wordKey,
   MIN_WORD_COUNT, MAX_WORD_COUNT, LIST_MIN_WORDS, LIST_MAX_WORDS,
 };

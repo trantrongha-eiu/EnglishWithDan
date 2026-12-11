@@ -1253,7 +1253,19 @@ function VocabGoalCell({ item }) {
   if (v.mode === 'too_small') {
     return <><span style={{ color: 'var(--text3)' }}>Sổ mới có {v.bookSize}/{v.minSize} từ — chưa đủ</span>{book}</>;
   }
-  return <>{Math.min(v.practiced, v.target)}/{v.target} từ · đúng {v.correct}/{v.needCorrect}{book}</>;
+  // "Bộ từ của lớp": words not in any of the student's books yet = they never
+  // pressed "Bắt đầu" (it copies them into "📚 Từ của lớp")
+  const missing = v.mode === 'list' && v.present != null ? Math.max(0, v.target - v.present) : 0;
+  if (missing && !v.practiced) return <span style={{ color: 'var(--text3)' }}>Chưa bắt đầu (0/{v.target} từ)</span>;
+  const leftToFix = v.practiced >= v.target ? Math.max(0, v.needCorrect - v.correct) : 0;
+  return (
+    <>
+      {Math.min(v.practiced, v.target)}/{v.target} từ · đúng {v.correct}/{v.needCorrect}
+      {leftToFix > 0 && <div style={{ fontSize: 11, color: 'var(--orange, #d97706)' }}>Luyện đủ rồi, còn thiếu {leftToFix} từ đúng</div>}
+      {missing > 0 && <div style={{ fontSize: 11, color: 'var(--text3)' }}>{missing} từ chưa có trong sổ</div>}
+      {book}
+    </>
+  );
 }
 
 // Short name of one assignment item — same wording as AssignmentResourceLine.

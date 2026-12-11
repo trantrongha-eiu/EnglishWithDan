@@ -861,7 +861,27 @@ exports.startVocabList = async (req, res) => {
     const item = (assignment.resources || []).find((r) => String(r._id) === String(req.params.itemId));
     if (!item || item.kind !== 'vocab_list') return res.status(404).json({ success: false, message: 'Không tìm thấy bộ từ' });
     const r = await vocabBookService.startClassList(req.user._id, item.words || []);
-    res.json({ success: true, title: item.title || 'Bộ từ của lớp', words: r.items, added: r.added, skippedLimit: r.skippedLimit });
+    // Where the student stands on this list (same rule as the homework
+    // check, vocabGoalService.evaluateList): the practice screen shows the
+    // bar live and says "đã xong — dừng được rồi" the moment it is reached.
+    const since = assignment.createdAt;
+    const [books, prog] = await Promise.all([
+      vgs.loadBooksForGoal(req.user._id, null, { since, listWords: item.words || [] }),
+      AssignmentProgress.findOne({ assignmentId: assignment._id, studentId: req.user._id }).select('items').lean(),
+    ]);
+    const ev = vgs.evaluateList(item.words || [], books, since);
+    const { latest } = vgs.latestAnswers(books, since);
+    const sticky = (prog?.items || []).some((it) => String(it.resourceItemId) === String(item._id) && it.source === 'auto' && it.status === 'completed');
+    // hwState: this word's newest answer since the homework was given, in any
+    // book (true / false), null = not practised for it yet
+    const words = r.items.map((it) => ({ ...it, hwState: latest.has(vgs.wordKey(it.word.word)) ? latest.get(vgs.wordKey(it.word.word)).correct : null }));
+    res.json({
+      success: true, title: item.title || 'Bộ từ của lớp', words, added: r.added, skippedLimit: r.skippedLimit,
+      goal: {
+        since, target: ev.target, needCorrect: ev.needCorrect, practiced: ev.practiced, correct: ev.correct,
+        completed: sticky || ev.completed,
+      },
+    });
   } catch (err) {
     logger.error('startVocabList failed', { err: err.message });
     res.status(500).json({ success: false, message: 'Lỗi server' });
