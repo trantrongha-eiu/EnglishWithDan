@@ -422,6 +422,85 @@ const SAMPLES = [
       ['D', 'All four ingredients are then poured into a revolving concrete mixer, which blends them together to form concrete for building purposes.'],
     ],
   },
+
+  // ── Fitness membership in Thailand, men vs women 1985–2015 (bar chart) ─
+  // Added 2026-12-11 (the doc had only empty section titles). Figures read
+  // off the image: women 1,300 / 1,900 / 1,700 / 2,800 / 2,200 / ~2,950 /
+  // 2,000; men 2,200 / 3,800 / 2,500 / 1,800 / 2,100 / 5,000 / 1,000.
+  {
+    id: '6afabeea7438af82b84f5ff7',
+    intro: [
+      ['Q', 'The bar chart compares the number of men and women who were members of fitness centres in Thailand at five-year intervals between 1985 and 2015.'],
+    ],
+    overview: [
+      ['O', 'Overall, membership among both sexes fluctuated considerably over the 30-year period, with the figures for men proving far more volatile.'],
+      ['O', 'While female membership ended the period higher than it began, male membership fell to half its original level, so that women outnumbered men by 2015.'],
+    ],
+    body1: [
+      ['T', 'In the first decade, men were consistently more likely than women to hold a fitness membership.'],
+      ['C', 'In 1985, there were around 2,200 male members, compared with only about 1,300 female members.'],
+      ['D', 'Five years later, the male figure jumped to approximately 3,800, while the female figure rose more modestly to roughly 1,900.'],
+      ['D', 'Both then dipped in 1995, to around 2,500 for men and 1,700 for women.'],
+    ],
+    body2: [
+      ['T', 'From 2000 onwards, the pattern changed noticeably.'],
+      ['C', 'Female membership climbed to about 2,800 in 2000, overtaking that of men, which fell to roughly 1,800.'],
+      ['C', 'Five years later, the two figures were almost equal, at approximately 2,200 and 2,100 respectively.'],
+      ['D', 'In 2010, male membership surged to a peak of 5,000, the highest figure in the whole period, while the number of female members also peaked at nearly 3,000.'],
+      ['C', 'By 2015, however, both had fallen sharply, and women outnumbered men by two to one, at about 2,000 and 1,000 respectively.'],
+    ],
+  },
+
+  // ── Overseas students at a UK university 2016–2024 (bar) + origin 2024
+  //    (pie). Added 2026-12-11. Bar 3,200 / 4,100 / 3,600 / 5,300 / 6,800;
+  //    pie China 38, India 24, Southeast Asia 15, Africa 9, Europe 8, Other 6.
+  {
+    id: '6afeba8ba77abe95e129b0e0',
+    intro: [
+      ['Q', 'The bar chart illustrates how many international students were enrolled at a UK university in five different years between 2016 and 2024, while the pie chart breaks down where these students came from in 2024.'],
+    ],
+    overview: [
+      ['O', 'Overall, the number of overseas students rose considerably over the period, more than doubling despite a brief fall in 2020.'],
+      ['O', 'In 2024, Asia was by far the largest source of these students, with China and India together accounting for over three-fifths of the total.'],
+    ],
+    body1: [
+      ['T', 'In 2016, the university had 3,200 overseas students, and this figure grew to 4,100 two years later.'],
+      ['D', 'It then dropped to 3,600 in 2020, which was the only decline shown in the chart.'],
+      ['D', 'After that, enrolment recovered strongly, reaching 5,300 in 2022 and climbing to a peak of 6,800 in 2024.'],
+      ['C', 'This final figure was more than double the number recorded at the start of the period.'],
+    ],
+    body2: [
+      ['T', 'As for the origin of the students in 2024, China was the leading source, accounting for 38% of the total, or roughly 2,600 students.'],
+      ['C', 'India ranked second with 24%, while Southeast Asia contributed a further 15%.'],
+      ['D', 'The remaining students came from Africa and Europe, at 9% and 8% respectively, with other regions making up just 6%.'],
+      ['C', 'In other words, students from China alone outnumbered those from Africa, Europe and all other regions combined.'],
+    ],
+  },
+
+  // ── Templeton seaside resort 2000 → 2013 (2 maps). Rewritten 2026-12-11:
+  //    the old Body 1 also contained the whole Body 2 paragraph. ─────────
+  {
+    id: '6b113a909471ddb8c2cb7b20', replaces: 'To the west of the river, the resort underwent considerable changes.',
+    intro: [
+      ['Q', 'The maps illustrate how the seaside resort of Templeton developed between 2000 and 2013.'],
+    ],
+    overview: [
+      ['O', 'Overall, the resort became considerably more built-up over the 13-year period, with most of its trees being cleared to make room for new housing, shops and industry.'],
+      ['O', 'The most notable additions were a supermarket, a factory and a coastal railway line, whereas the school, the hospital, the lake and the two bridges remained unchanged.'],
+    ],
+    body1: [
+      ['T', 'The area to the west of the river saw the most dramatic changes.'],
+      ['D', 'Several blocks of flats were built to the north-east of the lake, replacing the trees and a house that had stood there, while the houses to the west of the lake were retained.'],
+      ['D', 'Just south of the main road, the trees gave way to a row of houses.'],
+      ['D', 'Nearer the coast, the houses and trees were cleared to make way for a supermarket, and the blocks of flats were extended along the seafront.'],
+    ],
+    body2: [
+      ['T', 'By comparison, the eastern side of the resort changed less extensively.'],
+      ['C', 'The school, the hospital and the car park stayed in the same places, although the trees near the school were cut down and a row of houses was built next to the hospital.'],
+      ['D', 'Further south, the trees were replaced by a factory, and the houses beside the railway station were demolished.'],
+      ['D', 'Finally, the railway line was extended westwards along the coast, crossing the river, and a ferry service was introduced in the south-east.'],
+    ],
+  },
 ];
 
 const ANALYSES = [
@@ -507,6 +586,39 @@ const ANALYSES = [
       { title: '2. Body 1 – Sản xuất xi măng (theo thứ tự bước)', content: 'Nên viết: limestone + clay → crusher (nghiền thành powder) → mixer → rotating heater (có heat) → grinder (nghiền lần 2) → bags → cement.\n\nTopic sentence:\nIn the first stage of cement production, limestone and clay are fed into a crusher, where they are ground into a fine powder.\n\nCấu trúc hay (an toàn cho band 6.5):\n- be fed into\n  Limestone and clay are fed into a crusher.\n- be subjected to + N\n  The powder is subjected to intense heat in a rotating heater.\n- After being + V3, ...\n  After being heated, the resulting material is transferred to a grinder.' },
       { title: '3. Body 2 – Sản xuất bê tông (so sánh tỉ lệ %)', content: 'Nên viết: xếp tỉ lệ từ lớn đến nhỏ — gravel 50% (một nửa) → sand 25% (một phần tư) → cement 15% → water 10%; rồi bước cuối: cho tất cả vào concrete mixer quay tròn.\n\nTopic sentence:\nTurning to the second diagram, concrete is produced by combining cement with water, sand and gravel.\n\nCấu trúc hay:\n- account for half of / constitute a quarter of\n  Gravel accounts for half of the mixture, while sand constitutes a quarter.\n- X and Y respectively\n  Cement and water represent 15% and 10% respectively.\nLưu ý: dùng phân số (half, a quarter, three-quarters) để tránh lặp con số %.' },
       { title: '4. Công thức áp dụng cho dạng "2 quy trình nối tiếp"', content: 'Mỗi đề dạng này chỉ cần làm:\nOVERVIEW: 1 câu cho mỗi sơ đồ — số giai đoạn + điểm bắt đầu/kết thúc; điểm khác biệt lớn nhất giữa 2 sơ đồ.\nBODY 1: sơ đồ 1, đi đúng thứ tự từng bước, mỗi câu 1–2 bước.\nBODY 2: sơ đồ 2, nếu có số liệu thì so sánh số liệu trước rồi mới tả bước cuối.\n\nChecklist để đạt 6.5+:\n① Đủ cả 5 thiết bị: crusher, mixer, rotating heater, grinder, concrete mixer?\n② Có nêu đủ 4 tỉ lệ 15% / 10% / 25% / 50% và có SO SÁNH không?\n③ Từ nối trình tự đa dạng (first, then, after being heated, finally) — không lặp "then" quá 2 lần?' },
+    ],
+  },
+
+  // ── Fitness membership in Thailand (added 2026-12-11) ──────────────────
+  {
+    id: '6afabeea7438af82b84f5ff7',
+    sections: [
+      { title: '1. Phân tích nhanh đề này', content: 'Dạng: biểu đồ cột (bar chart), 7 mốc cách nhau 5 năm (1985 → 2015) → Dynamic, có thay đổi theo thời gian. 2 nhóm: Women và Men. Thì: quá khứ đơn.\nĐơn vị: trục tung KHÔNG ghi đơn vị → viết "the number of members" / "male members", đừng tự thêm "thousand" hay "%".\nLưu ý: số liệu lên xuống thất thường (fluctuate), KHÔNG tăng/giảm đều → tránh viết "increased steadily".\n\nOverview nên nói gì? Có 2 ý lớn:\n- Cả 2 nhóm đều dao động mạnh, nhưng nam biến động mạnh hơn hẳn (đỉnh 5,000 năm 2010 rồi rơi còn 1,000 năm 2015).\n- Nữ: cuối kỳ CAO hơn đầu kỳ (1,300 → 2,000); nam: chỉ còn MỘT NỬA (2,200 → 1,000) → năm 2015 nữ nhiều hơn nam.\n\nCâu Overview mẫu:\nOverall, membership among both sexes fluctuated considerably over the 30-year period, with the figures for men proving far more volatile.' },
+      { title: '2. Body 1 – Giai đoạn 1985–1995 (nam luôn nhiều hơn nữ)', content: 'Nên viết:\n- 1985: nam ~2,200 · nữ ~1,300\n- 1990: nam tăng vọt lên ~3,800 · nữ tăng nhẹ lên ~1,900\n- 1995: cả 2 cùng giảm, nam ~2,500 · nữ ~1,700\n\nTopic sentence:\nIn the first decade, men were consistently more likely than women to hold a fitness membership.\n\nCấu trúc hay (an toàn cho band 6.5):\n- X, compared with Y\n  There were around 2,200 male members, compared with only about 1,300 female members.\n- jumped to ... while ... rose more modestly to ...\n  The male figure jumped to approximately 3,800, while the female figure rose more modestly to roughly 1,900.' },
+      { title: '3. Body 2 – Giai đoạn 2000–2015 (nữ vượt nam, trừ năm 2010)', content: 'Nên viết:\n- 2000: nữ ~2,800 VƯỢT nam ~1,800 (lần đầu tiên nữ dẫn)\n- 2005: gần bằng nhau, nữ ~2,200 · nam ~2,100\n- 2010: cả 2 đạt ĐỈNH — nam 5,000 (cao nhất cả biểu đồ) · nữ gần 3,000\n- 2015: cả 2 giảm mạnh, nữ ~2,000 · nam ~1,000 (gấp đôi)\n\nTopic sentence:\nFrom 2000 onwards, the pattern changed noticeably.\n\nCấu trúc hay:\n- overtaking that of men\n  Female membership climbed to about 2,800, overtaking that of men.\n- surged to a peak of ...\n  Male membership surged to a peak of 5,000 in 2010.\n- outnumbered ... by two to one\n  Women outnumbered men by two to one, at about 2,000 and 1,000 respectively.' },
+      { title: '4. Công thức áp dụng cho dạng "biểu đồ cột 2 nhóm, nhiều mốc thời gian, số liệu dao động"', content: 'Mỗi đề dạng này chỉ cần làm:\nOVERVIEW: (1) xu hướng chung (dao động / tăng / giảm) + nhóm nào biến động mạnh hơn; (2) so sánh điểm đầu và điểm cuối của mỗi nhóm.\nBODY 1 & BODY 2: chia theo GIAI ĐOẠN, cắt ở năm 2 nhóm ĐỔI CHỖ cho nhau (ở đề này là năm 2000). Mỗi mốc nêu số liệu của CẢ 2 nhóm trong cùng 1 câu.\n\nChecklist để đạt 6.5+:\n① Có nhắc mốc ĐỈNH (5,000 năm 2010) và mốc cuối (nữ gấp đôi nam năm 2015) không?\n② Có nói năm 2000 là lúc nữ VƯỢT nam không?\n③ Có dùng "approximately / around / about" vì số liệu đọc ước lượng từ cột không?\n④ Không lặp "increase / decrease": dùng jumped, dipped, climbed, surged, fell sharply.' },
+    ],
+  },
+
+  // ── Overseas students at a UK university (added 2026-12-11) ────────────
+  {
+    id: '6afeba8ba77abe95e129b0e0',
+    sections: [
+      { title: '1. Phân tích nhanh đề này', content: 'Dạng: MIXED — biểu đồ cột (2016 → 2024, 5 mốc → Dynamic) + biểu đồ tròn (chỉ năm 2024 → Static). Thì: quá khứ đơn (2024 cũng đã qua).\nĐơn vị: biểu đồ cột = số sinh viên (students); biểu đồ tròn = %.\nĐiểm nối 2 biểu đồ: biểu đồ tròn chia nhỏ CHÍNH 6,800 sinh viên năm 2024 → có thể đổi % ra số người (38% × 6,800 ≈ 2,600).\n\nOverview nên nói gì? Mỗi biểu đồ 1 ý:\n- Biểu đồ cột: tổng số tăng mạnh, HƠN GẤP ĐÔI (3,200 → 6,800), chỉ giảm 1 lần năm 2020.\n- Biểu đồ tròn: châu Á chiếm phần lớn; China + India = 62% (hơn 3/5).\n\nCâu Overview mẫu:\nOverall, the number of overseas students rose considerably over the period, more than doubling despite a brief fall in 2020.' },
+      { title: '2. Body 1 – Biểu đồ cột: số sinh viên quốc tế 2016–2024', content: 'Nên viết theo thứ tự thời gian:\n- 2016: 3,200 → 2018: 4,100 (tăng)\n- 2020: 3,600 (lần giảm DUY NHẤT)\n- 2022: 5,300 → 2024: 6,800 (đỉnh, hơn gấp đôi 2016)\n\nTopic sentence:\nIn 2016, the university had 3,200 overseas students, and this figure grew to 4,100 two years later.\n\nCấu trúc hay (an toàn cho band 6.5):\n- which was the only decline shown in the chart\n  It then dropped to 3,600 in 2020, which was the only decline shown in the chart.\n- recovered strongly, reaching ... and climbing to a peak of ...\n- more than double the number recorded at the start of the period' },
+      { title: '3. Body 2 – Biểu đồ tròn: sinh viên đến từ đâu (2024)', content: 'Nên viết từ lớn đến nhỏ:\n- China 38% (≈ 2,600 sinh viên) → India 24% → Southeast Asia 15%\n- Africa 9% · Europe 8% · Other 6%\n\nTopic sentence:\nAs for the origin of the students in 2024, China was the leading source, accounting for 38% of the total.\n\nCấu trúc hay:\n- accounting for X% of the total / making up just X%\n- ranked second with X%, while ... contributed a further Y%\n- X and Y, at 9% and 8% respectively\n- So sánh gộp: China alone outnumbered Africa, Europe and all other regions combined (38% > 9% + 8% + 6% = 23%).' },
+      { title: '4. Công thức áp dụng cho dạng "mixed: 1 biểu đồ xu hướng + 1 biểu đồ tỉ lệ của năm cuối"', content: 'Mỗi đề dạng này chỉ cần làm:\nOVERVIEW: 1 câu cho xu hướng chung của biểu đồ cột + 1 câu cho phần lớn nhất của biểu đồ tròn.\nBODY 1: biểu đồ cột, đi theo thời gian, nhấn mạnh điểm đổi chiều (2020) và điểm cao nhất.\nBODY 2: biểu đồ tròn, xếp từ lớn đến nhỏ, gom các phần nhỏ vào 1 câu.\n\nChecklist để đạt 6.5+:\n① Mở bài nhắc đủ CẢ 2 biểu đồ (dùng while / and)?\n② Có nối 2 biểu đồ với nhau (vd 38% ≈ 2,600 sinh viên) không?\n③ Phép tính đúng: 6,800 / 3,200 ≈ 2.1 → "more than doubled"; 38% + 24% = 62% → "over three-fifths".\n④ Dùng thì quá khứ đơn cho cả 2 biểu đồ.' },
+    ],
+  },
+
+  // ── Templeton seaside resort maps (added 2026-12-11) ───────────────────
+  {
+    id: '6b113a909471ddb8c2cb7b20',
+    sections: [
+      { title: '1. Phân tích nhanh đề này', content: 'Dạng: bản đồ (map), 2 mốc thời gian 2000 → 2013, cùng 1 khu nghỉ dưỡng ven biển. Thì: quá khứ đơn, chủ yếu BỊ ĐỘNG (was built, were replaced, were cleared). Nếu nói về những gì có sẵn trước 2013 thì dùng quá khứ hoàn thành (that had stood there).\nMốc chia: con SÔNG (River) cắt resort làm 2 nửa Tây / Đông → dùng nó để chia 2 thân bài.\n\nOverview nên nói gì? Có 2 ý lớn:\n- Resort được xây dựng dày đặc hơn hẳn, phần lớn cây xanh bị chặt.\n- Công trình MỚI nổi bật: supermarket, factory, đường sắt ven biển (+ phà); GIỮ NGUYÊN: school, hospital, lake, 2 cây cầu.\n\nCâu Overview mẫu:\nOverall, the resort became considerably more built-up over the 13-year period, with most of its trees being cleared to make room for new housing, shops and industry.' },
+      { title: '2. Body 1 – Phía Tây con sông (thay đổi nhiều nhất)', content: 'Nên viết (đi từ Bắc xuống Nam):\n- Đông Bắc hồ: cây + 1 ngôi nhà → các khối chung cư (blocks of flats); nhà phía Tây hồ giữ nguyên.\n- Ngay phía Nam đường chính: cây → 1 dãy nhà (a row of houses).\n- Gần biển: nhà + cây bị dọn → SUPERMARKET; chung cư được mở rộng dọc bờ biển.\n\nTopic sentence:\nThe area to the west of the river saw the most dramatic changes.\n\nCấu trúc hay (an toàn cho band 6.5):\n- X was replaced by Y / X gave way to Y\n  Just south of the main road, the trees gave way to a row of houses.\n- be cleared to make way for\n  The houses and trees were cleared to make way for a supermarket.\n- be retained / remain unchanged' },
+      { title: '3. Body 2 – Phía Đông con sông + đường sắt, phà', content: 'Nên viết:\n- GIỮ NGUYÊN: school, hospital, car park (P).\n- Cây gần trường bị chặt; thêm 1 dãy nhà cạnh hospital.\n- Phía Nam: cây → FACTORY; nhà cạnh railway station bị phá bỏ.\n- Đường sắt được kéo dài sang phía Tây dọc bờ biển, băng qua sông; có thêm FERRY ở góc Đông Nam.\n\nTopic sentence:\nBy comparison, the eastern side of the resort changed less extensively.\n\nCấu trúc hay:\n- stayed in the same places, although ...\n- be demolished / be cut down\n- be extended westwards along the coast, crossing the river\n- a ferry service was introduced' },
+      { title: '4. Công thức áp dụng cho dạng "bản đồ 1 khu vực, 2 mốc thời gian, có ranh giới rõ (sông / đường)"', content: 'Mỗi đề dạng này chỉ cần làm:\nOVERVIEW: (1) thay đổi chung (đô thị hoá hơn, ít cây hơn); (2) 2–3 công trình mới nổi bật nhất + những gì giữ nguyên.\nBODY 1 & BODY 2: chia theo KHU VỰC dựa vào ranh giới có sẵn trên bản đồ (sông, con đường chính), mỗi đoạn đi theo 1 hướng cố định (Bắc → Nam).\n\nChecklist để đạt 6.5+:\n① Có dùng phương hướng (to the north-east of, just south of, nearer the coast) không?\n② Câu bị động đúng thì quá khứ (was built, were cleared) — không viết "built a factory" thiếu chủ ngữ.\n③ Có nêu cả những gì KHÔNG đổi (school, hospital, lake, bridges) không?\n④ Không đoán lý do thay đổi (vd "to attract tourists") — bản đồ không cho thông tin đó.' },
     ],
   },
 ];
