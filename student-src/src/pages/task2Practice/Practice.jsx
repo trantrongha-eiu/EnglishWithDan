@@ -109,7 +109,7 @@ function Feedback({ fb, q, autoNext, onNext }) {
       {fb.feedbackVi && <div className="wp-feedback" id="feedback-text">{fb.feedbackVi}</div>}
       <button className="wp-next-btn" id="t2-next-btn" onClick={onNext}>
         Câu tiếp theo <i className="fas fa-arrow-right" />
-        <span style={{ fontSize: 10, opacity: 0.55, marginLeft: 4, fontWeight: 400 }}>Enter ↵</span>
+        <span className="t2-kbd-hint" style={{ fontSize: 10, opacity: 0.55, marginLeft: 4, fontWeight: 400 }}>Enter ↵</span>
       </button>
       <div id="t2-countdown-bar" style={{ display: autoNext ? 'block' : 'none' }}>{autoNext && <div className="t2-countdown-bar" style={{ '--cd-dur': '1500ms' }} />}</div>
     </div>
@@ -317,7 +317,7 @@ export function PracticeRun({ run, ctx }) {
         <summary className="t2-prompt-box-label">📋 Đề bài <span className="t2-prompt-peek">— {(t.prompt || '').slice(0, 70)}{(t.prompt || '').length > 70 ? '…' : ''}</span></summary>
         <p>{t.prompt}</p>
       </details>
-      <div className="wp-progress-bar-wrap"><div className="wp-progress-bar" style={{ width: `${pct}%` }} /></div>
+      <div className="wp-progress-bar-wrap t2-run-bar"><div className="wp-progress-bar" style={{ width: `${pct}%` }} /></div>
       <div className="t2-q-dots" id="q-dots">
         {s.questions.map((_, i) => {
           const st = s.status[i] || 'pending';

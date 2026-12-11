@@ -274,3 +274,24 @@ describe('translateProgress', () => {
     expect(t2.translateProgress(l)).toMatchObject({ passed: false, need: 2 });
   });
 });
+
+// ── vocab examples: the collocation is marked as the sentence writes it ──
+describe('termSplit marks inflected / stretched collocations (display only)', () => {
+  test.each([
+    ['anxiety disorder', 'Anxiety disorders have become common.', 'Anxiety disorders'],
+    ['erode traditional values', 'Mobile culture is eroding traditional family values.', 'eroding traditional family values'],
+    ['set realistic goals', 'Setting realistic goals helps.', 'Setting realistic goals'],
+    ['public library', 'Fund free local public libraries.', 'public libraries'],
+    ['public services', 'Libraries are an essential public service.', 'public service'],
+    ['work–life balance', 'It promotes a healthier work-life balance.', 'work-life balance'],
+    ["recharge one's batteries", 'Time to recharge their batteries.', 'recharge their batteries'],
+    ['put the nation on the map', 'Success can put a small nation on the map.', 'put a small nation on the map'],
+    ['GDP (gross domestic product)', 'GDP is a common measure.', 'GDP'],
+  ])('%s', (term, text, marked) => {
+    expect(t2.termSplit(text, term)[1]).toBe(marked);
+  });
+  test('an exact match still wins, and an absent term stays unmarked', () => {
+    expect(t2.termSplit('Social isolation can worsen health.', 'social isolation')).toEqual(['', 'Social isolation', ' can worsen health.']);
+    expect(t2.termSplit('Students tend to procrastinate.', 'procrastination')).toBeNull();
+  });
+});

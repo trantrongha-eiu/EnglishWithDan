@@ -475,6 +475,8 @@ function Conclusion({ q, ctx, regSubmit, onSubmit }) {
         <div className="t2-concl-checks" id="t2-concl-checks" aria-live="polite">
           {conclChecks(text, t).map((c, i) => <span key={i} className={`t2-concl-chk${c.ok ? ' ok' : ''}${c.bonus ? ' is-bonus' : ''}`}><i className={`fas fa-${c.ok ? 'check' : c.bonus ? 'star' : 'circle'}`} /> {c.label}</span>)}
         </div>
+        {/* Why "Kiểm tra" is still grey */}
+        {!canSubmit && <p className="t2-concl-need">Viết thêm <b>{15 - wc(text)} từ</b> nữa là bấm được Kiểm tra (tối thiểu 15 từ).</p>}
       </div>
     </>
   );
@@ -587,18 +589,21 @@ export function QuestionCard({ q, exam = false, answered, submitting, hidden, ct
   const isWbw = !exam && !isGfQuestion(q) && !isOrdQuestion(q) && q.type !== 'short_writing' && WBW_TYPES.has(q.type) && !!q.translationAnswer;
   const hideSubmit = !exam && isGfQuestion(q) && q._mode === 'mcq'; // a pick submits by itself
 
-  // The typing drill's "Kiểm tra" sends the words typed so far (old hidden #answer-box)
+  // The typing drill checks itself: the last right word hands the sentence in.
+  // (Its old "Kiểm tra" sent the words typed so far — half a sentence graded
+  // wrong — so it is gone; the drill shows how it works instead.)
   function check() {
-    if (submitting) return;
-    if (isWbw) onSubmit({ answer: bridge.trim() });
-    else sub.current.fn?.();
+    if (submitting || isWbw) return;
+    sub.current.fn?.();
   }
-  const enabled = isWbw ? !!bridge.trim() : can;
+  const enabled = can;
   return (
     <div className={`wp-card${hidden ? ' hidden' : ''}`} style={{ margin: '0 20px' }} id={exam ? undefined : 'qcard'}>
       {body}
       {isWbw && <textarea className="wp-answer-box hidden" id="answer-box" rows={3} aria-hidden="true" tabIndex={-1} value={bridge} readOnly />}
-      {exam ? children : (
+      {exam ? children : isWbw ? (
+        <p className="t2-auto-check"><i className="fas fa-wand-magic-sparkles" /> Gõ đúng hết các từ là bài tự chấm — không cần bấm Kiểm tra.</p>
+      ) : (
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <button className="wp-submit-btn" id="submit-btn" onClick={check} style={{ flex: 1, ...(hideSubmit ? { display: 'none' } : null) }} disabled={!enabled || submitting}>
             <i className="fas fa-check" /> Kiểm tra

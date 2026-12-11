@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { siteToast } from '../../utils/shell';
 import {
   bestPracticeScore, ESSAY_BADGE_CLASS, ESSAY_LABELS, guideFlow, isLoggedIn, isStepUnlocked, isVocabLearned, isVocabQuizPassed,
@@ -156,8 +156,16 @@ function Coach({ topicId, steps, submitted, ready }) {
 }
 
 function Rail({ steps, cur }) {
+  // A phone shows ~3 steps: keep the current one in view (sideways only — the page doesn't move)
+  const ref = useRef(null);
+  useEffect(() => {
+    const rail = ref.current;
+    const item = rail && rail.querySelector('.t2-rail-item.is-current');
+    if (!item || rail.scrollWidth <= rail.clientWidth) return;
+    rail.scrollLeft = Math.max(0, item.offsetLeft - rail.offsetLeft - (rail.clientWidth - item.offsetWidth) / 2);
+  }, [cur]);
   return (
-    <nav className="t2-rail" id="t2-rail" aria-label="Các bước của buổi học">
+    <nav className="t2-rail" id="t2-rail" ref={ref} aria-label="Các bước của buổi học">
       {steps.map((s, i) => (
         <button key={s.key} type="button" className={`t2-rail-item t2-s-${s.key}${s.done ? ' is-done' : ''}${s.key === cur ? ' is-current' : ''}`} data-key={s.key} onClick={() => scrollToHubStep(s.key)}>
           <span className="t2-rail-num">{s.done ? <i className="fas fa-check" style={{ fontSize: 9 }} /> : i + 1}</span>{s.label}
@@ -231,7 +239,7 @@ function VocabQuiz({ c }) {
             {!ok && <button className="t2-primary is-sm" onClick={c.nextQuiz}>Câu tiếp <i className="fas fa-arrow-right" /></button>}
             {!ok && it.ex && <div className="t2-quiz-ex"><b>{it.term}</b> = {it.def}<br /><TermMark text={it.ex} term={it.term} /></div>}
           </>
-        ) : <span className="t2-step-desc" style={{ margin: 0, fontSize: 12 }}>Mẹo: bấm phím 1–4 để chọn nhanh</span>}
+        ) : <span className="t2-step-desc t2-kbd-hint" style={{ margin: 0, fontSize: 12 }}>Mẹo: bấm phím 1–4 để chọn nhanh</span>}
       </div>
     </div>
   );
@@ -534,7 +542,8 @@ function ExamStep({ c }) {
         <div className="t2-step-title">Thi thử cả tuần <span className="t2-opt-tag">tuỳ chọn</span></div>
         <InfoBtn k="exam" info={c.info} />
       </div>
-      <InfoBody k="exam" info={c.info}><p className="t2-step-desc" style={{ margin: 0 }}>Câu hỏi ngẫu nhiên từ các chủ đề của Tuần {c.week}, tính giờ 2 phút/câu, không có gợi ý.</p></InfoBody>
+      <p className="t2-step-desc" style={{ margin: '6px 0 0' }}>Ôn lại {c.weekLabel} · câu hỏi ngẫu nhiên, 2 phút/câu.</p>
+      <InfoBody k="exam" info={c.info}><p className="t2-step-desc" style={{ margin: 0 }}>Câu hỏi ngẫu nhiên từ {c.weekLabel} (cùng tuần với buổi này), tính giờ 2 phút/câu, không có gợi ý — chấm và xem đáp án ngay khi nộp.</p></InfoBody>
       <div className="t2-actions">
         <div className="t2-seg" role="group" aria-label="Số câu">
           {[10, 15, 20].map((n) => <button key={n} type="button" className={c.examCount === n ? 'active' : ''} onClick={() => c.setExamCount(n)}>{n} câu</button>)}

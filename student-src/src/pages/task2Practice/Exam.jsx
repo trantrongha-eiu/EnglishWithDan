@@ -165,9 +165,9 @@ export function ExamRun({ run, ctx }) {
         <button className="t2-back-btn" onClick={quitExam}><i className="fas fa-times" /> Thoát</button>
         <span style={{ fontSize: 12, color: '#9ca3af', fontWeight: 600 }}>🎓 Thi thử</span>
       </div>
-      <div className="wp-progress-bar-wrap"><div className="wp-progress-bar" style={{ width: `${Math.round((idx / n) * 100)}%` }} /></div>
+      <div className="wp-progress-bar-wrap t2-run-bar"><div className="wp-progress-bar" style={{ width: `${Math.round((idx / n) * 100)}%` }} /></div>
       <div className="t2-q-dots" style={{ padding: '4px 20px 2px', justifyContent: 'center' }}>
-        {run.questions.map((_, i) => <span key={i} className={`t2-q-dot ${i < idx ? 't2-dot-ok' : i === idx ? 't2-dot-current' : ''}`} title={`Câu ${i + 1}`} />)}
+        {run.questions.map((_, i) => <span key={i} className={`t2-q-dot ${i < idx ? 't2-dot-ans' : i === idx ? 't2-dot-current' : ''}`} title={`Câu ${i + 1}${i < idx ? ' · đã trả lời' : ''}`} />)}
       </div>
       <div className="wp-exercise-meta" style={{ padding: '8px 20px' }}>
         <span className="wp-ex-counter">{idx + 1} / {n}</span>
@@ -178,7 +178,7 @@ export function ExamRun({ run, ctx }) {
       {q.prompt && <div className="t2-prompt-box"><div className="t2-prompt-box-label">📋 Đề bài</div><p>{q.prompt}</p></div>}
       <QuestionCard key={idx} q={q} exam ctx={ctx} meta={{}} prep={prep} onMeta={() => {}} onSubmit={() => {}} onAnswer={(a) => { current.current = a; }}>
         <button className="wp-submit-btn" style={{ marginTop: 12, width: '100%' }} onClick={next}>
-          {isLast ? <><i className="fas fa-check" /> Nộp bài</> : <>Tiếp theo <i className="fas fa-arrow-right" /> <span style={{ fontSize: 10, opacity: 0.55, marginLeft: 4, fontWeight: 400 }}>Enter ↵</span></>}
+          {isLast ? <><i className="fas fa-check" /> Nộp bài</> : <>Tiếp theo <i className="fas fa-arrow-right" /> <span className="t2-kbd-hint" style={{ fontSize: 10, opacity: 0.55, marginLeft: 4, fontWeight: 400 }}>Enter ↵</span></>}
         </button>
       </QuestionCard>
       {quit && (

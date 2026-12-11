@@ -6,7 +6,7 @@
   },
   {
    "name": "Mobile Devices and Communication",
-   "sha256": "0ee90cd1f2e80936cc097526890e260423006c5e1e57f9ea54527041301422f5"
+   "sha256": "1ec227579a0b1bb7684628ba06d3d23a3b64da457d4963e77472babbc656b5fc"
   },
   {
    "name": "Influence of Social Media",
@@ -18,15 +18,15 @@
   },
   {
    "name": "High Rates of University Dropout",
-   "sha256": "c193016864c40b9c86856475b5063ac2feb3e907ba53d0b9c132f4640dadf4e9"
+   "sha256": "3341f7039a9347d7d8829d7495bf4ecc624a0b099ee0752afdfb9d04aa171420"
   },
   {
    "name": "Decline in STEM Course Enrolments",
-   "sha256": "d5c9191575ed855cefd07c724a6c04b22184f54cb3da490c8b738d09f929a35b"
+   "sha256": "b15f88fc103c7b6fae1de8c0315d3595c0eadf66050b5b18d9c417ee00192e63"
   },
   {
    "name": "Online Learning and Student Motivation",
-   "sha256": "f2f968f34b225cfc5a7e1f164c3ab7fba07d067a7a201e81cbe99a68162c91fa"
+   "sha256": "2ccd13722fffcd7df14367bb2747ddc508b67d3e8dcb163e2f9468f6ad01552e"
   },
   {
    "name": "Dropout Rates in Higher Education",
@@ -34,7 +34,7 @@
   },
   {
    "name": "Rise in Modern Mental Stress & Anxiety",
-   "sha256": "57ed4036ec3f0b8b329069476fa8792f19c5d6206186919e5f472c358e2b7b32"
+   "sha256": "0da4964308413370822d5aa280b3f06e72fe2de6715035e4cf92b395003b5116"
   },
   {
    "name": "Urban Sedentary Lifestyle",
@@ -42,11 +42,11 @@
   },
   {
    "name": "Growing Rates of Childhood Obesity",
-   "sha256": "d3e0f164dc8237cfe5833a7ff1bdee4fcf0532e09508b745af73c833c9a8354f"
+   "sha256": "59c74c25eaead22b51a2ce53f972bac4fd9678665ce9f4c50fe9dd33395895bf"
   },
   {
    "name": "Overreliance on Fast Food & Processed Foods",
-   "sha256": "ac78cc9480d18d92d3089c9cda7287c60836c2a5afbecf08ebadfc92bc780d41"
+   "sha256": "65e4fa05177db814597ea064178fed0dfede5d8c1e6a0727df5afc2e66b5fd5c"
   },
   {
    "name": "Severe Traffic Congestion in Urban Areas",
@@ -54,11 +54,11 @@
   },
   {
    "name": "Overreliance on Private Motor Vehicles",
-   "sha256": "b980d0f9b6fc1f348be28a1aef7140ae40c5847682174ba111644e703626aae4"
+   "sha256": "c1f7124cb3701a3e3f9fb3a8479c44c921e0759820107ce19e2fd3237340d8e8"
   },
   {
    "name": "Rising Freight Transport by Heavy Trucks",
-   "sha256": "b64de61f6229b4f25e378b114bb935e070ebc9c382953e95460c86fd314ba307"
+   "sha256": "32a79f20b94d99e00fd92ad7e6cb7c33f5af60a23f6944f194587389a5c76778"
   },
   {
    "name": "Decline in Walking and Cycling Habits",
@@ -66,35 +66,35 @@
   },
   {
    "name": "Shorter Work Week",
-   "sha256": "557a5c291590fec3d5114a3b7b1a0a30a7a8ad94c6c40a71d8153ebfd3b3186b"
+   "sha256": "104c969638faaff4a73da295b4b720af28e8d8e058211bc598f296e75630ca23"
   },
   {
    "name": "Remote Work as the Future",
-   "sha256": "7935c1d12714d88c73cc900e2bf8c2895c907f5bb31d7c08dd11607c206e682e"
+   "sha256": "52b8860b2f6815aab4bbbc770d122a230309bc94011bba513275275680a39fc9"
   },
   {
    "name": "Job Satisfaction vs. Salary",
-   "sha256": "66e004f30d90e938c01ca89dc6172e7ae447424e0c52f0a94dff743fc6a72f08"
+   "sha256": "01d76f7c74cb5661481fe4c3450e9ce050c17ab9209e236c5b225af339dfd6da"
   },
   {
    "name": "Unenjoyable Employment vs. Unemployment",
-   "sha256": "19d744b32fd90179978c3de040e70d80d05c0f13e010e13a64637bcf4f309068"
+   "sha256": "7c38636d3f399522999dc14a3a5f963321939d7ddfd167a73b94eb3f3c94e6d5"
   },
   {
    "name": "Public Health Promotion: Healthy Food Subsidies vs. Junk Food Taxes",
-   "sha256": "f106820bb8d51878f2814186e9c8b5fdbb6e084251928a1b1778c3596b2a2e3c"
+   "sha256": "09b6d658f0fa1d110d03e117c45b4d584eef1ca891ba62e9fdd9c4f149f70fe7"
   },
   {
    "name": "Funding Priorities: Free Public Libraries vs. Internet Infrastructure",
-   "sha256": "266c930f80ec9e56d5742da17670be166edf85ceb6d41909e2a04742088cd4c1"
+   "sha256": "a7ee539df96adf431d74a998baa2ff61bf9edc90a335222de0eb1af186728440"
   },
   {
    "name": "National Fitness Funding: Elite Athletes vs. Grassroots Sports",
-   "sha256": "7414fbd089eaa65ee458d6cdce8fa391749a3f2f9651aab65a2170256a5b264c"
+   "sha256": "c00b4ced8e15a2ac41f59b2186d2b75d715dbec3a1e737fddf701001fc5fdb2e"
   },
   {
    "name": "Economic Support: Higher Education vs. Vocational Training",
-   "sha256": "070b6c87e4231828c852d55f3ebc7b41101f8802e26ed8bcc79fc88226f04bbd"
+   "sha256": "d9f5ae73ce7025a48028d14499e335e54ab7063333753117c505dcc055c81c13"
   },
   {
    "name": "Rise in Eco-Tourism",
@@ -102,11 +102,11 @@
   },
   {
    "name": "Transition to Electric Vehicles",
-   "sha256": "eccf59a28c2987102a93fe110e987473ed2152cb9e3f69f42361940a7ca05a00"
+   "sha256": "f0507439d6c895665fbb267903f6dea6574d8db5a487c510c19a6509364d8bfb"
   },
   {
    "name": "Growth of Renewable Energy Infrastructure",
-   "sha256": "3ab8bd0d9de5c77cf09be3e634bb2ea43f6647ff68f013cb98610ac7e236a2a2"
+   "sha256": "ab2cb99be908322dc5b49f1e62e67cc9c37ff3ceaf36f0292b64d828ef75781f"
   },
   {
    "name": "Conversion of Urban Spaces to Local Community Gardens",
@@ -114,43 +114,43 @@
   },
   {
    "name": "Public vs. Private Healthcare",
-   "sha256": "1d475d3cf1e39f63889d6a4627594aa86d1390771bbf1aeff2720e3743723dda"
+   "sha256": "f9854066548ae155fb32b5d4d2d407dca157dc853315ea9abdc3b9888f58f790"
   },
   {
    "name": "Consumerism and Society",
-   "sha256": "daec0f486024e0c9f5182673542a40f2d7a309913d4afaf66e6721cc92f1a527"
+   "sha256": "39134c108ee7f7b2bcad17c8e5271c5e8af823b357ee250d92011dd3fb26a544"
   },
   {
    "name": "Government Funding for the Arts",
-   "sha256": "8206073406ba80ea1e2dd8d89238fde22ad8496badec791890bd08138577247f"
+   "sha256": "43c561f1633e9d597c4fd88f1290ba6dfaf130db95dd47163e4af331ef1e7dcf"
   },
   {
    "name": "Youth Crime and Solutions",
-   "sha256": "516d4b1bb967a92ac8712f8910b3395db2d3da8b05ade9514e9e36fb0c120489"
+   "sha256": "ff1398a9922b33b45553fc4b42f64836140c69ee02524535b919ea3c50641889"
   },
   {
    "name": "Prison vs. Rehabilitation",
-   "sha256": "633d80412518fb0bea89af49e92fb940b0b80dbd8e819aff1be7a092ef9b9adf"
+   "sha256": "5ad58704f99370ccdcc937ae11711486f95a79f52c9debc302c841eab4a1e26c"
   },
   {
    "name": "Dịch Câu - Môi Trường & Khí Hậu",
-   "sha256": "8f63abfc424f2de70908089fc4c8cab3e0ebcee90d3042f30597390f4574a9d3"
+   "sha256": "b8f1db7af0752948aa829882af58151138e3801371ced6930de066766ec75c64"
   },
   {
    "name": "Dịch Câu - Công Nghệ & Truyền Thông",
-   "sha256": "31f266a6427c95f93847f0dc16e09a47bb498c110b0c05b4b591e817ffd3dabe"
+   "sha256": "124b15a778e9d4537a13816e89ac51decf68b924d4f6d0c7319a52f8f09cdf8b"
   },
   {
    "name": "Dịch Câu - Giáo Dục & Thanh Niên",
-   "sha256": "42d4ae60fcfd34feda32ddc4dd2a9a524cc330fcccd7cbe6d0581b501d1d5ffc"
+   "sha256": "310bc14626ad5a5a5c6e2fd10880e3965ec6332d28e5a350f777a55b121a46e3"
   },
   {
    "name": "Dịch Câu - Sức Khỏe & Đô Thị Hóa",
-   "sha256": "eddee40bc31156b85dc45071fc24b151870ad92bffde5129246c460b31fa867f"
+   "sha256": "662286c7ff86c82ab10f49241b94519f62007f05d8f33ad65a64c9ec242bacdb"
   },
   {
    "name": "Dịch Câu - Kinh Tế & Toàn Cầu Hóa",
-   "sha256": "dfc252570c355dfe309f34f9b2ab43e4403d360b2b455665879ca2af94a447a6"
+   "sha256": "84da7dc7eba98a139f27c682778b07f7543c6d8dd55a9f4ef51b167de266b7e9"
   }
  ],
  "conclusion": [

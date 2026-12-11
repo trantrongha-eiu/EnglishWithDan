@@ -315,10 +315,32 @@ export function termRegex(term) {
   if (!words.length) return null;
   return new RegExp('(^|[^A-Za-z])(' + words.map((w) => reEsc(w) + '(?:s|es|d|ed|ing)?').join('\\s+') + ')(?![A-Za-z])', 'i');
 }
+// Highlight only (never the drills' blanks): a collocation as example
+// sentences really write it — erode → eroding, set → setting, library →
+// libraries, work–life = work-life, one's → their, a/the dropped and up to two
+// words slipped in ("cope with academic pressure").
+const LOOSE_GAP = "(?:[\\s,\\-–—]+[A-Za-z'’-]+){0,2}[\\s,\\-–—]+";
+function looseWord(w) {
+  if (/^(one's|someone's|sb's)$/i.test(w)) return "(?:my|your|his|her|its|our|their|one's|[A-Za-z]+['’]s)";
+  if (/^(someone|somebody|something|sb|sth)$/i.test(w)) return "[A-Za-z'’]+(?:\\s+[A-Za-z'’]+)?";
+  const e = reEsc(w);
+  const alts = [e + '(?:s|es|d|ed|ing)?'];
+  if (/[^s]s$/i.test(w) && w.length > 3) alts.push(reEsc(w.slice(0, -1)));
+  if (/e$/i.test(w)) alts.push(reEsc(w.slice(0, -1)) + '(?:ing|ed)');
+  if (/[^aeiou]y$/i.test(w)) alts.push(reEsc(w.slice(0, -1)) + '(?:ies|ied)');
+  if (/[aeiou][bdglmnprt]$/i.test(w)) alts.push(e + reEsc(w.slice(-1)) + '(?:ing|ed)');
+  return '(?:' + alts.join('|') + ')';
+}
+function termRegexLoose(term) {
+  const words = String(term || '').replace(/\([^)]*\)/g, ' ').trim().split(/[\s\-–—]+/).filter((w) => w && !/^(a|an|the)$/i.test(w));
+  if (!words.length) return null;
+  return new RegExp('(^|[^A-Za-z])(' + words.map(looseWord).join(LOOSE_GAP) + ')(?![A-Za-z])', 'i');
+}
 // → [before, marked, after] or null
 export function termSplit(text, term) {
   const re = termRegex(term);
-  const m = re && re.exec(text);
+  let m = re && re.exec(text);
+  if (!m) { const lo = termRegexLoose(term); m = lo && lo.exec(text); }
   if (!m) return null;
   const s = m.index + m[1].length; const e = s + m[2].length;
   return [text.slice(0, s), text.slice(s, e), text.slice(e)];

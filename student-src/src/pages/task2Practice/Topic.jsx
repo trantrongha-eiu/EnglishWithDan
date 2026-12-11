@@ -443,8 +443,12 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
   };
 
   const guide = (guides || []).find((g) => g.typeId === ESSAY_TYPE_ID[t.essayType]) || null;
+  // Students know lessons as "Buổi N", not week numbers: the week's lessons as a range
+  const weekNs = (page.sessions || []).map((s, i) => (Number(s.week) === Number(week) ? i + 1 : 0)).filter(Boolean);
+  const weekLabel = !weekNs.length ? `các chủ đề của Tuần ${week}`
+    : weekNs.length === 1 ? `Buổi ${weekNs[0]}` : `Buổi ${weekNs[0]}–${weekNs[weekNs.length - 1]}`;
   const c = {
-    t, week, sessionNumber: page.sessionNumber(id), sessionLabel: page.sessionLabel(id),
+    t, week, weekLabel, sessionNumber: page.sessionNumber(id), sessionLabel: page.sessionLabel(id),
     lesson, notes: L.notes, saveState: L.saveState, setNote: L.setNote, setSection: L.setSection, noteSentence: L.noteSentence,
     vocab: vocabCtx, vocabOpen, setVocabOpen, vocabQuiz, startQuiz, closeQuiz, nextQuiz: () => nextQuiz(), pickQuiz,
     continueAfterQuiz: () => { closeQuiz(); setTimeout(() => scrollToHubStep('ideas'), 60); },

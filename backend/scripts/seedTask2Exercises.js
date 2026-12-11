@@ -2477,7 +2477,7 @@ const topics = [
       {
         "term": "jeopardise future prospects",
         "definitionVi": "đe dọa triển vọng tương lai",
-        "example": "Dropping out can jeopardise a young person's future career prospects."
+        "example": "Dropping out can jeopardise a student's future prospects."
       },
       {
         "term": "invest in student retention",
@@ -3397,7 +3397,7 @@ const topics = [
       {
         "term": "procrastination",
         "definitionVi": "sự trì hoãn",
-        "example": "Without deadlines, students tend to procrastinate."
+        "example": "Without deadlines, many students struggle with procrastination."
       },
       {
         "term": "academic burnout",
@@ -7508,7 +7508,7 @@ const topics = [
       {
         "term": "freight transport",
         "definitionVi": "vận tải hàng hóa",
-        "example": "A significant amount of freight is moved long distances by heavy trucks."
+        "example": "Most freight transport over long distances now relies on heavy trucks."
       },
       {
         "term": "heavy truck",
@@ -8684,7 +8684,7 @@ const topics = [
       {
         "term": "employee performance",
         "definitionVi": "hiệu suất của nhân viên",
-        "example": "Employees who have adequate rest time generally show better performance."
+        "example": "Adequate rest time generally leads to better employee performance."
       },
       {
         "term": "personal development",
@@ -10592,7 +10592,7 @@ const topics = [
       {
         "term": "take a leap of faith",
         "definitionVi": "chấp nhận mạo hiểm, đánh cược",
-        "example": "Quitting a stable job to pursue passion requires a leap of faith."
+        "example": "Quitting a stable job to pursue a passion means taking a leap of faith."
       },
       {
         "term": "leave a lasting impact on",
@@ -13545,7 +13545,7 @@ const topics = [
       {
         "term": "carbon emissions",
         "definitionVi": "khí thải carbon",
-        "example": "Switching to electric vehicles can significantly reduce the amount of greenhouse gases produced by transportation."
+        "example": "Switching to electric vehicles can significantly cut carbon emissions from transportation."
       },
       {
         "term": "air pollution",
@@ -13580,7 +13580,7 @@ const topics = [
       {
         "term": "renewable electricity",
         "definitionVi": "điện năng tái tạo",
-        "example": "The environmental benefits of electric vehicles depend on whether the electricity used comes from renewable sources."
+        "example": "Electric vehicles are only truly clean when they are charged with renewable electricity."
       },
       {
         "term": "combustion engine",

@@ -1355,3 +1355,40 @@ mark.t2-fill.bad{background:#fee2e2;color:#991b1b;text-decoration:line-through}
 @media (max-width:768px){
   .wp-mini-stats{display:none!important}
 }
+
+/* ══ 2026-12-11 debug pass ══ */
+/* Laptops / tablets 769–1239px: the fixed "Phiên học" box and the XP pills sat
+   on top of the question card and the prompt (the 900px column reaches under
+   them). Below 1240px a session shows the in-page stats bar instead, and the
+   pills leave the lesson hub's top row alone below 1024px. */
+@media (min-width:769px) and (max-width:1239px){
+  body:not(.t2-no-session-stats) .wp-stats-widget{display:none!important}
+  body:not(.t2-no-session-stats) .wp-mini-stats{display:none!important}
+  body:not(.t2-no-session-stats) .wp-mobile-stats{display:flex!important;margin:0 0 6px}
+}
+@media (min-width:769px) and (max-width:1023px){
+  .wp-mini-stats{display:none!important}
+}
+/* The 6-step rail fits the 900px column on desktop ("Bài về nhà" was cut off);
+   narrower screens still scroll it sideways */
+.t2-rail{gap:4px}
+.t2-rail-item{padding:7px 7px;gap:5px}
+@media (min-width:769px){ .t2-rail{flex-wrap:wrap;overflow:visible} }
+/* Practice / exam progress bar lines up with the cards (20px inset) */
+.wp-progress-bar-wrap.t2-run-bar{margin:0 20px 14px}
+/* Thi thử: answered ≠ correct — nothing is graded until the paper goes in */
+.t2-dot-ans{background:#a5b4fc}
+[data-theme="dark"] .t2-dot-ans{background:#4f46e5}
+/* Keyboard hints mean nothing on a touch screen */
+@media (hover:none) and (pointer:coarse){ .t2-kbd-hint{display:none!important} }
+/* "Gõ cả câu" checks itself — says so where the button used to be */
+.t2-auto-check{margin:12px 0 0;font-size:12.5px;color:#6b7280;display:flex;align-items:center;gap:6px}
+.t2-auto-check i{color:#6366f1}
+[data-theme="dark"] .t2-auto-check{color:#9ca3af}
+[data-theme="dark"] .t2-auto-check i{color:#a5b4fc}
+/* "Tự viết kết bài": why Kiểm tra is still grey */
+.t2-concl-need{margin:8px 0 0;font-size:12.5px;color:#92400e}
+[data-theme="dark"] .t2-concl-need{color:#fcd34d}
+/* Writing boxes: the brand-red focus ring read as "wrong answer" */
+.t2-writing-area:focus,.t2-concl-ta:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+[data-theme="dark"] .t2-writing-area:focus,[data-theme="dark"] .t2-concl-ta:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(129,140,248,.18)}

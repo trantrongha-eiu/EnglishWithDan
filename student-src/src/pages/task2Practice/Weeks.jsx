@@ -229,7 +229,7 @@ export function Topics({ page }) {
   return (
     <>
       <div className="t2-nav">
-        <div className="t2-nav-crumb"><span onClick={page.goWeeks}>Tuần</span> › <b>Tuần {page.week}</b></div>
+        <div className="t2-nav-crumb"><span onClick={page.goWeeks}>Lộ trình</span> › <b>Tuần {page.week}</b></div>
       </div>
       <div style={{ padding: '0 20px 4px' }}>
         <h2 className="t2-page-h2" style={{ fontSize: 20 }}>Tuần {page.week}{label && <> <span className="t2-page-sub" style={{ fontSize: 15, fontWeight: 600 }}>· {label}</span></>}</h2>
