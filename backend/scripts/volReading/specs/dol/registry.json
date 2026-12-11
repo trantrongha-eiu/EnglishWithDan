@@ -748,5 +748,95 @@
   "test": 125,
   "src": "PTP2_R1_P1",
   "title": "Snow-makers"
+ },
+ "6119be0ac22fdf07d64621e1": {
+  "slug": "why-are-so-few-tigers-man-eaters",
+  "test": 126,
+  "src": "PTP2_R1_P2",
+  "title": "Why are so few tigers man-eaters?"
+ },
+ "611a1709c22fdf07d6462246": {
+  "slug": "keep-taking-the-tablets",
+  "test": 127,
+  "src": "PTP2_R1_P3",
+  "title": "Keep taking the tablets"
+ },
+ "611b380581ec0350f8f6eadb": {
+  "slug": "there-has-always-been-a-sense-in-which-a",
+  "test": 128,
+  "src": "PTP2_R2_P2",
+  "title": "There Has Always Been A Sense In Which America And Europe Owned Film"
+ },
+ "611b889581ec0350f8f6eb42": {
+  "slug": "a-song-on-the-brain",
+  "test": 129,
+  "src": "PTP2_R3_P1",
+  "title": "A song on the brain"
+ },
+ "611c6d0581ec0350f8f6ebba": {
+  "slug": "worldly-wealth",
+  "test": 130,
+  "src": "PTP2_R3_P2",
+  "title": "Worldly Wealth"
+ },
+ "611dbe1d3d23f539fe8d7d9c": {
+  "slug": "space-the-final-archaeological-frontier",
+  "test": 131,
+  "src": "PTP2_R3_P3",
+  "title": "Space: The Final Archaeological Frontier"
+ },
+ "611e116c3d23f539fe8d7d9e": {
+  "slug": "green-virtues-of-green-sand",
+  "test": 132,
+  "src": "PTP2_R4_P1",
+  "title": "Green virtues of green sand"
+ },
+ "611f1086e32f0d0848bb8ad9": {
+  "slug": "natural-choice-coffee-and-chocolate",
+  "test": 133,
+  "src": "PTP2_R4_P2",
+  "title": "NATURAL CHOICE Coffee and chocolate"
+ },
+ "611f53ace32f0d0848bb8ada": {
+  "slug": "painters-of-time",
+  "test": 134,
+  "src": "PTP2_R4_P3",
+  "title": "Painters of time"
+ },
+ "611f8567e32f0d0848bb8adb": {
+  "slug": "sustainable-architecture-lessons-from-th",
+  "test": 135,
+  "src": "PTP2_R5_P1",
+  "title": "Sustainable architecture - lessons from the ant"
+ },
+ "6122f7a314e76f2a47b14396": {
+  "slug": "inside-the-mind-of-the-consumer",
+  "test": 136,
+  "src": "PTP2_R5_P2",
+  "title": "Inside the mind of the consumer"
+ },
+ "6123415414e76f2a47b14397": {
+  "slug": "the-accidental-rainforest",
+  "test": 137,
+  "src": "PTP2_R5_P3",
+  "title": "The accidental rainforest"
+ },
+ "6123908014e76f2a47b14398": {
+  "slug": "astronaut-ice-cream-anyone",
+  "test": 138,
+  "src": "PTP2_R6_P1",
+  "title": "Astronaut ice cream, anyone?"
+ },
+ "612462a280173d7a46b17798": {
+  "slug": "the-wild-side-of-town",
+  "test": 139,
+  "src": "PTP2_R6_P2",
+  "title": "The wild sIde of town"
+ },
+ "612499d580173d7a46b17799": {
+  "slug": "running-on-empty",
+  "test": 140,
+  "src": "PTP2_R6_P3",
+  "title": "Running on empty"
  }
 }

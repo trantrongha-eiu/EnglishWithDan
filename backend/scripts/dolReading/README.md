@@ -144,3 +144,16 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   nối lại câu "…bring him victory. But the evidence revealed…"; Amateurs bỏ dấu chấm lạc; Motivating Drives 4 tiêu đề phụ "The Drive to …".
   vr_build 0 cảnh báo, pw_mini 15/15, audit 0 (3 cảnh báo cũ Mindset), pw_admin 15/15, pw_grade 15/15 100%, rd_deep_audit 0 ở lô này.
   Ảnh bìa `web/voldol/covers11.json` (Motivating Drives = công nhân nhà máy 1940s CC0, Maillart = bản vẽ cầu vòm Spittelbrücke).
+- **Lô 12 — 2026-12-11 (bật, 15 bài)**: PTP2 Why are so few tigers man-eaters? (R1 P2), Keep taking the tablets (R1 P3), There Has Always
+  Been a Sense in Which America and Europe Owned Film (R2 P2), A song on the brain, Worldly Wealth (14–27), Space: The Final Archaeological
+  Frontier (28–40) (R3), Green virtues of green sand (1–14), Natural Choice: Coffee and Chocolate (15–27), Painters of Time (28–40) (R4),
+  Sustainable Architecture – Lessons from the Ant, Inside the Mind of the Consumer, The Accidental Rainforest (R5), Astronaut Ice Cream,
+  Anyone?, The Wild Side of Town (14–27), Running on Empty (28–40) (R6). Tests 126–140, 200 câu. Key DOL khớp bài cả 200 câu; bỏ biến thể
+  Worldly Q20 "farmland" ("the use of land for ___"); `free`: "the …" của Ant Q6–10, Wild Side "eighty-one". **renum.py từng dịch cả
+  số đáp án của `multi(a, n, …)`** (Space ra Q41) → đã sửa script; vẫn kiểm tay. Notes DOL dồn một dòng → dựng lại (Film: summary có
+  `<strong>`/`<br>`, tiêu đề "Asian cinema"; Ice Cream notes 1–5 gạch đầu dòng); flow-chart "Untitled" → đặt tiêu đề (Space, Painters);
+  sơ đồ máy sấy thăng hoa (Ice Cream 6–9) → notes "A simplified freeze-drying machine". Sửa bài: Tigers tách "Note: Ethology = …" thành
+  chú giải "* ethology"; DOL mất dấu gạch quanh mệnh đề chèn (Song A, Worldly Calder, Ant ×4) → thêm "–"; Space "probe, Surveyor 3,";
+  Consumer "brain’s", "Marketing"; Green sand "sand, but". NB reuse thật ở Coffee 20–23; tiêu đề danh sách (List of People/Opinions).
+  vr_build 0 cảnh báo, pw_mini 15/15, audit 0 (3 cảnh báo cũ Mindset), pw_admin 15/15, pw_grade 15/15 100%, rd_deep_audit 0 ở lô này.
+  Ảnh bìa `web/voldol/covers12.json` (CC0/PD; Consumer = xe đẩy siêu thị vì không có ảnh fMRI tự do).
