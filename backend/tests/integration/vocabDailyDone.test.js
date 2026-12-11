@@ -69,10 +69,21 @@ test('the completing answer of a counted session says where today stands; earlie
   // 1 of 2 done, session 2 not open yet → nothing owed, a time to come back
   expect(last.today).toMatchObject({ completed: 1, need: 2, available: false, locked: false, required: true });
   expect(new Date(last.today.nextSessionAt).getTime()).toBeGreaterThan(Date.now());
+  // 🔥: today's studied words vs the target come back with the streak, so
+  // the screen can explain a 0 instead of calling it "chuỗi ngày học"
+  // a finished mandatory session earns 🔥 even under the 35-word bar (30
+  // new words by default) — all right first time → the top tier, 3
+  const fire = last.practice;
+  expect(fire).toMatchObject({ status: 'ok', wordTarget: 35, wordsToday: s1.review.length + s1.test.length });
+  expect(fire.wordsToday).toBeLessThan(35);
+  expect(fire).toMatchObject({ bonusApplied: 3, streak: 3 });
 
   const extra = (await request(app).post('/api/vocabbook/daily/start').set(H(student)).send({ extra: true })).body.session;
   expect(extra).toMatchObject({ counted: false });
   const xb = await answerAll(student, extra);
   expect(xb[xb.length - 1].completed).toBe(true);
   expect(xb[xb.length - 1].today).toBeNull();
+  // an extra session doesn't get the free pass, but by now the day's words
+  // are past the bar anyway
+  expect(xb[xb.length - 1].practice.wordsToday).toBeGreaterThanOrEqual(35);
 });

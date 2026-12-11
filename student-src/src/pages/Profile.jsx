@@ -258,8 +258,8 @@ export default function Profile() {
           <div className="streak-display" id="streakDisplay" style={{ display: 'flex' }}>
             <div className="streak-fire">🔥</div>
             <div className="streak-info">
-              <h3 id="streakCount">{stats.streak} ngày</h3>
-              <p>Chuỗi học liên tục của bạn</p>
+              <h3 id="streakCount">{stats.streak} lửa</h3>
+              <p>Chuỗi lửa học liên tục của bạn</p>
             </div>
           </div>
         )}

@@ -1300,7 +1300,7 @@ async function shopFlow(page, log, state) {
 async function profileFlow(page, log, state, isApp) {
   await PAGES.profile.ready(page);
   await expect(page.locator('.tab-btn.active')).toHaveAttribute('data-tab', 'overview');
-  await expect(page.locator('#streakCount')).toHaveText('12 ngày');
+  await expect(page.locator('#streakCount')).toHaveText('12 lửa');
   await expect(page.locator('#planBadge')).toContainText('Premium');
 
   await page.locator('.tab-btn[data-tab="edit"]').click();

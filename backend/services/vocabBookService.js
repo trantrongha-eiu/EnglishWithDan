@@ -5,12 +5,12 @@ const mongoose = require('mongoose');
 const VocabBook = require('../models/VocabBook');
 const VocabUnit = require('../models/VocabUnit');
 const VocabActivity = require('../models/VocabActivity');
-const { todayVNDate, vocabBonusForAccuracy, reserveDailyStreakBonus, reachedDailyWordThreshold } = require('./streakBonusService');
+const { todayVNDate, vocabBonusForAccuracy, reserveDailyStreakBonus, reachedDailyWordThreshold, bumpDailyWords } = require('./streakBonusService');
 const VocabPracticeSession = require('../models/VocabPracticeSession');
 const { escapeRegex } = require('../utils/strings');
 const badgeService = require('./badgeService');
 const User = require('../models/User');
-const { applyStreakActivity } = require('../utils/streak');
+const { applyStreakActivity, effectiveStreak } = require('../utils/streak');
 const { isFlameRole } = require('../constants/shop');
 const { DEFAULT_BOOKS, canonicalName, slotFromName, defaultEmoji, assignDefaultSlots } = require('../utils/defaultVocabBooks');
 const { LEVEL_BOOKS, levelWords, levelBookDef, isLevelBookName, wordKey: levelWordKey } = require('../utils/levelVocabBooks');
@@ -274,7 +274,7 @@ async function reorderBooks(userId, order) {
   ));
 }
 
-async function completePractice(user, { wordsAnswered, correctAnswered = 0, unitId = null, unitType = null, sessionId = null }) {
+async function completePractice(user, { wordsAnswered, correctAnswered = 0, unitId = null, unitType = null, sessionId = null, dayDone = false }) {
   if (!isFlameRole(user.role)) return { status: 'not_student' };
   // A practice SESSION needs >= 5 answers; dashboard.js reports it in
   // 5-answer batches and, at the end, the 1–4 answers left over. Those
@@ -294,7 +294,11 @@ async function completePractice(user, { wordsAnswered, correctAnswered = 0, unit
   // Only counts toward the streak once today's cumulative word-engagement
   // (this call plus any earlier add/update/practice activity today) reaches
   // VOCAB_STREAK_WORD_THRESHOLD — see reachedDailyWordThreshold().
-  const qualifiesToday = await reachedDailyWordThreshold(user._id, { wordsStudied: wordsAnswered });
+  const words = await bumpDailyWords(user._id, { wordsStudied: wordsAnswered });
+  // dayDone: a finished counted 📅 daily session IS the day's vocab study —
+  // it has 30 new words by default, under the 35-word bar, so session 1
+  // used to earn no 🔥 at all however well it went (2026-12-12).
+  const qualifiesToday = words.reached || !!dayDone;
 
   const accuracy = Math.max(0, Math.min(1, correctAnswered / wordsAnswered));
 
@@ -303,7 +307,9 @@ async function completePractice(user, { wordsAnswered, correctAnswered = 0, unit
   // without growing it. Below the word threshold, skip entirely: today
   // shouldn't count as "studied" yet.
   let appliedBonus = 0;
-  let updatedStreak = user.learningStreak;
+  // Not credited (yet) → what the student really has now: a chain broken by
+  // missed days reads 0, not the stale stored number.
+  let updatedStreak = effectiveStreak(user.learningStreak, user.lastActivityDate, user.shopItems?.iceShield);
   if (qualifiesToday) {
     appliedBonus = await reserveStreakBonusForSession(user._id, sessionId, wordsAnswered, correctAnswered, accuracy);
     // Atomic (see applyStreakActivity's comment) — a plain updateStreak()+
@@ -349,6 +355,9 @@ async function completePractice(user, { wordsAnswered, correctAnswered = 0, unit
     status: 'ok',
     streak: updatedStreak,
     bonusApplied: appliedBonus,
+    // today's studied words vs the 🔥 threshold (end screens explain a 0)
+    wordsToday: words.studied,
+    wordTarget: words.target,
     hammerEarned,
     streakHammers: user.streakHammers,
     newlyUnlocked,

@@ -617,7 +617,7 @@ function QuitModal({ s, streak, onStay, onLeave }) {
   const parts = [];
   if (remaining > 0) parts.push(`còn ${remaining} từ`);
   if (wrong > 0) parts.push(`${wrong} từ đang ôn lại`);
-  if (streak > 0) parts.push(`Chuỗi ${streak} ngày đang chờ bạn! 🔥`);
+  if (streak > 0) parts.push(`Chuỗi ${streak} 🔥 đang chờ bạn!`);
   return (
     <div className="modal-overlay">
       <div className="modal-box modal-sm" role="dialog" aria-modal="true" style={{ overflow: 'hidden', padding: 0 }}>

@@ -86,6 +86,13 @@ async function vocabStudiedToday(userId) {
 // `wordsStudied` moves the needle here (an { wordsAdded } call still
 // records the count, it just can't unlock the day by itself).
 async function reachedDailyWordThreshold(userId, wordsInc) {
+  return (await bumpDailyWords(userId, wordsInc)).reached;
+}
+
+// Same increment, with the numbers: { studied, target, reached } — the daily
+// vocab session's end screen tells the student how far they are from the
+// day's word target (below it, the session earns no 🔥 yet).
+async function bumpDailyWords(userId, wordsInc) {
   const date = todayVNDate();
   const [doc, target] = await Promise.all([
     VocabActivity.findOneAndUpdate(
@@ -95,7 +102,8 @@ async function reachedDailyWordThreshold(userId, wordsInc) {
     ),
     dailyWordTarget(userId),
   ]);
-  return (doc.wordsStudied || 0) >= target;
+  const studied = doc.wordsStudied || 0;
+  return { studied, target, reached: studied >= target };
 }
 
 const DAILY_STREAK_BONUS_CAP = 10;
@@ -207,6 +215,6 @@ module.exports = {
   todayVNDate, reserveDailyStreakBonus, awardPracticeFlames,
   vocabBonusForAccuracy, testBonusForAccuracy, drillBonusForAccuracy,
   DAILY_STREAK_BONUS_CAP, streakBonusEarnedToday,
-  reachedDailyWordThreshold, VOCAB_STREAK_WORD_THRESHOLD,
+  reachedDailyWordThreshold, bumpDailyWords, VOCAB_STREAK_WORD_THRESHOLD,
   dailyWordTargetForBand, dailyWordTarget, vocabStudiedToday,
 };

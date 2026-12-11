@@ -73,7 +73,7 @@ function StreakCard({ stats, weekDays, onUseHammer, hammerBusy, onFlameRules }) 
           <div className="dan-streak-badge">
             <span className="dan-fire" ref={fire}><i className="fas fa-fire" /></span>
             <span className="dan-streak-num" ref={num}>{stats ? streak : '–'}</span>
-            <span className="dan-streak-label">ngày streak</span>
+            <span className="dan-streak-label">lửa chuỗi</span>
             {streakHammers > 0 && (
               <span className="dan-hammer-badge" title="Búa Daniel">
                 <img src="/img/buaDaniel.jpg" alt="Búa Daniel" className="dan-hammer-icon" />
@@ -130,7 +130,7 @@ export default function Welcome() {
     setHammerBusy(true);
     try {
       const d = await apiFetch('/user/streak/use-hammer', { method: 'POST' });
-      toast(`🔨 Đã khôi phục streak ${d.streak} ngày!`, 'success');
+      toast(`🔨 Đã khôi phục chuỗi ${d.streak} 🔥!`, 'success');
       await loadStats();
       loadWeek();
     } catch (err) {

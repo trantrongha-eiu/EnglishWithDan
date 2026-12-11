@@ -618,7 +618,18 @@ function DoneScreen({ s, final, busy, onExit, onNext, onHome }) {
   const c = s.counts;
   const pct = c.answered ? Math.round((c.correct / c.answered) * 100) : 100;
   useEffect(() => { spawnConfetti(70); }, []);
-  const streak = final?.practice?.streak;
+  // learningStreak counts 🔥 lửa (several a day), not days — say what this
+  // session earned, or why it earned none yet (below today's word target).
+  const fire = final?.practice;
+  const streak = fire && fire.status === 'ok' ? fire.streak : null;
+  let fireLine = null;
+  if (streak != null) {
+    const gained = fire.bonusApplied || 0;
+    const short = fire.wordTarget && fire.wordsToday < fire.wordTarget;
+    fireLine = gained > 0 ? `🔥 +${gained} lửa · Chuỗi lửa: ${streak} 🔥`
+      : short ? `🔥 Chuỗi lửa: ${streak} · hôm nay đã học ${fire.wordsToday}/${fire.wordTarget} từ — đủ ${fire.wordTarget} từ mới được tính lửa`
+      : `🔥 Chuỗi lửa: ${streak} · phiên này chưa được thêm lửa (cần đúng ≥70%, tối đa 10 lửa/ngày)`;
+  }
   const today = s.counted ? final?.today : null;
   const allDone = !!today && today.completed >= today.need;
   const nextNow = !!today && !allDone && today.available; // next session already due
@@ -665,7 +676,7 @@ function DoneScreen({ s, final, busy, onExit, onNext, onHome }) {
           : <p>Không có từ nào phải mang sang phiên sau. Giỏi lắm!</p>}
         {verdict}
         {s.counted && !today && <p className="vd-unlock"><i className="fas fa-unlock" /> Đã ghi nhận phiên {s.sessionNumber}.</p>}
-        {streak != null && <p className="vd-muted">🔥 Chuỗi ngày học: {streak}</p>}
+        {fireLine && <p className="vd-muted vd-fire">{fireLine}</p>}
         <div className="vd-actions">
           {nextNow && onNext && (
             <button type="button" className="btn btn-primary" disabled={busy} onClick={onNext}><i className="fas fa-play" /> Bắt đầu phiên {today.completed + 1}</button>

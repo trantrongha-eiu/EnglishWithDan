@@ -373,6 +373,7 @@ exports.dailyAnswer = guard(async (req, res) => {
     const answered = r.session.counts.answered;
     r.practice = await vocabBookService.completePractice(req.user, {
       wordsAnswered: Math.max(1, answered), correctAnswered: r.session.counts.correct, sessionId: String(r.session._id),
+      dayDone: !!r.session.counted,
     }).catch(() => null);
   }
   res.json({ success: true, ...r, status: undefined });

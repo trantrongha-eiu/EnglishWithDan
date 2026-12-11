@@ -179,6 +179,9 @@ test('done screen: "phiên 2 đã đến giờ" + start button, then "đã xong 
   await expect(verdict).toContainText('Phiên 2 cũng đã đến giờ');
   await expect(verdict).toContainText('vẫn khóa');
   await expect(page.locator('.vd-done')).not.toContainText('đã được mở');
+  // 🔥 is a flame count, never "Chuỗi ngày học"; a 0 is explained
+  await expect(page.locator('.vd-fire')).toContainText('Chuỗi lửa');
+  await expect(page.locator('.vd-done')).not.toContainText('Chuỗi ngày học');
   await shot(page, 'daily-done-next-due');
 
   await page.getByRole('button', { name: 'Bắt đầu phiên 2' }).click();
@@ -191,6 +194,7 @@ test('done screen: "phiên 2 đã đến giờ" + start button, then "đã xong 
   await expect(page.locator('.vd-done h1')).toContainText('Xong phiên 2');
   await expect(verdict).toContainText('Đã xong 2/2 phiên hôm nay — bạn có thể dừng học');
   await expect(verdict).toContainText('đã mở');
+  await expect(page.locator('.vd-fire')).toContainText('Chuỗi lửa');
   await shot(page, 'daily-done-all');
   const gate = await api(student, 'GET', '/api/vocabbook/daily/gate');
   expect(gate).toMatchObject({ locked: false, completed: 2 });
