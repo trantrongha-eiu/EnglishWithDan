@@ -131,3 +131,16 @@ Tải 143 bài khác tên → `dol_dedupe.js` (8-gram chữ + tỉ lệ tên ri�
   `web/voldol/covers10.json` (Slow Food, Endangered languages, America's oldest art, social history tìm lại: trại gà tây / trang
   từ điển cổ / tranh đá Brazil / gia đình lao động — Lewis Hine-era). **Lời giải thích**: kết luận phải là "→ <một biến thể key>"
   (không thêm "(E)", không "a / b"); trích dẫn không lồng “ ” bên trong — vr_build cắt ở dấu ” đầu tiên.
+- **Lô 11 — 2026-12-11 (bật, 15 bài)**: AT Motivating Drives (AT4 R6 P3), What the Managers Really Do? (AT5 R1 P1), Are Artists Liars?
+  (R2 P2), Radiocarbon Dating – The Profile of Nancy Athfield (R3 P1), The Future of the World's Languages (R5 P3), Can Hurricanes be
+  Moderated or Diverted? (AT6 R1 P3), Quantitative Research in Education (R2 P3, 28–40), Timekeeper: Invention of Marine Chronometer
+  (R3 P1, 1–14), The Evolutionary Mystery: Crocodile Survives (R3 P2, 15–27), Morse Code (AT3 R5 P1); PTP1 In Praise of Amateurs (R1 P1),
+  The Revolutionary Bridges of Robert Maillart (R1 P3), Fun for the Masses (R5 P2, 15–27), The Art of Healing (R5 P3, 28–40); PTP2
+  Snow-makers (R1 P1). Tests 111–125, 200 câu. Key DOL khớp bài; biến thể không nguyên văn để trong `free` (thunderstorms, a sextant,
+  4 months, cooperation / conservation program, second century BC). **Đánh số PTP/AT**: passage có 14 câu đẩy passage sau → sửa số
+  (start, __Qn__, boxes, key) — kiểm tay sau script. Sửa đề: Crocodile bỏ câu 26 "??" thừa; Languages bỏ "education" lặp trong word
+  bank; heading list bỏ heading ví dụ DOL để lại (Fun iii; Snow-makers A, B) và đánh lại key; sơ đồ (DOL dùng ảnh) → notes có tiêu đề
+  (Maillart "Two types of arch bridge", Snow-makers "How the snow gun works") + bỏ "(see diagram)" trong bài. Sửa bài: Artists đoạn E
+  nối lại câu "…bring him victory. But the evidence revealed…"; Amateurs bỏ dấu chấm lạc; Motivating Drives 4 tiêu đề phụ "The Drive to …".
+  vr_build 0 cảnh báo, pw_mini 15/15, audit 0 (3 cảnh báo cũ Mindset), pw_admin 15/15, pw_grade 15/15 100%, rd_deep_audit 0 ở lô này.
+  Ảnh bìa `web/voldol/covers11.json` (Motivating Drives = công nhân nhà máy 1940s CC0, Maillart = bản vẽ cầu vòm Spittelbrücke).

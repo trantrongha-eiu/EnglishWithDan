@@ -369,6 +369,15 @@
   "artist": "Pedro Barreto de Resende"
  },
  {
+  "id": "6b1b67d3a5a772483dbd43df",
+  "title": "Are Artists Liars?",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/New_comedy_first_slave_theatre_mask_NAMA3373_Athens_Greece.jpg/1280px-New_comedy_first_slave_theatre_mask_NAMA3373_Athens_Greece.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:New comedy first slave theatre mask NAMA3373 Athens Greece.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:New_comedy_first_slave_theatre_mask_NAMA3373_Athens_Greece.jpg",
+  "license": "CC0",
+  "artist": "Jebulon"
+ },
+ {
   "id": "6adc803e29781001e793e96d",
   "title": "Art and engineering",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Ironbridge002.JPG/1280px-Ironbridge002.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -673,6 +682,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Edison_incandescent_lights.jpg",
   "license": "Public domain",
   "artist": "William J. Hammer"
+ },
+ {
+  "id": "6b1b67d4a5a772483dbd4424",
+  "title": "Can Hurricanes be Moderated or Diverted?",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Staring_Down_Hurricane_Florence.jpg/1280px-Staring_Down_Hurricane_Florence.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Staring Down Hurricane Florence.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Staring_Down_Hurricane_Florence.jpg",
+  "license": "Public domain",
+  "artist": "Alexander Gerst"
  },
  {
   "id": "69d5ef650552ba8754871bf0",
@@ -1223,6 +1241,15 @@
   "artist": "Contributor(s): Telegraph (Brisbane, Qld.)"
  },
  {
+  "id": "6b1b67d5a5a772483dbd44cb",
+  "title": "Fun for the Masses",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Zoo_Park_Carousel_1970s_Postcard.jpg/1280px-Zoo_Park_Carousel_1970s_Postcard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Zoo Park Carousel 1970s Postcard.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Zoo_Park_Carousel_1970s_Postcard.jpg",
+  "license": "Public domain",
+  "artist": "Photo by Paul M. Rowe, Published by Aladdin Studio, Card made by Dexter Press, I"
+ },
+ {
   "id": "6b123df6b9cd220e08ce65e8",
   "title": "Fungi: new sustainable alternatives",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Oyster_mushroom_%282%29.jpg/1280px-Oyster_mushroom_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -1544,6 +1571,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:A-nurse-checking-on-the-patients-in-a-hospital-ward-during-WWI-142342046353.jpg",
   "license": "Public domain",
   "artist": "Unknown photographer"
+ },
+ {
+  "id": "6b1b67d5a5a772483dbd4498",
+  "title": "In Praise of Amateurs",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Telescope_and_Venus._Amateur_astronomers_%28Astrofili_Frentani_group%29_in_Lanciano%2C_Italy.jpg/1280px-Telescope_and_Venus._Amateur_astronomers_%28Astrofili_Frentani_group%29_in_Lanciano%2C_Italy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Telescope and Venus. Amateur astronomers (Astrofili Frentani group) in Lanciano, Italy.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Telescope_and_Venus._Amateur_astronomers_(Astrofili_Frentani_group)_in_Lanciano,_Italy.jpg",
+  "license": "CC0",
+  "artist": "Cats' photos"
  },
  {
   "id": "6b161adae5f3fab1f8417f76",
@@ -2040,6 +2076,24 @@
   "artist": "tookapic on Pixabay"
  },
  {
+  "id": "6b1b67d5a5a772483dbd447d",
+  "title": "Morse Code",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Telegraph_key%2C_unidentified_-_National_Electronics_Museum_-_DSC00223.JPG/1280px-Telegraph_key%2C_unidentified_-_National_Electronics_Museum_-_DSC00223.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Telegraph key, unidentified - National Electronics Museum - DSC00223.JPG",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Telegraph_key,_unidentified_-_National_Electronics_Museum_-_DSC00223.JPG",
+  "license": "CC0",
+  "artist": "Daderot"
+ },
+ {
+  "id": "6b1b67d3a5a772483dbd43bc",
+  "title": "Motivating Drives",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Factory_workers_at_Armstrongs_c.1940s_%28archive_ref_DDPD-2-2-6%29_%2830261046665%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "file": "File:Factory workers at Armstrongs c.1940s (archive ref DDPD-2-2-6) (30261046665).jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Factory_workers_at_Armstrongs_c.1940s_(archive_ref_DDPD-2-2-6)_(30261046665).jpg",
+  "license": "CC0",
+  "artist": "East Riding Archives"
+ },
+ {
   "id": "6b083d37e18399293648ebfd",
   "title": "Motivational factors and the hospitality industry",
   "image": "https://upload.wikimedia.org/wikipedia/commons/6/60/Palace_Hotel_Reception_Desk_c1895.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
@@ -2400,6 +2454,15 @@
   "artist": "Carol M. Highsmith"
  },
  {
+  "id": "6b1b67d4a5a772483dbd443e",
+  "title": "Quantitative Research in Education",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/105862_kibbutz_shluchot_-_children_in_classroom_PikiWiki_Israel.jpg/1280px-105862_kibbutz_shluchot_-_children_in_classroom_PikiWiki_Israel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:105862 kibbutz shluchot - children in classroom PikiWiki Israel.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:105862_kibbutz_shluchot_-_children_in_classroom_PikiWiki_Israel.jpg",
+  "license": "Public domain",
+  "artist": "מנחם לוטן"
+ },
+ {
   "id": "6adcc26df8a4c8187d3ff182",
   "title": "Radiocarbon dating",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Archaeologist_in_Catlow_Valley%2C_Oregon.jpg/1280px-Archaeologist_in_Catlow_Valley%2C_Oregon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -2407,6 +2470,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Archaeologist_in_Catlow_Valley,_Oregon.jpg",
   "license": "Public domain",
   "artist": "Bureau of Land Management"
+ },
+ {
+  "id": "6b1b67d4a5a772483dbd43f9",
+  "title": "Radiocarbon Dating – The Profile of Nancy Athfield",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Western_facade_of_the_Temple_of_Ongau_Wat_ILN0-1868-0201-0004.jpg/1280px-Western_facade_of_the_Temple_of_Ongau_Wat_ILN0-1868-0201-0004.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Western facade of the Temple of Ongau Wat ILN0-1868-0201-0004.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Western_facade_of_the_Temple_of_Ongau_Wat_ILN0-1868-0201-0004.jpg",
+  "license": "Public domain",
+  "artist": "ILN staff after Mr. J. Thomson of Bangkok"
  },
  {
   "id": "6b08caa2c4573f85be9621ba",
@@ -2832,6 +2904,15 @@
   "artist": "Louis-Philippe Boitard"
  },
  {
+  "id": "6b1b67d6a5a772483dbd44fd",
+  "title": "Snow-makers",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Snowmaking_on_the_Mall_jeh.jpg/1280px-Snowmaking_on_the_Mall_jeh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Snowmaking on the Mall jeh.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Snowmaking_on_the_Mall_jeh.jpg",
+  "license": "CC0",
+  "artist": "Jim.henderson"
+ },
+ {
   "id": "6aead69b16f67d5f834ff16f",
   "title": "Solving the problem of waste disposal",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Meguro_iecineration_plant_in_2022%2C_almost_completed.jpg/1280px-Meguro_iecineration_plant_in_2022%2C_almost_completed.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3109,6 +3190,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Expression_of_the_Emotions_Figure_21.png",
   "license": "Public domain",
   "artist": "Guillaume Duchenne"
+ },
+ {
+  "id": "6b1b67d5a5a772483dbd44ec",
+  "title": "The Art of Healing",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/ba/%E4%BB%99%E4%BD%9B%E5%A5%87%E8%B9%A4_%E5%8D%B7%E4%B8%89_%E5%AD%AB%E6%80%9D%E9%82%88.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "file": "File:仙佛奇蹤 卷三 孫思邈.png",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:%E4%BB%99%E4%BD%9B%E5%A5%87%E8%B9%A4_%E5%8D%B7%E4%B8%89_%E5%AD%AB%E6%80%9D%E9%82%88.png",
+  "license": "Public domain",
+  "artist": "Hong Zicheng"
  },
  {
   "id": "6adcc26df8a4c8187d3ff0de",
@@ -3390,6 +3480,15 @@
   "artist": "Kwameghana(Bright Kwame Ayisi)"
  },
  {
+  "id": "6b1b67d5a5a772483dbd4462",
+  "title": "The Evolutionary Mystery: Crocodile Survives",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/SaltwaterCrocodile%28%27Maximo%27%29.jpg/1280px-SaltwaterCrocodile%28%27Maximo%27%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:SaltwaterCrocodile('Maximo').jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:SaltwaterCrocodile(%27Maximo%27).jpg",
+  "license": "Public domain",
+  "artist": "Obtained from Molly Ebersold of the St. Augustine Alligator Farm"
+ },
+ {
   "id": "6b1625767c254fafd18cc8e2",
   "title": "The Extraordinary Watkin Tench",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/A_view_of_Botany_Bay_A1475003h.jpg/1280px-A_view_of_Botany_Bay_A1475003h.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3451,6 +3550,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Longleaf_Pine_on_Palustris_Experimental_Forest_in_Kisatchie_National_Forest,_Louisiana,_October_2023_-_26.jpg",
   "license": "Public domain",
   "artist": "Forest Service Photography"
+ },
+ {
+  "id": "6b1b67d4a5a772483dbd4409",
+  "title": "The Future of the World's Languages",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Kakani.jpg/1280px-Kakani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Kakani.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Kakani.jpg",
+  "license": "Public domain",
+  "artist": "Brian Dell"
  },
  {
   "id": "6a2a7e43e802f36848dfbc0d",
@@ -4011,6 +4119,15 @@
   "artist": "MI PERÚ"
  },
  {
+  "id": "6b1b67d5a5a772483dbd44a8",
+  "title": "The Revolutionary Bridges of Robert Maillart",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Spittelbruecke_01_11.png/1280px-Spittelbruecke_01_11.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Spittelbruecke 01 11.png",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Spittelbruecke_01_11.png",
+  "license": "Public domain",
+  "artist": "Robert Maillart (reworked and uploaded by Хрюша, 2011-09-25)"
+ },
+ {
   "id": "6b16156cee1065e6f0b6b679",
   "title": "The Rise of Agribots",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Tractor_cultivating_a_field_in_Brittany.jpg/1280px-Tractor_cultivating_a_field_in_Brittany.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -4317,6 +4434,15 @@
   "artist": "FOTO:Fortepan — ID 8191: Adományozó/Donor: Unknown."
  },
  {
+  "id": "6b1b67d5a5a772483dbd4450",
+  "title": "Timekeeper: Invention of Marine Chronometer",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Marine_chronometer_%27Copie_No._18%27%2C_Thomas_Mudge%2C_Jr.%2C_Robert_Pennington%2C_Richard_Pendleton%2C_et_al%2C_London%2C_1795_-_Mathematisch-Physikalischer_Salon%2C_Dresden_-_DSC08130.JPG/1280px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Marine chronometer 'Copie No. 18', Thomas Mudge, Jr., Robert Pennington, Richard Pendleton, et al, London, 1795 - Mathematisch-Physikalischer Salon, Dresden - DSC08130.JPG",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Marine_chronometer_%27Copie_No._18%27,_Thomas_Mudge,_Jr.,_Robert_Pennington,_Richard_Pendleton,_et_al,_London,_1795_-_Mathematisch-Physikalischer_Salon,_Dresden_-_DSC08130.JPG",
+  "license": "Public domain",
+  "artist": "Daderot"
+ },
+ {
   "id": "6a2daec2759f3f7b6e64eb1e",
   "title": "Timur Gareyev – blindfold chess champion",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Gold-Silver_Chess_Set.jpg/1280px-Gold-Silver_Chess_Set.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -4612,6 +4738,15 @@
   "descriptionUrl": "https://commons.wikimedia.org/wiki/File:NY_stock_exchange_traders_floor_LC-U9-10548-6.jpg",
   "license": "Public domain",
   "artist": "Thomas J. O'Halloran"
+ },
+ {
+  "id": "6b1b67d3a5a772483dbd43ce",
+  "title": "What the Managers Really Do?",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Office_of_the_Commanding_Officer%2C_Twin_Cities_Ordnance_Plant%2C_Minnesota_01.jpg/1280px-Office_of_the_Commanding_Officer%2C_Twin_Cities_Ordnance_Plant%2C_Minnesota_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "File:Office of the Commanding Officer, Twin Cities Ordnance Plant, Minnesota 01.jpg",
+  "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Office_of_the_Commanding_Officer,_Twin_Cities_Ordnance_Plant,_Minnesota_01.jpg",
+  "license": "CC0",
+  "artist": "Credit may be made to \"family photos of Infrogmation\""
  },
  {
   "id": "6b083aa0b885504d54053f14",
