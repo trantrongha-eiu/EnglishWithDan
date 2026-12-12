@@ -26,7 +26,11 @@ const handle = (fn) => async (req, res) => {
 // the week (default: this one) with every block's done / todo / missed
 router.get('/', auth, handle((req) => roadmapService.getRoadmap(req.user, { week: req.query.week })));
 
-// GET /api/roadmap/today — today's blocks (home card, once-a-day popup)
+// GET /api/roadmap/status — { required, setupDone }: the practice-page lock
+router.get('/status', auth, handle((req) => roadmapService.status(req.user)));
+
+// GET /api/roadmap/today — today's blocks + this week's missed ones (home
+// card, daily reminder popup)
 router.get('/today', auth, handle((req) => roadmapService.getToday(req.user)));
 
 // GET /api/roadmap/review?week=YYYY-MM-DD — 📊 Tổng kết tuần (default: the

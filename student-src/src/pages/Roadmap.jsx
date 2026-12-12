@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
 import { hasPremiumAccess } from '../utils/plan';
 import { openUpgrade, siteConfirm, useLeaveWarning } from '../utils/shell';
 import { useToast } from '../contexts/ToastContext';
 import { readHomeworkCache, writeHomeworkCache } from '../utils/homework';
-import { addDays, fmtDM, freshTemplates, homeworkForWeek, minutesLabel, newBlockId } from '../utils/roadmap';
+import { addDays, fmtDM, freshTemplates, homeworkForWeek, minutesLabel, newBlockId, safeNext, setRoadmapReady } from '../utils/roadmap';
 import GoalForm from './roadmap/GoalForm';
 import Priorities from './roadmap/Priorities';
 import { WeekEdit, WeekView } from './roadmap/WeekGrid';
@@ -20,6 +21,10 @@ import ClassTemplates from './roadmap/ClassTemplates';
 // and the read-only weekly-plan popup. Data: GET/PUT/PATCH /api/roadmap.
 // v2 (2026-12-08): 📌 the class's lộ trình mẫu (copy into the editor) and
 // 📊 Tổng kết tuần (GET /api/roadmap/review).
+// 2026-12-12: required — practice pages are locked until one is saved
+// (components/VocabGate.jsx sends the student here with ?next=<page>, and
+// the first save goes back there). An exam date that has passed asks for a
+// new one; the goal's feasibility note shows under the chips.
 
 const SLOW = { timeout: 90000 };
 const json = (method, body) => ({ ...SLOW, method, body: JSON.stringify(body) });
@@ -56,9 +61,13 @@ function AiCard({ hasTarget }) {
   );
 }
 
+const FEASIBILITY_WARN = { tight: '⏳', challenging: '⚠️' };
+
 function GoalChips({ goal }) {
   if (!goal?.hasGoal) return null;
+  const warn = FEASIBILITY_WARN[goal.feasibility?.level];
   return (
+    <>
     <div className="rm-goal-chips">
       {goal.targetBand != null && <span className="rm-goal-chip">🎯 Mục tiêu <b>{Number(goal.targetBand).toFixed(1)}</b></span>}
       {goal.examDate && (
@@ -68,6 +77,8 @@ function GoalChips({ goal }) {
       )}
       {!!goal.weeklyStudyMinutes && <span className="rm-goal-chip">⏱️ {minutesLabel(goal.weeklyStudyMinutes)}/tuần</span>}
     </div>
+    {warn && <p className="rm-feasible">{warn} {goal.feasibility.message}</p>}
+    </>
   );
 }
 
@@ -96,11 +107,17 @@ export default function Roadmap() {
   const [busy, setBusy] = useState(false);
   const [homework, setHomework] = useState(() => readHomeworkCache());
   const reqId = useRef(0);
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const next = safeNext(params.get('next')); // the locked page that sent the student here
 
   const load = useCallback((w = week) => {
     const id = ++reqId.current;
     return apiFetch(`/roadmap${w ? `?week=${w}` : ''}`, SLOW)
-      .then((d) => { if (id === reqId.current) { setData(d); setError(null); } })
+      .then((d) => {
+        if (d.roadmap?.setupDone) setRoadmapReady(true);
+        if (id === reqId.current) { setData(d); setError(null); }
+      })
       .catch((e) => { if (id === reqId.current) setError(e.coldStart ? 'Server đang khởi động, thử lại sau vài giây.' : (e.message || 'Không tải được lộ trình.')); });
   }, [week]);
 
@@ -159,6 +176,7 @@ export default function Roadmap() {
   }
 
   async function saveDraft() {
+    if (!draft.blocks.length) { toast('Lộ trình cần ít nhất 1 buổi học mỗi tuần — bấm "+ Thêm buổi" ở một ngày.', 'error'); return; }
     const bad = draft.blocks.find((b) => !(Number(b.minutes) >= options.limits.minBlockMinutes && Number(b.minutes) <= options.limits.maxBlockMinutes));
     if (bad) { toast(`Mỗi buổi từ ${options.limits.minBlockMinutes} đến ${options.limits.maxBlockMinutes} phút.`, 'error'); return; }
     setBusy(true);
@@ -168,10 +186,17 @@ export default function Roadmap() {
         weights: draft.weights, tracks: draft.tracks, week: week || undefined,
         fromClassId: draft.fromClassId || undefined,
       }));
+      const first = !roadmap.setupDone;
       setData(d);
       setMode('view');
       setDraft(null);
-      toast('Đã lưu lộ trình!', 'success');
+      setRoadmapReady(true);
+      if (first && next) {
+        toast('Đã lưu lộ trình! Đang mở lại trang bạn định học…', 'success');
+        navigate(next, { replace: true });
+        return;
+      }
+      toast(first ? 'Đã lưu lộ trình! Mỗi ngày Dan sẽ nhắc bạn các buổi cần học.' : 'Đã lưu lộ trình!', 'success');
     } catch (e) {
       toast(e.message || 'Không lưu được lộ trình.', 'error');
     } finally {
@@ -229,6 +254,7 @@ export default function Roadmap() {
       setBusy(true);
       try {
         setData(await apiFetch('/roadmap', { ...SLOW, method: 'DELETE' }));
+        setRoadmapReady(false);
         setMode('view'); setDraft(null); setStep(1); setPanel(null);
       } catch (e) {
         toast(e.message || 'Không xoá được.', 'error');
@@ -259,6 +285,23 @@ export default function Roadmap() {
         <GoalChips goal={goal} />
       </div>
 
+      {setup && (
+        <div className="rm-card rm-required" role="note">
+          <b>🔒 Bắt buộc trước khi luyện tập</b>
+          <span>
+            Các trang Reading · Listening · Writing · Speaking và khóa học mở sau khi bạn lưu lộ trình
+            {next ? ' — lưu xong bạn quay lại đúng trang vừa mở' : ''}. Chỉ 3 bước, khoảng 1–2 phút; sau này vẫn chỉnh được bất cứ lúc nào.
+          </span>
+        </div>
+      )}
+
+      {!setup && !editing && goal?.isPastExamDate && panel !== 'goal' && (
+        <div className="rm-card rm-exam-past">
+          <span>📅 Ngày thi {fmtDM(String(goal.examDate).slice(0, 10))} đã qua. Cập nhật ngày thi mới để Dan tính lại mức gấp và xếp lịch cho đúng.</span>
+          <button type="button" className="rm-btn rm-btn-primary" onClick={() => setPanel('goal')}>Cập nhật mục tiêu</button>
+        </div>
+      )}
+
       {setup && classTemplates.length > 0 && (
         <>
           <p className="rm-muted rm-tpl-intro">Giáo viên đã soạn sẵn lịch học cho lớp — dùng luôn (vẫn chỉnh được), hoặc tự lập lịch theo mục tiêu ở dưới.</p>
@@ -277,7 +320,7 @@ export default function Roadmap() {
             <GoalForm goal={goal} submitLabel="Tiếp tục →" onSaved={(g) => { setData((d) => ({ ...d, goal: g })); setStep(2); }} />
           )}
           {step === 2 && (
-            <SetupPriorities options={options} auto={auto} roadmap={roadmap} busy={busy}
+            <SetupPriorities options={options} auto={auto} roadmap={roadmap} busy={busy} goal={goal}
               onBack={() => setStep(1)} onSuggest={suggest} />
           )}
         </div>
@@ -385,10 +428,12 @@ export default function Roadmap() {
   );
 }
 
-function SetupPriorities({ options, auto, roadmap, busy, onBack, onSuggest }) {
+function SetupPriorities({ options, auto, roadmap, busy, goal, onBack, onSuggest }) {
   const [p, setP] = useState({ weights: roadmap.weights, tracks: roadmap.tracks });
+  const f = goal?.feasibility;
   return (
     <div>
+      {f?.message && <p className={`rm-feasible${FEASIBILITY_WARN[f.level] ? '' : ' is-ok'}`}>{FEASIBILITY_WARN[f.level] || '✅'} {f.message}</p>}
       <p className="rm-muted">Dan đã đặt sẵn mức ưu tiên <b>tự động</b> theo mục tiêu và điểm yếu của bạn. Kéo thanh để tự chỉnh (0 = không học mục đó), và chọn bài học/khóa học cho từng mục.</p>
       <Priorities options={options} auto={auto} weights={p.weights} tracks={p.tracks} onChange={setP} />
       <div className="rm-form-actions">

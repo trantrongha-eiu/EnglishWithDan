@@ -135,6 +135,7 @@ async function wire(page, signedIn) {
     if (!s) return;
     localStorage.setItem('token', t);
     localStorage.setItem('user', u);
+    localStorage.setItem('ews_rm_ready:' + JSON.parse(u)._id, '1'); // roadmap already built (VocabGate lock)
     localStorage.setItem('lastLoginAt', String(Date.now()));
   }, [token, JSON.stringify({ _id: String(student._id), id: String(student._id), username: student.username, role: 'student', email: student.email, plan: 'premium', createdAt: student.createdAt, loginCount: 9 }), signedIn]);
 }

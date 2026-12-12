@@ -15,7 +15,11 @@
    Popup priority (only one at a time, never stacked):
      no goal            -> Goal Setup popup (save → /app/lo-trinh)
      goal, no roadmap   -> once a day: invitation to build the roadmap
-     blocks left today  -> once a day: today's blocks
+                           (required since 2026-12-12: practice pages are
+                           locked until it is saved — VocabGate.jsx)
+     blocks left today  -> once a day: today's blocks + this week's missed
+                           ones to make up; again once from 19:00 (VN) if
+                           some are still owed (evening reminder)
      otherwise          -> no blocking popup (available on demand via the
                            floating "Today's Plan" button dashboard.html adds)
 ══════════════════════════════════════════════════════════════════════ */
@@ -38,8 +42,8 @@
     return window.ApiClient ? window.ApiClient.handleResponse(res) : res.json();
   }
 
-  const CATEGORY_ICON = { reading: '📖', listening: '🎧', writing: '✍️', speaking: '🗣️', vocabulary: '📚' };
-  const CATEGORY_LABEL = { reading: 'Reading', listening: 'Listening', writing: 'Writing', speaking: 'Speaking', vocabulary: 'Từ vựng' };
+  const CATEGORY_ICON = { reading: '📖', listening: '🎧', writing: '✍️', speaking: '🗣️', vocabulary: '📚', grammar: '🧩' };
+  const CATEGORY_LABEL = { reading: 'Reading', listening: 'Listening', writing: 'Writing', speaking: 'Speaking', vocabulary: 'Từ vựng', grammar: 'Ngữ pháp' };
   const DAY_LABEL = { mon: 'T2', tue: 'T3', wed: 'T4', thu: 'T5', fri: 'T6', sat: 'T7', sun: 'CN' };
   const BANDS = [];
   for (let b = 4.0; b <= 7.5 + 1e-9; b += 0.5) BANDS.push(Math.round(b * 10) / 10);
@@ -77,6 +81,9 @@
     .lp-session-start{display:inline-block;padding:8px 16px;border-radius:8px;background:var(--brand,#4f46e5);color:#fff;text-decoration:none;font-size:13px;font-weight:700;border:none;cursor:pointer;font-family:inherit;}
     .lp-total{font-size:13px;color:var(--text2,#555);margin-bottom:12px;}
     .lp-session.is-done{opacity:.6;}
+    .lp-session-suggest{font-size:13px;color:var(--text,#111);margin-bottom:3px;}
+    .lp-makeup-head{font-size:13px;font-weight:700;color:#c2410c;margin:14px 0 8px;}
+    .lp-session.is-makeup{border-style:dashed;border-color:rgba(234,88,12,.45);}
     .lp-chip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--bg,#f3f4f6);color:var(--text2,#555);}
     .lp-chip-done{background:rgba(34,197,94,.14);color:#15803d;}
     .lp-chip-missed{background:rgba(239,68,68,.12);color:#b91c1c;}
@@ -218,8 +225,23 @@
 
   // ── Today's popup — today's blocks of the student's own roadmap
   // (GET /api/roadmap/today: each block already carries its link + status)
-  async function openToday(preloaded) {
-    open('🗺️ Hôm nay học gì?');
+  function sessionHtml(b, makeUp) {
+    return `
+          <div class="lp-session${b.status === 'done' ? ' is-done' : ''}${makeUp ? ' is-makeup' : ''}">
+            <div class="lp-session-head">
+              <span class="lp-session-cat">${CATEGORY_ICON[b.category] || ''} ${escHtml(b.title || CATEGORY_LABEL[b.category] || b.category)}</span>
+              <span class="lp-session-min">${b.minutes ? b.minutes + ' phút ' : ''}${makeUp ? '<span class="lp-chip lp-chip-missed">Lỡ ' + escHtml(DAY_LABEL[b.day] || '') + '</span>' : (STATUS_CHIP[b.status] || '')}</span>
+            </div>
+            ${b.trackLabel ? `<div class="lp-session-action">${escHtml(b.trackLabel)}${b.note ? ' — ' + escHtml(b.note) : ''}</div>` : ''}
+            ${b.suggestion && b.status !== 'done' ? `<div class="lp-session-suggest">💡 Gợi ý hôm nay: <b>${escHtml(b.suggestion)}</b></div>` : ''}
+            ${b.reason && b.status !== 'done' && !makeUp ? `<div class="lp-session-reason">Vì sao? ${escHtml(b.reason)}</div>` : ''}
+            ${b.href && b.status !== 'done' ? `<a class="lp-session-start" href="${escHtml(b.href)}" data-category="${escHtml(b.category)}">${makeUp ? 'Học bù' : 'Bắt đầu'}</a>` : ''}
+          </div>`;
+  }
+
+  async function openToday(preloaded, opts) {
+    opts = opts || {};
+    open(opts.evening ? '⏰ Hôm nay còn buổi chưa học' : '🗺️ Hôm nay học gì?');
     body().innerHTML = '<div class="lp-empty">Đang tải…</div>';
     foot().innerHTML = '';
 
@@ -232,7 +254,7 @@
     if (!today.setupDone) {
       body().innerHTML =
         '<div class="lp-goal-intro"><div class="lp-goal-intro-icon">🗺️</div><p>' +
-        '<b>Lập lộ trình học của riêng bạn:</b> chọn ngày rảnh, thời gian mỗi buổi và mức ưu tiên cho ' +
+        '<b>Bắt buộc — lập lộ trình học để mở các trang luyện tập:</b> chọn ngày rảnh, thời gian mỗi buổi và mức ưu tiên cho ' +
         'Reading · Listening · Writing · Speaking · Từ vựng · Ngữ pháp — Dan gợi ý lịch tuần, bạn kéo thả chỉnh theo ý mình. ' +
         'Học xong bài nào, ô đó tự đánh dấu.</p></div>';
       foot().innerHTML = '<button class="lp-btn lp-btn-primary" id="lp-go-roadmap">Lập lộ trình</button>';
@@ -241,26 +263,25 @@
     }
 
     const items = (today.fixed || []).concat(today.blocks || []);
+    const makeUp = today.makeUp || [];
+    let html = '';
     if (!items.length) {
-      body().innerHTML = '<div class="lp-empty">Hôm nay không có buổi nào trong lộ trình — nghỉ ngơi hoặc tự luyện thêm nhé!</div>';
+      html = '<div class="lp-empty">Hôm nay không có buổi nào trong lộ trình — nghỉ ngơi hoặc tự luyện thêm nhé!</div>';
     } else {
       const left = items.filter(b => b.status !== 'done').length;
-      body().innerHTML =
-        `<div class="lp-total">${left ? `Còn <b>${left}</b>/${items.length} buổi hôm nay.` : 'Bạn đã xong hết các buổi hôm nay 🎉'}</div>` +
-        items.map(b => `
-          <div class="lp-session${b.status === 'done' ? ' is-done' : ''}">
-            <div class="lp-session-head">
-              <span class="lp-session-cat">${CATEGORY_ICON[b.category] || ''} ${escHtml(b.title || CATEGORY_LABEL[b.category] || b.category)}</span>
-              <span class="lp-session-min">${b.minutes ? b.minutes + ' phút ' : ''}${STATUS_CHIP[b.status] || ''}</span>
-            </div>
-            ${b.trackLabel ? `<div class="lp-session-action">${escHtml(b.trackLabel)}${b.note ? ' — ' + escHtml(b.note) : ''}</div>` : ''}
-            ${b.reason && b.status !== 'done' ? `<div class="lp-session-reason">Vì sao? ${escHtml(b.reason)}</div>` : ''}
-            ${b.href && b.status !== 'done' ? `<a class="lp-session-start" href="${escHtml(b.href)}" data-category="${escHtml(b.category)}">Bắt đầu</a>` : ''}
-          </div>`).join('');
-      body().querySelectorAll('a.lp-session-start').forEach(btn => {
-        btn.addEventListener('click', () => markStart(btn.dataset.category));
-      });
+      const wk = today.week && today.week.blocks ? ` · Tuần này: ${today.week.done}/${today.week.blocks} buổi xong.` : '';
+      html =
+        `<div class="lp-total">${left ? `Còn <b>${left}</b>/${items.length} buổi hôm nay.` : 'Bạn đã xong hết các buổi hôm nay 🎉'}${wk}</div>` +
+        items.map(b => sessionHtml(b, false)).join('');
     }
+    if (makeUp.length) {
+      html += '<div class="lp-makeup-head">↺ Buổi bị lỡ trong tuần — học bù khi có thời gian:</div>' +
+        makeUp.map(b => sessionHtml(b, true)).join('');
+    }
+    body().innerHTML = html;
+    body().querySelectorAll('a.lp-session-start').forEach(btn => {
+      btn.addEventListener('click', () => markStart(btn.dataset.category));
+    });
     foot().innerHTML = '<button class="lp-btn lp-btn-ghost" id="lp-view-weekly">Xem cả tuần</button>';
     document.getElementById('lp-view-weekly').addEventListener('click', openWeeklyFlow);
   }
@@ -361,12 +382,19 @@
     try { today = await apiGet('/roadmap/today'); } catch (e) { return; }
     const owed = (today.fixed || []).concat(today.blocks || []).some(b => b.status !== 'done');
     // once a day: today's blocks while some are left, or — no roadmap yet —
-    // the invitation to build one
-    if (!today.setupDone || owed) {
+    // the invitation to build one. From 19:00 VN, a second (evening)
+    // reminder while today's blocks are still owed.
+    const makeUpLeft = (today.makeUp || []).length > 0;
+    if (!today.setupDone || owed || makeUpLeft) {
       const dayKey = 'ews_today_popup_shown_' + today.today;
-      if (localStorage.getItem(dayKey)) return;
+      const eveKey = 'ews_today_popup_eve_' + today.today;
+      const evening = today.setupDone && owed && new Date(Date.now() + 7 * 3600e3).getUTCHours() >= 19;
+      if (localStorage.getItem(dayKey)) {
+        if (!evening || localStorage.getItem(eveKey)) return;
+      }
       localStorage.setItem(dayKey, '1');
-      _queue({ id: 'lp-today', priority: 15, until: '#lp-overlay', show: () => openToday(today) });
+      if (evening) localStorage.setItem(eveKey, '1');
+      _queue({ id: 'lp-today', priority: 15, until: '#lp-overlay', show: () => openToday(today, { evening: evening }) });
     } else if (goal.examUrgency === 'critical' || goal.examUrgency === 'high') {
       // Exam is close — show an urgency reminder even on non-study days.
       const urgencyKey = 'ews_urgency_shown_' + today.today + '_' + goal.examUrgency;

@@ -99,6 +99,24 @@ async function autoPriorities(userId, targetBand) {
   return out;
 }
 
+// The home card / once-a-day popup read the priorities' deep links on every
+// load: a short per-user cache keeps that off the weakness aggregations
+// (Atlas transfer throttle). The roadmap page itself always recomputes and
+// refreshes it.
+const AUTO_TTL_MS = 10 * 60 * 1000;
+const AUTO_MAX = 2000;
+const autoCache = new Map(); // `${userId}|${targetBand}` -> { at, value }
+
+async function autoPrioritiesCached(userId, targetBand, { fresh = false } = {}) {
+  const key = `${userId}|${targetBand ?? ''}`;
+  const hit = autoCache.get(key);
+  if (!fresh && hit && Date.now() - hit.at < AUTO_TTL_MS) return hit.value;
+  const value = await autoPriorities(userId, targetBand);
+  if (autoCache.size >= AUTO_MAX) autoCache.delete(autoCache.keys().next().value);
+  autoCache.set(key, { at: Date.now(), value });
+  return value;
+}
+
 // The weight each category is planned with: the student's own when set
 function effectiveWeights(auto, own = {}) {
   const w = {};
@@ -280,12 +298,16 @@ async function buildWeek(user, doc, weekStart, auto, { light = false } = {}) {
       const status = done ? 'done' : (date < today && !beforeStart ? 'missed' : 'todo');
       const track = trackOf(b.category, b.track || doc?.tracks?.[b.category]);
       const rec = auto?.[b.category]?.action;
+      const useRec = !!(track?.key === 'practice' && rec?.href);
       return {
         ...b, date, status, autoDone, beforeStart,
         trackLabel: track?.label || null,
         // the default "luyện đề" track goes straight to the weakest type when
         // a recommendation knows it; a course / page track opens that page
-        href: (track?.key === 'practice' && rec?.href) ? rec.href : (track?.href || null),
+        href: useRec ? rec.href : (track?.href || null),
+        // what that link practises ("Luyện dạng Matching Headings"), shown
+        // as today's concrete suggestion
+        suggestion: useRec ? (rec.label || null) : null,
         reason: auto?.[b.category]?.reason || null,
       };
     });
@@ -328,7 +350,7 @@ async function getRoadmap(user, { week } = {}) {
     goalService.getGoal(user._id),
   ]);
   const [auto, classTemplates] = await Promise.all([
-    autoPriorities(user._id, goal.targetBand),
+    autoPrioritiesCached(user._id, goal.targetBand, { fresh: true }),
     classTemplatesFor(user._id),
   ]);
   const weekView = await buildWeek(user, doc, weekStart, auto);
@@ -340,7 +362,7 @@ async function getRoadmap(user, { week } = {}) {
 
 function publicRoadmap(doc) {
   return {
-    setupDone: !!doc?.setupDone,
+    setupDone: isSetUp(doc),
     weights: Object.fromEntries(CATEGORIES.map((k) => [k, doc?.weights?.[k] ?? null])),
     tracks: Object.fromEntries(CATEGORIES.map((k) => [k, doc?.tracks?.[k] || null])),
     blocks: (doc?.blocks || []).map(publicBlock),
@@ -585,14 +607,41 @@ async function staffView(userId, { week } = {}) {
   return { ...data, review };
 }
 
-// Today's blocks only — the home card and the once-a-day popup
+// A roadmap counts as set up once it was saved with at least one block
+const isSetUp = (doc) => !!(doc?.setupDone && doc.blocks?.length);
+
+// Today's blocks only — the home card and the daily reminder popup. Also:
+// this week's missed blocks from earlier days (học bù, newest first) and
+// the week's progress so far. Each block carries its deep link + today's
+// concrete suggestion (the weakest question type / criterion).
+const MAKE_UP_MAX = 3;
 async function getToday(user) {
-  const doc = await StudyRoadmap.findOne({ userId: user._id }).lean();
-  if (!doc?.setupDone) return { setupDone: false, today: vnDate(), blocks: [], fixed: [] };
   const today = vnDate();
-  const week = await buildWeek(user, doc, weekStartOf(today), null);
+  const doc = await StudyRoadmap.findOne({ userId: user._id }).lean();
+  if (!isSetUp(doc)) return { setupDone: false, today, blocks: [], fixed: [], makeUp: [], week: null };
+  const goal = await goalService.getGoal(user._id).catch(() => null);
+  const auto = await autoPrioritiesCached(user._id, goal?.targetBand ?? null).catch(() => null);
+  const week = await buildWeek(user, doc, weekStartOf(today), auto);
   const d = week.days.find((x) => x.date === today);
-  return { setupDone: true, today, blocks: d?.blocks || [], fixed: d?.fixed || [] };
+  const makeUp = week.days
+    .filter((x) => x.date < today)
+    .flatMap((x) => x.blocks.filter((b) => b.status === 'missed'))
+    .reverse()
+    .slice(0, MAKE_UP_MAX);
+  return {
+    setupDone: true, today,
+    blocks: d?.blocks || [], fixed: d?.fixed || [], makeUp,
+    week: { done: week.summary.done, blocks: week.summary.blocks, missed: week.summary.missed },
+    examPast: !!goal?.isPastExamDate,
+  };
+}
+
+// Cheap check for the practice-page lock (components/VocabGate.jsx): a
+// student must build their roadmap before practising. Staff never.
+async function status(user) {
+  const required = user.role === 'student';
+  const doc = await StudyRoadmap.findOne({ userId: user._id }).select('setupDone blocks.id').lean();
+  return { required, setupDone: isSetUp(doc) };
 }
 
 // Throws { status: 400, message } on bad input
@@ -652,7 +701,7 @@ function cleanBlocks(input) {
 
 async function suggest(user, { weights, tracks } = {}) {
   const goal = await goalService.getGoal(user._id);
-  const auto = await autoPriorities(user._id, goal.targetBand);
+  const auto = await autoPrioritiesCached(user._id, goal.targetBand, { fresh: true });
   const own = weights ? cleanWeights(weights) : ((await StudyRoadmap.findOne({ userId: user._id }).select('weights').lean())?.weights || {});
   const blocks = buildBlocks({
     studyDays: goal.studyDays,
@@ -666,10 +715,16 @@ async function suggest(user, { weights, tracks } = {}) {
 }
 
 async function save(user, body = {}) {
-  const set = { setupDone: true };
+  const set = {};
   if (body.weights !== undefined) set.weights = cleanWeights(body.weights);
   if (body.tracks !== undefined) set.tracks = cleanTracks(body.tracks);
-  if (body.blocks !== undefined) set.blocks = cleanBlocks(body.blocks);
+  if (body.blocks !== undefined) {
+    set.blocks = cleanBlocks(body.blocks);
+    // the roadmap is required (practice pages stay locked without one) and
+    // drives the daily reminder: an empty week is not a roadmap
+    if (!set.blocks.length) throw badInput('Lộ trình cần ít nhất 1 buổi học mỗi tuần');
+    set.setupDone = true;
+  }
   // saved from the class's lộ trình mẫu: remembered so the page stops
   // offering it until the teacher changes it (only a class the student is in)
   if (body.fromClassId) {
@@ -722,7 +777,7 @@ async function reset(user) {
 }
 
 module.exports = {
-  getRoadmap, getToday, suggest, save, changeWeek, reset,
+  getRoadmap, getToday, status, suggest, save, changeWeek, reset,
   weekReview, staffView, getClassTemplate, saveClassTemplate, classProgress, classTemplatesFor,
   buildBlocks, effectiveWeights, activityByDay, weekStartOf, grammarPriority, summarizeWeek, defaultReviewWeek,
 };

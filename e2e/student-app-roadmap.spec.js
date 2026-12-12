@@ -146,9 +146,11 @@ async function openStudent(page, url, s) {
     if (p === '/goals') return json({ success: true, goal: s.goal });
     if (p === '/goals/ai-plan') { s.ai = (s.ai || 0) + 1; return json({ success: true, aiPlan: 'Tập trung Writing.\n\nGiữ nhịp Reading.' }); }
     if (p === '/assignments/mine') return json({ success: true, hasClasses: true, assignments: s.homework });
+    if (p === '/roadmap/status') return json({ success: true, required: true, setupDone: s.setupDone });
     if (p === '/roadmap/today') {
       const d = weekView(s, THIS_WEEK).days.find((x) => x.isToday);
-      return json({ success: true, setupDone: s.setupDone, today: TODAY, blocks: s.setupDone ? d.blocks : [], fixed: [] });
+      const blocks = (s.setupDone ? d.blocks : []).map((b) => (b.category === 'reading' ? { ...b, suggestion: AUTO.reading.action.label } : b));
+      return json({ success: true, setupDone: s.setupDone, today: TODAY, blocks, fixed: [], makeUp: s.setupDone ? (s.makeUp || []) : [], week: s.setupDone ? { done: 0, blocks: 3, missed: (s.makeUp || []).length } : null });
     }
     if (p === '/roadmap/suggest') {
       return json({ success: true, auto: AUTO, blocks: [
@@ -405,4 +407,75 @@ test('menu: Lộ trình lives in the Lớp học dropdown (Hộp thư stays on t
     expect(box.x + box.width, `width ${width}`).toBeLessThanOrEqual(width);
     await shot(page, `roadmap-nav-${width}`);
   }
+});
+
+// ── 2026-12-12: lộ trình bắt buộc, a plan that fits, học bù ──
+
+test('no roadmap: practice pages are locked, saving one goes back to the page', async ({ page }) => {
+  const s = makeState({ setupDone: false, blocks: [] });
+  await openStudent(page, '/app/essential-grammar?lesson=abc', s);
+  const lock = page.locator('.vgate-card');
+  await expect(lock).toContainText('Lập lộ trình học trước đã nhé!');
+  await expect(lock).toContainText('Essential Grammar');
+  await shot(page, 'roadmap-lock');
+  await lock.locator('a.vgate-go').click();
+  await expect(page).toHaveURL(/\/app\/lo-trinh\?next=%2Fessential-grammar%3Flesson%3Dabc$/);
+  await expect(page.locator('.rm-required')).toContainText('Bắt buộc trước khi luyện tập');
+
+  await page.locator('.rm-goal-form button[type="submit"]').click();
+  await page.locator('.rm-btn-primary', { hasText: 'Tạo lịch gợi ý' }).click();
+  await page.locator('.rm-btn-primary', { hasText: 'Lưu lộ trình' }).click();
+  await expect(page).toHaveURL(`${BASE}/app/essential-grammar?lesson=abc`);
+  await expect(page.locator('.vgate-card')).toHaveCount(0);
+  // remembered: the next page does not ask the server again
+  expect(await page.evaluate(() => localStorage.getItem('ews_rm_ready:me1'))).toBe('1');
+});
+
+test('a saved roadmap: practice pages open (the status answer is remembered)', async ({ page }) => {
+  const s = makeState();
+  let asked = 0;
+  page.on('request', (r) => { if (/\/api\/roadmap\/status$/.test(r.url())) asked += 1; });
+  await openStudent(page, '/app/essential-grammar', s);
+  await expect(page.locator('.vgate-card')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ews_rm_ready:me1'))).toBe('1');
+  await page.reload();
+  await expect(page.locator('.vgate-card')).toHaveCount(0);
+  expect(asked).toBe(1);
+});
+
+test('goal form: an exam date that passed and minutes that do not fit must be fixed first', async ({ page }) => {
+  const past = addDays(TODAY, -80);
+  const s = makeState({ setupDone: false, blocks: [] });
+  Object.assign(s.goal, { examDate: past, isPastExamDate: true, daysRemaining: -80, studyDays: ['mon', 'thu', 'sun'], preferredSessionMinutes: 60, weeklyStudyMinutes: 240 });
+  await openStudent(page, '/app/lo-trinh', s);
+  await expect(page.locator('.rm-field-warn')).toContainText('đã qua');
+  const fit = page.locator('.rm-fit');
+  await expect(fit).toContainText('chỉ được 180 phút/tuần');
+  await shot(page, 'roadmap-goal-fix');
+  await page.locator('.rm-goal-form button[type="submit"]').click();
+  await expect(page.locator('.rm-msg.is-err')).toContainText('Ngày thi đã qua');
+  expect(s.calls.some((c) => c.path === '/goals')).toBe(false);
+
+  await page.locator('.rm-field-warn .rm-link', { hasText: 'Xoá ngày thi' }).click();
+  await expect(page.locator('#rm-exam')).toHaveValue('');
+  await page.locator('.rm-goal-form button[type="submit"]').click();
+  await expect(page.locator('.rm-msg.is-err')).toContainText('chưa khớp');
+  await fit.locator('.rm-btn', { hasText: 'Tăng lên 80 phút/buổi' }).click();
+  await expect(page.locator('#rm-session')).toHaveValue('80');
+  await expect(page.locator('.rm-fit')).toHaveCount(0);
+  await expect(page.locator('.rm-hint')).toContainText('3 ngày × 80 phút = 240 phút/tuần');
+  await page.locator('.rm-goal-form button[type="submit"]').click();
+  expect(s.calls.find((c) => c.path === '/goals').body).toMatchObject({ examDate: null, preferredSessionMinutes: 80, weeklyStudyMinutes: 240 });
+  await expect(page.locator('.rm-steps li.is-on')).toContainText('Ưu tiên');
+});
+
+test("home card: today's suggestion and this week's missed blocks to make up", async ({ page }) => {
+  const s = makeState({ makeUp: [{ id: 'b-old', day: 'mon', category: 'writing', minutes: 30, status: 'missed', href: '/app/writing' }] });
+  await openStudent(page, '/app/dashboard', s);
+  const card = page.locator('.rmt-card');
+  await expect(card.locator('.rmt-list .rmt-item').first()).toContainText('💡 Luyện Matching Headings');
+  const mu = card.locator('.rmt-makeup');
+  await expect(mu).toContainText('Học bù');
+  await expect(mu.locator('.rmt-item')).toHaveAttribute('href', '/app/writing');
+  await expect(mu).toContainText('Thứ 2');
 });

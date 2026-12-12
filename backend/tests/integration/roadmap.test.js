@@ -175,6 +175,48 @@ describe('/api/roadmap', () => {
     const del = await authed(request(app).delete('/api/roadmap'), a);
     expect(del.body.roadmap.setupDone).toBe(false);
   });
+
+  test('status (practice-page lock): a student must save a week with at least one block', async () => {
+    const s = await createStudent();
+    expect((await request(app).get('/api/roadmap/status')).status).toBe(401);
+    let st = await authed(request(app).get('/api/roadmap/status'), s);
+    expect(st.body).toMatchObject({ success: true, required: true, setupDone: false });
+
+    // an empty week is refused, and saving priorities alone does not count
+    const empty = await authed(request(app).put('/api/roadmap'), s).send({ blocks: [] });
+    expect(empty.status).toBe(400);
+    expect(empty.body.message).toMatch(/ít nhất 1 buổi/);
+    const prio = await authed(request(app).put('/api/roadmap'), s).send({ weights: { reading: 80 } });
+    expect(prio.status).toBe(200);
+    expect(prio.body.roadmap.setupDone).toBe(false);
+    st = await authed(request(app).get('/api/roadmap/status'), s);
+    expect(st.body.setupDone).toBe(false);
+
+    await authed(request(app).put('/api/roadmap'), s).send({ blocks: [{ day: 'mon', category: 'reading', minutes: 30 }] });
+    st = await authed(request(app).get('/api/roadmap/status'), s);
+    expect(st.body.setupDone).toBe(true);
+    const doc = await StudyRoadmap.findOne({ userId: s._id }).lean();
+    expect(doc.weights.reading).toBe(80);
+  });
+
+  test('today lists this week\'s missed blocks to make up (học bù), newest first, at most 3', async () => {
+    const s = await createStudent();
+    const today = vnToday();
+    const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7; // 0 = Mon
+    const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    await authed(request(app).put('/api/roadmap'), s).send({
+      blocks: days.map((d) => ({ id: `b-${d}`, day: d, category: 'writing', minutes: 30 })),
+    });
+    // made last week: the earlier days of this week were planned
+    await StudyRoadmap.collection.updateOne({ userId: s._id }, { $set: { createdAt: new Date(Date.now() - 8 * 864e5) } });
+    const res = await authed(request(app).get('/api/roadmap/today'), s);
+    expect(res.status).toBe(200);
+    expect(res.body.blocks.map((b) => b.id)).toEqual([`b-${days[dow]}`]);
+    const expected = days.slice(0, dow).reverse().slice(0, 3).map((d) => `b-${d}`);
+    expect(res.body.makeUp.map((b) => b.id)).toEqual(expected);
+    expect(res.body.makeUp.every((b) => b.status === 'missed')).toBe(true);
+    expect(res.body.week).toMatchObject({ blocks: 7, done: 0, missed: dow });
+  });
 });
 
 describe('📊 Tổng kết tuần (summarizeWeek / GET /api/roadmap/review)', () => {

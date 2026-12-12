@@ -42,6 +42,7 @@ function ViewBlock({ block, options, days, onAction, busy }) {
         <span className="rm-min">{minutesLabel(block.minutes)}</span>
       </div>
       {block.trackLabel && <div className="rm-track">{block.trackLabel}</div>}
+      {block.suggestion && block.status !== 'done' && <div className="rm-suggest" title={block.reason || undefined}>💡 {block.suggestion}</div>}
       {block.note && <div className="rm-note">{block.note}</div>}
       {block.movedFrom && <div className="rm-moved">↪ dời từ {DAY_SHORT[block.movedFrom]}</div>}
       <div className="rm-block-foot">

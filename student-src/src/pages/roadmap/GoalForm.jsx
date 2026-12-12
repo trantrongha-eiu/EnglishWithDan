@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { apiFetch } from '../../utils/api';
-import { BANDS, DAY_SHORT } from '../../utils/roadmap';
+import { BANDS, DAY_SHORT, fmtDM, vnToday } from '../../utils/roadmap';
 
 // 🎯 Mục tiêu & thời gian rảnh — the goal fields on User (PUT /api/goals,
 // goalService validates). Moved here from Hồ sơ › Mục tiêu (2026-12-08).
+// 2026-12-12: the plan must fit — an exam date already passed has to be
+// changed or cleared, and "phút mỗi tuần" may not exceed days × session
+// (one-click fixes offered); the timetable is built from exactly this.
 
 const SLOW = { timeout: 90000 };
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const text = (v) => (v == null ? '' : String(v));
+const MAX_SESSION = 240;
+const roundUp5 = (n) => Math.ceil(n / 5) * 5;
 
 function fromGoal(g = {}) {
   return {
@@ -38,13 +43,23 @@ export default function GoalForm({ goal, submitLabel = 'Lưu mục tiêu', onSav
   const session = parseInt(form.session, 10) || 0;
   const weekly = parseInt(form.weekly, 10) || 0;
   const fits = form.days.length * session;
+  const today = vnToday();
+  const examPast = !!form.exam && form.exam < today;
+  const short = !!fits && weekly > fits; // wants more minutes than the days hold
+  // the session that would hold the weekly minutes on the chosen days
+  const needSession = short ? roundUp5(weekly / form.days.length) : 0;
+  const bandsWrong = form.current && form.target && parseFloat(form.current) > parseFloat(form.target);
 
   async function save(e) {
     e.preventDefault();
     setMsg(null);
     if (!form.target) { setMsg({ cls: 'err', text: 'Hãy chọn band mục tiêu.' }); return; }
+    if (bandsWrong) { setMsg({ cls: 'err', text: 'Trình độ hiện tại không được cao hơn band mục tiêu.' }); return; }
+    if (examPast) { setMsg({ cls: 'err', text: 'Ngày thi đã qua — chọn ngày thi mới hoặc bấm "Xoá ngày thi".' }); return; }
     if (!form.days.length) { setMsg({ cls: 'err', text: 'Hãy chọn ít nhất 1 ngày học trong tuần.' }); return; }
     if (!session) { setMsg({ cls: 'err', text: 'Hãy nhập số phút mỗi buổi.' }); return; }
+    if (session < 15 || session > MAX_SESSION) { setMsg({ cls: 'err', text: `Mỗi buổi từ 15 đến ${MAX_SESSION} phút.` }); return; }
+    if (short) { setMsg({ cls: 'err', text: 'Thời gian mỗi tuần chưa khớp với ngày rảnh — chọn một cách sửa ở trên.' }); return; }
     setSaving(true);
     try {
       const data = await apiFetch('/goals', {
@@ -70,7 +85,7 @@ export default function GoalForm({ goal, submitLabel = 'Lưu mục tiêu', onSav
   }
 
   return (
-    <form className="rm-goal-form" onSubmit={save}>
+    <form className="rm-goal-form" onSubmit={save} noValidate>
       <div className="rm-fields">
         <label className="rm-field">
           <span>Band mục tiêu *</span>
@@ -82,7 +97,14 @@ export default function GoalForm({ goal, submitLabel = 'Lưu mục tiêu', onSav
         </label>
         <label className="rm-field">
           <span>Ngày thi</span>
-          <input id="rm-exam" type="date" value={form.exam} onChange={(e) => set({ exam: e.target.value })} />
+          <input id="rm-exam" type="date" min={today} value={form.exam} aria-invalid={examPast || undefined}
+            className={examPast ? 'is-bad' : undefined} onChange={(e) => set({ exam: e.target.value })} />
+          {examPast && (
+            <small className="rm-field-warn">
+              Ngày thi {fmtDM(form.exam)} đã qua — chọn ngày mới hoặc{' '}
+              <button type="button" className="rm-link" onClick={() => set({ exam: '' })}>Xoá ngày thi</button>
+            </small>
+          )}
         </label>
         <label className="rm-field">
           <span>Số phút mỗi buổi *</span>
@@ -104,11 +126,25 @@ export default function GoalForm({ goal, submitLabel = 'Lưu mục tiêu', onSav
           ))}
         </div>
       </div>
-      {!!fits && (
-        <p className={`rm-hint${weekly > fits ? ' is-warn' : ''}`}>
+      {!!fits && !short && (
+        <p className="rm-hint">
           {form.days.length} ngày × {session} phút = {fits} phút/tuần
-          {weekly > fits ? ` — ít hơn ${weekly} phút bạn muốn học: thêm ngày hoặc tăng phút mỗi buổi.` : weekly ? ` · học ${weekly} phút/tuần, chia đều các ngày.` : '.'}
+          {weekly && weekly < fits ? ` · học ${weekly} phút/tuần, chia đều các ngày.` : '.'}
         </p>
+      )}
+      {short && (
+        <div className="rm-hint is-warn rm-fit" role="alert">
+          <span>
+            {form.days.length} ngày × {session} phút chỉ được <b>{fits} phút/tuần</b>, chưa đủ <b>{weekly} phút</b> bạn muốn học. Chọn một cách:
+          </span>
+          <span className="rm-fit-actions">
+            {needSession <= MAX_SESSION && (
+              <button type="button" className="rm-btn" onClick={() => set({ session: String(needSession) })}>Tăng lên {needSession} phút/buổi</button>
+            )}
+            <button type="button" className="rm-btn" onClick={() => set({ weekly: String(fits) })}>Học {fits} phút/tuần</button>
+            {form.days.length < 7 && <span className="rm-muted">hoặc chọn thêm ngày rảnh</span>}
+          </span>
+        </div>
       )}
       <div className="rm-form-actions">
         <button className="rm-btn rm-btn-primary" type="submit" disabled={saving}>

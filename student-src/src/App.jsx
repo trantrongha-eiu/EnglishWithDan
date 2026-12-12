@@ -156,7 +156,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="listening" element={<PageCss names={LISTENING_CSS} js={REVIEW_JS} preload={bootListening}><VocabGate what="Listening"><Listening /></VocabGate></PageCss>} />
       <Route path="writing" element={<PageCss names={WRITING_CSS} js={[...T2_TPL_JS, ...REVIEW_JS]}><VocabGate what="Writing"><Writing /></VocabGate></PageCss>} />
       <Route path="speaking" element={<PageCss names={SPEAKING_CSS}><VocabGate what="Speaking"><Speaking /></VocabGate></PageCss>} />
-      <Route path="mock-test" element={<PageCss names={MOCK_TEST_CSS}><VocabGate what="Mock Test"><MockTest /></VocabGate></PageCss>} />
+      <Route path="mock-test" element={<PageCss names={MOCK_TEST_CSS}><VocabGate what="Mock Test" roadmap={false}><MockTest /></VocabGate></PageCss>} />
       <Route path="lo-trinh" element={<PageCss names={ROADMAP_CSS}><Roadmap /></PageCss>} />
       {/* no VocabGate: a sitting already running must stay reachable — the
           server's start route applies the daily-vocab lock to NEW sittings */}

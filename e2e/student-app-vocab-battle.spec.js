@@ -115,6 +115,7 @@ async function open(browser, user, viewport = VIEWPORT) {
   await page.addInitScript(([t, u]) => {
     localStorage.setItem('token', t);
     localStorage.setItem('user', u);
+    localStorage.setItem('ews_rm_ready:' + JSON.parse(u)._id, '1'); // roadmap already built (VocabGate lock)
     localStorage.setItem('lastLoginAt', String(Date.now()));
     localStorage.setItem('ews_seen_streak35_notice', '1');
     localStorage.setItem('ews_page_help_seen', '1');

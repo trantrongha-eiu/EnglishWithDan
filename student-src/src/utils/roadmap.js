@@ -85,3 +85,29 @@ export function freshTemplates(templates, roadmap) {
     return changed > new Date(roadmap.updatedAt || 0).getTime();
   });
 }
+
+// Today in Vietnam (YYYY-MM-DD) — exam dates are compared as VN days
+export const vnToday = () => vnDay(Date.now());
+
+// 🔒 Lộ trình bắt buộc (components/VocabGate.jsx): a student must build a
+// roadmap before practising. GET /api/roadmap/status says whether one exists;
+// once it does, the answer is kept per user so later page loads don't wait
+// on it (only "Lập lại từ đầu" clears it — see clearRoadmapReady).
+const readyKey = () => `ews_rm_ready:${window.AuthService?.getUser?.()?._id || 'me'}`;
+
+export function isRoadmapReady() {
+  try { return localStorage.getItem(readyKey()) === '1'; } catch { return false; }
+}
+
+export function setRoadmapReady(on) {
+  try {
+    if (on) localStorage.setItem(readyKey(), '1');
+    else localStorage.removeItem(readyKey());
+  } catch { /* private mode */ }
+}
+
+// Where the lock sends the student back after saving: an /app path only
+export function safeNext(next) {
+  const s = String(next || '');
+  return /^\/(?!\/)[\w\-/?=&%.#:]*$/.test(s) && !s.startsWith('/lo-trinh') ? s : null;
+}
