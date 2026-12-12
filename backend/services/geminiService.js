@@ -785,9 +785,11 @@ async function generateImprovedAnswer(question, part = 1, transcript, _attempt =
 // completely different across them: Part 1 is 3-4 short conversational
 // sentences with Opinion/Reason/Example each as its own beat (O.R.E.),
 // Part 2 is a ~2-minute cue-card monologue, Part 3
-// is a more developed discussion answer. Part 2/3 additionally target
-// Band 7.5+: a noticeably wide range of collocations plus 1-2 natural
-// (never forced) idioms.
+// is a more developed discussion answer. Part 2 additionally targets
+// Band 7.5+ (wide range of collocations plus 1-2 natural idioms); Part 3
+// targets Band 6.5 with easy everyday vocabulary and no idioms (owner
+// request 2026-12-11 — the 7.5+ answers were too hard for students to use;
+// existing ones rewritten via scripts/rewritePart3SampleAnswers.js).
 const SAMPLE_ANSWER_SYSTEM = `You are an experienced IELTS Speaking coach writing a natural, spoken-sounding sample answer.
 Respond ONLY with valid JSON — no markdown, no extra text.`;
 
@@ -812,18 +814,17 @@ Return this exact JSON (no other text):
   if (part === 3) {
     return `IELTS Speaking Part 3 discussion question: "${question}"
 
-Write a natural, spoken-sounding sample answer targeting IELTS Band 7.5+.
+Write a natural, spoken-sounding sample answer at IELTS Band 6.5 — the level a Vietnamese learner aiming for 6.0-6.5 can realistically learn and say.
 
 Rules:
-- Length: about 4-7 sentences — noticeably more developed than a Part 1 answer (which is only 2-4 short sentences), since Part 3 expects real analysis and justification, but still sounds spoken, not like a written essay.
-- Give a clear stance or answer, develop it with reasoning and a concrete example, and where it fits naturally, briefly acknowledge a counterpoint or nuance (e.g. "That said,", "Having said that,", "Admittedly,") — a Band 7.5+ answer shows the ability to look at an idea from more than one angle, not just assert an opinion.
-- Use a noticeably wide range of natural collocations, several of them, not just one.
-- Weave in 1-2 idioms naturally, only where they genuinely fit — never forced.
-- Use sophisticated discourse markers/linking language suited to Part 3 where they fit naturally (e.g. "Generally speaking,", "On the whole,", "One reason for this is that...", "Having said that,", "Admittedly,"), alongside normal spoken connectors.
-- Grammar range appropriate for Band 7.5+: varied tenses, complex sentences (relative clauses, conditionals, passive where natural), hedging language ("tend to", "arguably", "it could be argued that") where it fits.
+- Length: 4-6 sentences, about 70-100 words. Sounds spoken, not like a written essay.
+- Structure: a clear direct answer → one main reason → a short, concrete everyday example (often "For example, ..." or "In my case, ...") → optionally one short sentence showing the other side ("But ..." / "However, ...") → a short closing sentence.
+- Vocabulary: EASY, everyday words a B1-B2 learner already knows (e.g. "relax", "stressful", "fresh air", "spend time with", "feel better", "busy", "save money"). A few common collocations are good ("reduce stress", "make friends", "get a good job"). NO idioms, NO rare/academic words — avoid words like "immerse", "alleviate", "antidote", "bombardment", "decompress", "work wonders", "hustle and bustle", "recharge my batteries", "arguably", "transcend".
+- Linking: simple connectors only — "I think", "because", "so", "but", "also", "For example,", "However,", "Overall,". Never "Having said that", "Admittedly", "Nonetheless", "It could be argued that".
+- Grammar: a mix of simple sentences and some complex ones (because / when / if / which / that clauses), mostly present tenses, short and clear sentences, natural contractions ("it's", "don't", "I'd").
 
 Return this exact JSON (no other text):
-{"sampleAnswer": "<the answer>", "vocab": ["<4-6 useful collocations/phrases you actually used above, 2-4 words each>"]}`;
+{"sampleAnswer": "<the answer>", "vocab": ["<3-5 useful easy collocations/phrases you actually used above, 2-4 words each>"]}`;
   }
 
   // Part 1 (default)
