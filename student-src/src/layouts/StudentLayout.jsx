@@ -1,6 +1,5 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import Watermark from '../components/Watermark';
 
 const TITLES = {
   '/dashboard': 'Vocabulary',
@@ -45,7 +44,6 @@ export default function StudentLayout() {
       <Suspense fallback={<div className="route-loading">Đang tải…</div>}>
         <Outlet />
       </Suspense>
-      <Watermark />
     </>
   );
 }

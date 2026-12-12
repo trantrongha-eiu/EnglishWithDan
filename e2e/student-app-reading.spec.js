@@ -318,20 +318,6 @@ test('Bài lẻ: open a passage, Back returns to the list', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
-test('watermark: faint @username over the test, clicks go through it', async ({ page }) => {
-  const errors = await wire(page);
-  await page.goto(`${APP}mode=single`);
-  const wm = page.locator('.ews-watermark');
-  await expect(wm).toHaveCount(1);
-  expect(await wm.evaluate((el) => decodeURIComponent(getComputedStyle(el).backgroundImage))).toContain('@e2e_reading_student');
-  expect(await wm.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
-  // Covers the whole page yet the card under it still takes the click.
-  await page.locator(`.practice-card[data-pid="${singles[0]._id}"] .practice-card-btn`).click();
-  if (await page.locator('#ews-ms-practice-btn').isVisible()) await page.locator('#ews-ms-practice-btn').click();
-  await expect(page.locator('#screen-retry')).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
 test('a homework link opened later in the app still opens its test', async ({ page }) => {
   const errors = await wire(page);
   await page.goto(`${APP}mode=single`);
