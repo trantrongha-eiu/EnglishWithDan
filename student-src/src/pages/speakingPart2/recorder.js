@@ -12,9 +12,17 @@
 //           'sr' missed a voiced take twice (SH_SERVER_KEY).
 //  Either way a take the recognizer heard nothing of, but that has a
 //  recording, goes to the server instead of failing.
+//
+// One take can need several recognizers (2026-12-12, same as Shadowing):
+// Chrome's ends by itself after a pause / "no-speech" / a dropped connection,
+// Android's at the first pause. The words heard so far are kept (rec.bank) and
+// a new one listens on; on Android, where the recorder holds the mic, the
+// recording finishes the take and the server hears it — the better of the
+// two transcripts counts. A stopped recognizer gets up to 1 s to hand over
+// its last words (they used to be dropped: "I'm Neil and I'm" with no "Pippa").
 import { API } from '../../utils/api';
 import { siteToast } from '../../utils/shell';
-import { wc } from '../../utils/speakingPart2';
+import { gradeTake, wc } from '../../utils/speakingPart2';
 
 const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 const UA = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
@@ -39,20 +47,23 @@ const NO_UI = { phase() {}, interim() {}, heard() {}, noVoice() {}, failed() {},
 export function createRecorder() {
   let ui = NO_UI;
   const rec = {
-    on: false, busy: false, mode: 'sr', recog: null, media: null, stream: null, text: '', silence: null, hard: null,
+    on: false, busy: false, mode: 'sr', recog: null, media: null, stream: null, text: '', bank: '', silence: null, hard: null,
     session: 0, url: null, audio: null, ctx: null, lv: null, peak: 0, voiced: false, srDead: false, srErr: '', micErr: '',
-    onBlob: null, misses: 0, idx: -1,
+    onBlob: null, misses: 0, idx: -1, sentence: '', ends: 0, restarts: 0,
   };
+  const heard = () => `${rec.bank} ${rec.text}`.replace(/\s+/g, ' ').trim();
+  const cover = (said) => gradeTake(rec.sentence, said).pct;
 
   function startRecognition(session) {
-    const recog = new (SR())();
+    let recog;
+    try { recog = new (SR())(); } catch { srGone(); return; }
     rec.recog = recog;
     recog.lang = 'en-US';
     recog.continuous = !IS_ANDROID;
     recog.interimResults = true;
     recog.maxAlternatives = 1;
     recog.onresult = (e) => {
-      if (session !== rec.session || !rec.on) return;
+      if (session !== rec.session) return;
       let interim = ''; let fin = '';
       for (let k = 0; k < e.results.length; k++) {
         if (e.results[k].isFinal) fin += e.results[k][0].transcript + ' ';
@@ -61,27 +72,74 @@ export function createRecorder() {
       // Grade on everything heard, not just isFinal results (iOS Safari
       // often ends with the whole sentence still interim)
       rec.text = fin + interim;
-      ui.interim((fin + interim).trim() || 'Đang nghe bạn nói…');
+      const said = heard();
+      ui.interim(said || 'Đang nghe bạn nói…');
+      if (!rec.on) return; // stop() is collecting the last words
       clearTimeout(rec.silence);
-      rec.silence = setTimeout(() => stop(), 1500);
+      // Quiet for a moment once the whole sentence is in; a longer wait while
+      // words are still missing (a breath in the middle of the sentence)
+      rec.silence = setTimeout(() => stop(), cover(said) >= 100 ? 800 : 2000);
     };
+    let failed = false;
     recog.onerror = (e) => {
       if (session !== rec.session) return;
       rec.srErr = e.error;
       if (e.error === 'no-speech' || e.error === 'aborted') return;
       // The recognizer gave up (mic clash, offline, service blocked): keep
       // recording, the take is graded by the server instead
-      rec.srDead = true;
+      failed = true;
       if (e.error === 'network' && !rec.media) siteToast('Không kết nối được dịch vụ nhận diện giọng nói — kiểm tra mạng rồi thử lại.', 'error');
     };
     recog.onend = () => {
-      if (session !== rec.session || !rec.on) return;
-      // Ended with nothing heard while the recording still runs: let the
-      // recording finish the take (stops on silence / Dừng / hard timer)
-      if (!rec.text.trim() && rec.media && rec.media.state === 'recording') { rec.srDead = true; return; }
-      stop();
+      if (session !== rec.session || !rec.on || rec.recog !== recog) return;
+      rec.bank = heard();
+      rec.text = '';
+      rec.recog = null;
+      if (rec.bank && cover(rec.bank) >= 100) { stop(); return; }
+      // Ended early — words still to come, or none yet: listen on with a new
+      // one; not on Android while the recorder holds the mic
+      const recorderLive = !!(rec.media && rec.media.state === 'recording');
+      if (!failed && !(IS_ANDROID && recorderLive) && rec.restarts < 4 && Date.now() < rec.ends - 1000) {
+        rec.restarts++;
+        setTimeout(() => {
+          if (session === rec.session && rec.on && !rec.recog && !rec.srDead) startRecognition(session);
+        }, 120);
+        return;
+      }
+      srGone();
     };
-    try { recog.start(); } catch { rec.srDead = true; }
+    try { recog.start(); } catch { rec.recog = null; srGone(); }
+  }
+
+  // No recognizer for the rest of the take. With a recording the level meter
+  // ends it (a fresh quiet window: the pause that ended the recognizer is not
+  // the end of the sentence); with nothing recording, the take ends now.
+  function srGone() {
+    rec.srDead = true;
+    clearTimeout(rec.silence);
+    if (rec.lv) rec.lv.quietSince = 0;
+    if (!canRec()) { stop(); return; }
+    // No working meter by then (no AudioContext, iOS kept it suspended, the
+    // mic never came): nothing would end the take before the hard timer
+    rec.silence = setTimeout(() => {
+      if (!rec.lv || !rec.lv.samples || !rec.ctx || rec.ctx.state !== 'running') stop();
+    }, 2500);
+  }
+
+  // Ask a stopped recognizer for its final words, up to 1 s
+  function flushRecognition(recog) {
+    return new Promise((resolve) => {
+      let t = null;
+      const done = () => {
+        clearTimeout(t);
+        recog.onresult = null; recog.onend = null; recog.onerror = null;
+        try { recog.abort(); } catch { /* ended */ }
+        resolve();
+      };
+      recog.onend = done;
+      t = setTimeout(done, 1000);
+      try { recog.stop(); } catch { done(); }
+    });
   }
 
   function captureOwnVoice(session, recIdx) {
@@ -131,8 +189,8 @@ export function createRecorder() {
       an.fftSize = 1024;
       src.connect(an);
       const buf = new Float32Array(an.fftSize);
-      let loud = 0; let quietSince = 0;
-      const lv = { src, samples: 0 };
+      let loud = 0;
+      const lv = { src, samples: 0, quietSince: 0 };
       lv.timer = setInterval(() => {
         if (!rec.on || session !== rec.session || !rec.ctx || rec.ctx.state !== 'running') return;
         an.getFloatTimeDomainData(buf);
@@ -142,8 +200,8 @@ export function createRecorder() {
         lv.samples++;
         if (rms > rec.peak) rec.peak = rms;
         ui.level(Math.min(1, rms / 0.12).toFixed(2));
-        if (rms > VOICE_LEVEL) { loud++; quietSince = 0; if (loud >= 2) rec.voiced = true; } else if (!quietSince) quietSince = Date.now();
-        if (rec.voiced && quietSince && Date.now() - quietSince > 1700 && (rec.mode === 'server' || rec.srDead)) stop();
+        if (rms > VOICE_LEVEL) { loud++; lv.quietSince = 0; if (loud >= 2) rec.voiced = true; } else if (!lv.quietSince) lv.quietSince = Date.now();
+        if (rec.voiced && lv.quietSince && Date.now() - lv.quietSince > 1700 && (rec.mode === 'server' || rec.srDead)) stop();
       }, 100);
       rec.lv = lv;
     } catch { rec.lv = null; }
@@ -157,10 +215,12 @@ export function createRecorder() {
     return lv.samples >= 5;
   }
 
-  function serverGrade(blob, session, idx, mode, measured) {
+  // fallback: the part of the take the browser heard — the better of it and
+  // the server's transcript counts, and it stands in when the server can't answer
+  function serverGrade(blob, session, idx, mode, measured, fallback = '', sentence = '') {
     const stale = () => session !== rec.session || rec.idx !== idx || !ui.active();
     const done = () => { rec.busy = false; if (!stale()) ui.phase('idle'); };
-    if (!blob || blob.size < 800) { done(); if (!stale()) noVoice(measured); return; }
+    if (!blob || blob.size < 800) { done(); if (!stale()) { if (fallback) ui.heard(fallback); else noVoice(measured); } return; }
     const type = blob.type || '';
     const fd = new FormData();
     fd.append('audio', blob, 'take.' + (/mp4|m4a|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : /wav/.test(type) ? 'wav' : 'webm'));
@@ -170,8 +230,12 @@ export function createRecorder() {
       .then((x) => {
         done();
         if (stale()) return;
-        if (!x.ok || !x.d.success) { ui.failed(x.d.message || 'Chưa chấm được lần này', 'Bấm micro để thử lại nhé.'); ui.interim(''); return; }
+        if (!x.ok || !x.d.success) {
+          if (fallback) { ui.heard(fallback); return; }
+          ui.failed(x.d.message || 'Chưa chấm được lần này', 'Bấm micro để thử lại nhé.'); ui.interim(''); return;
+        }
         const t = String(x.d.transcript || '').trim();
+        if (fallback) { ui.heard(!t || gradeTake(sentence, fallback).pct >= gradeTake(sentence, t).pct ? fallback : t); return; }
         if (!t) { noVoice(measured); return; }
         // The browser's recognizer missed a take that had words in it:
         // twice and this device is switched to server grading for good
@@ -181,6 +245,7 @@ export function createRecorder() {
       .catch(() => {
         done();
         if (stale()) return;
+        if (fallback) { ui.heard(fallback); return; }
         ui.interim('');
         ui.failed('Mất kết nối khi gửi bản ghi', 'Kiểm tra mạng rồi bấm micro thử lại.');
       });
@@ -197,26 +262,47 @@ export function createRecorder() {
     if (!rec.on) return;
     rec.on = false;
     clearTimeout(rec.silence); clearTimeout(rec.hard);
-    if (rec.recog) { rec.recog.onend = null; rec.recog.onresult = null; try { rec.recog.stop(); } catch { /* done */ } rec.recog = null; }
+    const recog = rec.recog; rec.recog = null;
     const measured = stopMeter();
     const mr = rec.media; rec.media = null;
     const live = !!(mr && mr.state !== 'inactive');
-    const text = rec.text.trim(); const { session, idx, mode } = rec;
+    const { session, idx, mode, sentence } = rec;
     const quit = silent === true || !ui.active();
-    // Nothing recognised but there is a recording → the server hears it.
-    // Always, not only when the level meter saw a voice: a meter that reads
-    // zeros (iOS quirk) must never leave a student stuck again.
-    const toServer = !quit && !text && live;
-    if (toServer) {
-      rec.busy = true;
-      rec.onBlob = (blob) => serverGrade(blob, session, idx, mode, measured);
-    }
+    const blob = live && !quit ? new Promise((res) => { rec.onBlob = res; }) : null;
     if (live) { try { mr.stop(); } catch { /* done */ } }
     if (rec.stream) { rec.stream.getTracks().forEach((t) => t.stop()); rec.stream = null; }
-    if (quit) { rec.onBlob = null; rec.busy = false; ui.phase('idle'); return; }
-    ui.phase(toServer ? 'busy' : 'idle');
-    if (toServer) { ui.interim('Đang chấm phát âm…'); return; }
-    if (text) { if (mode === 'sr') rec.misses = 0; ui.heard(text); } else noVoice(measured);
+    const drop = (r) => { if (r) { r.onend = null; r.onresult = null; r.onerror = null; try { r.abort(); } catch { /* done */ } } };
+    if (quit) { drop(recog); rec.onBlob = null; rec.busy = false; ui.phase('idle'); return; }
+    const finish = () => {
+      clearTimeout(rec.silence);
+      if (session !== rec.session || !ui.active()) return;
+      rec.busy = false;
+      const text = heard();
+      // Nothing recognised but there is a recording → the server hears it.
+      // Always, not only when the level meter saw a voice: a meter that reads
+      // zeros (iOS quirk) must never leave a student stuck again. Part of the
+      // sentence heard and then the recognizer quit for good (Android's ends
+      // at the first pause): the server hears the whole take too.
+      const toServer = live && (!text || (mode === 'sr' && rec.srDead && rec.voiced && cover(text) < 100));
+      if (toServer) {
+        rec.busy = true;
+        ui.phase('busy');
+        ui.interim('Đang chấm phát âm…');
+        // a recorder that never hands its take over must not leave the mic
+        // on "Đang chấm…" for good
+        const late = new Promise((res) => { setTimeout(() => res(null), 4000); });
+        Promise.race([blob, late]).then((b) => serverGrade(b, session, idx, mode, measured, text, sentence));
+        return;
+      }
+      ui.phase('idle');
+      if (text) { if (mode === 'sr') rec.misses = 0; ui.heard(text); } else noVoice(measured);
+    };
+    // The whole sentence already in (or no recognizer): nothing to wait for
+    if (!recog || cover(heard()) >= 100) { drop(recog); finish(); return; }
+    // "Đang chấm…" while the recognizer hands over its last words
+    rec.busy = true;
+    ui.phase('busy');
+    flushRecognition(recog).then(finish);
   }
 
   return {
@@ -227,12 +313,14 @@ export function createRecorder() {
       if (rec.on || rec.busy || !canShadow()) return;
       if (rec.audio) rec.audio.pause();
       const session = ++rec.session;
-      Object.assign(rec, { on: true, text: '', peak: 0, voiced: false, srDead: false, srErr: '', micErr: '', onBlob: null, idx });
+      Object.assign(rec, { on: true, text: '', bank: '', peak: 0, voiced: false, srDead: false, srErr: '', micErr: '', onBlob: null, idx, sentence, restarts: 0 });
       rec.mode = SR() && !serverMode() ? 'sr' : 'server';
       primeMeter(); // inside the click: iOS only starts an AudioContext from a gesture
       ui.interim(rec.mode === 'sr' ? 'Đang nghe bạn nói…' : 'Đang ghi âm — đọc to câu trên…');
       ui.phase('rec');
-      rec.hard = setTimeout(() => stop(), Math.max(7000, wc(sentence) * 900 + 4000));
+      const limit = Math.max(7000, wc(sentence) * 900 + 4000);
+      rec.ends = Date.now() + limit;
+      rec.hard = setTimeout(() => stop(), limit);
       // Recognition first, own-voice capture after (Android lets only one hold the mic)
       if (rec.mode === 'sr') startRecognition(session);
       if (canRec()) captureOwnVoice(session, idx);
@@ -241,7 +329,9 @@ export function createRecorder() {
     // Another sentence / leaving: drop a server grade still in flight and the last take
     reset() {
       stop(true);
+      const wasBusy = rec.busy;
       rec.session++; rec.busy = false; rec.onBlob = null;
+      if (wasBusy) ui.phase('idle'); // a grade dropped mid-way must not leave the mic on "Đang chấm…"
       if (rec.audio) rec.audio.pause();
       if (rec.url) { try { URL.revokeObjectURL(rec.url); } catch { /* gone */ } rec.url = null; }
       rec.idx = -1;

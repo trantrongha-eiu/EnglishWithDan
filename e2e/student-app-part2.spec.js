@@ -97,8 +97,10 @@ async function open(page, url, state = {}) {
       }, 50);
       self.stop = () => {};
     }
-    window.SpeechRecognition = FakeSR;
-    window.webkitSpeechRecognition = FakeSR;
+    if (!window.__customSR) {
+      window.SpeechRecognition = FakeSR;
+      window.webkitSpeechRecognition = FakeSR;
+    }
     window.__go = (route) => { history.pushState(null, '', '/app' + route); window.dispatchEvent(new PopStateEvent('popstate')); };
   }, [user, state.theme || '']);
   await page.route(/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com|media\.ieltsthayha\.com/, (r) => r.abort());
@@ -453,6 +455,58 @@ test.describe('inside the React app', () => {
     await expect(page.locator('#um-overlay')).toBeVisible();
     await expect(page.locator('.sp2-full-dlg')).toHaveCount(0);
   });
+
+  // 2026-12-12, same as Shadowing: the recognizer ending by itself used to end
+  // the take (half the sentence, or "Chưa nghe thấy" before the student spoke),
+  // and a stopped one dropped the last word still in the works.
+  // Steps: [ms, 'first'|'rest'|'all'|'one', final] or [ms, 'end'];
+  // ['stop', …] runs on stop()
+  for (const [name, plan] of [
+    ['ends mid-sentence, the last words come after stop', [
+      [[50, 'first', false], [100, 'end']],
+      [[50, 'one', false], ['stop', 150, 'rest', true], ['stop', 200, 'end']],
+    ]],
+    ['ends before the student speaks', [
+      [[10, 'end']],
+      [[80, 'all', true]],
+    ]],
+  ]) {
+    test(`nhại: the recognizer ${name} — the whole sentence is still heard`, async ({ page }) => {
+      await page.addInitScript((steps0) => {
+        window.__customSR = true;
+        let n = 0;
+        window.__srStarts = 0;
+        function PlanSR() {
+          const self = this;
+          const steps = steps0[Math.min(n++, steps0.length - 1)];
+          let said = [];
+          const part = (which) => {
+            const w = document.getElementById('sp2-sh-sent').textContent.trim().split(/\s+/);
+            const h = Math.ceil(w.length / 2);
+            return (which === 'first' ? w.slice(0, h) : which === 'rest' ? w.slice(h) : which === 'one' ? w.slice(h, h + 1) : w).join(' ');
+          };
+          const run = ([ms, which, final]) => setTimeout(() => {
+            if (which === 'end') { self.onend?.(); return; }
+            const result = Object.assign([{ transcript: part(which) }], { isFinal: final });
+            said = final ? [result] : [...said.filter((r) => r.isFinal), result];
+            self.onresult?.({ results: said });
+          }, ms);
+          self.start = () => { window.__srStarts++; steps.filter((s) => s[0] !== 'stop').forEach(run); };
+          self.stop = () => steps.filter((s) => s[0] === 'stop').forEach((s) => run(s.slice(1)));
+          self.abort = () => {};
+        }
+        window.SpeechRecognition = PlanSR;
+        window.webkitSpeechRecognition = PlanSR;
+      }, plan);
+      const { errors } = await open(page, '/app/speaking-part2?story=people');
+      await storyReady(page);
+      await startShadow(page);
+      await page.locator('#sp2-sh-rec').click();
+      await expect(page.locator('#sp2-sh-score .sp2-sh-ring b')).toHaveText('100%', { timeout: 8000 });
+      expect(await page.evaluate(() => window.__srStarts)).toBe(2);
+      expect(errors).toEqual([]);
+    });
+  }
 
   test('the guide, menu and activity tracker know the page', async ({ page }) => {
     await open(page, '/app/speaking-part2');
