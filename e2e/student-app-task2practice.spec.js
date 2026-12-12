@@ -254,7 +254,7 @@ const PAGES = {
   compose: { url: W + '&write=1', drop: '.t2c-sec-en', patch: (s) => unlocked(s), ready: async (p) => { await p.locator('.t2c-ta').first().waitFor(); await p.locator('.t2cw-bar').waitFor(); } },
   composeHome: { drop: '.t2c-sec-en',
     url: W + '&write=1', patch: (s) => unlocked(s),
-    ready: async (p) => { await p.locator('.t2c-ta').first().waitFor(); await p.locator('.t2c-top .t2-seg button').nth(1).click(); await openRef(p); await p.locator('.t2c-tab').nth(3).click();
+    ready: async (p) => { await p.locator('.t2c-ta').first().waitFor(); await p.locator('.t2c-top .t2-seg button').nth(0).click(); await openRef(p); await p.locator('.t2c-tab').nth(3).click();
       // the old page redraws the tab row on a click (scrolled back to the start)
       await p.locator('.t2c-tabs').evaluate((el) => { el.scrollLeft = 0; }); await p.locator('.t2c-tplsec').first().waitFor(); },
   },

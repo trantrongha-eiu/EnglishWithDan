@@ -25,6 +25,11 @@ import { cachedGuides, cachedTemplates, fetchTopicData, loadGuides, loadTemplate
 // Unique across reloads: a stale history entry must never match a new run
 let runSeq = Date.now();
 
+// Writer phases (2026-12-12): 'home' = Mở bài, written at home before class;
+// 'class' = Thân bài 1 + 2 + Kết bài, written on class with the teacher.
+const autoPhase = (s) => ((s.intro || '').trim() ? 'class' : 'home');
+const phaseFocus = (ph, s) => (ph === 'home' ? 'intro' : (['body1', 'body2', 'conclusion'].find((k) => !((s || {})[k] || '').trim()) || 'body1'));
+
 export function TopicScreen({ t, page, write, focus, autoResume }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -43,7 +48,7 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
   const [guides, setGuides] = useState(cachedGuides());
   const [tplData, setTplData] = useState(cachedTemplates());
   const [compose, setComposeState] = useState(() => ({
-    phase: 'class', tab: 'sentences', lastFocus: 'intro', refOpen: false, revealed: {},
+    phase: 'home', tab: 'sentences', lastFocus: 'intro', refOpen: false, revealed: {},
     tplLevel: 'band7',
   }));
   const [run, setRun] = useState(null);
@@ -127,7 +132,8 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
     if (!isStepUnlocked(id, vocabCtx)) { fail(`Hoàn thành bước Từ vựng (lưu từ + quiz ≥ ${VQUIZ_PASS}%) để mở màn hình viết`, 'vocab'); return; }
     if (!writingUnlocked) { fail('🔒 ' + translateGateMessage(lesson), 'translate'); return; }
     const s = lesson.sections;
-    setTimeout(() => setComposeState((c) => ({ ...c, phase: (s.intro.trim() && s.body1.trim()) ? 'home' : 'class', lastFocus: (s.intro.trim() && s.body1.trim()) ? 'body2' : 'intro', tab: 'sentences', refOpen: false })), 0);
+    const ph = autoPhase(s);
+    setTimeout(() => setComposeState((c) => ({ ...c, phase: ph, lastFocus: phaseFocus(ph, s), tab: 'sentences', refOpen: false })), 0);
   });
   useEffect(() => { if (!write) writeChecked.current = false; }, [write]);
 
@@ -370,8 +376,8 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
       return;
     }
     const s = cur.sections;
-    const ph = phase || ((s.intro.trim() && s.body1.trim()) ? 'home' : 'class');
-    setComposeState((c) => ({ ...c, phase: ph, lastFocus: ph === 'home' ? 'body2' : 'intro', tab: 'sentences', refOpen: false }));
+    const ph = phase || autoPhase(s);
+    setComposeState((c) => ({ ...c, phase: ph, lastFocus: phaseFocus(ph, s), tab: 'sentences', refOpen: false }));
     writeChecked.current = true;
     go(hubUrl(week, id, { write: 1 }));
     window.scrollTo(0, 0);
@@ -384,11 +390,7 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
     setTimeout(() => scrollToHubStep(back), 60);
   }
   function setPhase(p) {
-    setComposeState((c) => {
-      if (c.phase === p) return c;
-      const tab = p === 'home' && c.tab === 'sentences' && !lesson.sentences.some((s) => s.en) ? 'template' : c.tab;
-      return { ...c, phase: p, lastFocus: p === 'home' ? 'body2' : 'intro', tab };
-    });
+    setComposeState((c) => (c.phase === p ? c : { ...c, phase: p, lastFocus: phaseFocus(p, lesson.sections) }));
   }
   function insertRef(text) {
     const key = compose.lastFocus;

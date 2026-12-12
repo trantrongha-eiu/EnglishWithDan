@@ -31,83 +31,75 @@ function teacherGuideHtml(t, { n, vocabN, guide, week }) {
   const chains = perBodyChains(guide?.outline?.perBody);
   const typeLabel = ESSAY_LABELS[t.essayType] || t.essayType || '';
   const sideNames = sides.map((s) => `<b>${esc(s.side)}</b>`).join(', ');
-  const tl = [['p1', 'Từ vựng', 15], ['p1', 'Brainstorm', 15], ['p1', 'Dịch câu', 15], ['p1', 'Hướng dẫn viết', 15], ['p2', 'Viết trên lớp', 30], ['p3', 'Về nhà', 12]];
+  // 2026-12-12: ①–⑤ are homework done BEFORE class; class time = Thân bài 1 + 2 + Kết bài
+  const tl = [['p1', 'Từ vựng', 10], ['p1', 'Brainstorm', 10], ['p1', 'Dịch câu', 10], ['p1', 'Hướng dẫn viết', 8], ['p1', 'Mở bài', 8], ['p2', 'Trên lớp: Thân bài 1 + 2 + Kết bài', 54]];
   let i = 0;
   return `
     <div class="t2-tg-prompt"><b>Đề bài:</b> ${esc(t.prompt)}</div>
-    <div class="t2-tg-tl" aria-hidden="true">${tl.map(([p, label, m], k) => `<div class="t2-tg-seg ${p}" style="flex:${m};--i:${k}">${label}<small>${p === 'p3' ? 'ở nhà' : m + '′'}</small></div>`).join('')}</div>
-    <div class="t2-tg-tl-note">Tổng thời gian trên lớp ≈ 90 phút · phần cuối làm ở nhà.</div>
+    <div class="t2-tg-tl" aria-hidden="true">${tl.map(([p, label, m], k) => `<div class="t2-tg-seg ${p}" style="flex:${m};--i:${k}">${label}<small>${p === 'p1' ? 'ở nhà' : '~60′'}</small></div>`).join('')}</div>
+    <div class="t2-tg-tl-note">Giao Buổi này làm bài tập về nhà <b>trước buổi học</b>: HS tự làm bước 1–5 (đến hết Mở bài). Trên lớp ≈ 60 phút: GV hướng dẫn viết Thân bài 1, Thân bài 2 + Kết bài, HS nộp đủ 4 phần (≥ ${LESSON_MIN_WORDS} từ) — bài tập chỉ được tick khi nộp đủ ${LESSON_MIN_WORDS} từ.</div>
     <div class="t2-tg-group">
-      <div class="t2-tg-group-k"><i class="fas fa-users"></i> Ưu tiên học theo nhóm</div>
-      <p>Buổi học hiệu quả nhất khi HS <b>làm việc và viết bài theo nhóm</b>: các em học được ý tưởng, từ vựng và cách diễn đạt của nhau, mạnh dạn hơn khi viết.</p>
+      <div class="t2-tg-group-k"><i class="fas fa-users"></i> Trên lớp: ưu tiên học theo nhóm</div>
+      <p>Phần viết trên lớp hiệu quả nhất khi HS <b>làm việc và viết bài theo nhóm</b>: các em học được ý tưởng, từ vựng và cách diễn đạt của nhau, mạnh dạn hơn khi viết.</p>
       <ul class="t2-tg-how">
         <li>Chia nhóm <b>3–4 bạn</b>, <b>trộn trình độ</b> (mỗi nhóm có 1 bạn khá) và giữ nguyên nhóm suốt buổi.</li>
-        <li>Phân vai, đổi vai sau mỗi bước:
+        <li>Phân vai, đổi vai sau mỗi đoạn:
           <span class="t2-tg-roles"><span>👑 Nhóm trưởng</span><span>✍️ Thư ký</span><span>🎤 Người trình bày</span><span>⏱️ Canh giờ</span></span></li>
-        <li><b>Tính điểm thi đua nhóm</b> suốt buổi (quiz, brainstorm, đoạn văn hay nhất) — nhóm thắng được cộng điểm / khen trước lớp.</li>
+        <li><b>Tính điểm thi đua nhóm</b> (đoạn văn hay nhất, góp ý chéo tốt nhất) — nhóm thắng được cộng điểm / khen trước lớp.</li>
       </ul>
     </div>
 
-    <div class="t2-tg-phase t2-phase" style="margin-top:12px"><span class="t2-phase-k">Giai đoạn 1</span><b>Scaffolding</b><span class="t2-phase-time">~60 phút</span>
-      <p>Chuẩn bị từ vựng, ý tưởng và cách diễn đạt trước khi viết.</p></div>
-    ${tgStep(i++, 1, 'Từ vựng &amp; collocations', '15′',
+    <div class="t2-tg-phase t2-phase" style="margin-top:12px"><span class="t2-phase-k">Giai đoạn 1</span><b>Ở nhà · làm trước buổi học</b><span class="t2-phase-time">bước 1–5</span>
+      <p>Giao bài ở trang lớp (admin → Lớp học → tab 📚 Bài tập, loại “Task 2 Luyện đề tuần”). HS tự chuẩn bị từ vựng, ý tưởng, câu dịch và viết Mở bài — tiến độ tự lưu, GV xem được bài của từng HS trước giờ học.</p></div>
+    ${tgStep(i++, 1, 'Từ vựng &amp; collocations', '',
     `HS nắm ${vocabN ? vocabN + ' từ / collocation' : 'các từ / collocation'} trọng tâm của chủ đề.`,
-    ['Giới thiệu nhanh các từ trọng tâm, bấm 🔊 cho cả lớp nghe phát âm, nhấn mạnh <b>collocation</b> đi kèm.',
-      'Cho HS bấm <b>Lưu tất cả vào sổ</b>.',
-      `<b>Quiz từ vựng là bắt buộc:</b> mỗi HS phải đạt <b>≥ ${VQUIZ_PASS}%</b> mới mở khoá các bước 2–6 (chưa đạt thì làm lại). Quiz cố định ${VQUIZ_LEN} câu — cả lớp cùng một bộ câu hỏi, cùng thứ tự, nên GV có thể chữa chung.`,
-      '<b>Thi đua nhóm:</b> trước khi làm quiz cá nhân, các nhóm đố nhau collocation (nhóm A nói từ, nhóm B nói cụm đi kèm) — tính điểm nhóm; bạn đạt quiz trước kèm bạn chưa đạt.'],
-    'Nếu HS chưa đạt quiz, các bước sau trên máy vẫn bị khoá — vẫn cho HS tham gia brainstorm nhóm (trên giấy / bảng) rồi nhập ý sau khi mở khoá.')}
-    ${tgStep(i++, 2, 'Brainstorm ý tưởng — thi đua nhóm', '15′',
+    ['HS nghe phát âm (🔊), bấm <b>Lưu tất cả vào sổ</b>.',
+      `<b>Quiz từ vựng là bắt buộc:</b> mỗi HS phải đạt <b>≥ ${VQUIZ_PASS}%</b> mới mở khoá các bước 2–6 (chưa đạt thì làm lại). Quiz cố định ${VQUIZ_LEN} câu — cả lớp cùng một bộ câu hỏi, cùng thứ tự, nên GV có thể chữa chung đầu giờ.`,
+      '<b>Đầu giờ (~3′):</b> các nhóm đố nhau collocation (nhóm A nói từ, nhóm B nói cụm đi kèm) để khởi động.'])}
+    ${tgStep(i++, 2, 'Brainstorm ý tưởng', '',
     'Có thật nhiều ý hay, hợp lý và dùng được trong bài IELTS.',
-    [`Chia lớp thành nhóm <b>3–4 bạn</b>. Mỗi nhóm có <b>~7 phút</b> liệt kê thật nhiều ý cho từng phần: ${sideNames}.`,
-      'Các nhóm lần lượt trình bày. Nhóm có nhiều ý <b>hay, hợp lý và dùng được trong bài IELTS</b> nhất sẽ thắng.',
-      hasHints ? 'Sau khi các nhóm trình bày xong mới cho HS mở <b>“Xem gợi ý ý chính”</b> để so sánh.' : '',
-      'HS ghi lại ý tốt nhất (của nhóm mình và nhóm bạn) vào ô — các ý này hiện ở cột trái khi viết bài.'],
+    [`HS tự liệt kê ý cho từng phần: ${sideNames} — các ý này hiện ở cột trái khi viết bài.`,
+      hasHints ? 'HS chỉ nên mở <b>“Xem gợi ý ý chính”</b> sau khi đã tự ghi ý để so sánh.' : '',
+      '<b>Đầu giờ:</b> các nhóm gộp ý của các thành viên, chọn ý mạnh nhất cho mỗi thân bài.'],
     '', hasHints ? `<details class="t2-model"><summary>🔑 Gợi ý ý chính (đáp án tham khảo cho GV)</summary>
         ${sides.map((h) => `<div class="t2-brainstorm-hint-side">${esc(h.side)}</div>
           <ul class="t2-brainstorm-hint-list">${(h.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('')}
       </details>` : '')}
-    ${tgStep(i++, 3, 'Dịch câu Việt → Anh', '15′',
+    ${tgStep(i++, 3, 'Dịch câu Việt → Anh', '',
     'Chuyển ý tưởng thành câu tiếng Anh đúng, dùng từ vựng vừa học.',
     ['HS làm các câu tiếng Việt chứa ý chính của đề; hệ thống chấm và gợi ý ngay.',
-      'Mỗi câu có một dạng cố định (cả lớp giống nhau): <b>chọn cụm đúng</b>, <b>điền cụm từ</b>, <b>nghe &amp; điền</b>, <b>gõ cả câu</b> (~1/4 số câu) và <b>ghép cụm</b> cho câu dài — nhanh hơn nhiều so với gõ cả ~20 câu.',
-      `<b>Bắt buộc:</b> HS phải dịch đúng <b>≥ ${T2_TRANSLATE_PASS}%</b> số câu mới mở khoá bước 5–6 (viết trên lớp, bài về nhà) trên máy — chưa đạt thì “Làm lại” các câu chưa đúng.`,
-      '<b>Đối chiếu theo nhóm (~3′):</b> các bạn trong nhóm so sánh bản dịch của nhau, chọn câu hay nhất cho mỗi ý; người trình bày đọc câu của nhóm trước lớp.',
-      'GV chữa nhanh 2–3 câu khó trên bảng, chỉ ra collocation / cấu trúc hay.',
+      'Mỗi câu có một dạng cố định (cả lớp giống nhau): <b>chọn cụm đúng</b>, <b>điền cụm từ</b>, <b>nghe &amp; điền</b>, <b>gõ cả câu</b> (~1/4 số câu) và <b>ghép cụm</b> cho câu dài.',
+      `<b>Bắt buộc:</b> HS phải dịch đúng <b>≥ ${T2_TRANSLATE_PASS}%</b> số câu mới mở khoá bước 5–6 (Mở bài, phần viết trên lớp) — chưa đạt thì “Làm lại” các câu chưa đúng.`,
       'Câu HS dịch sẽ hiện ở <b>cột trái màn hình viết</b> — dịch càng nhiều, viết càng dễ.',
-      'Hết giờ trên lớp: giao làm nốt ở nhà. HS khá có thể chọn <b>Luyện đủ bộ câu</b> (điền từ, sắp xếp, nhận diện dạng…) trong “Tuỳ chọn khác”.'],
+      '<b>Đầu giờ:</b> GV chữa nhanh 2–3 câu khó trên bảng, chỉ ra collocation / cấu trúc hay.'],
     'Dùng <b>Xem trước câu hỏi</b> (trong “Tuỳ chọn khác”) để chuẩn bị trước buổi học.')}
-    ${tgStep(i++, 4, 'Hướng dẫn viết (Guided writing)', '15′',
+    ${tgStep(i++, 4, 'Hướng dẫn viết (Guided writing)', '',
     'HS biết biến <b>ý tưởng + câu đã dịch</b> thành đoạn văn hoàn chỉnh, thay vì học thuộc bài mẫu.',
-    [`Giới thiệu bố cục bài <b>${esc(typeLabel)}</b>.`,
-      '<b>GV làm mẫu trên bảng:</b> chọn 1 ý từ phần brainstorm → ghép 3–4 câu đã dịch theo thứ tự <b>Ý chính → Giải thích → Kết quả → Ví dụ</b> → thêm từ nối (<i>This is because, As a result, For example</i>) → sửa cho câu liền mạch.',
-      '<b>Phân tích đoạn mẫu theo nhóm:</b> mỗi nhóm tìm trong <b>đoạn mẫu cùng dạng</b> (đề khác) một phần của công thức (ý chính / giải thích / kết quả / ví dụ) và các từ nối, rồi chia sẻ với lớp.'],
+    [`HS đọc bố cục bài <b>${esc(typeLabel)}</b> và đoạn mẫu cùng dạng (đề khác): <b>Ý chính → Giải thích → Kết quả → Ví dụ</b>.`],
     '', `<div class="t2-flow">${flow.map((f) => `<span>${esc(f)}</span>`).join('<i class="fas fa-chevron-right"></i>')}</div>
         ${chains.length ? `<details class="t2-model"><summary>🧭 Triển khai mỗi đoạn thân bài</summary>${chainsHtml(chains)}</details>` : ''}`)}
+    ${tgStep(i++, 5, 'Viết Mở bài', '',
+    'Mỗi HS có sẵn Mở bài của mình trước khi lên lớp.',
+    ['HS paraphrase đề và nêu hướng triển khai / quan điểm (thesis), dùng câu Mở bài đã dịch ở bước 3.',
+      '<b>Đầu giờ (~5′):</b> 2–3 HS đọc Mở bài; cả lớp góp ý paraphrase + thesis. HS chưa viết Mở bài thì viết bù ngay đầu giờ.'],
+    'GV xem trước Mở bài của từng HS ở admin → Task 2 Luyện đề tuần → mở Buổi → tab 👥 Học sinh, để chọn ví dụ hay / lỗi chung.')}
 
-    <div class="t2-tg-phase t2-phase is-class"><span class="t2-phase-k">Giai đoạn 2</span><b>Viết trên lớp</b><span class="t2-phase-time">~30 phút</span>
-      <p>Viết khoảng một nửa bài dưới sự hướng dẫn của GV — kết hợp viết cá nhân và viết theo nhóm.</p></div>
-    ${tgStep(i++, 5, 'Viết Mở bài + Thân bài 1 — viết theo nhóm', '30′',
-    'Cả nhóm cùng tạo ra một đoạn văn tốt, rồi mỗi bạn viết lại được bằng lời của mình.',
-    ['<b>Mở bài — theo cặp (~8′):</b> mỗi cặp cùng paraphrase đề và nêu hướng triển khai / quan điểm; 2 cặp trong nhóm so sánh, chọn câu mở bài hay nhất.',
-      '<b>Thân bài 1 — cả nhóm viết chung (~12′):</b> chọn ý mạnh nhất, thống nhất dàn ý (ý chính → giải thích → kết quả → ví dụ). <b>Thư ký</b> viết đoạn chung, mỗi bạn góp ít nhất 1 câu (dùng câu đã dịch).',
-      '<b>Đổi bài chéo (~5′):</b> các nhóm đổi đoạn văn cho nhau, góp ý theo checklist: đủ 4 phần? có từ nối? dùng từ vựng của bài? Nhóm có đoạn hay nhất được cộng điểm.',
-      '<b>Cá nhân (~5′):</b> mỗi bạn tự viết lại Mở bài + Thân bài 1 vào màn hình viết bằng lời của mình, dựa trên bản của nhóm.',
-      'GV đi từng nhóm hỗ trợ chọn ý, diễn đạt câu và sắp xếp nội dung theo cấu trúc bài Task 2; khuyến khích các bạn yếu đóng góp câu.'],
-    'Màn hình viết chia đôi: câu HS đã dịch ở bên trái, phần viết ở bên phải. HS bấm <b>＋</b> để chèn một câu vào chỗ con trỏ, rồi chỉnh lại cho liền mạch.')}
-
-    <div class="t2-tg-phase t2-phase is-home"><span class="t2-phase-k">Giai đoạn 3</span><b>Bài tập về nhà</b>
-      <p>HS tự hoàn thành nửa bài còn lại theo template trong sách.</p></div>
-    ${tgStep(i++, 6, 'Viết Thân bài 2 + Kết bài', '', '',
-    ['HS viết <b>Thân bài 2</b> và <b>Kết bài</b> theo template trong sách (tab “Template” ở cột trái màn hình viết).',
-      'Nhắc HS làm nốt các câu chưa dịch ở bước 3 để có thêm câu tham khảo.',
-      `Đủ 4 phần (≥ ${LESSON_MIN_WORDS} từ) → HS bấm <b>Nộp bài chấm AI</b>.`,
-      'Khuyến khích HS <b>trao đổi trong nhóm</b> (nhắn tin / gặp nhau) để góp ý dàn ý Thân bài 2 trước khi viết — nhưng mỗi bạn tự viết bài của mình.',
-      'Đầu buổi sau (~5′): các nhóm đọc chéo bài của nhau, chọn 1 câu hay và 1 lỗi cần sửa; GV nhận xét các lỗi chung từ bài đã chấm.'])}
+    <div class="t2-tg-phase t2-phase is-class"><span class="t2-phase-k">Giai đoạn 2</span><b>Trên lớp · cùng giáo viên</b><span class="t2-phase-time">~60 phút</span>
+      <p>GV hướng dẫn viết Thân bài 1, Thân bài 2 và Kết bài — kết hợp viết theo nhóm và viết cá nhân.</p></div>
+    ${tgStep(i++, 6, 'Thân bài 1 + Thân bài 2 + Kết bài', '~60′',
+    'Cả nhóm cùng tạo ra đoạn văn tốt, rồi mỗi bạn tự viết lại bằng lời của mình và nộp đủ bài.',
+    ['<b>GV làm mẫu (~8′):</b> chọn 1 ý từ phần brainstorm → ghép 3–4 câu đã dịch theo <b>Ý chính → Giải thích → Kết quả → Ví dụ</b> → thêm từ nối (<i>This is because, As a result, For example</i>).',
+      '<b>Thân bài 1 — cả nhóm viết chung (~12′):</b> chọn ý mạnh nhất, thống nhất dàn ý. <b>Thư ký</b> viết đoạn chung, mỗi bạn góp ít nhất 1 câu (dùng câu đã dịch), rồi mỗi bạn tự viết lại vào màn hình viết.',
+      '<b>Thân bài 2 — theo cặp / cá nhân (~15′):</b> viết theo template Band 6+ / 7+ (tab “Template” ở cột trái màn hình viết).',
+      '<b>Đổi bài chéo (~5′):</b> góp ý theo checklist: đủ 4 phần? có từ nối? dùng từ vựng của bài? Nhóm có đoạn hay nhất được cộng điểm.',
+      '<b>Kết bài (~8′):</b> HS chép đoạn kết đã tự viết ở bước 3 rồi sửa cho khớp với 2 thân bài — tóm tắt ý, nêu ý kiến nếu đề hỏi.',
+      `<b>Nộp bài:</b> đủ 4 phần, <b>≥ ${LESSON_MIN_WORDS} từ</b> → HS bấm <b>Nộp bài chấm AI</b>. Chưa đủ ${LESSON_MIN_WORDS} từ thì bài tập chưa được tick — HS viết nốt ở nhà rồi nộp.`,
+      'GV đi từng nhóm hỗ trợ chọn ý, diễn đạt câu và sắp xếp theo cấu trúc bài Task 2; khuyến khích các bạn yếu đóng góp câu.'],
+    'Màn hình viết chia đôi: câu HS đã dịch ở bên trái, phần viết ở bên phải. Bài tự lưu khi gõ — đổi máy / tải lại trang vẫn còn.')}
     ${tgStep(i, '<i class="fas fa-clipboard-check" style="font-size:11px"></i>', 'Thi thử cả tuần <span class="t2-opt-tag">tuỳ chọn</span>', '', '',
     [`Câu hỏi ngẫu nhiên từ các chủ đề của Tuần ${week ?? ''}, 2 phút/câu — phù hợp làm bài kiểm tra nhanh cuối tuần.`])}
 
-    <div class="t2-tg-foot"><i class="fas fa-random" style="margin-top:4px"></i><div><b>Linh hoạt:</b> GV có thể đổi thứ tự hoặc gộp các bước tuỳ độ khó của đề và trình độ lớp${n ? ` (Buổi ${n})` : ''}. Lớp mạnh có thể rút ngắn bước 1 và 3 để dành thêm thời gian viết.</div></div>`;
+    <div class="t2-tg-foot"><i class="fas fa-random" style="margin-top:4px"></i><div><b>Linh hoạt:</b> GV có thể đổi thứ tự hoặc gộp các bước tuỳ độ khó của đề và trình độ lớp${n ? ` (Buổi ${n})` : ''}. Lớp mạnh có thể để HS tự viết Thân bài 2 ở nhà và dành giờ trên lớp để chữa bài.</div></div>`;
 }
 
 export function TeacherGuide({ t, n, vocabN, guide, week, onClose }) {

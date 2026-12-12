@@ -9,7 +9,9 @@ export function ideaSides(t) {
   return hints.length ? hints : [{ side: 'Ý tưởng của nhóm', points: [] }];
 }
 
-// Where the student is on the 6 steps — drives the rail + the "current" card
+// Where the student is on the 6 steps — drives the rail + the "current" card.
+// ①–⑤ are done at home before the class (⑤ = Mở bài); ⑥ = Thân bài 1 + 2 +
+// Kết bài written on class with the teacher, then handed in (≥ 250 words).
 export function lessonSteps(c) {
   const id = c.t._id;
   const L = c.lesson.status === 'ready' ? c.lesson : null;
@@ -21,8 +23,8 @@ export function lessonSteps(c) {
     { key: 'ideas', label: 'Brainstorm', done: c.notes.some((n) => (n || '').trim()) },
     { key: 'translate', label: 'Dịch câu', done: sent.length > 0 && sent.every((s) => s.en) && !!(translateProgress(c.lesson) || {}).passed },
     { key: 'guide', label: 'Hướng dẫn viết', done: has('intro') || has('body1') },
-    { key: 'class', label: 'Viết trên lớp', done: has('intro') && has('body1') },
-    { key: 'home', label: 'Bài về nhà', done: has('body2') && has('conclusion') },
+    { key: 'home', label: 'Mở bài (ở nhà)', done: has('intro') },
+    { key: 'class', label: 'Trên lớp', done: has('body1') && has('body2') && has('conclusion') },
   ];
 }
 export const currentStepKey = (steps) => (steps.find((s) => !s.done) || steps[steps.length - 1]).key;

@@ -8,10 +8,11 @@ import {
 import { BusyButton, Html, InfoBody, InfoBtn, ModeBadge, TermMark } from './Parts';
 import { currentStepKey, ideaSides, lessonSteps, scrollToHubStep } from './lib';
 
-// The lesson hub — one prompt = one class session ("Buổi"), 3 phases / 6 steps:
-//   Giai đoạn 1 · Chuẩn bị   ① Từ vựng ② Brainstorm ③ Dịch câu ④ Hướng dẫn viết
-//   Giai đoạn 2 · Trên lớp   ⑤ Mở bài + Thân bài 1 (split-screen writer)
-//   Giai đoạn 3 · Về nhà     ⑥ Thân bài 2 + Kết bài theo template → chấm AI
+// The lesson hub — one prompt = one class session ("Buổi"), 2 phases / 6 steps
+// (2026-12-12: the admin assigns the Buổi as homework to do BEFORE class):
+//   Giai đoạn 1 · Ở nhà      ① Từ vựng ② Brainstorm ③ Dịch câu ④ Hướng dẫn viết ⑤ Mở bài
+//   Giai đoạn 2 · Trên lớp   ⑥ Thân bài 1 + Thân bài 2 + Kết bài with the teacher →
+//                            hand in all 4 sections (≥ LESSON_MIN_WORDS — the homework tick)
 
 const luluSvg = (mood) => { try { return window.Mascot ? window.Mascot.svg(mood, { label: 'Lulu' }) : '🍊'; } catch { return '🍊'; } };
 const reduceMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -64,8 +65,8 @@ const LULU_STEP = {
   ideas: { say: 'Giờ brainstorm cùng nhóm nè! Nghĩ thật nhiều ý, ý nào hay thì ghi lại liền 💡', tips: ['Ý hay = rõ ràng + có ví dụ thật. Đừng ngại ghi cả ý của nhóm bạn!', 'Bí ý? Thử nghĩ theo các góc: cá nhân, xã hội, kinh tế, sức khoẻ…', 'Mỗi phần chỉ cần 2–3 ý mạnh là đủ viết rồi.'] },
   translate: { say: 'Dịch câu nào! Có câu chọn, câu điền, câu nghe — đúng từ 70% là mở khoá phần viết ✍️', tips: ['Sai không sao, đọc gợi ý rồi sửa lại là nhớ lâu lắm!', 'Câu nghe & điền: bấm “Nghe chậm” nếu nghe chưa rõ nha 🎧', 'Để ý cụm tô màu trong câu mẫu — dùng lại được trong bài đó!'] },
   guide: { say: 'Xem cách ghép ý + câu đã dịch thành một đoạn văn hoàn chỉnh nha 🧩', tips: ['Công thức thần thánh: Ý chính → Giải thích → Kết quả → Ví dụ!', 'Từ nối làm đoạn văn mượt hơn: This is because, As a result, For example…', 'Đọc đoạn mẫu để học cách triển khai, đừng học thuộc nha.'] },
-  class: { say: 'Cùng nhóm viết Mở bài + Thân bài 1 thôi! Đi được nửa đường rồi đó 💪', tips: ['Mở bài: paraphrase đề bằng từ đồng nghĩa, đừng chép nguyên đề nha.', 'Bấm ＋ ở cột trái để chèn câu đã dịch vào bài.', 'Viết xong đọc lại một lượt để sửa lỗi nhỏ nha.'] },
-  home: { say: 'Về nhà viết nốt Thân bài 2 + Kết bài rồi nộp chấm AI nha 🏠', tips: ['Mở tab “Template” ở cột trái để viết Kết bài cho nhanh.', 'Kết bài chỉ cần tóm lại ý chính, không thêm ý mới nha.', 'Đủ 4 phần là nộp được để AI chấm rồi!'] },
+  home: { say: 'Viết Mở bài ở nhà trước buổi học nha — lên lớp mình viết thân bài cùng thầy cô 🏠', tips: ['Mở bài: paraphrase đề bằng từ đồng nghĩa, đừng chép nguyên đề nha.', 'Câu Mở bài đã dịch ở bước ③ nằm ở cột trái — tự gõ lại rồi sửa cho liền mạch.', 'Nhớ nêu hướng triển khai / quan điểm (thesis) ở câu cuối Mở bài nha.'] },
+  class: { say: 'Lên lớp viết Thân bài 1, 2 + Kết bài cùng thầy cô, đủ 250 từ là nộp được rồi 💪', tips: ['Mỗi thân bài: Ý chính → Giải thích → Kết quả → Ví dụ.', 'Mở tab “Template” ở cột trái để viết Kết bài cho nhanh.', 'Phải nộp đủ 4 phần, ≥ 250 từ thì bài tập mới được tick hoàn thành nha!'] },
 };
 // Kept across hub remounts (a practice run in between), like the old page
 let coachShownFor = null;
@@ -385,13 +386,13 @@ function TranslateStep({ c, cur }) {
   const best = bestPracticeScore(id, c.topicStats);
   return (
     <Step k="translate" cur={cur}>
-      <StepHead num={3} title="Dịch câu Việt → Anh" done={allDone && passed} extra={<><span className="t2-step-tag">Có thể làm ở nhà</span><InfoBtn k="translate" info={c.info} /></>} />
+      <StepHead num={3} title="Dịch câu Việt → Anh" done={allDone && passed} extra={<><InfoBtn k="translate" info={c.info} /></>} />
       <InfoBody k="translate" info={c.info}>
         <ul className="t2-info-list">
           <li>Mỗi câu là một ý chính của đề, dùng từ vựng vừa học. Câu làm xong sẽ hiện ở cột trái khi bạn viết bài.</li>
           <li>Chỉ khoảng <b>1/4 số câu phải gõ cả câu</b> — còn lại là chọn cụm đúng, điền cụm từ, nghe &amp; điền, ghép cụm.</li>
           <li>Câu cuối: <b>tự viết đoạn kết bài</b> theo template Band 7+ — tóm tắt ý thân bài, nêu ý kiến nếu đề hỏi, thử dùng câu điều kiện loại 1/2. AI chấm.</li>
-          <li><b>Đúng ≥ {T2_TRANSLATE_PASS}% số câu</b> là mở khoá phần viết trên lớp. Sai 3 lần thì câu tính sai và quay lại sau để làm lại.</li>
+          <li><b>Đúng ≥ {T2_TRANSLATE_PASS}% số câu</b> là mở khoá phần viết (Mở bài ở nhà, thân bài trên lớp). Sai 3 lần thì câu tính sai và quay lại sau để làm lại.</li>
         </ul>
       </InfoBody>
       <div className="t2-mode-legend">{['mcq', 'gap', 'listen', 'type', 'order', 'write'].map((m) => <ModeBadge key={m} m={m} />)}</div>
@@ -472,61 +473,64 @@ function GuideStep({ c, cur, steps }) {
   );
 }
 
-// ── ⑤ Trên lớp · ⑥ Về nhà ───────────────────────────────────────────────
-function ClassStep({ c, cur }) {
+// ── ⑤ Mở bài (ở nhà) · ⑥ Trên lớp ─────────────────────────────────────────
+function HomeStep({ c, cur }) {
   const t = c.t;
-  if (!isStepUnlocked(t._id, c.vocab)) return <LockedStep k="class" num={5} title="Viết Mở bài + Thân bài 1" />;
-  if (!c.writingUnlocked) return <LockedStep k="class" num={5} title="Viết Mở bài + Thân bài 1" note={translateGateMessage(c.lesson)} />;
+  const title = 'Viết Mở bài';
+  if (!isStepUnlocked(t._id, c.vocab)) return <LockedStep k="home" num={5} title={title} />;
+  if (!c.writingUnlocked) return <LockedStep k="home" num={5} title={title} note={translateGateMessage(c.lesson)} />;
   const ready = c.lesson.status === 'ready';
   const sec = ready ? c.lesson.sections : {};
-  const done = !!(wc(sec.intro) && wc(sec.body1));
+  const done = !!wc(sec.intro);
   return (
-    <Step k="class" cur={cur}>
-      <StepHead num={5} title="Viết Mở bài + Thân bài 1" done={done} extra={<InfoBtn k="class" info={c.info} />} />
-      <div className="t2-sec-pills"><span className="t2-sec-c0">Mở bài</span><span className="t2-sec-c1">Thân bài 1</span></div>
-      <InfoBody k="class" info={c.info}>
+    <Step k="home" cur={cur}>
+      <StepHead num={5} title={title} done={done} extra={<><span className="t2-step-tag">Ở nhà</span><InfoBtn k="home" info={c.info} /></>} />
+      <div className="t2-sec-pills"><span className="t2-sec-c0">Mở bài</span></div>
+      <InfoBody k="home" info={c.info}>
         <ul className="t2-info-list">
-          <li><b>Mở bài:</b> paraphrase đề, nêu hướng triển khai / quan điểm.</li>
-          <li><b>Thân bài 1:</b> cùng nhóm chọn ý mạnh nhất → <b>ý chính → giải thích → kết quả → ví dụ</b>, rồi viết lại bằng lời của bạn.</li>
-          <li>Câu đã dịch, ý tưởng và từ vựng nằm ở cột trái màn hình viết.</li>
+          <li><b>Mở bài:</b> paraphrase đề, nêu hướng triển khai / quan điểm (thesis).</li>
+          <li>Câu Mở bài đã dịch ở bước ③, ý tưởng và từ vựng nằm ở cột trái màn hình viết.</li>
+          <li>Làm xong ở nhà trước buổi học — <b>Thân bài 1, 2 + Kết bài</b> viết trên lớp cùng giáo viên.</li>
         </ul>
       </InfoBody>
-      {ready && <div className="t2-wc-row"><WcChip label="Mở bài" text={sec.intro} /><WcChip label="Thân bài 1" text={sec.body1} /></div>}
+      {ready && <div className="t2-wc-row"><WcChip label="Mở bài" text={sec.intro} /></div>}
       {isLoggedIn()
-        ? <BusyButton className="t2-primary is-lg" onClick={() => c.openCompose('class')}><i className="fas fa-columns" /> {done ? 'Xem / sửa phần viết trên lớp' : 'Mở màn hình viết'}</BusyButton>
+        ? <BusyButton className="t2-primary is-lg" onClick={() => c.openCompose('home')}><i className="fas fa-pen" /> {done ? 'Xem / sửa Mở bài' : 'Viết Mở bài'}</BusyButton>
         : <div className="t2-lock-note"><i className="fas fa-user-lock" /> Đăng nhập để viết và lưu bài.</div>}
     </Step>
   );
 }
 
-function HomeStep({ c, cur }) {
+function ClassStep({ c, cur }) {
   const t = c.t;
-  if (!isStepUnlocked(t._id, c.vocab)) return <LockedStep k="home" num={6} title="Viết Thân bài 2 + Kết bài" />;
-  if (!c.writingUnlocked) return <LockedStep k="home" num={6} title="Viết Thân bài 2 + Kết bài" note={translateGateMessage(c.lesson)} />;
+  const title = 'Thân bài 1 + Thân bài 2 + Kết bài';
+  if (!isStepUnlocked(t._id, c.vocab)) return <LockedStep k="class" num={6} title={title} />;
+  if (!c.writingUnlocked) return <LockedStep k="class" num={6} title={title} note={translateGateMessage(c.lesson)} />;
   const ready = c.lesson.status === 'ready';
   const sec = ready ? c.lesson.sections : {};
   const filled = LESSON_SECTIONS.filter((s) => (sec[s.key] || '').trim()).length;
   const total = LESSON_SECTIONS.reduce((a, s) => a + wc(sec[s.key]), 0);
-  const done = !!(wc(sec.body2) && wc(sec.conclusion));
+  const done = !!(wc(sec.body1) && wc(sec.body2) && wc(sec.conclusion));
   const submitted = !!(ready && c.lesson.submittedAt);
   const untranslated = ready ? c.lesson.sentences.filter((s) => !s.en).length : 0;
   return (
-    <Step k="home" cur={cur}>
-      <StepHead num={6} title="Viết Thân bài 2 + Kết bài" done={done} extra={<>{submitted && <span className="t2-step-tag ok"><i className="fas fa-check" /> Đã nộp</span>}<InfoBtn k="home" info={c.info} /></>} />
-      <div className="t2-sec-pills"><span className="t2-sec-c2">Thân bài 2</span><span className="t2-sec-c3">Kết bài</span></div>
-      <InfoBody k="home" info={c.info}>
+    <Step k="class" cur={cur}>
+      <StepHead num={6} title={title} done={done} extra={<>{submitted && <span className="t2-step-tag ok"><i className="fas fa-check" /> Đã nộp</span>}<span className="t2-step-tag">Trên lớp</span><InfoBtn k="class" info={c.info} /></>} />
+      <div className="t2-sec-pills"><span className="t2-sec-c1">Thân bài 1</span><span className="t2-sec-c2">Thân bài 2</span><span className="t2-sec-c3">Kết bài</span></div>
+      <InfoBody k="class" info={c.info}>
         <ul className="t2-info-list">
-          <li>Viết theo <b>template Band 6+ / 7+</b> (tab “Template” ở cột trái màn hình viết).</li>
+          <li>Giáo viên hướng dẫn trên lớp: mỗi thân bài = <b>ý chính → giải thích → kết quả → ví dụ</b>, viết theo <b>template Band 6+ / 7+</b> (tab “Template” ở cột trái).</li>
           <li><b>Kết bài:</b> chép lại đoạn kết bạn đã tự viết ở bước ③ rồi sửa cho khớp với 2 thân bài.</li>
           <li>Dùng từ vựng, ý tưởng và câu đã dịch — <b>tự viết bằng lời của bạn</b>, không chép bài mẫu.</li>
-          <li>Đủ 4 phần (≥ {LESSON_MIN_WORDS} từ) → bấm <b>Nộp bài chấm AI</b>.</li>
+          <li>Đủ 4 phần, <b>≥ {LESSON_MIN_WORDS} từ</b> → bấm <b>Nộp bài chấm AI</b>. Bài tập chỉ được tick hoàn thành khi nộp đủ {LESSON_MIN_WORDS} từ.</li>
         </ul>
       </InfoBody>
+      {ready && !wc(sec.intro) && <p className="t2-step-desc" style={{ margin: '6px 0' }}>⚠️ Chưa có <b>Mở bài</b> — viết ở bước 5 (làm ở nhà trước buổi học).</p>}
       {untranslated > 0 && <p className="t2-step-desc" style={{ margin: '6px 0' }}>Còn <b>{untranslated} câu</b> ở bước 3 chưa làm.</p>}
-      {ready && <div className="t2-wc-row"><WcChip label="Thân bài 2" text={sec.body2} /><WcChip label="Kết bài" text={sec.conclusion} /><span className={`t2-step-chip${total >= LESSON_MIN_WORDS ? ' ok' : ''}`}>Cả bài: {total} từ</span></div>}
+      {ready && <div className="t2-wc-row"><WcChip label="Thân bài 1" text={sec.body1} /><WcChip label="Thân bài 2" text={sec.body2} /><WcChip label="Kết bài" text={sec.conclusion} /><span className={`t2-step-chip${total >= LESSON_MIN_WORDS ? ' ok' : ''}`}>Cả bài: {total}/{LESSON_MIN_WORDS} từ</span></div>}
       {isLoggedIn() && (
         <div className="t2-actions">
-          <BusyButton className="t2-primary is-lg" onClick={() => c.openCompose('home')}><i className="fas fa-house-user" /> {done ? 'Xem / sửa phần về nhà' : 'Viết phần về nhà'}</BusyButton>
+          <BusyButton className="t2-primary is-lg" onClick={() => c.openCompose('class')}><i className="fas fa-columns" /> {done ? 'Xem / sửa phần viết trên lớp' : 'Mở màn hình viết'}</BusyButton>
           {filled === LESSON_SECTIONS.length && t.writingTask2Id && <BusyButton className="t2-primary is-write" onClick={c.submitEssay}><i className="fas fa-paper-plane" /> {submitted ? 'Nộp lại để chấm AI' : 'Nộp bài chấm AI'}</BusyButton>}
         </div>
       )}
@@ -596,17 +600,15 @@ export function Hub({ c }) {
         <Coach topicId={t._id} steps={steps} submitted={!!(c.lesson.status === 'ready' && c.lesson.submittedAt)} ready={ready} />
         <Rail steps={steps} cur={cur} />
 
-        <div className="t2-phase"><span className="t2-phase-k">Giai đoạn 1</span><b>Chuẩn bị</b></div>
+        <div className="t2-phase"><span className="t2-phase-k">Giai đoạn 1</span><b>Ở nhà · làm trước buổi học</b></div>
         <VocabStep c={c} cur={cur} />
         <IdeaStep c={c} cur={cur} />
         <TranslateStep c={c} cur={cur} />
         <GuideStep c={c} cur={cur} steps={steps} />
-
-        <div className="t2-phase is-class"><span className="t2-phase-k">Giai đoạn 2</span><b>Viết trên lớp</b></div>
-        <ClassStep c={c} cur={cur} />
-
-        <div className="t2-phase is-home"><span className="t2-phase-k">Giai đoạn 3</span><b>Bài tập về nhà</b></div>
         <HomeStep c={c} cur={cur} />
+
+        <div className="t2-phase is-class"><span className="t2-phase-k">Giai đoạn 2</span><b>Trên lớp · cùng giáo viên</b></div>
+        <ClassStep c={c} cur={cur} />
         <ExamStep c={c} />
       </div>
     </>

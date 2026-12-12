@@ -38,19 +38,21 @@ export function weekLabel(w) {
   return g.essayType ? `${ESSAY_LABELS[g.essayType]} · ${g.theme}` : 'Ôn tập';
 }
 export const ESSAY_COLORS = { advantages_disadvantages: '#4d63d8', discuss_both_views: '#7d62c9', cause_solution: '#2a9d8f', effect_solution: '#cf5f57', cause_effect: '#e07a3a', agree_disagree: '#2f9e5b', positive_or_negative_development: '#d4689a' };
+// 2026-12-12: the student does ①–⑤ (up to the Mở bài) at home BEFORE the
+// class; the teacher then guides Thân bài 1 + 2 + Kết bài on class. The
+// homework still ticks only on a hand-in of all 4 sections ≥ LESSON_MIN_WORDS.
 export const T2W_STEPS = [
-  { phase: 'Chuẩn bị', time: '~60′', cls: 'prep', steps: [['1', 'fa-book-open', 'Từ vựng'], ['2', 'fa-lightbulb', 'Brainstorm'], ['3', 'fa-language', 'Dịch câu'], ['4', 'fa-compass', 'Hướng dẫn viết']] },
-  { phase: 'Trên lớp', time: '~30′', cls: 'class', steps: [['5', 'fa-pen', 'Mở bài + Thân bài 1']] },
-  { phase: 'Về nhà', time: '', cls: 'home', steps: [['6', 'fa-house', 'Thân bài 2 + Kết bài']] },
+  { phase: 'Ở nhà · làm trước', time: '', cls: 'prep', steps: [['1', 'fa-book-open', 'Từ vựng'], ['2', 'fa-lightbulb', 'Brainstorm'], ['3', 'fa-language', 'Dịch câu'], ['4', 'fa-compass', 'Hướng dẫn viết'], ['5', 'fa-pen', 'Mở bài']] },
+  { phase: 'Trên lớp', time: '', cls: 'class', steps: [['6', 'fa-chalkboard-teacher', 'Thân bài 1 + 2 + Kết bài'], ['✓', 'fa-paper-plane', 'Nộp ≥ 250 từ']] },
 ];
 
 // ── Lessons ("Buổi học"): one topic = one class session ──────────────────
 export const ESSAY_TYPE_ID = { advantages_disadvantages: 'type01', discuss_both_views: 'type02', cause_solution: 'type03', effect_solution: 'type04', cause_effect: 'type05', agree_disagree: 'type06', positive_or_negative_development: 'type07' };
 export const LESSON_SECTIONS = [
-  { key: 'intro', label: 'Mở bài', en: 'Introduction', phase: 'class', ph: 'Paraphrase đề bài + nêu hướng triển khai / quan điểm (thesis)...' },
+  { key: 'intro', label: 'Mở bài', en: 'Introduction', phase: 'home', ph: 'Paraphrase đề bài + nêu hướng triển khai / quan điểm (thesis)...' },
   { key: 'body1', label: 'Thân bài 1', en: 'Body 1', phase: 'class', ph: 'Câu chủ đề (ý chính) → giải thích (because) → kết quả (result) → ví dụ (example)...' },
-  { key: 'body2', label: 'Thân bài 2', en: 'Body 2', phase: 'home', ph: 'Viết theo template Band 6+ / 7+: câu chủ đề → giải thích → kết quả → ví dụ...' },
-  { key: 'conclusion', label: 'Kết bài', en: 'Conclusion', phase: 'home', ph: 'In conclusion, … tóm tắt ý ở 2 thân bài + nêu ý kiến (nếu đề hỏi) · thử 1 câu điều kiện loại 1/2…' },
+  { key: 'body2', label: 'Thân bài 2', en: 'Body 2', phase: 'class', ph: 'Viết theo template Band 6+ / 7+: câu chủ đề → giải thích → kết quả → ví dụ...' },
+  { key: 'conclusion', label: 'Kết bài', en: 'Conclusion', phase: 'class', ph: 'In conclusion, … tóm tắt ý ở 2 thân bài + nêu ý kiến (nếu đề hỏi) · thử 1 câu điều kiện loại 1/2…' },
 ];
 export const LESSON_MIN_WORDS = 250;
 export const T2_WRITE_MIN_ACCURACY = 70;

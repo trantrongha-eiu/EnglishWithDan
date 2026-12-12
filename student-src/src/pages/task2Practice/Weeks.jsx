@@ -75,7 +75,7 @@ export function Weeks({ page }) {
       <section className="t2w-hero">
         <div className="t2w-hero-text">
           <h1 className="t2w-hero-title">Luyện đề <span className="t2w-hero-tag">Task 2 theo buổi</span></h1>
-          <p className="t2w-hero-sub">Mỗi đề là một buổi học trọn vẹn: chuẩn bị từ vựng &amp; ý tưởng → viết nửa bài trên lớp → hoàn thành ở nhà.</p>
+          <p className="t2w-hero-sub">Mỗi đề là một buổi học trọn vẹn: làm trước ở nhà từ vựng, ý tưởng, dịch câu &amp; Mở bài → lên lớp viết Thân bài 1, 2 + Kết bài cùng giáo viên → nộp đủ 4 phần.</p>
           <div className="t2w-hero-badges">
             {useSessions && <span className="t2w-hero-badge"><i className="fas fa-flag-checkered" /> {nDone}/{all.length} buổi đã nộp</span>}
             {nDoing > 0 && <span className="t2w-hero-badge">✍️ {nDoing} buổi đang làm</span>}

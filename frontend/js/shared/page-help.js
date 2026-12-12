@@ -203,6 +203,8 @@
       sections: [
         { icon: '📅', title: 'Cách học', items: [
           'Bấm vào một tuần để bắt đầu. Tiến độ được <b>tự động lưu</b> — lần sau mở lại sẽ học tiếp từ chỗ dừng.',
+          '<b>Ở nhà, trước buổi học:</b> làm bước 1–5 (Từ vựng, Brainstorm, Dịch câu, Hướng dẫn viết, Mở bài). <b>Trên lớp:</b> viết Thân bài 1, 2 + Kết bài cùng giáo viên.',
+          'Bài tập chỉ được tick hoàn thành khi <b>nộp đủ 4 phần, ≥ 250 từ</b>.',
           'Muốn nghỉ giữa chừng, chọn <b>Thoát và lưu tiến độ</b> (chọn <b>Dừng lại</b> sẽ không lưu).',
           'Xem các tuần đã hoàn thành ở phần <b>Lịch sử</b>.',
         ] },

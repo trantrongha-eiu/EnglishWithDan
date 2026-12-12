@@ -40,7 +40,7 @@ function Section({ s, c }) {
       <div className="t2c-sec-head">
         <b>{s.label}</b>
         <span className="t2c-sec-en">{s.en}{focus && s.key.startsWith('body') ? ` · ${focus}` : ''}</span>
-        <span className={`t2c-sec-tag ${s.phase}`}>{s.phase === 'class' ? 'Trên lớp' : 'Về nhà'}</span>
+        <span className={`t2c-sec-tag ${s.phase}`}>{s.phase === 'class' ? 'Trên lớp' : 'Ở nhà'}</span>
         <span className="t2c-sec-wc" id={`t2c-wc-${s.key}`}>{wc(txt)} từ</span>
       </div>
       <textarea ref={ref} className="t2c-ta" id={`t2c-ta-${s.key}`} data-key={s.key} rows={active ? 8 : 3} spellCheck="false" placeholder={s.ph} value={txt}
@@ -188,8 +188,8 @@ export function Compose({ c }) {
         <button className="t2-back-btn" onClick={c.closeCompose}><i className="fas fa-arrow-left" /> {c.sessionLabel || 'Buổi học'}</button>
         <div className="t2c-title" title={t.topicName}>{t.topicEmoji || '📝'} {t.topicName}</div>
         <div className="t2-seg" role="group" aria-label="Phần viết">
-          <button type="button" className={C.phase === 'class' ? 'active' : ''} onClick={() => c.setPhase('class')}>🏫 Trên lớp · MB + TB1</button>
-          <button type="button" className={C.phase === 'home' ? 'active' : ''} onClick={() => c.setPhase('home')}>🏠 Về nhà · TB2 + KB</button>
+          <button type="button" className={C.phase === 'home' ? 'active' : ''} onClick={() => c.setPhase('home')}>🏠 Ở nhà · Mở bài</button>
+          <button type="button" className={C.phase === 'class' ? 'active' : ''} onClick={() => c.setPhase('class')}>🏫 Trên lớp · TB1 + TB2 + KB</button>
         </div>
         <span className={`t2c-wc${total >= LESSON_MIN_WORDS ? ' is-ok' : ''}`} id="t2c-total">{total} từ</span>
         <span className={`t2c-save${c.saveState === 'error' ? ' is-error' : ''}`} id="t2c-save"><SaveState s={c.saveState} /></span>
@@ -210,9 +210,9 @@ export function Compose({ c }) {
             <p>{t.prompt}</p>
           </details>
           <CoWrite t={t} sections={L.sections} ready={L.status === 'ready'} phase={C.phase} />
-          {C.phase === 'class'
-            ? <div className="t2c-tip"><b>🏫 Trên lớp:</b> viết <b>Mở bài</b> (cá nhân) rồi <b>Thân bài 1</b> (thảo luận nhóm → tự viết). Dùng câu đã dịch ở cột trái làm điểm tựa — {isStaff() ? <>bấm <b>＋</b> để chèn vào chỗ con trỏ rồi sửa cho liền mạch</> : <><b>tự gõ lại</b> từng câu (không dán) để nhớ lâu hơn, rồi sửa cho liền mạch</>}.</div>
-            : <div className="t2c-tip is-home"><b>🏠 Về nhà:</b> viết <b>Thân bài 2</b> + <b>Kết bài</b> theo template Band 6+ / 7+ (tab <b>Template</b>). Dùng ý tưởng và câu đã dịch, nhưng <b>viết bằng lời của bạn</b> — đừng chép nguyên bài mẫu.</div>}
+          {C.phase === 'home'
+            ? <div className="t2c-tip is-home"><b>🏠 Ở nhà (trước buổi học):</b> viết <b>Mở bài</b> — paraphrase đề + nêu hướng triển khai / quan điểm. Dùng câu đã dịch ở cột trái làm điểm tựa — {isStaff() ? <>bấm <b>＋</b> để chèn vào chỗ con trỏ rồi sửa cho liền mạch</> : <><b>tự gõ lại</b> từng câu (không dán) để nhớ lâu hơn, rồi sửa cho liền mạch</>}.</div>
+            : <div className="t2c-tip"><b>🏫 Trên lớp:</b> viết <b>Thân bài 1</b>, <b>Thân bài 2</b> + <b>Kết bài</b> theo hướng dẫn của giáo viên và template Band 6+ / 7+ (tab <b>Template</b>). Dùng ý tưởng và câu đã dịch, nhưng <b>viết bằng lời của bạn</b>. Nộp đủ 4 phần ≥ {LESSON_MIN_WORDS} từ mới tính hoàn thành bài tập.</div>}
           {LESSON_SECTIONS.map((s) => <Section key={s.key} s={s} c={c} />)}
           <div className="t2c-foot">
             <span className="t2c-foot-note">Bài tự lưu khi bạn gõ. Đủ 4 phần ({filled}/4) và ≥ {LESSON_MIN_WORDS} từ thì nộp để AI chấm.</span>
