@@ -2,8 +2,8 @@ import AuthShell from '../components/AuthShell';
 import { api } from '../lib/shell';
 
 // /register (register.html): sign-up is Google-only. mode=register makes the
-// backend create the account, then send the student to
-// login.html?registered=google to sign in with the Google button there.
+// backend create the account and sign the student straight in
+// (auth-callback.html → dashboard, or the safe next= page).
 function googleSignUp() {
   const params = new URLSearchParams({ mode: 'register' });
   const next = new URLSearchParams(window.location.search).get('next');

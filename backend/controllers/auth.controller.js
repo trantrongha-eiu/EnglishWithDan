@@ -293,13 +293,12 @@ exports.googleCallback = async (req, res) => {
     // verifyOAuthState before this handler runs) — echo the destination
     // back to auth-callback.html as `next` so it can send the user back to
     // the page they originally deep-linked into, same as the JWT login flow.
-    const { next: state, register } = unpackOAuthState(typeof req.query.state === 'string' ? req.query.state : '');
+    // Sign-up from register.html (mode=register) ends the same way: passport's
+    // verify callback has just created the account, and the new student is
+    // signed straight in (2026-12-12; it used to stop at login.html and make
+    // them go through Google a second time).
+    const { next: state } = unpackOAuthState(typeof req.query.state === 'string' ? req.query.state : '');
     const nextParam = state ? `&next=${encodeURIComponent(state)}` : '';
-    if (register) {
-      // Sign-up from register.html: the account now exists (passport's
-      // verify callback created it) — send them to log in with Google.
-      return res.redirect(`${frontendUrl}/login.html?registered=google${nextParam}`);
-    }
     const { token, user } = await authService.completeGoogleLogin(req.user, requestContext(req));
     shopService.announceLogin(req.user._id).catch(() => {});
     const payload = encodeURIComponent(JSON.stringify(user));

@@ -8,7 +8,12 @@ export function finishGoogleLogin() {
   const error = params.get('error');
   if (error || !token) return { error: error === 'not_configured' ? 'not_configured' : 'failed' };
   try {
-    const user = JSON.parse(decodeURIComponent(params.get('user')));
+    // URLSearchParams has already undone the server's encodeURIComponent; a
+    // second decode threw on any "%" in a name — only fall back to it for
+    // an older double-encoded link.
+    const raw = params.get('user') || '';
+    let user;
+    try { user = JSON.parse(raw); } catch { user = JSON.parse(decodeURIComponent(raw)); }
     window.AuthService.login(token, user);
     // reads next= from the URL, so before the scrub below
     const dest = window.AuthService.getPostLoginRedirect(user);

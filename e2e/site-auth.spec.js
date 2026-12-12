@@ -303,6 +303,14 @@ test.describe('Google sign-in callback', () => {
     expect(page.url()).not.toContain('tok-g');
   });
 
+  test('just signed up with Google: straight into the app, even with "%" in the name', async ({ page }) => {
+    const user = encodeURIComponent(JSON.stringify({ ...STUDENT, firstName: '100% Lan' }));
+    await open(page, `/auth-callback.html?token=tok-new&user=${user}`, { noWait: true });
+    await page.waitForURL(/\/app\/dashboard/);
+    expect(await page.evaluate(() => localStorage.getItem('token'))).toBe('tok-new');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('user')).firstName)).toBe('100% Lan');
+  });
+
   test('a failure says why', async ({ page }) => {
     await open(page, '/auth-callback.html?error=not_configured');
     await expect(page.locator('#card')).toHaveClass(/error-state/);
