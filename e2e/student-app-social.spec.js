@@ -2721,14 +2721,20 @@ test.describe('inside the React app', () => {
     await expect(page.locator('#state-empty')).toBeVisible(); // Bộ 2 has no So sánh
     await expect(page.locator('#practice-filters .t1-skill-tab[data-skill="trend_language"] .wp-lc-badge')).toHaveText('1');
     await page.locator('#practice-filters .t1-skill-tab[data-skill="trend_language"]').click();
-    await page.locator('#fill-input').fill('from, to');
-    await page.locator('#fill-input').press('Enter');
+    // t4 has two blanks → one box each (da23ed86), not the single #fill-input
+    await page.locator('#fill-blank-1').fill('from');
+    await page.locator('#fill-blank-2').fill('to');
+    await page.locator('#fill-blank-2').press('Enter');
     await page.locator('#feedback-card').waitFor();
     await page.locator('#practice-filters .t1-set-tab[data-set=""]').click();
     await expect(page.locator('#quit-title')).toHaveText('Đổi bộ bài?');
     await page.locator('#quit-leave-btn').click();
     await expect(page).toHaveURL(`${BASE}/app/task1-practice?skill=trend_language&mode=practice`);
-    await expect.poll(() => log.filter((l) => l.startsWith('POST /task1/save-batch')).length).toBe(1);
+    // the answer was saved by /check itself (save:true, da23ed86) — leaving the
+    // set has nothing left to send, so no /save-batch (it would duplicate rows)
+    expect(log.filter((l) => l.startsWith('POST /task1/check ') && l.includes('"exerciseId":"t4"') && l.includes('"save":true'))).toHaveLength(1);
+    await page.waitForTimeout(300);
+    expect(log.filter((l) => l.startsWith('POST /task1/save-batch'))).toHaveLength(0);
     await page.goBack();
     await expect(page).toHaveURL(`${BASE}/app/task1-practice?skill=trend_language&set=set2&mode=practice`);
     await expect(page.locator('#practice-filters .t1-set-tab.active')).toHaveAttribute('data-set', 'set2');
