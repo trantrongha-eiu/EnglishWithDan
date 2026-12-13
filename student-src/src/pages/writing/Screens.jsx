@@ -61,6 +61,7 @@ const REWRITE_CSS = `
   [data-theme="dark"] .rw-chk-cat{background:#2e1065;color:#c4b5fd}
   [data-theme="dark"] .rw-repeat{background:#1f0a0a;border-color:#7f1d1d;color:#fca5a5}
   .rw-sample-slot{margin-bottom:8px}
+  .review-task-section .rw-sample-slot{margin:10px 0 0}
   .rw-sample-btn{width:100%;display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:8px 12px;border:1.5px solid #86efac;background:#f0fdf4;color:#15803d;border-radius:8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .rw-sample-btn:hover,.rw-sample-btn.open{background:#dcfce7}
   .rw-sample-caret{margin-left:auto}

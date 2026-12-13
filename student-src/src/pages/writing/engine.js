@@ -1223,15 +1223,18 @@ async function viewAttempt(id) {
         ${t1Prompt ? `<div class="review-task-prompt">${escHtml(t1Prompt)}</div>` : ''}
         <div class="review-answer">${escHtml(a.task1Answer || '(Không có bài làm)')}</div>
         <div class="review-wc">Số từ: ${a.wordCount1 || 0}</div>
+        <div class="rw-sample-slot" id="rv-sample-1" style="display:none"></div>
       </div>` : ''}
       ${showT2Section ? `<div class="review-task-section">
         <h4>Task 2 – ${a.wordCount2 || 0} từ</h4>
         ${t2Prompt ? `<div class="review-task-prompt">${escHtml(t2Prompt)}</div>` : ''}
         <div class="review-answer">${escHtml(a.task2Answer || '(Không có bài làm)')}</div>
         <div class="review-wc">Số từ: ${a.wordCount2 || 0}</div>
+        <div class="rw-sample-slot" id="rv-sample-2" style="display:none"></div>
       </div>` : ''}
     `;
     setupDictionaryDouble('review-modal-body', 'writing-review');
+    _loadAttemptSamples(id, 'rv', [1, 2], () => !!_currentViewData && String(_currentViewData._id) === String(id));
   } catch (e) {
     const cold = e && (e.name === 'AbortError' || /abort/i.test(e.message || '') || e.coldStart || e.status === 502 || e.status === 503);
     document.getElementById('review-modal-body').innerHTML =
@@ -1486,27 +1489,31 @@ async function openRewrite(attemptId) {
   }
 }
 
-// "Bài mẫu từ Daniel" — the task's model answer, behind a button above the
-// rewrite box so the student can study it before rewriting. Loaded after the
-// modal renders (never blocks it); tasks without a sample show no button.
-async function _rwLoadSamples(attemptId) {
+// "Bài mẫu từ Daniel" — the task's model answer, behind a button: above the
+// rewrite box (prefix 'rw') so the student can study it before rewriting, and
+// under each essay in the history "Xem" modal (prefix 'rv' — every submitted
+// essay, graded or not; only the timed exam itself never shows it). Loaded
+// after the modal renders (never blocks it); tasks without a sample show no button.
+async function _loadAttemptSamples(attemptId, prefix, tasks, stillOpen) {
   let samples = null;
   try {
     const d = await apiFetch(`/api/writing/attempt/${attemptId}/samples`);
     samples = d && d.success ? d.samples : null;
   } catch (_) { return; }
-  if (!samples || !_rwState || String(_rwState.attemptId) !== String(attemptId)) return;
-  _rwState.gradedTasks.forEach(n => {
-    const slot = document.getElementById('rw-sample-' + n);
+  if (!samples || !stillOpen()) return;
+  tasks.forEach(n => {
+    const slot = document.getElementById(`${prefix}-sample-${n}`);
     const s = samples['task' + n];
     if (!slot || !s || !Array.isArray(s.sections) || !s.sections.length) return;
     const hl = window.T2Highlight && T2Highlight.hasAny(s.sections);
     slot.innerHTML = `
-      <button type="button" class="rw-sample-btn" id="rw-sample-btn-${n}" onclick="toggleRewriteSample(${n})">
+      <button type="button" class="rw-sample-btn" id="${prefix}-sample-btn-${n}" onclick="toggleRewriteSample(${n},'${prefix}')">
         <i class="fas fa-book-open"></i> Bài mẫu từ Daniel <span class="rw-sample-caret">▸</span>
       </button>
-      <div class="rw-sample-panel${hl ? ' t2hl-root' : ''}" id="rw-sample-panel-${n}" style="display:none">
-        <div class="rw-sample-tip">Đọc bài mẫu để học cách triển khai ý, từ vựng và cấu trúc — rồi <b>tự viết lại bằng lời của em</b>, đừng chép.</div>
+      <div class="rw-sample-panel${hl ? ' t2hl-root' : ''}" id="${prefix}-sample-panel-${n}" style="display:none">
+        <div class="rw-sample-tip">${prefix === 'rw'
+          ? 'Đọc bài mẫu để học cách triển khai ý, từ vựng và cấu trúc — rồi <b>tự viết lại bằng lời của em</b>, đừng chép.'
+          : 'So sánh bài của em với bài mẫu: cách triển khai ý, từ vựng và cấu trúc câu.'}</div>
         ${hl ? T2Highlight.legend(s.sections) : ''}
         ${s.sections.map(sec => `
           <div class="pw-sample-section">
@@ -1516,13 +1523,18 @@ async function _rwLoadSamples(attemptId) {
         ${renderBandExplanation(s.bandExplanation)}
       </div>`;
     slot.style.display = '';
-    if (hl) { try { T2Highlight.applyPref(document.getElementById('rw-sample-panel-' + n)); } catch (_) {} }
+    if (hl) { try { T2Highlight.applyPref(document.getElementById(`${prefix}-sample-panel-${n}`)); } catch (_) {} }
   });
 }
+function _rwLoadSamples(attemptId) {
+  if (!_rwState) return;
+  _loadAttemptSamples(attemptId, 'rw', _rwState.gradedTasks,
+    () => !!_rwState && String(_rwState.attemptId) === String(attemptId));
+}
 
-function toggleRewriteSample(n) {
-  const panel = document.getElementById('rw-sample-panel-' + n);
-  const btn = document.getElementById('rw-sample-btn-' + n);
+function toggleRewriteSample(n, prefix = 'rw') {
+  const panel = document.getElementById(`${prefix}-sample-panel-${n}`);
+  const btn = document.getElementById(`${prefix}-sample-btn-${n}`);
   if (!panel) return;
   const open = panel.style.display === 'none';
   panel.style.display = open ? '' : 'none';

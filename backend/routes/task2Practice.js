@@ -100,6 +100,8 @@ router.get('/drafts', auth, task2PracticeController.listDrafts);
 // ══════════════════════════════════════════════════════════════════════
 router.get('/lessons/progress', auth, task2PracticeController.listLessonProgress);
 router.get('/lesson/:topicId', auth, premiumOnly, task2PracticeController.getLessonWork);
+// "Bài mẫu từ Daniel" on the essay writer — the linked WritingTask2's model answer
+router.get('/sample/:topicId', auth, premiumOnly, task2PracticeController.getTopicSample);
 router.put('/lesson/:topicId', auth, premiumOnly, task2PracticeController.saveLessonWork);
 // Step ① (saved vocab + quiz best) — merge this device's progress, get all of it back.
 router.post('/vocab-progress/sync', auth, task2PracticeController.syncVocabProgress);

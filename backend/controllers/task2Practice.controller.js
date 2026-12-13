@@ -49,6 +49,16 @@ exports.getTopicQuestions = async (req, res) => {
   }
 };
 
+exports.getTopicSample = async (req, res) => {
+  try {
+    const r = await task2PracticeService.getTopicSample(req.params.topicId);
+    if (r.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy topic' });
+    res.json({ success: true, sample: r.sample });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
 exports.getVocabulary = async (req, res) => {
   try {
     const result = await task2PracticeService.getVocabulary(req.params.topicId);

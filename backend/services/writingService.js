@@ -498,25 +498,24 @@ async function getAttempt(attemptId, requestingUser) {
   return { status: 'ok', attempt };
 }
 
-// "Bài mẫu từ Daniel" in the rewrite modal: the model answer
-// (sampleSections + bandExplanation) of each graded task of this attempt,
-// so the student can study it before rewriting. Only once the essay is
-// graded (confirmed) — never while it can still be written/regraded.
+// "Bài mẫu từ Daniel" in the history "Xem" modal and the rewrite modal: the
+// model answer (sampleSections + bandExplanation) of each task of this
+// attempt. A submitted essay can't be changed, so any status is fine.
 // The task is found by task1Id/task2Id, falling back to the prompt text
 // (older/custom attempts without the id).
 async function getRewriteSamples(attemptId, requestingUser) {
   if (!isId(attemptId)) return { status: 'not_found' };
   const attempt = await WritingAttempt.findById(attemptId)
-    .select('userId gradingStatus grading task1Id task2Id task1Snapshot.prompt task2Snapshot.prompt').lean();
+    .select('userId task1Id task2Id task1Snapshot.prompt task2Snapshot.prompt').lean();
   if (!attempt) return { status: 'not_found' };
   const isOwner = String(attempt.userId) === String(requestingUser._id);
   const isAdmin = ['teacher', 'admin'].includes(requestingUser.role);
   if (!isOwner && !isAdmin) return { status: 'forbidden' };
-  if (attempt.gradingStatus !== 'confirmed') return { status: 'not_confirmed' };
-
-  const graded = gradedTasksOf(attempt);
+  // 2026-12-13: the history "Xem" modal shows the sample too — for every
+  // submitted essay, graded or not (only the timed exam itself hides it).
+  // Any task the attempt was set (id or prompt), not only graded ones.
   const pick = async (n) => {
-    if (!graded['t' + n]) return null;
+    if (!attempt['task' + n + 'Id'] && !((attempt['task' + n + 'Snapshot'] || {}).prompt || '').trim()) return null;
     const Model = n === 1 ? WritingTask1 : WritingTask2;
     const fields = 'sampleSections bandExplanation';
     let task = attempt['task' + n + 'Id'] ? await Model.findById(attempt['task' + n + 'Id']).select(fields).lean() : null;

@@ -1318,3 +1318,28 @@ mark.t2-fill.bad{background:#fee2e2;color:#991b1b;text-decoration:line-through}
 /* Writing boxes: the brand-red focus ring read as "wrong answer" */
 .t2-writing-area:focus,.t2-concl-ta:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
 [data-theme="dark"] .t2-writing-area:focus,[data-theme="dark"] .t2-concl-ta:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(129,140,248,.18)}
+
+/* "Bài mẫu từ Daniel" switch on the essay writer (same as Task 2 Luyện tập) */
+.t2c-sample-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:10px;border:1.5px solid #bbf7d0;border-radius:10px;background:#f0fdf4}
+.t2c-sample-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.t2c-sample-toggle input{display:none}
+.t2c-sample-slider{position:relative;width:36px;height:20px;background:#d1d5db;border-radius:10px;transition:background .2s;flex-shrink:0}
+.t2c-sample-slider::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.t2c-sample-toggle input:checked+.t2c-sample-slider{background:#16a34a}
+.t2c-sample-toggle input:checked+.t2c-sample-slider::after{transform:translateX(16px)}
+.t2c-sample-label{font-size:13px;font-weight:700;color:#15803d}
+.t2c-sample-hint{font-size:12px;color:#6b7280}
+.t2c-sample-panel{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.t2c-sample-sec{border:1.5px solid #bbf7d0;border-radius:10px;overflow:hidden}
+.t2c-sample-title{background:#dcfce7;padding:7px 14px;font-size:13px;font-weight:700;color:#15803d;border-bottom:1px solid #bbf7d0}
+.t2c-sample-body{background:#f0fdf4;padding:12px 14px;font-size:14px;line-height:1.8;color:#166534;white-space:pre-wrap}
+.t2c-sample-panel.t2hl-root .t2c-sample-body{background:#fffefa;color:#1f2937}
+.t2c-sample-why{border:1.5px solid #fde68a;border-radius:10px;background:#fffbeb;padding:10px 14px;font-size:13px;line-height:1.65;color:#78350f}
+.t2c-sample-why-head{font-weight:800;margin-bottom:6px}
+.t2c-sample-why-item{margin-top:6px;white-space:pre-wrap}
+[data-theme="dark"] .t2c-sample-bar{background:#052e16;border-color:#14532d}
+[data-theme="dark"] .t2c-sample-label{color:#86efac}
+[data-theme="dark"] .t2c-sample-sec{border-color:#14532d}
+[data-theme="dark"] .t2c-sample-title{background:#064e3b;color:#86efac;border-color:#14532d}
+[data-theme="dark"] .t2c-sample-body,[data-theme="dark"] .t2c-sample-panel.t2hl-root .t2c-sample-body{background:#0f172a;color:#e5e7eb}
+[data-theme="dark"] .t2c-sample-why{background:#1c1408;border-color:#713f12;color:#fde68a}

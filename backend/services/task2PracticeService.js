@@ -364,6 +364,33 @@ async function getTopicQuestions(topicId, level) {
   return { questions: safe, topicName: topic.topicName, topicEmoji: topic.topicEmoji, prompt: topic.prompt, promptVi: topic.promptVi || '', essayType: topic.essayType };
 }
 
+// "Bài mẫu từ Daniel" on the weekly essay writer (Compose), like Task 2
+// Luyện tập: the model answer of the topic's linked WritingTask2 (else the
+// bank task with the same prompt). null when the prompt has no sample yet.
+async function getTopicSample(topicId) {
+  if (!mongoose.isValidObjectId(topicId)) return { status: 'not_found' };
+  const topic = await Task2Topic.findById(topicId).select('prompt writingTask2Id').lean();
+  if (!topic) return { status: 'not_found' };
+  const fields = 'sampleSections bandExplanation';
+  const has = (w) => w && Array.isArray(w.sampleSections) && w.sampleSections.some(x => x && (x.content || '').trim());
+  let task = topic.writingTask2Id ? await WritingTask2.findById(topic.writingTask2Id).select(fields).lean() : null;
+  if (!has(task) && (topic.prompt || '').trim()) {
+    // Prompts only (Atlas transfer cap) — then load the one match
+    const key = normEssayPrompt(topic.prompt);
+    const all = await WritingTask2.find({ 'sampleSections.0': { $exists: true } }).select('_id prompt').lean();
+    const hit = all.find(w => normEssayPrompt(w.prompt) === key);
+    if (hit) task = await WritingTask2.findById(hit._id).select(fields).lean();
+  }
+  if (!has(task)) return { status: 'ok', sample: null };
+  return {
+    status: 'ok',
+    sample: {
+      sections: task.sampleSections.filter(x => x && (x.content || '').trim()),
+      bandExplanation: (task.bandExplanation || []).filter(x => x && (x.content || '').trim()),
+    },
+  };
+}
+
 async function getVocabulary(topicId) {
   if (!mongoose.isValidObjectId(topicId)) return null;
   const topic = await Task2Topic.findById(topicId).select('vocabularyList topicName').lean();
@@ -1013,7 +1040,7 @@ async function syncVocabProgress(userId, items) {
 }
 
 module.exports = {
-  listTemplates, listTypeGuides, listWeeks, listTopicsForWeek, getTopicQuestions, getVocabulary,
+  listTemplates, listTypeGuides, listWeeks, listTopicsForWeek, getTopicQuestions, getVocabulary, getTopicSample,
   ensureTopicEssayLinks, linkAllTopicEssays,
   checkAnswer, getExam, submitExam, saveAttempt, getHistory, getAttemptDetail, getProgress, getWrongQuestions,
   getTopicPracticeStats, saveDraft, getDraft, deleteDraft, listDrafts,

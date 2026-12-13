@@ -66,7 +66,7 @@ const WRITING_PRACTICE_CSS = ['writing-practice', 'writing-practice-page', 'play
 const TASK1_CSS = ['writing-practice', 'task1-practice', 'playful', 'pf-pages'];
 const SPEAKING_PART2_CSS = ['writing-practice', 'task2-practice', 'playful', 'pf-pages', 'speaking-part2'];
 const TASK2_TEMPLATE_CSS = ['writing-practice', 'task2-highlight', 'task2-generic-tpl', 'task2-template', 'playful'];
-const TASK2_PRACTICE_CSS = ['writing-practice', 'task2-practice', 'task2-generic-tpl', 'playful', 'pf-pages'];
+const TASK2_PRACTICE_CSS = ['writing-practice', 'task2-practice', 'task2-generic-tpl', 'task2-highlight', 'playful', 'pf-pages'];
 const AFFILIATE_CSS = ['pf-pages'];
 // mock-test.html's sheets in its order (dashboard.css is global; playful again after entrance-test, or .et-hero centres the banner)
 const MOCK_TEST_CSS = ['entrance-test', 'playful', 'pf-pages'];
@@ -143,8 +143,8 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="task1-practice" element={<PageCss names={TASK1_CSS} js={['shared/t1-chart', ...REVIEW_JS]}><VocabGate what="Task 1 Grammar"><Task1Grammar /></VocabGate></PageCss>} />
       <Route path="speaking-part2" element={<PageCss names={SPEAKING_PART2_CSS}><VocabGate what="Part 2 · 7 câu chuyện"><SpeakingPart2 /></VocabGate></PageCss>} />
       <Route path="task2-template" element={<PageCss names={TASK2_TEMPLATE_CSS} js={T2_TPL_JS}><VocabGate what="Task 2 Templates"><Task2Template /></VocabGate></PageCss>} />
-      <Route path="task2-practice" element={<PageCss names={TASK2_PRACTICE_CSS} js={['shared/task2-generic-tpl', ...REVIEW_JS]}><VocabGate what="Task 2 Luyện đề tuần"><Task2Practice /></VocabGate></PageCss>} />
-      <Route path="task2-practice/:topicId" element={<PageCss names={TASK2_PRACTICE_CSS} js={['shared/task2-generic-tpl', ...REVIEW_JS]}><VocabGate what="Task 2 Luyện đề tuần"><Task2Practice /></VocabGate></PageCss>} />
+      <Route path="task2-practice" element={<PageCss names={TASK2_PRACTICE_CSS} js={[...T2_TPL_JS, ...REVIEW_JS]}><VocabGate what="Task 2 Luyện đề tuần"><Task2Practice /></VocabGate></PageCss>} />
+      <Route path="task2-practice/:topicId" element={<PageCss names={TASK2_PRACTICE_CSS} js={[...T2_TPL_JS, ...REVIEW_JS]}><VocabGate what="Task 2 Luyện đề tuần"><Task2Practice /></VocabGate></PageCss>} />
       <Route path="affiliate" element={<PageCss names={AFFILIATE_CSS}><Affiliate /></PageCss>} />
       <Route path="vocab-battle" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />
       <Route path="vocab-battle/:id" element={<PageCss names={VOCAB_BATTLE_CSS}><VocabBattle /></PageCss>} />

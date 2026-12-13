@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { apiFetch } from '../../utils/api';
 import {
   isStaff, LESSON_MIN_WORDS, LESSON_SECTIONS, SECTION_GROUPS, SENT_GROUPS, sentenceParts, sentGroupType, sentSection,
   sectionsFilled, sectionsWords, templateFor, tplSection, wc,
@@ -168,8 +169,38 @@ function RefTemplate({ c }) {
   );
 }
 
+const escHtml = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+// "Bài mẫu từ Daniel" — same switch as Task 2 Luyện tập (writing page): on,
+// the model answer of the linked bank task (GET /task2/sample/:topicId,
+// colour-coded via js/shared/task2-highlight.js) takes the essay's place;
+// off, back to writing. No sample for the prompt → no switch.
+function useTopicSample(topicId) {
+  const [got, setGot] = useState({ for: null, sample: null });
+  useEffect(() => {
+    let alive = true;
+    apiFetch(`/task2/sample/${topicId}`).then((d) => { if (alive) setGot({ for: topicId, sample: d.sample || null }); }).catch(() => {});
+    return () => { alive = false; };
+  }, [topicId]);
+  return got.for === topicId ? got.sample : null;
+}
+function SamplePanel({ sample }) {
+  const T2H = window.T2Highlight;
+  const sections = sample.sections || [];
+  const hl = !!(T2H && T2H.hasAny(sections));
+  const html = (hl ? T2H.legend(sections) : '')
+    + sections.map((x) => `<div class="t2c-sample-sec"><div class="t2c-sample-title">${escHtml(x.title)}</div><div class="t2c-sample-body">${hl ? T2H.html(x.content, x.highlights) : escHtml(x.content)}</div></div>`).join('')
+    + ((sample.bandExplanation || []).length
+      ? `<div class="t2c-sample-why"><div class="t2c-sample-why-head"><i class="fas fa-award"></i> Vì sao bài mẫu đạt Band 7.5+?</div>${sample.bandExplanation.map((n) => `<div class="t2c-sample-why-item"><b>${escHtml(n.title)}</b><div>${escHtml(n.content)}</div></div>`).join('')}</div>`
+      : '');
+  // The legend's own on/off switch toggles t2hl-off; start from the saved choice
+  return <div className={`t2c-sample-panel${hl ? ' t2hl-root' + (T2H.isOff() ? ' t2hl-off' : '') : ''}`} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 export function Compose({ c }) {
   const t = c.t;
+  const sample = useTopicSample(t._id);
+  const [sampleOn, setSampleOn] = useState(false);
   const L = c.lesson;
   const C = c.compose;
   const total = sectionsWords(L.sections);
@@ -212,8 +243,21 @@ export function Compose({ c }) {
           {C.phase === 'home'
             ? <div className="t2c-tip is-home"><b>🏠 Ở nhà (trước buổi học):</b> viết <b>Mở bài</b> — paraphrase đề + nêu hướng triển khai / quan điểm. Dùng câu đã dịch ở cột trái làm điểm tựa — {isStaff() ? <>bấm <b>＋</b> để chèn vào chỗ con trỏ rồi sửa cho liền mạch</> : <><b>tự gõ lại</b> từng câu (không dán) để nhớ lâu hơn, rồi sửa cho liền mạch</>}.</div>
             : <div className="t2c-tip"><b>🏫 Trên lớp:</b> viết <b>Thân bài 1</b>, <b>Thân bài 2</b> + <b>Kết bài</b> theo hướng dẫn của giáo viên và template Band 6+ / 7+ (tab <b>Template</b>). Dùng ý tưởng và câu đã dịch, nhưng <b>viết bằng lời của bạn</b>. Nộp đủ 4 phần ≥ {LESSON_MIN_WORDS} từ mới tính hoàn thành bài tập.</div>}
+          {sample && (
+            <div className="t2c-sample-bar">
+              <label className="t2c-sample-toggle" title="Xem bài mẫu từ Daniel">
+                <input type="checkbox" checked={sampleOn} onChange={(e) => setSampleOn(e.target.checked)} />
+                <span className="t2c-sample-slider" />
+                <span className="t2c-sample-label">Bài mẫu từ Daniel</span>
+              </label>
+              {sampleOn && <span className="t2c-sample-hint">↩ Tắt để tiếp tục viết</span>}
+            </div>
+          )}
+          {sample && sampleOn && <SamplePanel sample={sample} />}
+          <div style={sample && sampleOn ? { display: 'none' } : undefined}>
           {LESSON_SECTIONS.map((s) => <Section key={s.key} s={s} c={c} />)}
-          <div className="t2c-foot">
+          </div>
+          <div className="t2c-foot" style={sample && sampleOn ? { display: 'none' } : undefined}>
             <span className="t2c-foot-note">Bài tự lưu khi bạn gõ. Đủ 4 phần ({filled}/4) và ≥ {LESSON_MIN_WORDS} từ thì nộp để AI chấm.</span>
             {t.writingTask2Id && <BusyButton className="t2-primary is-write" onClick={c.submitEssay} disabled={filled < LESSON_SECTIONS.length} title={filled < LESSON_SECTIONS.length ? 'Viết đủ 4 phần trước' : undefined}><i className="fas fa-paper-plane" /> Nộp bài chấm AI</BusyButton>}
           </div>

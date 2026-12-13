@@ -423,7 +423,7 @@ describe('GET /api/writing/attempt/:id/samples — "Bài mẫu từ Daniel" in t
   const WritingTask2 = require('../../models/WritingTask2');
   const sample = (t) => [{ title: 'Introduction', content: t + ' intro.' }, { title: 'Body 1', content: '' }];
 
-  test('returns each graded task\'s model answer (by id, else by prompt) only to the owner once confirmed', async () => {
+  test('returns each task\'s model answer (by id, else by prompt) to the owner, graded or not', async () => {
     const student = await createStudent();
     const token = signTokenFor(student);
     const t1 = await createWritingTask1();
@@ -451,8 +451,11 @@ describe('GET /api/writing/attempt/:id/samples — "Bài mẫu từ Daniel" in t
     expect(forbidden.status).toBe(403);
 
     const pending = await createWritingAttempt({ userId: student._id, extra: { gradingStatus: 'pending', task1Id: t1._id } });
+    // History shows the sample for every submitted essay, not only graded ones
     const notYet = await request(app).get(`/api/writing/attempt/${pending._id}/samples`).set('Authorization', `Bearer ${token}`);
-    expect(notYet.status).toBe(409);
+    expect(notYet.status).toBe(200);
+    expect(notYet.body.samples.task1.sections[0].content).toBe('T1 intro.');
+    expect(notYet.body.samples.task2).toBeNull();
   });
 
   test('a graded task with no model answer comes back null', async () => {

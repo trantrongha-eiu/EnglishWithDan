@@ -640,3 +640,31 @@ describe('POST /api/task2/vocab-progress/sync (step ① across devices)', () => 
     expect(rb.body.progress).toEqual([]);
   });
 });
+
+describe('GET /api/task2/sample/:topicId — "Bài mẫu từ Daniel" on the essay writer', () => {
+  const WritingTask2 = require('../../models/WritingTask2');
+  const { createWritingTask2 } = require('../factories/contentFactory');
+  const secs = [{ title: 'Introduction', content: 'Model intro.' }, { title: 'Body 1', content: '  ' }];
+
+  test('linked task → its sample; unlinked → matched by prompt; none → null', async () => {
+    const token = signTokenFor(await createPremiumStudent());
+    const w = await createWritingTask2({ prompt: 'Linked prompt here.' });
+    await WritingTask2.updateOne({ _id: w._id }, { sampleSections: secs, bandExplanation: [{ title: 'TR', content: 'why' }] });
+    const linked = await createTask2Topic({ prompt: 'Linked prompt here.', extra: { writingTask2Id: w._id } });
+    let res = await request(app).get(`/api/task2/sample/${linked._id}`).set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.sample.sections).toEqual([{ title: 'Introduction', content: 'Model intro.' }]);
+    expect(res.body.sample.bandExplanation).toEqual([{ title: 'TR', content: 'why' }]);
+
+    const byPrompt = await createTask2Topic({ prompt: 'linked  prompt here' });
+    res = await request(app).get(`/api/task2/sample/${byPrompt._id}`).set('Authorization', `Bearer ${token}`);
+    expect(res.body.sample.sections[0].content).toBe('Model intro.');
+
+    const none = await createTask2Topic({ prompt: 'No sample for this one.' });
+    res = await request(app).get(`/api/task2/sample/${none._id}`).set('Authorization', `Bearer ${token}`);
+    expect(res.body.sample).toBeNull();
+
+    res = await request(app).get('/api/task2/sample/nope').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(404);
+  });
+});
