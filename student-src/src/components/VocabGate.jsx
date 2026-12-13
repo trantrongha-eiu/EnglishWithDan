@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
 import { hasPremiumAccess } from '../utils/plan';
 import { isRoadmapReady, setRoadmapReady } from '../utils/roadmap';
-import { dailyApi, whenText } from '../utils/vocabDaily';
+import { dailyApi, whenText, hhmm } from '../utils/vocabDaily';
+import { siteConfirm, siteToast } from '../utils/shell';
 import { IS_ENTRANCE_EMBED } from '../utils/entranceEmbed';
 
 // 📅 Học từ vựng bắt buộc — front half of the lock on Reading / Listening /
@@ -11,6 +12,8 @@ import { IS_ENTRANCE_EMBED } from '../utils/entranceEmbed';
 // APIs with code VOCAB_DAILY_REQUIRED: middleware/requireDailyVocab.js).
 // While today's vocab session is owed, the page is replaced by a card that
 // sends the student to /vocab-daily. A failed check never locks anyone out.
+// Once a day the card offers "Bỏ qua phiên này": the pages open for 3 h
+// (POST /vocabbook/daily/skip), the session stays owed.
 // Test đầu vào's Reading/Listening frame is never locked (nor checked).
 //
 // 🗺️ Lộ trình bắt buộc (2026-12-12) — before either of those, a student
@@ -75,6 +78,25 @@ function Gate({ children, what, roadmap }) {
   if (!rmOk) return <RoadmapLock what={what} />;
   if (!gate.locked || peek) return children;
   const n = (gate.completed || 0) + 1;
+  const hours = gate.skipHours || 3;
+  const doSkip = () => siteConfirm(
+    '⏭️ Bỏ qua phiên từ vựng?',
+    `Mỗi ngày bạn chỉ được bỏ qua 1 lần. Các bài sẽ mở trong ${hours} giờ — sau đó khóa lại nếu bạn vẫn chưa học phiên ${n}.`,
+    `Bỏ qua ${hours} giờ`,
+    async () => {
+      try {
+        const r = await dailyApi.skip();
+        siteToast(`Đã bỏ qua — các bài mở tới ${hhmm(r.until)}. Nhớ quay lại học phiên ${n} nhé!`, 'success', 6000);
+        setGate({ locked: false });
+      } catch (e) {
+        const code = e.body?.code;
+        // the session got done meanwhile (another tab): nothing is locked any more
+        if (code === 'not_locked') { setGate({ locked: false }); return; }
+        siteToast(e.message || 'Chưa bỏ qua được', 'error', 6000);
+        if (code === 'skip_used') setGate(g => ({ ...g, canSkip: false, skipUsedToday: true }));
+      }
+    },
+  );
   return (
     <div className="vgate">
       <section className="vgate-card">
@@ -87,6 +109,10 @@ function Gate({ children, what, roadmap }) {
         </p>
         <p className="vgate-muted">Hôm nay: {gate.completed}/{gate.need} phiên{gate.nextSessionAt ? ` · phiên kế tiếp ${whenText(gate.nextSessionAt)}` : ''}</p>
         <Link className="btn btn-primary vgate-go" to="/vocab-daily?go=1"><i className="fas fa-play" /> Học từ vựng ngay</Link>
+        {gate.canSkip && (
+          <div><button type="button" className="vgate-peek vgate-skip" onClick={doSkip}>⏭️ Bỏ qua phiên này ({hours} giờ · 1 lần/ngày)</button></div>
+        )}
+        {!gate.canSkip && gate.skipUsedToday && <p className="vgate-muted">Hôm nay bạn đã dùng lượt bỏ qua.</p>}
         <div><button type="button" className="vgate-peek" onClick={() => setPeek(true)}>Chỉ xem lại bài đã làm</button></div>
       </section>
     </div>

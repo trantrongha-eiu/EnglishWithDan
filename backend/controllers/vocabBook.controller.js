@@ -323,6 +323,8 @@ const DAILY_ERRORS = {
   test_first:   [409, 'Làm xong bài kiểm tra từ mới trước, rồi mới làm lại các câu sai'],
   bad_choice:   [400, 'Câu trả lời không hợp lệ'],
   no_book:      [404, 'Không tìm thấy sổ từ vựng'],
+  not_locked:   [409, 'Hiện không có phiên từ vựng nào đang khóa bài — không cần bỏ qua'],
+  skip_used:    [409, 'Hôm nay bạn đã dùng lượt bỏ qua rồi — học phiên từ vựng để mở lại các bài nhé'],
 };
 const dailyError = (res, status) => {
   const [code, message] = DAILY_ERRORS[status] || [400, 'Không thực hiện được'];
@@ -332,7 +334,19 @@ const dailyError = (res, status) => {
 // GET /daily/gate — light check for the page guards / nav lock icons
 exports.dailyGate = guard(async (req, res) => {
   const gate = await vocabDailyService.gateFor(req.user);
-  res.json({ success: true, locked: !!gate.locked, required: !!gate.required, completed: gate.completed || 0, need: gate.need || 0, nextSessionAt: gate.nextSessionAt || null, book: gate.key || null });
+  res.json({
+    success: true, locked: !!gate.locked, required: !!gate.required, completed: gate.completed || 0, need: gate.need || 0,
+    nextSessionAt: gate.nextSessionAt || null, book: gate.key || null,
+    skippedUntil: gate.skippedUntil || null, canSkip: !!(gate.locked && gate.canSkip), skipUsedToday: !!gate.skipUsedToday, skipHours: vocabDailyService.SKIP_MS / 3600e3,
+  });
+});
+
+// POST /daily/skip — "Bỏ qua phiên này": once per VN day, opens the locked
+// pages for 3 h (the session stays owed)
+exports.dailySkip = guard(async (req, res) => {
+  const r = await vocabDailyService.skip(req.user);
+  if (r.status === 'ok' || r.status === 'skipping') return res.json({ success: true, until: r.until, hours: vocabDailyService.SKIP_MS / 3600e3 });
+  return dailyError(res, r.status);
 });
 
 exports.dailyStatus = guard(async (req, res) => {

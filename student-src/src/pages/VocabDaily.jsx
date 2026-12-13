@@ -5,8 +5,8 @@ import LevelStack from '../components/LevelStack';
 import MemeImg from '../components/MemeImg';
 import { playSound, prefetchAudio, speakWord } from '../utils/vocab';
 import SlowSpeechButton from '../components/SlowSpeechButton';
-import { resultImage, siteToast, spawnConfetti, useLeaveWarning, showBadges } from '../utils/shell';
-import { LEVELS, STEPS, dailyApi, levelName, whenText } from '../utils/vocabDaily';
+import { resultImage, siteConfirm, siteToast, spawnConfetti, useLeaveWarning, showBadges } from '../utils/shell';
+import { LEVELS, STEPS, dailyApi, hhmm, levelName, whenText } from '../utils/vocabDaily';
 
 // 📅 Học từ vựng bắt buộc — /app/vocab-daily (backend services/vocabDailyService.js).
 // Home: today's 2 sessions on the book the student's class assigned (or, with
@@ -57,6 +57,29 @@ export default function VocabDaily() {
     }
   }, [setParams]);
 
+  // "Bỏ qua phiên này": 1 lần / ngày, mở các bài trong 3 giờ (phiên vẫn còn nợ)
+  const skip = useCallback(() => {
+    const n = (status?.today?.completed || 0) + 1;
+    const hours = status?.today?.skipHours || 3;
+    siteConfirm(
+      '⏭️ Bỏ qua phiên từ vựng?',
+      `Mỗi ngày bạn chỉ được bỏ qua 1 lần. Reading, Listening, Writing, Speaking và Mock Test sẽ mở trong ${hours} giờ — sau đó khóa lại nếu bạn vẫn chưa học phiên ${n}.`,
+      `Bỏ qua ${hours} giờ`,
+      async () => {
+        setBusy(true);
+        try {
+          const r = await dailyApi.skip();
+          siteToast(`Đã bỏ qua — các bài mở tới ${hhmm(r.until)}.`, 'success', 6000);
+        } catch (e) {
+          siteToast(e.message || 'Chưa bỏ qua được', 'error', 6000);
+        } finally {
+          setBusy(false);
+          load();
+        }
+      },
+    );
+  }, [status, load]);
+
   // ?s=<id> reopens a session after a reload; ?go=1 starts today's at once
   const sid = params.get('s');
   const go = params.get('go');
@@ -66,7 +89,8 @@ export default function VocabDaily() {
     opened.current = true;
     if (sid) {
       dailyApi.session(sid).then(r => { if (r.session?.status === 'active') setSession(r.session); }).catch(() => {});
-    } else if (go && (status.today.available || status.active.length)) {
+    } else if (go && !status.today.canSkip && (status.today.available || status.active.length)) {
+      // (with today's skip still unused the home shows both choices instead)
       dailyApi.start({ book: params.get('book') || undefined }).then((r) => {
         if (!r.session) return;
         setSession(r.session);
@@ -95,12 +119,12 @@ export default function VocabDaily() {
   // keyed: "Bắt đầu phiên N+1" on the done screen swaps in a new session
   if (session) return <SessionRunner key={session._id} initial={session} onExit={exit} onStartNext={() => start(session.levelKey)} busy={busy} />;
   // ?book=<key> (from a book page's "Vào phiên học"): that book comes first
-  return <DailyHome status={status} busy={busy} notice={notice} onStart={start} focusKey={params.get('book')} />;
+  return <DailyHome status={status} busy={busy} notice={notice} onStart={start} onSkip={skip} focusKey={params.get('book')} />;
 }
 
 /* ───────────────────────── Home ───────────────────────── */
 
-function DailyHome({ status, busy, notice, onStart, focusKey }) {
+function DailyHome({ status, busy, notice, onStart, onSkip, focusKey }) {
   const { assigned, today, books, history, settings, carryCount, active } = status;
   const mine = books.find(b => b.key === assigned.key) || {};
   const others = books.filter(b => b.key !== assigned.key);
@@ -174,6 +198,9 @@ function DailyHome({ status, busy, notice, onStart, focusKey }) {
         {today.locked && (
           <div className="vd-lock"><i className="fas fa-lock" /> Reading, Listening, Writing, Speaking và Mock Test đang khóa — học xong phiên này sẽ tự mở.</div>
         )}
+        {today.skippedUntil && (
+          <div className="vd-lock is-soft"><i className="fas fa-forward" /> Bạn đã bỏ qua phiên {today.completed + 1} — các bài mở tới <b>{hhmm(today.skippedUntil)}</b>, sau đó khóa lại nếu bạn vẫn chưa học xong.</div>
+        )}
         {today.required && !today.locked && !done && today.nextSessionAt && (
           <div className="vd-lock is-soft"><i className="fas fa-unlock" /> Các bài khác đang mở. Phiên {today.completed + 1} sẽ khóa lại các bài lúc {whenText(today.nextSessionAt)} cho tới khi bạn học xong.</div>
         )}
@@ -181,7 +208,15 @@ function DailyHome({ status, busy, notice, onStart, focusKey }) {
           <div className="vd-lock is-soft"><i className="fas fa-book-open" /> Không bắt buộc: bạn chưa ở lớp nào được giao sổ từ vựng. Bạn vẫn tự học được bất cứ lúc nào, các bài khác không bị khóa.</div>
         )}
         {notice?.status === 'wait' && <div className="vd-note">Phiên tiếp theo mở lúc {whenText(notice.nextSessionAt)}.</div>}
-        <div className="vd-actions">{action}</div>
+        <div className="vd-actions">
+          {action}
+          {today.locked && today.canSkip && !activeMine && (
+            <button type="button" className="btn btn-ghost vd-skip" disabled={busy} onClick={onSkip}>
+              <i className="fas fa-forward" /> Bỏ qua phiên này ({today.skipHours || 3} giờ · 1 lần/ngày)
+            </button>
+          )}
+        </div>
+        {today.locked && !today.canSkip && today.skipUsedToday && <div className="vd-note">Hôm nay bạn đã dùng lượt bỏ qua.</div>}
         <div className="vd-rules">
           Mỗi ngày <b>{settings.sessionsPerDay} phiên</b> mở theo giờ cố định: {(settings.sessionTimes || []).map((t, i) => <span key={i}>{i ? ', ' : ''}phiên {i + 1} lúc <b>{t}</b></span>)}. Mỗi phiên: ① ôn lại từ sai của phiên trước + từ đến “giờ vàng” → ② học <b>{settings.newPerSession} từ mới</b> → ③ kiểm tra → ④ làm lại câu sai đến khi đúng.
         </div>

@@ -117,7 +117,10 @@ router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req, res) => 
     return {
       _id: u._id, name: [u.firstName, u.lastName].filter(Boolean).join(' ').trim() || u.username || u.email, targetBand: u.targetBand || null,
       book: { key: state.key, name: levelBookDef(state.key)?.name || state.key, fromClass: state.fromClass, className: state.className },
-      today: { completed: state.completed, need: state.need, locked: state.locked, required: state.required, nextSessionAt: state.nextSessionAt },
+      today: {
+        completed: state.completed, need: state.need, locked: state.locked, required: state.required, nextSessionAt: state.nextSessionAt,
+        skippedUntil: state.skippedUntil, skipUsedToday: state.skipUsedToday,
+      },
       stats,
       last: last && {
         studyDate: last.studyDate, status: last.status, sessionNumber: last.sessionNumber, counted: last.counted,

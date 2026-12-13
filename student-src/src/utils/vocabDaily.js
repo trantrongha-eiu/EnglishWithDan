@@ -22,6 +22,8 @@ export const STEPS = [
 export const dailyApi = {
   gate: () => apiFetch('/vocabbook/daily/gate'),
   status: () => apiFetch('/vocabbook/daily/status'),
+  // "Bỏ qua phiên này": 1 lần / ngày, mở các bài khóa trong 3 giờ
+  skip: () => apiFetch('/vocabbook/daily/skip', { method: 'POST', body: '{}' }),
   start: (body = {}) => apiFetch('/vocabbook/daily/start', { method: 'POST', body: JSON.stringify(body) }),
   session: (id) => apiFetch(`/vocabbook/daily/session/${id}`),
   seen: (id, wordIds) => apiFetch(`/vocabbook/daily/session/${id}/seen`, { method: 'POST', body: JSON.stringify({ wordIds }) }),

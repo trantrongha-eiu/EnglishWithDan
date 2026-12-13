@@ -192,6 +192,26 @@ test('/admin/vocab-daily: the class picker sets the book; the student row follow
   expect(errors).toEqual([]);
 });
 
+test('"Bỏ qua phiên này" on the lock card: pages open for 3 h, once a day', async ({ page }) => {
+  const errors = await wire(page, classStudent);
+  await page.goto(`${BASE}/app/reading`);
+  const card = page.locator('.vgate-card');
+  await expect(card).toContainText('Học từ vựng trước đã nhé!');
+  await shot(page, 'vd-gate-skip');
+  await card.locator('.vgate-skip').click();
+  await page.getByRole('button', { name: 'Bỏ qua 3 giờ' }).click();
+  await expect(card).toHaveCount(0);
+  await page.goto(`${BASE}/app/vocab-daily`);
+  await expect(page.locator('.vd-hero')).toContainText('Bạn đã bỏ qua phiên 1');
+  await expect(page.locator('.vd-skip')).toHaveCount(0);
+  await shot(page, 'vd-skipped');
+  const skip = await page.evaluate(async ([api, t]) => (await fetch(`${api}/api/vocabbook/daily/skip`, { method: 'POST', headers: { Authorization: `Bearer ${t}` } })).status,
+    [PROD_API, users.signTokenFor(classStudent)]);
+  await model('VocabDailySkip').deleteMany({}); // later tests expect the lock
+  expect(skip).toBe(200); // still skipping: harmless
+  expect(errors).toEqual([]);
+});
+
 test('archiving the class lifts the requirement', async ({ page }) => {
   const errors = await wire(page, admin);
   const cls = await ClassGroup().findOne({ name: 'Lớp E2E từ vựng' }).lean();

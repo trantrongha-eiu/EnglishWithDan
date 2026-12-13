@@ -176,6 +176,8 @@ function ClassBoard() {
                       {Math.min(s.today.completed, s.today.need)}/{s.today.need}
                     </b>
                     {s.today.locked && <span title="Đang bị khóa các bài khác"> 🔒</span>}
+                    {s.today.skippedUntil && <span title={`Học viên bấm "Bỏ qua phiên này" — các bài mở tới ${new Date(s.today.skippedUntil).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`}> ⏭️</span>}
+                    {s.today.skipUsedToday && !s.today.skippedUntil && <div style={{ fontSize: 11.5, color: 'var(--text3)' }}>đã dùng lượt bỏ qua</div>}
                   </td>
                   <td><LevelBar stats={s.stats} /></td>
                   <td style={{ fontSize: 12.5 }}>

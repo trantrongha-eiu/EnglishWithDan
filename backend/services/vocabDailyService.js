@@ -23,12 +23,14 @@
 // Reading / Listening / Writing / Speaking / Mock Test refuse to START new
 // work while a session is owed: from 04:00 until session 1 is done, and from
 // 12:30 until session 2 is done (a student who starts late owes both). Anything already under way (a running
-// mock test, submitting an answer) is never blocked.
+// mock test, submitting an answer) is never blocked. Once per VN day the
+// student may "Bỏ qua phiên này": the lock lifts for 3 h (skip()).
 
 const mongoose = require('mongoose');
 const VocabBook = require('../models/VocabBook');
 const VocabDailySession = require('../models/VocabDailySession');
 const VocabDailySettings = require('../models/VocabDailySettings');
+const VocabDailySkip = require('../models/VocabDailySkip');
 const ClassEnrollment = require('../models/ClassEnrollment');
 const ClassGroup = require('../models/ClassGroup');
 const MockTestAttempt = require('../models/MockTestAttempt');
@@ -46,6 +48,10 @@ const NO_WORK_SESSION = 20;    // book finished & nothing due: quick review size
 // A session started late in the evening can still be finished after midnight
 // (it counts for the day it was started); only older ones expire.
 const SESSION_GRACE_MS = 4 * HOUR;
+// "Bỏ qua phiên này" (user 2026-12-13): once per VN day a locked student may
+// skip the owed session; everything stays open for SKIP_MS, then the lock
+// comes back if a session is still owed. The session is NOT marked done.
+const SKIP_MS = 3 * HOUR;
 
 const vnDate = (t = Date.now()) => new Date(t + VN_OFFSET).toISOString().slice(0, 10);
 const vnDayStart = (t = Date.now()) => Math.floor((t + VN_OFFSET) / 864e5) * 864e5 - VN_OFFSET;
@@ -119,6 +125,12 @@ async function dailyState(user, settings, now = Date.now()) {
     userId: user._id, levelKey: key, studyDate, counted: true, status: 'completed',
   }).select('sessionNumber completedAt').sort({ sessionNumber: 1 }).lean();
   const required = user.role === 'student' && settings.gateEnabled && assigned.fromClass;
+  // today's skip, or one from late yesterday still running past midnight
+  const skips = required ? await VocabDailySkip.find({
+    userId: user._id, $or: [{ studyDate }, { until: { $gt: new Date(now) } }],
+  }).select('studyDate until').lean() : [];
+  const skipUsedToday = skips.some((k) => k.studyDate === studyDate);
+  const skipUntil = skips.map((k) => new Date(k.until).getTime()).filter((t) => t > now).sort((a, b) => b - a)[0] || null;
   const completed = done.length;
   const need = settings.sessionsPerDay;
   let available = true;
@@ -134,7 +146,11 @@ async function dailyState(user, settings, now = Date.now()) {
   return {
     key, studyDate, required, completed, need, available, nextSessionAt,
     fromClass: assigned.fromClass, className: assigned.className || null, classId: assigned.classId || null,
-    locked: required && owed,
+    locked: required && owed && !skipUntil,
+    // skippedUntil: a skip is running (pages open until then);
+    // canSkip: the lock is on and today's one skip is still unused
+    skippedUntil: required && owed && skipUntil ? new Date(skipUntil) : null,
+    skipUsedToday, canSkip: required && owed && !skipUntil && !skipUsedToday,
     sessions: done.map((d) => ({ sessionNumber: d.sessionNumber, completedAt: d.completedAt })),
   };
 }
@@ -142,18 +158,38 @@ async function dailyState(user, settings, now = Date.now()) {
 // The lock as the gated APIs and the pages' guards see it. A mock test
 // already under way is never interrupted (its steps open Reading/Listening/
 // Writing/Speaking pages one after another).
-async function gateFor(user) {
+async function gateFor(user, now = Date.now()) {
   if (!user || isStaff(user) || user.role !== 'student') return { locked: false };
   // the session itself needs full access (Premium / trial): a lock the
   // student could never open would only shut them out of everything
   if (!hasFullAccess(user)) return { locked: false };
   const settings = await getSettings();
   if (!settings.gateEnabled) return { locked: false };
-  const state = await dailyState(user, settings);
+  const state = await dailyState(user, settings, now);
   if (state.locked && await MockTestAttempt.exists({ userId: user._id, status: 'in-progress', progress: { $ne: 'done' } })) {
     return { ...state, locked: false, inMockTest: true };
   }
   return state;
+}
+
+// "Bỏ qua phiên này": once per VN day, only while the lock is actually on.
+// Opens every gated page for SKIP_MS; the owed session stays owed (it can
+// still be done any time, and locks again when the skip runs out).
+async function skip(user, now = Date.now()) {
+  const gate = await gateFor(user, now);
+  if (!gate.locked) return { status: gate.skippedUntil ? 'skipping' : 'not_locked', until: gate.skippedUntil || null };
+  if (gate.skipUsedToday) return { status: 'skip_used' };
+  const until = new Date(now + SKIP_MS);
+  try {
+    await VocabDailySkip.create({
+      userId: user._id, studyDate: gate.studyDate, levelKey: gate.key,
+      sessionNumber: gate.completed + 1, skippedAt: new Date(now), until,
+    });
+  } catch (err) {
+    if (err && err.code === 11000) return { status: 'skip_used' }; // double click / two tabs
+    throw err;
+  }
+  return { status: 'ok', until, hours: SKIP_MS / HOUR };
 }
 
 // ── Golden time numbers for one level book ──
@@ -744,6 +780,7 @@ async function status(user, now = Date.now()) {
     assigned: { key: state.key, ...(levelBookDef(state.key) || {}), targetBand: user.targetBand || null, fromClass: state.fromClass, className: state.className },
     today: {
       studyDate: state.studyDate, required: state.required, locked: state.locked,
+      skippedUntil: state.skippedUntil, skipUsedToday: state.skipUsedToday, canSkip: state.canSkip, skipHours: SKIP_MS / HOUR,
       completed: state.completed, need: state.need, available: state.available,
       nextSessionAt: state.nextSessionAt, sessions: state.sessions,
     },
@@ -786,6 +823,6 @@ async function wordHistory(user, bookId, wordId) {
 }
 
 module.exports = {
-  getSettings, isInActiveClass, dailyState, gateFor, bookStats, carryOf, start, getSession, markSeen, answer, status,
+  getSettings, isInActiveClass, dailyState, gateFor, skip, SKIP_MS, bookStats, carryOf, start, getSession, markSeen, answer, status,
   wordHistory, vnDate, normType, typable, assignedFor, classRequirement, cleanTimes, sessionOpensAt,
 };

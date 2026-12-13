@@ -54,6 +54,7 @@ router.get('/daily-goal', auth, vocabBookController.getDailyGoal);
 router.get('/daily/gate', auth, vocabBookController.dailyGate);
 router.get('/daily/status', auth, vocabBookController.dailyStatus);
 router.post('/daily/start', auth, vocabBookController.dailyStart);
+router.post('/daily/skip', auth, vocabBookController.dailySkip);
 router.get('/daily/session/:id', auth, vocabBookController.dailySession);
 router.post('/daily/session/:id/seen', auth, vocabBookController.dailySeen);
 router.post('/daily/session/:id/answer', auth, vocabBookController.dailyAnswer);
