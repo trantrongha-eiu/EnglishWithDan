@@ -7,7 +7,7 @@ const app = require('../../app');
 const { createStudent, createTeacher, createAdmin, signTokenFor } = require('../factories/userFactory');
 const { createClassGroup, enrollStudent } = require('../factories/classFactory');
 const User = require('../../models/User');
-const AdvSentenceAttempt = require('../../models/AdvSentenceAttempt');
+const GapFillAttempt = require('../../models/GapFillAttempt');
 const DifficultWord = require('../../models/DifficultWord');
 const ParaphraseProgress = require('../../models/ParaphraseProgress');
 const TuitionFee = require('../../models/TuitionFee');
@@ -66,25 +66,25 @@ describe('self-lockout guards', () => {
   });
 });
 
-describe('GET /api/admin/recent-attempts — skill filter, noTotal, adv-sentence', () => {
+describe('GET /api/admin/recent-attempts — skill filter, noTotal', () => {
   test('rejects a malformed userId with 400 (was a 500)', async () => {
     const t = await createTeacher();
     const res = await request(app).get('/api/admin/recent-attempts?userId=not-an-id').set(as(t));
     expect(res.status).toBe(400);
   });
 
-  test('"Viết câu nâng cao" attempts appear, and ?skill= narrows to them', async () => {
+  test('gap-fill attempts appear, and ?skill= narrows to them', async () => {
     const t = await createTeacher();
     const s = await createStudent();
-    await AdvSentenceAttempt.create({ userId: s._id, groupName: 'Mệnh đề quan hệ', week: 2, correctCount: 7, totalQuestions: 10, completedAt: new Date() });
+    await GapFillAttempt.create({ userId: s._id, sectionId: new mongoose.Types.ObjectId(), sectionTitle: 'Thuê nhà', partNumber: 1, correctCount: 7, totalBlanks: 10 });
     const all = await request(app).get(`/api/admin/recent-attempts?userId=${s._id}`).set(as(t));
     expect(all.status).toBe(200);
-    const row = all.body.attempts.find(a => a.skill === 'adv-sentence');
-    expect(row).toMatchObject({ testName: 'Mệnh đề quan hệ', correctCount: 7, totalQuestions: 10 });
+    const row = all.body.attempts.find(a => a.skill === 'listening-gapfill');
+    expect(row).toMatchObject({ testName: 'Thuê nhà', correctCount: 7, totalQuestions: 10 });
     expect(all.body.total).toBe(1);
 
-    const only = await request(app).get(`/api/admin/recent-attempts?userId=${s._id}&skill=adv-sentence`).set(as(t));
-    expect(only.body.attempts.every(a => a.skill === 'adv-sentence')).toBe(true);
+    const only = await request(app).get(`/api/admin/recent-attempts?userId=${s._id}&skill=listening-gapfill`).set(as(t));
+    expect(only.body.attempts.every(a => a.skill === 'listening-gapfill')).toBe(true);
     const other = await request(app).get(`/api/admin/recent-attempts?userId=${s._id}&skill=reading`).set(as(t));
     expect(other.body.attempts).toHaveLength(0);
     expect(other.body.total).toBe(0);
@@ -123,8 +123,8 @@ describe('GET /api/admin/users/:id/overview', () => {
     const t = await createTeacher();
     const s = await createStudent();
     await User.updateOne({ _id: s._id }, { targetBand: 7, studyDays: ['mon', 'wed'] });
-    await AdvSentenceAttempt.create({ userId: s._id, correctCount: 1, totalQuestions: 2, completedAt: new Date() });
-    await AdvSentenceAttempt.create({ userId: s._id, correctCount: 2, totalQuestions: 2, completedAt: new Date() });
+    await GapFillAttempt.create({ userId: s._id, sectionId: new mongoose.Types.ObjectId(), correctCount: 1, totalBlanks: 2 });
+    await GapFillAttempt.create({ userId: s._id, sectionId: new mongoose.Types.ObjectId(), correctCount: 2, totalBlanks: 2 });
     await WT1Progress.create({ userId: s._id, courseCode: 'IELTS-W-T1', lessonCode: 'T1-L1', completedExercises: ['a', 'b'], completedAt: new Date() });
     await WT1Progress.create({ userId: s._id, courseCode: 'IELTS-W-T1', lessonCode: 'T1-L2', completedExercises: ['c'] });
     await ParaphraseProgress.create({ userId: s._id, unitId: new mongoose.Types.ObjectId(), itemKey: 'k1', nextReviewAt: new Date(Date.now() - 1000) });
@@ -135,7 +135,7 @@ describe('GET /api/admin/users/:id/overview', () => {
     expect(res.status).toBe(200);
     const o = res.body.overview;
     expect(o.goal).toMatchObject({ targetBand: 7, studyDays: ['mon', 'wed'] });
-    expect(o.activity.find(a => a.key === 'adv-sentence').count).toBe(2);
+    expect(o.activity.find(a => a.key === 'listening-gapfill').count).toBe(2);
     expect(o.courses).toEqual([expect.objectContaining({ courseCode: 'IELTS-W-T1', lessonsStarted: 2, lessonsCompleted: 1, exercisesCompleted: 3 })]);
     expect(o.paraphrase).toEqual({ tracked: 2, due: 1 });
     expect(o.difficultWords).toBe(1);
@@ -164,7 +164,7 @@ describe('GET /api/admin/stats/overview', () => {
     const t = await createTeacher();
     const s = await createStudent();
     await User.updateOne({ _id: s._id }, { lastSeen: new Date() });
-    await AdvSentenceAttempt.create({ userId: s._id, correctCount: 1, totalQuestions: 1, completedAt: new Date() });
+    await GapFillAttempt.create({ userId: s._id, sectionId: new mongoose.Types.ObjectId(), correctCount: 1, totalBlanks: 1 });
     const res = await request(app).get('/api/admin/stats/overview').set(as(t));
     expect(res.status).toBe(200);
     const o = res.body.overview;

@@ -6,28 +6,21 @@ import PageHeader from '../components/ui/PageHeader';
 import StatCard from '../components/ui/StatCard';
 import { ErrorState, EmptyState, TableBody } from '../components/ui/States';
 import SearchMatch from '../utils/searchMatch';
-import { EconomyTab, RedemptionsTab, SettingsTab } from './shop/ShopManage';
+import { EconomyTab, SettingsTab } from './shop/ShopManage';
 import { useShopConfig } from './shop/useShopConfig';
-import ClassDuelsTab from './shop/ClassDuelsTab';
 
 // BXH vocab + Cửa hàng lửa 🔥 — admin view of vocab-leaderboard.html and
 // shop.html (GET /api/admin/shop/overview). Read-only: 🔥 / items only move
 // through the student shop flows. Two sidebar entries, one per tab:
 //   /shop           Bảng xếp hạng — real streaks (Áo Tàng Hình ignored),
 //                   ví lửa, linh thú
-//   /shop?tab=shop  Cửa hàng lửa — inventory per student, 30-day purchase
-//                   log, ⚔️ đấu lửa
-//   /shop?tab=shop-economy|shop-prices|shop-events|shop-rewards|shop-redeem
+//   /shop?tab=shop  Cửa hàng lửa — inventory per student, 30-day purchase log
+//   /shop?tab=shop-economy|shop-prices|shop-events
 //                   quản lý (pages/shop/ShopManage.jsx): 🔥 vào/ra, giá +
-//                   bật/tắt, 🎉 sự kiện, 🎁 quà thật + hàng chờ đổi quà.
+//                   bật/tắt, 🎉 sự kiện.
 //                   "tab=shop…" keeps the Cửa hàng lửa sidebar item lit.
 // Quiz-average board + streak reset/restore stay in Theo dõi luyện tập ›
 // Hoạt động từ vựng.
-
-const DUEL_STATUS = {
-  pending: ['Chờ nhận', 'badge-yellow'], active: ['Đang đấu', 'badge-blue'], done: ['Đã xong', 'badge-green'],
-  declined: ['Từ chối', 'badge-gray'], cancelled: ['Huỷ', 'badge-gray'], expired: ['Hết hạn', 'badge-gray'],
-};
 
 function Board({ data, loading }) {
   const [search, setSearch] = useState('');
@@ -90,8 +83,7 @@ function ShopTab({ data, loading }) {
         </div>
       </div>
 
-      <div className="dash-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16 }}>
-        <div className="panel panel-flush">
+      <div className="panel panel-flush">
           <div className="panel-head" style={{ padding: '12px 16px', marginBottom: 0 }}>
             <div className="panel-title">🛒 Lịch sử mua (30 ngày)</div>
           </div>
@@ -103,42 +95,13 @@ function ShopTab({ data, loading }) {
                   <tr key={p._id}>
                     <td style={{ fontSize: 12 }} className="muted">{formatDate(p.createdAt)}</td>
                     <td><Link to={`/students/${p.userId}`}>{p.name}</Link></td>
-                    <td style={{ fontSize: 12 }}>{p.kind === 'duel' ? `⚔️ Thắng đấu với ${p.itemName}` : `${p.emoji || ''} ${p.itemName}`}</td>
-                    <td style={{ fontWeight: 600, color: p.kind === 'duel' ? 'var(--green)' : undefined }}>{p.kind === 'duel' ? '+' : '−'}{p.price}</td>
+                    <td style={{ fontSize: 12 }}>{`${p.emoji || ''} ${p.itemName}`}</td>
+                    <td style={{ fontWeight: 600 }}>−{p.price}</td>
                   </tr>
                 ))}
               </TableBody>
             </table>
           </div>
-        </div>
-
-        <div className="panel panel-flush">
-          <div className="panel-head" style={{ padding: '12px 16px', marginBottom: 0 }}>
-            <div className="panel-title">⚔️ Đấu lửa (90 ngày)</div>
-          </div>
-          <div className="table-wrap" style={{ maxHeight: 520, overflow: 'auto' }}>
-            <table className="table">
-              <thead><tr><th>NGÀY</th><th>THÁCH ĐẤU</th><th>CƯỢC</th><th>TRẠNG THÁI</th></tr></thead>
-              <TableBody loading={loading} colSpan={4} empty={!loading && !(data?.duels || []).length ? <EmptyState icon="⚔️" title="Chưa có trận đấu" /> : null}>
-                {(data?.duels || []).map(d => {
-                  const [label, cls] = DUEL_STATUS[d.status] || [d.status, 'badge-gray'];
-                  const win = d.winnerId ? (String(d.winnerId) === String(d.challengerId) ? d.challengerName : d.opponentName) : null;
-                  return (
-                    <tr key={d._id}>
-                      <td style={{ fontSize: 12 }} className="muted">{formatDate(d.createdAt).split(' ')[0]}</td>
-                      <td style={{ fontSize: 12 }}>
-                        {d.challengerName} <span className="muted">vs</span> {d.opponentName}
-                        {(d.status === 'active' || d.status === 'done') && <div className="muted" style={{ fontSize: 11 }}>{d.scoreC} – {d.scoreO}{win ? ` · 🏆 ${win}` : ''}</div>}
-                      </td>
-                      <td>{d.stake} 🔥</td>
-                      <td><span className={`badge ${cls}`}>{label}</span></td>
-                    </tr>
-                  );
-                })}
-              </TableBody>
-            </table>
-          </div>
-        </div>
       </div>
     </>
   );
@@ -148,11 +111,8 @@ const MANAGE_TABS = [
   ['shop-economy', '📈 Kinh tế'],
   ['shop-prices', '🏷️ Giá'],
   ['shop-events', '🎉 Sự kiện'],
-  ['shop-rewards', '🎁 Quà thật'],
-  ['shop-redeem', '📬 Đổi quà'],
-  ['shop-classduel', '🏫 Đấu lớp'],
 ];
-const SETTINGS_OF = { 'shop-prices': 'prices', 'shop-events': 'events', 'shop-rewards': 'rewards' };
+const SETTINGS_OF = { 'shop-prices': 'prices', 'shop-events': 'events' };
 
 export default function Shop() {
   const [params, setParams] = useSearchParams();
@@ -160,30 +120,26 @@ export default function Shop() {
   const tab = raw === 'shop' || MANAGE_TABS.some(([k]) => k === raw) ? raw : 'board';
   const { data, error, loading, reload } = useApi('/admin/shop/overview');
   const configStore = useShopConfig();
-  const redeemCounts = useApi('/admin/shop/redemptions?status=pending');
-  const pendingRedeem = redeemCounts.data?.pending || 0;
   const st = data?.stats;
-  const duelsOpen = st ? (st.duelCounts.pending || 0) + (st.duelCounts.active || 0) : null;
 
   return (
     <>
       <PageHeader
         title={tab === 'board' ? 'Bảng xếp hạng' : 'Cửa hàng lửa 🔥'}
-        subtitle="“Nền kinh tế lửa” của học sinh: chuỗi 🔥, ví lửa, vật phẩm, linh thú, trận đấu — và phần quản lý: giá, sự kiện giảm giá, quà thật đổi bằng 🔥."
+        subtitle="“Nền kinh tế lửa” của học sinh: chuỗi 🔥, ví lửa, vật phẩm, linh thú — và phần quản lý: giá, sự kiện giảm giá."
         actions={<a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/app/${tab === 'board' ? 'leaderboard' : 'shop'}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
       />
       <div className="kpi-grid" style={{ marginBottom: 16 }}>
         <StatCard label="Học sinh có lửa / linh thú" value={st?.players} icon="🔥" tone="red" loading={loading} />
         <StatCard label="Tổng ví lửa" value={st?.walletTotal} icon="👛" tone="yellow" loading={loading} />
         <StatCard label="Đã tiêu (30 ngày)" value={st?.spent30d} icon="🛒" tone="purple" loading={loading} sub={st ? `${st.purchases30d} lượt mua` : null} />
-        <StatCard label="Trận đấu đang mở" value={duelsOpen} icon="⚔️" tone="blue" loading={loading} sub={st ? `${st.duelCounts.done || 0} trận đã xong` : null} />
       </div>
       <div className="inner-tabs-nav" role="tablist" style={{ marginBottom: 14 }}>
         <button type="button" role="tab" aria-selected={tab === 'board'} className={`inner-tab${tab === 'board' ? ' active' : ''}`} onClick={() => setParams({}, { replace: true })}>🏆 Bảng xếp hạng</button>
         <button type="button" role="tab" aria-selected={tab === 'shop'} className={`inner-tab${tab === 'shop' ? ' active' : ''}`} onClick={() => setParams({ tab: 'shop' }, { replace: true })}>🔥 Cửa hàng lửa</button>
         {MANAGE_TABS.map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`inner-tab${tab === k ? ' active' : ''}`} onClick={() => setParams({ tab: k }, { replace: true })}>
-            {label}{k === 'shop-redeem' && pendingRedeem ? <span className="badge badge-yellow" style={{ marginLeft: 6 }}>{pendingRedeem}</span> : null}
+            {label}
             {SETTINGS_OF[k] && configStore.dirty ? ' •' : ''}
           </button>
         ))}
@@ -193,8 +149,6 @@ export default function Shop() {
       {tab === 'shop' && <ShopTab data={data} loading={loading} />}
       {tab === 'shop-economy' && <EconomyTab />}
       {SETTINGS_OF[tab] && <SettingsTab section={SETTINGS_OF[tab]} store={configStore} />}
-      {tab === 'shop-redeem' && <RedemptionsTab onChange={redeemCounts.reload} />}
-      {tab === 'shop-classduel' && <ClassDuelsTab />}
     </>
   );
 }

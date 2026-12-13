@@ -100,7 +100,7 @@ export function HistShell({ id, title, titleId, onClose, children, bodyId, bodyR
   );
 }
 
-// Guideline for teacher / Mời bạn viết cùng (old .t2-tg-overlay)
+// Guideline for teacher overlay (old .t2-tg-overlay)
 export function TgShell({ id, onClose, children, focusClose = true }) {
   const close = useRef(null);
   useEffect(() => {

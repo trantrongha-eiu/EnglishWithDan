@@ -7,7 +7,7 @@ import { cakeToast, luluLine, quizSub, shopApi, streakSub } from '../utils/shop'
 
 // 🏆 BXH vocab — /app/leaderboard (js/vocab-leaderboard.js): Top streak and
 // Top Quiz boards, the viewer's own standing, and the Cửa hàng lửa actions on
-// each row (🎂 ném bánh, 🔍 Kính Soi, ⚔️ thách đấu).
+// each row (🎂 ném bánh, 🔍 Kính Soi).
 
 const RANK_MEDAL = { 1: '🥇', 2: '🥈', 3: '🥉' };
 const FIRST_LIMIT = 10;
@@ -39,7 +39,7 @@ function QuizValue({ score, timeSpent }) {
 }
 
 function Row({ rank, userId, name, avatar, value, decor = {}, ctx }) {
-  const { myId, shop, busy, pets, topLulu, onCake, onLens, onDuel } = ctx;
+  const { myId, shop, busy, pets, topLulu, onCake, onLens } = ctx;
   const isMe = String(userId) === String(myId);
   const medal = RANK_MEDAL[rank];
   const id = String(userId);
@@ -73,10 +73,6 @@ function Row({ rank, userId, name, avatar, value, decor = {}, ctx }) {
       {!isMe && shop?.lenses > 0 && decor.hidden && (
         <button type="button" className="vlb-cake-btn vlb-lens-btn" data-lens={id} data-name={name} disabled={busy === `lens:${id}`}
           title={`Dùng Kính Soi lột Áo Tàng Hình của ${name}`} aria-label={`Dùng Kính Soi lột Áo Tàng Hình của ${name}`} onClick={stop(onLens)}>🔍</button>
-      )}
-      {!isMe && shop && window.Duel && (
-        <button type="button" className="vlb-cake-btn vlb-duel-btn" data-duel={id} data-name={name}
-          title={`Thách đấu ${name} — cược 🔥`} aria-label={`Thách đấu ${name}`} onClick={stop(onDuel)}>⚔️</button>
       )}
       {value}
     </div>
@@ -167,7 +163,6 @@ export default function Leaderboard() {
   const limits = useRef({ streak: FIRST_LIMIT, quiz: FIRST_LIMIT });
   const seq = useRef({ streak: 0, quiz: 0 });
   const luluHost = useRef(null);
-  const walletRef = useRef(0);
   const [topLulu] = useState(() => window.Mascot?.svg?.('cheer', { label: 'Lulu' }) || '');
 
   const loadBoard = useCallback((kind) => {
@@ -184,7 +179,6 @@ export default function Leaderboard() {
     return shopApi('GET', '/shop').then((d) => {
       if (!d?.success) return;
       const owned = Object.fromEntries((d.items || []).map((i) => [i.key, i.owned]));
-      walletRef.current = d.wallet || 0;
       setShop({ data: d, cakes: owned.cake || 0, lenses: owned.lens || 0, shields: owned.iceShield || 0 });
     });
   }, [canShop]);
@@ -207,9 +201,6 @@ export default function Leaderboard() {
     document.addEventListener('ews:cake-wiped', onWiped);
     return () => document.removeEventListener('ews:cake-wiped', onWiped);
   }, [loadBoard]);
-
-  // A challenge dialog does not outlive the page
-  useEffect(() => () => document.querySelectorAll('.duel-modal').forEach((m) => m.remove()), []);
 
   const { streak, quiz } = shopSettled ? boards : { streak: LOADING, quiz: LOADING };
   const bothDone = streak.status !== 'loading' && quiz.status !== 'loading';
@@ -245,7 +236,6 @@ export default function Leaderboard() {
     myId, shop, busy, pets, topLulu,
     onCake: (id, name) => siteConfirm('Ném bánh kem?', `Dùng 1 🎂 ném vào ${name}? Bánh sẽ dính trên ảnh đại diện 24 giờ.`, 'Ném! 🎂', () => throwCake(id, name)),
     onLens: (id, name) => siteConfirm('Soi Áo Tàng Hình?', `Dùng 1 🔍 Kính Soi lột Áo Tàng Hình của ${name}? Cả BXH sẽ lại thấy số 🔥 thật của bạn ấy.`, 'Soi! 🔍', () => revealCloak(id, name)),
-    onDuel: (id, name) => window.Duel.challenge({ id, name }, { wallet: walletRef.current, onChange: loadShop }),
   };
 
   const myRow = (standing, shown, value) => (standing?.rank > shown ? (

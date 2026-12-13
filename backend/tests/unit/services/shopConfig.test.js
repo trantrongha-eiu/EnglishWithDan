@@ -1,14 +1,11 @@
 const { createStudent } = require('../../factories/userFactory');
 const User = require('../../../models/User');
-const RewardRedemption = require('../../../models/RewardRedemption');
 const shopService = require('../../../services/shopService');
 const shopConfig = require('../../../services/shopConfig');
-const { REWARDS } = require('../../../constants/shop');
 
 const H = 3600000;
 const running = (extra = {}) => ({ name: 'Sale', startAt: new Date(Date.now() - H), endAt: new Date(Date.now() + H), discountPct: 20, scope: 'all', featured: [], ...extra });
 const rich = () => createStudent({ extra: { flameWallet: 1000, flameWalletGranted: true } });
-const rewardsOn = (over = {}) => REWARDS.map(r => ({ ...r, enabled: r.key === 'writing_review', ...(r.key === 'writing_review' ? over : {}) }));
 
 beforeEach(() => shopConfig.reset());
 
@@ -67,46 +64,5 @@ describe('🎉 events', () => {
     await shopService.buyItem(u._id, 'crown'); // 60 → 30
     const r = await shopService.sellItem(u._id, 'crown');
     expect(r.refund).toBe(15);
-  });
-});
-
-describe('🎁 Đổi quà thật', () => {
-  test('off by default', async () => {
-    const u = await rich();
-    expect((await shopService.redeemReward(u._id, 'writing_review')).status).toBe('reward_off');
-  });
-
-  test('redeeming takes the 🔥 and queues it; the monthly limit applies', async () => {
-    await shopConfig.save({ rewards: rewardsOn() });
-    const u = await rich();
-    const r = await shopService.redeemReward(u._id, 'writing_review', 'Task 2 đề 15/11');
-    expect(r).toMatchObject({ status: 'ok', wallet: 700 });
-    expect(await RewardRedemption.countDocuments({ userId: u._id, status: 'pending', note: 'Task 2 đề 15/11' })).toBe(1);
-    expect((await shopService.redeemReward(u._id, 'writing_review')).status).toBe('reward_limit');
-  });
-
-  test('not enough 🔥 → nothing queued', async () => {
-    await shopConfig.save({ rewards: rewardsOn() });
-    const u = await createStudent({ extra: { flameWallet: 10, flameWalletGranted: true } });
-    expect((await shopService.redeemReward(u._id, 'writing_review')).status).toBe('not_enough');
-    expect(await RewardRedemption.countDocuments({ userId: u._id })).toBe(0);
-  });
-
-  test('rejecting refunds once; a rejected one frees the monthly slot', async () => {
-    await shopConfig.save({ rewards: rewardsOn() });
-    const u = await rich();
-    const r = await shopService.redeemReward(u._id, 'writing_review');
-    expect((await shopService.resolveRedemption(r.redemption._id, 'rejected', 'trùng')).status).toBe('ok');
-    expect((await shopService.resolveRedemption(r.redemption._id, 'rejected')).status).toBe('already_resolved');
-    expect((await User.findById(u._id).lean()).flameWallet).toBe(1000);
-    expect((await shopService.redeemReward(u._id, 'writing_review')).status).toBe('ok');
-  });
-
-  test('stock runs out across students', async () => {
-    await shopConfig.save({ rewards: rewardsOn({ stock: 1, perMonth: 0 }) });
-    const a = await rich();
-    const b = await rich();
-    expect((await shopService.redeemReward(a._id, 'writing_review')).status).toBe('ok');
-    expect((await shopService.redeemReward(b._id, 'writing_review')).status).toBe('reward_sold_out');
   });
 });

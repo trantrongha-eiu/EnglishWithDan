@@ -21,7 +21,6 @@ export const SKILL_META = {
   'dictation':          { color: '#22d3ee', label: '🎧 Dictation' },
   'shadowing':          { color: '#f472b6', label: '🎬 Shadowing (video)' },
   'listening-gapfill':  { color: '#06b6d4', label: '📝 Gap-fill' },
-  'adv-sentence':       { color: '#ea580c', label: '🧩 Viết câu nâng cao' },
   'vocab-battle':       { color: '#e11d48', label: '⚔️ Đấu trường từ vựng' },
   // Task 1/Task 2/Speaking/Noun Phrase course exercises all share one
   // collection (WT1Submission) — the backend tells them apart by the

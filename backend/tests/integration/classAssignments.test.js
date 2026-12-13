@@ -16,8 +16,6 @@ const WT1Lesson = require('../../models/WT1Lesson');
 const WT1Module = require('../../models/WT1Module');
 const WT1Progress = require('../../models/WT1Progress');
 const WT1Exercise = require('../../models/WT1Exercise');
-const SentenceStructureGroup = require('../../models/SentenceStructureGroup');
-const AdvSentenceAttempt = require('../../models/AdvSentenceAttempt');
 const Task2Topic = require('../../models/Task2Topic');
 const Task2Attempt = require('../../models/Task2Attempt');
 const Task2LessonWork = require('../../models/Task2LessonWork');
@@ -687,41 +685,6 @@ describe('completion tracking', () => {
     expect((await Assignment.findById(asgId).lean()).resources[0].resourceCode).toBe('SPK-A');
     await WT1Progress.create({ userId: s._id, courseCode: 'IELTS-SPEAKING', lessonCode: 'SPK-A', completedAt: new Date() });
     const mine = await request(app).get('/api/assignments/mine').set(authH(s));
-    expect(mine.body.assignments.find((a) => a._id === String(asgId)).status).toBe('completed');
-  });
-
-  test('advanced_sentences: one row per group, ≥70% score gate, week snapshotted for the deep link', async () => {
-    const t = await createTeacher();
-    const s = await createStudent();
-    const { cls } = await makeClassWith(t, [s]);
-    const grp = await SentenceStructureGroup.create({
-      code: 'grp-adv-1', order: 3, week: 2, slotInWeek: 1,
-      nameVi: 'Câu phức', nameEn: 'Complex Sentences', isActive: true,
-      sentences: Array.from({ length: 10 }, (_, i) => ({ promptVi: `Câu ${i}.`, answerEn: `Sentence ${i}.` })),
-    });
-
-    const cat = await request(app).get('/api/classes/resources/catalog?type=advanced_sentences&search=Complex').set(authH(t));
-    expect(cat.body.items.some((i) => i._id === String(grp._id) && i.meta === 'Tuần 2')).toBe(true);
-
-    const created = await request(app).post(`/api/classes/${cls._id}/assignments`).set(authH(t)).send({
-      title: 'Adv sentence hw', resources: [{ kind: 'internal', resourceType: 'advanced_sentences', resourceId: String(grp._id) }],
-    });
-    const asgId = created.body.assignment._id;
-    // resourceCode carries the week — the student page needs ?week=&groupId=.
-    expect((await Assignment.findById(asgId).lean()).resources[0].resourceCode).toBe('2');
-
-    await AdvSentenceAttempt.create({ userId: s._id, groupId: grp._id, correctCount: 3, totalQuestions: 10, scorePercentage: 30, completedAt: new Date() });
-    let mine = await request(app).get('/api/assignments/mine').set(authH(s));
-    expect(mine.body.assignments.find((a) => a._id === String(asgId)).done).toBe(0);
-
-    // Coverage gate: a 2-of-10 subset at 100% must NOT count — the student
-    // has to actually work through the group, not cherry-pick two.
-    await AdvSentenceAttempt.create({ userId: s._id, groupId: grp._id, correctCount: 2, totalQuestions: 2, scorePercentage: 100, completedAt: new Date() });
-    mine = await request(app).get('/api/assignments/mine').set(authH(s));
-    expect(mine.body.assignments.find((a) => a._id === String(asgId)).done).toBe(0);
-
-    await AdvSentenceAttempt.create({ userId: s._id, groupId: grp._id, correctCount: 8, totalQuestions: 10, scorePercentage: 80, completedAt: new Date() });
-    mine = await request(app).get('/api/assignments/mine').set(authH(s));
     expect(mine.body.assignments.find((a) => a._id === String(asgId)).status).toBe('completed');
   });
 

@@ -54,9 +54,6 @@ const RESOURCE_CATS = [
   { type: 'task1_practice', label: 'Đề Task 1 (Đề lẻ)' },
   { type: 'task2_practice', label: 'Đề Task 2 (Đề lẻ)' },
   { type: 'task2', label: 'Task 2 Luyện đề tuần' },
-  // The 12 structures are taught in the Task 2 Writing course (Buổi 5–11)
-  // since 2026-12 — give a task2_course_lesson instead. Kept for old rows.
-  { type: 'advanced_sentences', label: 'Viết câu nâng cao (cũ)' },
   { type: 'speaking_topic', label: 'Speaking forecast (Theo topic · Part 1 / Part 2+3)' },
   // Old one-question items — no longer offered in the picker (speaking_topic
   // replaced it), kept so assignments made before still show their label.
@@ -94,9 +91,8 @@ const RES_GROUPS = [
   { key: 'writing', label: '✍️ WRITING', icon: '✍️', color: '#c2410c', bg: '#fff7ed',
     types: ['writing_exam', 'task1_lesson', 'task2_course_lesson', 'task1_practice', 'task2_practice', 'task2',
       'task1_skill', 'task1_grammar', 'task2_template', 'writing_practice', 'writing_tip'],
-    // Bộ 2 on its own was merged into task1_grammar (2026-11-14); "Viết câu
-    // nâng cao" = Task 2 course Buổi 5–11 (2026-12-05).
-    legacy: ['task1_grammar_set2', 'advanced_sentences'] },
+    // Bộ 2 on its own was merged into task1_grammar (2026-11-14).
+    legacy: ['task1_grammar_set2'] },
   { key: 'speaking', label: '🗣️ SPEAKING', icon: '🗣️', color: '#7c3aed', bg: '#f5f3ff',
     types: ['speaking_course_lesson', 'speaking_part2', 'speaking_topic', 'speaking_full_mock', 'speaking_tip'], legacy: ['speaking'] },
   { key: 'vocab', label: '📚 TỪ VỰNG & NGỮ PHÁP', icon: '📚', color: '#be185d', bg: '#fdf2f8',
@@ -227,7 +223,7 @@ const RES_RULE = {
   task2_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
   speaking_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
   mindset_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi, các bài trắc nghiệm/điền từ đạt trung bình ≥70% VÀ mỗi bài Reading/Listening của buổi đạt ≥70% (lấy lần làm tốt nhất). Đã học xong từ trước khi giao cũng tính.',
-  vocabulary_lesson: 'Tự tick khi đạt ≥70%.', advanced_sentences: 'Tự tick khi học viên làm ≥80% số câu của cấu trúc trong 1 lượt và đúng ≥70%.',
+  vocabulary_lesson: 'Tự tick khi đạt ≥70%.',
   shadowing: 'Tự tick khi điểm Shadowing (nói theo) của cả bài đạt ≥70% — mỗi câu lấy lần nói tốt nhất, câu chưa nói tính 0, cộng dồn các lần luyện. Bài giao trước 06/12/2026 vẫn tick khi mở video.',
   listening_tip: 'Tự tick khi học viên mở bài giảng.', reading_tip: 'Tự tick khi học viên mở bài giảng.',
   writing_tip: 'Tự tick khi học viên mở bài giảng.', speaking_tip: 'Tự tick khi học viên mở bài giảng.',

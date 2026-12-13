@@ -47,7 +47,7 @@
   var SAME = {
     'reading': '/app/reading', 'listening': '/app/listening', 'writing': '/app/writing', 'speaking': '/app/speaking',
     'dictation': '/app/dictation', 'shadowing': '/app/shadowing', 'essential-grammar': '/app/essential-grammar',
-    'advanced-sentences': '/app/advanced-sentences', 'writing-practice': '/app/writing-practice',
+    'writing-practice': '/app/writing-practice',
     'task1-practice': '/app/task1-practice', 'speaking-part2': '/app/speaking-part2',
     'task2-template': '/app/task2-template', 'task2-practice': '/app/task2-practice',
     'task2-foundations': '/app/task2-foundations', 'reading-listening-strategy': '/app/reading-listening-strategy',
@@ -95,6 +95,9 @@
     profile: profile,
     // Mục tiêu (was Hồ sơ › Mục tiêu) is 🗺️ Lộ trình của tôi since 2026-12-08
     goal: function () { return '/app/lo-trinh'; },
+    // "Viết câu nâng cao" was removed 2026-12-12: its 12 structures are the
+    // Task 2 Writing course, Buổi 5–11 (its ?week=&groupId= mean nothing there)
+    'advanced-sentences': function (ctx) { ctx.q = new URLSearchParams(); return '/app/writing-task2-course?lesson=T2-L12'; },
   };
 
   // [pattern (matched against the path with trailing slashes removed), builder(m, ctx)]

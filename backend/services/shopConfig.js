@@ -2,13 +2,13 @@
 
 // Cửa hàng lửa — admin settings (models/ShopConfig.js) on top of the
 // catalog in constants/shop.js: price overrides, items taken off sale,
-// timed 🎉 events (discount + event-only cosmetics) and 🎁 Đổi quà thật.
+// timed 🎉 events (discount + event-only cosmetics).
 // Cached for REFRESH_MS, so every process follows a save within 30 s; the
 // saving process reloads at once. Callers `await refresh()` first, then use
 // the sync helpers (priceOf, isListed…) on the loaded copy.
 const ShopConfig = require('../models/ShopConfig');
 const {
-  ITEMS, PETS, COSMETICS, REWARDS, MAX_EVENT_DISCOUNT, EVENT_TEMPLATES,
+  ITEMS, PETS, COSMETICS, MAX_EVENT_DISCOUNT, EVENT_TEMPLATES,
 } = require('../constants/shop');
 
 const REFRESH_MS = 30 * 1000;
@@ -16,17 +16,9 @@ const KINDS = { item: ITEMS, pet: PETS, cosmetic: COSMETICS };
 const SCOPE_OF = { item: 'items', pet: 'pets', cosmetic: 'cosmetics' };
 const keyOf = (entry) => entry.key || entry.id;
 
-let cfg = { prices: {}, disabled: new Set(), events: [], rewards: REWARDS.map(r => ({ ...r })) };
+let cfg = { prices: {}, disabled: new Set(), events: [] };
 let loadedAt = 0;
 let loading = null;
-
-// Shipped rewards with the admin's overrides, then rewards the admin added.
-function mergeRewards(saved) {
-  const byKey = new Map((saved || []).map(r => [r.key, r]));
-  const out = REWARDS.map(r => ({ ...r, ...(byKey.get(r.key) || {}) }));
-  for (const r of saved || []) if (!REWARDS.some(d => d.key === r.key)) out.push({ ...r });
-  return out;
-}
 
 function apply(doc) {
   const d = doc || {};
@@ -35,7 +27,6 @@ function apply(doc) {
     prices,
     disabled: new Set(d.disabled || []),
     events: (d.events || []).map(e => ({ ...e, _id: String(e._id || '') })),
-    rewards: mergeRewards(d.rewards),
     updatedAt: d.updatedAt || null,
     updatedBy: d.updatedBy || '',
   };
@@ -96,18 +87,12 @@ function decorate(kind, entry, now) {
   return { price, basePrice: price < base ? base : undefined, listed: isListed(kind, entry, now) };
 }
 
-function rewards() { return cfg.rewards; }
-function rewardByKey(key) { return cfg.rewards.find(r => r.key === key) || null; }
-
-// What students see: running events (the best one first) and enabled rewards.
+// What students see: running events (the best one first).
 function publicState(now) {
   const events = activeEvents(now)
     .map(e => ({ name: e.name, emoji: e.emoji, endAt: e.endAt, discountPct: Math.min(MAX_EVENT_DISCOUNT, e.discountPct || 0), scope: e.scope, featured: e.featured || [] }))
     .sort((a, b) => b.discountPct - a.discountPct);
-  return {
-    events,
-    rewards: cfg.rewards.filter(r => r.enabled).map(({ key, name, emoji, description, price, perMonth, stock }) => ({ key, name, emoji, description, price, perMonth, stock })),
-  };
+  return { events };
 }
 
 // ── Admin ─────────────────────────────────────────────────────────
@@ -119,8 +104,6 @@ function adminView() {
     prices: cfg.prices,
     disabled: [...cfg.disabled],
     events: cfg.events,
-    rewards: cfg.rewards,
-    defaults: { rewards: REWARDS },
     templates: EVENT_TEMPLATES,
     maxDiscount: MAX_EVENT_DISCOUNT,
     updatedAt: cfg.updatedAt, updatedBy: cfg.updatedBy,
@@ -161,22 +144,7 @@ function validate(body = {}) {
     events.push(ev);
   }
 
-  const rewards = [];
-  const seen = new Set();
-  for (const r of body.rewards || []) {
-    const key = String(r.key || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
-    const name = String(r.name || '').trim().slice(0, 100);
-    if (!key || !name) return { error: 'Mỗi phần quà cần mã và tên.' };
-    if (seen.has(key)) return { error: `Mã quà "${key}" bị trùng.` };
-    seen.add(key);
-    const price = int(r.price), perMonth = int(r.perMonth ?? 0);
-    const stock = r.stock === null || r.stock === '' || r.stock === undefined ? null : int(r.stock);
-    if (!(price >= 1 && price <= 100000)) return { error: `Quà "${name}": giá từ 1 đến 100000 🔥.` };
-    if (!(perMonth >= 0 && perMonth <= 100)) return { error: `Quà "${name}": giới hạn mỗi tháng từ 0 đến 100.` };
-    if (stock !== null && !(stock >= 0)) return { error: `Quà "${name}": số lượng không hợp lệ.` };
-    rewards.push({ key, name, emoji: String(r.emoji || '🎁').slice(0, 8), description: String(r.description || '').slice(0, 400), price, enabled: !!r.enabled, perMonth, stock });
-  }
-  return { value: { prices, disabled, events, rewards } };
+  return { value: { prices, disabled, events } };
 }
 
 async function save(body, by = '') {
@@ -196,5 +164,5 @@ function reset() { loadedAt = 0; apply(null); loadedAt = 0; }
 
 module.exports = {
   refresh, reset, activeEvents, discountFor, basePrice, priceOf, isListed, decorate,
-  rewards, rewardByKey, publicState, adminView, validate, save,
+  publicState, adminView, validate, save,
 };

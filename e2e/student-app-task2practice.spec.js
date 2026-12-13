@@ -114,7 +114,7 @@ async function open(page, url, state = {}) {
     if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     const body = () => { try { return JSON.parse(req.postData() || '{}'); } catch { return {}; } };
     // (the empty vocab-progress sync on page load is not an action)
-    if (p.startsWith('/task2/') && m !== 'GET' && !p.startsWith('/task2/cowrite') && !(p === '/task2/vocab-progress/sync' && /"items":\[\]/.test(req.postData() || ''))) {
+    if (p.startsWith('/task2/') && m !== 'GET' && !(p === '/task2/vocab-progress/sync' && /"items":\[\]/.test(req.postData() || ''))) {
       log.push(`${m} ${p} ${(req.postData() || '').replace(/"savedAt":"[^"]+"/g, '"savedAt":"T"')}`);
     }
     if (p === '/task2/weeks') {
@@ -160,8 +160,6 @@ async function open(page, url, state = {}) {
     if ((mm = p.match(/^\/task2\/attempt\/(.+)$/))) {
       return json({ success: true, attempt: { ...HISTORY[0], questions: [{ index: 1, type: 'translation', isCorrect: false, score: 30, questionText: 'Dịch câu', userAnswer: 'abc', modelAnswer: 'def', explanationVi: 'vì…' }, { index: 2, type: 'fill_blank', isCorrect: true, userAnswer: 'x' }] } });
     }
-    if (p.startsWith('/task2/cowrite/online')) return json({ success: true, students: [{ _id: 'u2', name: 'Bình Lê', classmate: true }, { _id: 'u3', name: 'Chi Võ', inRoom: 'invited' }] });
-    if (p.startsWith('/task2/cowrite/topic')) return json({ success: true, room: null });
     if (p === '/task2/save-attempt' || p === '/task2/draft') return json({ success: true });
     return json({ success: true });
   });
@@ -251,7 +249,7 @@ const PAGES = {
     url: W, patch: (s) => fresh(s),
     ready: async (p) => { await startTranslate(p); await toMode(p, 'm-mcq'); await p.locator('.t2-gf-opts .t2-mc-option').first().click(); await p.locator('#feedback-card').waitFor(); await p.locator('.t2-back-btn').click(); await p.locator('#t2-quit-leave-btn').click(); await p.locator('.t2-done').waitFor(); },
   },
-  compose: { url: W + '&write=1', drop: '.t2c-sec-en', patch: (s) => unlocked(s), ready: async (p) => { await p.locator('.t2c-ta').first().waitFor(); await p.locator('.t2cw-bar').waitFor(); } },
+  compose: { url: W + '&write=1', drop: '.t2c-sec-en', patch: (s) => unlocked(s), ready: async (p) => { await p.locator('.t2c-ta').first().waitFor(); } },
   composeHome: { drop: '.t2c-sec-en',
     url: W + '&write=1', patch: (s) => unlocked(s),
     ready: async (p) => { await p.locator('.t2c-ta').first().waitFor(); await p.locator('.t2c-top .t2-seg button').nth(0).click(); await openRef(p); await p.locator('.t2c-tab').nth(3).click();

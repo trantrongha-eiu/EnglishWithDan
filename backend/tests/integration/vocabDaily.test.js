@@ -174,7 +174,7 @@ describe('daily sessions', () => {
     for (const url of [
       '/api/wt1/lesson/T1-L1', '/api/shadowing/lessons/x',
       '/api/task1/exercises', '/api/task2/questions/topic/x', '/api/task2/exam',
-      '/api/task2template/guide-quiz', '/api/adv-sentence/group/x', '/api/adv-sentence/exam',
+      '/api/task2template/guide-quiz',
       '/api/essential-grammar/lessons/x', '/api/writing-practice/exercises', '/api/writing-practice/test-questions',
       '/api/reading-tips/x/practice', '/api/listening-tips/x/practice',
     ]) {

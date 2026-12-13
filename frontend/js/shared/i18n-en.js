@@ -3063,8 +3063,6 @@
     'Viết bài của bạn vào đây...': 'Write your essay here...',
     'Viết câu': 'Write sentences',
     'Viết câu đã nối...': 'Write the combined sentence...',
-    'Viết câu nâng cao': 'Advanced sentence writing',
-    'Viết câu nâng cao – EnglishWithDan': 'Advanced sentence writing – EnglishWithDan',
     'Viết câu trả lời của bạn tại đây...': 'Write your answer here...',
     'Viết khoảng một nửa bài dưới sự hướng dẫn của GV — kết hợp viết cá nhân và viết theo nhóm.': 'Write about half the essay with the teacher\'s guidance — a mix of individual and group writing.',
     'Viết lại': 'Rewrite',

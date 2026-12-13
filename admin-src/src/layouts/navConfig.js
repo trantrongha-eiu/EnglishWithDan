@@ -111,9 +111,6 @@ const EXTRA_TITLES = [
   ['/speaking/import', 'Import câu hỏi Speaking', 'speaking'],
   ['/vocabulary-lessons/import', 'Import Vocab Topic', 'vocab'],
   ['/classes/', 'Chi tiết lớp', 'students'],
-  // "12 cấu trúc nâng band" now lives in the Task 2 Writing course
-  // (Buổi 5–11) — the old standalone editor stays reachable by URL only.
-  ['/advanced-sentences', 'Viết câu nâng cao (cũ)', 'grammar'],
 ];
 
 function splitTo(to) {

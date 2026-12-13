@@ -31,7 +31,6 @@ router.use(require('./writingPracticeWP')); // Writing Practice (WP) Topics/Exer
 router.use(require('./task1Exercises'));   // Task 1 Exercises CRUD
 router.use(require('./task2Topics'));      // Task 2 Topics CRUD + maintenance endpoints
 router.use(require('./task2Templates'));   // Task 2 Templates CRUD
-router.use(require('./advSentences'));     // "Viết câu nâng cao" grammar-structure groups CRUD
 router.use(require('./wt1'));              // WT1 course (Module/Lesson/Exercise) CRUD
 router.use(require('./messages'));         // Messages
 router.use(require('./premium'));          // Plan Management, Upgrade Requests (renamed from billing.js — no payment/invoice logic here, see file header)
@@ -49,7 +48,7 @@ router.use(require('./accountSharing'));   // Nghi chia sẻ tài khoản: many 
 router.use(require('./dictationReports')); // Báo lỗi Dictation: student sentence reports, fix in place, config
 router.use(require('./shadowing'));        // Shadowing (Video): lessons list / preview / sentence fixes / show-hide
 router.use(require('./speakingPart2'));    // Part 2 · 7 câu chuyện gốc: per-story + per-student progress (read-only)
-router.use(require('./shop'));             // BXH vocab + Cửa hàng lửa: players, purchases, duels (read-only)
+router.use(require('./shop'));             // BXH vocab + Cửa hàng lửa: players, purchases (read-only)
 router.use(require('./vocabBattle'));      // ⚔️ Đấu trường từ vựng: rooms, word bank (pictures / Từ điển mở), Nối chữ words, settings
 router.use(require('./courseExams'));      // 📝 Bài thi Mindset (midterm / final): sittings, scores, hand in / extend / delete, test preview
 

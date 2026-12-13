@@ -19,7 +19,6 @@ const { teacherOnly } = require('./_shared');
 const DictationAttempt = require('../../models/DictationAttempt');
 const DictationDrill = require('../../models/DictationDrill');
 const GapFillAttempt = require('../../models/GapFillAttempt');
-const AdvSentenceAttempt = require('../../models/AdvSentenceAttempt');
 const Task2Attempt = require('../../models/Task2Attempt');
 const Task1Attempt = require('../../models/Task1Attempt');
 const Task1Exercise = require('../../models/Task1Exercise');
@@ -28,7 +27,6 @@ const EssentialGrammarAttemptLog = require('../../models/EssentialGrammarAttempt
 const VocabularyLessonAttemptLog = require('../../models/VocabularyLessonAttemptLog');
 const WritingPracticeAttempt = require('../../models/WritingPracticeAttempt');
 const ListeningSection = require('../../models/ListeningSection');
-const advSentenceService = require('../../services/advSentenceService');
 const task2PracticeService = require('../../services/task2PracticeService');
 const vocabBattleHistory = require('../../services/vocabBattleHistory');
 
@@ -85,26 +83,6 @@ const BUILDERS = {
       subtitle: '📝 Listening gap-fill',
       summary: scoreLine(a.correctCount, a.totalBlanks),
       items,
-    };
-  },
-
-  async 'adv-sentence'(id) {
-    const own = await AdvSentenceAttempt.findById(id).select('userId').lean();
-    if (!own) return null;
-    const d = await advSentenceService.getAttemptDetail(own.userId, id);
-    if (!d) return null;
-    return {
-      title: d.groupName || 'Viết câu nâng cao',
-      subtitle: `🧩 Viết câu nâng cao${d.week ? ` · Tuần ${d.week}` : ''}${d.sessionType === 'exam' ? ' · Kiểm tra' : ''}`,
-      summary: `${scoreLine(d.correctCount, d.totalQuestions)}${d.targetStructure ? ` · Cấu trúc: ${d.targetStructure}` : ''}`,
-      items: d.sentences.map(s => ({
-        prompt: s.promptVi || `Câu ${s.index}`,
-        answer: s.userAnswer,
-        correct: s.isCorrect,
-        correctAnswer: s.modelAnswer,
-        explanation: s.structureNote,
-        note: s.score != null ? `Điểm ${s.score}` : '',
-      })),
     };
   },
 

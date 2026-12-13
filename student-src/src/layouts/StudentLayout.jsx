@@ -14,7 +14,6 @@ const TITLES = {
   '/dictation': 'Luyện Dictation',
   '/shadowing': 'Luyện Shadowing',
   '/essential-grammar': 'Essential Grammar',
-  '/advanced-sentences': 'Viết câu nâng cao',
   '/writing-practice': 'Luyện viết câu giao tiếp',
   '/task1-practice': 'Task 1 Grammar',
   '/speaking-part2': 'Speaking Part 2 · 7 câu chuyện gốc',

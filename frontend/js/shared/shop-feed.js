@@ -1,6 +1,5 @@
 /**
- * js/shared/shop-feed.js — "X vừa mua Y" ticker for the Cửa hàng lửa
- * (and "X vừa thắng Y trong trận thách đấu" — ShopPurchase kind 'duel').
+ * js/shared/shop-feed.js — "X vừa mua Y" ticker for the Cửa hàng lửa.
  *
  * Polls GET /api/shop/feed every minute (only while the tab is visible) and
  * slides a small pill down from under the nav for each new purchase by
@@ -84,10 +83,7 @@
     if (examActive()) { queue = []; return; }
     var p = queue.shift();
     var box = ensureEl();
-    // kind 'duel' (duelService): name won a ⚔️ Thách đấu against itemName.
-    box.innerHTML = iconFor(p) + (p.kind === 'duel'
-      ? '<span class="ews-shopfeed-text"><b>' + esc(p.name) + '</b> vừa thắng <b>' + esc(p.itemName) + '</b> trong trận thách đấu ⚔️</span>'
-      : '<span class="ews-shopfeed-text"><b>' + esc(p.name) + '</b> vừa mua <b>' + esc(p.itemName) + '</b> 🔥</span>');
+    box.innerHTML = iconFor(p) + '<span class="ews-shopfeed-text"><b>' + esc(p.name) + '</b> vừa mua <b>' + esc(p.itemName) + '</b> 🔥</span>';
     showing = true;
     // Next frame, so the slide-in transition runs.
     requestAnimationFrame(function () { box.classList.add('is-in'); });

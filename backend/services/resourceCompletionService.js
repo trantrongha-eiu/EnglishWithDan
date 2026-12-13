@@ -38,7 +38,6 @@ const VocabularyLesson = require('../models/VocabularyLesson');
 const WT1Lesson = require('../models/WT1Lesson');
 const WT1Module = require('../models/WT1Module');
 const WT1Exercise = require('../models/WT1Exercise');
-const SentenceStructureGroup = require('../models/SentenceStructureGroup');
 
 const TestAttempt = require('../models/TestAttempt');
 const ListeningAttempt = require('../models/ListeningAttempt');
@@ -57,7 +56,6 @@ const VocabularyLessonAttemptLog = require('../models/VocabularyLessonAttemptLog
 const MockTestAttempt = require('../models/MockTestAttempt');
 const Task2LessonWork = require('../models/Task2LessonWork');
 const WT1Progress = require('../models/WT1Progress');
-const AdvSentenceAttempt = require('../models/AdvSentenceAttempt');
 const { COUNTABLE_ATTEMPT } = require('./attemptVisibility');
 const ShadowingLesson = require('../models/ShadowingLesson');
 const ListeningTip = require('../models/ListeningTip');
@@ -571,8 +569,7 @@ const REGISTRY = {
     label: 'Task 2 Luyện đề tuần',
     // task2-practice.html only jumps straight to a topic when it has BOTH
     // ?week & ?topicId (loadWeeks: `if (urlWeek && urlTopicId)`), so snapshot
-    // the week into resourceCode at assign time — same pattern as
-    // advanced_sentences. Without this the homework "Bắt đầu" link had no
+    // the week into resourceCode at assign time. Without this the homework "Bắt đầu" link had no
     // params and just dumped the student on the week picker.
     catalog: { select: 'topicName week essayType', model: Task2Topic, filter: { isActive: true }, sort: { week: 1, orderIndex: 1 },
       // essayType: shown as a badge + filter in the admin assign picker.
@@ -742,26 +739,6 @@ const REGISTRY = {
           .filter((row) => words.every((re) => re.test(`${row.label} ${row.meta}`)));
       } },
     attempt: { model: WT1Progress, custom: true },
-  },
-  // "Viết câu nâng cao" (advanced-sentences.html) — one pickable row per
-  // SentenceStructureGroup (a "cấu trúc", 2 per week). AdvSentenceAttempt
-  // mirrors Task2Attempt field-for-field, so the scoreGate is the same shape
-  // as `task2`. The student page needs BOTH ?week & ?groupId (it won't open a
-  // group without the week), so deepLinkKey snapshots the week number into
-  // resourceCode and the client builds ?week=<code>&groupId=<id>.
-  advanced_sentences: {
-    label: 'Viết câu nâng cao',
-    catalog: { model: SentenceStructureGroup, filter: { isActive: true }, sort: { week: 1, order: 1 },
-      shape: (d) => ({ _id: d._id, label: d.nameVi, meta: d.week ? `Tuần ${d.week}` : '' }),
-      deepLinkKey: (d) => String(d.week || '') },
-    attempt: { model: AdvSentenceAttempt, userField: 'userId', idField: 'groupId', filter: {} },
-    scoreGate: {
-      fields: 'correctCount totalQuestions scorePercentage',
-      percent: (d) => (d.scorePercentage != null ? d.scorePercentage : (d.totalQuestions ? (d.correctCount / d.totalQuestions) * 100 : 0)),
-    },
-    // Same subset-gaming guard as `task2` — jumping to the last sentence and
-    // answering just that one posts a 1/1 = 100% attempt otherwise.
-    coverage: { model: SentenceStructureGroup, arrayField: 'sentences', field: 'totalQuestions', minRatio: 0.8 },
   },
   // Shadowing (Video) — Shadowing score of the whole lesson >= 70%
   // (checkShadowing; opened = done for homework given before 2026-12-06).
@@ -940,7 +917,6 @@ async function listCatalog(type, search = '', limit = 100, extraFilters = {}) {
     // WritingTask1/2 (task1_practice/task2_practice), which have no name/
     // title/question field at all.
     const fields = ['name', 'title', 'topicName', 'question', 'prompt',
-      'nameVi', 'nameEn', // SentenceStructureGroup (advanced_sentences)
       'label', 'titleVi', 'category']; // Task2Template / WPTopic / Tips
     // Listening sections: also the heading on the question sheet ("Study of
     // Fossil Park" — what a teacher holding the book sees).
@@ -1496,7 +1472,7 @@ async function checkCompleted(studentId, internalItems, since = null) {
       return;
     }
 
-    // Coverage gate (task2 / advanced_sentences): a passing attempt must also
+    // Coverage gate (task2): a passing attempt must also
     // have spanned most of the resource's question bank in one sitting, so a
     // cherry-picked 2-of-8 subset at 100% doesn't read as "hoàn thành".
     // covNeed maps resourceId -> minimum questions required.

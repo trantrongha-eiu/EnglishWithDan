@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
 import { hasPremiumAccess } from '../utils/plan';
 import { bindDict, openUpgrade, siteToast } from '../utils/shell';
-import { addXP, BASE, hubUrl, isLoggedIn, isStudent, loadPrefs, loadVocabProgress, loadXP, savePrefs } from '../utils/task2Practice';
+import { addXP, BASE, hubUrl, isLoggedIn, loadPrefs, loadVocabProgress, loadXP, savePrefs } from '../utils/task2Practice';
 import { Topics, Weeks } from './task2Practice/Weeks';
 import { TopicScreen } from './task2Practice/Topic';
 import { fetchTopicData, prefetched } from './task2Practice/lib';
@@ -18,13 +18,6 @@ import { HistoryDialog } from './task2Practice/Dialogs';
 // Same API (/api/task2/*) and localStorage keys as the old page.
 
 const TOUR_PAGE = 'task2-practice.html';
-const INVITE_POLL_MS = 6000;
-
-function every(fn, ms) {
-  if (window.ActivityGate) return window.ActivityGate.poll(fn, ms);
-  const id = setInterval(fn, ms);
-  return { stop: () => clearInterval(id) };
-}
 
 export default function Task2Practice() {
   const location = useLocation();
@@ -58,11 +51,8 @@ export default function Task2Practice() {
     // Double-click lookup — off only while a Thi thử run is on screen
     bindDict('app', 'task2-practice', () => viewRef.current !== 'exam');
     window.__ewsExamActive = () => viewRef.current === 'exam';
-    // Classmates' "viết cùng" invites pop up within seconds on this page
-    const poll = isStudent() && window.CowriteInvites ? every(() => window.CowriteInvites.check(), INVITE_POLL_MS) : null;
     return () => {
       delete window.__ewsExamActive;
-      poll?.stop();
       document.body.classList.remove('t2-on-weeks', 't2-no-session-stats', 't2-composing');
     };
   }, []);

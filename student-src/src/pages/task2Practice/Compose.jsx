@@ -5,7 +5,6 @@ import {
 } from '../../utils/task2Practice';
 import { ideaSides } from './lib';
 import { BusyButton, TplLine } from './Parts';
-import { CoWrite } from './CoWrite';
 
 // The split-screen writer: reference (left) · essay (right). Sections are
 // autosaved while typing (useLesson); students retype the sentences (paste
@@ -209,7 +208,6 @@ export function Compose({ c }) {
             <summary className="t2-prompt-box-label">📋 Đề bài <span className="t2-prompt-peek">— {(t.prompt || '').slice(0, 70)}{(t.prompt || '').length > 70 ? '…' : ''}</span></summary>
             <p>{t.prompt}</p>
           </details>
-          <CoWrite t={t} sections={L.sections} ready={L.status === 'ready'} phase={C.phase} />
           {C.phase === 'home'
             ? <div className="t2c-tip is-home"><b>🏠 Ở nhà (trước buổi học):</b> viết <b>Mở bài</b> — paraphrase đề + nêu hướng triển khai / quan điểm. Dùng câu đã dịch ở cột trái làm điểm tựa — {isStaff() ? <>bấm <b>＋</b> để chèn vào chỗ con trỏ rồi sửa cho liền mạch</> : <><b>tự gõ lại</b> từng câu (không dán) để nhớ lâu hơn, rồi sửa cho liền mạch</>}.</div>
             : <div className="t2c-tip"><b>🏫 Trên lớp:</b> viết <b>Thân bài 1</b>, <b>Thân bài 2</b> + <b>Kết bài</b> theo hướng dẫn của giáo viên và template Band 6+ / 7+ (tab <b>Template</b>). Dùng ý tưởng và câu đã dịch, nhưng <b>viết bằng lời của bạn</b>. Nộp đủ 4 phần ≥ {LESSON_MIN_WORDS} từ mới tính hoàn thành bài tập.</div>}

@@ -22,7 +22,6 @@ const VocabularyLessonAttemptLog = require('../../models/VocabularyLessonAttempt
 const DictationAttempt = require('../../models/DictationAttempt');
 const ShadowingAttempt = require('../../models/ShadowingAttempt');
 const GapFillAttempt = require('../../models/GapFillAttempt');
-const AdvSentenceAttempt = require('../../models/AdvSentenceAttempt');
 const WT1Submission    = require('../../models/WT1Submission');
 const WT1Exercise      = require('../../models/WT1Exercise');
 const vocabBattleHistory = require('../../services/vocabBattleHistory');
@@ -335,7 +334,6 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
       // (see wt1Service.recordSpeakingItem) — never a real attempt yet.
       count('wt1', () => WT1Submission.countDocuments(wt1Match).catch(() => 0)),
       count('listening-gapfill', () => GapFillAttempt.countDocuments({ ...(uid && { userId: uid }) }).catch(() => 0)),
-      count('adv-sentence', () => AdvSentenceAttempt.countDocuments({ ...(uid && { userId: uid }) }).catch(() => 0)),
       // ⚔️ Đấu trường từ vựng: one row per student per room played (services/vocabBattleHistory.js)
       count('vocab-battle', () => vocabBattleHistory.count(uid).catch(() => 0)),
     ]);
@@ -350,7 +348,7 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
     const [reading, listening, writing, listeningPractice, readingPractice,
            wpAttempts, task1Attempts, task2Attempts, speakingAttempts,
            task2TemplateAttempts, grammarAttempts, vocabLessonAttempts, dictationAttempts,
-           wt1Submissions, gapFillAttempts, advSentenceAttempts, shadowingAttempts, battleRows] = await Promise.all([
+           wt1Submissions, gapFillAttempts, shadowingAttempts, battleRows] = await Promise.all([
       rowsOf('reading', () => TestAttempt.find({ status: { $in: READING_LISTENING_VISIBLE_STATUSES }, ...(uid && { userId: uid }) })
         .populate('userId', 'username firstName lastName')
         .populate('testId', 'name testNumber')
@@ -442,11 +440,6 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
         .populate('userId', 'username firstName lastName')
         .sort({ submittedAt: -1 }).limit(LIMIT)
         .select('-answers').lean()
-        .catch(() => [])),
-      rowsOf('adv-sentence', () => AdvSentenceAttempt.find({ ...(uid && { userId: uid }) })
-        .populate('userId', 'username firstName lastName')
-        .sort({ completedAt: -1 }).limit(LIMIT)
-        .select('-sentencesAttempted').lean()
         .catch(() => [])),
       rowsOf('shadowing', () => ShadowingAttempt.find({ ...(uid && { userId: uid }) })
         .populate('userId', 'username firstName lastName')
@@ -712,17 +705,6 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
         correctCount: h.correctCount ?? null,
         totalQuestions: h.correctCount != null ? h.maxScore : null,
         duration: h.timeSpentSeconds || null
-      })),
-      ...advSentenceAttempts.map(h => ({
-        _id: h._id, skill: 'adv-sentence',
-        testName: h.groupName || 'Viết câu nâng cao',
-        testMeta: `${h.sessionType === 'exam' ? 'Kiểm tra' : 'Luyện tập'}${h.week ? ` · Tuần ${h.week}` : ''}`,
-        userId: normUser(h.userId),
-        date: h.completedAt || h.createdAt,
-        bandScore: null,
-        correctCount: h.correctCount ?? null,
-        totalQuestions: h.totalQuestions ?? null,
-        duration: null
       })),
       // Shadowing / Dictation on YouTube clips (shadowing.html) — was never
       // listed here, so a teacher couldn't see that practice at all.

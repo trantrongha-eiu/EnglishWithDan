@@ -28,7 +28,6 @@ export function studentPathFor(r) {
       return lv ? `/app/mindset-${lv[1]}?lesson=${code}` : '/app/mindset-0';
     }
     case 'task2':                  return code ? `/app/task2-practice?week=${code}&topicId=${id}` : '/app/task2-practice';
-    case 'advanced_sentences':     return code ? `/app/advanced-sentences?week=${code}&groupId=${id}` : '/app/advanced-sentences';
     case 'speaking':               return `/app/speaking?questionId=${id}`;
     case 'speaking_topic':         return `/app/speaking?topicSet=${id}`;
     case 'speaking_full_mock':     return '/app/speaking?tab=fullmock';

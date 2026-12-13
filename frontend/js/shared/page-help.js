@@ -44,7 +44,7 @@
   ];
   function pageKey() {
     var path = location.pathname.replace(/\/+$/, '');
-    var route = (path.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|advanced-sentences|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-(?:[012]|exam)|mock-test)(?=\/|$)/) || [])[1];
+    var route = (path.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-(?:[012]|exam)|mock-test)(?=\/|$)/) || [])[1];
     if (route) return route === 'leaderboard' ? 'vocab-leaderboard.html' : route + '.html';
     if (/^\/app(\/|$)/.test(path)) return 'dashboard.html';
     var last = path.split('/').pop() || '';
@@ -279,17 +279,6 @@
         { icon: '📖', title: 'Cách đọc', items: [
           'Bấm vào từng mục để mở ra đọc. Nên đọc lần lượt từ A1 → A4 rồi tới 12 cấu trúc câu.',
           'Dùng <b>Checklist ba phút cuối giờ</b> để tự soát bài trước khi nộp.',
-        ] },
-      ],
-    },
-
-    'advanced-sentences.html': {
-      title: 'Câu nâng cao Task 2',
-      intro: 'Luyện các cấu trúc câu nâng band cho Task 2 theo tuần.',
-      sections: [
-        { icon: '📅', title: 'Cách học', items: [
-          'Chọn tuần, rồi chọn nhóm câu để luyện.',
-          'Muốn nghỉ giữa chừng, chọn <b>Thoát & lưu tiến độ</b> để lần sau học tiếp.',
         ] },
       ],
     },

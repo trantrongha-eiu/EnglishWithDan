@@ -108,8 +108,8 @@ async function deleteMessage(id, uid) {
 // the original (works for both a personal message and a broadcast, since
 // broadcasts still carry a real fromId for the teacher/admin who sent it).
 //
-// A message from ANOTHER STUDENT (a Kho đồ gift, a 🎂 cake / ⚔️ duel
-// notice — shopService/duelService) is answered in the peer chat instead
+// A message from ANOTHER STUDENT (a Kho đồ gift, a 🎂 cake
+// notice — shopService) is answered in the peer chat instead
 // (isPeer, same block check as peerService.sendPeerMessage): a plain reply
 // used to land in that student's teacher inbox as a "personal" message,
 // which also went straight past a block between the two.

@@ -312,17 +312,4 @@ describe('/api/shop gifts (Kho đồ → 🎁 Tặng)', () => {
     res = await request(app).get('/api/shop').set(auth(s));
     expect(res.body.pet).toMatchObject({ id: 'meo', gift: 'study', skill: { name: 'Thần Tài' } });
   });
-
-  test('⚔️ duel routes: challenge → list → accept', async () => {
-    const a = await createStudent({ extra: { flameWallet: 50, flameWalletGranted: true } });
-    const b = await createStudent({ extra: { flameWallet: 50, flameWalletGranted: true } });
-    let res = await request(app).post('/api/shop/duels').set(auth(a)).send({ toId: String(b._id), stake: 1 });
-    expect(res.body.code).toBe('duel_stake');
-    res = await request(app).post('/api/shop/duels').set(auth(a)).send({ toId: String(b._id), stake: 20 });
-    expect(res.body).toMatchObject({ success: true, wallet: 30 });
-    res = await request(app).get('/api/shop/duels').set(auth(b));
-    expect(res.body.open).toHaveLength(1);
-    res = await request(app).post(`/api/shop/duels/${res.body.open[0].id}/accept`).set(auth(b));
-    expect(res.body).toMatchObject({ success: true, wallet: 30 });
-  });
 });

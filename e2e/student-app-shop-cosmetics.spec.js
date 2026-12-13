@@ -75,7 +75,7 @@ function shopBody(s) {
       acc: s.equipped.petAcc,
     },
     cosmetics: COSMETICS.map((c) => ({ ...c, owned: s.cosmetics.has(c.key), listed: !c.eventOnly || !!(s.events || []).some((e) => e.featured.includes(c.key)) })),
-    events: s.events || [], rewards: s.rewards || [], redemptions: s.redemptions || [],
+    events: s.events || [],
     cosmeticSlots: COSMETIC_SLOTS,
     equipped: s.equipped,
     effects: {},
@@ -122,19 +122,12 @@ async function open(page, route, s) {
       if (!s.equipped[c.slot]) s.equipped[c.slot] = c.key;
       return json({ success: true, wallet: s.wallet, equipped: s.equipped });
     }
-    if (p === '/shop/redeem') {
-      const r = s.rewards.find((x) => x.key === b.key);
-      s.wallet -= r.price;
-      s.redemptions = [{ _id: 'q1', rewardName: r.name, emoji: r.emoji, price: r.price, status: 'pending' }, ...(s.redemptions || [])];
-      return json({ success: true, wallet: s.wallet });
-    }
     if (p === '/shop/equip') { s.equipped[b.slot] = b.key; return json({ success: true, equipped: s.equipped }); }
     if (p === '/shop/use' && b.key === 'petTreat') {
       s.treats -= 1; const before = petLevel(s.xp[s.activePet]).level; s.xp[s.activePet] += 10;
       const lv = petLevel(s.xp[s.activePet]);
       return json({ success: true, owned: s.treats, petId: s.activePet, petName: 'Mèo Quýt', xpGain: 10, lv, leveledUp: lv.level > before });
     }
-    if (p === '/shop/duels') return json({ success: true, rules: { min: 5, max: 100, maxOpen: 3, pendingHours: 24 }, open: [], recent: [] });
     if (p === '/shop/feed') return json({ success: true, feed: [], caked: null, announce: [] });
     if (p.startsWith('/user/leaderboard') || p.includes('leaderboard')) {
       const rows = board(s);
@@ -192,13 +185,11 @@ test('shop: 🎨 Trang trí — buy, equip, switch slot; pets show their level; 
   ]);
 });
 
-test('🎉 event banner, sale prices, event-only cosmetics; 🎁 redeem a reward with a note', async ({ page }) => {
+test('🎉 event banner, sale prices, event-only cosmetics', async ({ page }) => {
   const s = makeState();
   s.wallet = 500;
   s.sale = true;
   s.events = [{ name: 'Giáng Sinh', emoji: '🎄', endAt: new Date(Date.now() + 3 * 86400000).toISOString(), discountPct: 50, scope: 'pets', featured: ['ac_santa'] }];
-  s.rewards = [{ key: 'writing_review', name: 'Chữa 1 bài Writing cùng giáo viên', emoji: '✍️', description: 'Giáo viên chữa chi tiết', price: 300, perMonth: 1, stock: null }];
-  s.redemptions = [{ _id: 'old', rewardName: 'Bộ sticker linh thú', emoji: '🧷', price: 150, status: 'rejected', adminNote: 'hết hàng' }];
   await open(page, '/shop', s);
   await expect(page.locator('#shop-event')).toContainText('Sự kiện Giáng Sinh — giảm 50% linh thú!');
   await expect(page.locator('#shop-event')).toContainText('Mũ Noel');
@@ -208,13 +199,8 @@ test('🎉 event banner, sale prices, event-only cosmetics; 🎁 redeem a reward
   await expect(page.locator('.cos-card', { hasText: 'Mũ Noel' })).toContainText('🎉 Sự kiện');
   await page.locator('.cos-tab', { hasText: 'Danh hiệu' }).click();
   await expect(page.locator('.cos-card', { hasText: 'Tuần Lộc' })).toHaveCount(0); // event-only, not featured
-  await expect(page.locator('#shop-rewards .shop-redeemed')).toContainText('↩️ Từ chối · đã hoàn 🔥');
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'shop-event.png'), fullPage: true });
-  await page.locator('[data-redeem="writing_review"]').click();
-  await page.getByLabel('Ghi chú').fill('Task 2 đề ngày 15/11');
-  await page.locator('[data-redeem-ok]').click();
-  await expect(page.locator('#shop-rewards .shop-redeemed li').first()).toContainText('⏳ Chờ duyệt');
-  expect(s.sent).toEqual(['POST /shop/redeem {"key":"writing_review","note":"Task 2 đề ngày 15/11"}']);
+  expect(s.sent).toEqual([]);
 });
 
 test('kho đồ: owned cosmetics can be equipped, pets show level + XP', async ({ page }) => {

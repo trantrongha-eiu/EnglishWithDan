@@ -1,17 +1,16 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { siteConfirm, siteToast, usePets } from '../utils/shell';
 import { canBuyItem, fmtUntil, maxQty, shopApi, takeHopeResult } from '../utils/shop';
 import { useAuth } from '../contexts/AuthContext';
 import { CosmeticsPanel, LevelChip, Price, XpBar } from '../components/ShopCosmetics';
-import { syncDialogs, useDialogMark } from '../utils/dialogs';
+import { useDialogMark } from '../utils/dialogs';
 
 // 🔥 Cửa hàng lửa — /app/shop (js/shop.js). GET /shop gives the wallet, the
 // active effects, items and linh thú; this page only sells. Using, walking a
 // pet and selling back stay in the Kho đồ tab of the profile page.
 
 const KHO = '/app/profile?tab=inventory';
-const SKELETON = '<div class="shop-card shop-skel"></div>';
 const html = (__html) => ({ __html });
 
 function GridSkeleton() {
@@ -240,48 +239,6 @@ function PetGrid({ id, list, data, pets, onBuy }) {
   );
 }
 
-// 🏫 Đấu lớp: my classes' duels (GET /shop/class-duels) — live score per member, countdown, result
-const vnDate = (d) => new Date(d).toISOString().slice(0, 10).split('-').reverse().slice(0, 2).join('/');
-function ClassDuels({ duels }) {
-  if (!duels?.length) return null;
-  return (
-    <div className="shop-classduels" id="shop-classduels">
-      {duels.map((d) => {
-        const me = d[d.mySide] || {};
-        const them = d[d.mySide === 'a' ? 'b' : 'a'] || {};
-        const scored = d.phase === 'live' || d.phase === 'done';
-        const lead = scored && me.avg !== them.avg ? (me.avg > them.avg ? 'win' : 'lose') : 'tie';
-        // the last VN day ends at 17:00 UTC of endDay
-        const endsAt = new Date(new Date(d.endDay).getTime() + 17 * 3600000).toISOString();
-        return (
-          <article key={d._id} className={`shop-classduel is-${d.phase} is-${lead}`}>
-            <div className="shop-classduel-head">
-              <b>🏫 {me.name} <span>vs</span> {them.name}</b>
-              <small>
-                {d.phase === 'upcoming' && `Bắt đầu ${vnDate(d.startDay)} · `}
-                {d.phase === 'live' && `⏳ ${fmtUntil(endsAt)} · `}
-                {vnDate(d.startDay)}–{vnDate(d.endDay)} · thưởng {d.reward} 🔥/người lớp thắng
-              </small>
-            </div>
-            {scored && (
-              <div className="shop-classduel-score" aria-label="Tỉ số (🔥 trung bình mỗi người)">
-                <span className="mine">{me.avg}</span>
-                <span className="bar"><i style={{ width: `${(me.avg / Math.max(0.1, me.avg + them.avg)) * 100}%` }} /></span>
-                <span>{them.avg}</span>
-              </div>
-            )}
-            <small className="shop-classduel-note">
-              {d.phase === 'upcoming' && 'Tỉ số = 🔥 học được trung bình mỗi người — lớp ít người cũng thắng được!'}
-              {d.phase === 'live' && (lead === 'win' ? '🔥 Lớp bạn đang dẫn — giữ vững nhé!' : lead === 'lose' ? '💪 Lớp bạn đang bị dẫn — học thêm 1 bài là lật kèo!' : '🤝 Đang hòa — ai học bài tiếp theo sẽ kéo lớp lên!')}
-              {d.phase === 'done' && (d.winner === 'tie' ? '🤝 Hòa — mỗi bạn nhận nửa phần thưởng.' : d.winner === d.mySide ? `🏆 Lớp bạn thắng! +${d.reward} 🔥 đã vào ví.` : 'Lớp bạn thua — lần sau phục thù nhé!')}
-            </small>
-          </article>
-        );
-      })}
-    </div>
-  );
-}
-
 // 🎉 The best running event: discount, what it covers, countdown, its event-only items
 const SCOPE_LABEL = { all: 'mọi món', items: 'vật phẩm', pets: 'linh thú', cosmetics: 'đồ trang trí' };
 function EventBanner({ events, cosmetics }) {
@@ -303,78 +260,6 @@ function EventBanner({ events, cosmetics }) {
   );
 }
 
-const REDEEM_STATUS = { pending: ['⏳ Chờ duyệt', 'is-pending'], done: ['✅ Đã duyệt', 'is-done'], rejected: ['↩️ Từ chối · đã hoàn 🔥', 'is-rejected'] };
-function Rewards({ data, onRedeem }) {
-  const list = data.rewards || [];
-  const mine = data.redemptions || [];
-  if (!list.length && !mine.length) return null;
-  return (
-    <section className="shop-section" id="shop-rewards">
-      <h2 className="shop-h2"><span>🎁</span> Đổi quà thật</h2>
-      <p className="shop-sub">Dùng 🔥 trong ví đổi lấy quà thật từ trung tâm. Sau khi đổi, thầy cô sẽ duyệt và liên hệ bạn — nếu yêu cầu bị từ chối, 🔥 được hoàn lại đủ.</p>
-      {list.length > 0 && (
-        <div className="shop-grid">
-          {list.map((r) => (
-            <article className="shop-card shop-reward" key={r.key}>
-              <div className="shop-card-top"><span className="shop-emoji" aria-hidden="true">{r.emoji}</span>
-                <div className="shop-card-head">
-                  <h3>{r.name}</h3>
-                  <span className="shop-owned">{r.perMonth ? `Tối đa ${r.perMonth} lần / 30 ngày` : 'Không giới hạn'}</span>
-                </div>
-              </div>
-              <p>{r.description}</p>
-              <div className="shop-card-actions">
-                <button type="button" className="btn btn-primary btn-sm" data-redeem={r.key} disabled={data.wallet < r.price} onClick={() => onRedeem(r)}>Đổi · 🔥 {r.price}</button>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-      {mine.length > 0 && (
-        <div className="shop-redeemed">
-          <b>Yêu cầu của bạn</b>
-          <ul>
-            {mine.map((m) => {
-              const [label, cls] = REDEEM_STATUS[m.status] || [m.status, ''];
-              return (
-                <li key={m._id}>
-                  <span>{m.emoji} {m.rewardName} · 🔥 {m.price}</span>
-                  <span className={`shop-redeem-st ${cls}`}>{label}</span>
-                  {m.adminNote && <small>Ghi chú: {m.adminNote}</small>}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-    </section>
-  );
-}
-
-// Redeem dialog: what it costs + a note for the teacher
-function RedeemDialog({ reward, wallet, onClose, onConfirm }) {
-  const [note, setNote] = useState('');
-  useDialogMark();
-  return (
-    <div className="modal-overlay shop-qty-modal" data-ews-dialog="" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
-      <div className="modal-box modal-sm" role="dialog" aria-modal="true" aria-labelledby="shop-redeem-title">
-        <div className="modal-body shop-qty-body">
-          <span className="shop-emoji" aria-hidden="true">{reward.emoji}</span>
-          <h3 id="shop-redeem-title">Đổi {reward.name}?</h3>
-          <p className="shop-qty-total">Trừ <b>🔥 {reward.price}</b><span>Ví còn lại: 🔥 {wallet - reward.price}</span></p>
-          <textarea className="form-input shop-redeem-note" rows={3} maxLength={500} placeholder="Ghi chú cho thầy cô (vd: đề / link bài Writing, thời gian rảnh…)"
-            value={note} onChange={(e) => setNote(e.target.value)} aria-label="Ghi chú" autoFocus />
-        </div>
-        <div className="modal-footer" style={{ justifyContent: 'center' }}>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>Hủy</button>
-          <button type="button" className="btn btn-primary" data-redeem-ok onClick={() => { onClose(); onConfirm(note); }}>Đổi quà</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Buy dialog with a − [n] + stepper; the total follows n
 function QtyDialog({ item, wallet, onClose, onConfirm }) {
   const [max] = useState(() => maxQty(item, wallet));
   const [text, setText] = useState('1');
@@ -424,30 +309,12 @@ function QtyDialog({ item, wallet, onClose, onConfirm }) {
   );
 }
 
-// ⚔️ The board itself is js/shared/duel.js, which owns this element's content
-const DuelBoard = memo(function DuelBoard({ wallet, onChange }) {
-  const host = useRef(null);
-  const opts = useRef({ wallet: 0, onChange: null });
-  useEffect(() => {
-    opts.current.wallet = wallet;
-    opts.current.onChange = onChange;
-  }, [wallet, onChange]);
-  useEffect(() => {
-    window.Duel?.mount(host.current, opts.current);
-    return () => window.Duel?.unmount?.();
-  }, []);
-  return <div id="shop-duels" ref={host} aria-busy="true" dangerouslySetInnerHTML={html(SKELETON)} />;
-});
-
 export default function Shop() {
   const pets = usePets();
   const { user } = useAuth() || {};
   const myName = user ? (`${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username) : '';
   const [{ data, hopeResult, failed }, setState] = useState({ data: null, hopeResult: null, failed: false });
   const [buying, setBuying] = useState(null);
-  const [redeeming, setRedeeming] = useState(null);
-  const [classDuels, setClassDuels] = useState(null);
-  useEffect(() => { shopApi('GET', '/shop/class-duels').then((d) => { if (d?.success) setClassDuels(d.duels); }); }, []);
   const [openingGift, setOpeningGift] = useState(false);
   const busy = useRef(false);
 
@@ -475,9 +342,6 @@ export default function Shop() {
   // The walking pet's "Thả bánh" button follows the 🍪 count here
   const treatsOwned = data?.items?.find((i) => i.key === 'petTreat')?.owned;
   useEffect(() => { if (treatsOwned != null) window.Pets?.setTreats?.(treatsOwned); }, [treatsOwned]);
-
-  // A challenge dialog does not outlive the page
-  useEffect(() => () => { document.querySelectorAll('.duel-modal').forEach((m) => m.remove()); syncDialogs(); }, []);
 
   function after(d, okMsg) {
     busy.current = false;
@@ -548,12 +412,6 @@ export default function Shop() {
     });
   }
 
-  function redeem(r, note) {
-    if (busy.current) return;
-    busy.current = true;
-    shopApi('POST', '/shop/redeem', { key: r.key, note }).then((d) => after(d, `🎁 Đã gửi yêu cầu đổi ${r.name} — thầy cô sẽ duyệt và liên hệ bạn sớm!`));
-  }
-
   function feed() {
     if (busy.current) return;
     busy.current = true;
@@ -567,7 +425,6 @@ export default function Shop() {
 
   const allPets = data?.pets || [];
   const gridProps = { data, pets, onBuy: buyPet };
-  const showRewards = !!(data && ((data.rewards || []).length || (data.redemptions || []).length));
   const petTier = (tier) => allPets.filter((p) => (tier ? p.tier === tier : !p.tier) && (p.owned || p.listed !== false));
   // A tier with nothing on sale (and none owned) gets no section and no chip
   const tiers = [
@@ -575,8 +432,7 @@ export default function Shop() {
     ['shop-sec-vi', '🔥 Vĩ thú', 'vi'], ['shop-sec-su', '⚔️ Susano', 'susano'],
   ].filter(([, , tier]) => !data || petTier(tier).length);
   const sections = [
-    ['shop-sec-duel', '⚔️ Thách đấu'], ['shop-sec-items', '🧰 Vật phẩm'], ['shop-cosmetics', '🎨 Trang trí'],
-    ...(showRewards ? [['shop-rewards', '🎁 Đổi quà']] : []),
+    ['shop-sec-items', '🧰 Vật phẩm'], ['shop-cosmetics', '🎨 Trang trí'],
     ...tiers.map(([id, label]) => [id, label]),
   ];
   const hasTier = (id) => tiers.some((t) => t[0] === id);
@@ -612,14 +468,6 @@ export default function Shop() {
           {data && <Effects data={data} hopeResult={hopeResult} />}
           {data && <MyPet data={data} pets={pets} opening={openingGift} onGift={openGift} onFeed={feed} />}
 
-          <section className="shop-section shop-section--duel" id="shop-sec-duel">
-            <h2 className="shop-h2"><span>⚔️</span> Thách đấu 🔥</h2>
-            <ClassDuels duels={classDuels} />
-            {data
-              ? <DuelBoard wallet={data.wallet} onChange={load} />
-              : <div id="shop-duels" aria-busy="true"><div className="shop-card shop-skel" /></div>}
-          </section>
-
           <section className="shop-section" id="shop-sec-items">
             <h2 className="shop-h2"><span>🧰</span> Vật phẩm đua top</h2>
             <div className="shop-grid shop-grid--items" id="shop-items" aria-busy={data ? undefined : 'true'}>
@@ -635,7 +483,6 @@ export default function Shop() {
             {data && <CosmeticsPanel data={data} pets={pets} name={myName} onBuy={buyCosmetic} onEquip={equip} />}
           </section>
 
-          {showRewards && <Rewards data={data} onRedeem={(r) => { if (!busy.current) setRedeeming(r); }} />}
 
           {hasTier('shop-sec-pets') && (
             <section className="shop-section" id="shop-sec-pets">
@@ -680,9 +527,6 @@ export default function Shop() {
         </>
       )}
 
-      {redeeming && data && (
-        <RedeemDialog reward={redeeming} wallet={data.wallet} onClose={() => setRedeeming(null)} onConfirm={(note) => redeem(redeeming, note)} />
-      )}
       {buying && data && (
         <QtyDialog item={buying} wallet={data.wallet} onClose={() => setBuying(null)} onConfirm={(qty) => buyItem(buying, qty)} />
       )}

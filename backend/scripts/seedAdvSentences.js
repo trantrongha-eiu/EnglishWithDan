@@ -1,5 +1,9 @@
 /**
  * Seed script for the SentenceStructureGroup collection ("Viết câu nâng cao").
+ *
+ * 2026-12-12: the "Viết câu nâng cao" feature (SentenceStructureGroup model,
+ * routes, pages) was removed — only --dry still runs; the sentences live on in
+ * scripts/data/advSentences.js for the Essential Grammar advanced drills.
  * 12 grammar-structure groups · 73 Việt→Anh translation sentences.
  * Content lives in scripts/data/advSentences.js (the reproducibility snapshot;
  * the live DB is authoritative going forward — edit via the admin panel).

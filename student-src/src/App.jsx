@@ -26,7 +26,6 @@ const ReviewHistory = lazy(() => import('./pages/ReviewHistory'));
 const Dictation = lazy(() => import('./pages/Dictation'));
 const Shadowing = lazy(() => import('./pages/Shadowing'));
 const EssentialGrammar = lazy(() => import('./pages/EssentialGrammar'));
-const AdvancedSentences = lazy(() => import('./pages/AdvancedSentences'));
 const WritingPractice = lazy(() => import('./pages/WritingPractice'));
 const Task1Grammar = lazy(() => import('./pages/Task1Grammar'));
 const SpeakingPart2 = lazy(() => import('./pages/SpeakingPart2'));
@@ -49,13 +48,12 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Classic scripts a route needs (PageCss js=…), loaded only when it opens —
 // they used to be in index.html, on every page of the app
-const DUEL_JS = ['shared/duel'];
 const REVIEW_JS = ['shared/review-required-popup']; // review gate notice + Writing "viết lại" reminder
 const T2_TPL_JS = ['shared/task2-generic-tpl', 'shared/task2-highlight'];
 
 // Each list is the page's stylesheets in the old static page's order
-const LEADERBOARD_CSS = ['entrance-test', 'vocab-leaderboard', 'duel', 'pf-pages'];
-const SHOP_CSS = ['entrance-test', 'shop', 'duel', 'pf-pages', 'cosmetics'];
+const LEADERBOARD_CSS = ['entrance-test', 'vocab-leaderboard', 'pf-pages'];
+const SHOP_CSS = ['entrance-test', 'shop', 'pf-pages', 'cosmetics'];
 const INBOX_CSS = ['inbox', 'pf-pages'];
 const PROFILE_CSS = ['profile', 'pf-profile', 'inventory', 'cosmetics'];
 const TUITION_CSS = ['tuition', 'pf-pages'];
@@ -64,7 +62,6 @@ const DICTATION_CSS = ['dictation', 'pf-pages'];
 const SHADOWING_CSS = ['shadowing', 'pf-pages'];
 // playful again after the page's own sheet: same order as the old page, or .eg-hero wipes the banner colour
 const GRAMMAR_CSS = ['writing-practice', 'essential-grammar', 'playful', 'pf-pages'];
-const ADV_SENTENCES_CSS = ['advanced-sentences', 'playful', 'pf-pages'];
 const WRITING_PRACTICE_CSS = ['writing-practice', 'writing-practice-page', 'playful', 'pf-pages'];
 const TASK1_CSS = ['writing-practice', 'task1-practice', 'playful', 'pf-pages'];
 const SPEAKING_PART2_CSS = ['writing-practice', 'task2-practice', 'playful', 'pf-pages', 'speaking-part2'];
@@ -131,8 +128,8 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route path="paraphrase" element={<Browse key="paraphrase" kind="paraphrase" />} />
       </Route>
       <Route path="classroom" element={<Classroom />} />
-      <Route path="leaderboard" element={<PageCss names={LEADERBOARD_CSS} js={DUEL_JS}><Leaderboard /></PageCss>} />
-      <Route path="shop" element={<PageCss names={SHOP_CSS} js={DUEL_JS}><Shop /></PageCss>} />
+      <Route path="leaderboard" element={<PageCss names={LEADERBOARD_CSS}><Leaderboard /></PageCss>} />
+      <Route path="shop" element={<PageCss names={SHOP_CSS}><Shop /></PageCss>} />
       <Route path="inbox" element={<PageCss names={INBOX_CSS}><Inbox /></PageCss>} />
       <Route path="profile" element={<ProfileRoute />} />
       <Route path="tuition" element={<PageCss names={TUITION_CSS}><Tuition /></PageCss>} />
@@ -140,7 +137,8 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="dictation" element={<PageCss names={DICTATION_CSS}><VocabGate what="Dictation"><Dictation /></VocabGate></PageCss>} />
       <Route path="shadowing" element={<PageCss names={SHADOWING_CSS}><VocabGate what="Shadowing"><Shadowing /></VocabGate></PageCss>} />
       <Route path="essential-grammar" element={<PageCss names={GRAMMAR_CSS} js={['shared/answer-match']}><VocabGate what="Essential Grammar"><EssentialGrammar /></VocabGate></PageCss>} />
-      <Route path="advanced-sentences" element={<PageCss names={ADV_SENTENCES_CSS}><VocabGate what="Advanced Sentences"><AdvancedSentences /></VocabGate></PageCss>} />
+      {/* "Viết câu nâng cao" was removed 2026-12-12 — its 12 structures are Task 2 course Buổi 5–11 */}
+      <Route path="advanced-sentences" element={<Navigate to="/writing-task2-course?lesson=T2-L12" replace />} />
       <Route path="writing-practice" element={<PageCss names={WRITING_PRACTICE_CSS} js={REVIEW_JS}><VocabGate what="Viết câu giao tiếp"><WritingPractice /></VocabGate></PageCss>} />
       <Route path="task1-practice" element={<PageCss names={TASK1_CSS} js={['shared/t1-chart', ...REVIEW_JS]}><VocabGate what="Task 1 Grammar"><Task1Grammar /></VocabGate></PageCss>} />
       <Route path="speaking-part2" element={<PageCss names={SPEAKING_PART2_CSS}><VocabGate what="Part 2 · 7 câu chuyện"><SpeakingPart2 /></VocabGate></PageCss>} />

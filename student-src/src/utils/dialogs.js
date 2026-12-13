@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 // <html data-dialogs> while any dialog is up (elements marked
-// data-ews-dialog; js/shared/duel.js + confirm-dialog.js do the same): the
+// data-ews-dialog; confirm-dialog.js does the same): the
 // 💡/💬 corner buttons of js/shared/peer-chat-widget.js hide instead of
 // sitting on the dialog's buttons on a phone.
 export function syncDialogs() {

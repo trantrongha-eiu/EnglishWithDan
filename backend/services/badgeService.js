@@ -31,7 +31,6 @@ const ShadowingAttempt = require('../models/ShadowingAttempt');
 const MockTestAttempt = require('../models/MockTestAttempt');
 const Task2Attempt = require('../models/Task2Attempt');
 const Task2TemplateAttempt = require('../models/Task2TemplateAttempt');
-const AdvSentenceAttempt = require('../models/AdvSentenceAttempt');
 const WritingPracticeAttempt = require('../models/WritingPracticeAttempt');
 const OnlineSession = require('../models/OnlineSession');
 const EssentialGrammarAttempt = require('../models/EssentialGrammarAttempt');
@@ -59,7 +58,6 @@ const SOURCES = [
   { key: 'writingDrill', parts: [
     { model: Task2Attempt },
     { model: Task2TemplateAttempt },
-    { model: AdvSentenceAttempt },
     { model: WritingPracticeAttempt, user: 'studentId' },
   ] },
   { key: 'onlineSeconds', parts: [{ model: OnlineSession, date: 'startedAt', add: '$activeSeconds' }] },

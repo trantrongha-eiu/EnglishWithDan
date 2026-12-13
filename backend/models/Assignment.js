@@ -46,9 +46,9 @@ const assignmentResourceSchema = new mongoose.Schema({
       'listening_gapfill', 'dictation', 'dictation_drill', 'writing_exam', 'task2', 'speaking',
       'grammar', 'vocabulary_lesson', 'mock_test', 'task1_lesson',
       'task1_practice', 'task2_practice',
-      // WT1-stack sibling courses + "Viết câu nâng cao" — see
+      // WT1-stack sibling courses — see
       // services/resourceCompletionService.js REGISTRY.
-      'task2_course_lesson', 'speaking_course_lesson', 'mindset_course_lesson', 'advanced_sentences',
+      'task2_course_lesson', 'speaking_course_lesson', 'mindset_course_lesson',
       'speaking_full_mock',
       // "opened = done" (models/ContentView.js) + Task 2 Templates /
       // writing practice (score-based, custom check).

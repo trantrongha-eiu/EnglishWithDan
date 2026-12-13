@@ -21,7 +21,6 @@ const {
 } = require('../constants/shop');
 const { creditPetXp, xpOf, levelOf } = require('../utils/petXp');
 const shopConfig = require('./shopConfig');
-const RewardRedemption = require('../models/RewardRedemption');
 
 const HOUR = 60 * 60 * 1000;
 const ITEM_BY_KEY = Object.fromEntries(ITEMS.map(i => [i.key, i]));
@@ -170,9 +169,8 @@ async function getState(userId) {
     activePet: u.activePet || '',
     // 🎨 Đồ trang trí
     cosmetics: COSMETICS.map(c => withPrice('cosmetic', c, { owned: (u.cosmetics || []).includes(c.key) })),
-    // 🎉 running events + 🎁 Đổi quà thật (enabled rewards) and my requests
+    // 🎉 running events
     ...shopConfig.publicState(),
-    redemptions: await myRedemptions(userId),
     cosmeticSlots: COSMETIC_SLOTS,
     equipped: equippedOf(u),
     // The pet out walking: its skill, today's 🎁 and cake blocks.
@@ -773,95 +771,6 @@ async function sellPet(userId, petId) {
   return { status: 'ok', wallet: u.flameWallet, activePet: u.activePet || '', refund };
 }
 
-// ── 🎁 Đổi quà thật ─────────────────────────────────────────────
-// A reward the admin switched on (services/shopConfig.js rewards): the 🔥
-// leave the wallet now, a RewardRedemption waits in the admin queue, and
-// every admin gets a note. Limits: perMonth per student (rolling 30 days)
-// and a total stock, both counting everything not rejected.
-const MONTH = 30 * 24 * HOUR;
-
-async function myRedemptions(userId, limit = 10) {
-  const rows = await RewardRedemption.find({ userId }).sort({ createdAt: -1 }).limit(limit)
-    .select('rewardName emoji price note status adminNote createdAt resolvedAt').lean();
-  return rows.map(r => ({ ...r, _id: String(r._id) }));
-}
-
-async function redeemReward(userId, key, note = '') {
-  await shopConfig.refresh();
-  const r = shopConfig.rewardByKey(String(key || ''));
-  if (!r || !r.enabled) return { status: 'reward_off' };
-  const u0 = await User.findById(userId).select('role firstName lastName username').lean();
-  if (!u0 || !isFlameRole(u0.role)) return { status: 'forbidden' };
-  const live = { rewardKey: r.key, status: { $ne: 'rejected' } };
-  if (r.perMonth > 0) {
-    const mine = await RewardRedemption.countDocuments({ ...live, userId, createdAt: { $gt: new Date(Date.now() - MONTH) } });
-    if (mine >= r.perMonth) return { status: 'reward_limit', max: r.perMonth };
-  }
-  if (r.stock !== null && r.stock !== undefined) {
-    if ((await RewardRedemption.countDocuments(live)) >= r.stock) return { status: 'reward_sold_out' };
-  }
-  await seedWallet(userId);
-  const paid = await User.findOneAndUpdate({ _id: userId, flameWallet: { $gte: r.price } }, { $inc: { flameWallet: -r.price } }, { returnDocument: 'after' })
-    .select('flameWallet').lean();
-  if (!paid) {
-    const cur = await User.findById(userId).select('flameWallet').lean();
-    return { status: 'not_enough', wallet: (cur && cur.flameWallet) || 0, price: r.price };
-  }
-  let row;
-  try {
-    row = await RewardRedemption.create({
-      userId, name: displayName(u0), rewardKey: r.key, rewardName: r.name, emoji: r.emoji, price: r.price,
-      note: String(note || '').trim().slice(0, 500),
-    });
-  } catch (err) {
-    await User.updateOne({ _id: userId }, { $inc: { flameWallet: r.price } });
-    console.error('[shop] redeem failed:', err.message);
-    return { status: 'reward_failed' };
-  }
-  try {
-    const admins = await User.find({ role: 'admin' }, '_id').lean();
-    const who = displayName(u0);
-    if (admins.length) {
-      await Message.insertMany(admins.map(a => ({
-        fromId: userId, fromName: who, toId: a._id,
-        subject: `[Đổi quà] ${who} đổi ${r.emoji} ${r.name}`,
-        body: `${who} vừa đổi ${r.price} 🔥 lấy ${r.emoji} ${r.name}.${row.note ? ` Ghi chú: "${row.note}".` : ''} Duyệt ở Admin → Cửa hàng lửa → Đổi quà.`,
-        type: 'personal',
-      })));
-    }
-  } catch (err) {
-    console.error('[shop] redeem notify failed:', err.message);
-  }
-  return { status: 'ok', wallet: paid.flameWallet, redemption: { _id: String(row._id), rewardName: r.name, emoji: r.emoji, price: r.price, status: 'pending' } };
-}
-
-// Admin: done (delivered) or rejected (🔥 back). Only a pending one moves.
-async function resolveRedemption(id, action, adminNote = '', by = '', byId = null) {
-  if (!mongoose.isValidObjectId(id)) return { status: 'not_found' };
-  if (!['done', 'rejected'].includes(action)) return { status: 'invalid' };
-  const row = await RewardRedemption.findOneAndUpdate(
-    { _id: id, status: 'pending' },
-    { $set: { status: action, adminNote: String(adminNote || '').slice(0, 500), resolvedAt: new Date(), resolvedBy: by } },
-    { returnDocument: 'after' }
-  ).lean();
-  if (!row) return { status: 'already_resolved' };
-  if (action === 'rejected') await User.updateOne({ _id: row.userId }, { $inc: { flameWallet: row.price } });
-  try {
-    await Message.create({
-      fromId: byId || row.userId, fromName: by || 'Cửa hàng lửa', toId: row.userId,
-      subject: action === 'done' ? `✅ Quà ${row.emoji} ${row.rewardName} đã được duyệt` : `↩️ Yêu cầu đổi ${row.emoji} ${row.rewardName} bị từ chối`,
-      body: (action === 'done'
-        ? `Trung tâm đã duyệt yêu cầu đổi ${row.rewardName} của bạn.`
-        : `Yêu cầu đổi ${row.rewardName} chưa được duyệt — ${row.price} 🔥 đã được hoàn lại vào ví lửa.`)
-        + (row.adminNote ? ` Ghi chú: ${row.adminNote}` : ''),
-      type: 'personal',
-    });
-  } catch (err) {
-    console.error('[shop] resolve notify failed:', err.message);
-  }
-  return { status: 'ok', redemption: row };
-}
-
 // ── Tặng quà (Kho đồ → 🎁 Tặng) ─────────────────────────────────
 // Moves owned items / a linh thú from one player (student or teacher) to
 // another — always through the recipient's Hộp thư. Taken from the giver
@@ -1082,6 +991,6 @@ module.exports = {
   getState, getFeed, getAnnouncements, announceLogin, getCakeNotice, buyItem, buyPet, setActivePet, getActivePet, useItem, throwCake, sellItem, sellPet,
   getPetState, claimPetGift, useLens, displayName,
   settleHopeHammer, settleAllHopeHammers, seedWallet, boardDecor, DECOR_FIELDS, equippedOf,
-  buyCosmetic, equipCosmetic, redeemReward, resolveRedemption, myRedemptions,
+  buyCosmetic, equipCosmetic,
   giftItem, giftPet, searchGiftRecipients, landGift, describeGift, hasPendingPet,
 };

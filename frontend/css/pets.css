@@ -419,7 +419,7 @@
   .pt-svg.pt-vi, .pt-svg .pt-flame, .pt-svg .pt-bubbles { animation: none !important; }
 }
 
-/* ── 💥 Bom vĩ thú (pets.js bombHtml / Walker.bomb, duel.js): a dark
+/* ── 💥 Bom vĩ thú (pets.js bombHtml / Walker.bomb): a dark
    chakra sphere at the mouth (left/top %), --b diameter, --bg glow,
    --dist how far it flies. Chakra specks (--c, --a) stream into it while
    it charges, then it flies (.is-fired) and bursts (.is-boom). */

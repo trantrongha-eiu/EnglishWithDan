@@ -4,8 +4,7 @@
 // student practice/attempt collection (ACTIVITY_SOURCES), used by
 //   - GET /api/admin/users/:id/overview  → userActivitySummary()
 //   - GET /api/admin/stats/overview      → dailyActivity()
-// Same collection list as GET /admin/recent-attempts (routes/admin/stats.js)
-// plus AdvSentenceAttempt, which that feed was missing.
+// Same collection list as GET /admin/recent-attempts (routes/admin/stats.js).
 //
 // Every query here matches on an indexed field (userId+date or createdAt) —
 // all of these collections carry a { createdAt: 1 } TTL index.
@@ -23,7 +22,6 @@ const WritingPracticeAttempt = require('../models/WritingPracticeAttempt');
 const Task1Attempt = require('../models/Task1Attempt');
 const Task2Attempt = require('../models/Task2Attempt');
 const Task2TemplateAttempt = require('../models/Task2TemplateAttempt');
-const AdvSentenceAttempt = require('../models/AdvSentenceAttempt');
 const SpeakingAttempt = require('../models/SpeakingAttempt');
 const EssentialGrammarAttemptLog = require('../models/EssentialGrammarAttemptLog');
 const VocabularyLessonAttemptLog = require('../models/VocabularyLessonAttemptLog');
@@ -50,7 +48,6 @@ const ACTIVITY_SOURCES = [
   { key: 'task1-practice',     label: 'Task 1 Grammar',       group: 'writing',   model: Task1Attempt,             date: 'createdAt', perQuestion: true },
   { key: 'task2-practice',     label: 'Task 2 Practice',      group: 'writing',   model: Task2Attempt,             date: 'completedAt' },
   { key: 'task2-template',     label: 'Task 2 Templates',     group: 'writing',   model: Task2TemplateAttempt,     date: 'createdAt' },
-  { key: 'adv-sentence',       label: 'Viết câu nâng cao',    group: 'writing',   model: AdvSentenceAttempt,       date: 'completedAt' },
   { key: 'speaking',           label: 'Speaking',             group: 'speaking',  model: SpeakingAttempt,          date: 'createdAt',
     // aiFeedback.overallBand schema-defaults to 0 on pending/failed rows —
     // only analyzed, genuinely-answered attempts count toward the average.

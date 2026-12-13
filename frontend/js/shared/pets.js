@@ -904,8 +904,7 @@
   /* ── Bom vĩ thú: a dark chakra sphere gathered in front of the mouth,
      then fired. Its size grows with the tails (Nhất Vĩ a marble, Cửu Vĩ
      a boulder, Thập Vĩ the biggest, crackling). Every other linh thú
-     fires a plain cầu lửa in its own colour instead (⚔️ duels need a shot
-     from everyone). mouth = where it forms, in viewBox units. */
+     fires a plain cầu lửa in its own colour instead. mouth = where it forms, in viewBox units. */
   var MOUTH = { vi3: [63, 42], vi5: [62, 37], vi6: [64, 44], vi10: [54, 46], cut: [50, 32], rong: [64, 34], cao: [64, 33],
     capy: [64, 33], axo: [61, 35], panda: [61, 33], duck: [65, 27], kimquy: [66, 37], giong: [66, 31], phuong: [60, 26], kylan: [65, 34] };
   // 🍪 Where each pet's mouth is (viewBox units) — the walker drops a
@@ -1139,7 +1138,7 @@
   function ensureCss() {
     if (document.getElementById('ews-pets-css')) return;
     var l = document.createElement('link');
-    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=71a01e55f1';
+    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=ee78b413b3';
     document.head.appendChild(l);
   }
   try { ensureCss(); } catch (e) {}
@@ -1957,11 +1956,6 @@
       });
       return out;
     })(),
-    // ⚔️ duels (duel.js): what a pet fires, and the sphere's markup.
-    // bombHtml(id, px, cls) — px = diameter; null id = a plain cầu lửa.
-    tails: tailsOf,
-    bombSpec: bombSpec,
-    bombHtml: function (id, px, cls) { var s = bombSpec(id); return bombHtml(s, px || s.px, cls); },
     // Called by the shop page right after the student picks/puts away a pet.
     setActive: function (id) {
       cachedId = id || '';

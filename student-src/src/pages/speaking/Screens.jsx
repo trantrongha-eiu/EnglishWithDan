@@ -122,9 +122,6 @@ function PracticeScreen() {
         {' '}Trình duyệt này không tạo phụ đề trực tiếp khi ghi âm. Cứ bấm mic và <strong>nói bình thường</strong> — sau khi bấm <strong>Dừng</strong>, AI sẽ <strong>nghe bản ghi âm và tự chép lại lời thoại</strong> để chấm. (Bạn cũng có thể tự gõ vào ô bên dưới nếu muốn.)
       </div>
 
-      {/* Examiner voice picker, filled by renderExaminerVoicePickers() */}
-      <div className="ev-box" data-voice-picker="open" hidden />
-
       <div className="practice-layout">
         <div className="practice-sidebar">
           <div className="part-tabs">
@@ -570,7 +567,6 @@ function Modals() {
             <button type="button" className="sp-modal-close" onClick={() => E.closeSeqPreviewModal()} aria-label="Đóng"><i className="fas fa-times" /></button>
           </div>
           <div className="sp-modal-body">
-            <div className="ev-box ev-box-modal" data-voice-picker="closed" hidden />
             <div className="seq-preview-list" id="seq-preview-list" />
           </div>
           <div className="sp-modal-footer">

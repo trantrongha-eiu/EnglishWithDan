@@ -201,7 +201,6 @@ const SOURCES = [
   { model: 'EssentialGrammarAttemptLog', date: 'createdAt', cats: ['grammar'] },
   { model: 'Task1Attempt', date: 'createdAt', cats: ['grammar'] },
   { model: 'WritingPracticeAttempt', date: 'createdAt', user: 'studentId', cats: ['grammar'] },
-  { model: 'AdvSentenceAttempt', date: 'createdAt', cats: ['grammar'] },
   { model: 'MockTestAttempt', date: 'createdAt', cats: ['reading', 'listening', 'writing', 'speaking'] },
   { model: 'WT1Progress', date: 'updatedAt', course: true },
 ];

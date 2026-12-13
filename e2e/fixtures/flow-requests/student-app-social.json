@@ -1,14 +1,4 @@
 {
-  "advSentences": [
-    "POST /adv-sentence/check {\"groupId\":\"ag1\",\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\"}",
-    "POST /adv-sentence/draft {\"groupId\":\"ag1\",\"groupName\":\"Mệnh đề quan hệ\",\"week\":1,\"mode\":\"practice\",\"sentenceIds\":[\"as1\",\"as2\",\"as3\"],\"currentIdx\":1,\"sessionAttempts\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\",\"isCorrect\":true,\"score\":100,\"modelAnswer\":\"The book is good.\",\"feedbackVi\":\"Chính xác, rất tốt!\",\"promptVi\":\"Cuốn sách mà tôi đọc rất hay.\"}],\"sentenceStatus\":[\"correct\",\"pending\",\"pending\"],\"sessionDone\":1,\"sessionCorrect\":1}",
-    "POST /adv-sentence/draft {\"groupId\":\"ag1\",\"groupName\":\"Mệnh đề quan hệ\",\"week\":1,\"mode\":\"practice\",\"sentenceIds\":[\"as1\",\"as2\",\"as3\",\"as2\"],\"currentIdx\":2,\"sessionAttempts\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\",\"isCorrect\":true,\"score\":100,\"modelAnswer\":\"The book is good.\",\"feedbackVi\":\"Chính xác, rất tốt!\",\"promptVi\":\"Cuốn sách mà tôi đọc rất hay.\"},{\"sentenceId\":\"as2\",\"userAnswer\":\"\",\"isCorrect\":false,\"score\":0,\"drillFailed\":true,\"modelAnswer\":\"He is a doctor.\",\"feedbackVi\":\"Bạn gõ sai từ “He” 3 lần nên câu này tính là sai. Xem kỹ đáp án mẫu nhé — câu này sẽ quay lại sau 3 câu để bạn làm lại 💪\",\"promptVi\":\"Người đàn ông sống ở đây là bác sĩ.\"}],\"sentenceStatus\":[\"correct\",\"wrong\",\"pending\",\"pending\"],\"sessionDone\":2,\"sessionCorrect\":1}",
-    "POST /adv-sentence/check {\"groupId\":\"ag1\",\"sentenceId\":\"as3\",\"userAnswer\":\"A wrong free answer\"}",
-    "POST /adv-sentence/draft {\"groupId\":\"ag1\",\"groupName\":\"Mệnh đề quan hệ\",\"week\":1,\"mode\":\"practice\",\"sentenceIds\":[\"as1\",\"as2\",\"as3\",\"as2\"],\"currentIdx\":3,\"sessionAttempts\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\",\"isCorrect\":true,\"score\":100,\"modelAnswer\":\"The book is good.\",\"feedbackVi\":\"Chính xác, rất tốt!\",\"promptVi\":\"Cuốn sách mà tôi đọc rất hay.\"},{\"sentenceId\":\"as2\",\"userAnswer\":\"\",\"isCorrect\":false,\"score\":0,\"drillFailed\":true,\"modelAnswer\":\"He is a doctor.\",\"feedbackVi\":\"Bạn gõ sai từ “He” 3 lần nên câu này tính là sai. Xem kỹ đáp án mẫu nhé — câu này sẽ quay lại sau 3 câu để bạn làm lại 💪\",\"promptVi\":\"Người đàn ông sống ở đây là bác sĩ.\"},{\"sentenceId\":\"as3\",\"userAnswer\":\"A wrong free answer\",\"isCorrect\":false,\"score\":30,\"modelAnswer\":\"Model answer here.\",\"feedbackVi\":\"Chưa đúng cấu trúc <which>.\",\"promptVi\":\"Câu tự do không có đáp án gõ.\"}],\"sentenceStatus\":[\"correct\",\"wrong\",\"wrong\",\"pending\"],\"sessionDone\":3,\"sessionCorrect\":1}",
-    "POST /adv-sentence/draft {\"groupId\":\"ag1\",\"groupName\":\"Mệnh đề quan hệ\",\"week\":1,\"mode\":\"practice\",\"sentenceIds\":[\"as1\",\"as2\",\"as3\",\"as2\"],\"currentIdx\":3,\"sessionAttempts\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book is good.\",\"isCorrect\":true,\"score\":100,\"modelAnswer\":\"The book is good.\",\"feedbackVi\":\"Chính xác, rất tốt!\",\"promptVi\":\"Cuốn sách mà tôi đọc rất hay.\"},{\"sentenceId\":\"as2\",\"userAnswer\":\"\",\"isCorrect\":false,\"score\":0,\"drillFailed\":true,\"modelAnswer\":\"He is a doctor.\",\"feedbackVi\":\"Bạn gõ sai từ “He” 3 lần nên câu này tính là sai. Xem kỹ đáp án mẫu nhé — câu này sẽ quay lại sau 3 câu để bạn làm lại 💪\",\"promptVi\":\"Người đàn ông sống ở đây là bác sĩ.\"},{\"sentenceId\":\"as3\",\"userAnswer\":\"A wrong free answer\",\"isCorrect\":false,\"score\":30,\"modelAnswer\":\"Model answer here.\",\"feedbackVi\":\"Chưa đúng cấu trúc <which>.\",\"promptVi\":\"Câu tự do không có đáp án gõ.\"}],\"sentenceStatus\":[\"correct\",\"wrong\",\"wrong\",\"pending\"],\"sessionDone\":3,\"sessionCorrect\":1}",
-    "POST /adv-sentence/exam/submit {\"answers\":[{\"groupId\":\"ag1\",\"sentenceId\":\"as1\",\"userAnswer\":\"The book I read is good.\"},{\"groupId\":\"ag2\",\"sentenceId\":\"as4\",\"userAnswer\":\"Not only he smart\"}]}",
-    "POST /adv-sentence/save-attempt {\"sessionType\":\"exam\",\"week\":1,\"groupName\":\"Thi thử Tuần 1\",\"sentencesAttempted\":[{\"sentenceId\":\"as1\",\"userAnswer\":\"The book I read is good.\",\"isCorrect\":true,\"score\":100},{\"sentenceId\":\"as4\",\"userAnswer\":\"Not only he smart\",\"isCorrect\":false,\"score\":0}],\"totalQuestions\":2,\"correctCount\":1}"
-  ],
   "dictation": [
     "POST /listening/dictation/save-attempt {\"sectionId\":\"s1\",\"sessionId\":\"x\",\"answers\":[{\"sentenceIndex\":0,\"isCorrect\":true,\"matchedWords\":4,\"totalWords\":4,\"mistakes\":[{\"type\":\"wrong_word\",\"typed\":\"wrong\",\"word\":\"there\"},{\"type\":\"weak_form\",\"typed\":\"\",\"word\":\"my\"},{\"type\":\"missed\",\"typed\":\"\",\"word\":\"friend\"}]}]}"
   ],
@@ -24,8 +14,7 @@
   ],
   "leaderboard": [
     "POST /shop/cake {\"targetId\":\"u0\"}",
-    "POST /shop/lens {\"targetId\":\"u2\"}",
-    "POST /shop/duels {\"toId\":\"u5\",\"stake\":20}"
+    "POST /shop/lens {\"targetId\":\"u2\"}"
   ],
   "profile": [
     "PUT /user/profile {\"firstName\":\"Sai\",\"lastName\":\"Trần\",\"bio\":\"Mỗi ngày một ít\",\"studyMotto\":\"Cố lên\",\"targetBand\":7,\"targetExamDate\":\"(today+30d)\"}",
@@ -46,9 +35,7 @@
     "POST /shop/buy {\"kind\":\"item\",\"key\":\"cake\",\"qty\":3}",
     "POST /shop/buy {\"kind\":\"pet\",\"key\":\"shiba\"}",
     "POST /shop/pet-gift ",
-    "POST /shop/buy {\"kind\":\"item\",\"key\":\"towel\",\"qty\":1}",
-    "POST /shop/duels/d1/decline ",
-    "POST /shop/duels {\"toId\":\"u9\",\"stake\":10}"
+    "POST /shop/buy {\"kind\":\"item\",\"key\":\"towel\",\"qty\":1}"
   ],
   "t1Welcome": [
     "POST /task1/check {\"exerciseId\":\"t1\",\"userAnswer\":\"The number of users rose.\",\"save\":true,\"sessionId\":\"x\"}",

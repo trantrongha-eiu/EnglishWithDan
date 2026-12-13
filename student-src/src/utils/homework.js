@@ -11,7 +11,7 @@ export const HW_STATUS = {
 
 // Mirrors backend/services/resourceCompletionService.js (scoreGate ≥70%,
 // Reading/Listening ≥50%, wordCountGate, VIEW_TYPES …).
-const QUIZ_TYPES = new Set(['grammar', 'vocabulary_lesson', 'advanced_sentences']);
+const QUIZ_TYPES = new Set(['grammar', 'vocabulary_lesson']);
 const PRACTICE_TYPES = new Set(['reading_test', 'listening_test', 'reading_practice', 'listening_practice', 'dictation', 'dictation_drill']);
 const COURSE_TYPES = new Set(['task1_lesson', 'task2_course_lesson', 'speaking_course_lesson', 'mindset_course_lesson']);
 export const PRACTICE_PASS = 50;
@@ -111,7 +111,6 @@ function resourcePath(r) {
     case 'task1_practice': return `app/writing?taskType=1&taskId=${id}`;
     case 'task2_practice': return `app/writing?taskType=2&taskId=${id}`;
     case 'task2': return code ? `app/task2-practice?week=${enc(code)}&topicId=${id}` : 'app/task2-practice';
-    case 'advanced_sentences': return code ? `app/advanced-sentences?week=${enc(code)}&groupId=${id}` : 'app/advanced-sentences';
     case 'speaking': return `app/speaking?questionId=${id}`;
     case 'speaking_topic': return `app/speaking?topicSet=${id}`;
     case 'speaking_full_mock': return 'app/speaking?tab=fullmock';

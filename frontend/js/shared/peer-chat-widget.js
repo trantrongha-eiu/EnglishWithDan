@@ -243,9 +243,9 @@
       '.pcw-fb-launcher:hover .pcw-fb-tip{opacity:1}' +
       '#pcw-root.pcw-any-open .pcw-fb-launcher{display:none}' +
       // A page dialog is open (z-index 1000 < ours): the 💡/💬 buttons sat on
-      // its footer buttons on phones ("Gửi lời thách đấu", "Mua"…) — hide
+      // its footer buttons on phones ("Mua"…) — hide
       // them until it closes (an open chat panel stays). Dialogs count
-      // themselves in <html data-dialogs> (React Modal, Shop, duel.js).
+      // themselves in <html data-dialogs> (React Modal, Shop).
       'html[data-dialogs] #pcw-root:not(.pcw-any-open){display:none}' +
       '.pcw-fb-panel{height:auto;max-height:calc(100vh - 110px)}' +
       '.pcw-fb-body{padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}' +
@@ -693,10 +693,6 @@
       if (!d.success) return;
       _conversations = d.conversations || [];
       _updateBadge();
-      if (window.CowriteInvites) {
-        window.CowriteInvites.handle(d.cowriteInvites || []);
-        if (window.CowriteInvites.active) window.CowriteInvites.active(d.cowriteActive || null);
-      }
 
       if (_seeded) {
         _conversations.forEach(function (c) {
