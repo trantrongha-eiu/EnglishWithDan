@@ -311,25 +311,34 @@ const promptViPending = new Set();
 let promptViRetryAt = 0;
 
 async function ensurePromptVi(topics) {
-  const missing = (topics || []).filter(t => t && !(t.promptVi || '').trim() && (t.prompt || '').trim());
-  if (!missing.length) return;
-  const ops = [];
-  const needAI = [];
-  for (const t of missing) {
-    const vi = PROMPT_VI_BY_KEY.get(normPromptKey(t.prompt));
-    if (vi) { t.promptVi = vi; ops.push({ updateOne: { filter: { _id: t._id, prompt: t.prompt }, update: { $set: { promptVi: vi } } } }); }
-    else if (!promptViPending.has(String(t._id))) needAI.push(t);
+  // Best-effort: a translation problem must never break loading the topics
+  try {
+    const missing = (topics || []).filter(t => t && !(t.promptVi || '').trim() && (t.prompt || '').trim());
+    if (!missing.length) return;
+    const ops = [];
+    const needAI = [];
+    for (const t of missing) {
+      const vi = PROMPT_VI_BY_KEY.get(normPromptKey(t.prompt));
+      if (vi) { t.promptVi = vi; ops.push({ updateOne: { filter: { _id: t._id, prompt: t.prompt }, update: { $set: { promptVi: vi } } } }); }
+      else if (!promptViPending.has(String(t._id))) needAI.push(t);
+    }
+    if (ops.length) await Task2Topic.bulkWrite(ops, { ordered: false });
+    if (!needAI.length || Date.now() < promptViRetryAt) return;
+    const batch = needAI.slice(0, 10);
+    batch.forEach(t => promptViPending.add(String(t._id)));
+    Promise.resolve()
+      .then(() => translateTask2Prompts(batch.map(t => t.prompt)))
+      .then((vis) => {
+        const aiOps = batch.map((t, i) => (Array.isArray(vis) && vis[i]) && {
+          updateOne: { filter: { _id: t._id, prompt: t.prompt }, update: { $set: { promptVi: vis[i] } } },
+        }).filter(Boolean);
+        return aiOps.length ? Task2Topic.bulkWrite(aiOps, { ordered: false }) : null;
+      })
+      .catch((err) => { promptViRetryAt = Date.now() + 10 * 60 * 1000; console.error('[task2] promptVi AI:', err && err.message); })
+      .finally(() => batch.forEach(t => promptViPending.delete(String(t._id))));
+  } catch (err) {
+    console.error('[task2] promptVi:', err && err.message);
   }
-  if (ops.length) await Task2Topic.bulkWrite(ops, { ordered: false }).catch(err => console.error('[task2] promptVi save:', err.message));
-  if (!needAI.length || Date.now() < promptViRetryAt) return;
-  const batch = needAI.slice(0, 10);
-  batch.forEach(t => promptViPending.add(String(t._id)));
-  translateTask2Prompts(batch.map(t => t.prompt))
-    .then(vis => Task2Topic.bulkWrite(batch.map((t, i) => vis[i] && {
-      updateOne: { filter: { _id: t._id, prompt: t.prompt }, update: { $set: { promptVi: vis[i] } } },
-    }).filter(Boolean), { ordered: false }))
-    .catch((err) => { promptViRetryAt = Date.now() + 10 * 60 * 1000; console.error('[task2] promptVi AI:', err.message); })
-    .finally(() => batch.forEach(t => promptViPending.delete(String(t._id))));
 }
 
 async function listTopicsForWeek(week) {
