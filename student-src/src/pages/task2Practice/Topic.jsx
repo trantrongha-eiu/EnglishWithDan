@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useBlocker, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../utils/api';
 import { hasPremiumAccess } from '../../utils/plan';
-import { openUpgrade, setActivePractice, siteToast } from '../../utils/shell';
+import { handleLockError, openUpgrade, setActivePractice, siteToast } from '../../utils/shell';
 import {
   assignDrillModes, ESSAY_TYPE_ID, hubUrl, isLoggedIn, isStaff, isStepUnlocked, isVocabLearned, isVocabStepDone, LESSON_MIN_WORDS,
   LESSON_SECTIONS, markVocabTermsSaved, savedTermsFor, pushVocabProgress, qid, saveTopicScore, setQuizBest, setVocabTotal, shuffle, speakTerm,
@@ -238,6 +238,13 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
   }
 
   // ── runs ──
+  // 403 = 📅 daily-vocab lock (comes back at 12:30 with the page open) or
+  // plan → its own popup; anything else shows the real reason, not a bare "Lỗi".
+  function loadFailed(e, label) {
+    if (handleLockError(e)) return;
+    console.error('[task2-practice]', label, e);
+    siteToast(`${label}${e?.message ? `: ${e.message}` : ''}`, 'error', 6000);
+  }
   async function fetchQuestions() {
     const d = await apiFetch(`/task2/questions/topic/${id}?${new URLSearchParams({ level: 'all' })}`);
     const list = d.questions || [];
@@ -274,7 +281,7 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
       if (page.prefs.shuffleMode) shuffle(questions);
       setPool(pool);
       startRun({ kind: 'practice', session: newSession({ questions, mode: 'practice', translateOnly: !!opts.translateOnly }) });
-    } catch { siteToast('Lỗi tải câu hỏi', 'error'); }
+    } catch (e) { loadFailed(e, 'Lỗi tải câu hỏi'); }
   }
   async function startRetryWrong() {
     try {
@@ -286,7 +293,7 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
       if (page.prefs.shuffleMode) shuffle(wrong);
       setPool(pool);
       startRun({ kind: 'practice', session: newSession({ questions: wrong, mode: 'retry' }) });
-    } catch { siteToast('Lỗi tải câu hỏi', 'error'); }
+    } catch (e) { loadFailed(e, 'Lỗi tải câu hỏi'); }
   }
   async function resumeSession() {
     const draft = data?.draft;
@@ -314,7 +321,7 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
         startRun({ kind: 'practice', session, view: 'done' });
         saveAttempt(session);
       } else startRun({ kind: 'practice', session });
-    } catch { siteToast('Lỗi khôi phục tiến độ', 'error'); }
+    } catch (e) { loadFailed(e, 'Lỗi khôi phục tiến độ'); }
   }
   function dismissDraft() {
     setData((d) => ({ ...d, draft: null }));
@@ -327,7 +334,7 @@ export function TopicScreen({ t, page, write, focus, autoResume }) {
       const d = await apiFetch(`/task2/exam?${new URLSearchParams({ level: 'all', count: page.examCount, week })}`);
       if (!d.questions?.length) { siteToast('Chưa có đủ câu hỏi', 'warn'); return; }
       startRun({ kind: 'exam', questions: d.questions });
-    } catch { siteToast('Lỗi tải đề thi', 'error'); }
+    } catch (e) { loadFailed(e, 'Lỗi tải đề thi'); }
   }
   // A finished run → the attempt (history + homework), the wrong list, no draft
   async function saveAttempt(s) {
