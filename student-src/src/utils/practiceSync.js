@@ -24,18 +24,42 @@ let timer = null;
 let running = null;
 let failures = 0;
 let state = 'idle';          // idle | pending | saving | saved | retry
+let shown = 'idle';          // what the "Đang lưu… / Đã lưu" labels show
+let busyTimer = null;
 const listeners = new Set();
+// Saving runs in the background: the answer is graded on the spot. A
+// spinner after every click read as "chọn đáp án load lâu" (2026-12-13), so
+// "Đang lưu…" shows only when a save is still running after this long.
+const SHOW_BUSY_AFTER_MS = 3000;
+const isBusy = (s) => s === 'pending' || s === 'saving';
 
 export function newSessionId() {
   return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
+function show(s) {
+  if (shown === s) return;
+  shown = s;
+  listeners.forEach(fn => fn(s));
+}
+
 function setState(s) {
   if (state === s) return;
   state = s;
-  listeners.forEach(fn => fn(s));
+  if (!isBusy(s)) {
+    clearTimeout(busyTimer);
+    busyTimer = null;
+    // every finished save is announced, even when the label already says
+    // "Đã lưu" (Dashboard refreshes the homework bars on 'saved')
+    shown = s;
+    listeners.forEach(fn => fn(s));
+  } else if (isBusy(shown)) {
+    show(s);
+  } else if (!busyTimer) {
+    busyTimer = setTimeout(() => { busyTimer = null; if (isBusy(state)) show(state); }, SHOW_BUSY_AFTER_MS);
+  }
 }
-export function getSaveState() { return state; }
+export function getSaveState() { return shown; }
 export function onSaveState(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 function saveLocal() {

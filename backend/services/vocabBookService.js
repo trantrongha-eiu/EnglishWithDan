@@ -619,6 +619,14 @@ async function recordPracticeResult(bookId, wordId, userId, correct, sid = null)
 // `sid` default for items without their own. One load + one save per book.
 // Unknown books/words are skipped (deleted mid-session), never an error.
 const MAX_PRACTICE_BATCH = 200;
+// What applyPracticeAnswer changes, and the schema defaults of those fields
+// (raw documents leave a never-set field out).
+const PRACTICE_FIELDS = ['status', 'srsBox', 'nextReviewAt', 'lastReviewedAt', 'lastPracticedAt', 'lastPracticeCorrect',
+  'practiceSid', 'practicePrevBox', 'correctCount', 'wrongCount'];
+const PRACTICE_DEFAULTS = {
+  status: 'chua-thuoc', srsBox: 0, nextReviewAt: null, lastReviewedAt: null, lastPracticedAt: null,
+  lastPracticeCorrect: null, practiceSid: null, practicePrevBox: null, correctCount: 0, wrongCount: 0,
+};
 async function recordPracticeResults(userId, results, sid = null) {
   const list = (Array.isArray(results) ? results : []).slice(0, MAX_PRACTICE_BATCH);
   const byBook = new Map();
@@ -632,21 +640,38 @@ async function recordPracticeResults(userId, results, sid = null) {
   let skipped = list.length - [...byBook.values()].reduce((n, a) => n + a.length, 0);
   let becameMastered = false;
   for (const [bookId, items] of byBook) {
-    const book = await VocabBook.findOne({ _id: bookId, userId });
+    // Only the words in this batch, read and written in the database — not
+    // the whole book. Loading a 1000-word default book as Mongoose
+    // subdocuments and saving it back took 0.5–1.4 s of server CPU per
+    // batch (2026-12-13, "chọn đáp án load lâu"), blocking every request.
+    const wanted = [...new Set(items.map((r) => String(r.wordId)))].map((id) => new mongoose.Types.ObjectId(id));
+    const [book] = await VocabBook.collection.aggregate([
+      { $match: { _id: new mongoose.Types.ObjectId(bookId), userId: new mongoose.Types.ObjectId(String(userId)) } },
+      { $project: { levelBook: 1, words: { $filter: { input: { $ifNull: ['$words', []] }, as: 'w', cond: { $in: ['$$w._id', wanted] } } } } },
+    ]).toArray();
     // level-book words move only through the server-graded daily session
     // (vocabDailyService) — a client-reported "correct" never counts there
     if (!book || book.levelBook) { skipped += items.length; continue; }
-    let changed = false;
+    const byId = new Map(book.words.map((w) => [String(w._id), { ...PRACTICE_DEFAULTS, ...w }]));
+    const changed = new Set();
     for (const r of items) {
-      const wordDoc = book.words.id(r.wordId);
+      const wordDoc = byId.get(String(r.wordId));
       if (!wordDoc) { skipped++; continue; }
       const wasMastered = wordDoc.status === 'da-thuoc';
       const itemSid = typeof r.sid === 'string' && r.sid ? r.sid.slice(0, 64) : sid;
-      if (applyPracticeAnswer(wordDoc, r.correct, itemSid)) changed = true;
+      if (applyPracticeAnswer(wordDoc, r.correct, itemSid)) changed.add(String(wordDoc._id));
       if (!wasMastered && wordDoc.status === 'da-thuoc') becameMastered = true;
       words.push({ bookId, word: wordDoc });
     }
-    if (changed) await book.save();
+    if (changed.size) {
+      const now = new Date();
+      await VocabBook.collection.bulkWrite([...changed].map((id) => {
+        const w = byId.get(id);
+        const set = { updatedAt: now };
+        for (const f of PRACTICE_FIELDS) set[`words.$.${f}`] = w[f] ?? null;
+        return { updateOne: { filter: { _id: book._id, 'words._id': w._id }, update: { $set: set } } };
+      }), { ordered: false });
+    }
   }
   const newlyUnlocked = becameMastered
     ? (await badgeService.checkAndAwardNewBadges(userId)).newlyUnlocked
