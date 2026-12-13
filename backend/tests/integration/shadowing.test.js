@@ -150,6 +150,45 @@ describe('POST /api/shadowing/lessons/:slug/attempt', () => {
   });
 });
 
+describe('GET /api/shadowing/history', () => {
+  test('lists only my sessions, newest first, with the lesson to reopen; paged', async () => {
+    const a = await createLesson({ title: 'Lesson A' });
+    const b = await createLesson({ title: 'Lesson B', category: 'ted-shorts' });
+    const gone = await createLesson({ title: 'Gone lesson' });
+    const me = await createPremiumStudent();
+    const other = await createPremiumStudent();
+    const day = 864e5;
+    await ShadowingAttempt.create([
+      { userId: me._id, lessonId: a._id, lessonTitle: 'Lesson A', mode: 'dictation', totalSegments: 3, avgScore: 33, accuracy: 100,
+        answers: [{ segmentIndex: 0, matchedWords: 7, totalWords: 7, score: 100 }], submittedAt: new Date(Date.now() - 3 * day) },
+      { userId: me._id, lessonId: b._id, lessonTitle: 'Lesson B', mode: 'shadowing', totalSegments: 3, avgScore: 50, accuracy: 75,
+        answers: [{ segmentIndex: 0, matchedWords: 3, totalWords: 4, score: 75 }, { segmentIndex: 1, matchedWords: 3, totalWords: 4, score: 75 }],
+        submittedAt: new Date(Date.now() - day) },
+      { userId: me._id, lessonId: gone._id, lessonTitle: 'Gone lesson', mode: 'shadowing', totalSegments: 3, avgScore: 10, accuracy: 30,
+        answers: [{ segmentIndex: 0, matchedWords: 1, totalWords: 3, score: 33 }], submittedAt: new Date(Date.now() - 2 * day) },
+      { userId: other._id, lessonId: a._id, lessonTitle: 'Lesson A', mode: 'dictation', totalSegments: 3, avgScore: 0, accuracy: 0,
+        answers: [{ segmentIndex: 0, matchedWords: 0, totalWords: 7, score: 0 }] },
+    ]);
+    await ShadowingLesson.updateOne({ _id: gone._id }, { isPublished: false });
+
+    const res = await request(app).get('/api/shadowing/history').set(bearer(me));
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ total: 3, hasMore: false });
+    expect(res.body.items.map((r) => r.title)).toEqual(['Lesson B', 'Gone lesson', 'Lesson A']);
+    expect(res.body.items[0]).toMatchObject({ slug: b.slug, mode: 'shadowing', category: 'ted-shorts', answered: 2, totalSegments: 3, accuracy: 75, avgScore: 50 });
+    expect(res.body.items[1].slug).toBeNull(); // unpublished: listed, not reopenable
+
+    const page = await request(app).get('/api/shadowing/history?skip=1&limit=1').set(bearer(me));
+    expect(page.body.items.map((r) => r.title)).toEqual(['Gone lesson']);
+    expect(page.body.hasMore).toBe(true);
+  });
+
+  test('requires login', async () => {
+    const res = await request(app).get('/api/shadowing/history');
+    expect(res.status).toBe(401);
+  });
+});
+
 describe('seedShadowingLessons', () => {
   // 450+ lessons seeded twice: past Jest's 20 s on a busy CI runner (2026-12)
   test('seed data is well-formed and the seed is idempotent', async () => {

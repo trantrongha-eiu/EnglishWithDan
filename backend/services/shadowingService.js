@@ -185,4 +185,42 @@ async function saveAttempt(slug, { mode, answers, sessionId }, userId) {
   return { attemptId: attempt._id, avgScore, accuracy, answered: safeAnswers.length, totalSegments: lesson.segments.length };
 }
 
-module.exports = { listLessons, getLesson, saveAttempt, homeworkCompletion, HOMEWORK_PASS };
+// "Lịch sử" on the Shadowing list: this student's saved sessions, newest
+// first (the 90-day window), each with the lesson it belongs to so a row
+// can reopen it. A lesson since unpublished still shows, without a link.
+const HISTORY_PAGE = 30;
+async function history(userId, { skip = 0, limit = HISTORY_PAGE } = {}) {
+  const from = Math.max(0, Math.floor(Number(skip) || 0));
+  const size = Math.min(100, Math.max(1, Math.floor(Number(limit) || HISTORY_PAGE)));
+  const filter = { userId };
+  const [rows, total] = await Promise.all([
+    ShadowingAttempt.find(filter)
+      .select('lessonId lessonTitle mode answers.segmentIndex totalSegments avgScore accuracy submittedAt')
+      .sort({ submittedAt: -1 }).skip(from).limit(size).lean(),
+    ShadowingAttempt.countDocuments(filter),
+  ]);
+  const lessons = await ShadowingLesson.find({ _id: { $in: [...new Set(rows.map((r) => String(r.lessonId)))] } })
+    .select('slug title youtubeId category level isPublished').lean();
+  const byId = new Map(lessons.map((l) => [String(l._id), l]));
+  const items = rows.map((r) => {
+    const l = byId.get(String(r.lessonId));
+    const open = l && l.isPublished;
+    return {
+      _id: r._id,
+      slug: open ? l.slug : null,
+      title: (l && l.title) || r.lessonTitle || 'Bài đã bị gỡ',
+      youtubeId: open ? l.youtubeId : null,
+      category: l ? l.category : '',
+      level: l ? l.level : '',
+      mode: r.mode,
+      answered: (r.answers || []).length,
+      totalSegments: r.totalSegments || 0,
+      avgScore: r.avgScore || 0,
+      accuracy: r.accuracy || 0,
+      submittedAt: r.submittedAt,
+    };
+  });
+  return { items, total, hasMore: from + rows.length < total };
+}
+
+module.exports = { listLessons, getLesson, saveAttempt, history, homeworkCompletion, HOMEWORK_PASS };

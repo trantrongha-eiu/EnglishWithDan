@@ -553,6 +553,12 @@ async function open(page, url, state = makeState()) {
         ],
       } });
     }
+    if (p === '/shadowing/history') {
+      return json({ success: true, total: 2, hasMore: false, items: [
+        { _id: 'h1', slug: 'l3', title: 'Bài video 3', youtubeId: 'vid3', category: 'ielts-part1', level: 'C1', mode: 'dictation', answered: 2, totalSegments: 3, accuracy: 88, avgScore: 59, submittedAt: daysAgo(1) },
+        { _id: 'h2', slug: null, title: 'Bài đã gỡ', youtubeId: null, category: '', level: '', mode: 'shadowing', answered: 1, totalSegments: 3, accuracy: 40, avgScore: 13, submittedAt: daysAgo(2) },
+      ] });
+    }
     if (p === '/shadowing/lessons') return state.failShadowList ? json({ success: false }, 500) : json({ success: true, lessons: state.shadowLessons });
     m = p.match(/^\/shadowing\/lessons\/([\w-]+)$/);
     if (m) {
@@ -2247,6 +2253,31 @@ test.describe('inside the React app', () => {
     await expect(page.locator('.sh-card')).toHaveCount(5);
     await page.locator('#sh-tips summary').click();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ews_shadowing_prefs'))?.tipsClosed)).toBe(true);
+  });
+
+  test('shadowing: the search box narrows the list; "Lịch sử" lists sessions and reopens one', async ({ page }) => {
+    await open(page, '/app/shadowing');
+    await PAGES.shadowing.ready(page);
+    await page.locator('#sh-search').fill('video 12');
+    await expect(page.locator('.sh-card')).toHaveCount(1);
+    await expect(page.locator('.sh-card[data-slug="l12"]')).toBeVisible();
+    await page.locator('#sh-search').fill('vdeo 1'); // typo → near matches + the note
+    await expect(page.locator('.list-search-note')).toBeVisible();
+    await page.locator('#sh-search').fill('zzzz qqqq');
+    await expect(page.locator('.sh-empty')).toContainText('Không tìm thấy video');
+    await page.locator('#sh-search').fill('');
+    await expect(page.locator('.sh-card')).toHaveCount(24);
+
+    await page.locator('#sh-hist-btn').click();
+    await expect(page).toHaveURL(/history=1/);
+    await expect(page.locator('.sh-hist-row')).toHaveCount(2);
+    await expect(page.locator('.sh-hist-row').nth(1)).toBeDisabled();
+    await page.locator('.sh-hist-filters .sh-chip', { hasText: 'Dictation' }).click();
+    await expect(page.locator('.sh-hist-row')).toHaveCount(1);
+    await page.locator('.sh-hist-row').first().click();
+    await expect(page).toHaveURL(/lesson=l3&mode=dictation/);
+    await expect(page.locator('#sh-title')).toHaveText('Bài video 3');
+    await expect(page.locator('.sh-mode.active')).toHaveAttribute('data-mode', 'dictation');
   });
 
   test('shadowing: a list that failed to load comes back with "Thử lại"', async ({ page }) => {

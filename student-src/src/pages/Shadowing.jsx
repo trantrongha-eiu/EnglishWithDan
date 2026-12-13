@@ -1,6 +1,9 @@
 import { Fragment, memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import Modal from '../components/Modal';
+import SearchNote from '../components/SearchNote';
 import { apiFetch } from '../utils/api';
+import SearchMatch from '../utils/searchMatch';
 import { hasPremiumAccess } from '../utils/plan';
 import { bindDict, openUpgrade, siteToast } from '../utils/shell';
 import {
@@ -303,6 +306,88 @@ function LessonCard({ l, onOpen }) {
   );
 }
 
+// What the search box looks in: title, channel, description, group, level
+const searchText = (l) => [l.title, l.channel, l.description, CATEGORY_LABEL[l.category], l.level];
+
+const MODE_NAME = { shadowing: ['fa-microphone', 'Shadowing'], dictation: ['fa-keyboard', 'Dictation'] };
+const fmtWhen = (d) => {
+  const t = new Date(d);
+  return Number.isNaN(t.getTime()) ? '' : `${t.toLocaleDateString('vi-VN')} ${t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`;
+};
+
+// 🕘 Lịch sử: every saved Shadowing / Dictation session (3 months), newest
+// first; a row reopens its lesson in the same mode.
+function HistoryModal({ onClose, onOpen }) {
+  const [state, setState] = useState({ status: 'loading', items: [], total: 0, hasMore: false });
+  const [modeFilter, setModeFilter] = useState('');
+  // status is set to 'loading' by the click that asks for more (the first
+  // page starts as 'loading')
+  const fetchPage = useCallback((skip) => apiFetch(`/shadowing/history?skip=${skip}&limit=30`).then((d) => {
+    setState((st) => ({
+      status: 'ready', total: d.total || 0, hasMore: !!d.hasMore,
+      items: skip ? [...st.items, ...(d.items || [])] : d.items || [],
+    }));
+  }).catch(() => setState((st) => ({ ...st, status: 'error' }))), []);
+  const load = (skip) => { setState((st) => ({ ...st, status: 'loading' })); fetchPage(skip); };
+  useEffect(() => { fetchPage(0); }, [fetchPage]);
+
+  const rows = state.items.filter((r) => !modeFilter || r.mode === modeFilter);
+  const chip = (value, label) => (
+    <button key={value} type="button" className={`sh-chip${modeFilter === value ? ' active' : ''}`} onClick={() => setModeFilter(value)}>{label}</button>
+  );
+  return (
+    <Modal title="🕘 Lịch sử luyện Shadowing" size="modal-md" onClose={onClose}>
+      <div className="sh-hist">
+        <div className="sh-hist-filters">{chip('', 'Tất cả')}{chip('shadowing', '🎙️ Shadowing')}{chip('dictation', '⌨️ Dictation')}</div>
+        {state.status === 'error' && !state.items.length ? (
+          <div className="sh-empty"><i className="fas fa-triangle-exclamation" />Không tải được lịch sử.
+            <button type="button" className="sh-btn sh-btn-primary" style={{ marginTop: 12 }} onClick={() => load(0)}><i className="fas fa-rotate-right" /> Thử lại</button>
+          </div>
+        ) : state.status === 'loading' && !state.items.length ? (
+          <div className="sh-loading"><i className="fas fa-spinner fa-spin" />Đang tải lịch sử...</div>
+        ) : !rows.length ? (
+          <div className="sh-empty"><i className="fas fa-clock-rotate-left" />{state.items.length ? 'Chưa có lần luyện nào ở chế độ này.' : 'Bạn chưa luyện bài nào. Lịch sử được lưu 3 tháng.'}</div>
+        ) : (
+          <ul className="sh-hist-list">
+            {rows.map((r) => {
+              const [icon, name] = MODE_NAME[r.mode] || ['fa-circle', r.mode];
+              return (
+                <li key={r._id}>
+                  <button type="button" className="sh-hist-row" disabled={!r.slug} title={r.slug ? 'Mở lại bài này' : 'Bài này đã bị gỡ'} onClick={() => onOpen(r)}>
+                    {r.youtubeId
+                      ? <img className="sh-hist-thumb" src={`https://i.ytimg.com/vi/${encodeURIComponent(r.youtubeId)}/mqdefault.jpg`} alt="" loading="lazy" />
+                      : <span className="sh-hist-thumb" />}
+                    <span className="sh-hist-main">
+                      <span className="sh-hist-title">{r.title}</span>
+                      <span className="sh-hist-meta">
+                        <span className={`sh-hist-mode ${r.mode}`}><i className={`fas ${icon}`} /> {name}</span>
+                        {CATEGORY_LABEL[r.category] && <span>{CATEGORY_LABEL[r.category]}</span>}
+                        <span>{fmtWhen(r.submittedAt)}</span>
+                      </span>
+                    </span>
+                    <span className="sh-hist-score" title={`Đúng ${r.accuracy}% trên ${r.answered} câu đã làm · ${r.avgScore}% cả bài`}>
+                      <b className={scoreClass(r.accuracy)}>{r.accuracy}%</b>
+                      <small>{r.answered}/{r.totalSegments} câu</small>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {state.hasMore && state.items.length > 0 && (
+          <div className="sh-hist-more">
+            <button type="button" className="sh-btn sh-btn-ghost" disabled={state.status === 'loading'} onClick={() => load(state.items.length)}>
+              {state.status === 'loading' ? <><i className="fas fa-spinner fa-spin" /> Đang tải...</> : 'Tải thêm'}
+            </button>
+          </div>
+        )}
+        {state.status === 'ready' && state.total > 0 && <div className="sh-hist-note">{state.total} lần luyện trong 3 tháng gần nhất · % = độ chính xác trên các câu đã làm trong lần đó</div>}
+      </div>
+    </Modal>
+  );
+}
+
 // ‹ 1 … 4 5 6 … 22 › · Trang x/y · n bài (same pager as Listening / Reading)
 function Pager({ page, pages, total, onGo }) {
   if (pages <= 1) return null;
@@ -340,6 +425,8 @@ export default function Shadowing() {
   const [category, setCategory] = useState('');
   const [level, setLevel] = useState('');
   const [wantedPage, setWantedPage] = useState(1);
+  const [query, setQuery] = useState('');
+  const historyOpen = params.get('history') === '1' && !slug;
   const [tipsOpen, setTipsOpen] = useState(() => !loadPrefs().tipsClosed);
   const [opened, setOpened] = useState(null);
   const filtersRef = useRef(null);
@@ -393,16 +480,26 @@ export default function Shadowing() {
     setTipsOpen(open);
     savePrefs({ tipsClosed: !open });
   }
+  const openHistory = () => setParams({ history: '1' }, { replace: true });
+  const closeHistory = useCallback(() => setParams({}, { replace: true }), [setParams]);
+  function openFromHistory(r) {
+    if (!r.slug) return;
+    if (!premium) { openUpgrade(); return; }
+    setParams({ lesson: r.slug, mode: r.mode }, { replace: true });
+  }
   function goPage(p) {
     setWantedPage(p);
     filtersRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // Counts follow the other filter; a chip with nothing behind it is hidden
+  // The search narrows every chip; counts follow the other filter and a chip
+  // with nothing behind it is hidden
+  const q = query.trim();
+  const found = SearchMatch.search(list.lessons, q, searchText);
   const match = (l, cat, lv) => (!cat || l.category === cat) && (!lv || l.level === lv);
-  const countBy = (cat, lv) => list.lessons.filter((l) => match(l, cat, lv)).length;
+  const countBy = (cat, lv) => found.items.filter((l) => match(l, cat, lv)).length;
   const ready = list.status === 'ready';
-  const shown = list.lessons.filter((l) => match(l, category, level));
+  const shown = found.items.filter((l) => match(l, category, level));
   const pages = Math.ceil(shown.length / PAGE_SIZE);
   const page = Math.min(Math.max(1, wantedPage), Math.max(1, pages));
   const lesson = opened?.slug === slug ? opened.lesson : null;
@@ -440,10 +537,19 @@ export default function Shadowing() {
           </div>
         )}
 
+        <div className="sh-toolbar">
+          <div className="sh-search">
+            <i className="fas fa-search" />
+            <input type="search" id="sh-search" placeholder="Tìm video... (vd: TED, hometown, Part 2, B1)" autoComplete="off" value={query}
+              onChange={(e) => { setQuery(e.target.value); setWantedPage(1); }} />
+          </div>
+          <button type="button" className="sh-hist-btn" id="sh-hist-btn" onClick={openHistory}><i className="fas fa-history" /> Lịch sử</button>
+        </div>
+
         <div className="sh-filters" id="sh-filters" ref={filtersRef}>
           {CATEGORY_CHIPS.map(([value, label]) => {
             const n = countBy(value, level);
-            const hide = ready && !n && value && value !== category;
+            const hide = ready && !n && value && value !== category && !q;
             return (
               <button key={value} className={`sh-chip${category === value ? ' active' : ''}`} data-cat={value} style={hide ? { display: 'none' } : undefined} onClick={() => { setCategory(value); setWantedPage(1); }}>
                 {label}{ready && <span className="n">({n})</span>}
@@ -454,11 +560,12 @@ export default function Shadowing() {
         <div className="sh-levels" id="sh-levels">
           <span>Trình độ:</span>
           {LEVELS.map((value) => {
-            const hide = ready && value && value !== level && !countBy(category, value);
+            const hide = ready && value && value !== level && !countBy(category, value) && !q;
             return <button key={value} className={`sh-chip${level === value ? ' active' : ''}`} data-level={value} style={hide ? { display: 'none' } : undefined} onClick={() => { setLevel(value); setWantedPage(1); }}>{value || 'Tất cả'}</button>;
           })}
         </div>
 
+        {ready && q && <SearchNote mode={found.mode} q={q} />}
         <div id="sh-grid" className="sh-grid">
           {list.status === 'loading' && <div className="sh-loading"><i className="fas fa-spinner fa-spin" />Đang tải danh sách...</div>}
           {list.status === 'error' && (
@@ -469,7 +576,9 @@ export default function Shadowing() {
               </button>
             </div>
           )}
-          {ready && !shown.length && <div className="sh-empty"><i className="fas fa-video" />Chưa có bài nào trong mục này.</div>}
+          {ready && !shown.length && (q
+            ? <div className="sh-empty"><i className="fas fa-search" />Không tìm thấy video nào khớp với &quot;{q}&quot;{category || level ? ' trong mục đang chọn' : ''}.</div>
+            : <div className="sh-empty"><i className="fas fa-video" />Chưa có bài nào trong mục này.</div>)}
           {ready && shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((l) => <LessonCard key={l.slug} l={l} onOpen={openCard} />)}
         </div>
         <div id="sh-pagination">{ready && <Pager page={page} pages={pages} total={shown.length} onGo={goPage} />}</div>
@@ -483,6 +592,7 @@ export default function Shadowing() {
           </div>
         </div>
       )}
+      {historyOpen && <HistoryModal onClose={closeHistory} onOpen={openFromHistory} />}
       {opening && lesson && <Practice key={slug} lesson={lesson} onModeChange={onModeChange} onBack={closeLesson} onLeave={onLeave} />}
     </div>
   );

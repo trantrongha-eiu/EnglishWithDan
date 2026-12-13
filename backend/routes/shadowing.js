@@ -42,6 +42,7 @@ const transcribeLimiter = userRateLimiter({
 });
 
 router.get('/lessons', auth, contentLimiter, shadowingController.listLessons);
+router.get('/history', auth, contentLimiter, shadowingController.history);
 router.get('/lessons/:slug', auth, contentLimiter, requirePremium(PREMIUM_MSG), dailyVocab, shadowingController.getLesson);
 router.post('/lessons/:slug/attempt', auth, requirePremium(PREMIUM_MSG), shadowingController.saveAttempt);
 router.post('/transcribe', auth, requirePremium(PREMIUM_MSG), transcribeLimiter, withClip, require('../controllers/speakingPart2.controller').transcribe);
