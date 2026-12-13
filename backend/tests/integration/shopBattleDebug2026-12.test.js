@@ -64,8 +64,9 @@ describe('admin 🔥 Cửa hàng lửa overview', () => {
       userId: s._id, name: 'An', kind: 'item', key: 'cake', itemName: 'Bánh kem', price: 2,
       createdAt: new Date(Date.now() - i * 60000),
     }));
-    rows.push({ userId: s._id, name: 'An', kind: 'duel', key: 'x', itemName: 'Bình', price: 50 }); // a won pot, not spending
     await ShopPurchase.insertMany(rows);
+    // a leftover won-duel pot row (duels removed 2026-12-13, rows age out by TTL) is not spending
+    await ShopPurchase.collection.insertOne({ userId: s._id, name: 'An', kind: 'duel', key: 'x', itemName: 'Bình', price: 50, createdAt: new Date() });
     const res = await request(app).get('/api/admin/shop/overview').set(auth(admin));
     expect(res.status).toBe(200);
     expect(res.body.stats.purchases30d).toBe(320);

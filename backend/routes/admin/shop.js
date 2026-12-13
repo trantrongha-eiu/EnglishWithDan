@@ -27,7 +27,8 @@ router.get('/shop/overview', auth, teacherOnly, async (req, res) => {
       ShopPurchase.find({}).sort({ createdAt: -1 }).limit(300).lean(),
       // the whole 30 days (ShopPurchase TTL) — the list above stops at 300 rows
       ShopPurchase.aggregate([
-        { $match: { createdAt: { $gte: new Date(now.getTime() - 30 * 86400000) } } },
+        // real spending only — leftover 'duel' pot rows (feature removed 2026-12-13) are not purchases
+        { $match: { createdAt: { $gte: new Date(now.getTime() - 30 * 86400000) }, kind: { $in: ['item', 'pet', 'cosmetic'] } } },
         { $group: { _id: null, n: { $sum: { $ifNull: ['$price', 0] } }, count: { $sum: 1 } } },
       ]),
     ]);
