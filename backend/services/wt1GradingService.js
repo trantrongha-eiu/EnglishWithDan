@@ -3,7 +3,8 @@
 // Grading for the WT1 course (WT1Exercise). 8 objective types are graded
 // locally here; the two full-essay types (paragraph_writing / full_task1)
 // go through geminiService.checkEssay; sentence_writing is graded locally
-// against its rubric. Reuses the shared normalize/levenshtein helpers.
+// against its rubric on submit, then by the same AI from the cron
+// (teacherReviewService.autoRegradePending) for the teacher to confirm. Reuses the shared normalize/levenshtein helpers.
 const { levenshtein } = require('../utils/textMatch');
 const geminiService = require('./geminiService');
 
@@ -494,7 +495,9 @@ function buildAiPrompt(exercise) {
   if (r.checklist && r.checklist.length) {
     lines.push(`Yêu cầu cụ thể:\n- ${r.checklist.join('\n- ')}`);
   }
-  if (exercise.type === 'full_task1') {
+  if (exercise.type === 'sentence_writing') {
+    lines.push('Đây là bài VIẾT CÂU RỜI (mỗi ô / mỗi dòng là một câu riêng), KHÔNG phải đoạn văn — chấm từng câu: đúng ngữ pháp, dùng đúng từ/cấu trúc đề yêu cầu, đúng nội dung/số liệu đề cho. Chấm 4 tiêu chí IELTS (0–9) theo mức độ các câu làm được điều đó: taskAchievement = các câu có làm đúng yêu cầu đề không; coherence chỉ xét từng câu có rõ ý, mạch lạc (không trừ điểm vì các câu không nối thành đoạn, không có mở bài/kết bài). Liệt kê MỌI lỗi sai trong "corrections" (trích nguyên văn), câu nào sai thì nêu rõ trong "feedbackVi".');
+  } else if (exercise.type === 'full_task1') {
     lines.push('Đây là một bài IELTS Writing Task 1 hoàn chỉnh — chấm theo 4 tiêu chí (Task Achievement, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy), mỗi tiêu chí 0–9.');
   } else {
     lines.push('Đây là bài luyện MỘT PHẦN của bài viết — chấm theo 4 tiêu chí IELTS (0–9) nhưng CHỈ đánh giá phần đề yêu cầu: không trừ điểm vì thiếu phần đề không yêu cầu (VD đề chỉ yêu cầu Body thì không trừ vì thiếu Introduction/Overview), bỏ qua mục checklist không áp dụng cho phần này. Nếu có nhiều ô/biểu đồ, xét từng ô rồi cho một band chung.');

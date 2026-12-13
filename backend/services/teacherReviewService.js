@@ -400,7 +400,7 @@ async function saveAiFeedback(sub, ai) {
 
 // Re-run the AI grader on a course writing submission (e.g. Gemini was busy
 // at submit time and the student only got the rubric fallback, or the
-// exercise is sentence_writing which is never AI-graded on submit). Replaces
+// exercise is sentence_writing which is AI-graded by the cron, not on submit). Replaces
 // aiFeedback on that row; the lesson gate isn't touched (it already counted
 // the submission when it was made).
 async function aiRegrade(id) {
@@ -421,14 +421,17 @@ async function aiRegrade(id) {
 }
 
 // ── Auto re-grade (cron/courseWritingAutoGrade.js, every 10 minutes) ──────
-// Course paragraph_writing / full_task1 rows still without an AI band —
-// Gemini was busy at submit time, so the student only got the rubric
-// fallback ("AI lỗi/bận" in the queue). Same idea as the IELTS Writing
+// Course writing rows still without an AI band: paragraph_writing /
+// full_task1 submitted while Gemini was busy (the student only got the
+// rubric fallback — "AI lỗi/bận" in the queue), and every sentence_writing
+// ("Viết câu") row — those are rubric-graded instantly on submit and get
+// their AI grade here, so the teacher only has to confirm it (user request
+// 2026-12-13; ~25 a week, well inside the Gemini quota). Same idea as the IELTS Writing
 // tests' cron/writingAutoGrade.js: a few per tick, one at a time, stop on
 // an overload (it'll be there next tick). A row that keeps failing for a
 // non-overload reason is given up on after AUTO_MAX_TRIES ticks (the
 // teacher's "Chấm bằng AI" / external-AI paste still work).
-const AI_WRITING_TYPES = ['paragraph_writing', 'full_task1'];
+const AI_WRITING_TYPES = WRITING_TYPES;
 const AUTO_BATCH = 5;
 const AUTO_MAX_TRIES = 6;
 const AUTO_DELAY_MS = 3000;

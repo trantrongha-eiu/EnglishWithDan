@@ -56,6 +56,8 @@ async function seed() {
       autoGrade: false, speakingPart: 1, items: [{ id: 's1', prompt: 'Where did you go last holiday?' }] },
     { code: 'TR-L1-S3', lessonCode: 'TR-L1', order: 3, type: 'speaking_response', title: 'Speaking: 2 questions', published: true,
       autoGrade: false, speakingPart: 1, items: [{ id: 's1', prompt: 'Q one?' }, { id: 's2', prompt: 'Q two?' }] },
+    { code: 'TR-L1-V', lessonCode: 'TR-L1', order: 5, type: 'sentence_writing', title: 'Homework — 3 sentences', published: true,
+      autoGrade: false, instruction: 'Write 3 sentences about your holiday.', rubric: { minWords: 15 } },
     { code: 'TR-L1-M', lessonCode: 'TR-L1', order: 4, type: 'mcq', title: 'quiz', published: true, autoGrade: true,
       items: [{ id: 'q1', prompt: 'p', options: [{ id: 'A', text: 'a' }], answer: 'A' }] },
   ]);
@@ -359,6 +361,26 @@ describe('course writing the AI missed → auto re-grade every 10 min + external
     expect(hist.body.history[0]).toMatchObject({ awaitingTeacher: true, band: null });
 
     // Nothing left to do on the next tick.
+    expect(await svc.autoRegradePending({ delayMs: 0 })).toMatchObject({ graded: 0 });
+  });
+
+  test('"Viết câu" (sentence_writing): rubric score now, AI grade from the cron so the teacher only confirms', async () => {
+    await createAdmin();
+    const teacher = await createTeacher();
+    const student = await createPremiumStudent();
+    const res = await request(app).post('/api/wt1/submit-writing').set(bearer(student))
+      .send({ exerciseCode: 'TR-L1-V', responses: ['I went to Da Nang. I swim in the sea every day. The food were delicious.'] });
+    expect(res.status).toBe(200);
+    expect(res.body.pendingReview).toBeUndefined();
+    expect(geminiService.checkEssay).not.toHaveBeenCalled(); // no AI wait on submit
+
+    expect(await svc.autoRegradePending({ delayMs: 0 })).toMatchObject({ graded: 1, failed: 0 });
+    const [prompt] = geminiService.checkEssay.mock.calls.at(-1);
+    expect(prompt).toContain('VIẾT CÂU RỜI');
+    const row = (await request(app).get('/api/admin/submission-reviews?kind=writing').set(bearer(teacher))).body.rows
+      .find((r) => r.exerciseType === 'sentence_writing');
+    expect(row).toMatchObject({ aiBand: 5.5 });
+    expect(await Message.findOne({ toId: student._id }).lean()).toBeNull();
     expect(await svc.autoRegradePending({ delayMs: 0 })).toMatchObject({ graded: 0 });
   });
 
