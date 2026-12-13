@@ -585,7 +585,7 @@ export function Hub({ c }) {
             <span className={ESSAY_BADGE_CLASS[t.essayType] || 'et-badge'}>{ESSAY_LABELS[t.essayType] || t.essayType}</span>
           </div>
         </div>
-        <div className="t2-selector-prompt"><strong>Đề bài:</strong> {t.prompt}</div>
+        <div className="t2-selector-prompt"><strong>Đề bài:</strong> {t.prompt}{t.promptVi && <div className="t2-prompt-vi">{t.promptVi}</div>}</div>
 
         {hasDraft && (
           <div className="t2-draft-banner">

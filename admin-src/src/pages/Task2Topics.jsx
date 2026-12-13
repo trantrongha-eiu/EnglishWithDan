@@ -103,6 +103,10 @@ function TopicModal({ topic, onClose, onSaved }) {
         topicEmoji: form.topicEmoji || '📝',
         essayType: form.essayType,
         prompt: form.prompt.trim(),
+        // Prompt edited but its Vietnamese left as it was → send '' so the
+        // student page re-translates it (task2PracticeService.ensurePromptVi)
+        promptVi: (form.prompt.trim() !== (topic?.prompt || '').trim() && (form.promptVi || '') === (topic?.promptVi || ''))
+          ? '' : (form.promptVi || '').trim(),
         orderIndex: Number(form.orderIndex) || 0,
         isActive: !!form.isActive,
         brainstormHints: (form.brainstormHints || [])
@@ -157,6 +161,9 @@ function TopicModal({ topic, onClose, onSaved }) {
           <div>
             <label className="form-label">Đề bài IELTS (prompt) *</label>
             <textarea className="form-input" rows={3} value={form.prompt} onChange={e => set('prompt', e.target.value)} />
+            <label className="form-label" style={{ marginTop: 8 }}>Đề bài tiếng Việt (hiện dưới đề cho học viên)</label>
+            <textarea className="form-input" rows={2} value={form.promptVi || ''} onChange={e => set('promptVi', e.target.value)}
+              placeholder="Để trống → hệ thống tự dịch khi học viên mở" />
             {isEdit && (
               <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 3 }}>
                 Bài mẫu Daniel và nút “Viết bài ngay” khớp với đề này qua đề Writing Task 2 đã liên kết — đổi đề ở đây không đổi bài mẫu.

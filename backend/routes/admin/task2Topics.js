@@ -69,7 +69,7 @@ async function sampleFor(topic) {
   return all.find(w => normPrompt(w.prompt) === key) || null;
 }
 
-const TOPIC_FIELDS = ['week', 'block', 'topicName', 'topicEmoji', 'essayType', 'prompt', 'writingTask2Id',
+const TOPIC_FIELDS = ['week', 'block', 'topicName', 'topicEmoji', 'essayType', 'prompt', 'promptVi', 'writingTask2Id',
   'hintAdvantages', 'hintDisadvantages', 'brainstormHints', 'vocabularyList', 'orderIndex', 'isActive'];
 const QUESTION_FIELDS = ['questionId', 'level', 'type', 'questionText', 'options', 'baseWords', 'correctAnswer',
   'promptVi', 'explanationVi', 'explanationEn', 'modelAnswer', 'fallbackKeywords', 'sentenceStructure',

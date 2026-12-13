@@ -16,7 +16,8 @@ const Task2Draft = require('../models/Task2Draft');
 const Task2LessonWork = require('../models/Task2LessonWork');
 const Task2VocabProgress = require('../models/Task2VocabProgress');
 const WritingTask2 = require('../models/WritingTask2');
-const { gradeT2Question } = require('./geminiService');
+const { gradeT2Question, translateTask2Prompts } = require('./geminiService');
+const PROMPT_VI = require('../data/task2PromptVi');
 const { levenshtein, buildAnswerHint } = require('../utils/textMatch');
 
 const AI_GRADED_TYPES = new Set(['translation', 'error_correction', 'short_writing', 'paraphrase']);
@@ -299,6 +300,38 @@ async function linkAllTopicEssays() {
   return topics.filter(t => t.writingTask2Id).length;
 }
 
+// 🇻🇳 Vietnamese line under each weekly essay prompt (Task2Topic.promptVi).
+// Self-healing like ensureTopicEssayLinks: a topic without one takes the
+// hand translation in data/task2PromptVi.js (matched loosely on the English
+// prompt) and keeps it; a prompt not in that file (new / edited topic) gets
+// one AI translation in the background and shows from the next load.
+const normPromptKey = (s) => String(s || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+const PROMPT_VI_BY_KEY = new Map(Object.entries(PROMPT_VI).map(([en, vi]) => [normPromptKey(en), vi]));
+const promptViPending = new Set();
+let promptViRetryAt = 0;
+
+async function ensurePromptVi(topics) {
+  const missing = (topics || []).filter(t => t && !(t.promptVi || '').trim() && (t.prompt || '').trim());
+  if (!missing.length) return;
+  const ops = [];
+  const needAI = [];
+  for (const t of missing) {
+    const vi = PROMPT_VI_BY_KEY.get(normPromptKey(t.prompt));
+    if (vi) { t.promptVi = vi; ops.push({ updateOne: { filter: { _id: t._id, prompt: t.prompt }, update: { $set: { promptVi: vi } } } }); }
+    else if (!promptViPending.has(String(t._id))) needAI.push(t);
+  }
+  if (ops.length) await Task2Topic.bulkWrite(ops, { ordered: false }).catch(err => console.error('[task2] promptVi save:', err.message));
+  if (!needAI.length || Date.now() < promptViRetryAt) return;
+  const batch = needAI.slice(0, 10);
+  batch.forEach(t => promptViPending.add(String(t._id)));
+  translateTask2Prompts(batch.map(t => t.prompt))
+    .then(vis => Task2Topic.bulkWrite(batch.map((t, i) => vis[i] && {
+      updateOne: { filter: { _id: t._id, prompt: t.prompt }, update: { $set: { promptVi: vis[i] } } },
+    }).filter(Boolean), { ordered: false }))
+    .catch((err) => { promptViRetryAt = Date.now() + 10 * 60 * 1000; console.error('[task2] promptVi AI:', err.message); })
+    .finally(() => batch.forEach(t => promptViPending.delete(String(t._id))));
+}
+
 async function listTopicsForWeek(week) {
   // /topics/week/abc reached Mongo as week:NaN → CastError → 500.
   if (!Number.isInteger(week)) return [];
@@ -307,6 +340,7 @@ async function listTopicsForWeek(week) {
     .sort({ orderIndex: 1 })
     .lean();
   await ensureTopicEssayLinks(topics);
+  await ensurePromptVi(topics);
   return topics;
 }
 
@@ -326,7 +360,8 @@ async function getTopicQuestions(topicId, level) {
   // Array.map passes (element, index, array), and index would otherwise be
   // mistaken for the `opts` param.
   const safe = questions.map(q => sanitizeQuestionForClient(q));
-  return { questions: safe, topicName: topic.topicName, topicEmoji: topic.topicEmoji, prompt: topic.prompt, essayType: topic.essayType };
+  await ensurePromptVi([topic]);
+  return { questions: safe, topicName: topic.topicName, topicEmoji: topic.topicEmoji, prompt: topic.prompt, promptVi: topic.promptVi || '', essayType: topic.essayType };
 }
 
 async function getVocabulary(topicId) {
@@ -415,7 +450,7 @@ async function getExam({ week = 'all', level = 'all', count = 10 }) {
   topics.forEach(t => {
     let qs = (t.questions || []).filter(q => q.isActive !== false);
     if (level !== 'all') qs = qs.filter(q => q.level === level);
-    qs.forEach(q => allQ.push({ ...q, topicId: t._id, topicName: t.topicName, prompt: t.prompt, essayType: t.essayType }));
+    qs.forEach(q => allQ.push({ ...q, topicId: t._id, topicName: t.topicName, prompt: t.prompt, essayPromptVi: t.promptVi || PROMPT_VI_BY_KEY.get(normPromptKey(t.prompt)) || '', essayType: t.essayType }));
   });
 
   for (let i = allQ.length - 1; i > 0; i--) {

@@ -316,6 +316,7 @@ export function PracticeRun({ run, ctx }) {
       <details className="t2-prompt-box" open={ctx.promptOpen} onToggle={(e) => ctx.setPromptOpen(e.currentTarget.open)}>
         <summary className="t2-prompt-box-label">📋 Đề bài <span className="t2-prompt-peek">— {(t.prompt || '').slice(0, 70)}{(t.prompt || '').length > 70 ? '…' : ''}</span></summary>
         <p>{t.prompt}</p>
+        {t.promptVi && <p className="t2-prompt-vi">{t.promptVi}</p>}
       </details>
       <div className="wp-progress-bar-wrap t2-run-bar"><div className="wp-progress-bar" style={{ width: `${pct}%` }} /></div>
       <div className="t2-q-dots" id="q-dots">

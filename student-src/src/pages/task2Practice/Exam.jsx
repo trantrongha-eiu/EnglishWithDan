@@ -175,7 +175,7 @@ export function ExamRun({ run, ctx }) {
         <span style={{ color: LEVEL_COLORS[q.level] || '#6b7280', fontSize: 12, fontWeight: 700, textTransform: 'uppercase' }}>{q.level}</span>
         {q.topicName && <span style={{ fontSize: 11, color: '#6b7280', background: '#f3f4f6', padding: '2px 8px', borderRadius: 12, marginLeft: 'auto', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 140 }} title={q.topicName}>{q.topicName}</span>}
       </div>
-      {q.prompt && <div className="t2-prompt-box"><div className="t2-prompt-box-label">📋 Đề bài</div><p>{q.prompt}</p></div>}
+      {q.prompt && <div className="t2-prompt-box"><div className="t2-prompt-box-label">📋 Đề bài</div><p>{q.prompt}</p>{q.essayPromptVi && <p className="t2-prompt-vi">{q.essayPromptVi}</p>}</div>}
       <QuestionCard key={idx} q={q} exam ctx={ctx} meta={{}} prep={prep} onMeta={() => {}} onSubmit={() => {}} onAnswer={(a) => { current.current = a; }}>
         <button className="wp-submit-btn" style={{ marginTop: 12, width: '100%' }} onClick={next}>
           {isLast ? <><i className="fas fa-check" /> Nộp bài</> : <>Tiếp theo <i className="fas fa-arrow-right" /> <span className="t2-kbd-hint" style={{ fontSize: 10, opacity: 0.55, marginLeft: 4, fontWeight: 400 }}>Enter ↵</span></>}

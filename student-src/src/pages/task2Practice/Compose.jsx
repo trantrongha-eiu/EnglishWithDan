@@ -207,6 +207,7 @@ export function Compose({ c }) {
           <details className="t2-prompt-box" open={c.promptOpen} onToggle={(e) => c.setPromptOpen(e.currentTarget.open)}>
             <summary className="t2-prompt-box-label">📋 Đề bài <span className="t2-prompt-peek">— {(t.prompt || '').slice(0, 70)}{(t.prompt || '').length > 70 ? '…' : ''}</span></summary>
             <p>{t.prompt}</p>
+            {t.promptVi && <p className="t2-prompt-vi">{t.promptVi}</p>}
           </details>
           {C.phase === 'home'
             ? <div className="t2c-tip is-home"><b>🏠 Ở nhà (trước buổi học):</b> viết <b>Mở bài</b> — paraphrase đề + nêu hướng triển khai / quan điểm. Dùng câu đã dịch ở cột trái làm điểm tựa — {isStaff() ? <>bấm <b>＋</b> để chèn vào chỗ con trỏ rồi sửa cho liền mạch</> : <><b>tự gõ lại</b> từng câu (không dán) để nhớ lâu hơn, rồi sửa cho liền mạch</>}.</div>

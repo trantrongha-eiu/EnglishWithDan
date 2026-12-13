@@ -52,6 +52,9 @@ const task2TopicSchema = new mongoose.Schema({
   topicEmoji:        { type: String, default: '📝' },
   essayType:         { type: String, enum: ['advantages_disadvantages', 'cause_effect', 'cause_solution', 'effect_solution', 'agree_disagree', 'discuss_both_views', 'positive_or_negative_development'], required: true },
   prompt:            { type: String, required: true },
+  // Vietnamese of the prompt, shown under it (data/task2PromptVi.js →
+  // task2PracticeService.ensurePromptVi; admin can edit it)
+  promptVi:          { type: String, default: '' },
   // The matching full-essay task in the Writing Task 2 bank, so the weekly
   // sentence-practice screen's "Viết bài ngay" button can hand the student
   // straight into writing.html's Task 2 practice flow for THIS prompt (AI

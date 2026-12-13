@@ -215,6 +215,7 @@ function TopicCard({ t, hasDraft, page }) {
           {hasDraft && <span className="t2-week-draft-pill"><i className="fas fa-bookmark" style={{ fontSize: 9 }} /> Đang dở</span>}
         </div>
         <div className="t2-topic-prompt">{t.prompt}</div>
+        {t.promptVi && <div className="t2-topic-prompt t2-prompt-vi">{t.promptVi}</div>}
         <div className="t2-topic-steps"><TopicChips t={t} /></div>
       </div>
       {/* Topic data takes 4 requests — show it's working instead of a dead click */}

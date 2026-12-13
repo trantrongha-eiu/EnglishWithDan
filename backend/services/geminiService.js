@@ -1425,6 +1425,33 @@ Return JSON: {"items": [{"n": number, "vi": string}, ...]} — exactly ${sentenc
   return out;
 }
 
+// Task 2 weekly essay prompts (Luyện đề tuần) → Vietnamese, shown under the
+// English prompt. Only for prompts missing from data/task2PromptVi.js;
+// task2PracticeService.ensurePromptVi saves the result, so each prompt is
+// translated once.
+async function translateTask2Prompts(prompts) {
+  if (!Array.isArray(prompts) || !prompts.length) return [];
+  const list = prompts.map((s, i) => `${i + 1}. ${s}`).join('\n');
+  const prompt = `These are IELTS Writing Task 2 essay questions.
+Translate EACH one into natural, accurate Vietnamese for a learner who wants to understand the question.
+- Keep the question form (e.g. "Bạn đồng ý hay không đồng ý?", "Hãy thảo luận cả hai quan điểm và đưa ra ý kiến của bạn.").
+- Do not add or drop any part of the question.
+
+${list}
+
+Return JSON: {"items": [{"n": number, "vi": string}, ...]} — exactly ${prompts.length} items, n = the question number above.`;
+  const parsed = await _gradeWithGeminiJson({
+    prompt, systemInstruction: DICTATION_VI_SYSTEM, maxOutputTokens: 250 * prompts.length + 300,
+    timeoutMessage: 'AI phản hồi quá lâu, vui lòng thử lại.', logLabel: 'translateTask2Prompts',
+  });
+  const out = new Array(prompts.length).fill('');
+  for (const it of Array.isArray(parsed.items) ? parsed.items : []) {
+    const idx = Number(it && it.n) - 1;
+    if (Number.isInteger(idx) && idx >= 0 && idx < out.length) out[idx] = String(it.vi || '').trim();
+  }
+  return out;
+}
+
 // ── Dictionary Collocations ─────────────────────────────────────────
 // One-shot lookup, not a grading call — cheap MODEL_FAST, short output cap.
 // Called at most ONCE per distinct word across the whole system; see
@@ -1870,7 +1897,7 @@ module.exports = {
   punchGapFillAnswers,
   generateGapFillGlossary,
   generateListeningWarmUp, judgeListeningWarmUp,
-  translateDictationSentences,
+  translateDictationSentences, translateTask2Prompts,
   generateCollocations, generateExampleSentence, generateTask2Essay, gradeTask2Band,
   generatePhraseLookup, sanitisePhraseLookup,
   // Exported so groqService.js can generate/grade Task 2 essays against the

@@ -2,6 +2,12 @@
 // (routes/task2Practice.js): premium gate on the actual content routes
 // (templates/questions/vocabulary/check/exam), draft CRUD, and ownership
 // scoping on history/progress/wrong-questions/drafts.
+// The prompt's Vietnamese falls back to one AI translation (ensurePromptVi) —
+// never a real Gemini call from a test, even with a key in the local .env
+jest.mock('../../services/geminiService', () => ({
+  ...jest.requireActual('../../services/geminiService'),
+  translateTask2Prompts: jest.fn().mockResolvedValue([]),
+}));
 const request = require('supertest');
 const app = require('../../app');
 const { createStudent, createPremiumStudent, signTokenFor } = require('../factories/userFactory');
@@ -81,6 +87,22 @@ describe('GET /api/task2/weeks and /api/task2/topics/week/:week (public metadata
     expect(res.status).toBe(200);
     expect(res.body.topics[0].topicName).toBe('Environment');
     expect(res.body.topics[0].questions).toBeUndefined();
+  });
+
+  test('a known prompt gets its Vietnamese (data/task2PromptVi.js), matched loosely, and keeps it', async () => {
+    const Task2Topic = require('../../models/Task2Topic');
+    const topic = await createTask2Topic({ week: 5, prompt: '  Job satisfaction is more important than a high salary.  Do you agree or disagree? ', questions: [question()] });
+    const res = await request(app).get('/api/task2/topics/week/5');
+    expect(res.body.topics[0].promptVi).toBe('Sự hài lòng trong công việc quan trọng hơn mức lương cao. Bạn đồng ý hay không đồng ý?');
+    expect((await Task2Topic.findById(topic._id).lean()).promptVi).toMatch(/^Sự hài lòng/);
+  });
+
+  test('an admin-set promptVi is never overwritten; an unknown prompt just has none', async () => {
+    await createTask2Topic({ week: 6, prompt: 'Job satisfaction is more important than a high salary. Do you agree or disagree?', extra: { promptVi: 'Bản dịch của cô' }, questions: [question()] });
+    await createTask2Topic({ week: 6, prompt: 'A brand-new prompt nobody has translated yet?', orderIndex: 2, questions: [question()] });
+    const res = await request(app).get('/api/task2/topics/week/6');
+    expect(res.body.topics.map(t => t.promptVi || '')).toEqual(['Bản dịch của cô', '']);
+    expect(require('../../services/geminiService').translateTask2Prompts).toHaveBeenCalledWith(['A brand-new prompt nobody has translated yet?']);
   });
 });
 
