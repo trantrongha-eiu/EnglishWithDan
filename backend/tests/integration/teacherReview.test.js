@@ -167,6 +167,35 @@ describe('course writing → teacher review queue', () => {
     expect((await request(app).get('/api/admin/submission-reviews?kind=writing').set(bearer(student))).status).toBe(403);
   });
 
+  test('"Gửi tất cả bài AI đã chấm" sends every pending row that has an AI band, keeps the rest', async () => {
+    const a = await createPremiumStudent({ firstName: 'An' });
+    const b = await createPremiumStudent({ firstName: 'Binh' });
+    const teacher = await createTeacher({ firstName: 'Cô', lastName: 'Mai' });
+    await submitWriting(a);
+    await submitWriting(b);
+    // AI busy for this one → no AI band, must stay in the queue.
+    geminiService.checkEssay.mockRejectedValueOnce(Object.assign(new Error('busy'), { isOverloaded: true }));
+    await submitWriting(a);
+
+    const list = await request(app).get('/api/admin/submission-reviews?kind=writing').set(bearer(teacher));
+    expect(list.body).toMatchObject({ total: 3, aiReady: 2 });
+    // search narrows it to one student
+    expect((await request(app).get('/api/admin/submission-reviews?kind=writing&search=Binh').set(bearer(teacher))).body.aiReady).toBe(1);
+
+    expect((await request(app).post('/api/admin/submission-reviews/confirm-all-ai').set(bearer(a)).send({})).status).toBe(403);
+    const res = await request(app).post('/api/admin/submission-reviews/confirm-all-ai').set(bearer(teacher)).send({ search: '' });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ sent: 2, failed: 0, remaining: 0 });
+
+    const done = await WT1Submission.find({ 'teacherReview.reviewedAt': { $ne: null } }).lean();
+    expect(done).toHaveLength(2);
+    done.forEach((s) => expect(s.teacherReview).toMatchObject({ band: 5.5, reviewerName: 'Cô Mai' }));
+    expect(await Message.countDocuments({ toId: b._id })).toBe(1);
+    const after = await request(app).get('/api/admin/submission-reviews?kind=writing').set(bearer(teacher));
+    expect(after.body).toMatchObject({ total: 1, aiReady: 0 });
+    expect(after.body.rows[0].aiBand).toBeNull();
+  });
+
   test('objective exercises never enter the queue', async () => {
     const student = await createPremiumStudent();
     const teacher = await createTeacher();

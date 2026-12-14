@@ -8,6 +8,8 @@
 //   PUT  /api/admin/submission-reviews/:source/:id          { band, scores, note } → saves + messages the student
 //   GET  /api/admin/submission-reviews/:source/:id/ai-prompt  prompt + question + answer for an outside AI
 //   POST /api/admin/submission-reviews/course/:id/ai-grade  re-run the AI on a course writing submission
+//   POST /api/admin/submission-reviews/confirm-all-ai   { search } → send every pending course writing
+//        row that has an AI band, with that band (= "Gửi" in the modal, for all of them)
 //   (writing rows the AI missed at submit are also re-graded every 10 min — cron/courseWritingAutoGrade.js)
 
 const express = require('express');
@@ -65,6 +67,12 @@ router.get('/submission-reviews/:source/:id/ai-prompt', auth, teacherOnly, async
 router.put('/submission-reviews/:source/:id', auth, teacherOnly, async (req, res) => {
   try {
     res.json({ success: true, ...(await svc.submitReview(req.params.source, req.params.id, req.body, req.user)) });
+  } catch (err) { fail(res, err); }
+});
+
+router.post('/submission-reviews/confirm-all-ai', auth, teacherOnly, async (req, res) => {
+  try {
+    res.json({ success: true, ...(await svc.confirmAllAi({ search: req.body?.search }, req.user)) });
   } catch (err) { fail(res, err); }
 });
 

@@ -192,12 +192,14 @@ async function list({ kind = 'writing', status = 'pending', search, page = 1, li
   const cq = courseQuery(Object.keys(exByCode), status, userIds);
 
   if (kind === 'writing') {
-    const [subs, total] = await Promise.all([
+    const [subs, total, aiReady] = await Promise.all([
       WT1Submission.find(cq).select(COURSE_LIST_FIELDS).populate('userId', USER_FIELDS)
         .sort({ createdAt: -1 }).skip((pg - 1) * lim).limit(lim).lean(),
       WT1Submission.countDocuments(cq),
+      // pending rows with an AI band = what "Gửi tất cả" would send
+      countAiReady(Object.keys(exByCode), userIds),
     ]);
-    return { rows: await courseRows(subs, exByCode), total, page: pg, limit: lim };
+    return { rows: await courseRows(subs, exByCode), total, aiReady, page: pg, limit: lim };
   }
 
   // Speaking spans two collections: take the newest (page × limit) of each,
@@ -384,6 +386,44 @@ async function submitReview(source, id, body, actor) {
     title, context: a.topic && a.topic !== 'Full Mock Test' ? `Part ${a.part} · ${a.topic}` : '', review, page: '', updated,
   }));
   return { teacherReview: a.teacherReview.toObject ? a.teacherReview.toObject() : a.teacherReview };
+}
+
+// ── "Gửi tất cả bài AI đã chấm" (user request 2026-12-14) ─────────────────
+// Course writing rows still waiting on the teacher that already HAVE an AI
+// band: confirm each with that band — exactly what one click on the modal's
+// "Gửi" does (AI band rounded to .5, no criteria, no note) — so the student
+// gets the grade + AI feedback + the inbox message. Rows with no AI band
+// yet ("–", AI busy / cron not run) stay in the queue. Follows the list's
+// search box, so the teacher can send one student's rows only.
+const BULK_MAX = 300;
+
+function aiReadyQuery(codes, userIds) {
+  return { ...courseQuery(codes, 'pending', userIds), 'aiFeedback.bandEstimate': { $gt: 0 } };
+}
+
+async function countAiReady(codes, userIds) {
+  return WT1Submission.countDocuments(aiReadyQuery(codes, userIds));
+}
+
+async function confirmAllAi({ search } = {}, actor) {
+  const userIds = await studentIdsMatching(search);
+  const codes = (await exercisesOfTypes(WRITING_TYPES)).map((e) => e.code);
+  const subs = await WT1Submission.find(aiReadyQuery(codes, userIds))
+    .select('_id aiFeedback.bandEstimate').sort({ createdAt: 1 }).limit(BULK_MAX).lean();
+  let sent = 0;
+  const failed = [];
+  for (const s of subs) {
+    const band = Math.min(9, Math.max(0, Math.round(Number(s.aiFeedback.bandEstimate) * 2) / 2));
+    try {
+      await submitReview('course', String(s._id), { band }, actor);
+      sent += 1;
+    } catch (err) {
+      failed.push({ id: s._id, message: err.message });
+      logger.error('teacher-review', 'bulk confirm failed', { id: String(s._id), errorMessage: err.message });
+    }
+  }
+  const remaining = await countAiReady(codes, userIds);
+  return { sent, failed: failed.length, remaining };
 }
 
 // Store a fresh AI grade on a course writing row. Clears the "AI bận lúc
@@ -627,6 +667,6 @@ async function externalPrompt(source, id) {
 
 module.exports = {
   QUEUE_CUTOFF, WRITING_TYPES, AUTO_MAX_TRIES, list, counts, getDetail, submitReview, aiRegrade, autoRegradePending, externalPrompt,
-  saveAiFeedback,
+  saveAiFeedback, confirmAllAi,
   _messageBody: messageBody, _cleanReview: cleanReview, _speakingExternalPrompt: speakingExternalPrompt,
 };

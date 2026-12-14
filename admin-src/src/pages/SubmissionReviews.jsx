@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useApi } from '../hooks/useApi';
-import { formatDate } from '../utils/api';
+import { apiFetch, formatDate } from '../utils/api';
+import { useConfirm } from '../components/ConfirmDialog';
+import { useToast } from '../contexts/ToastContext';
 import { TableBody, EmptyState } from '../components/ui/States';
 import Pagination from '../components/Pagination';
 import { useAdminData } from '../contexts/AdminDataContext';
@@ -45,6 +47,9 @@ export default function SubmissionReviews() {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(null); // { source, id }
   const { reloadBadges } = useAdminData();
+  const confirm = useConfirm();
+  const toast = useToast();
+  const [sending, setSending] = useState(false);
 
   // Reset to page 1 when a filter changes (adjust-during-render, as Users.jsx).
   const [prev, setPrev] = useState([kind, status, search]);
@@ -64,6 +69,25 @@ export default function SubmissionReviews() {
     setOpen(null);
     reload(); reloadCounts(); reloadBadges?.();
   }
+
+  // Pending course writing rows that already have an AI band — "Gửi tất cả"
+  // confirms each with that band (same as clicking Gửi in the modal).
+  const aiReady = isWriting ? (data?.aiReady || 0) : 0;
+  const who = search.trim() ? ` của học sinh khớp "${search.trim()}"` : '';
+  const sendAll = () => confirm(
+    `Gửi ${aiReady} bài${who} đã có điểm AI cho học sinh? Mỗi bài được xác nhận đúng band AI (không kèm nhận xét) — học sinh nhận điểm + nhận xét AI ở Hộp thư và Lịch sử bài làm. Bài chưa có điểm AI (–) vẫn ở lại hàng chờ.`,
+    async () => {
+      setSending(true);
+      try {
+        const r = await apiFetch('/admin/submission-reviews/confirm-all-ai', {
+          method: 'POST', body: JSON.stringify({ search: search.trim() }),
+        });
+        toast(r.failed ? `Đã gửi ${r.sent} bài · ${r.failed} bài lỗi` : `Đã gửi ${r.sent} bài cho học sinh`, r.failed ? 'error' : undefined);
+      } catch (e) { toast(e.message, 'error'); }
+      setSending(false);
+      reload(); reloadCounts(); reloadBadges?.();
+    },
+  );
 
   return (
     <>
@@ -100,6 +124,12 @@ export default function SubmissionReviews() {
           <option value="done">✅ Đã chấm</option>
           <option value="all">Tất cả</option>
         </select>
+        {isWriting && status !== 'done' && aiReady > 0 && (
+          <button type="button" className="btn btn-primary" onClick={sendAll} disabled={sending} style={{ marginLeft: 'auto' }}
+            title="Xác nhận đúng band AI cho mọi bài đang chờ đã có điểm AI">
+            {sending ? '⏳ Đang gửi…' : `📨 Gửi tất cả bài AI đã chấm (${aiReady})`}
+          </button>
+        )}
       </div>
 
       <div className="table-wrap">
