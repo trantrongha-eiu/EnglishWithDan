@@ -275,23 +275,38 @@ describe('tuitionService', () => {
     expect(summary.awaitingConfirmCount).toBe(1);
   });
 
-  it('getMySummary: only the fee billed THIS month is nagged — due from day 8 (VN), overdue after day 10', async () => {
+  it('getMySummary: this month\'s fee is due from day 8 (VN), overdue after day 10', async () => {
     const student = await createStudent();
     const at = iso => tuitionService.getMySummary(student._id, new Date(iso));
-    await createTuitionFee({ studentId: student._id, feeType: 'monthly', month: 9, year: 2026, amount: 100, isPaid: false });
     await createTuitionFee({ studentId: student._id, feeType: 'monthly', month: 10, year: 2026, amount: 200, isPaid: false, studentNotified: true });
     await createTuitionFee({ studentId: student._id, feeType: 'monthly', month: 11, year: 2026, amount: 400, isPaid: false });
 
     // 7/10 VN: October billed this month but not due yet; the badge still counts everything
-    expect(await at('2026-10-07T12:00:00Z')).toMatchObject({ unpaidCount: 3, monthCount: 1, monthTotal: 200, dueCount: 0, overdue: false });
-    // 8/10 00:30 VN (17:30Z on the 7th): only October — not September's debt, not November
-    expect(await at('2026-10-07T17:30:00Z')).toMatchObject({ dueCount: 1, dueTotal: 200, dueAwaitingCount: 1, overdue: false });
+    expect(await at('2026-10-07T12:00:00Z')).toMatchObject({ unpaidCount: 2, monthCount: 1, monthTotal: 200, dueCount: 0, overdue: false });
+    // 8/10 00:30 VN (17:30Z on the 7th): October only — November is entered ahead, not nagged
+    expect(await at('2026-10-07T17:30:00Z')).toMatchObject({ dueCount: 1, dueTotal: 200, dueAwaitingCount: 1, pastDueCount: 0, overdue: false });
     // 11/10 VN: overdue
     expect(await at('2026-10-10T17:30:00Z')).toMatchObject({ dueCount: 1, overdue: true });
-    // 3/11 VN: October is no longer nagged, November not due yet
-    expect(await at('2026-11-03T05:00:00Z')).toMatchObject({ monthCount: 1, monthTotal: 400, dueCount: 0 });
-    // 8/11 VN: November only
-    expect(await at('2026-11-08T05:00:00Z')).toMatchObject({ dueCount: 1, dueTotal: 400 });
+  });
+
+  it('getMySummary: an earlier month\'s unpaid fee keeps nagging (overdue, any day) until an admin confirms it', async () => {
+    const student = await createStudent();
+    const at = iso => tuitionService.getMySummary(student._id, new Date(iso));
+    const sep = await createTuitionFee({ studentId: student._id, feeType: 'monthly', month: 9, year: 2026, amount: 100, isPaid: false });
+    await createTuitionFee({ studentId: student._id, feeType: 'monthly', month: 10, year: 2026, amount: 200, isPaid: false, studentNotified: true });
+    await createTuitionFee({ studentId: student._id, feeType: 'monthly', month: 11, year: 2026, amount: 400, isPaid: false });
+
+    // 2/10 VN: October not due yet, but September's debt is — overdue
+    expect(await at('2026-10-02T05:00:00Z')).toMatchObject({ monthCount: 1, monthTotal: 200, pastDueCount: 1, dueCount: 1, dueTotal: 100, overdue: true });
+    // 8/10 VN: September + October
+    expect(await at('2026-10-08T05:00:00Z')).toMatchObject({ dueCount: 2, dueTotal: 300, dueAwaitingCount: 1, overdue: true });
+    // 3/11 VN: September + October still owed, November not due yet
+    expect(await at('2026-11-03T05:00:00Z')).toMatchObject({ monthCount: 1, monthTotal: 400, pastDueCount: 2, dueCount: 2, dueTotal: 300 });
+    // 8/11 VN: all three
+    expect(await at('2026-11-08T05:00:00Z')).toMatchObject({ dueCount: 3, dueTotal: 700 });
+    // Admin confirms September → it drops out
+    await TuitionFee.updateOne({ _id: sep._id }, { isPaid: true });
+    expect(await at('2026-11-03T05:00:00Z')).toMatchObject({ pastDueCount: 1, dueCount: 1, dueTotal: 200 });
   });
 
   it('resetTuitionReminderCountIfCaughtUp ignores fees entered ahead for later months', async () => {

@@ -599,32 +599,40 @@ async function sendBulkReminders({ month, year, customMessage }, sender) {
 // Payment-due popup (nav.js): from day 8 (VN time) of a month, an unpaid fee
 // billed for THAT month (isBilledThisMonth) triggers the popup on every page
 // load until an admin marks it paid (the student's own "Tôi đã chuyển khoản"
-// only changes the wording); past day 10 it reads "quá hạn". Next month it's
-// next month's fee that's nagged, not this one again.
+// only changes the wording); past day 10 it reads "quá hạn".
+// 2026-12-14: an unpaid fee billed for an EARLIER month stays due (and
+// overdue) on every page load into later months, any day of the month — the
+// popup only stops once an admin confirms the payment. Fees entered ahead for
+// later months still aren't nagged.
 const PAYMENT_DUE_DAY = 8;
 const PAYMENT_DEADLINE_DAY = 10;
 
 async function getMySummary(studentId, now = new Date()) {
   const fees = await TuitionFee.find({ studentId, isPaid: false })
     .select('amount studentNotified feeType month year createdAt').lean();
-  const totalUnpaid = fees.reduce((sum, f) => sum + (f.amount || 0), 0);
+  const sum = list => list.reduce((s, f) => s + (f.amount || 0), 0);
+  const totalUnpaid = sum(fees);
   // Unpaid fees the student already self-reported as transferred — nav.js's
   // tuition popup switches to "waiting for admin confirmation" wording when
   // this covers every unpaid fee.
   const awaitingConfirmCount = fees.filter(f => f.studentNotified).length;
-  // This month's fees — what nav.js's popups/banner talk about.
-  const month = fees.filter(f => isBilledThisMonth(f, now));
-  const monthTotal = month.reduce((sum, f) => sum + (f.amount || 0), 0);
+  // This month's fees — what nav.js's reminder banner talks about.
+  const curMonthKey = vnTodayKey(now).slice(0, 7);
+  const month = fees.filter(f => feeBillingMonthKey(f) === curMonthKey);
+  const past = fees.filter(f => feeBillingMonthKey(f) < curMonthKey);
+  const monthTotal = sum(month);
   const monthAwaitingCount = month.filter(f => f.studentNotified).length;
   const day = Number(vnTodayKey(now).slice(8, 10));
-  const due = month.length > 0 && day >= PAYMENT_DUE_DAY;
+  const monthDue = month.length > 0 && day >= PAYMENT_DUE_DAY;
+  const due = monthDue ? past.concat(month) : past;
   return {
     unpaidCount: fees.length, totalUnpaid, awaitingConfirmCount,
     monthCount: month.length, monthTotal, monthAwaitingCount,
-    dueCount: due ? month.length : 0,
-    dueTotal: due ? monthTotal : 0,
-    dueAwaitingCount: due ? monthAwaitingCount : 0,
-    overdue: due && day > PAYMENT_DEADLINE_DAY,
+    pastDueCount: past.length,
+    dueCount: due.length,
+    dueTotal: sum(due),
+    dueAwaitingCount: due.filter(f => f.studentNotified).length,
+    overdue: past.length > 0 || (monthDue && day > PAYMENT_DEADLINE_DAY),
   };
 }
 

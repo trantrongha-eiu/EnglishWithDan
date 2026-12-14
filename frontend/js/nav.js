@@ -1131,7 +1131,8 @@
     _tuitionSummary()
       .then(function (d) {
         if (d.unpaidCount > 0) showBadge('navTuitionBadge', d.unpaidCount);
-        // This month's fee, from day 8 (server-decided): popup on every load until paid.
+        // This month's fee from day 8, or an earlier month's still unpaid
+        // (server-decided): popup on every load until an admin confirms it.
         if (d.dueCount > 0) _showTuitionReminderPopup(0, true);
       })
       .catch(function () {});
@@ -1501,9 +1502,10 @@
   // which resets tuitionReminderCount to 0 server-side
   // (tuitionService.resetTuitionReminderCountIfCaughtUp).
   // On top of that, once an unpaid fee is due — from day 8 (VN time) of its
-  // month, summary.dueCount from tuitionService.getMySummary — the student
-  // gets it on EVERY page load, with no once-per-session limit and on into
-  // later months, until an admin marks the fees paid; the student's own
+  // month, and any day for an earlier month's fee still unconfirmed
+  // (summary.dueCount from tuitionService.getMySummary) — the student gets it
+  // on EVERY page load, with no once-per-session limit and on into later
+  // months, until an admin marks the fees paid; the student's own
   // "Tôi đã chuyển khoản" only changes the wording.
   var TUITION_POPUP_SESSION_KEY = 'ews_tuition_popup_shown';
   function _showTuitionReminderPopup(count, dueWindow) {
@@ -1529,16 +1531,17 @@
         if (!dueMode && !(count >= 1 && d.monthCount > 0)) { done(); return; }
         if (!dueMode) { try { sessionStorage.setItem(TUITION_POPUP_SESSION_KEY, '1'); } catch (e) {} }
 
-        // Both modes talk about this month's fees only (summary.month*).
-        var n = d.monthCount;
-        var total = Number(d.monthTotal || 0).toLocaleString('vi-VN');
-        var awaiting = (d.monthAwaitingCount || 0) >= n;
+        // Due mode: every due fee — this month's (from day 8) plus any earlier
+        // month's still unconfirmed (summary.due*). Otherwise this month's only.
+        var n = dueMode ? d.dueCount : d.monthCount;
+        var total = Number((dueMode ? d.dueTotal : d.monthTotal) || 0).toLocaleString('vi-VN');
+        var awaiting = ((dueMode ? d.dueAwaitingCount : d.monthAwaitingCount) || 0) >= n;
         var body = awaiting
           ? 'Bạn đã báo chuyển khoản <strong>' + n + ' khoản</strong> học phí (tổng <strong>' + total + ' VND</strong>). ' +
             'Thông báo này sẽ tự tắt khi admin xác nhận đã nhận được tiền.'
           : dueMode
             ? (d.overdue ? 'Bạn đã <strong>quá hạn</strong> đóng học phí (hạn là ngày 10 hằng tháng). ' : 'Hạn đóng học phí là <strong>ngày 10 hằng tháng</strong>. ') +
-              'Bạn còn <strong>' + n + ' khoản</strong> học phí tháng này chưa thanh toán, ' +
+              'Bạn còn <strong>' + n + ' khoản</strong> học phí chưa thanh toán' + (d.pastDueCount > 0 ? ' (có khoản của tháng trước)' : '') + ', ' +
               'tổng cộng <strong>' + total + ' VND</strong>. Vui lòng chuyển khoản và bấm “Tôi đã chuyển khoản” trong trang Học phí. ' +
               'Thông báo này sẽ hiện mỗi lần bạn mở web cho đến khi admin xác nhận đã nhận học phí.'
             : 'Bạn còn <strong>' + n + ' khoản</strong> học phí tháng này chưa thanh toán, tổng cộng <strong>' + total + ' VND</strong> ' +
