@@ -11,6 +11,7 @@ import OverviewTab from './profile/OverviewTab';
 import HistoryTab from './profile/HistoryTab';
 import InventoryTab from './profile/InventoryTab';
 import { EditTab, SecurityTab } from './profile/AccountTabs';
+import PushSettings from '../components/PushSettings';
 
 // 👤 Hồ sơ — /app/profile?tab=edit|security|history|inventory&focus=plan
 // (?tab=goal → /app/lo-trinh: Mục tiêu moved to 🗺️ Lộ trình của tôi, 2026-12-08)
@@ -21,6 +22,7 @@ const TABS = [
   { key: 'overview', icon: 'fa-chart-bar', label: 'Tổng quan' },
   { key: 'edit', icon: 'fa-edit', label: 'Chỉnh sửa' },
   { key: 'security', icon: 'fa-lock', label: 'Bảo mật' },
+  { key: 'notify', icon: 'fa-bell', label: 'Thông báo' },
   { key: 'history', icon: 'fa-history', label: 'Lịch sử' },
   { key: 'inventory', icon: 'fa-box-open', label: 'Kho đồ' },
 ];
@@ -277,6 +279,7 @@ export default function Profile() {
         <OverviewTab active={tab === 'overview'} user={user} stats={stats} badges={badges} />
         <EditTab active={tab === 'edit'} form={form} setForm={setForm} onSaved={load} loaded={!!user} />
         <SecurityTab active={tab === 'security'} hasPassword={user?.hasPassword !== false} onPasswordSet={markPasswordSet} onLogout={signOut} />
+        <div className={`tab-content${tab === 'notify' ? ' active' : ''}`} id="tab-notify">{tab === 'notify' && <PushSettings />}</div>
         <InventoryTab active={tab === 'inventory'} canPlay={canPlay} />
         <HistoryTab active={tab === 'history'} stats={stats} />
       </main>

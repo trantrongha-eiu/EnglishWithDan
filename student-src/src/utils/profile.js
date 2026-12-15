@@ -1,6 +1,6 @@
 // Hồ sơ (pages/Profile.jsx): the rules from js/profile.js, without the page.
 
-export const VALID_TABS = ['overview', 'edit', 'security', 'history', 'inventory'];
+export const VALID_TABS = ['overview', 'edit', 'security', 'notify', 'history', 'inventory'];
 
 // ?focus=<id> sections that live inside a tab
 export const FOCUS_TABS = {

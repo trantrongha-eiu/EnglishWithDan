@@ -44,6 +44,16 @@ module.exports = {
     mistralApiKey: process.env.MISTRAL_API_KEY,
   },
 
+  // 🔔 Web Push (services/pushService.js). Unset ⇒ push is off: the
+  // "Bật thông báo" switch says so and nothing is sent. Generate once with
+  // `npx web-push generate-vapid-keys`; never change them afterwards (every
+  // phone's subscription is tied to the public key).
+  push: {
+    publicKey: process.env.VAPID_PUBLIC_KEY || '',
+    privateKey: process.env.VAPID_PRIVATE_KEY || '',
+    subject: process.env.VAPID_SUBJECT || 'mailto:admin@ieltsthayha.com',
+  },
+
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,

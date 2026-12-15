@@ -212,9 +212,16 @@
     // logout call must never free the slot the other device now holds.
     if (token && reason !== 'replaced') {
       try {
+        // 🔔 this browser's push endpoint (student-src utils/push.js) — the
+        // server stops sending this account's notifications here
+        var pushEp = null;
+        try { pushEp = localStorage.getItem('ews_push_ep'); localStorage.removeItem('ews_push_ep'); } catch (e) { /* ignore */ }
         fetch(AuthService.API + '/auth/logout', {
           method: 'POST',
-          headers: { Authorization: 'Bearer ' + token },
+          headers: pushEp
+            ? { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }
+            : { Authorization: 'Bearer ' + token },
+          body: pushEp ? JSON.stringify({ pushEndpoint: pushEp }) : undefined,
           keepalive: true
         }).catch(function () {});
       } catch (e) { /* fetch/keepalive unsupported — ignore, see comment above */ }

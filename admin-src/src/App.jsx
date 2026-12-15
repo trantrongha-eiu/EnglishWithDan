@@ -57,6 +57,7 @@ const SpeakingPart2 = lazy(() => import('./pages/SpeakingPart2'));
 const Shop = lazy(() => import('./pages/Shop'));
 const VocabBattle = lazy(() => import('./pages/VocabBattle'));
 const VocabDaily = lazy(() => import('./pages/VocabDaily'));
+const RemindToday = lazy(() => import('./pages/RemindToday'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -78,6 +79,7 @@ export default function App() {
                 <Route path="users" element={<Users />} />
                 <Route path="courses" element={<Courses />} />
                 <Route path="classes" element={<Classes />} />
+                <Route path="remind-today" element={<RemindToday />} />
                 <Route path="classes/:id" element={<ClassDetail />} />
                 <Route path="passages" element={<Passages />} />
                 <Route path="reading-tests" element={<ReadingTests />} />

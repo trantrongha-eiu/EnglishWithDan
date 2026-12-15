@@ -284,6 +284,8 @@ export default function Dashboard() {
           to={isAdmin ? '/users?role=student&plan=premium' : undefined} />
         <StatCard tone="red" icon="📝" label="Lượt làm bài hôm nay" value={formatNumber(today?.attempts)} loading={loadingKpi}
           sub={attempts14 != null ? `${formatNumber(attempts14)} lượt trong 14 ngày` : null} to="/monitoring" />
+        <StatCard tone="yellow" icon="🔔" label="Bật thông báo" value={o?.push?.enabled ? formatNumber(o.push.users) : '–'} loading={loadingKpi}
+          sub={o?.push ? (o.push.enabled ? `${formatNumber(o.push.devices)} thiết bị · nhắc học + tin nhắn` : 'Máy chủ chưa có khoá VAPID') : null} />
       </div>
 
       <div className="dash-grid">

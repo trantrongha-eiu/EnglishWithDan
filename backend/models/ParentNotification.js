@@ -11,7 +11,7 @@ const mongoose = require('mongoose');
 const ParentNotificationSchema = new mongoose.Schema({
   parentId:  { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  kind:      { type: String, enum: ['absence', 'homework_overdue', 'tuition_due', 'tuition_reminder'], required: true },
+  kind:      { type: String, enum: ['absence', 'homework_overdue', 'tuition_due', 'tuition_reminder', 'weekly_report'], required: true },
   key:       { type: String, required: true },
   title:     { type: String, required: true },
   body:      { type: String, default: '' },

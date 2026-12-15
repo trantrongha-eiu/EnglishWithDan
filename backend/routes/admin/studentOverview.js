@@ -170,4 +170,26 @@ router.get('/users/:id/roadmap', auth, teacherOnly, async (req, res) => {
   }
 });
 
+// GET /api/admin/users/:id/weekly-report?week=YYYY-MM-DD — 📊 the weekly
+// report text as the student / their parents get it on Sunday 19:00
+// (services/weeklyReportService.js), for any past or current week.
+router.get('/users/:id/weekly-report', auth, teacherOnly, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'ID học sinh không hợp lệ' });
+    }
+    const user = await User.findById(req.params.id).lean();
+    if (!user) return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
+    const weekly = require('../../services/weeklyReportService');
+    const currentWeek = weekly.currentWeekStart();
+    const wanted = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.week || '')) ? weekly.currentWeekStart(new Date(`${req.query.week}T05:00:00Z`).getTime()) : currentWeek;
+    if (wanted > currentWeek) return res.status(400).json({ success: false, message: 'Tuần này chưa bắt đầu' });
+    const report = await weekly.build(user, wanted);
+    res.json({ success: true, report, currentWeek, subject: weekly.subjectFor(wanted), text: weekly.text(report), parentText: weekly.text(report, { forParent: true }) });
+  } catch (err) {
+    console.error('[Admin] weekly report error:', err);
+    res.status(500).json({ success: false, message: 'Không tải được báo cáo tuần' });
+  }
+});
+
 module.exports = router;

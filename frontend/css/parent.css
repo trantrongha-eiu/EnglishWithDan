@@ -253,6 +253,7 @@ details[open] > .ph-group-head .ph-group-toggle i { transform: rotate(180deg); }
 .ph-notif-absence  .ph-notif-icon { background: var(--danger-light);  color: var(--danger); }
 .ph-notif-homework .ph-notif-icon { background: var(--warning-light); color: var(--warning); }
 .ph-notif-tuition  .ph-notif-icon { background: var(--brand-light);   color: var(--brand); }
+.ph-notif-weekly   .ph-notif-icon { background: var(--success-light); color: var(--success); }
 .ph-notif-main { min-width: 0; flex: 1; }
 .ph-notif-title { font-weight: 700; overflow-wrap: anywhere; }
 .ph-notif-unread .ph-notif-title::before {

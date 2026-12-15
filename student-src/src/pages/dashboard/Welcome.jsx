@@ -11,6 +11,7 @@ import TodaysLesson from './TodaysLesson';
 import ArenaCard from './ArenaCard';
 import LevelBooksCard from './LevelBooksCard';
 import RoadmapTodayCard from './RoadmapTodayCard';
+import PushPromptCard from './PushPromptCard';
 import { hasPremiumAccess } from '../../utils/plan';
 import { bindDict, openUpgrade } from '../../utils/shell';
 import { useStreakFace } from '../../utils/streak';
@@ -145,6 +146,7 @@ export default function Welcome() {
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
         <PremiumBanner />
         <RoadmapTodayCard />
+        <PushPromptCard />
         {/* 🏫 class + 📚 homework cards — render nothing for a student in no class */}
         <ClassInfoCard />
         <HomeworkCard homework={homework} reload={loadHomework} />

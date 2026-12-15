@@ -51,5 +51,6 @@ router.use(require('./speakingPart2'));    // Part 2 · 7 câu chuyện gốc: p
 router.use(require('./shop'));             // BXH vocab + Cửa hàng lửa: players, purchases (read-only)
 router.use(require('./vocabBattle'));      // ⚔️ Đấu trường từ vựng: rooms, word bank (pictures / Từ điển mở), Nối chữ words, settings
 router.use(require('./courseExams'));      // 📝 Bài thi Mindset (midterm / final): sittings, scores, hand in / extend / delete, test preview
+router.use(require('./remindToday'));      // 🔔 Cần nhắc hôm nay: students to nudge (vocab / homework / roadmap / inactive) + send
 
 module.exports = router;

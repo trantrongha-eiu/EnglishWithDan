@@ -10,8 +10,8 @@
 // which span forever because the browser kept running a pre-fix writing.js.
 //
 // Bump CACHE_NAME whenever this file changes so `activate` purges the old
-// cache. (v2: stop caching JS/HTML.)
-const CACHE_NAME = 'ewd-shell-v2';
+// cache. (v2: stop caching JS/HTML. v3: 🔔 Web Push handlers below.)
+const CACHE_NAME = 'ewd-shell-v3';
 const APP_SHELL = [
   '/css/tokens.css',
   '/css/components.css',
@@ -64,4 +64,38 @@ self.addEventListener('fetch', (event) => {
       }).catch(() => cached);
     })
   );
+});
+
+// ── 🔔 Web Push (backend services/pushService.js) ─────────────────────────
+// Payload: { title, body, url, tag }. Clicking opens `url` — in an open tab
+// of the site when there is one, else a new window.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
+  const title = data.title || 'EnglishWithDan';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || '',
+    icon: '/img/icon-192.png',
+    badge: '/img/icon-192.png',
+    tag: data.tag || undefined,
+    renotify: !!data.tag,
+    data: { url: data.url || '/app/dashboard' },
+    lang: 'vi',
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || '/app/dashboard', self.location.origin).href;
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const same = wins.find((w) => w.url === target) || wins.find((w) => new URL(w.url).origin === self.location.origin);
+    if (same) {
+      if (same.url !== target && 'navigate' in same) {
+        try { await same.navigate(target); } catch (e) { return self.clients.openWindow(target); }
+      }
+      return same.focus();
+    }
+    return self.clients.openWindow(target);
+  })());
 });

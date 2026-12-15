@@ -2464,3 +2464,8 @@ a.welcome-feat-card{display:block;text-decoration:none;color:inherit}
 .rmt-makeup-label{font-size:12.5px;font-weight:800;color:#c2410c}
 .rmt-warn{font-size:12px;font-weight:800;color:#b45309;text-decoration:none}
 @media (max-width:640px){.rmt-invite{flex-wrap:wrap}.rmt-go{width:100%;text-align:right}}
+
+/* 🔔 Bật thông báo (pages/dashboard/PushPromptCard.jsx) */
+.push-invite{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(250,204,21,.10),rgba(99,102,241,.07));border-color:rgba(234,179,8,.35)}
+.push-invite-actions{display:flex;gap:8px;flex-shrink:0}
+@media (max-width:640px){.push-invite{flex-wrap:wrap}.push-invite-actions{width:100%;justify-content:flex-end}}

@@ -177,8 +177,10 @@ router.get('/stats/overview', auth, teacherOnly, async (req, res) => {
     ]);
     const signups = {};
     signupRows.forEach(r => { signups[r._id] = r.n; });
+    // 🔔 who switched Web Push on (services/pushService.js)
+    const push = await require('../../services/pushService').stats().catch(() => null);
     const data = {
-      totalStudents, active24h, active7d, newThisWeek, newLastWeek, premiumActive,
+      totalStudents, active24h, active7d, newThisWeek, newLastWeek, premiumActive, push,
       daily: activity.map(d => ({ ...d, signups: signups[d.date] || 0 })),
       content: { readingTests, listeningTests, listeningSections, writingExams, speakingQuestions },
       generatedAt: new Date().toISOString(),

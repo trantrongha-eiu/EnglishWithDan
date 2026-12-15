@@ -416,3 +416,14 @@ main { min-width: 0; }
   .form-control { font-size: 14px; }
   .btn { width: 100%; justify-content: center; }
 }
+
+/* 🔔 Hồ sơ › Thông báo (components/PushSettings.jsx) */
+.push-settings .push-lead{font-size:14px;color:var(--text-light);margin:0 0 14px;line-height:1.55}
+.push-settings .push-note{font-size:13.5px;background:rgba(234,179,8,.10);border:1px solid rgba(234,179,8,.35);border-radius:10px;padding:10px 12px;margin:0 0 14px;line-height:1.55}
+.push-settings .push-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.push-settings .push-state{font-weight:700;font-size:14px;margin-right:auto}
+.push-settings .push-state.on{color:var(--success,#16a34a)}
+.push-settings .push-muted{font-size:13px;color:var(--text3);margin:0 0 12px}
+.push-settings .push-kinds{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px dashed var(--border,#e5e7eb)}
+.push-settings .push-kinds label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.push-settings .push-kinds input{width:18px;height:18px}

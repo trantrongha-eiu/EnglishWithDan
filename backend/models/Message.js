@@ -67,4 +67,24 @@ MessageSchema.index(
   { expireAfterSeconds: 90 * 24 * 60 * 60, partialFilterExpression: { isPeer: true } }
 );
 
+// 🔔 Every NEW message also goes out as a Web Push notification to the
+// recipient's devices (services/pushService.notifyMessages) — after the
+// write, off the request path, never failing it. Updates (isRead, readBy…)
+// don't notify.
+function pushLater(docs) {
+  if (!docs || !docs.length) return;
+  setImmediate(() => {
+    require('../services/pushService').notifyMessages(docs).catch(() => {});
+  });
+}
+MessageSchema.pre('save', function markNew() {
+  this.$locals.wasNew = this.isNew;
+});
+MessageSchema.post('save', function pushNew(doc) {
+  if (doc.$locals && doc.$locals.wasNew) pushLater([doc]);
+});
+MessageSchema.post('insertMany', function pushMany(docs) {
+  pushLater(docs);
+});
+
 module.exports = mongoose.model('Message', MessageSchema);

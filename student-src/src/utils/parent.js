@@ -59,6 +59,7 @@ export const NOTIF_KIND = {
   homework_overdue: { cls: 'ph-notif-homework', icon: 'fa-list-check', target: 'phHomework' },
   tuition_due:      { cls: 'ph-notif-tuition',  icon: 'fa-receipt',    target: 'phTuition' },
   tuition_reminder: { cls: 'ph-notif-tuition',  icon: 'fa-receipt',    target: 'phTuition' },
+  weekly_report:    { cls: 'ph-notif-weekly',   icon: 'fa-chart-line', target: 'phScores' },
 };
 
 export function groupHomework(list) {

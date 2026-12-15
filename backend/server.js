@@ -51,6 +51,8 @@ const parentNotifySweepCron = require('./cron/parentNotifySweep');
 const speakingGradeQueueCron = require('./cron/speakingGradeQueue');
 const proctorShotCleanupCron = require('./cron/proctorShotCleanup');
 const speakingRecordingCleanupCron = require('./cron/speakingRecordingCleanup');
+const pushRemindersCron = require('./cron/pushReminders');
+const weeklyReportCron = require('./cron/weeklyReport');
 
 // ── Process-level safety nets (Phase 11) ────────────────────────
 // An uncaught exception leaves the process in an unknown state — log it
@@ -280,6 +282,18 @@ mongoose.connect(process.env.MONGO_URI)
     } catch (e) {
       logger.error('startup', 'SpeakingRecordingCleanup cron failed to start', { errorMessage: e.message });
     }
+    // 🔔 Web Push reminders (phiên từ vựng, lộ trình tối) — no-op without VAPID keys
+    try {
+      pushRemindersCron.start();
+    } catch (e) {
+      logger.error('startup', 'PushReminders cron failed to start', { errorMessage: e.message });
+    }
+    // 📊 Báo cáo tuần — Sunday 19:00 VN: students (Hộp thư + push) + parents
+    try {
+      weeklyReportCron.start();
+    } catch (e) {
+      logger.error('startup', 'WeeklyReport cron failed to start', { errorMessage: e.message });
+    }
   })
   .catch(err => logger.error('startup', 'MongoDB initial connection failed', { errorMessage: err.message }));
 
@@ -307,6 +321,8 @@ function shutdown(signal) {
   courseWritingAutoGradeCron.stop();
   proctorShotCleanupCron.stop();
   speakingRecordingCleanupCron.stop();
+  pushRemindersCron.stop();
+  weeklyReportCron.stop();
 
   server.close(async () => {
     logger.shutdown('HTTP server closed (no longer accepting new connections)');

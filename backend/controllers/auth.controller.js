@@ -251,6 +251,10 @@ exports.me = (req, res) => {
 exports.logout = async (req, res) => {
   try {
     await authService.logoutSession(req.user._id, req.authSession);
+    // 🔔 this browser stops getting the account's notifications (the
+    // client remembers its push endpoint — js/shared/auth-service.js)
+    const ep = req.body && req.body.pushEndpoint;
+    if (ep) await require('../services/pushService').unsubscribe(req.user, String(ep).slice(0, 1000)).catch(() => {});
     res.json({ success: true });
   } catch (err) {
     console.error('[Auth] logout error:', err);

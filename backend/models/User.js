@@ -276,6 +276,12 @@ const UserSchema = new mongoose.Schema({
   // from 2026-12-06. The "Show me around" tour auto-opens on a student's
   // first 3 logins (frontend/js/shared/onboarding-tour.js).
   loginCount:           { type: Number, default: 0 },
+  // 🔔 Web Push kinds this user wants (services/pushService.js) — the
+  // subscriptions themselves live in PushSubscription (one per device).
+  pushPrefs: {
+    reminders: { type: Boolean, default: true }, // phiên từ vựng, lộ trình tối
+    messages:  { type: Boolean, default: true }, // tin mới trong Hộp thư
+  },
   lastSeen:           { type: Date, default: null },
   // Subscription plan. Free-plan gating is a single rule now, computed live
   // from `createdAt` (see backend/utils/plan.js's hasFullAccess): full

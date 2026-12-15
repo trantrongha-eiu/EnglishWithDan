@@ -399,6 +399,14 @@ async function open(page, url, state = makeState()) {
       state.gift = 'claimed'; state.wallet += 4;
       return json({ success: true, petName: 'Mèo Quýt', flames: 4 });
     }
+    // 🔔 Web Push (utils/push.js): off unless a test sets state.push
+    if (p === '/push/status') return json({ success: true, ...(state.push || { enabled: false, publicKey: null, devices: [], prefs: { reminders: true, messages: true } }) });
+    if (p === '/push/subscribe') {
+      state.push.devices = [{ device: 'desktop', since: new Date().toISOString() }];
+      return json({ success: true, ...state.push });
+    }
+    if (p === '/push/unsubscribe') { state.push.devices = []; return json({ success: true, ...state.push }); }
+    if (p === '/push/prefs') { Object.assign(state.push.prefs, JSON.parse(req.postData() || '{}')); return json({ success: true, ...state.push }); }
     if (p === '/user/profile' && req.method() === 'GET') return state.failProfile ? json({ success: false, message: 'Lỗi' }, 500) : json({ success: true, user: state.profile });
     if (p === '/user/profile') {
       const b = req.postDataJSON();
@@ -1700,6 +1708,34 @@ test.describe('inside the React app', () => {
     await page.locator('#profileName:has-text("An Trần")').waitFor();
     await toastSeen(page, 'Không thể tải số liệu thống kê');
     await expect(page.locator('#statReading')).toHaveText('-');
+  });
+
+  test('profile › Thông báo: switching push on asks the browser, subscribes, and the kinds can be turned off', async ({ page }) => {
+    const state = makeState();
+    // 65-byte P-256 key, base64url
+    state.push = { enabled: true, publicKey: 'B' + 'A'.repeat(86), devices: [], prefs: { reminders: true, messages: true } };
+    await page.addInitScript(() => {
+      let sub = null;
+      const pushManager = {
+        getSubscription: async () => sub,
+        subscribe: async () => {
+          sub = { endpoint: 'https://push.example/abc', options: {}, toJSON: () => ({ endpoint: 'https://push.example/abc', keys: { p256dh: 'x', auth: 'y' } }), unsubscribe: async () => { sub = null; return true; } };
+          return sub;
+        },
+      };
+      const reg = { pushManager };
+      window.PushManager = window.PushManager || function () {};
+      Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => reg, register: async () => reg, ready: Promise.resolve(reg) } });
+      window.Notification = { permission: 'default', requestPermission: async () => { window.Notification.permission = 'granted'; return 'granted'; } };
+    });
+    const { log } = await open(page, '/app/profile?tab=notify', state);
+    await expect(page.locator('#tab-notify .push-state')).toHaveText('🔕 Chưa bật trên thiết bị này');
+    await page.locator('#push-enable').click();
+    await expect(page.locator('#tab-notify .push-state')).toHaveText('✅ Đang bật trên thiết bị này');
+    expect(log.some((l) => l.includes('/push/subscribe') && l.includes('https://push.example/abc'))).toBe(true);
+    await page.locator('#tab-notify .push-kinds input').nth(1).click();
+    await expect.poll(() => state.push.prefs.messages).toBe(false);
+    await expect(page.locator('#tab-notify .push-kinds input').nth(1)).not.toBeChecked();
   });
 
   test('profile: staff have no Kho đồ', async ({ page }) => {
