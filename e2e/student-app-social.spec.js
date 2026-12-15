@@ -2218,6 +2218,21 @@ test.describe('inside the React app', () => {
     expect(new URL(page.url()).searchParams.get('hw')).toBe('1');
   });
 
+  test('shadowing: a lesson left halfway reopens on the first sentence not done, earlier scores marked ↺', async ({ page }) => {
+    const state = makeState();
+    state.shadowMyBest = { shadowing: { 0: 90, 1: 55 }, dictation: {} };
+    await open(page, '/app/shadowing?lesson=l0', state);
+    await page.waitForFunction(() => window.__yt?.length === 1);
+    await page.locator('.sh-choice[data-mode="shadowing"]').click();
+    await expect(page.locator('#sh-list .sh-item.current')).toHaveAttribute('data-i', '2');
+    await expect(page.locator('#sh-list .sh-item[data-i="0"] .sh-item-score.prev')).toHaveText('↺ 90%');
+    await expect(page.locator('#sh-list .sh-item[data-i="1"] .sh-item-score.prev')).toHaveText('↺ 55%');
+    await expect(page.locator('#sh-progress')).toHaveText(/^2\/\d+ câu$/);
+    // Dictation has no earlier scores: it starts at the top
+    await page.locator('.sh-mode[data-mode="dictation"]').click();
+    await expect(page.locator('#sh-list .sh-item .sh-item-score.prev')).toHaveCount(0);
+  });
+
   test('shadowing: dictation mode covers the video, Enter checks then moves on', async ({ page }) => {
     await open(page, '/app/shadowing?lesson=l0&mode=dictation');
     await page.waitForFunction(() => window.__yt?.length === 1);

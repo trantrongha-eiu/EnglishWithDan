@@ -192,6 +192,9 @@ const SOURCES = [
   { model: 'WritingAttempt', date: 'submittedAt', cats: ['writing'] },
   { model: 'Task2Attempt', date: 'createdAt', cats: ['writing'] },
   { model: 'Task2TemplateAttempt', date: 'createdAt', cats: ['writing'] },
+  // Luyện đề tuần ①–⑤ (brainstorm, Dịch câu, Mở bài…) saves only this
+  // per-topic doc until the essay is handed in — its last edit day counts
+  { model: 'Task2LessonWork', date: 'updatedAt', cats: ['writing'] },
   { model: 'SpeakingAttempt', date: 'createdAt', cats: ['speaking'] },
   { model: 'ShadowingAttempt', date: 'submittedAt', cats: ['speaking'] },
   { model: 'SpeakingPart2Progress', date: 'updatedAt', cats: ['speaking'] },
@@ -441,13 +444,13 @@ async function classProgress(cls) {
       const row = {
         studentId: String(u._id), username: u.username,
         name: [u.firstName, u.lastName].filter(Boolean).join(' ').trim() || u.username,
-        setupDone: !!doc?.setupDone,
+        setupDone: isSetUp(doc),
         fromTemplate: !!(doc?.fromTemplate?.classId && String(doc.fromTemplate.classId) === String(cls._id)),
         weeklyMinutes: (doc?.blocks || []).reduce((s, b) => s + b.minutes, 0),
         updatedAt: doc?.updatedAt || null,
         summary: null,
       };
-      if (doc?.setupDone) {
+      if (isSetUp(doc)) {
         const since = doc.createdAt ? vnDate(new Date(doc.createdAt).getTime()) : null;
         row.summary = weekFrom(await buildWeek(u, doc, weekStart, null, { light: true }), since).summary;
       }
@@ -582,7 +585,7 @@ async function weekReview(user, { week } = {}) {
   const weekStart = isDateStr(week) ? weekStartOf(week) : defaultReviewWeek();
   if (weekStart > vnDate()) throw badInput('Tuần này chưa bắt đầu');
   const doc = await StudyRoadmap.findOne({ userId: user._id }).lean();
-  if (!doc?.setupDone) return { review: null };
+  if (!isSetUp(doc)) return { review: null };
   const prevStart = addDays(weekStart, -7);
   const [w, prev, online, prevOnline] = await Promise.all([
     buildWeek(user, doc, weekStart, null),

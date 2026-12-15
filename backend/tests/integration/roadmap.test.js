@@ -7,6 +7,8 @@ const roadmapService = require('../../services/roadmapService');
 const StudyRoadmap = require('../../models/StudyRoadmap');
 const EssentialGrammarAttemptLog = require('../../models/EssentialGrammarAttemptLog');
 const DictationAttempt = require('../../models/DictationAttempt');
+const mongoose = require('mongoose');
+require('../../models/Task2LessonWork');
 
 const authed = (r, user) => r.set('Authorization', `Bearer ${signTokenFor(user)}`);
 const VN = 7 * 3600 * 1000;
@@ -216,6 +218,23 @@ describe('/api/roadmap', () => {
     expect(res.body.makeUp.map((b) => b.id)).toEqual(expected);
     expect(res.body.makeUp.every((b) => b.status === 'missed')).toBe(true);
     expect(res.body.week).toMatchObject({ blocks: 7, done: 0, missed: dow });
+  });
+});
+
+describe('roadmap done-detection: Task 2 Luyện đề tuần work', () => {
+  test('editing a Task 2 lesson (Task2LessonWork) ticks a Writing block the same day', async () => {
+    const s = await createStudent();
+    const today = vnToday();
+    const dayKey = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][(new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7];
+    await authed(request(app).put('/api/roadmap'), s).send({ blocks: [{ id: 'w-today', day: dayKey, category: 'writing', minutes: 30 }] });
+    let res = await authed(request(app).get('/api/roadmap/today'), s);
+    expect(res.body.blocks[0].status).toBe('todo');
+    await mongoose.model('Task2LessonWork').collection.insertOne({
+      userId: s._id, topicId: new mongoose.Types.ObjectId(), sections: { intro: 'In recent years…' },
+      createdAt: new Date(), updatedAt: new Date(),
+    });
+    res = await authed(request(app).get('/api/roadmap/today'), s);
+    expect(res.body.blocks[0].status).toBe('done');
   });
 });
 

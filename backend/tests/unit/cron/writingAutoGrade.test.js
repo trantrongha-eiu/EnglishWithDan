@@ -25,6 +25,7 @@ jest.mock('../../../services/writingGradingService', () => {
     rewriteAiPending: actual.rewriteAiPending,
     REWRITE_AI_CUTOFF: actual.REWRITE_AI_CUTOFF,
     REWRITE_MAX_RETRY: actual.REWRITE_MAX_RETRY,
+    ESSAY_MAX_RETRY: actual.ESSAY_MAX_RETRY,
   };
 });
 
@@ -96,6 +97,23 @@ describe('writingAutoGrade.runAutoGrade — overload retry', () => {
     expect(writingGradingService.gradeTaskWithAI).toHaveBeenCalledTimes(1);
 
     setTimeoutSpy.mockRestore();
+  });
+});
+
+describe('writingAutoGrade.runAutoGrade — essay retry cap', () => {
+  test('a non-overload failure counts toward aiAutoTries; past the cap the essay is left to "Chấm AI" by hand', async () => {
+    const WritingAttempt = require('../../../models/WritingAttempt');
+    const student = await createStudent();
+    const a = await createWritingAttempt({ userId: student._id, extra: { gradingStatus: 'pending', task1Answer: 'Some answer here', wordCount1: 50, task1Snapshot: { prompt: 'p' } } });
+    writingGradingService.gradeTaskWithAI.mockRejectedValue(new Error('AI không trả đủ điểm 4 tiêu chí'));
+
+    await runAutoGrade();
+    expect((await WritingAttempt.findById(a._id).lean()).aiAutoTries).toBe(1);
+
+    await WritingAttempt.updateOne({ _id: a._id }, { $set: { aiAutoTries: writingGradingService.ESSAY_MAX_RETRY } });
+    writingGradingService.gradeTaskWithAI.mockClear();
+    await runAutoGrade();
+    expect(writingGradingService.gradeTaskWithAI).not.toHaveBeenCalled();
   });
 });
 

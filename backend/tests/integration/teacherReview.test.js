@@ -427,6 +427,25 @@ describe('course writing the AI missed → auto re-grade every 10 min + external
     expect(geminiService.checkEssay.mock.calls.length).toBe(calls); // given up
   });
 
+  test('a band-less AI reply counts as a failed try (was: stored null band → re-graded every tick forever)', async () => {
+    await busySubmission();
+    geminiService.checkEssay.mockResolvedValue({ feedbackVi: 'Ổn', corrections: [] }); // no band, no criteria
+    expect(await svc.autoRegradePending({ delayMs: 0 })).toMatchObject({ graded: 0, failed: 1 });
+    const row = await WT1Submission.findOne({}).lean();
+    expect(row.aiRetry.tries).toBe(1);
+    expect(row.aiFeedback?.bandEstimate ?? null).toBeNull();
+    for (let i = 1; i < svc.AUTO_MAX_TRIES; i++) await svc.autoRegradePending({ delayMs: 0 });
+    const calls = geminiService.checkEssay.mock.calls.length;
+    await svc.autoRegradePending({ delayMs: 0 });
+    expect(geminiService.checkEssay.mock.calls.length).toBe(calls); // gave up, the queue moves on
+
+    // criteria only / a band as text → a numeric band
+    const { normalizeAiResult } = require('../../services/wt1GradingService');
+    expect(normalizeAiResult({ scores: { taskAchievement: 6, coherence: '6.5', lexical: 6, grammar: 5.5 } }).bandEstimate).toBe(6);
+    expect(normalizeAiResult({ overallBand: 'Band 6.5' }).bandEstimate).toBe(6.5);
+    expect(normalizeAiResult({ overallBand: '12' }).bandEstimate).toBeNull();
+  });
+
   test('ai-prompt returns the question, rubric and the student answer for an outside AI', async () => {
     const teacher = await createTeacher();
     const { sub } = await busySubmission();

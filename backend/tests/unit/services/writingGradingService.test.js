@@ -88,6 +88,14 @@ describe('writingGradingService.gradeTaskWithAI — bandScore rounding', () => {
     const result = await gradeTaskWithAI(2, 'prompt', words(260) + '.', 260);
     expect(result.bandScore).toBe(6.5);
   });
+
+  test('a reply with no band at all throws (was saved band-less → the cron re-graded it every 20 min forever)', async () => {
+    checkEssay.mockResolvedValue({ ta: { score: 6 }, cc: { score: 6 }, overallFeedback: 'ok' });
+    await expect(gradeTaskWithAI(2, 'prompt', words(260) + '.', 260)).rejects.toThrow(/4 tiêu chí/);
+    // a self-reported band still stands in when a criterion is missing
+    checkEssay.mockResolvedValue({ bandScore: '6', ta: { score: 6 } });
+    expect((await gradeTaskWithAI(2, 'prompt', words(260) + '.', 260)).bandScore).toBe(6);
+  });
 });
 
 // Regression coverage for BUG-012 (2026-08-27 audit): the server-side

@@ -241,6 +241,7 @@ body { background: var(--bg); }
 .sh-item-score.good { background: var(--success-light); color: var(--success); }
 .sh-item-score.mid { background: var(--warning-light); color: var(--warning); }
 .sh-item-score.low { background: var(--danger-light); color: var(--danger); }
+.sh-item-score.prev { opacity: .7; font-weight: 700; }
 .sh-video-cover .sh-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
 .sh-credit { font-size: 11px; color: var(--text3); margin-top: 10px; }
 .sh-credit a { color: inherit; }

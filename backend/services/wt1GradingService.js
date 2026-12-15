@@ -521,18 +521,31 @@ function buildAiPrompt(exercise) {
 
 // Gemini's JSON (or one pasted from an outside AI) → the aiFeedback shape
 // WT1Submission stores; tolerates a few alternative key names.
+// A band as a number 0–9 ("6.5", "Band 6", 7 → 6.5, 6, 7), else null
+function toBand(v) {
+  if (v == null || v === '') return null;
+  const n = typeof v === 'number' ? v : Number((String(v).match(/\d+(?:[.,]\d+)?/) || [''])[0].replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 && n <= 9 ? n : null;
+}
+
 function normalizeAiResult(raw, model = 'gemini') {
   const scores = raw.scores || raw.bandScores || {};
-  const band = raw.overallBand ?? raw.bandEstimate ?? raw.overall ?? null;
+  const criteria = {
+    taskAchievement: toBand(scores.taskAchievement ?? scores.task ?? scores.ta),
+    coherence: toBand(scores.coherence ?? scores.cc),
+    lexical: toBand(scores.lexical ?? scores.lr),
+    grammar: toBand(scores.grammar ?? scores.gra),
+  };
+  let band = toBand(raw.overallBand ?? raw.bandEstimate ?? raw.overall);
+  // No overall band but criteria given: their mean, IELTS-rounded to .5.
+  // (A null band kept the row in the cron's "no AI band yet" query: it was
+  // re-graded every 10 minutes forever, at the head of the queue.)
+  const have = Object.values(criteria).filter((x) => x != null);
+  if (band == null && have.length) band = Math.round((have.reduce((a, b) => a + b, 0) / have.length) * 2) / 2;
   return {
     graded: 'ai',
     model,
-    scores: {
-      taskAchievement: scores.taskAchievement ?? scores.task ?? scores.ta ?? null,
-      coherence: scores.coherence ?? scores.cc ?? null,
-      lexical: scores.lexical ?? scores.lr ?? null,
-      grammar: scores.grammar ?? scores.gra ?? null,
-    },
+    scores: criteria,
     bandEstimate: band,
     feedbackVi: raw.feedbackVi || raw.overallFeedback || raw.feedback || '',
     corrections: Array.isArray(raw.corrections) ? raw.corrections : [],
@@ -547,7 +560,11 @@ async function gradeWritingAI(exercise, responses = []) {
     buildAiPrompt(exercise), formatResponses(exercise, responses),
     imgs.length > 1 ? imgs : (imgs[0] || undefined),
   );
-  return normalizeAiResult(raw, 'gemini');
+  const out = normalizeAiResult(raw, 'gemini');
+  // every caller falls back on a throw (rubric grade on submit, a counted
+  // retry in cron/courseWritingAutoGrade) — never store a band-less grade
+  if (out.bandEstimate == null) throw new Error('AI không trả về band điểm');
+  return out;
 }
 
 // Everything an outside AI (ChatGPT, Claude…) needs to grade the same

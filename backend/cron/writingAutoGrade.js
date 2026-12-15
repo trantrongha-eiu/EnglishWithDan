@@ -2,7 +2,7 @@ const cron = require('node-cron');
 const WritingAttempt = require('../models/WritingAttempt');
 const {
   gradeTaskWithAI, findTask1ChartData, saveAiGrade, saveRewriteAiGrade, notifyRewriteGraded,
-  REWRITE_AI_CUTOFF, REWRITE_MAX_RETRY,
+  REWRITE_AI_CUTOFF, REWRITE_MAX_RETRY, ESSAY_MAX_RETRY,
 } = require('../services/writingGradingService');
 const logger = require('../utils/logger');
 
@@ -93,7 +93,10 @@ async function runAutoGrade() {
     // Real submissions only — a voided (disqualified) or still-open
     // Simulation row isn't worth a Gemini call from the shared daily quota;
     // a teacher can still grade one by hand with "Chấm AI".
-    const attempts = await WritingAttempt.find({ gradingStatus: { $in: ['pending', 'ai_done'] }, status: { $in: ['completed', 'timeout'] } })
+    const attempts = await WritingAttempt.find({
+      gradingStatus: { $in: ['pending', 'ai_done'] }, status: { $in: ['completed', 'timeout'] },
+      aiAutoTries: { $not: { $gte: ESSAY_MAX_RETRY } },
+    })
       .select('task1Answer task2Answer wordCount1 wordCount2 task1Id task1Snapshot task2Snapshot aiGrading examName')
       .lean();
 
@@ -167,9 +170,9 @@ async function runAutoGrade() {
         }
         failed++;
         logger.error('cron', 'WritingAutoGrade task failed', { taskNum, rewrite: !!jobs[i].rewrite, attemptId: String(attempt._id), errorMessage: err.message });
-        if (jobs[i].rewrite) {
-          await WritingAttempt.updateOne({ _id: attempt._id }, { $inc: { 'rewrite.aiRetry': 1 } }).catch(() => {});
-        }
+        await WritingAttempt.updateOne(
+          { _id: attempt._id }, { $inc: { [jobs[i].rewrite ? 'rewrite.aiRetry' : 'aiAutoTries']: 1 } },
+        ).catch(() => {});
       }
       if (i < jobs.length - 1) await sleep(DELAY_MS);
     }

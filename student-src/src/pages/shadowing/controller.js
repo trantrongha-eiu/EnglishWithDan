@@ -141,9 +141,18 @@ export function createShadowing({ lesson, onModeChange }) {
   const homeworkPass = Number(lesson.homeworkPass) || 70;
   // Best score per sentence from earlier sessions: { mode: { index: score } }
   const prior = { shadowing: {}, dictation: {}, ...(lesson.myBest || {}) };
+  // "Làm tiếp": a lesson left halfway reopens on the first sentence this
+  // mode has no score for yet (all done before, or never started: the top)
+  function resumeIndex(m) {
+    const old = prior[m] || {};
+    if (!Object.keys(old).length) return 0;
+    for (let i = 0; i < segs.length; i++) if (old[i] == null) return i;
+    return 0;
+  }
 
   const view = {
-    idx: 0,
+    // a link naming the mode skips the picker: open where the student left off
+    idx: MODES.includes(urlMode) ? resumeIndex(urlMode) : 0,
     mode: startMode,
     lastMode: hw ? 'shadowing' : MODES.includes(stored.lastMode) ? stored.lastMode : 'shadowing',
     chooser: !MODES.includes(urlMode), // a link naming the mode skips the picker
@@ -951,7 +960,11 @@ export function createShadowing({ lesson, onModeChange }) {
 
   // The click that picks a mode is also the gesture that lets the video start
   function chooseMode(m) {
-    set({ chooser: false });
+    // nothing practised in this opening yet: carry on where the last one stopped
+    const fresh = !Object.keys(view.answers.shadowing).length && !Object.keys(view.answers.dictation).length;
+    const from = fresh && m !== 'watch' ? resumeIndex(m) : view.idx;
+    set({ chooser: false, idx: from });
+    if (fresh && from > 0) siteToast(`Làm tiếp từ câu ${from + 1} — câu có ↺ là điểm lần trước.`, 'info', 4000);
     setMode(m);
     if (m === 'watch') watchFrom(0);
     else playSegment();
@@ -1067,5 +1080,6 @@ export function createShadowing({ lesson, onModeChange }) {
     toggleRecord, playMine, dcCheck, dcRetry, dcNext, toggleHint, setOption, toggleBigVideo, toggleSubtitles,
     liftCover: () => set({ coverLifted: true }),
     lessonScore,
+    prior,
   };
 }

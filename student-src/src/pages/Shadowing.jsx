@@ -51,7 +51,7 @@ const Words = ({ words }) => words.map((x, k) => <Fragment key={k}>{k > 0 && ' '
 
 // Rendered apart from the player: the sentence nodes stay put while the video
 // plays, so a double-click on a word keeps its selection for the dictionary.
-const Transcript = memo(function Transcript({ segments, idx, mode, done, hide, showVi, onPick }) {
+const Transcript = memo(function Transcript({ segments, idx, mode, done, prev, hide, showVi, onPick }) {
   const list = useRef(null);
   useEffect(() => {
     const box = list.current;
@@ -68,6 +68,8 @@ const Transcript = memo(function Transcript({ segments, idx, mode, done, hide, s
       {segments.map((s, i) => {
         const a = done[i];
         const pct = a ? Math.round((a.matched / a.total) * 100) : null;
+        // best score from an earlier opening (this one has no answer yet)
+        const before = pct == null && prev?.[i] != null ? Math.round(prev[i]) : null;
         // A sentence not tried yet stays hidden while the exercise hides it
         const masked = !a && (mode === 'dictation' || (mode === 'shadowing' && hide));
         const vi = !masked && showVi && (mode !== 'dictation' || (a && a.matched === a.total)) ? s.vi || '' : '';
@@ -79,6 +81,7 @@ const Transcript = memo(function Transcript({ segments, idx, mode, done, hide, s
               {masked ? '•••' : <>{s.text}{vi && <span className="sh-item-vi">{vi}</span>}</>}
             </span>
             {pct != null && <span className={`sh-item-score ${scoreClass(pct)}`}>{pct}%</span>}
+            {before != null && <span className={`sh-item-score prev ${scoreClass(before)}`} title="Điểm tốt nhất lần trước — làm lại để cải thiện">↺ {before}%</span>}
           </div>
         );
       })}
@@ -247,8 +250,8 @@ function Practice({ lesson, onModeChange, onBack, onLeave }) {
         </div>
 
         <aside className="sh-side">
-          <div className="sh-side-head"><span>Transcript</span><span id="sh-progress">{watching ? `${count} câu` : `${Object.keys(done).length}/${count} câu`}</span></div>
-          <Transcript segments={lesson.segments} idx={v.idx} mode={v.mode} done={done} hide={v.hide} showVi={v.vi} onPick={ctrl.clickSentence} />
+          <div className="sh-side-head"><span>Transcript</span><span id="sh-progress">{watching ? `${count} câu` : `${lesson.segments.filter((_, i) => done[i] || ctrl.prior[v.mode]?.[i] != null).length}/${count} câu`}</span></div>
+          <Transcript segments={lesson.segments} idx={v.idx} mode={v.mode} done={done} prev={watching ? null : ctrl.prior[v.mode]} hide={v.hide} showVi={v.vi} onPick={ctrl.clickSentence} />
         </aside>
       </div>
 

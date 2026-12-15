@@ -97,6 +97,10 @@ const WritingAttemptSchema = new mongoose.Schema({
     task2: taskGradeSubSchema,
     generatedAt: { type: Date }
   },
+  // Non-overload AI failures in cron/writingAutoGrade (either task); the
+  // cron gives up at ESSAY_MAX_RETRY (writingGradingService) instead of
+  // calling Gemini on the same essay every 20 minutes forever.
+  aiAutoTries: { type: Number, default: 0 },
 
   grading: {
     task1: taskGradeSubSchema,

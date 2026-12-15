@@ -177,7 +177,7 @@ export default function ForgotPassword({ open, onClose, onReset }) {
           </div>
           <div className="form-group" style={{ marginBottom: '20px' }}>
             <label htmlFor="fmConfirmPass">Xác nhận mật khẩu</label>{' '}
-            <input id="fmConfirmPass" type="password" placeholder="Nhập lại mật khẩu" className="fm-input" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} onKeyDown={enter(reset)} />
+            <input id="fmConfirmPass" type="password" placeholder="Nhập lại mật khẩu" className="fm-input" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); reset(); } }} />
           </div>
           <button onClick={reset} className="fm-btn-primary" disabled={busy}>{busy ? 'Đang lưu...' : 'Đặt lại mật khẩu'}</button>
         </div>

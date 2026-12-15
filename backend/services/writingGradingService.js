@@ -32,6 +32,9 @@ async function saveAiGrade(attemptId, taskNum, gradeResult) {
 // The grade goes straight to the student (no teacher confirm step).
 const REWRITE_AI_CUTOFF = new Date('2026-12-09T00:00:00+07:00');
 const REWRITE_MAX_RETRY = 5;
+// Same cap for the original essay (WritingAttempt.aiAutoTries): the cron
+// stops retrying an essay the AI keeps failing on; "Chấm AI" by hand still works.
+const ESSAY_MAX_RETRY = 6;
 
 // True while the cron still owes this rewrite an AI grade — the student page
 // shows "AI đang chấm bài viết lại" instead of nothing.
@@ -433,10 +436,20 @@ CRITICAL RULES:
   if (scores.length === 4) {
     result.bandScore = Math.floor((scores.reduce((a, b) => a + b, 0) / 4) * 2) / 2;
   }
+  // A reply without all four criteria AND without a usable overall band is
+  // not a grade: saved, it left aiGrading.taskN.bandScore empty, so the
+  // writingAutoGrade cron picked the essay again every 20 minutes forever.
+  // Every caller treats a throw as "AI failed" (admin toast, cron retry cap,
+  // Test đầu vào backstop).
+  const band = Number(result.bandScore);
+  if (result.bandScore == null || result.bandScore === '' || !Number.isFinite(band) || band < 0 || band > 9) {
+    throw new Error('AI không trả đủ điểm 4 tiêu chí — thử chấm lại');
+  }
+  result.bandScore = band;
   return result;
 }
 
 module.exports = {
   gradeTaskWithAI, findTask1ChartData, saveAiGrade, saveRewriteAiGrade, notifyRewriteGraded, normalizeFeedback, ERROR_CATEGORIES,
-  REWRITE_AI_CUTOFF, REWRITE_MAX_RETRY, rewriteAiPending,
+  REWRITE_AI_CUTOFF, REWRITE_MAX_RETRY, ESSAY_MAX_RETRY, rewriteAiPending,
 };
