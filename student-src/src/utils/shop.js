@@ -83,3 +83,14 @@ export function luluLine(streak, quiz) {
   if (best) return { pct: 40, text: `Hạng #${best} — mỗi ngày học một chút là leo hạng liền!` };
   return { pct: 40, text: 'Chưa thấy tên cậu trên bảng… học 1 bài hôm nay để Lulu thấy tên cậu nha 🍊' };
 }
+
+// 🎀 key → the pet wearing it { id, name }: the leader's is equipped.petAcc,
+// the others' are in petAccs (GET /shop).
+export function petAccWearers(data) {
+  const out = {};
+  const nameOf = (id) => (data.pets || []).find((p) => p.id === id)?.name || id;
+  Object.entries(data.petAccs || {}).forEach(([id, key]) => { if (key) out[key] = { id, name: nameOf(id) }; });
+  const lead = data.equipped?.petAcc;
+  if (lead && data.activePet) out[lead] = { id: data.activePet, name: nameOf(data.activePet) };
+  return out;
+}

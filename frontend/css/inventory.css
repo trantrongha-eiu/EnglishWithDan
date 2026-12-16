@@ -99,3 +99,6 @@
 .inv-skill em { color: var(--text3, #9ca3af); font-style: normal; }
 [data-theme="dark"] .inv-skill { background: rgba(249, 115, 22, .08); border-color: rgba(249, 115, 22, .35); }
 [data-theme="dark"] .inv-skill b { color: #fdba74; }
+/* 🎀 each pet's own phụ kiện (InventoryTab AccPicker) */
+.inv-acc { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.inv-acc select { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid var(--border, #e5e7eb); border-radius: 8px; background: var(--surface, #fff); color: inherit; font: inherit; font-weight: 500; }

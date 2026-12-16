@@ -409,7 +409,10 @@ export default function Shop() {
     if (busy.current) return;
     busy.current = true;
     shopApi('POST', '/shop/equip', { slot, key }).then((d) => {
-      if (d?.success && slot === 'petAcc') window.Pets?.setLook?.({ acc: d.equipped?.petAcc, lv: data?.pet?.lv?.level });
+      if (d?.success && slot === 'petAcc') {
+        window.Pets?.setLook?.({ acc: d.equipped?.petAcc, lv: data?.pet?.lv?.level });
+        window.Pets?.refresh?.({ wake: false }); // a 🎀 taken off a companion
+      }
       after(d, key ? '✨ Đã đeo — ra BXH xem thử nhé!' : 'Đã tháo.');
     });
   }

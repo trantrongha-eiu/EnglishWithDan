@@ -386,6 +386,11 @@ async function open(page, url, state = makeState()) {
     if (p === '/shop/gift-recipients') return json({ success: true, users: [{ _id: 'u9', name: 'Giang', username: 'giang' }] });
     if (p === '/shop/feed') return json({ success: true, feed: [], announce: [] });
     if (p === '/shop/pet/walk') return json({ success: true, activePet: '', walkPets: [] });
+    if (p === '/shop/equip') {
+      const b = req.postDataJSON();
+      state.equipCalls = [...(state.equipCalls || []), b];
+      return json({ success: true, equipped: { petAcc: 'ac_bow' }, petAccs: { [b.petId]: b.key }, movedFrom: null });
+    }
     if (p === '/shop/pet') return json({ success: true, pet: null, activePet: state.activePet || '', walk: state.walk || [] });
     if (p === '/shop/buy') {
       const b = req.postDataJSON();
@@ -1643,6 +1648,26 @@ test.describe('inside the React app', () => {
     await PAGES.shop.ready(page);
     await expect(page).toHaveURL(BASE + '/app/shop');
     await expect(page.locator('.nav-dropdown > a[href="/app/leaderboard"]')).toHaveClass(/active/);
+  });
+
+  test('🎀 each pet in the Kho đồ picks its own accessory', async ({ page }) => {
+    const state = makeState();
+    state.pets = new Set(['meo', 'shiba']);
+    state.shopPatch = {
+      walkPets: ['shiba'], maxWalkers: 3, equipped: { petAcc: 'ac_bow' }, petAccs: {},
+      cosmeticSlots: { petAcc: { name: 'Phụ kiện linh thú', emoji: '🎀' } },
+      cosmetics: [
+        { key: 'ac_bow', slot: 'petAcc', name: 'Nơ Hồng', price: 30, owned: true },
+        { key: 'ac_nonla', slot: 'petAcc', name: 'Nón Lá', price: 40, owned: true },
+      ],
+    };
+    await open(page, '/app/profile', state);
+    await profileTab('inventory', '[data-inv-acc="shiba"]')(page);
+    await expect(page.locator('[data-inv-acc="meo"]')).toHaveValue('ac_bow');
+    await expect(page.locator('[data-inv-acc="shiba"] option[value="ac_bow"]')).toHaveText('Nơ Hồng (đang ở Mèo Quýt)');
+    await page.locator('[data-inv-acc="shiba"]').selectOption('ac_nonla');
+    await toastSeen(page, 'đeo Nón Lá');
+    expect(state.equipCalls).toEqual([{ slot: 'petAcc', key: 'ac_nonla', petId: 'shiba' }]);
   });
 
   test('a pet gift that failed can be tried again', async ({ page }) => {

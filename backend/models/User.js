@@ -232,6 +232,10 @@ const UserSchema = new mongoose.Schema({
   // MAX_WALKERS). Decoration only: skills, the 🎁 and study XP stay with
   // activePet (the leader); a 🍪 Bánh Thưởng can go to any of them.
   walkPets:             { type: [{ type: String }], default: undefined },
+  // 🎀 Phụ kiện of every linh thú except the leader (whose is
+  // equipped.petAcc): petId → cosmetic key. Each accessory is on one pet at
+  // a time; a pet keeps its own when it takes / gives up the lead.
+  petAccs:              { type: Map, of: String, default: undefined },
   // Kỹ năng linh thú (constants/shop.js PET_POWERS): the VN day the daily
   // 🎁 Quà linh thú was last opened, and the cakes the pet blocked today.
   petGiftDay:           { type: Date, default: null },

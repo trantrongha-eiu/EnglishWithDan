@@ -1162,7 +1162,8 @@
   // 🍪 Bánh Thưởng the student owns (GET /api/shop/pet: treats) — a click
   // on the walker offers "Thả bánh" when there is at least one.
   var treats = 0, treatsAt = 0;
-  // The other pets walking with the leader: [{ id, lv }] (GET /shop/pet walk).
+  // The other pets walking with the leader, each with its own 🎀:
+  // [{ id, lv, acc }] (GET /shop/pet walk).
   var companions = [];
   var EXAM_PAGES = /^(mock-test|mindset-exam|entrance-test|test-dau-vao|login|register|verify-email|auth-callback)(\.html)?$/;
   // Reading / Listening keep window.__ewsExamActive's last test mode after
@@ -1679,11 +1680,11 @@
     this.el.appendChild(sp);
     setTimeout(function () { sp.remove(); }, 1500);
   };
-  // Redraw at a new level: new look (wings, glow…) and size.
-  Walker.prototype.relook = function (level) {
-    this.look = { acc: this.look.acc, lv: level };
+  // Redraw at a new level / with another 🎀: new look (wings, glow…) and size.
+  Walker.prototype.relook = function (level, acc) {
+    this.look = { acc: acc == null ? this.look.acc : acc, lv: level };
     if (this.lead) look = this.look;
-    else companions.forEach(function (c) { if (c.id === this.id) c.lv = level; }, this);
+    else companions.forEach(function (c) { if (c.id === this.id) { c.lv = level; c.acc = this.look.acc; } }, this);
     this.flip.innerHTML = svg(this.id, '', this.look);
     this.resize();
   };
@@ -1941,12 +1942,12 @@
   // screen (shownKey): rebuild only when they differ.
   function walkKey(id) {
     return [id || ''].concat(companions.filter(function (c) { return c.id !== id && ART[c.id]; })
-      .map(function (c) { return c.id + ':' + (+c.lv || 1); })).join(',');
+      .map(function (c) { return c.id + ':' + (+c.lv || 1) + ':' + (c.acc || ''); })).join(',');
   }
   function shownKey() {
     if (!walker) return '';
     return [walker.id].concat(walkers.filter(function (w) { return !w.lead; })
-      .map(function (w) { return w.id + ':' + w.look.lv; })).join(',');
+      .map(function (w) { return w.id + ':' + w.look.lv + ':' + (w.look.acc || ''); })).join(',');
   }
   // Puts the leader `id` + companions out walking. quiet: no entrance (the
   // same pets coming back after a refresh).
@@ -1956,7 +1957,7 @@
     if (lsGet(REST_KEY) === todayStr()) return;
     walker = new Walker(id, { lead: true, look: look, slot: 0 });
     companions.forEach(function (c, i) {
-      if (c.id !== id && ART[c.id]) new Walker(c.id, { look: { acc: '', lv: +c.lv || 1 }, slot: i + 1 });
+      if (c.id !== id && ART[c.id]) new Walker(c.id, { look: { acc: c.acc || '', lv: +c.lv || 1 }, slot: i + 1 });
     });
     if (quiet) return;
     if (STORM_PETS[id]) storm(id);
@@ -1994,18 +1995,18 @@
         if (!d || !d.success) return;
         cachedId = d.activePet || '';
         giftState = d.gift || 'none';
-        var lvChanged = walker && walker.id === cachedId && (+d.lv || 1) !== walker.look.lv;
+        var lvChanged = walker && walker.id === cachedId && ((+d.lv || 1) !== walker.look.lv || (d.acc || '') !== (walker.look.acc || ''));
         look = { acc: d.acc || '', lv: +d.lv || 1 };
         if (walker && walker.id === cachedId) walker.look = look;
         companions = (Array.isArray(d.walk) ? d.walk : []).filter(function (c) { return c && c.id && ART[c.id] && c.id !== cachedId; }).slice(0, 2);
         treats = Math.max(0, +d.treats || 0);
         treatsAt = Date.now();
         saveCache();
-        if (lvChanged && !walker.eating) walker.relook(look.lv);
-        // A companion that levelled up elsewhere (fed in the Kho đồ): new look in place.
+        if (lvChanged && !walker.eating) walker.relook(look.lv, look.acc);
+        // A companion that levelled up / got another 🎀 elsewhere (Kho đồ): new look in place.
         walkers.forEach(function (w) {
           var c = !w.lead && companions.filter(function (x) { return x.id === w.id; })[0];
-          if (c && (+c.lv || 1) !== w.look.lv && !w.eating) w.relook(+c.lv || 1);
+          if (c && ((+c.lv || 1) !== w.look.lv || (c.acc || '') !== (w.look.acc || '')) && !w.eating) w.relook(+c.lv || 1, c.acc || '');
         });
         then(cachedId);
       })
@@ -2057,10 +2058,11 @@
       // The 🎁 status comes with the pet — refresh it for the new one.
       try { fetchPet(reshow); } catch (e) {}
     },
-    // Kho đồ took a pet out for a walk / sent one home (PUT /shop/pet/walk):
-    // re-read who walks and redraw — no entrance unless the leader changed.
-    refresh: function () {
-      try { localStorage.removeItem(REST_KEY); } catch (e) {}
+    // Kho đồ took a pet out for a walk / sent one home (PUT /shop/pet/walk)
+    // or changed a 🎀: re-read who walks and redraw — no entrance unless the
+    // leader changed. { wake: false } leaves resting pets asleep.
+    refresh: function (o) {
+      if (!o || o.wake !== false) try { localStorage.removeItem(REST_KEY); } catch (e) {}
       try { fetchPet(reshow); } catch (e) {}
     },
     // Kho đồ / shop changed the 🎀 phụ kiện or fed the pet up a level:

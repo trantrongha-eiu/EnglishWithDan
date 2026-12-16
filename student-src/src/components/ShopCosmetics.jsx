@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { petAccWearers } from '../utils/shop';
 
 // 🎨 Đồ trang trí + linh thú lên cấp — shared by the Cửa hàng lửa (/app/shop)
 // and Hồ sơ → Kho đồ. GET /shop carries `cosmetics` (catalog + owned),
@@ -46,12 +47,16 @@ export function CosmeticPreview({ c, pets, petId, name }) {
   return <span className="cos-prev cos-prev--pet" aria-hidden="true" dangerouslySetInnerHTML={html(art)} />;
 }
 
-function CosmeticCard({ c, equipped, wallet, pets, petId, name, onBuy, onEquip }) {
+function CosmeticCard({ c, equipped, wearer, wallet, pets, petId, name, onBuy, onEquip }) {
   const on = equipped[c.slot] === c.key;
   return (
     <article className={`cos-card${c.owned ? ' is-owned' : ''}${on ? ' is-on' : ''}`}>
-      <CosmeticPreview c={c} pets={pets} petId={petId} name={name} />
-      <h3>{c.name}{on && <span className="shop-tag">Đang đeo</span>}{c.eventOnly && <span className="cos-event-tag">🎉 Sự kiện</span>}</h3>
+      <CosmeticPreview c={c} pets={pets} petId={wearer?.id || petId} name={name} />
+      <h3>
+        {c.name}{on && <span className="shop-tag">Đang đeo</span>}
+        {!on && wearer && <span className="shop-tag">{wearer.name} đang đeo</span>}
+        {c.eventOnly && <span className="cos-event-tag">🎉 Sự kiện</span>}
+      </h3>
       <p>{c.description}</p>
       <div className="shop-card-actions">
         {!c.owned && (
@@ -73,6 +78,8 @@ export function CosmeticsPanel({ data, pets, name, onBuy, onEquip, onlyOwned = f
   const list = (data.cosmetics || []).filter((c) => c.slot === slot && (onlyOwned ? c.owned : c.owned || c.listed !== false));
   const petId = data.activePet || (data.pets || []).find((p) => p.owned)?.id || 'meo';
   const count = (s) => (data.cosmetics || []).filter((c) => c.slot === s && c.owned).length;
+  // 🎀 worn by a pet that isn't the leader (Kho đồ → each pet's own picker)
+  const wearers = slot === 'petAcc' ? petAccWearers(data) : {};
   return (
     <div className="cos-panel">
       <div className="cos-tabs" role="tablist">
@@ -86,7 +93,7 @@ export function CosmeticsPanel({ data, pets, name, onBuy, onEquip, onlyOwned = f
         ? (
           <div className="cos-grid">
             {list.map((c) => (
-              <CosmeticCard key={c.key} c={c} equipped={data.equipped || {}} wallet={data.wallet} pets={pets} petId={petId} name={name} onBuy={onBuy} onEquip={onEquip} />
+              <CosmeticCard key={c.key} c={c} equipped={data.equipped || {}} wearer={wearers[c.key]?.id !== data.activePet ? wearers[c.key] : null} wallet={data.wallet} pets={pets} petId={petId} name={name} onBuy={onBuy} onEquip={onEquip} />
             ))}
           </div>
         )

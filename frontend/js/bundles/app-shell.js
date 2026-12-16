@@ -2074,7 +2074,7 @@
   if (!document.getElementById('ews-pets-js')) {
     var petScript = document.createElement('script');
     petScript.id = 'ews-pets-js';
-    petScript.src = '/js/shared/pets.js?v=d708ab468b';
+    petScript.src = '/js/shared/pets.js?v=ac475216c9';
     document.body.appendChild(petScript);
   }
 

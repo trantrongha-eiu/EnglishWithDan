@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { siteConfirm, siteToast, usePets } from '../../utils/shell';
-import { shopApi } from '../../utils/shop';
+import { petAccWearers, shopApi } from '../../utils/shop';
 import { CosmeticsPanel, LevelChip, XpBar } from '../../components/ShopCosmetics';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialogMark } from '../../utils/dialogs';
@@ -78,8 +78,27 @@ function DanielCard({ hammer, items, act }) {
 
 // Up to `max` linh thú walk at once: activePet leads (its skill, the daily
 // 🎁, study XP, the 🎀), walkPets walk with it (PUT /shop/pet/walk).
-function PetCard({ pet: p, activePet, walkPets, max, acc, pets, act }) {
+// 🎀 picker on each pet: its own accessory; one worn by another pet moves here.
+function AccPicker({ pet: p, acc, accs, wornBy, act }) {
+  if (!accs.length) return null;
+  return (
+    <label className="inv-acc">
+      <span>🎀 Phụ kiện</span>
+      <select value={acc || ''} data-inv-acc={p.id} onChange={(e) => act.equipAcc(p, e.target.value)}>
+        <option value="">— Không đeo —</option>
+        {accs.map((c) => (
+          <option key={c.key} value={c.key}>
+            {c.name}{wornBy[c.key] && wornBy[c.key].id !== p.id ? ` (đang ở ${wornBy[c.key].name})` : ''}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function PetCard({ pet: p, activePet, walkPets, max, acc: leadAcc, petAccs, accs, wornBy, pets, act }) {
   const active = activePet === p.id;
+  const acc = active ? leadAcc : (petAccs || {})[p.id] || '';
   const along = !active && (walkPets || []).includes(p.id);
   const walking = active || along;
   const full = !walking && 1 + (walkPets || []).length >= max && !!activePet;
@@ -87,7 +106,7 @@ function PetCard({ pet: p, activePet, walkPets, max, acc, pets, act }) {
   const resting = walking && pets?.isResting?.();
   return (
     <div className={`inv-card inv-pet${active ? ' is-active' : ''}${along ? ' is-along' : ''}`}>
-      <PetArt pets={pets} id={p.id} look={{ acc: active ? acc : '', lv: p.lv?.level }} />
+      <PetArt pets={pets} id={p.id} look={{ acc, lv: p.lv?.level }} />
       <div className="inv-info">
         <b>{p.name} <LevelChip lv={p.lv} /></b>
         {resting && <span className="inv-resting">💤 Đang nghỉ hôm nay</span>}
@@ -96,6 +115,7 @@ function PetCard({ pet: p, activePet, walkPets, max, acc, pets, act }) {
         {!resting && !walking && p.tails > 0 && <span className="inv-qty">{p.tails} đuôi</span>}
       </div>
       <div className="cos-pet-lv"><XpBar lv={p.lv} /></div>
+      <AccPicker pet={p} acc={acc} accs={accs} wornBy={wornBy} act={act} />
       {p.skill && (
         <div className="inv-skill">
           <b>{p.skill.icon} {p.skill.name}</b> {p.skill.text}
@@ -290,6 +310,7 @@ export default function InventoryTab({ active, canPlay }) {
       if (d?.success && slot === 'petAcc') {
         const lv = data.pets.find((x) => x.id === data.activePet)?.lv?.level;
         window.Pets?.setLook?.({ acc: d.equipped?.petAcc, lv });
+        window.Pets?.refresh?.({ wake: false }); // a 🎀 taken off a companion
       }
       after(d, key ? '✨ Đã đeo!' : 'Đã tháo.');
     });
@@ -325,9 +346,24 @@ export default function InventoryTab({ active, canPlay }) {
     run('PUT', '/shop/pet', { petId: id }, (d) => {
       if (d?.success) {
         window.Pets?.setActive?.(d.activePet);
-        window.Pets?.setLook?.({ acc: data.equipped?.petAcc, lv: p?.lv?.level });
+        // it keeps its own 🎀 when it takes the lead
+        window.Pets?.setLook?.({ acc: id === data.activePet ? data.equipped?.petAcc : (data.petAccs || {})[id] || '', lv: p?.lv?.level });
       }
       after(d, id ? `👑 ${p?.name} dẫn đầu đoàn đi dạo!` : 'Linh thú đã về nghỉ.');
+    });
+  }
+
+  // 🎀 on one pet (POST /shop/equip petId): the walkers redraw
+  function equipAcc(p, key) {
+    if (busy.current) return;
+    run('POST', '/shop/equip', { slot: 'petAcc', key, petId: p.id }, (d) => {
+      if (d?.success) {
+        // the leader's 🎀 may have moved too; companions come with the refresh
+        window.Pets?.setLook?.({ acc: d.equipped?.petAcc, lv: data.pets.find((x) => x.id === data.activePet)?.lv?.level });
+        window.Pets?.refresh?.({ wake: false });
+      }
+      const c = data.cosmetics.find((x) => x.key === key);
+      after(d, key ? `🎀 ${p.name} đeo ${c?.name || 'phụ kiện'}${d?.movedFrom ? ` (lấy từ ${d.movedFrom.name})` : ''}!` : `${p.name} đã tháo phụ kiện.`);
     });
   }
 
@@ -352,7 +388,7 @@ export default function InventoryTab({ active, canPlay }) {
     if (!busy.current) setGifting({ kind, entry });
   }
 
-  const act = { useItem: applyItem, sellItem, sellPet, useDaniel: applyDaniel, setPet, walk, wake, gift: openGift };
+  const act = { useItem: applyItem, sellItem, sellPet, useDaniel: applyDaniel, setPet, walk, equipAcc, wake, gift: openGift };
 
   function sendGift(to, qty) {
     const { kind, entry } = gifting;
@@ -376,6 +412,8 @@ export default function InventoryTab({ active, canPlay }) {
   else {
     const items = data.items.filter((i) => i.owned > 0 && i.key !== 'danielHammer');
     const owned = data.pets.filter((p) => p.owned);
+    const accs = (data.cosmetics || []).filter((c) => c.slot === 'petAcc' && c.owned);
+    const wornBy = petAccWearers(data);
     body = (
       <>
         <div className="inv-wallet">
@@ -395,7 +433,7 @@ export default function InventoryTab({ active, canPlay }) {
           ? (
             <>
               <h4 className="inv-h">🐾 Linh thú</h4>
-              <div className="inv-grid">{owned.map((p) => <PetCard key={p.id} pet={p} activePet={data.activePet} walkPets={data.walkPets} max={data.maxWalkers || 3} acc={data.equipped?.petAcc} pets={pets} act={act} />)}</div>
+              <div className="inv-grid">{owned.map((p) => <PetCard key={p.id} pet={p} activePet={data.activePet} walkPets={data.walkPets} max={data.maxWalkers || 3} acc={data.equipped?.petAcc} petAccs={data.petAccs} accs={accs} wornBy={wornBy} pets={pets} act={act} />)}</div>
             </>
           )
           : <div className="inv-empty">🐾 Chưa có linh thú — ghé <a href="/app/shop">Cửa hàng lửa</a> rước một bé về nhé!</div>}

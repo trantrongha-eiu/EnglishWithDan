@@ -60,7 +60,7 @@ test('the walking pet carries a 🎁 when ready and opens it on click', async ()
 
 test('up to 3 pets walk: the leader carries the 🎁, a companion gets its own 🍪', async () => {
   const calls = mockFetch({
-    'GET /shop/pet': { success: true, activePet: 'meo', gift: 'ready', lv: 1, treats: 2, walk: [{ id: 'shiba', lv: 3 }, { id: 'cut', lv: 1 }, { id: 'cao', lv: 1 }] },
+    'GET /shop/pet': { success: true, activePet: 'meo', gift: 'ready', lv: 1, treats: 2, acc: 'ac_bow', walk: [{ id: 'shiba', lv: 3, acc: 'ac_nonla' }, { id: 'cut', lv: 1 }, { id: 'cao', lv: 1 }] },
     'POST /shop/use': { success: true, owned: 1, petId: 'shiba', xpGain: 10, lv: { level: 3, xp: 50, from: 40, next: 80 } },
   });
   load('js/shared/pets.js');
@@ -68,6 +68,10 @@ test('up to 3 pets walk: the leader carries the 🎁, a companion gets its own �
   const pets = [...document.querySelectorAll('#ews-pet-layer .ews-pet')];
   expect(pets.map(p => p.dataset.pet)).toEqual(['meo', 'shiba', 'cut']); // never more than 3
   expect(document.querySelectorAll('#ews-pet-layer').length).toBe(1);
+  // each wears its own 🎀
+  expect(pets[0].querySelector('.pt-acc-ac_bow')).not.toBeNull();
+  expect(pets[1].querySelector('.pt-acc-ac_nonla')).not.toBeNull();
+  expect(pets[2].querySelector('.pt-acc')).toBeNull();
   expect(pets[0].classList.contains('has-gift')).toBe(true);
   expect(pets[1].classList.contains('has-gift')).toBe(false);
 

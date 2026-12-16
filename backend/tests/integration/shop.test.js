@@ -93,6 +93,35 @@ describe('/api/shop', () => {
     expect(res.body).toMatchObject({ activePet: 'shiba', walkPets: [] });
   });
 
+  test('🎀 each walking pet wears its own accessory, and keeps it when the lead changes', async () => {
+    const s = await createStudent({ extra: {
+      pets: ['meo', 'shiba', 'cut'], activePet: 'meo', walkPets: ['shiba', 'cut'],
+      cosmetics: ['ac_bow', 'ac_nonla', 'ac_crown'], equipped: { petAcc: 'ac_bow' },
+    } });
+    const equip = (key, petId) => request(app).post('/api/shop/equip').set(auth(s)).send({ slot: 'petAcc', key, petId });
+    expect((await equip('ac_nonla', 'shiba')).body).toMatchObject({ success: true, equipped: { petAcc: 'ac_bow' }, petAccs: { shiba: 'ac_nonla' } });
+    expect((await equip('ac_crown', 'cut')).body.petAccs).toEqual({ shiba: 'ac_nonla', cut: 'ac_crown' });
+    // One accessory, one pet: the leader's 🎀 moves to Cút
+    let res = await equip('ac_bow', 'cut');
+    expect(res.body).toMatchObject({ equipped: { petAcc: '' }, petAccs: { shiba: 'ac_nonla', cut: 'ac_bow' }, movedFrom: { id: 'meo' } });
+    expect((await equip('ac_crown', 'rong')).body.code).toBe('not_owned');
+    expect((await equip('ac_santa', 'cut')).body.code).toBe('not_owned_cosmetic');
+    await equip('ac_crown');                        // no petId → the leader
+    res = await request(app).get('/api/shop/pet').set(auth(s));
+    expect(res.body).toMatchObject({ acc: 'ac_crown', walk: [{ id: 'shiba', acc: 'ac_nonla' }, { id: 'cut', acc: 'ac_bow' }] });
+    // Shiba takes the lead with its own nón lá; Mèo keeps the crown
+    res = await request(app).put('/api/shop/pet').set(auth(s)).send({ petId: 'shiba' });
+    expect(res.body.activePet).toBe('shiba');
+    res = await request(app).get('/api/shop').set(auth(s));
+    expect(res.body).toMatchObject({ equipped: { petAcc: 'ac_nonla' }, petAccs: { meo: 'ac_crown', cut: 'ac_bow' } });
+    // Selling the leader: Mèo leads again in its crown; the nón lá is free
+    res = await request(app).post('/api/shop/sell').set(auth(s)).send({ kind: 'pet', key: 'shiba' });
+    expect(res.body.activePet).toBe('meo');
+    res = await request(app).get('/api/shop').set(auth(s));
+    expect(res.body).toMatchObject({ equipped: { petAcc: 'ac_crown' }, petAccs: { cut: 'ac_bow' } });
+    expect(res.body.petAccs.shiba).toBeUndefined();
+  });
+
   test('kho đồ: selling refunds half the price (rounded down)', async () => {
     const s = await createStudent({ extra: { flameWallet: 0, flameWalletGranted: true, shopItems: { cloak: 1, hopeHammer: 1 }, pets: ['vi2', 'meo'], activePet: 'vi2' } });
     let res = await request(app).post('/api/shop/sell').set(auth(s)).send({ kind: 'item', key: 'cloak' });

@@ -73,6 +73,27 @@ function equippedOf(u) {
   return out;
 }
 
+// 🎀 Phụ kiện per pet: the leader's is equipped.petAcc, every other pet's
+// is in petAccs. Raw (as stored, lean object or Map) → plain object.
+function rawAccs(u) {
+  const m = u && u.petAccs;
+  if (!m) return {};
+  return m instanceof Map ? Object.fromEntries(m) : { ...m };
+}
+// Only accessories still owned, on pets still owned, leader excluded.
+function petAccsOf(u) {
+  const owned = new Set((u && u.cosmetics) || []);
+  const pets = new Set((u && u.pets) || []);
+  const out = {};
+  for (const [id, key] of Object.entries(rawAccs(u))) {
+    if (id !== u.activePet && pets.has(id) && key && owned.has(key) && COSMETIC_BY_KEY[key] && COSMETIC_BY_KEY[key].slot === 'petAcc') out[id] = key;
+  }
+  return out;
+}
+function accOfPet(u, petId) {
+  if (!petId) return '';
+  return petId === u.activePet ? equippedOf(u).petAcc : (petAccsOf(u)[petId] || '');
+}
 
 // One-time grant: the ví lửa is topped up to the student's current streak
 // (keeping anything above that), then grows with every 🔥 they earn from
@@ -140,7 +161,7 @@ async function getState(userId) {
   await settleHopeHammer(userId);
   await coverMissedDaysWithShields(User, userId).catch(() => 0);
   const u = await User.findById(userId)
-    .select('flameWallet shopItems hopeHammerDay hopeHammerBase hopeHammerQuota hopeHammerLast crownUntil invisibleUntil cakedUntil cakedBy pets activePet walkPets petGiftDay petGuardDay petGuardUsed petXp cosmetics equipped learningStreak lastActivityDate streakHammers previousStreak streakLostAt')
+    .select('flameWallet shopItems hopeHammerDay hopeHammerBase hopeHammerQuota hopeHammerLast crownUntil invisibleUntil cakedUntil cakedBy pets activePet walkPets petAccs petGiftDay petGuardDay petGuardUsed petXp cosmetics equipped learningStreak lastActivityDate streakHammers previousStreak streakLostAt')
     .lean();
   if (!u) return null;
   const pet = await activePetView(u);
@@ -169,6 +190,8 @@ async function getState(userId) {
     activePet: u.activePet || '',
     walkPets: walkersOf(u).filter(id => id !== u.activePet),
     maxWalkers: MAX_WALKERS,
+    // 🎀 of every pet but the leader (its own is equipped.petAcc)
+    petAccs: petAccsOf(u),
     // 🎨 Đồ trang trí
     cosmetics: COSMETICS.map(c => withPrice('cosmetic', c, { owned: (u.cosmetics || []).includes(c.key) })),
     // 🎉 running events
@@ -398,9 +421,22 @@ function walkersOf(u) {
   return out;
 }
 
-async function saveWalkers(userId, list) {
+// `u` = the doc before (pets activePet walkPets equipped petAccs): when the
+// lead changes hands, each pet keeps its own 🎀 (equipped.petAcc ↔ petAccs).
+async function saveWalkers(userId, list, u) {
   const filter = list.length ? { _id: userId, pets: { $all: list } } : { _id: userId };
-  const res = await User.updateOne(filter, { $set: { activePet: list[0] || '', walkPets: list.slice(1) } });
+  const set = { activePet: list[0] || '', walkPets: list.slice(1) };
+  const oldLead = (u && u.activePet) || '';
+  if (u && oldLead !== set.activePet) {
+    const accs = rawAccs(u);
+    const leadAcc = (u.equipped && u.equipped.petAcc) || '';
+    if (oldLead && leadAcc) accs[oldLead] = leadAcc;
+    else if (oldLead) delete accs[oldLead];
+    set['equipped.petAcc'] = (set.activePet && accs[set.activePet]) || '';
+    delete accs[set.activePet];
+    set.petAccs = accs;
+  }
+  const res = await User.updateOne(filter, { $set: set });
   if (res.matchedCount !== 1) return { status: 'not_owned' };
   return { status: 'ok', activePet: list[0] || '', walkPets: list.slice(1) };
 }
@@ -409,24 +445,39 @@ async function saveWalkers(userId, list) {
 // leader keeps walking behind it; past MAX_WALKERS the last one goes home.
 async function setActivePet(userId, petId) {
   if (petId && !PET_BY_ID[petId]) return { status: 'not_found' };
-  if (!petId) return saveWalkers(userId, []);
-  const u = await User.findById(userId).select('pets activePet walkPets').lean();
+  const u = await User.findById(userId).select('pets activePet walkPets equipped petAccs').lean();
+  if (!petId) return saveWalkers(userId, [], u);
   if (!u || !(u.pets || []).includes(petId)) return { status: 'not_owned' };
-  return saveWalkers(userId, [petId, ...walkersOf(u).filter(id => id !== petId)].slice(0, MAX_WALKERS));
+  return saveWalkers(userId, [petId, ...walkersOf(u).filter(id => id !== petId)].slice(0, MAX_WALKERS), u);
 }
 
 // PUT /shop/pet/walk { petId, on }: one more pet out walking (it leads when
 // none is out), or one pet home (a companion takes the lead after the leader).
 async function setPetWalking(userId, petId, on) {
   if (!PET_BY_ID[petId]) return { status: 'not_found' };
-  const u = await User.findById(userId).select('pets activePet walkPets').lean();
+  const u = await User.findById(userId).select('pets activePet walkPets equipped petAccs').lean();
   if (!u || !(u.pets || []).includes(petId)) return { status: 'not_owned' };
   let list = walkersOf(u);
   if (on && !list.includes(petId)) {
     if (list.length >= MAX_WALKERS) return { status: 'walk_full' };
     list = [...list, petId];
   } else if (!on) list = list.filter(id => id !== petId);
-  return saveWalkers(userId, list);
+  return saveWalkers(userId, list, u);
+}
+
+// After a pet left the kho (sold / given away): its 🎀 is free again, and a
+// companion that took the lead brings its own. `pre` = the doc before.
+async function settleAccsAfterLeave(userId, pre, petId, newLead) {
+  if (!pre) return;
+  const accs = rawAccs(pre);
+  const set = {};
+  delete accs[petId];
+  if (pre.activePet === petId) {
+    set['equipped.petAcc'] = (newLead && accs[newLead]) || '';
+    delete accs[newLead];
+  }
+  set.petAccs = accs;
+  await User.updateOne({ _id: userId }, { $set: set });
 }
 
 // Update-pipeline stages for a pet leaving the kho (sold / given away): it
@@ -482,12 +533,12 @@ async function activePetView(u) {
 
 // GET /api/shop/pet (pets.js): which pet walks, and whether it carries a 🎁.
 async function getPetState(userId) {
-  const u = await User.findById(userId).select('pets activePet walkPets petGiftDay petXp cosmetics equipped shopItems').lean();
+  const u = await User.findById(userId).select('pets activePet walkPets petAccs petGiftDay petXp cosmetics equipped shopItems').lean();
   if (!u) return { activePet: '', gift: 'none', acc: '', lv: 1, treats: 0, walk: [] };
   return {
     activePet: u.activePet || '', gift: await petGiftStatus(u),
     // The other pets walking with it, each drawn at its own level.
-    walk: walkersOf(u).filter(id => id !== u.activePet).map(id => ({ id, lv: levelOf(u, id) })),
+    walk: walkersOf(u).filter(id => id !== u.activePet).map(id => ({ id, lv: levelOf(u, id), acc: accOfPet(u, id) })),
     // pets.js draws the 🎀 phụ kiện and the level look on the walker.
     acc: equippedOf(u).petAcc, lv: u.activePet ? levelOf(u, u.activePet) : 1,
     // 🍪 Bánh Thưởng owned: a click on the walker offers "Thả bánh".
@@ -658,18 +709,49 @@ async function buyCosmetic(userId, key) {
   return { status: 'ok', wallet: u.flameWallet, equipped: equippedOf(u) };
 }
 
-// key '' takes the slot off.
-async function equipCosmetic(userId, slot, key) {
+// key '' takes the slot off. 🎀 petAcc: `petId` picks the pet (default:
+// the leader); an accessory another pet wore moves over to it.
+async function equipCosmetic(userId, slot, key, petId) {
   if (!COSMETIC_SLOTS[slot]) return { status: 'not_found' };
   if (key) {
     const c = COSMETIC_BY_KEY[key];
     if (!c || c.slot !== slot) return { status: 'not_found' };
   }
+  if (slot === 'petAcc') return equipPetAcc(userId, key, petId);
   const filter = key ? { _id: userId, cosmetics: key } : { _id: userId };
   const u = await User.findOneAndUpdate(filter, { $set: { [`equipped.${slot}`]: key || '' } }, { returnDocument: 'after' })
     .select('cosmetics equipped').lean();
   if (!u) return { status: 'not_owned_cosmetic' };
   return { status: 'ok', equipped: equippedOf(u) };
+}
+
+async function equipPetAcc(userId, key, petId) {
+  const u = await User.findById(userId).select('pets activePet cosmetics equipped petAccs').lean();
+  if (!u) return { status: 'not_owned_cosmetic' };
+  if (key && !(u.cosmetics || []).includes(key)) return { status: 'not_owned_cosmetic' };
+  const target = petId || u.activePet || '';
+  if (petId && !(u.pets || []).includes(petId)) return { status: 'not_owned' };
+  const accs = rawAccs(u);
+  let leadAcc = (u.equipped && u.equipped.petAcc) || '';
+  let movedFrom = '';
+  if (key) {
+    for (const [id, k] of Object.entries(accs)) if (k === key && id !== target) { delete accs[id]; movedFrom = id; }
+    if (leadAcc === key && target !== (u.activePet || '')) { leadAcc = ''; movedFrom = u.activePet || ''; }
+  }
+  if (!target || target === u.activePet) leadAcc = key || '';
+  else if (key) accs[target] = key;
+  else delete accs[target];
+  const after = await User.findOneAndUpdate(
+    key ? { _id: userId, cosmetics: key } : { _id: userId },
+    { $set: { 'equipped.petAcc': leadAcc, petAccs: accs } },
+    { returnDocument: 'after' }
+  ).select('pets activePet cosmetics equipped petAccs').lean();
+  if (!after) return { status: 'not_owned_cosmetic' };
+  return {
+    status: 'ok', equipped: equippedOf(after), petAccs: petAccsOf(after),
+    // The pet that had it before (the page says "chuyển từ …")
+    movedFrom: movedFrom && PET_BY_ID[movedFrom] ? { id: movedFrom, name: PET_BY_ID[movedFrom].name } : null,
+  };
 }
 
 // How long a cake stays on someone — Rồng Con's Lửa Rồng melts it sooner.
@@ -813,6 +895,7 @@ async function sellPet(userId, petId) {
   if (!pet) return { status: 'not_found' };
   await shopConfig.refresh();
   const refund = sellPrice(shopConfig.priceOf('pet', pet));
+  const pre = await User.findById(userId).select('activePet equipped petAccs').lean();
   const u = await User.findOneAndUpdate(
     { _id: userId, pets: petId },
     [{
@@ -824,6 +907,7 @@ async function sellPet(userId, petId) {
     { returnDocument: 'after', updatePipeline: true }
   ).select('flameWallet activePet walkPets').lean();
   if (!u) return { status: 'not_owned' };
+  await settleAccsAfterLeave(userId, pre, petId, u.activePet);
   return { status: 'ok', wallet: u.flameWallet, activePet: u.activePet || '', walkPets: u.walkPets || [], refund };
 }
 
@@ -954,6 +1038,7 @@ async function giftPet(userId, petId, toId) {
   }
 
   // Out of the giver's kho; if it was out walking, it comes home first.
+  const pre = await User.findById(userId).select('activePet equipped petAccs').lean();
   const taken = await User.findOneAndUpdate(
     { _id: userId, pets: petId },
     [{
@@ -964,6 +1049,7 @@ async function giftPet(userId, petId, toId) {
     { returnDocument: 'after', updatePipeline: true }
   ).select('activePet walkPets').lean();
   if (!taken) return { status: 'not_owned' };
+  await settleAccsAfterLeave(userId, pre, petId, taken.activePet);
 
   if (!(await sendGiftMessage(giver, toId, `linh thú 🐾 ${pet.name}`, { giftPetId: petId }))) {
     await User.updateOne({ _id: userId, pets: { $ne: petId } }, { $push: { pets: petId } });

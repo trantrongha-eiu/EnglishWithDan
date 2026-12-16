@@ -92,10 +92,11 @@ exports.buy = catchAsync(async (req, res) => {
   send(res, result);
 });
 
-// ── POST /api/shop/equip { slot, key } ('' = tháo) — 🎨 Đồ trang trí ──
+// ── POST /api/shop/equip { slot, key, petId? } ('' = tháo) — 🎨 Đồ trang trí ──
 exports.equip = catchAsync(async (req, res) => {
-  const { slot, key } = req.body || {};
-  send(res, await shopService.equipCosmetic(req.user._id, String(slot || ''), String(key || '')));
+  const { slot, key, petId } = req.body || {};
+  // petId (🎀 petAcc only): which linh thú wears it — default the leader
+  send(res, await shopService.equipCosmetic(req.user._id, String(slot || ''), String(key || ''), petId ? String(petId) : ''));
 });
 
 // ── POST /api/shop/sell { kind: 'item'|'pet', key } — half price back ──
