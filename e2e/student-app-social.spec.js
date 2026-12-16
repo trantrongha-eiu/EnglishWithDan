@@ -385,7 +385,8 @@ async function open(page, url, state = makeState()) {
     if (p === '/goals/ai-plan') { state.aiCalls = (state.aiCalls || 0) + 1; return json({ success: true, aiPlan: 'Tuần đầu ôn từ vựng.\n\nTuần sau luyện đề.' }); }
     if (p === '/shop/gift-recipients') return json({ success: true, users: [{ _id: 'u9', name: 'Giang', username: 'giang' }] });
     if (p === '/shop/feed') return json({ success: true, feed: [], announce: [] });
-    if (p === '/shop/pet') return json({ success: true, pet: null, activePet: state.activePet || '' });
+    if (p === '/shop/pet/walk') return json({ success: true, activePet: '', walkPets: [] });
+    if (p === '/shop/pet') return json({ success: true, pet: null, activePet: state.activePet || '', walk: state.walk || [] });
     if (p === '/shop/buy') {
       const b = req.postDataJSON();
       if (state.failBuy) return json({ success: false, message: 'Ví không đủ lửa' }, 400);
@@ -1258,8 +1259,8 @@ async function profileFlow(page, log, state, isApp) {
   await page.locator('[data-inv-daniel]').click();
   await page.locator('#shared-confirm-ok').click();
   await toastSeen(page, 'Đã khôi phục chuỗi 9');
-  await page.locator('[data-inv-pet=""]').click();
-  await toastSeen(page, 'Linh thú đã về nghỉ');
+  await page.locator('[data-inv-walk-off]').first().click();
+  await toastSeen(page, 'đã về nghỉ');
   await page.locator('[data-inv-gift-item="cake"]').click();
   const gift = page.locator('.inv-gift-modal');
   await expect(gift.locator('[data-ok]')).toBeDisabled();
@@ -2474,13 +2475,15 @@ test.describe('inside the React app', () => {
     await expect(page.locator('#ews-tour-tip')).toContainText('Danh sách bài học', { timeout: 4000 });
   });
 
-  test('the pet stays off Dictation but comes back on the next page', async ({ page }) => {
+  test('the pets walk on practice pages too (Dictation, Shadowing)', async ({ page }) => {
     const state = makeState();
     state.activePet = 'meo';
+    state.walk = [{ id: 'shiba', lv: 1 }, { id: 'cut', lv: 4 }];
     await open(page, '/app/dictation', state);
     await page.locator('.dict-card').first().waitFor();
     const shown = () => page.evaluate(() => document.getElementById('ews-pet-layer')?.style.display);
-    await expect.poll(shown).toBe('none');
+    await expect.poll(shown).toBe('');
+    await expect(page.locator('#ews-pet-layer .ews-pet')).toHaveCount(3);
     await page.evaluate(() => window.__go('/shadowing'));
     await page.locator('.sh-card').first().waitFor();
     await expect.poll(shown).toBe('');

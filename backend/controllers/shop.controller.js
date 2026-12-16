@@ -26,6 +26,7 @@ const MESSAGES = {
   gift_pending: [400, 'Bạn đang có quà là linh thú này trong Hộp thư — vào Hộp thư bấm "Nhận quà" là có, khỏi mua nhé!'],
   hope_too_late: [400, 'Hôm nay bạn đã kiếm gần hết 🔥 tối đa trong ngày — không còn đủ chỗ để đạt chỉ tiêu Búa Hi Vọng. Hãy đập búa vào đầu ngày mai, trước khi học nhé!'],
   no_pet: [400, 'Bạn chưa dắt linh thú nào đi dạo — vào Kho đồ chọn một bé nhé.'],
+  walk_full: [400, 'Tối đa 3 linh thú đi dạo cùng lúc — cất bớt một bé về trước nhé.'],
   gift_claimed: [400, 'Hôm nay bạn đã mở quà linh thú rồi — mai quay lại nhé!'],
   gift_study: [400, 'Học 1 bài và kiếm ít nhất 1 🔥 hôm nay thì linh thú mới mang quà về nhé!'],
   invalid_lens_target: [400, 'Không tự soi chính mình được 😆'],
@@ -108,7 +109,9 @@ exports.sell = catchAsync(async (req, res) => {
 
 // ── POST /api/shop/use { key } ────────────────────────────────
 exports.use = catchAsync(async (req, res) => {
-  send(res, await shopService.useItem(req.user._id, String((req.body || {}).key || '')));
+  const b = req.body || {};
+  // petId: which walking pet gets a 🍪 Bánh Thưởng (default: the leader)
+  send(res, await shopService.useItem(req.user._id, String(b.key || ''), { petId: b.petId ? String(b.petId) : '' }));
 });
 
 // ── POST /api/shop/cake { targetId } ──────────────────────────
@@ -119,6 +122,12 @@ exports.throwCake = catchAsync(async (req, res) => {
 // ── PUT /api/shop/pet { petId } ('' = cất linh thú) ───────────
 exports.setPet = catchAsync(async (req, res) => {
   send(res, await shopService.setActivePet(req.user._id, String((req.body || {}).petId || '')));
+});
+
+// ── PUT /api/shop/pet/walk { petId, on } — one more linh thú out walking / one home ──
+exports.setPetWalk = catchAsync(async (req, res) => {
+  const b = req.body || {};
+  send(res, await shopService.setPetWalking(req.user._id, String(b.petId || ''), b.on !== false));
 });
 
 // ── GET /api/shop/gift-recipients?q= — who the 🎁 Tặng dialog can pick ──

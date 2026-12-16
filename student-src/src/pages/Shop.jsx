@@ -204,7 +204,8 @@ function ItemCard({ item: i, wallet, onBuy }) {
 
 function PetCard({ pet: p, data, pets, onBuy }) {
   const active = data.activePet === p.id;
-  const resting = active && pets?.isResting?.();
+  const along = !active && (data.walkPets || []).includes(p.id);
+  const resting = (active || along) && pets?.isResting?.();
   const cls = ['shop-card', 'shop-pet', p.tier && `shop-pet--${p.tier}`, p.legendary && 'shop-pet--legend', active && 'is-active', p.owned && 'is-owned'];
   return (
     <article className={cls.filter(Boolean).join(' ')}>
@@ -223,7 +224,8 @@ function PetCard({ pet: p, data, pets, onBuy }) {
           <button type="button" className="btn btn-primary btn-sm" data-buy-pet={p.id} disabled={data.wallet < p.price} onClick={() => onBuy(p)}>Mua · <Price entry={p} /></button>
         )}
         {p.owned && resting && <span className="shop-resting">💤 Đang nghỉ hôm nay</span>}
-        {p.owned && active && !resting && <span className="shop-walking">✓ Đang đi dạo</span>}
+        {p.owned && active && !resting && <span className="shop-walking">👑 Dẫn đầu đi dạo</span>}
+        {p.owned && along && !resting && <span className="shop-walking">✓ Đang đi dạo cùng</span>}
         {p.owned && <a className="btn btn-ghost btn-sm" href={KHO}>🎒 Trong kho</a>}
       </div>
     </article>
@@ -487,9 +489,9 @@ export default function Shop() {
           {hasTier('shop-sec-pets') && (
             <section className="shop-section" id="shop-sec-pets">
               <h2 className="shop-h2"><span>🐾</span> Linh thú</h2>
-              <p className="shop-sub">Linh thú sẽ đi dạo quanh các trang học (tự trốn đi khi bạn làm bài thi) và ngồi cạnh tên bạn trên BXH. Mỗi bé có một <b>kỹ năng riêng</b> — chỉ bé đang đi dạo mới dùng kỹ năng — và mỗi ngày mang 🎁 quà về ngay khi bạn kiếm được 🔥 đầu tiên: bấm vào bé để mở!</p>
+              <p className="shop-sub">Dắt tối đa 3 linh thú đi dạo quanh mọi trang học, kể cả lúc luyện đề (các bé tự trốn đi khi bạn thi ở chế độ Simulation); bé 👑 dẫn đầu ngồi cạnh tên bạn trên BXH. Mỗi bé có một <b>kỹ năng riêng</b> — chỉ bé dẫn đầu mới dùng kỹ năng — và mỗi ngày bé mang 🎁 quà về ngay khi bạn kiếm được 🔥 đầu tiên: bấm vào bé để mở!</p>
               <PetGrid id="shop-pets" list={petTier('')} {...gridProps} />
-              <p className="shop-sub shop-sub--lv">⭐ <b>Lên cấp:</b> bé đang đi dạo nhận 1 XP cho mỗi 🔥 bạn học được (🍪 Bánh Thưởng: +10 XP). Cứ 3 cấp quà mỗi ngày được cộng thêm 1 🔥. Cấp 5 bé <b>tiến hóa</b> lấp lánh, cấp 10 <b>thức tỉnh</b> với hào quang vàng.</p>
+              <p className="shop-sub shop-sub--lv">⭐ <b>Lên cấp:</b> bé dẫn đầu nhận 1 XP cho mỗi 🔥 bạn học được (🍪 Bánh Thưởng cho bé nào đang đi dạo cũng được: +10 XP). Cứ 3 cấp quà mỗi ngày được cộng thêm 1 🔥. Cấp 5 bé <b>tiến hóa</b> lấp lánh, cấp 10 <b>thức tỉnh</b> với hào quang vàng.</p>
             </section>
           )}
 

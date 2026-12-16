@@ -13,6 +13,7 @@ router.get('/',      auth, withBattleRules, shopCtrl.getState);
 router.get('/feed',  auth, shopCtrl.getFeed);
 router.get('/pet',   auth, shopCtrl.getPet);
 router.put('/pet',   auth, shopCtrl.setPet);
+router.put('/pet/walk', auth, shopCtrl.setPetWalk);
 router.post('/buy',  auth, shopCtrl.buy);
 router.post('/use',  auth, shopCtrl.use);
 router.post('/equip', auth, shopCtrl.equip);

@@ -3,18 +3,20 @@
  *
  *   • Pets.svg(id)    — the pet's inline SVG (viewBox 0 0 64 64, facing right).
  *   • Pets.badge(id)  — a small static copy for the BXH / peer profile.
- *   • The walker      — the student's active linh thú strolls along the
- *                       bottom of every non-exam page: walks, sits, dozes
- *                       off, and hops + says something when clicked.
- *                       Hidden whenever the page is in exam mode (nav.js
- *                       hideTopNav drops body.has-global-nav; Reading/
- *                       Writing/Speaking also set window.__ewsExamActive)
- *                       and on the test pages themselves.
+ *   • The walkers     — up to 3 of the student's linh thú (activePet leads,
+ *                       GET /shop/pet `walk` are the others) loop the
+ *                       screen edge on every page, practice screens
+ *                       included: walk, sit, doze off, hop + say something
+ *                       when clicked. Hidden only in exam mode: the exam
+ *                       pages (EXAM_PAGES), a Reading/Listening test in
+ *                       Simulation (EwdActivity mode ≠ practice), and
+ *                       whatever window.__ewsExamActive() says elsewhere
+ *                       (Writing/Speaking/Task 1–2 test screens).
  *   • Entrances       — each page the owner opens starts with a ~3s
  *                       full-screen arrival themed to the pet (Thập Vĩ:
  *                       storm(); the rest: entrance() + FX table).
  *   • 🎁 Quà linh thú — once a day, after the student earns a 🔥 from
- *                       studying, the walking pet carries a gift box; a
+ *                       studying, the leading pet carries a gift box; a
  *                       click opens it (POST /api/shop/pet-gift: 🔥 into the
  *                       ví lửa, sometimes an item). Fires `ews:pet-gift`.
  *   • Pets.setActive(id) — the shop page calls this right after the
@@ -1160,11 +1162,13 @@
   // 🍪 Bánh Thưởng the student owns (GET /api/shop/pet: treats) — a click
   // on the walker offers "Thả bánh" when there is at least one.
   var treats = 0, treatsAt = 0;
-  var EXAM_PAGES = /^(mock-test|entrance-test|test-dau-vao|login|register|verify-email|auth-callback)(\.html)?$/;
-  // Reading / Listening (incl. Dictation) practice: no pet at all on these
-  // pages — matched on the whole path so clean URLs (/reading/test/<id>)
-  // count too.
-  var NO_PET_PATHS = /(^|\/)(reading|listening|dictation)(\.html)?(\/|$)/;
+  // The other pets walking with the leader: [{ id, lv }] (GET /shop/pet walk).
+  var companions = [];
+  var EXAM_PAGES = /^(mock-test|mindset-exam|entrance-test|test-dau-vao|login|register|verify-email|auth-callback)(\.html)?$/;
+  // Reading / Listening keep window.__ewsExamActive's last test mode after
+  // the test closes, so on their pages EwdActivity (the open test screen +
+  // its mode, js/shared/battle-invites.js) decides instead.
+  var RL_PATHS = /(^|\/)(reading|listening)(\.html)?(\/|$)/;
   var SPEED = { meo: 42, shiba: 55, cut: 28, cao: 62, rong: 50,
     vi1: 40, vi2: 48, vi3: 24, vi4: 58, vi5: 64, vi6: 18, vi7: 52, vi8: 44, vi9: 66, vi10: 38, su1: 34, su2: 34, su3: 36, su4: 40, su5: 32,
     capy: 28, axo: 26, panda: 58, duck: 34, kimquy: 22, giong: 70, phuong: 60, kylan: 44 };
@@ -1181,35 +1185,84 @@
     } catch (e) { return ''; }
   }
 
+  // Exam mode only (Simulation / Full Mock / timed tests): practice screens
+  // keep the pets.
   function examActive() {
     if (EXAM_PAGES.test(location.pathname.split('/').pop())) return true;
-    if (NO_PET_PATHS.test(location.pathname)) return true;
-    if (document.body && !document.body.classList.contains('has-global-nav')) return true;
+    if (RL_PATHS.test(location.pathname) && window.EwdActivity && window.EwdActivity.get) {
+      var act = window.EwdActivity.get();
+      return !!(act && act.mode && act.mode !== 'practice');
+    }
     try { if (typeof window.__ewsExamActive === 'function' && window.__ewsExamActive()) return true; } catch (e) {}
-    try { if (typeof window._isActivePractice === 'function' && window._isActivePractice()) return true; } catch (e) {}
     return false;
   }
 
-  var walker = null;
+  // walker = the leader (the 🎁, the 🎀, the entrance); walkers = all of them.
+  var walker = null, walkers = [];
+  var layer = null, visTimer = 0;
+  // Bars fixed along the screen bottom the pets walk above (px from the bottom).
+  var floorInset = 0;
+  var FLOOR_BARS = '#ewsTabbar, .cd-footer, .section-nav-fixed';
+  function measureFloor() {
+    var h = window.innerHeight || 600, top = h;
+    try {
+      var els = document.querySelectorAll(FLOOR_BARS);
+      for (var i = 0; i < els.length; i++) {
+        var r = els[i].getBoundingClientRect();
+        if (r.height > 0 && r.width > 0 && r.bottom >= h - 4 && r.top > h / 2) top = Math.min(top, r.top);
+      }
+    } catch (e) {}
+    floorInset = Math.max(0, h - top);
+  }
+
+  // The one full-screen layer every walker (and its bubble) lives in.
+  function ensureLayer() {
+    if (layer && layer.isConnected) return layer;
+    layer = document.createElement('div');
+    layer.id = 'ews-pet-layer';
+    layer.className = 'ews-pet-layer';
+    document.body.appendChild(layer);
+    // Hidden in exam mode: the walk loops stop too, instead of waking the
+    // page 60 times a second for nothing; they resume on return.
+    clearInterval(visTimer);
+    visTimer = setInterval(syncVisible, 600);
+    return layer;
+  }
+  function syncVisible() {
+    if (!layer) return;
+    var hidden = examActive();
+    layer.style.display = hidden ? 'none' : '';
+    if (!hidden) measureFloor();
+    walkers.forEach(function (w) {
+      if (hidden && w.raf) { cancelAnimationFrame(w.raf); w.raf = 0; }
+      else if (!hidden && !w.raf && !REDUCED) { w.last = 0; w.raf = requestAnimationFrame(function (t) { w.tick(t); }); }
+    });
+  }
 
   // The pet walks a loop around the whole screen edge: along the bottom,
   // up the right wall, along the top (upside down, just under the nav),
   // down the left wall — sometimes turning back, sitting, or dozing off.
   // Position on the loop is one number, `t` (px from the bottom-left
   // corner, clockwise on screen); geometry() maps it to x/y + rotation.
-  function Walker(id) {
+  // o: { look: { acc, lv }, lead: true for the leader, slot: 0–2 (where on
+  // the floor it starts) }.
+  function Walker(id, o) {
+    o = o || {};
     this.id = id;
-    this.size = Math.round(walkSize(id) * lvScale(look.lv));
-    this.t = 0; this.target = 0; this.dir = 1; this.rot = 0;
+    this.lead = !!o.lead;
+    this.slot = o.slot || 0;
+    this.look = o.look || { acc: '', lv: 1 };
+    this.size = Math.round(walkSize(id) * lvScale(this.look.lv));
+    this.t = 0; this.target = 0; this.dir = Math.random() < 0.5 ? 1 : -1; this.rot = 0;
     this.state = 'idle'; this.until = 0; this.last = 0; this.idleCount = 0;
     this.build();
   }
   Walker.prototype.rect = function () {
     var w = window.innerWidth || 800, h = window.innerHeight || 600;
     var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 64;
-    // Phones / tablets: the floor is the top of the bottom tab bar (js/nav.js)
-    var bar = document.getElementById('ewsTabbar');
-    if (bar) h -= bar.getBoundingClientRect().height || 0;
+    // The floor is the top of a bar fixed along the bottom: the phone tab bar
+    // (js/nav.js), a test's question footer… (measureFloor)
+    h -= floorInset;
     var r = { left: 4, right: Math.max(60, w - this.size - 4), top: nav + 4, bottom: Math.max(nav + 60, h - this.size - 2) };
     r.lb = r.right - r.left; r.lr = r.bottom - r.top;
     r.perim = 2 * (r.lb + r.lr);
@@ -1230,24 +1283,25 @@
   };
   Walker.prototype.build = function () {
     var self = this;
-    var layer = document.createElement('div');
-    layer.id = 'ews-pet-layer';
-    layer.className = 'ews-pet-layer';
-    layer.innerHTML = '<div class="ews-pet-bubble" hidden></div>'
-      + '<div class="ews-pet" role="button" tabindex="0" aria-label="Linh thú ' + NAMES[this.id] + ' — bấm để chơi">'
-      + '<div class="ews-pet-rot"><div class="ews-pet-flip">' + svg(this.id, '', look) + '</div>' + ZZZ
+    this.layer = ensureLayer();
+    var wrap = document.createElement('div');
+    wrap.innerHTML = '<div class="ews-pet-bubble" hidden></div>'
+      + '<div class="ews-pet" role="button" tabindex="0" data-pet="' + this.id + '" aria-label="Linh thú ' + NAMES[this.id] + ' — bấm để chơi">'
+      + '<div class="ews-pet-rot"><div class="ews-pet-flip">' + svg(this.id, '', this.look) + '</div>' + ZZZ
       + '<span class="ews-pet-gift" aria-hidden="true">🎁</span></div>'
       + '</div>';
-    document.body.appendChild(layer);
-    this.layer = layer;
-    this.el = layer.querySelector('.ews-pet');
+    this.bubble = wrap.firstChild;
+    this.el = wrap.lastChild;
+    this.layer.appendChild(this.bubble);
+    this.layer.appendChild(this.el);
     if (this.size !== 58) { this.el.style.width = this.el.style.height = this.size + 'px'; }
-    this.rotEl = layer.querySelector('.ews-pet-rot');
-    this.flip = layer.querySelector('.ews-pet-flip');
-    this.bubble = layer.querySelector('.ews-pet-bubble');
-    // Start somewhere along the floor, clear of the Lulu/Lumi dock.
-    var r = this.rect();
-    this.t = Math.min(r.lb, 200 + Math.random() * Math.max(0, r.lb - 260));
+    this.rotEl = this.el.querySelector('.ews-pet-rot');
+    this.flip = this.el.querySelector('.ews-pet-flip');
+    // Start somewhere along the floor, clear of the Lulu/Lumi dock — each
+    // pet in its own stretch of it.
+    measureFloor();
+    var r = this.rect(), span = Math.max(0, r.lb - 260) / 3;
+    this.t = Math.min(r.lb, 200 + span * this.slot + Math.random() * span);
     this.place();
     this.el.addEventListener('click', function () { self.poke(); });
     this.el.addEventListener('keydown', function (e) {
@@ -1258,20 +1312,13 @@
       else if (e.target.closest('.ews-pet-feed')) self.feed();
     });
     if (REDUCED) this.setState('sit');
-    // Hidden during tests / Đấu trường: the walk loop stops too, instead of
-    // waking the page 60 times a second for nothing; it resumes on return.
-    var syncVisible = function () {
-      var hidden = examActive();
-      self.layer.style.display = hidden ? 'none' : '';
-      if (hidden && self.raf) { cancelAnimationFrame(self.raf); self.raf = 0; }
-      else if (!hidden && !self.raf && !REDUCED) { self.last = 0; self.raf = requestAnimationFrame(function (t) { self.tick(t); }); }
-    };
-    this.vis = setInterval(syncVisible, 600);
+    walkers.push(this);
     syncVisible();
     this.syncGift();
   };
+  // Only the leader carries the daily 🎁.
   Walker.prototype.syncGift = function () {
-    var ready = giftState === 'ready';
+    var ready = this.lead && giftState === 'ready';
     this.el.classList.toggle('has-gift', ready);
     this.el.setAttribute('aria-label', 'Linh thú ' + NAMES[this.id] + (ready ? ' mang quà — bấm để mở quà hôm nay' : ' — bấm để chơi'));
   };
@@ -1460,13 +1507,13 @@
     var self = this;
     if (this.eating) return;
     this.el.classList.remove('is-hop'); void this.el.offsetWidth; this.el.classList.add('is-hop');
-    if (giftState === 'ready') { this.openGift(); return; }
+    if (this.lead && giftState === 'ready') { this.openGift(); return; }
     var lines = LINES[this.id] || ['♥'];
-    var line = giftState === 'study' && Math.random() < 0.5
+    var line = this.lead && giftState === 'study' && Math.random() < 0.5
       ? 'Học 1 bài kiếm 🔥 là mình mang quà về cho cậu nha 🎁'
       : lines[Math.floor(Math.random() * lines.length)];
     this.bubble.innerHTML = '<span>' + line + '</span>' + feedBtn()
-      + '<button type="button" class="ews-pet-rest">💤 Cho nghỉ hôm nay</button>';
+      + '<button type="button" class="ews-pet-rest">💤 Cho ' + (walkers.length > 1 ? 'các bé ' : '') + 'nghỉ hôm nay</button>';
     this.bubble.hidden = false;
     this.placeBubble();
     // The count may be stale (bought more in the shop on another tab):
@@ -1537,14 +1584,14 @@
     fetch(API + '/shop/use', {
       method: 'POST',
       headers: Object.assign({ 'Content-Type': 'application/json' }, window.AuthService.authHeader()),
-      body: JSON.stringify({ key: 'petTreat' }),
+      body: JSON.stringify({ key: 'petTreat', petId: this.id }),
     })
       .then(function (r) { return r.json().catch(function () { return null; }); })
       .catch(function () { return null; })
       .then(function (d) {
         var wait = Math.max(0, (REDUCED ? 0 : 720) - (performance.now() - t0));
         setTimeout(function () {
-          if (!self.layer.isConnected) return;
+          if (!self.el.isConnected) return;
           if (d && d.success) self.chomp(fx, d);
           else self.feedFail(fx, d);
         }, wait);
@@ -1581,8 +1628,8 @@
       self.until = performance.now() + 3000;
       treats = Math.max(0, +d.owned || 0);
       treatsAt = Date.now();
-      var lv = d.lv || null, before = look.lv;
-      if (lv && lv.level && lv.level !== look.lv) self.relook(lv.level);
+      var lv = d.lv || null, before = self.look.lv;
+      if (lv && lv.level && lv.level !== self.look.lv) self.relook(lv.level);
       saveCache();
       self.pop('+' + (d.xpGain || 0) + ' XP', 'is-xp');
       var heart = document.createElement('span');
@@ -1634,12 +1681,14 @@
   };
   // Redraw at a new level: new look (wings, glow…) and size.
   Walker.prototype.relook = function (level) {
-    look = { acc: look.acc, lv: level };
-    this.flip.innerHTML = svg(this.id, '', look);
+    this.look = { acc: this.look.acc, lv: level };
+    if (this.lead) look = this.look;
+    else companions.forEach(function (c) { if (c.id === this.id) c.lv = level; }, this);
+    this.flip.innerHTML = svg(this.id, '', this.look);
     this.resize();
   };
   Walker.prototype.resize = function () {
-    this.size = Math.round(walkSize(this.id) * lvScale(look.lv));
+    this.size = Math.round(walkSize(this.id) * lvScale(this.look.lv));
     this.el.style.width = this.el.style.height = this.size + 'px';
     this.place();
   };
@@ -1650,18 +1699,29 @@
     this.pop('LEVEL UP!', 'is-lvup');
     this.burst();
   };
+  // "💤 Cho nghỉ hôm nay" sends every walking pet to sleep on this browser.
   Walker.prototype.rest = function () {
     lsSet(REST_KEY, todayStr());
-    this.destroy();
+    clearAll();
     if (window.showToast) try { window.showToast('Linh thú đi ngủ rồi — mai gặp lại nhé 💤 (gọi dậy ở Kho đồ trang cá nhân)', 'info'); } catch (e) {}
   };
   Walker.prototype.destroy = function () {
     cancelAnimationFrame(this.raf);
-    clearInterval(this.vis);
-    if (this.layer && this.layer.parentNode) this.layer.parentNode.removeChild(this.layer);
+    this.raf = 0;
+    clearTimeout(this.bubbleT);
+    [this.el, this.bubble].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+    var i = walkers.indexOf(this);
+    if (i >= 0) walkers.splice(i, 1);
   };
+  function clearAll() {
+    walkers.slice().forEach(function (w) { w.destroy(); });
+    walkers = []; walker = null;
+    clearInterval(visTimer); visTimer = 0;
+    if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+    layer = null;
+  }
 
-  window.addEventListener('resize', function () { if (walker) walker.place(); });
+  window.addEventListener('resize', function () { measureFloor(); walkers.forEach(function (w) { w.place(); }); });
 
   /* ══════════════════════════════════════════════════════════════════
      STORM — Thập Vĩ's and the Susano's entrance: every time the owner
@@ -1877,13 +1937,37 @@
     } catch (e) {}
   }
 
-  function show(id) {
-    if (walker) { walker.destroy(); walker = null; }
+  // Who walks, as one string — the wanted set (walkKey) against the pets on
+  // screen (shownKey): rebuild only when they differ.
+  function walkKey(id) {
+    return [id || ''].concat(companions.filter(function (c) { return c.id !== id && ART[c.id]; })
+      .map(function (c) { return c.id + ':' + (+c.lv || 1); })).join(',');
+  }
+  function shownKey() {
+    if (!walker) return '';
+    return [walker.id].concat(walkers.filter(function (w) { return !w.lead; })
+      .map(function (w) { return w.id + ':' + w.look.lv; })).join(',');
+  }
+  // Puts the leader `id` + companions out walking. quiet: no entrance (the
+  // same pets coming back after a refresh).
+  function show(id, quiet) {
+    clearAll();
     if (!id || !ART[id]) return;
     if (lsGet(REST_KEY) === todayStr()) return;
-    walker = new Walker(id);
+    walker = new Walker(id, { lead: true, look: look, slot: 0 });
+    companions.forEach(function (c, i) {
+      if (c.id !== id && ART[c.id]) new Walker(c.id, { look: { acc: '', lv: +c.lv || 1 }, slot: i + 1 });
+    });
+    if (quiet) return;
     if (STORM_PETS[id]) storm(id);
     else entrance(id);
+  }
+  // After GET /shop/pet: redraw only when who walks (or a level) changed.
+  function reshow() {
+    if (lsGet(REST_KEY) === todayStr()) return;
+    if (walkKey(cachedId) === shownKey()) { if (walker) walker.syncGift(); return; }
+    var sameLead = walker && walker.id === cachedId;
+    show(cachedId, sameLead);
   }
 
   function esc(t) {
@@ -1892,7 +1976,7 @@
     });
   }
   var cachedId = '';
-  function saveCache() { lsSet(CACHE_KEY, { id: cachedId, u: uid(), t: Date.now(), gift: giftState, day: todayStr(), acc: look.acc, lv: look.lv, treats: treats }); }
+  function saveCache() { lsSet(CACHE_KEY, { id: cachedId, u: uid(), t: Date.now(), gift: giftState, day: todayStr(), acc: look.acc, lv: look.lv, treats: treats, walk: companions }); }
 
   // Fresh enough to skip GET /api/shop/pet? The gift status is per day, and
   // a "not studied yet" pet rechecks after STUDY_CACHE_MS.
@@ -1910,12 +1994,19 @@
         if (!d || !d.success) return;
         cachedId = d.activePet || '';
         giftState = d.gift || 'none';
-        var lvChanged = walker && walker.id === cachedId && (+d.lv || 1) !== look.lv;
+        var lvChanged = walker && walker.id === cachedId && (+d.lv || 1) !== walker.look.lv;
         look = { acc: d.acc || '', lv: +d.lv || 1 };
+        if (walker && walker.id === cachedId) walker.look = look;
+        companions = (Array.isArray(d.walk) ? d.walk : []).filter(function (c) { return c && c.id && ART[c.id] && c.id !== cachedId; }).slice(0, 2);
         treats = Math.max(0, +d.treats || 0);
         treatsAt = Date.now();
         saveCache();
         if (lvChanged && !walker.eating) walker.relook(look.lv);
+        // A companion that levelled up elsewhere (fed in the Kho đồ): new look in place.
+        walkers.forEach(function (w) {
+          var c = !w.lead && companions.filter(function (x) { return x.id === w.id; })[0];
+          if (c && (+c.lv || 1) !== w.look.lv && !w.eating) w.relook(+c.lv || 1);
+        });
         then(cachedId);
       })
       .catch(function () {});
@@ -1927,13 +2018,14 @@
       var u = window.AuthService.getUser && window.AuthService.getUser();
       if (u && u.role && u.role !== 'student' && u.role !== 'teacher') return;
       // The React app changes page without a reload: a visit that starts on
-      // /app/dictation still needs the pet later (examActive() hides it there).
+      // an exam page still needs the pets later (examActive() hides them there).
       var inApp = /^\/app(\/|$)/.test(location.pathname);
-      if (EXAM_PAGES.test(location.pathname.split('/').pop()) || (!inApp && NO_PET_PATHS.test(location.pathname))) return;
+      if (!inApp && EXAM_PAGES.test(location.pathname.split('/').pop())) return;
       var cached = lsGet(CACHE_KEY);
       if (cacheFresh(cached)) {
         cachedId = cached.id; giftState = cached.gift; look = { acc: cached.acc || '', lv: +cached.lv || 1 };
         treats = Math.max(0, +cached.treats || 0);
+        companions = Array.isArray(cached.walk) ? cached.walk : [];
         show(cached.id);
         return;
       }
@@ -1957,19 +2049,26 @@
       return out;
     })(),
     // Called by the shop page right after the student picks/puts away a pet.
+    // The pets walking with it come from the server right after.
     setActive: function (id) {
       cachedId = id || '';
       try { localStorage.removeItem(REST_KEY); } catch (e) {}
-      show(id);
+      show(id, !!(walker && walker.id === id));
       // The 🎁 status comes with the pet — refresh it for the new one.
-      try { fetchPet(function () { if (walker) walker.syncGift(); }); } catch (e) {}
+      try { fetchPet(reshow); } catch (e) {}
+    },
+    // Kho đồ took a pet out for a walk / sent one home (PUT /shop/pet/walk):
+    // re-read who walks and redraw — no entrance unless the leader changed.
+    refresh: function () {
+      try { localStorage.removeItem(REST_KEY); } catch (e) {}
+      try { fetchPet(reshow); } catch (e) {}
     },
     // Kho đồ / shop changed the 🎀 phụ kiện or fed the pet up a level:
     // redraw the walker in place (no new entrance).
     setLook: function (o) {
       look = { acc: (o && o.acc) || '', lv: (o && +o.lv) || 1 };
       saveCache();
-      if (walker && walker.flip && !walker.eating) { walker.flip.innerHTML = svg(walker.id, '', look); walker.resize(); }
+      if (walker && walker.flip && !walker.eating) { walker.look = look; walker.flip.innerHTML = svg(walker.id, '', look); walker.resize(); }
     },
     // The shop / Kho đồ knows how many 🍪 Bánh Thưởng the student has now
     // (bought or fed one there) — keeps the walker's "Thả bánh" in step.

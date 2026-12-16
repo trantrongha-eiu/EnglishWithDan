@@ -51,6 +51,48 @@ describe('/api/shop', () => {
     expect(res.body.code).toBe('not_owned');
   });
 
+  test('pets: up to 3 walk at once — leader + 2 companions', async () => {
+    const s = await createStudent({ extra: { pets: ['meo', 'shiba', 'cut', 'cao'], activePet: 'meo', petXp: { cut: 999 } } });
+    const walk = (petId, on = true) => request(app).put('/api/shop/pet/walk').set(auth(s)).send({ petId, on });
+    expect((await walk('shiba')).body).toMatchObject({ success: true, activePet: 'meo', walkPets: ['shiba'] });
+    expect((await walk('cut')).body).toMatchObject({ activePet: 'meo', walkPets: ['shiba', 'cut'] });
+    const full = await walk('cao');
+    expect(full.status).toBe(400);
+    expect(full.body.code).toBe('walk_full');
+    expect((await walk('rong')).body.code).toBe('not_owned');
+    expect((await walk('nope')).body.code).toBe('not_found');
+    // GET /shop/pet lists the companions with their own level
+    let res = await request(app).get('/api/shop/pet').set(auth(s));
+    expect(res.body.activePet).toBe('meo');
+    expect(res.body.walk.map(w => w.id)).toEqual(['shiba', 'cut']);
+    expect(res.body.walk[1].lv).toBeGreaterThan(1);
+    expect((await request(app).get('/api/shop').set(auth(s))).body).toMatchObject({ walkPets: ['shiba', 'cut'], maxWalkers: 3 });
+    // A companion takes the lead; the old leader keeps walking behind it
+    expect((await request(app).put('/api/shop/pet').set(auth(s)).send({ petId: 'cut' })).body)
+      .toMatchObject({ activePet: 'cut', walkPets: ['meo', 'shiba'] });
+    // Picking a 4th as leader sends the last one home
+    expect((await request(app).put('/api/shop/pet').set(auth(s)).send({ petId: 'cao' })).body)
+      .toMatchObject({ activePet: 'cao', walkPets: ['cut', 'meo'] });
+    // The leader goes home → the first companion leads
+    expect((await walk('cao', false)).body).toMatchObject({ activePet: 'cut', walkPets: ['meo'] });
+    expect((await walk('meo', false)).body).toMatchObject({ activePet: 'cut', walkPets: [] });
+    // With none out, the next one leads
+    await walk('cut', false);
+    expect((await walk('shiba')).body).toMatchObject({ activePet: 'shiba', walkPets: [] });
+  });
+
+  test('pets: a 🍪 can go to a companion; selling the leader promotes a companion', async () => {
+    const s = await createStudent({ extra: { pets: ['meo', 'shiba', 'cut'], activePet: 'meo', walkPets: ['shiba', 'cut'], shopItems: { petTreat: 2 } } });
+    let res = await request(app).post('/api/shop/use').set(auth(s)).send({ key: 'petTreat', petId: 'shiba' });
+    expect(res.body).toMatchObject({ success: true, petId: 'shiba', owned: 1 });
+    expect((await request(app).post('/api/shop/use').set(auth(s)).send({ key: 'petTreat', petId: 'rong' })).body.code).toBe('no_pet');
+    expect((await User.findById(s._id).lean()).shopItems.petTreat).toBe(1);
+    res = await request(app).post('/api/shop/sell').set(auth(s)).send({ kind: 'pet', key: 'meo' });
+    expect(res.body).toMatchObject({ success: true, activePet: 'shiba', walkPets: ['cut'] });
+    res = await request(app).post('/api/shop/sell').set(auth(s)).send({ kind: 'pet', key: 'cut' });
+    expect(res.body).toMatchObject({ activePet: 'shiba', walkPets: [] });
+  });
+
   test('kho đồ: selling refunds half the price (rounded down)', async () => {
     const s = await createStudent({ extra: { flameWallet: 0, flameWalletGranted: true, shopItems: { cloak: 1, hopeHammer: 1 }, pets: ['vi2', 'meo'], activePet: 'vi2' } });
     let res = await request(app).post('/api/shop/sell').set(auth(s)).send({ kind: 'item', key: 'cloak' });

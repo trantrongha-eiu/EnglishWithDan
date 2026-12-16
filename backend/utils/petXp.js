@@ -39,15 +39,17 @@ async function notifyLevelUp(userId, petId, level) {
   }
 }
 
-// Adds XP to `petId` if it is still the user's walking pet. `base` is
-// already in XP units except for the pet's xpBoost (Capybara), applied
-// here when `boost` is true. Returns { gain, xp, level, leveledUp } or null.
-async function creditPetXp(User, userId, petId, base, { boost = true } = {}) {
+// Adds XP to `petId` if it is still the user's walking pet (the leader;
+// `companion: true` also accepts one of its walkPets — the 🍪 Bánh Thưởng).
+// `base` is already in XP units except for the pet's xpBoost (Capybara),
+// applied here when `boost` is true. Returns { gain, xp, level, leveledUp } or null.
+async function creditPetXp(User, userId, petId, base, { boost = true, companion = false } = {}) {
   const power = petPower(petId);
   if (!power || !(base > 0)) return null;
   const gain = Math.max(1, Math.round(base * (boost && power.xpBoost ? power.xpBoost : 1)));
+  const walking = companion ? { $or: [{ activePet: petId }, { walkPets: petId }] } : { activePet: petId };
   const u = await User.findOneAndUpdate(
-    { _id: userId, activePet: petId, pets: petId },
+    { _id: userId, pets: petId, ...walking },
     { $inc: { [`petXp.${petId}`]: gain } },
     { returnDocument: 'after' }
   ).select('petXp').lean();

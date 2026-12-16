@@ -57,3 +57,66 @@ test('the walking pet carries a 🎁 when ready and opens it on click', async ()
   expect(opened).toHaveBeenCalled();
   expect(JSON.parse(localStorage.getItem('ews-pet-v1'))).toMatchObject({ id: 'meo', u: 'u1', gift: 'claimed' });
 });
+
+test('up to 3 pets walk: the leader carries the 🎁, a companion gets its own 🍪', async () => {
+  const calls = mockFetch({
+    'GET /shop/pet': { success: true, activePet: 'meo', gift: 'ready', lv: 1, treats: 2, walk: [{ id: 'shiba', lv: 3 }, { id: 'cut', lv: 1 }, { id: 'cao', lv: 1 }] },
+    'POST /shop/use': { success: true, owned: 1, petId: 'shiba', xpGain: 10, lv: { level: 3, xp: 50, from: 40, next: 80 } },
+  });
+  load('js/shared/pets.js');
+  await flush(); await flush();
+  const pets = [...document.querySelectorAll('#ews-pet-layer .ews-pet')];
+  expect(pets.map(p => p.dataset.pet)).toEqual(['meo', 'shiba', 'cut']); // never more than 3
+  expect(document.querySelectorAll('#ews-pet-layer').length).toBe(1);
+  expect(pets[0].classList.contains('has-gift')).toBe(true);
+  expect(pets[1].classList.contains('has-gift')).toBe(false);
+
+  // A companion's click never opens the leader's gift — it offers the 🍪
+  pets[1].click();
+  expect(calls).not.toContain('POST /shop/pet-gift');
+  const bubbles = document.querySelectorAll('.ews-pet-bubble');
+  expect(bubbles).toHaveLength(3);
+  const feed = bubbles[1].querySelector('.ews-pet-feed');
+  expect(feed).not.toBeNull();
+  feed.click();
+  await flush(); await flush();
+  const use = global.fetch.mock.calls.find(([u, o]) => /\/shop\/use$/.test(u) && o.method === 'POST');
+  expect(JSON.parse(use[1].body)).toEqual({ key: 'petTreat', petId: 'shiba' });
+
+  // 💤 rests all of them
+  pets[2].click();
+  bubbles[2].querySelector('.ews-pet-rest').click();
+  expect(document.getElementById('ews-pet-layer')).toBeNull();
+});
+
+test('pets stay on practice screens and hide only in exam mode', async () => {
+  mockFetch({ 'GET /shop/pet': { success: true, activePet: 'meo', gift: 'none', walk: [{ id: 'shiba', lv: 1 }] } });
+  jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
+  window.history.pushState({}, '', '/app/reading');
+  let act = null;
+  window.EwdActivity = { get: () => act };
+  window.__ewsExamActive = () => true; // stale from the last test: ignored on R/L
+  load('js/shared/pets.js');
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  const layer = () => document.getElementById('ews-pet-layer');
+  expect(layer().style.display).toBe('');
+  act = { skill: 'reading', mode: 'practice' };
+  jest.advanceTimersByTime(700);
+  expect(layer().style.display).toBe('');
+  act = { skill: 'reading', mode: 'simulation' };
+  jest.advanceTimersByTime(700);
+  expect(layer().style.display).toBe('none');
+  // Elsewhere the page's own flag decides (Writing/Speaking test screens)
+  window.history.pushState({}, '', '/app/dictation');
+  jest.advanceTimersByTime(700);
+  expect(layer().style.display).toBe('none');
+  window.__ewsExamActive = () => false;
+  jest.advanceTimersByTime(700);
+  expect(layer().style.display).toBe('');
+  window.history.pushState({}, '', '/app/mindset-exam');
+  jest.advanceTimersByTime(700);
+  expect(layer().style.display).toBe('none');
+  jest.useRealTimers();
+  delete window.EwdActivity; delete window.__ewsExamActive;
+  window.history.pushState({}, '', '/');
+});

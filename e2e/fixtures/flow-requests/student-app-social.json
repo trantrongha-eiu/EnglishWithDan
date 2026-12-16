@@ -25,7 +25,7 @@
     "POST /shop/use {\"key\":\"towel\"}",
     "POST /shop/sell {\"kind\":\"item\",\"key\":\"cake\"}",
     "POST /user/streak/use-hammer ",
-    "PUT /shop/pet {\"petId\":\"\"}",
+    "PUT /shop/pet/walk {\"petId\":\"meo\",\"on\":false}",
     "POST /shop/gift {\"kind\":\"item\",\"key\":\"cake\",\"toId\":\"u9\",\"qty\":2}"
   ],
   "shadowing": [

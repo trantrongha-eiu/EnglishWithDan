@@ -76,31 +76,42 @@ function DanielCard({ hammer, items, act }) {
   );
 }
 
-function PetCard({ pet: p, activePet, acc, pets, act }) {
+// Up to `max` linh thú walk at once: activePet leads (its skill, the daily
+// 🎁, study XP, the 🎀), walkPets walk with it (PUT /shop/pet/walk).
+function PetCard({ pet: p, activePet, walkPets, max, acc, pets, act }) {
   const active = activePet === p.id;
-  // "💤 Cho nghỉ hôm nay" hides it on this browser until midnight
-  const resting = active && pets?.isResting?.();
+  const along = !active && (walkPets || []).includes(p.id);
+  const walking = active || along;
+  const full = !walking && 1 + (walkPets || []).length >= max && !!activePet;
+  // "💤 Cho nghỉ hôm nay" hides them on this browser until midnight
+  const resting = walking && pets?.isResting?.();
   return (
-    <div className={`inv-card inv-pet${active ? ' is-active' : ''}`}>
+    <div className={`inv-card inv-pet${active ? ' is-active' : ''}${along ? ' is-along' : ''}`}>
       <PetArt pets={pets} id={p.id} look={{ acc: active ? acc : '', lv: p.lv?.level }} />
       <div className="inv-info">
         <b>{p.name} <LevelChip lv={p.lv} /></b>
         {resting && <span className="inv-resting">💤 Đang nghỉ hôm nay</span>}
-        {!resting && active && <span className="inv-walking">✓ Đang đi dạo</span>}
-        {!resting && !active && p.tails > 0 && <span className="inv-qty">{p.tails} đuôi</span>}
+        {!resting && active && <span className="inv-walking">👑 Dẫn đầu đi dạo</span>}
+        {!resting && along && <span className="inv-walking">✓ Đang đi dạo cùng</span>}
+        {!resting && !walking && p.tails > 0 && <span className="inv-qty">{p.tails} đuôi</span>}
       </div>
       <div className="cos-pet-lv"><XpBar lv={p.lv} /></div>
       {p.skill && (
         <div className="inv-skill">
           <b>{p.skill.icon} {p.skill.name}</b> {p.skill.text}
-          {!active && <> <em>Chỉ dùng khi bé đi dạo.</em></>}
+          {!active && <> <em>Chỉ dùng khi bé dẫn đầu.</em></>}
         </div>
       )}
       <div className="inv-actions">
         {resting && <button type="button" className="btn btn-primary btn-sm" data-inv-wake onClick={act.wake}>Gọi dậy</button>}
-        {active
-          ? <button type="button" className="btn btn-ghost btn-sm" data-inv-pet="" onClick={() => act.setPet('')}>Cất về</button>
-          : <button type="button" className="btn btn-primary btn-sm" data-inv-pet={p.id} onClick={() => act.setPet(p.id)}>Dắt đi dạo</button>}
+        {walking && <button type="button" className="btn btn-ghost btn-sm" data-inv-walk-off={p.id} onClick={() => act.walk(p, false)}>Cất về</button>}
+        {along && <button type="button" className="btn btn-ghost btn-sm" data-inv-pet={p.id} onClick={() => act.setPet(p.id)}>👑 Cho dẫn đầu</button>}
+        {!walking && (
+          <button type="button" className="btn btn-primary btn-sm" data-inv-walk={p.id} disabled={full}
+            title={full ? `Đã có ${max} bé đi dạo — cất bớt một bé trước nhé` : undefined} onClick={() => act.walk(p, true)}>
+            {full ? `Đã đủ ${max} bé` : 'Dắt đi dạo'}
+          </button>
+        )}
         <button type="button" className="btn btn-ghost btn-sm" data-inv-gift-pet={p.id} onClick={() => act.gift('pet', p)}>🎁 Tặng</button>
         <button type="button" className="btn btn-ghost btn-sm" data-inv-sell-pet={p.id} onClick={() => act.sellPet(p)}>Bán · 🔥 {p.sellPrice}</button>
       </div>
@@ -316,14 +327,23 @@ export default function InventoryTab({ active, canPlay }) {
         window.Pets?.setActive?.(d.activePet);
         window.Pets?.setLook?.({ acc: data.equipped?.petAcc, lv: p?.lv?.level });
       }
-      after(d, id ? `🐾 ${p?.name} ra ngoài đi dạo rồi!` : 'Linh thú đã về nghỉ.');
+      after(d, id ? `👑 ${p?.name} dẫn đầu đoàn đi dạo!` : 'Linh thú đã về nghỉ.');
     });
   }
 
-  // Local only: the server still has it as the active pet
+  // One more pet out walking (≤ maxWalkers) / one home
+  function walk(p, on) {
+    if (busy.current) return;
+    run('PUT', '/shop/pet/walk', { petId: p.id, on }, (d) => {
+      if (d?.success) window.Pets?.refresh?.();
+      after(d, on ? `🐾 ${p.name} ra ngoài đi dạo rồi!` : `${p.name} đã về nghỉ.`);
+    });
+  }
+
+  // Local only: the server still has them out walking
   function wake() {
     if (busy.current) return;
-    window.Pets?.setActive?.(data.activePet);
+    window.Pets?.refresh?.();
     siteToast('🐾 Linh thú dậy rồi, đi dạo tiếp nè!', 'success');
     repaint((n) => n + 1);
   }
@@ -332,7 +352,7 @@ export default function InventoryTab({ active, canPlay }) {
     if (!busy.current) setGifting({ kind, entry });
   }
 
-  const act = { useItem: applyItem, sellItem, sellPet, useDaniel: applyDaniel, setPet, wake, gift: openGift };
+  const act = { useItem: applyItem, sellItem, sellPet, useDaniel: applyDaniel, setPet, walk, wake, gift: openGift };
 
   function sendGift(to, qty) {
     const { kind, entry } = gifting;
@@ -365,7 +385,7 @@ export default function InventoryTab({ active, canPlay }) {
           </div>
           <a className="btn btn-primary btn-sm" href="/app/shop"><i className="fas fa-store" /> Cửa hàng</a>
         </div>
-        <p className="inv-note">Ví lửa dùng để mua sắm; lửa chuỗi là thứ hạng trên BXH. Bán lại được một nửa giá mua (làm tròn xuống). Bấm 🎁 Tặng để gửi vật phẩm / linh thú cho bạn bè. Kỹ năng linh thú chỉ có tác dụng với bé đang đi dạo.</p>
+        <p className="inv-note">Ví lửa dùng để mua sắm; lửa chuỗi là thứ hạng trên BXH. Bán lại được một nửa giá mua (làm tròn xuống). Bấm 🎁 Tặng để gửi vật phẩm / linh thú cho bạn bè. Dắt tối đa {data.maxWalkers || 3} linh thú đi dạo cùng lúc; kỹ năng, quà 🎁 mỗi ngày và XP từ việc học thuộc về bé 👑 dẫn đầu.</p>
         <h4 className="inv-h">⚔️ Vật phẩm</h4>
         <div className="inv-grid">
           <DanielCard hammer={data.danielHammer} items={data.items} act={act} />
@@ -375,7 +395,7 @@ export default function InventoryTab({ active, canPlay }) {
           ? (
             <>
               <h4 className="inv-h">🐾 Linh thú</h4>
-              <div className="inv-grid">{owned.map((p) => <PetCard key={p.id} pet={p} activePet={data.activePet} acc={data.equipped?.petAcc} pets={pets} act={act} />)}</div>
+              <div className="inv-grid">{owned.map((p) => <PetCard key={p.id} pet={p} activePet={data.activePet} walkPets={data.walkPets} max={data.maxWalkers || 3} acc={data.equipped?.petAcc} pets={pets} act={act} />)}</div>
             </>
           )
           : <div className="inv-empty">🐾 Chưa có linh thú — ghé <a href="/app/shop">Cửa hàng lửa</a> rước một bé về nhé!</div>}

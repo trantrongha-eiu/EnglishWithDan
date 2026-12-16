@@ -9,6 +9,7 @@
   padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
 }
 .inv-card.is-active { border-color: #fb923c; box-shadow: 0 0 0 3px rgba(251, 146, 60, .15); }
+.inv-card.is-along { border-color: #fdba74; }
 .inv-emoji {
   grid-row: span 1; width: 46px; height: 46px; border-radius: 12px; font-size: 26px;
   display: inline-flex; align-items: center; justify-content: center; background: var(--surface2, #f3f4f6);
