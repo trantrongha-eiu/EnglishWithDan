@@ -1071,6 +1071,10 @@ const VARIANTS = [
     s.stats = { streak: 0 };
     s.badges = { success: true, badges: [], earnedCount: 0, totalCount: 0 };
   }],
+  // 2026-12-16: a running Premium (20 days left) can renew / buy a longer package any time
+  ['profile', 'Premium with time left can renew', async (p) => {
+    await p.locator('#planUpgradeBtn:has-text("Gia hạn / nâng cấp gói Premium")').waitFor();
+  }, () => {}],
   ['profile', 'Premium ending in 3 days', async (p) => {
     await p.locator('#planUpgradeBtn').waitFor();
   }, (s) => { s.profile.planExpiresAt = new Date(NOW + 2.5 * 86400000).toISOString(); }],

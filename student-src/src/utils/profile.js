@@ -125,6 +125,11 @@ export function planInfo(u, now = new Date()) {
       label: `Gia hạn ngay — còn ${daysLeft} ngày`,
       background: daysLeft <= 3 ? 'linear-gradient(135deg,#dc2626,#ef4444)' : 'linear-gradient(135deg,#d97706,#f59e0b)',
     };
+  } else {
+    // 2026-12-16: a running Premium can always buy more time or a longer
+    // package — the popup opens as "Gia hạn Premium" and the admin's approval
+    // adds the months on top of the current expiry (computePlanExpiry).
+    info.upgrade = { label: 'Gia hạn / nâng cấp gói Premium' };
   }
   return info;
 }
