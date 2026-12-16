@@ -52,7 +52,8 @@ describe('Cần nhắc hôm nay', () => {
     await waitFor(() => expect(toast).toHaveBeenCalledWith('Đã gửi nhắc cho 2 học sinh'));
     const send = apiFetch.mock.calls.find(([p]) => p.includes('/send'));
     expect(JSON.parse(send[1].body)).toEqual({ studentIds: ['s1', 's2'], note: 'Tối nay kiểm tra' });
-    expect(apiFetch.mock.calls.filter(([p]) => p.startsWith('/admin/remind-today') && !p.includes('/send')).length).toBeGreaterThanOrEqual(2);
+    // reload() runs right after the toast: wait for it
+    await waitFor(() => expect(apiFetch.mock.calls.filter(([p]) => p.startsWith('/admin/remind-today') && !p.includes('/send')).length).toBeGreaterThanOrEqual(2));
   });
 
   it('nobody to nudge: a happy empty state', async () => {
