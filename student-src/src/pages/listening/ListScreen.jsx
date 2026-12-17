@@ -418,7 +418,7 @@ function PendingBanner({ pending }) {
       : `<span>🟡 Bạn có ${count} bài đang chờ Review — review khi rảnh để tránh lặp lại lỗi cũ.</span>`)
       + '<span style="display:flex;gap:8px;align-items:center">'
       + '<button class="btn-primary" style="padding:8px 16px" data-act="oldest">Review bài cũ nhất</button>'
-      + (blocked ? '<button style="padding:8px 12px;background:none;border:1px solid currentColor;border-radius:8px;color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit" data-act="bypass">Nhập mã bỏ qua</button>' : '')
+      + (blocked ? '<button style="padding:8px 12px;background:none;border:1px solid currentColor;border-radius:8px;color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit" data-act="bypass">Nhập mã mở khoá</button>' : '')
       + '</span>'
       + (window.ReviewPendingList ? window.ReviewPendingList.html(items) : '');
     el.querySelector('[data-act="oldest"]').addEventListener('click', () => E.goToPendingReview(first));

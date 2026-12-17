@@ -151,7 +151,7 @@
             '<button class="rd-popup-btn" id="rd-popup-go-btn">Review ngay</button>') +
         '<button class="rd-popup-dismiss" id="rd-popup-dismiss-btn">Để sau</button>' +
         '<div class="rd-popup-count">Bài đang chờ Review: ' + count + '</div>' +
-        '<button class="rd-code-toggle" id="rd-code-toggle">Có mã bỏ qua từ giáo viên?</button>' +
+        '<button class="rd-code-toggle" id="rd-code-toggle">Có mã mở khoá từ giáo viên?</button>' +
         '<div class="rd-code-wrap" id="rd-code-wrap">' +
           '<div class="rd-code-row">' +
             '<input class="rd-code-input" id="rd-code-input" maxlength="16" placeholder="NHẬP MÃ" autocomplete="off" spellcheck="false">' +
@@ -223,7 +223,7 @@
   }
 
   // Standalone "enter a bypass code" modal — for the persistent banner's
-  // "Nhập mã bỏ qua" link, which needs to work even after the once-per-load
+  // "Nhập mã mở khoá" link, which needs to work even after the once-per-load
   // popup has already been shown/dismissed.
   function showReviewBypassPrompt() {
     _injectStyles();
@@ -236,7 +236,7 @@
     backdrop.innerHTML =
       '<div class="rd-popup-box">' +
         '<div class="rd-popup-emoji">🎫</div>' +
-        '<div class="rd-popup-title">Nhập mã bỏ qua Review</div>' +
+        '<div class="rd-popup-title">Nhập mã mở khoá</div>' +
         '<div class="rd-popup-text">Mã do giáo viên cấp. Áp dụng xong, mọi bài đang chờ Review sẽ được bỏ qua.</div>' +
         '<div class="rd-code-wrap open" id="rd-code-wrap">' +
           '<div class="rd-code-row">' +
@@ -281,7 +281,7 @@
  *
  * Loaded on every Writing-related page (writing.html, task1-practice.html,
  * task2-practice.html, writing-practice.html, task2-template.html). The
- * "Nhập mã bỏ qua" button reuses window.showReviewBypassPrompt from
+ * "Nhập mã mở khoá" button reuses window.showReviewBypassPrompt from
  * shared/review-required-popup.js (its /review/bypass redeem clears the
  * rewrite backlog too — see backend reviewService.redeemBypassCode).
  */
@@ -334,7 +334,7 @@
         : '🟡 Bạn có <b>' + count + '</b> bài Writing đã chấm chưa viết lại — viết lại dựa trên feedback để tiến bộ.') + '</span>'
       + '<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
       +   '<button type="button" class="wrr-go" style="padding:8px 16px;border:none;border-radius:8px;background:var(--brand,#e53935);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">Viết lại ngay</button>'
-      +   (blocked ? '<button type="button" class="wrr-code" style="padding:8px 12px;background:none;border:1px solid currentColor;border-radius:8px;color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit">Nhập mã bỏ qua</button>' : '')
+      +   (blocked ? '<button type="button" class="wrr-code" style="padding:8px 12px;background:none;border:1px solid currentColor;border-radius:8px;color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit">Nhập mã mở khoá</button>' : '')
       + '</span>';
     el.querySelector('.wrr-go').onclick = function () { _goRewrite(firstId); };
     var codeBtn = el.querySelector('.wrr-code');
@@ -367,7 +367,7 @@
       +   '<div style="font-size:13.5px;color:var(--text2,#374151);line-height:1.6;margin-bottom:20px">Viết lại ít nhất 1 bài dựa trên feedback trước khi làm bài Writing mới. Hãy đọc kĩ từng lỗi và ghi vào vở trước khi viết lại — chỉ chép lại thì bài sau vẫn sẽ sai y như cũ.</div>'
       +   '<button type="button" class="wrr-m-go" style="width:100%;padding:12px;border:none;border-radius:10px;background:var(--brand,#e53935);color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px;font-family:inherit">Viết lại ngay</button>'
       +   '<button type="button" class="wrr-m-later" style="background:none;border:none;color:var(--text3,#9ca3af);font-size:12.5px;cursor:pointer;padding:6px;font-family:inherit">Để sau</button>'
-      +   '<div><button type="button" class="wrr-m-code" style="background:none;border:none;color:var(--text3,#9ca3af);font-size:12px;cursor:pointer;padding:6px;text-decoration:underline;font-family:inherit">Có mã bỏ qua từ giáo viên?</button></div>'
+      +   '<div><button type="button" class="wrr-m-code" style="background:none;border:none;color:var(--text3,#9ca3af);font-size:12px;cursor:pointer;padding:6px;text-decoration:underline;font-family:inherit">Có mã mở khoá từ giáo viên?</button></div>'
       + '</div>';
     document.body.appendChild(back);
     back.querySelector('.wrr-m-later').onclick = function () { back.remove(); };
