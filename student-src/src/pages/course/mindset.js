@@ -491,7 +491,12 @@ export function mindsetOverride(level) {
         : LV.units + ' unit bám sát giáo trình Mindset for IELTS ' + LV.name + ' (Cambridge): bài giảng tiếng Việt, Reading/Listening trên giao diện thi thật, Writing & Speaking được AI chấm, từ vựng lưu vào sổ bạn chọn.',
       premiumBlurb: 'Trọn bộ ' + LV.units + ' unit Mindset ' + LV.name,
       heroFallback: 'Khoá học theo giáo trình Mindset for IELTS ' + LV.name + '.',
-      moduleClass: undefined,
+      // unit cards / module list: midterm + final test units look different
+      // from the book units (css/mindset-course.css "UI refresh")
+      moduleClass: function (m, mi) {
+        var exam = /(^|-)(MID|FIN)\b|midterm|final test/i.test(String(m.code || '') + ' ' + (m.titleEn || ''));
+        return 'acc' + ((mi % 5) + 1) + ' ms-u' + (exam ? ' ms-u-exam' : '');
+      },
       moduleProgress: true,
       // Writing-course look (this page loads writing-task2-course.css), not
       // the Speaking page's older compact one.

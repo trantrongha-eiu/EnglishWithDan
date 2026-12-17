@@ -121,3 +121,268 @@
 .ms-exam-parts li span:last-child{color:var(--text3);font-size:13px}
 .ms-exam-note{font-size:13.5px;color:var(--text2);line-height:1.55;margin:0 0 12px}
 .ms-exam-go{display:inline-flex;text-decoration:none}
+
+/* ══════════════════════════════════════════════════════════════════════
+   UI refresh (2026-12-17) — Mindset only. Every rule is scoped to
+   #app[data-course^="MINDSET"] so it wins over course-ui.css / the engine's
+   injected styles without touching the Writing / Speaking courses.
+   One calm card system (thin border, soft shadow, 16px radius), every
+   lesson block is a panel with its own header, the steps read as a
+   numbered timeline, and the exercise screen sits in clear frames.
+   ══════════════════════════════════════════════════════════════════════ */
+#app[data-course^="MINDSET"] {
+  --ms-acc: #2f9e5b; --ms-acc-d: #1f7a45; --ms-acc-s: #e9f7ef; --ms-acc-l: #c8ecd6;
+  --ms-line: #e4e8ee; --ms-line2: #eef1f5; --ms-bg: #f7f9fb; --ms-card: var(--surface, #fff);
+  --ms-ink: var(--text, #1f2937); --ms-ink2: var(--text2, #4b5563); --ms-ink3: var(--text3, #8a94a3);
+  --ms-sh: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .05);
+  --ms-sh-h: 0 2px 4px rgba(16, 24, 40, .05), 0 10px 26px rgba(16, 24, 40, .09);
+  --ms-r: 16px;
+  --ms-read: #0284c7; --ms-read-s: #e0f2fe; --ms-listen: #7c3aed; --ms-listen-s: #ede9fe;
+  --ms-theory: #4f46e5; --ms-theory-s: #eef2ff; --ms-goal: #0369a1; --ms-goal-s: #f0f9ff;
+}
+[data-theme="dark"] #app[data-course^="MINDSET"] {
+  --ms-acc-s: rgba(47, 158, 91, .14); --ms-acc-l: rgba(47, 158, 91, .35);
+  --ms-line: #2b3341; --ms-line2: #232a36; --ms-bg: #161b24;
+  --ms-sh: 0 1px 2px rgba(0, 0, 0, .3); --ms-sh-h: 0 6px 20px rgba(0, 0, 0, .4);
+  --ms-read-s: #0c2a3d; --ms-listen-s: #241a42; --ms-theory-s: #1e1b4b; --ms-goal-s: #0c2536;
+}
+
+/* ── sidebar (course outline) ─────────────────────────────────────── */
+#app[data-course^="MINDSET"] .ce-side { border: 1px solid var(--ms-line); box-shadow: var(--ms-sh); border-radius: 18px; }
+#app[data-course^="MINDSET"] .ce-side-top { border-bottom: 1px solid var(--ms-line); background: linear-gradient(180deg, var(--ms-acc-s), transparent); }
+#app[data-course^="MINDSET"] .ce-side-title { color: var(--ms-acc-d); }
+#app[data-course^="MINDSET"] .ce-side-list { padding: 4px 8px 96px; }
+#app[data-course^="MINDSET"] .ce-sm { border-top: 1px solid var(--ms-line2); padding-top: 4px; margin-top: 4px; }
+#app[data-course^="MINDSET"] .ce-sm:first-child { border-top: 0; margin-top: 0; }
+#app[data-course^="MINDSET"] .ce-sm-en { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 700; }
+#app[data-course^="MINDSET"] .ce-sm-t { font-size: 14px; }
+#app[data-course^="MINDSET"] .ce-sm.has-active > .ce-sm-h { background: var(--ms-acc-s); }
+#app[data-course^="MINDSET"] .ce-sl-t { font-weight: 600; }
+#app[data-course^="MINDSET"] .ce-sl.is-active { background: var(--ms-acc-s); }
+#app[data-course^="MINDSET"] .ce-sl.is-active::before { background: var(--ms-acc); }
+#app[data-course^="MINDSET"] .ce-ss { border-left-color: var(--ms-acc-l); }
+#app[data-course^="MINDSET"] .ce-st.is-cur { background: var(--ms-acc); color: #fff; }
+#app[data-course^="MINDSET"] .ce-st.is-cur .ce-st-ic { background: rgba(255, 255, 255, .25); color: #fff; }
+#app[data-course^="MINDSET"] .ce-mbar { border: 1px solid var(--ms-line); box-shadow: var(--ms-sh); }
+
+/* ── overview ─────────────────────────────────────────────────────── */
+#app[data-course^="MINDSET"] .cx-progress { border: 1px solid var(--ms-line); box-shadow: var(--ms-sh); border-radius: 18px; }
+#app[data-course^="MINDSET"] .cx-ring { border: 0; background: conic-gradient(var(--ms-acc) calc(var(--p) * 1%), var(--ms-line2) 0); }
+#app[data-course^="MINDSET"] .cx-ring b { border: 0; }
+#app[data-course^="MINDSET"] .ce-ov-units { margin-top: 10px; }
+#app[data-course^="MINDSET"] .ce-ov-units .cx-mod-tools { margin: 0 2px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--ms-line); }
+#app[data-course^="MINDSET"] .ce-units { gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+#app[data-course^="MINDSET"] .ce-unit { position: relative; gap: 8px; padding: 16px 16px 14px; border: 1px solid var(--ms-line); border-top: 4px solid var(--ms-acc);
+  border-radius: var(--ms-r); box-shadow: var(--ms-sh); background: var(--ms-card); }
+#app[data-course^="MINDSET"] .ce-unit:hover { transform: translateY(-2px); box-shadow: var(--ms-sh-h); border-color: var(--ms-acc-l); border-top-color: var(--ms-acc); }
+#app[data-course^="MINDSET"] .ce-unit .ce-unit-t { order: -1; font-size: 15.5px; }
+#app[data-course^="MINDSET"] .ce-unit-en { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--ms-ink3);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#app[data-course^="MINDSET"] .ce-unit-p .cx-mod-bar,
+#app[data-course^="MINDSET"] .cx-mod-bar { height: 6px; border: 0; background: var(--ms-line2); }
+#app[data-course^="MINDSET"] .cx-mod-bar > span { background: var(--ms-acc); border-radius: 99px; }
+#app[data-course^="MINDSET"] .ce-unit-go { color: var(--ms-acc-d); padding-top: 8px; border-top: 1px dashed var(--ms-line); }
+#app[data-course^="MINDSET"] .ce-unit.is-now { background: linear-gradient(180deg, #fffbea, var(--ms-card) 70%); border-color: #f5d76e; border-top-color: #f0b400; }
+#app[data-course^="MINDSET"] .ce-unit.is-now .ce-unit-go { color: #a16207; }
+#app[data-course^="MINDSET"] .ce-unit.is-done { border-top-color: #10b981; }
+#app[data-course^="MINDSET"] .ce-unit.ms-u-exam { border-top-color: #6366f1; background: linear-gradient(180deg, #f5f6ff, var(--ms-card) 70%); }
+#app[data-course^="MINDSET"] .ce-unit.ms-u-exam .ce-unit-go { color: #4f46e5; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .ce-unit.is-now { background: rgba(255, 210, 63, .07); border-color: #5b4a12; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .ce-unit.ms-u-exam { background: rgba(99, 102, 241, .08); }
+
+/* unit list (phones, or the outline collapsed): same cards as the unit grid */
+#app[data-course^="MINDSET"] .t1-module.cx-mod { border: 1px solid var(--ms-line); border-top: 4px solid var(--ms-acc); border-radius: var(--ms-r); box-shadow: var(--ms-sh); background: var(--ms-card); overflow: hidden; }
+#app[data-course^="MINDSET"] .t1-module.cx-mod.ms-u-exam { border-top-color: #6366f1; }
+#app[data-course^="MINDSET"] .t1-module .t1-module-hd { background: var(--ms-card) !important; border-bottom: 1px solid var(--ms-line); padding: 14px 16px; }
+#app[data-course^="MINDSET"] .t1-module:not([open]) .t1-module-hd { border-bottom: 0; }
+#app[data-course^="MINDSET"] .t1-module.ms-u-exam .t1-module-hd { background: #f5f6ff !important; }
+#app[data-course^="MINDSET"] .t1-module-hd h3 { font-size: 16px; margin: 2px 0 0; }
+#app[data-course^="MINDSET"] .t1-module-hd .en { order: 2; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; color: var(--ms-ink3); }
+#app[data-course^="MINDSET"] .cx-mod-hd-main { display: flex; flex-direction: column; }
+#app[data-course^="MINDSET"] .cx-mod-hd-main h3 { order: 1; }
+#app[data-course^="MINDSET"] .cx-mod-hd-main .cx-mod-prog { order: 3; }
+#app[data-course^="MINDSET"] .cx-mod-caret { border: 1px solid var(--ms-line); width: 30px; height: 30px; }
+#app[data-course^="MINDSET"] .t1-module .t1-lesson { border-top: 1px solid var(--ms-line2); }
+#app[data-course^="MINDSET"] .t1-module .t1-lesson:first-child { border-top: 0; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .t1-module.ms-u-exam .t1-module-hd { background: rgba(99, 102, 241, .08) !important; }
+
+/* ── lesson page: header + one panel per block ────────────────────── */
+#app[data-course^="MINDSET"] .ce-backrow { padding-top: 12px; }
+#app[data-course^="MINDSET"] .cx-lhead { border: 1px solid var(--ms-line); border-left: 6px solid var(--ms-acc); box-shadow: var(--ms-sh); border-radius: 18px; padding: 18px 20px; }
+#app[data-course^="MINDSET"] .cx-lhead-t { font-size: 22px; letter-spacing: -.01em; }
+#app[data-course^="MINDSET"] .cx-lhead-meta > span { background: var(--ms-bg); border: 1px solid var(--ms-line2); border-radius: 99px; padding: 3px 10px; }
+#app[data-course^="MINDSET"] .cx-lhead-meta i { color: var(--ms-acc); }
+#app[data-course^="MINDSET"] .cx-bar { height: 8px; border: 0; background: var(--ms-line2); }
+#app[data-course^="MINDSET"] .cx-bar > span { background: var(--ms-acc); }
+#app[data-course^="MINDSET"] .cx-lhead .cx-cta { background: var(--ms-acc); color: #fff; border: 0; box-shadow: 0 4px 12px rgba(47, 158, 91, .3); border-radius: 12px; }
+#app[data-course^="MINDSET"] .cx-lhead .cx-cta:hover { background: var(--ms-acc-d); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(47, 158, 91, .35); }
+
+/* panels: objectives / theory / grammar / steps / vocab */
+#app[data-course^="MINDSET"] .t1-objs,
+#app[data-course^="MINDSET"] .t1-theory,
+#app[data-course^="MINDSET"] .ms-gram,
+#app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-list,
+#app[data-course^="MINDSET"] .ms-vocab {
+  margin: 18px 20px 0; padding: 0 18px 16px; background: var(--ms-card); border: 1px solid var(--ms-line);
+  border-left: 1px solid var(--ms-line); border-radius: var(--ms-r); box-shadow: var(--ms-sh); }
+/* panel headers: icon + title on a tinted bar, divided from the body */
+#app[data-course^="MINDSET"] .t1-objs-t,
+#app[data-course^="MINDSET"] .t1-theory-t,
+#app[data-course^="MINDSET"] .ms-gram-t,
+#app[data-course^="MINDSET"] .ms-flow-h,
+#app[data-course^="MINDSET"] .ms-vocab h3 {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 -18px 14px; padding: 12px 18px;
+  border-bottom: 1px solid var(--ms-line); border-radius: var(--ms-r) var(--ms-r) 0 0;
+  font: 800 15px/1.35 var(--pf-head, inherit); letter-spacing: 0; text-transform: none; }
+#app[data-course^="MINDSET"] .t1-objs-t { background: var(--ms-goal-s); color: var(--ms-goal); }
+#app[data-course^="MINDSET"] .t1-theory-t { background: var(--ms-theory-s); color: var(--ms-theory); }
+#app[data-course^="MINDSET"] .ms-gram-t { background: #f5f3ff; color: #6d28d9; }
+#app[data-course^="MINDSET"] .ms-flow-h { background: var(--ms-acc-s); color: var(--ms-acc-d); }
+#app[data-course^="MINDSET"] .ms-flow-h i { color: var(--ms-acc); }
+#app[data-course^="MINDSET"] .ms-vocab h3 { background: #ecfdf5; color: #047857; font-size: 15px; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .ms-gram-t { background: #1e1638; color: #c4b5fd; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .ms-vocab h3 { background: #0f2a22; color: #6ee7b7; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .t1-objs-t { color: #7dd3fc; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .t1-theory-t { color: #a5b4fc; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .ms-flow-h { color: #86efac; }
+#app[data-course^="MINDSET"] .ms-flow-h span,
+#app[data-course^="MINDSET"] .t1-theory-src { font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--ms-ink3); }
+#app[data-course^="MINDSET"] .ms-flow-h span { margin-left: auto; background: var(--ms-card); border: 1px solid var(--ms-acc-l); color: var(--ms-acc-d); border-radius: 99px; padding: 2px 10px; }
+#app[data-course^="MINDSET"] .t1-objs ul { margin: 0; padding-left: 4px; list-style: none; font-size: 14px; line-height: 1.6; display: grid; gap: 6px; }
+#app[data-course^="MINDSET"] .t1-objs li { position: relative; padding-left: 24px; }
+#app[data-course^="MINDSET"] .t1-objs li::before { content: "\2713"; position: absolute; left: 0; top: 1px; width: 17px; height: 17px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 10px; font-weight: 900; background: var(--ms-goal-s); color: var(--ms-goal); }
+#app[data-course^="MINDSET"] .ms-gram { padding-bottom: 14px; }
+#app[data-course^="MINDSET"] .ms-vocab { background: var(--ms-card); border-left: 1px solid var(--ms-line); }
+#app[data-course^="MINDSET"] .ms-vocab ol { font-size: 13.5px; color: var(--ms-ink2); }
+#app[data-course^="MINDSET"] .ms-vocab-actions { padding: 10px 12px; background: var(--ms-bg); border: 1px solid var(--ms-line2); border-radius: 12px; }
+
+/* theory cards inside their panel */
+#app[data-course^="MINDSET"] .t1-th { border: 1px solid var(--ms-line); border-left: 4px solid var(--ms-theory); border-radius: 12px; box-shadow: none; margin-bottom: 10px; }
+#app[data-course^="MINDSET"] .t1-th:last-child { margin-bottom: 0; }
+#app[data-course^="MINDSET"] .t1-th > summary { padding: 12px 14px; font-size: 14.5px; }
+#app[data-course^="MINDSET"] .t1-th[open] > summary { border-bottom: 1px solid var(--ms-line2); background: var(--ms-bg); }
+#app[data-course^="MINDSET"] .t1-th-body { padding: 12px 16px 14px; font-size: 14px; line-height: 1.65; }
+
+/* steps = a numbered timeline */
+#app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; }
+#app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-list > .ms-flow-h { margin-bottom: 4px; }
+#app[data-course^="MINDSET"] .ms-step { position: relative; gap: 14px; align-items: stretch; }
+#app[data-course^="MINDSET"] .ms-step::before { content: ""; position: absolute; left: 15px; top: 0; bottom: -12px; width: 2px; background: var(--ms-line); z-index: 0; }
+#app[data-course^="MINDSET"] .ms-step:last-child::before { display: none; }
+#app[data-course^="MINDSET"] .ms-step-n { position: relative; z-index: 1; align-self: center; width: 32px; height: 32px; font-size: 13px; font-weight: 900;
+  background: var(--ms-card); border: 2px solid var(--ms-line); color: var(--ms-ink2); }
+#app[data-course^="MINDSET"] .ms-step:has(.is-done) .ms-step-n { background: var(--ms-acc); border-color: var(--ms-acc); color: #fff; }
+#app[data-course^="MINDSET"] .ms-step:has(.is-next) .ms-step-n { background: #ffd23f; border-color: #e0b400; color: #1d1a16; box-shadow: 0 0 0 4px rgba(255, 210, 63, .25); }
+#app[data-course^="MINDSET"] .ms-step-imgs { padding-left: 46px; }
+/* exercise + Reading/Listening cards: same frame, type colour on the left */
+#app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-card.cx-ex,
+#app[data-course^="MINDSET"] .ms-task {
+  margin: 0; min-height: 64px; padding: 12px 16px; background: var(--ms-card); border: 1px solid var(--ms-line); border-left: 4px solid var(--ms-acc);
+  border-radius: 14px; box-shadow: none; transition: transform .12s, box-shadow .12s, border-color .12s; }
+#app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-card.cx-ex:hover,
+#app[data-course^="MINDSET"] .ms-task:hover { transform: translateY(-1px); box-shadow: var(--ms-sh-h); border-color: var(--ms-acc-l); border-left-color: var(--ms-acc); }
+#app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-card.cx-ex.is-next { border-color: #f0c94a; border-left-color: #f0b400; background: linear-gradient(90deg, #fffbea, var(--ms-card) 60%); box-shadow: 0 0 0 3px rgba(255, 210, 63, .18); }
+#app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-card.cx-ex.is-done { border-left-color: #10b981; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-card.cx-ex.is-next { background: rgba(255, 210, 63, .06); border-color: #5b4a12; }
+#app[data-course^="MINDSET"] .ms-task { border-left-color: var(--ms-read); }
+#app[data-course^="MINDSET"] .ms-task:hover { border-left-color: var(--ms-read); }
+#app[data-course^="MINDSET"] .ms-task.ms-listening,
+#app[data-course^="MINDSET"] .ms-task.ms-listening:hover { border-left-color: var(--ms-listen); }
+#app[data-course^="MINDSET"] .ms-task.is-done { border-left-color: #10b981; }
+#app[data-course^="MINDSET"] .ms-task-ic { width: 40px; height: 40px; border-radius: 12px; }
+#app[data-course^="MINDSET"] .ms-task-k { font-size: 10.5px; letter-spacing: .05em; }
+#app[data-course^="MINDSET"] .ms-task-go { padding: 7px 12px; border-radius: 10px; background: var(--ms-read-s); }
+#app[data-course^="MINDSET"] .ms-listening .ms-task-go { background: var(--ms-listen-s); }
+#app[data-course^="MINDSET"] .cx-ex-body .nm { font-size: 14.5px; }
+/* a page of exercises on one text */
+#app[data-course^="MINDSET"] .ms-page { gap: 8px; padding: 10px; border: 1px solid #bae6fd; border-radius: 16px; background: linear-gradient(180deg, #f0f9ff, var(--ms-card)); }
+#app[data-course^="MINDSET"] .ms-page-h { padding: 2px 4px 4px; font-size: 12.5px; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .ms-page { border-color: #0c4a6e; background: rgba(14, 165, 233, .06); }
+/* book pictures */
+#app[data-course^="MINDSET"] .ms-imgs figure { border: 1px solid var(--ms-line); border-radius: 14px; box-shadow: var(--ms-sh); background: var(--ms-card); }
+#app[data-course^="MINDSET"] .ms-imgs img { max-height: 420px; object-fit: contain; background: #fff; }
+[data-theme="dark"] #app[data-course^="MINDSET"] .ms-vocab-book { background: var(--surface, #111827); border-color: var(--ms-line); color: var(--ms-ink); }
+#app[data-course^="MINDSET"] .ms-imgs figcaption { border-top: 1px solid var(--ms-line2); background: var(--ms-bg); font-weight: 600; padding: 7px 12px; }
+#app[data-course^="MINDSET"] .t1-ex-list > .ms-imgs,
+#app[data-course^="MINDSET"] .ms-step-imgs .ms-imgs { margin: 0; }
+#app[data-course^="MINDSET"] > .ce-shell .ce-main[data-view="lesson"] > .ms-imgs { margin: 18px 20px 0; }
+
+/* ── exercise screen ──────────────────────────────────────────────── */
+#app[data-course^="MINDSET"] .t1-topbar { padding: 12px 20px 8px; }
+#app[data-course^="MINDSET"] .cx-steps { margin: 4px 20px 0; gap: 4px; }
+#app[data-course^="MINDSET"] .cx-seg { height: 8px; border: 0; background: var(--ms-line); }
+#app[data-course^="MINDSET"] .cx-seg.done { background: var(--ms-acc); }
+#app[data-course^="MINDSET"] .cx-seg.cur { background: #f0b400; transform: none; box-shadow: 0 0 0 2px rgba(240, 180, 0, .25); }
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .t1-crumb { padding: 12px 20px 0 !important; font-size: 12.5px; }
+#app[data-course^="MINDSET"] .cx-task { margin: 8px 20px 0; padding: 16px 20px; border: 1px solid var(--ms-line); border-left: 6px solid var(--ms-acc);
+  border-radius: 16px; box-shadow: var(--ms-sh); background: var(--ms-card); }
+#app[data-course^="MINDSET"] .cx-task-t { font-size: 18px; letter-spacing: -.005em; }
+#app[data-course^="MINDSET"] .cx-task .t1-instr { font-size: 14.5px; color: var(--ms-ink2); }
+/* "Bôi màu / Dịch" toolbar: aligned with the cards, set apart from the exercise */
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .ce-tools { display: flex; align-items: center; gap: 8px; margin: 10px 20px 0; padding: 8px 12px;
+  background: var(--ms-bg); border: 1px dashed var(--ms-line); border-radius: 12px; }
+#app[data-course^="MINDSET"] .ce-tool-hint { font-size: 12px; color: var(--ms-ink3); }
+/* the exercise body and the book picture / stimulus each in a frame */
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .t1-stim { margin: 14px 20px 0; border: 1px solid var(--ms-line); border-radius: 16px; background: var(--ms-bg); box-shadow: none; }
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .t1-card#t1-body,
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] #t1-body { margin: 14px 20px 0; border: 1px solid var(--ms-line); border-radius: 16px; box-shadow: var(--ms-sh); background: var(--ms-card); }
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .ce-pass-split #t1-body,
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .ce-pass-split .t1-stim { margin-left: 0; margin-right: 0; }
+#app[data-course^="MINDSET"] .ce-pass-split { margin: 14px 20px 0; gap: 18px; }
+#app[data-course^="MINDSET"] .ce-pass-left { border: 1px solid var(--ms-line); border-radius: 16px; box-shadow: var(--ms-sh); padding: 18px 20px; }
+#app[data-course^="MINDSET"] .ce-pass-left .t1-passage { font-size: 15px; line-height: 1.8; max-height: none; }
+/* the text panel is the frame — no second box inside it */
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .ce-pass-left .t1-stim { margin: 0; padding: 0; border: 0; background: none; }
+#app[data-course^="MINDSET"] .ce-pass-left .t1-stim > .cap { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--ms-line2); }
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .t1-stim > .cap { font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--ms-ink3); }
+/* a part of a one-text page: its own frame with a header line */
+#app[data-course^="MINDSET"] .ce-grp-ex .ce-grp-body { border: 0; box-shadow: none; background: none; padding: 0; margin: 10px 0 0; }
+#app[data-course^="MINDSET"] .ce-grp-h { padding-bottom: 10px; border-bottom: 1px solid var(--ms-line2); }
+#app[data-course^="MINDSET"] .ce-grp-ex { border: 1px solid var(--ms-line); border-radius: 16px; background: var(--ms-card); box-shadow: var(--ms-sh); padding: 14px 16px; margin-bottom: 14px; }
+/* sticky "Kiểm tra": a bar under the content, never over the last question */
+#app[data-course^="MINDSET"] .ce-grp-submit,
+#app[data-course^="MINDSET"] #t1-body:not(:has(.sc-panel)) > .t1-submit { bottom: calc(var(--ews-tabbar-h, 0px) + 14px); z-index: 7; margin-top: 18px; border-radius: 14px; box-shadow: 0 8px 22px rgba(2, 132, 199, .28); }
+#app[data-course^="MINDSET"] .ce-main[data-view="exercise"] #t1-body { padding-bottom: 16px; }
+#app[data-course^="MINDSET"] .t1-fb:not(.hidden) { margin: 14px 20px 0; border-radius: 16px; }
+
+/* ── phones / tablets ─────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  #app[data-course^="MINDSET"] .ms-task-ic { display: none; }
+}
+@media (max-width: 640px) {
+  /* the bottom-stuck answer bank sits above the phone tab bar */
+  #app[data-course^="MINDSET"] .ce-main .t1-match-pool { bottom: calc(var(--ews-tabbar-h, 0px) + 8px); }
+  #app[data-course^="MINDSET"] .t1-objs,
+  #app[data-course^="MINDSET"] .t1-theory,
+  #app[data-course^="MINDSET"] .ms-gram,
+  #app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-list,
+  #app[data-course^="MINDSET"] .ms-vocab { margin: 14px 12px 0; padding: 0 12px 14px; }
+  #app[data-course^="MINDSET"] .t1-objs-t,
+  #app[data-course^="MINDSET"] .t1-theory-t,
+  #app[data-course^="MINDSET"] .ms-gram-t,
+  #app[data-course^="MINDSET"] .ms-flow-h,
+  #app[data-course^="MINDSET"] .ms-vocab h3 { margin: 0 -12px 12px; padding: 11px 12px; font-size: 14px; }
+  #app[data-course^="MINDSET"] .ms-flow-h span { margin-left: 0; }
+  #app[data-course^="MINDSET"] .ms-step { gap: 8px; }
+  #app[data-course^="MINDSET"] .ms-step::before { left: 12px; }
+  #app[data-course^="MINDSET"] .ms-step-n { width: 26px; height: 26px; font-size: 11.5px; }
+  #app[data-course^="MINDSET"] .ms-step-imgs { padding-left: 34px; }
+  #app[data-course^="MINDSET"] .ce-main[data-view="lesson"] .t1-ex-card.cx-ex,
+  #app[data-course^="MINDSET"] .ms-task { padding: 11px 12px; }
+  #app[data-course^="MINDSET"] .cx-lhead { padding: 14px; border-left-width: 5px; }
+  #app[data-course^="MINDSET"] .cx-lhead-t { font-size: 19px; }
+  #app[data-course^="MINDSET"] .t1-topbar { padding: 10px 12px 6px; }
+  #app[data-course^="MINDSET"] .cx-steps { margin: 4px 12px 0; }
+  #app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .t1-crumb { padding: 10px 12px 0 !important; }
+  #app[data-course^="MINDSET"] .cx-task { margin: 8px 12px 0; padding: 13px 14px; border-left-width: 5px; }
+  #app[data-course^="MINDSET"] .cx-task-t { font-size: 16.5px; }
+  #app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .ce-tools { margin: 10px 12px 0; }
+  #app[data-course^="MINDSET"] .ce-main[data-view="exercise"] .t1-stim,
+  #app[data-course^="MINDSET"] .ce-main[data-view="exercise"] #t1-body,
+  #app[data-course^="MINDSET"] .ce-pass-split,
+  #app[data-course^="MINDSET"] .t1-fb:not(.hidden) { margin-left: 12px; margin-right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app[data-course^="MINDSET"] .ce-unit, #app[data-course^="MINDSET"] .ms-task, #app[data-course^="MINDSET"] .t1-ex-card.cx-ex { transition: none; }
+}
