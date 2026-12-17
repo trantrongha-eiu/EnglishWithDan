@@ -4,6 +4,8 @@ import { apiFetch } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useAuth } from '../contexts/AuthContext';
+import PrintTestPromptModal from '../components/PrintTestPromptModal';
+import { COURSE_TITLE } from '../data/printTestPrompt';
 
 // Admin CRUD for the WT1 course (WT1Module → WT1Lesson → WT1Exercise).
 // Content is authored in backend/scripts/data/writingTask1/*.json and
@@ -297,6 +299,7 @@ export default function WritingTask1Course() {
   const [lessonDoc, setLessonDoc] = useState(null);
   const [exercises, setExercises] = useState([]);
   const [editEx, setEditEx] = useState(null); // null=closed, 'new', or a full exercise doc
+  const [printPrompt, setPrintPrompt] = useState(false);
   const [open, setOpen] = useState({});
 
   // Course changed (tab click or sidebar link): drop the previous course's
@@ -304,7 +307,7 @@ export default function WritingTask1Course() {
   const [shownCourse, setShownCourse] = useState(course);
   if (shownCourse !== course) {
     setShownCourse(course);
-    setSelLesson(null); setLessonDoc(null); setExercises([]); setOpen({});
+    setSelLesson(null); setLessonDoc(null); setExercises([]); setOpen({}); setPrintPrompt(false);
   }
 
   function switchCourse(c) {
@@ -381,9 +384,12 @@ export default function WritingTask1Course() {
           onSaved={reload}
         />
       )}
+      {printPrompt && lessonDoc && (
+        <PrintTestPromptModal courseCode={course} lessonCode={lessonDoc.code} onClose={() => setPrintPrompt(false)} />
+      )}
 
       <div className="section-header">
-        <h2 className="section-title">{course === 'MINDSET-0' ? 'Mindset Foundation' : course === 'MINDSET-1' ? 'Mindset Level 1' : course === 'MINDSET-2' ? 'Mindset Level 2' : course === 'IELTS-SPEAKING' ? 'Khóa học Speaking' : course === 'IELTS-W-T2' ? 'Task 2 Writing' : 'Task 1 Writing'}</h2>
+        <h2 className="section-title">{COURSE_TITLE[course]}</h2>
       </div>
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
         <button className={`btn btn-sm ${course === 'IELTS-W-T1' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('IELTS-W-T1')}>Task 1 Writing</button>
@@ -429,7 +435,13 @@ export default function WritingTask1Course() {
               <LessonForm key={lessonDoc.code} lesson={lessonDoc} onSaved={reload} />
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <strong style={{ fontSize: 14 }}>Bài tập ({exercises.length})</strong>
-                <button className="btn btn-primary btn-sm" onClick={() => setEditEx('new')}>+ Thêm bài tập</button>
+                <div className="row-actions">
+                  <button className="btn btn-ghost btn-sm" onClick={() => setPrintPrompt(true)} disabled={!exercises.length}
+                    title="Copy prompt có sẵn đề của buổi này để AI ngoài (ChatGPT / Gemini / Claude) soạn đề tương tự in ra giấy">
+                    🖨️ Prompt soạn đề in
+                  </button>
+                  <button className="btn btn-primary btn-sm" onClick={() => setEditEx('new')}>+ Thêm bài tập</button>
+                </div>
               </div>
               <div className="table-wrap">
                 <table className="table">

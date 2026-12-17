@@ -91,6 +91,17 @@ describe('admin/wt1 — tree + reads', () => {
     const list = await request(app).get('/api/admin/wt1/exercises?lesson=T1-DBGL').set(bearer(t));
     expect(list.body.exercises).toHaveLength(1);
     expect(list.body.exercises[0].code).toBe('T1-DBG-E01');
+    expect(list.body.exercises[0].items).toBeUndefined();
+  });
+
+  test('?full=1 returns whole exercises of one lesson (Prompt soạn đề in)', async () => {
+    const t = await createTeacher();
+    const full = await request(app).get('/api/admin/wt1/exercises?lesson=T1-DBGL&full=1').set(bearer(t));
+    expect(full.body.exercises).toHaveLength(1);
+    expect(Array.isArray(full.body.exercises[0].items)).toBe(true);
+    // without a lesson the list stays slim — never dump the whole bank
+    const all = await request(app).get('/api/admin/wt1/exercises?full=1').set(bearer(t));
+    expect(all.body.exercises.every((e) => e.items === undefined)).toBe(true);
   });
 
   test('?course= scopes the tree — the admin course toggle (Task 1 vs Task 2 Writing)', async () => {

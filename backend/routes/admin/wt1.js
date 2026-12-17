@@ -160,8 +160,12 @@ router.delete('/wt1/lessons/:code', auth, adminOnly, async (req, res) => {
 router.get('/wt1/exercises', auth, teacherOnly, async (req, res) => {
   try {
     const q = req.query.lesson ? { lessonCode: req.query.lesson } : {};
-    const rows = await WT1Exercise.find(q).sort({ lessonCode: 1, order: 1 })
-      .select('code lessonCode order type title points published autoGrade needsAsset').lean();
+    // ?full=1 (one lesson only) = whole docs, for the "Prompt soạn đề in"
+    // copy box that needs passages, questions and keys of every exercise.
+    const full = req.query.full === '1' && !!req.query.lesson;
+    let find = WT1Exercise.find(q).sort({ lessonCode: 1, order: 1 });
+    if (!full) find = find.select('code lessonCode order type title points published autoGrade needsAsset');
+    const rows = await find.lean();
     res.json({ success: true, exercises: rows });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });

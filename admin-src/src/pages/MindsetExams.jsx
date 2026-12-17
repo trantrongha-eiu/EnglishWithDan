@@ -10,6 +10,7 @@ import Modal from '../components/ui/Modal';
 import Pagination from '../components/Pagination';
 import { ErrorState, EmptyState, Skeleton, TableBody } from '../components/ui/States';
 import ReviewGradeModal from './submissionReviews/ReviewGradeModal';
+import PrintTestPromptModal from '../components/PrintTestPromptModal';
 
 // 📝 Bài thi Mindset — admin side of the midterm / final tests students take
 // on /app/mindset-exam (backend services/courseExamAdminService.js,
@@ -282,6 +283,7 @@ export default function MindsetExams() {
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [printFor, setPrintFor] = useState(null); // exam whose "Prompt soạn đề in" box is open
   const [grade, setGrade] = useState(null);
   const [busy, setBusy] = useState('');
 
@@ -335,9 +337,12 @@ export default function MindsetExams() {
         actions={exam && (
           <>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPreview(exam.code)}>📄 Xem đề + đáp án</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPrintFor(exam)}
+              title="Copy prompt có sẵn đề này để AI ngoài (ChatGPT / Gemini / Claude) soạn đề tương tự in ra giấy">🖨️ Prompt soạn đề in</button>
             <a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/app/mindset-exam?lesson=${encodeURIComponent(exam.code)}`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>
           </>
         )} />
+      {printFor && <PrintTestPromptModal lessonCode={printFor.code} courseCode={printFor.courseCode} onClose={() => setPrintFor(null)} />}
 
       {listLoading && <Skeleton height={90} />}
       {listErr && <ErrorState error={listErr} onRetry={reloadList} />}
