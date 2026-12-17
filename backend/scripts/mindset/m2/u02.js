@@ -24,7 +24,7 @@ const mapQs = (n, qs) => qs.map(([text, ans, ex], i) => ({ questionNumber: n + i
 // Map labelling on listening.html: 'map' group = picture + drag-drop chips (the stored answer is the chip text).
 const mapGroup = (title, instruction, image, letters, qs) => ({
   groupType: 'map', groupTitle: title, instruction, imageUrl: image,
-  dragDropConfig: { text: '', words: letters.split('') }, questions: qs,
+  dragDropConfig: { text: '', words: Array.isArray(letters) ? letters : letters.split('') }, questions: qs,
 });
 
 const ROADS = ['bend', 'crossroads', 'flyover', 'junction', 'roundabout', 'traffic lights'];
@@ -185,7 +185,7 @@ module.exports = {
       ],
       links: [
         { ref: 'listening:M2-U02-L1', title: 'Directions 1–6 (Ex. 2)', note: 'Mỗi câu chỉ đường nói về loại đường nào?' },
-        { ref: 'listening:M2-U02-L2', title: 'Map: from South Hinton to North Hinton (Ex. 3)', note: 'Kéo chữ A–F vào ô 1–6 trên bản đồ.' },
+        { ref: 'listening:M2-U02-L2', title: 'Map: from South Hinton to North Hinton (Ex. 3)', note: 'Kéo tên loại đường vào ô 1–6 trên bản đồ.' },
         { ref: 'listening:M2-U02-L3', title: 'Descriptions of sports (Ex. 4)', note: 'Mô tả 1–5 là môn nào?' },
         { ref: 'listening:M2-U02-L4', title: 'Preparing the rooms (Ex. 5)', note: 'Điền môn thể thao vào bảng — một môn xuất hiện hai lần.' },
         { ref: 'listening:M2-U02-L5', title: 'Exam skills: the equipment (Ex. 6)', note: 'Điền bảng, ONE WORD ONLY.' },
@@ -254,13 +254,13 @@ module.exports = {
     {
       ref: 'M2-U02-L2', title: 'Mindset 2 · Unit 2 — Directions to North Hinton Sports Centre',
       description: 'The Director of Sports gives directions from one sports centre to another.', partNumber: 2, audioFile: 'Mindset_L2_12.mp3', transcript: T12,
-      questionGroups: [mapGroup('Questions 1–6', 'Listen to the Director of Sports giving directions from one sports centre to another. Write the letters in the correct position on the map: A roundabout, B junction, C traffic lights, D crossroads, E flyover, F bend. (Ex. 3)', 'media:m2u02-map.jpg', 'ABCDEF', mapQs(1, [
-        ['Box 1', 'C', lx('Ô 1 (góc West Road, gần North Hinton)', 'Cuối bài.', 'The turning for Hinton is just after that at the traffic lights… Turn right into West Road', 'C = traffic lights.')],
-        ['Box 2', 'F', lx('Ô 2', '', 'Then you go left round a bend and just after the bend you see a petrol station on the left', 'F = bend.')],
-        ['Box 3', 'A', lx('Ô 3 (trên Lily Road)', 'Đầu đường đi.', ['come out of our sports centre into Lily Road. Turn left and go about two hundred metres and you come to a roundabout', "so don't take that one. Go straight over that roundabout"], 'A = roundabout.')],
-        ['Box 4', 'D', lx('Ô 4', '', ['Go straight over that roundabout and you come to a crossroads', "The left turn here also takes you into the centre, so don't take that one either"], 'D = crossroads.')],
-        ['Box 5', 'E', lx('Ô 5 (qua đường cao tốc)', '', 'The road goes up onto a flyover over the motorway to Longchester', 'E = flyover.')],
-        ['Box 6', 'B', lx('Ô 6 (giao Bramley Road)', '', 'After the flyover, you come to the junction with Bramley Road. This is where you go left', 'B = junction.')],
+      questionGroups: [mapGroup('Questions 1–6', 'Listen to the Director of Sports giving directions from one sports centre to another. Drag each word into the correct position on the map: roundabout, junction, traffic lights, crossroads, flyover, bend. (Ex. 3)', 'media:m2u02-map.jpg', ['roundabout', 'junction', 'traffic lights', 'crossroads', 'flyover', 'bend'], mapQs(1, [
+        ['Box 1', 'traffic lights', lx('Ô 1 (góc West Road, gần North Hinton)', 'Cuối bài.', 'The turning for Hinton is just after that at the traffic lights… Turn right into West Road', 'Đáp án: traffic lights.')],
+        ['Box 2', 'bend', lx('Ô 2', '', 'Then you go left round a bend and just after the bend you see a petrol station on the left', 'Đáp án: bend.')],
+        ['Box 3', 'roundabout', lx('Ô 3 (trên Lily Road)', 'Đầu đường đi.', ['come out of our sports centre into Lily Road. Turn left and go about two hundred metres and you come to a roundabout', "so don't take that one. Go straight over that roundabout"], 'Đáp án: roundabout.')],
+        ['Box 4', 'crossroads', lx('Ô 4', '', ['Go straight over that roundabout and you come to a crossroads', "The left turn here also takes you into the centre, so don't take that one either"], 'Đáp án: crossroads.')],
+        ['Box 5', 'flyover', lx('Ô 5 (qua đường cao tốc)', '', 'The road goes up onto a flyover over the motorway to Longchester', 'Đáp án: flyover.')],
+        ['Box 6', 'junction', lx('Ô 6 (giao Bramley Road)', '', 'After the flyover, you come to the junction with Bramley Road. This is where you go left', 'Đáp án: junction.')],
       ]))],
     },
     {

@@ -255,17 +255,17 @@
     {
      "groupType": "map",
      "groupTitle": "Questions 1–6",
-     "instruction": "Listen to the Director of Sports giving directions from one sports centre to another. Write the letters in the correct position on the map: A roundabout, B junction, C traffic lights, D crossroads, E flyover, F bend. (Ex. 3)",
+     "instruction": "Listen to the Director of Sports giving directions from one sports centre to another. Drag each word into the correct position on the map: roundabout, junction, traffic lights, crossroads, flyover, bend. (Ex. 3)",
      "imageUrl": "media:m2u02-map.jpg",
      "dragDropConfig": {
       "text": "",
       "words": [
-       "A",
-       "B",
-       "C",
-       "D",
-       "E",
-       "F"
+       "roundabout",
+       "junction",
+       "traffic lights",
+       "crossroads",
+       "flyover",
+       "bend"
       ]
      },
      "questions": [
@@ -273,43 +273,43 @@
        "questionNumber": 1,
        "type": "map-labelling",
        "questionText": "Box 1",
-       "correctAnswer": "C",
-       "explanation": "Dịch: Ô 1 (góc West Road, gần North Hinton)\n\nVị trí: Cuối bài.\n\nTranscript: “The turning for Hinton is just after that at the traffic lights… Turn right into West Road”\n\nPhân tích: C = traffic lights."
+       "correctAnswer": "traffic lights",
+       "explanation": "Dịch: Ô 1 (góc West Road, gần North Hinton)\n\nVị trí: Cuối bài.\n\nTranscript: “The turning for Hinton is just after that at the traffic lights… Turn right into West Road”\n\nPhân tích: Đáp án: traffic lights."
       },
       {
        "questionNumber": 2,
        "type": "map-labelling",
        "questionText": "Box 2",
-       "correctAnswer": "F",
-       "explanation": "Dịch: Ô 2\n\nTranscript: “Then you go left round a bend and just after the bend you see a petrol station on the left”\n\nPhân tích: F = bend."
+       "correctAnswer": "bend",
+       "explanation": "Dịch: Ô 2\n\nTranscript: “Then you go left round a bend and just after the bend you see a petrol station on the left”\n\nPhân tích: Đáp án: bend."
       },
       {
        "questionNumber": 3,
        "type": "map-labelling",
        "questionText": "Box 3",
-       "correctAnswer": "A",
-       "explanation": "Dịch: Ô 3 (trên Lily Road)\n\nVị trí: Đầu đường đi.\n\nTranscript: “come out of our sports centre into Lily Road. Turn left and go about two hundred metres and you come to a roundabout” … “so don't take that one. Go straight over that roundabout”\n\nPhân tích: A = roundabout."
+       "correctAnswer": "roundabout",
+       "explanation": "Dịch: Ô 3 (trên Lily Road)\n\nVị trí: Đầu đường đi.\n\nTranscript: “come out of our sports centre into Lily Road. Turn left and go about two hundred metres and you come to a roundabout” … “so don't take that one. Go straight over that roundabout”\n\nPhân tích: Đáp án: roundabout."
       },
       {
        "questionNumber": 4,
        "type": "map-labelling",
        "questionText": "Box 4",
-       "correctAnswer": "D",
-       "explanation": "Dịch: Ô 4\n\nTranscript: “Go straight over that roundabout and you come to a crossroads” … “The left turn here also takes you into the centre, so don't take that one either”\n\nPhân tích: D = crossroads."
+       "correctAnswer": "crossroads",
+       "explanation": "Dịch: Ô 4\n\nTranscript: “Go straight over that roundabout and you come to a crossroads” … “The left turn here also takes you into the centre, so don't take that one either”\n\nPhân tích: Đáp án: crossroads."
       },
       {
        "questionNumber": 5,
        "type": "map-labelling",
        "questionText": "Box 5",
-       "correctAnswer": "E",
-       "explanation": "Dịch: Ô 5 (qua đường cao tốc)\n\nTranscript: “The road goes up onto a flyover over the motorway to Longchester”\n\nPhân tích: E = flyover."
+       "correctAnswer": "flyover",
+       "explanation": "Dịch: Ô 5 (qua đường cao tốc)\n\nTranscript: “The road goes up onto a flyover over the motorway to Longchester”\n\nPhân tích: Đáp án: flyover."
       },
       {
        "questionNumber": 6,
        "type": "map-labelling",
        "questionText": "Box 6",
-       "correctAnswer": "B",
-       "explanation": "Dịch: Ô 6 (giao Bramley Road)\n\nTranscript: “After the flyover, you come to the junction with Bramley Road. This is where you go left”\n\nPhân tích: B = junction."
+       "correctAnswer": "junction",
+       "explanation": "Dịch: Ô 6 (giao Bramley Road)\n\nTranscript: “After the flyover, you come to the junction with Bramley Road. This is where you go left”\n\nPhân tích: Đáp án: junction."
       }
      ]
     }
