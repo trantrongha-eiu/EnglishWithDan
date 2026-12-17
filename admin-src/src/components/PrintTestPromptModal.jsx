@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
-import { buildPrintTestPrompt, COURSE_TITLE } from '../data/printTestPrompt';
+import { buildPrintTestPrompt, COURSE_TITLE, PRINT_MODES } from '../data/printTestPrompt';
 
 // "🖨️ Prompt soạn đề in" on admin Khoá học: pick the lesson's exercises, copy
 // one prompt with their passages / transcripts / questions / keys and paste it
@@ -14,6 +14,7 @@ export default function PrintTestPromptModal({ lessonCode, courseCode, onClose }
   const [exercises, setExercises] = useState(null);
   const [picked, setPicked] = useState({});
   const [note, setNote] = useState('');
+  const [mode, setMode] = useState('new');
   const [showPrompt, setShowPrompt] = useState(false);
 
   useEffect(() => {
@@ -34,8 +35,8 @@ export default function PrintTestPromptModal({ lessonCode, courseCode, onClose }
 
   const chosen = useMemo(() => (exercises || []).filter((e) => picked[e.code]), [exercises, picked]);
   const prompt = useMemo(
-    () => buildPrintTestPrompt({ courseTitle, lesson, exercises: chosen, note }),
-    [courseTitle, lesson, chosen, note],
+    () => buildPrintTestPrompt({ courseTitle, lesson, exercises: chosen, note, mode }),
+    [courseTitle, lesson, chosen, note, mode],
   );
   const allOn = exercises?.length > 0 && chosen.length === exercises.length;
 
@@ -58,9 +59,21 @@ export default function PrintTestPromptModal({ lessonCode, courseCode, onClose }
           <button className="modal-close" onClick={onClose} aria-label="Đóng">✕</button>
         </div>
         <div style={{ padding: '16px 22px', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '80vh', overflowY: 'auto' }}>
-          <div style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.5 }}>
-            Prompt chứa nguyên đề trên web (bài đọc, transcript nghe, câu hỏi, đáp án, giải thích) và yêu cầu AI soạn một đề <b>mới, tương tự</b>:
-            cùng cấu trúc, số câu, trình độ, điểm ngữ pháp/từ vựng nhưng nội dung khác. AI trả về đề cho học sinh, script nghe và đáp án cho giáo viên để dán vào Word in ra.
+          <div role="radiogroup" aria-label="Loại đề in" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {Object.entries(PRINT_MODES).map(([k, m]) => (
+              <label key={k} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, lineHeight: 1.5, cursor: 'pointer',
+                border: `1px solid ${mode === k ? 'var(--primary, #dc2626)' : 'var(--border)'}`, borderRadius: 8, padding: '8px 12px' }}>
+                <input type="radio" name="ptp-mode" value={k} checked={mode === k} onChange={() => setMode(k)} style={{ marginTop: 3 }} />
+                <span>
+                  <b>{m.label}</b>
+                  <span style={{ display: 'block', color: 'var(--text2)' }}>
+                    {k === 'new'
+                      ? 'AI soạn đề MỚI cùng cấu trúc, số câu, trình độ, điểm ngữ pháp/từ vựng nhưng khác nội dung, tên, đáp án (học sinh đã làm đề trên web). Listening có script mới: giáo viên đọc hoặc thu âm, không dùng audio trên web.'
+                      : 'AI giữ nguyên từng chữ đề trên web (bài đọc, transcript, câu hỏi, đáp án), chỉ trình bày lại để in. Phát audio trên web cho lớp nghe được.'}
+                  </span>
+                </span>
+              </label>
+            ))}
           </div>
 
           {exercises === null || !lesson ? (

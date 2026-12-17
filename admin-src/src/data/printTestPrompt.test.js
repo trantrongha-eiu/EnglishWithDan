@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PRINT_TEST_PROMPT, buildPrintTestPrompt, exerciseToText } from './printTestPrompt';
+import { PRINT_TEST_PROMPT, PRINT_SAME_PROMPT, buildPrintTestPrompt, exerciseToText } from './printTestPrompt';
 
 const lesson = {
   code: 'M0-FIN-L1', title: 'Final Test (Unit 6–10)', durationMinutes: 80,
@@ -46,6 +46,15 @@ describe('buildPrintTestPrompt', () => {
   it('writes a passage shared by several exercises once', () => {
     expect(msg.split('Lan is 19.').length - 1).toBe(1);
     expect(msg).toContain('Text: (the same text as Exercise 2)');
+  });
+
+  it('mode "same" asks to keep the site test word for word, same material', () => {
+    const same = buildPrintTestPrompt({ courseTitle: 'Mindset Foundation', lesson, exercises, mode: 'same' });
+    expect(same.startsWith(PRINT_SAME_PROMPT)).toBe(true);
+    expect(same).toContain('Do NOT change any content');
+    expect(same).not.toContain('Write NEW content');
+    expect(same.slice(PRINT_SAME_PROMPT.length)).toBe(msg.slice(PRINT_TEST_PROMPT.length));
+    expect(buildPrintTestPrompt({ courseTitle: 'X', lesson, exercises, mode: 'bogus' }).startsWith(PRINT_TEST_PROMPT)).toBe(true);
   });
 
   it('adds the teacher note only when given', () => {

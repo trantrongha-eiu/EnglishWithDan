@@ -2,7 +2,8 @@
 // lesson's exercises, exactly as students see them on the site (passages,
 // listening transcripts, questions, options, keys), wrapped in a prompt that asks
 // an outside AI (ChatGPT / Gemini / Claude) to write a NEW, similar test to print
-// on paper. Nothing is saved or sent anywhere by the site.
+// on paper — or (mode "same") to lay out the site's own test for printing.
+// Nothing is saved or sent anywhere by the site.
 
 export const COURSE_TITLE = {
   'IELTS-W-T1': 'Task 1 Writing', 'IELTS-W-T2': 'Task 2 Writing', 'IELTS-SPEAKING': 'Khóa học Speaking',
@@ -41,6 +42,42 @@ Only if the test has listening. One script per recording.
 
 PART 3 — ANSWER KEY (teacher only)
 Question number → answer (with accepted alternatives), and a one-line Vietnamese explanation for each. For writing / speaking tasks: a model answer and the marking checklist.`;
+
+// Mode "same" (Bài thi in đúng đề trên web): the teacher wants the paper to be
+// the very test on the site — e.g. to play the site's listening audio to the
+// class — so the AI only lays it out for printing and changes nothing.
+export const PRINT_SAME_PROMPT = `You are an experienced English teacher and exam designer.
+
+Below is one lesson / test from our English course, copied from our website exactly as students do it: section intros, instructions, reading passages, listening transcripts, questions, options, answer keys and the explanations of the keys.
+
+Lay it out as a PAPER version of the SAME test that the teacher will copy into Microsoft Word, print and give to the class. The class will listen to the same audio recordings as on the website, so the paper must match the website exactly.
+
+# RULES
+
+1. Do NOT change any content: keep every passage, transcript, instruction, question, option, name, number, word bank and answer exactly as given, word for word. Do not correct, shorten, add or rewrite anything.
+2. Keep the same sections in the same order, the same exercises, the same question numbering, the same option letters (A, B, C…) and the same points and time limits where they are given.
+3. Matching / categorising / putting words in order: the original lists each item with its answer. On the student paper, show the items shuffled (the way the website shows them) and keep the answers for the answer key.
+4. Where the original says "[picture]", there is a picture on the website that cannot be copied: keep the caption and leave a box with "[picture]" for the teacher to paste the picture in.
+5. Remove the Markdown marks (**bold**, ==highlight==, ++underline++) and show them as normal formatting (bold, underline).
+6. The answer key uses the given answers. Its explanations are the given explanations, in Vietnamese.
+
+# OUTPUT
+
+Give three parts, in this order, as plain text that pastes cleanly into Word (simple tables are fine, no code blocks):
+
+PART 1 — STUDENT PAPER
+Test title, a "Name: ______  Class: ______  Date: ______" line, total time, then every section with its instructions and questions. Leave answer spaces (______ or boxes) for every question. No answers on this part.
+
+PART 2 — LISTENING SCRIPT (teacher only)
+Only if the test has listening. The given transcripts, unchanged, one per recording.
+
+PART 3 — ANSWER KEY (teacher only)
+Question number → answer (with accepted alternatives), and the Vietnamese explanation for each. For writing / speaking tasks: the model answer and the marking checklist.`;
+
+export const PRINT_MODES = {
+  new: { label: 'Đề mới tương tự', prompt: PRINT_TEST_PROMPT },
+  same: { label: 'In đúng đề trên web', prompt: PRINT_SAME_PROMPT },
+};
 
 const TYPE_LABEL = {
   mcq: 'multiple choice',
@@ -191,7 +228,8 @@ export function exerciseToText(ex, n, { sameStimulusAs, partTitle, audioTitle } 
 // Prompt + the lesson's material, ready to paste into an AI in one message.
 // `exercises` = full WT1Exercise docs in lesson order; `note` = the teacher's
 // own extra wishes ("make it 30 minutes", "only 2 exercises"…).
-export function buildPrintTestPrompt({ courseTitle, lesson, exercises = [], note = '' }) {
+// `mode` = 'new' (a new similar test, default) | 'same' (the site's test as is).
+export function buildPrintTestPrompt({ courseTitle, lesson, exercises = [], note = '', mode = 'new' }) {
   const exam = lesson?.exam || null;
   const parts = new Map((exam?.parts || []).map((p) => [p.key, p]));
   const audio = new Map((exam?.audio || []).map((a) => [a.key, a]));
@@ -226,5 +264,5 @@ export function buildPrintTestPrompt({ courseTitle, lesson, exercises = [], note
   });
 
   const extra = clean(note) ? `\n\n# TEACHER'S EXTRA REQUESTS (these override the rules above)\n\n${clean(note)}` : '';
-  return `${PRINT_TEST_PROMPT}${extra}\n\n---\n\n${header.join('\n\n')}\n\n# EXERCISES\n\n${blocks.join('\n\n')}\n`;
+  return `${(PRINT_MODES[mode] || PRINT_MODES.new).prompt}${extra}\n\n---\n\n${header.join('\n\n')}\n\n# EXERCISES\n\n${blocks.join('\n\n')}\n`;
 }
