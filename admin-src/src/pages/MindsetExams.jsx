@@ -253,6 +253,9 @@ function AccessPanel({ exam, onChanged }) {
             ? <>📚 Giao qua Lớp học (vào thẳng, không cần mã): <b>{assigned.map((c) => c.name).join(', ')}</b>. Lưu trữ bài tập để đóng lại.</>
             : <span className="muted">📚 Giao bài thi này trong Lớp học thì học sinh lớp đó vào thẳng, không cần mã.</span>}
         </div>
+        <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }} data-testid="exam-staff-no-code">
+          👩‍🏫 Giáo viên / admin vào thẳng trang thi học sinh (Mở trang học sinh ↗), không cần mã.
+        </div>
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginLeft: 'auto' }}>
         <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => save({ random: true }, (c) => `Mã mới: ${c}`)}>🎲 {code ? 'Đổi mã ngẫu nhiên' : 'Mở thi (tạo mã)'}</button>

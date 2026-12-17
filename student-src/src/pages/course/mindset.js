@@ -240,6 +240,11 @@ export function mindsetOverride(level) {
   // The lesson is ONE timed sitting on its own page (/app/mindset-exam,
   // pages/MindsetExam.jsx): the lesson page shows what the test holds and
   // sends "Bắt đầu" there instead of listing the questions as exercises.
+  // admin / teacher start without the access code (courseExamService.checkAccess)
+  function isStaffUser() {
+    var u = window.AuthService && window.AuthService.getUser ? window.AuthService.getUser() : null;
+    return !!(u && (u.role === 'admin' || u.role === 'teacher'));
+  }
   function examUrl(l) { return '/app/mindset-exam?lesson=' + encodeURIComponent(l.code); }
   var PART_COUNT = { listening: 'câu', reading: 'câu', language: 'câu' };
   function examCard(l, exercises) {
@@ -258,7 +263,7 @@ export function mindsetOverride(level) {
       }).join('') + '</ul>' +
       '<p class="ms-exam-note">Làm trong một lượt với một đồng hồ chung. Bài tự lưu, hết giờ tự nộp. Mỗi bài nghe được nghe 2 lần.' +
         ((x.parts || []).some(function (p) { return p.key === 'writing'; }) ? ' Writing do giáo viên chấm.' : '') +
-        ' 🔑 Cần mã vào thi do giáo viên cho khi bắt đầu giờ thi.' +
+        (isStaffUser() ? ' 👩‍🏫 Giáo viên / admin vào thẳng, không cần mã vào thi.' : ' 🔑 Cần mã vào thi do giáo viên cho khi bắt đầu giờ thi.') +
         (done ? ' <b>Bạn đã nộp bài thi này.</b> Mở trang thi để xem kết quả từng lần thi.' : '') + '</p>' +
       '<a class="cx-cta ms-exam-go" href="' + esc(examUrl(l)) + '"><i class="fas fa-' + (done ? 'square-poll-vertical' : 'play') + '"></i> ' + (done ? 'Xem kết quả / Thi lại' : 'Vào phòng thi') + '</a>' +
     '</div>';
