@@ -99,7 +99,7 @@ export const NAV_GROUPS = [
   { id: 'system', label: 'Công cụ & Website', items: [
     { to: '/courses', icon: '🎓', label: 'Trang giới thiệu khóa học', student: 'courses.html' },
     { to: '/tip-packs', icon: '🖨️', label: 'Tài liệu in (Tips)' },
-    { to: '/review-bypass', icon: '🎫', label: 'Mã bỏ qua Review' },
+    { to: '/review-bypass', icon: '🎫', label: 'Mã mở khoá' },
   ] },
 ];
 

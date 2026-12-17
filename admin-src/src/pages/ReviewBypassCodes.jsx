@@ -139,6 +139,7 @@ export default function ReviewBypassCodes() {
           Mỗi học sinh chỉ dùng được <strong style={{ color: 'var(--text)' }}>1 lần / mã</strong>.
           <br />
           Thi thử Full 4 kỹ năng không bị ràng buộc bởi review nên không cần mã.
+          Mã vào thi Mindset (Midterm / Final) đặt ở trang <strong style={{ color: 'var(--text)' }}>📝 Bài thi Mindset</strong>, không phải ở đây.
         </div>
       </div>
 
