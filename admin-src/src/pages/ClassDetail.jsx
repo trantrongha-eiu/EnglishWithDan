@@ -3,6 +3,7 @@ import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { apiFetch, formatDate, API } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../components/ConfirmDialog';
+import { useLatest } from '../hooks/useLatest';
 import StudentPicker from './tuition/StudentPicker';
 import { ClassProgressHero } from './classes/ClassProgress';
 import { keyLabel } from './classes/classProgressUtils';
@@ -272,7 +273,8 @@ export default function ClassDetail() {
       setLoadedFor(id);
       toast(e.message, 'error');
     });
-  useEffect(() => { latestId.current = id; loadClass(); }, [id]);
+  const loadClassRef = useLatest(loadClass);
+  useEffect(() => { latestId.current = id; loadClassRef.current(); }, [id, loadClassRef]);
   const reload = () => loadClass();
 
   if (loadedFor !== id) return <div className="route-loading">Đang tải…</div>;
@@ -671,7 +673,8 @@ function SessionsTab({ cls, onChange }) {
     .then((d) => { setSessions(d.sessions || []); setProgress(d.progress || null); })
     .catch((e) => toast(e.message, 'error'))
     .finally(() => setLoading(false));
-  useEffect(() => { load(); }, [cls._id]);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [cls._id, loadRef]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -871,7 +874,8 @@ function AttendanceTab({ cls, initialSessionId = '', onSaved }) {
     return d;
   });
 
-  useEffect(() => {
+  // On opening / switching class only — initialSessionId is read, not watched.
+  const openClassRef = useLatest(() => {
     fetchSessions().then((d) => {
       const list = (d.sessions || []).filter((s) => s.status !== 'cancelled');
       // Deep link from the header ("Điểm danh ngay" / week strip), else
@@ -881,7 +885,8 @@ function AttendanceTab({ cls, initialSessionId = '', onSaved }) {
         || (today && list.find((s) => new Date(s.date).toISOString().slice(0, 10) === today));
       if (pick) loadSession(pick._id);
     }).catch(() => {});
-  }, [cls._id]);
+  });
+  useEffect(() => { openClassRef.current(); }, [cls._id, openClassRef]);
 
   // Switching sessions quickly: only the latest pick may fill the grid.
   const latestPick = React.useRef('');
@@ -1031,7 +1036,8 @@ function DashboardTab({ cls }) {
       .catch((e) => toast(e.message, 'error'))
       .finally(() => setLoading(false));
   };
-  useEffect(() => { load(); }, [cls._id, filters]);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [cls._id, filters, loadRef]);
 
   const setF = (k) => (e) => { setLoading(true); setFilters((f) => ({ ...f, [k]: e.target.value })); };
 
@@ -1139,7 +1145,8 @@ export function AssignmentsTab({ cls }) {
       })
       .finally(() => { if (seq === loadSeq.current) setLoading(false); });
   };
-  useEffect(() => { load(); }, [cls._id]);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [cls._id, loadRef]);
 
   async function withBusy(a, fn) {
     if (busy.has(a._id)) return;
@@ -1335,7 +1342,7 @@ function AssignmentProgressPanel({ cls, assignmentId }) {
       .then((d) => { if (alive) { setData(d); setErr(''); } })
       .catch((e) => { if (alive) { setErr(e.message || 'Lỗi kết nối'); toast(e.message, 'error'); } });
     return () => { alive = false; };
-  }, [cls._id, assignmentId, attempt]);
+  }, [cls._id, assignmentId, attempt, toast]);
   if (!data && err) {
     return (
       <div style={{ padding: 12, color: 'var(--text3)' }}>
