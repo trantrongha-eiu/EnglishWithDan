@@ -25,7 +25,6 @@ function loadEsm(rel, stubs = {}) {
   const names = [...new Set([...src.matchAll(/^(?:async\s+)?(?:function\*?|const|let|var|class)\s+(\w+)/gm)].map((m) => m[1]))];
   const missing = imported.filter((n) => !(n in stubs));
   if (missing.length) throw new Error(`${rel}: give stubs for ${missing.join(', ')}`);
-  // eslint-disable-next-line no-new-func
   return new Function(...imported, `${src}\nreturn { ${names.join(', ')} };`)(...imported.map((n) => stubs[n]));
 }
 

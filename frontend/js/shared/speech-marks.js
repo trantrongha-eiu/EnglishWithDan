@@ -1,3 +1,4 @@
+/* global module -- CommonJS export, only when loaded by Node / Jest */
 /*
  * SpeechMarks — paint a teacher's "highlights" onto a student's transcript.
  *

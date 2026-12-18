@@ -370,7 +370,7 @@
 
   /** Head + drawing + note for one spec, or '' for an unknown kind. */
   function block(spec, W) {
-    let body = '';
+    let body;
     switch (spec.kind) {
       case 'bar': body = drawBar(spec, W); break;
       case 'line': body = drawLine(spec, W); break;
@@ -390,7 +390,7 @@
 
   function paint(el, spec) {
     const W = Math.max(280, Math.min(680, Math.floor(el.clientWidth - 24) || 560));
-    let html = '';
+    let html;
     if (spec.kind === 'multi') {
       // Mixed-chart prompts (two charts in one task): each drawn in turn.
       const parts = (spec.charts || []).map(c => block(c, W)).filter(Boolean);

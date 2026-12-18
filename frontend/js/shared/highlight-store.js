@@ -258,7 +258,7 @@
         var span = document.createElement('span');
         span.className = colorKey ? 'hl hl-' + colorKey : 'hl';
         range.surroundContents(span);
-      } catch (e) { /* text spans multiple nodes — skip rather than corrupt the DOM */ }
+      } catch { /* text spans multiple nodes — skip rather than corrupt the DOM */ }
     });
   }
 

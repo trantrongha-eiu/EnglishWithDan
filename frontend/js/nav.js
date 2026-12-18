@@ -1,3 +1,5 @@
+/* global toggleDark -- js/theme.js */
+/* global toggleWpSound -- js/shared/sound-effects.js */
 (function () {
   'use strict';
   // A guest (no-login Entrance Test session) only ever sees the test page —
@@ -44,7 +46,7 @@
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify({ resourceType: resourceType, resourceId: String(resourceId) }),
       }).catch(function () {});
-    } catch (e) { /* never let tracking break the page */ }
+    } catch { /* never let tracking break the page */ }
   };
 
   // Every skill dropdown follows the same order: exam items + tips on top
@@ -246,7 +248,7 @@
     try {
       var u = window.AuthService && window.AuthService.getUser();
       _navLockedCache = !!(u && u.role === 'student' && window.AuthService.hasPremiumAccess && !window.AuthService.hasPremiumAccess(u));
-    } catch (e) { _navLockedCache = false; }
+    } catch { _navLockedCache = false; }
     return _navLockedCache;
   }
   function lockIcon(x) {
@@ -316,7 +318,7 @@
   try {
     var _su = window.AuthService ? window.AuthService.getUser() : JSON.parse(localStorage.getItem('user') || 'null');
     _isStaffUser = !!(_su && (_su.role === 'admin' || _su.role === 'teacher'));
-  } catch (e) {}
+  } catch {}
   var STAFF_ADMIN_ICON = _isStaffUser
     ? '<a class="btn-dark-mode" id="navAdminBtn" href="/admin/" title="Về trang quản trị" aria-label="Về trang quản trị"><i class="fas fa-user-shield"></i></a>'
     : '';
@@ -444,7 +446,7 @@
         }
       }
     }
-  } catch (e) {}
+  } catch {}
 
   // ── Inject mobile drawer ──────────────────────────────────
   var drawer = document.createElement('div');
@@ -631,7 +633,7 @@
   if (!document.getElementById('ews-sentence-lookup-js')) {
     var slScript = document.createElement('script');
     slScript.id = 'ews-sentence-lookup-js';
-    slScript.src = '/js/shared/sentence-lookup.js?v=8740f1292f';
+    slScript.src = '/js/shared/sentence-lookup.js?v=63998ecce4';
     document.body.appendChild(slScript);
   }
 
@@ -647,7 +649,7 @@
     if (/^(mock-test|entrance-test|test-dau-vao)(\.html)?$/.test(page)) return;
     var dlScript = document.createElement('script');
     dlScript.id = 'ews-dict-lookup-js';
-    dlScript.src = '/js/shared/dictionary-lookup.js?v=5e52f112e5';
+    dlScript.src = '/js/shared/dictionary-lookup.js?v=c729dae2b7';
     document.body.appendChild(dlScript);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _injectDictLookup);
@@ -662,7 +664,7 @@
   if (!document.getElementById('ews-i18n-js')) {
     var i18nScript = document.createElement('script');
     i18nScript.id = 'ews-i18n-js';
-    i18nScript.src = '/js/shared/i18n.js?v=900299d842';
+    i18nScript.src = '/js/shared/i18n.js?v=f447352cf3';
     document.body.appendChild(i18nScript);
   }
 
@@ -672,7 +674,7 @@
   if (!document.getElementById('ews-pets-js')) {
     var petScript = document.createElement('script');
     petScript.id = 'ews-pets-js';
-    petScript.src = '/js/shared/pets.js?v=ac475216c9';
+    petScript.src = '/js/shared/pets.js?v=ce0881f307';
     document.body.appendChild(petScript);
   }
 
@@ -680,7 +682,7 @@
   if (!document.getElementById('ews-shopfeed-js')) {
     var feedScript = document.createElement('script');
     feedScript.id = 'ews-shopfeed-js';
-    feedScript.src = '/js/shared/shop-feed.js?v=a5d52df9f4';
+    feedScript.src = '/js/shared/shop-feed.js?v=483f8b8cf5';
     document.body.appendChild(feedScript);
   }
 
@@ -692,17 +694,17 @@
     var helpBtn = document.getElementById('globalHelpBtn');
     if (!helpBtn) return;
     var SEEN_KEY = 'ews_page_help_seen';
-    try { if (!localStorage.getItem(SEEN_KEY)) helpBtn.classList.add('is-new'); } catch (e) {}
+    try { if (!localStorage.getItem(SEEN_KEY)) helpBtn.classList.add('is-new'); } catch {}
     var loading = false;
     helpBtn.addEventListener('click', function () {
       helpBtn.classList.remove('is-new');
-      try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) {}
+      try { localStorage.setItem(SEEN_KEY, '1'); } catch {}
       if (window.PageHelp) { window.PageHelp.open(); return; }
       if (loading) return;
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=41c28116ac';
+      s.src = '/js/shared/page-help.js?v=7e8b0efdac';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -1052,13 +1054,13 @@
         _navSummaryP = Promise.resolve(c.data);
         return _navSummaryP;
       }
-    } catch (e) {}
+    } catch {}
     _navSummaryP = fetch(API + '/nav/summary', { headers: headers })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.success) return null;
         _navSummaryFresh = true;
-        try { sessionStorage.setItem(NAV_SUMMARY_KEY, JSON.stringify({ tag: tag, at: Date.now(), data: d })); } catch (e) {}
+        try { sessionStorage.setItem(NAV_SUMMARY_KEY, JSON.stringify({ tag: tag, at: Date.now(), data: d })); } catch {}
         return d;
       })
       .catch(function () { return null; });
@@ -1474,7 +1476,7 @@
   // themselves "seen" unless they actually render).
   function _fullscreenActivityActive() {
     if (document.body && !document.body.classList.contains('has-global-nav')) return true;
-    try { if (typeof window._isActivePractice === 'function' && window._isActivePractice()) return true; } catch (e) {}
+    try { if (typeof window._isActivePractice === 'function' && window._isActivePractice()) return true; } catch {}
     return false;
   }
 
@@ -1510,7 +1512,7 @@
   var TUITION_POPUP_SESSION_KEY = 'ews_tuition_popup_shown';
   function _showTuitionReminderPopup(count, dueWindow) {
     if (!dueWindow) {
-      try { if (sessionStorage.getItem(TUITION_POPUP_SESSION_KEY)) return; } catch (e) {}
+      try { if (sessionStorage.getItem(TUITION_POPUP_SESSION_KEY)) return; } catch {}
     }
     // Same id for both triggers, so the queue never shows it twice per load.
     _queueNotice({
@@ -1529,7 +1531,7 @@
         if (!d || !d.success || _fullscreenActivityActive()) { done(); return; }
         var dueMode = d.dueCount > 0;
         if (!dueMode && !(count >= 1 && d.monthCount > 0)) { done(); return; }
-        if (!dueMode) { try { sessionStorage.setItem(TUITION_POPUP_SESSION_KEY, '1'); } catch (e) {} }
+        if (!dueMode) { try { sessionStorage.setItem(TUITION_POPUP_SESSION_KEY, '1'); } catch {} }
 
         // Due mode: every due fee — this month's (from day 8) plus any earlier
         // month's still unconfirmed (summary.due*). Otherwise this month's only.
@@ -1649,7 +1651,7 @@
     if (_fullscreenActivityActive()) return;
     if (document.getElementById('nav-shop-launch-banner')) return;
     var today = new Date(now + 7 * 3600000).toISOString().slice(0, 10);
-    try { if (localStorage.getItem(SHOP_LAUNCH_DISMISS_KEY) === today) return; } catch (e) {}
+    try { if (localStorage.getItem(SHOP_LAUNCH_DISMISS_KEY) === today) return; } catch {}
 
     var daysLeft = Math.ceil((SHOP_LAUNCH_END - now) / 86400000);
     var baseOffset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--expiry-banner-height')) || 0;
@@ -1676,7 +1678,7 @@
     window.addEventListener('resize', applyOffset);
 
     banner.querySelector('button').addEventListener('click', function () {
-      try { localStorage.setItem(SHOP_LAUNCH_DISMISS_KEY, today); } catch (e) {}
+      try { localStorage.setItem(SHOP_LAUNCH_DISMISS_KEY, today); } catch {}
       window.removeEventListener('resize', applyOffset);
       document.documentElement.style.setProperty('--expiry-banner-height', baseOffset + 'px');
       banner.remove();

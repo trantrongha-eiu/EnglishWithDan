@@ -40,7 +40,7 @@
 
   function userId() {
     var u = null;
-    try { u = window.AuthService ? window.AuthService.getUser() : JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) { /* noop */ }
+    try { u = window.AuthService ? window.AuthService.getUser() : JSON.parse(localStorage.getItem('user') || 'null'); } catch { /* noop */ }
     return (u && (u._id || u.id || u.username)) || 'anon';
   }
 
@@ -49,7 +49,7 @@
   function fingerprint(group) {
     var g = group || {};
     var parts = [g.groupType || '', g.groupTitle || '', g.instruction || '', g.imageUrl || ''];
-    CONFIG_FIELDS.forEach(function (f) { if (g[f]) { try { parts.push(JSON.stringify(g[f])); } catch (e) { /* noop */ } } });
+    CONFIG_FIELDS.forEach(function (f) { if (g[f]) { try { parts.push(JSON.stringify(g[f])); } catch { /* noop */ } } });
     (g.questions || []).forEach(function (q) {
       parts.push(q.questionNumber);
       TEXT_FIELDS.forEach(function (f) { if (typeof q[f] === 'string') parts.push(q[f]); });
@@ -71,15 +71,15 @@
   // Stored/shown notes are composed (NFC). Not while typing: the keyboard
   // tool counts the decomposed characters it sent when it backspaces to
   // re-tone a word, so rewriting them mid-word would eat letters.
-  function nfc(s) { s = String(s || ''); try { return s.normalize('NFC'); } catch (e) { return s; } }
+  function nfc(s) { s = String(s || ''); try { return s.normalize('NFC'); } catch { return s; } }
 
   function storageKey(kind, group) { return kind + ':' + fingerprint(group); }
-  function load(key) { try { return nfc(localStorage.getItem(PREFIX + userId() + ':' + key) || ''); } catch (e) { return ''; } }
+  function load(key) { try { return nfc(localStorage.getItem(PREFIX + userId() + ':' + key) || ''); } catch { return ''; } }
   function save(key, val) {
     try {
       var k = PREFIX + userId() + ':' + key;
       if (val.trim()) localStorage.setItem(k, nfc(val)); else localStorage.removeItem(k);
-    } catch (e) { /* storage full / blocked — the note just isn't kept */ }
+    } catch { /* storage full / blocked — the note just isn't kept */ }
   }
 
   // ── text size + colour (one choice per user, applied to every note) ──
@@ -96,13 +96,13 @@
   function styleKey() { return 'qnote-style:' + userId(); }
   function loadStyle() {
     var st = null;
-    try { st = JSON.parse(localStorage.getItem(styleKey()) || 'null'); } catch (e) { /* noop */ }
+    try { st = JSON.parse(localStorage.getItem(styleKey()) || 'null'); } catch { /* noop */ }
     st = st || {};
     var size = typeof st.size === 'number' && st.size >= 0 && st.size < SIZES.length ? st.size : DEFAULT_SIZE;
     var color = COLORS.some(function (c) { return c.key === st.color; }) ? st.color : '';
     return { size: size, color: color };
   }
-  function saveStyle(st) { try { localStorage.setItem(styleKey(), JSON.stringify(st)); } catch (e) { /* noop */ } }
+  function saveStyle(st) { try { localStorage.setItem(styleKey(), JSON.stringify(st)); } catch { /* noop */ } }
 
   function applyStyle(box, st) {
     var ta = box.querySelector('.qnote-ta');

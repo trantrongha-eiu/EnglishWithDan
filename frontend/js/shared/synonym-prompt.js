@@ -24,7 +24,7 @@
 
   function isStaff() {
     try { return !!(window.AuthService && window.AuthService.isStaff && window.AuthService.isStaff()); }
-    catch (e) { return false; }
+    catch { return false; }
   }
 
   function api() { return (window.AuthService && window.AuthService.API) || 'https://englishwithdan.onrender.com/api'; }
@@ -52,7 +52,7 @@
     doc.querySelectorAll('td,th').forEach(function (el) { el.append(' | '); });
     doc.querySelectorAll('p,div,h1,h2,h3,h4,h5,h6,li,tr,blockquote,section').forEach(function (el) { el.append('\n'); });
     return (doc.body.textContent || '')
-      .replace(/ /g, ' ')
+      .replace(/\u00a0/g, ' ')
       .replace(/[ \t]+\n/g, '\n')
       .replace(/\n{3,}/g, '\n\n')
       .trim();
@@ -165,7 +165,7 @@
   }
 
   // ── prompt ────────────────────────────────────────────────────────────
-  function buildPrompt(skill, title) {
+  function buildPrompt(skill) {
     var src = skill === 'listening' ? 'transcript' : 'passage';
     var name = skill === 'listening' ? 'Listening' : 'Reading';
     return [
@@ -187,7 +187,7 @@
   }
 
   function wrap(skill, title, blocks) {
-    return buildPrompt(skill, title) + '\n========== BẮT ĐẦU ĐỀ: ' + title + ' ==========\n\n' +
+    return buildPrompt(skill) + '\n========== BẮT ĐẦU ĐỀ: ' + title + ' ==========\n\n' +
       blocks.join('\n\n') + '\n\n========== HẾT ĐỀ ==========\n';
   }
 
@@ -264,7 +264,7 @@
           'text/plain': textPromise.then(function (t) { return new Blob([t], { type: 'text/plain' }); }),
         });
         viaItem = navigator.clipboard.write([item]);
-      } catch (e) { /* fall through */ }
+      } catch { /* fall through */ }
     }
     return viaItem.then(function () { return true; }, function () {
       return textPromise.then(function (text) {
@@ -290,7 +290,7 @@
     ov.querySelector('.syn-prompt-copy').onclick = function () {
       ta.focus(); ta.select();
       var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { /* ignore */ }
+      try { ok = document.execCommand('copy'); } catch { /* ignore */ }
       if (ok) { notify('Đã copy prompt + nội dung đề', 'success'); close(); }
     };
     document.body.appendChild(ov);

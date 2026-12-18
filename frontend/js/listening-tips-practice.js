@@ -1,3 +1,6 @@
+/* global API -- the Listening page engine (student-src/src/pages/listening/engine.js) */
+/* global openUpgradeModal -- js/upgrade-modal.js */
+/* global showToast -- js/shared/toast.js */
 'use strict';
 // Listening Tips → "🎧 Luyện tập" section at the bottom of a tip.
 //
@@ -231,7 +234,7 @@
       if (player.id === id && player.state === 'loading') { player.state = 'slow'; syncPlayer(); }
     }, SLOW_AUDIO_MS);
     const go = () => {
-      try { a.currentTime = seg.start; } catch (e) { /* not seekable yet */ }
+      try { a.currentTime = seg.start; } catch { /* not seekable yet */ }
       a.playbackRate = locked ? 1 : player.speed;
       const p = a.play();
       if (p && p.catch) {

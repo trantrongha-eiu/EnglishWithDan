@@ -122,7 +122,7 @@
   function card(meta, c, open) {
     if (!c) return '';
     var na = meta.key === 'pronunciation' && c.assessable === false;
-    var body = '';
+    var body;
     if (na) {
       body = '<div class="spc-na">' + esc(c.reason || 'Chưa đánh giá được phát âm.') + '</div>'
         + (c.nextStep ? section('Cách để được chấm phát âm', 'fa-microphone', '<p class="spc-text">' + esc(c.nextStep) + '</p>') : '');

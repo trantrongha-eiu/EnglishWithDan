@@ -1,3 +1,4 @@
+/* global escHtml -- js/shared/utils.js */
 /**
  * shared/peer-profile.js — click a student's name (leaderboards) to view
  * their profile (name/streak/band scores only — see backend/services/
@@ -216,7 +217,7 @@
           '</div>';
       }).join('');
       if (wasNearBottom) list.scrollTop = list.scrollHeight;
-    } catch (e) { /* silent — polling retry next tick */ }
+    } catch { /* silent — polling retry next tick */ }
   }
 
   async function sendPeerChatMessage() {

@@ -19,7 +19,7 @@
     var me = AS.getUser ? AS.getUser() : null;
     if (!me || me.role !== 'student') return;
     window.__ewdOnlineTracker = true;
-  } catch (e) { return; }
+  } catch { return; }
 
   var API = window.AuthService.API || 'https://englishwithdan.onrender.com/api';
   var KEY = 'ewdOnline';
@@ -44,15 +44,15 @@
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || 'null');
       return s && typeof s === 'object' ? s : null;
-    } catch (e) { return memState; }
+    } catch { return memState; }
   }
   function save(s) {
     memState = s;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* memState keeps it */ }
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* memState keeps it */ }
   }
 
   function attending() {
-    try { return document.visibilityState === 'visible' && document.hasFocus(); } catch (e) { return false; }
+    try { return document.visibilityState === 'visible' && document.hasFocus(); } catch { return false; }
   }
 
   // Audio created with `new Audio()` never enters the DOM, so remember every
@@ -67,7 +67,7 @@
       };
       proto.__ewdTracked = true;
     }
-  } catch (e) { /* ignore */ }
+  } catch { /* ignore */ }
 
   function mediaPlaying() {
     mediaEls = mediaEls.filter(function (el) { return !el.paused || el.isConnected; });
@@ -170,7 +170,7 @@
         if (r.status === 401 || r.status === 403) stopped = true;
         else if (r.status >= 500) requeue(body);
       }).catch(function () { requeue(body); });
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   }
 
   // A failed beat goes back into the next one (same session only).

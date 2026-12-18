@@ -167,7 +167,7 @@
         var res = await fetch(api() + '/tuition/settings', { headers: authHdr() });
         var data = await res.json();
         _upgradeSettings = data.settings || {};
-      } catch (e) { _upgradeSettings = {}; }
+      } catch { _upgradeSettings = {}; }
       renderBankInfo();
     }
     selectUpgradePlan(1);
@@ -229,7 +229,7 @@
       } else {
         notify(data.message || 'Lỗi gửi yêu cầu', 'error');
       }
-    } catch (e) {
+    } catch {
       notify('Lỗi kết nối server', 'error');
     } finally {
       submitBtn.disabled = false;

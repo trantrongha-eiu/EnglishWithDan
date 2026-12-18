@@ -70,8 +70,8 @@ self.addEventListener('fetch', (event) => {
 // Payload: { title, body, url, tag }. Clicking opens `url` — in an open tab
 // of the site when there is one, else a new window.
 self.addEventListener('push', (event) => {
-  let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
+  let data;
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
   const title = data.title || 'EnglishWithDan';
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
@@ -92,7 +92,7 @@ self.addEventListener('notificationclick', (event) => {
     const same = wins.find((w) => w.url === target) || wins.find((w) => new URL(w.url).origin === self.location.origin);
     if (same) {
       if (same.url !== target && 'navigate' in same) {
-        try { await same.navigate(target); } catch (e) { return self.clients.openWindow(target); }
+        try { await same.navigate(target); } catch { return self.clients.openWindow(target); }
       }
       return same.focus();
     }

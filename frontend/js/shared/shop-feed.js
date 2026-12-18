@@ -40,8 +40,8 @@
   var showing = false;
   var el = null;
 
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -50,8 +50,8 @@
   function examActive() {
     if (EXAM_PAGES.test(location.pathname.split('/').pop())) return true;
     if (document.body && !document.body.classList.contains('has-global-nav')) return true;
-    try { if (typeof window.__ewsExamActive === 'function' && window.__ewsExamActive()) return true; } catch (e) {}
-    try { if (typeof window._isActivePractice === 'function' && window._isActivePractice()) return true; } catch (e) {}
+    try { if (typeof window.__ewsExamActive === 'function' && window.__ewsExamActive()) return true; } catch {}
+    try { if (typeof window._isActivePractice === 'function' && window._isActivePractice()) return true; } catch {}
     return false;
   }
 
@@ -95,7 +95,7 @@
 
   /* ── 🔥 Huyền thoại: Thập Vĩ / a Susano bought, or its owner logged in ── */
   var REDUCED = false;
-  try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
   var legendQueue = [];
   var legendBusy = false;
   var PET_NAMES = { vi10: 'Thập Vĩ' };
@@ -107,11 +107,11 @@
 
   // Susano colours/names come from pets.js (Pets.theme); null for Thập Vĩ.
   function suTheme(id) {
-    try { return (window.Pets && window.Pets.theme && window.Pets.theme[id]) || null; } catch (e) { return null; }
+    try { return (window.Pets && window.Pets.theme && window.Pets.theme[id]) || null; } catch { return null; }
   }
   // Thần thú Việt (Pets.than): same banner colours, their own words.
   function thanTheme(id) {
-    try { return (window.Pets && window.Pets.than && window.Pets.than[id]) || null; } catch (e) { return null; }
+    try { return (window.Pets && window.Pets.than && window.Pets.than[id]) || null; } catch { return null; }
   }
   // A spectral flame blade in the Susano's colour, trailing behind as it laps.
   function suTail(th) {
@@ -298,7 +298,7 @@
         }
         closeCake();
         if (window.showToast) window.showToast('🧽 Lau sạch bong! Ảnh đại diện đã hết kem ✨', 'success');
-        try { document.dispatchEvent(new CustomEvent('ews:cake-wiped')); } catch (e) {}
+        try { document.dispatchEvent(new CustomEvent('ews:cake-wiped')); } catch {}
       })
       .catch(function () { btn.disabled = false; btn.textContent = '🧽 Lau ngay'; });
   }
@@ -368,7 +368,7 @@
       setTimeout(poll, 2500);
       setInterval(poll, POLL_MS);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
-    } catch (e) {}
+    } catch {}
   }
 
   window.ShopFeed = { legend: legend };

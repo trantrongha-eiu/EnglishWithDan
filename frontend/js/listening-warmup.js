@@ -1,3 +1,6 @@
+/* global API, authH, safeJson, showScreen, startPracticeSection -- the Listening page engine (student-src/src/pages/listening/engine.js) */
+/* global openUpgradeModal -- js/upgrade-modal.js */
+/* global toast -- js/shared/toast.js */
 /* ══════════════════════════════════════════════════════════════════════
    Listening "Bài lẻ" — Warm-up trước khi nghe (#screen-warmup)
    Optional mode opened from the section card, like Gap-fill:
@@ -30,7 +33,7 @@
     const draftKey = () => `ews_lt_warmup_${_sec && _sec._id}`;
 
     function loadDraft() {
-        try { return JSON.parse(localStorage.getItem(draftKey()) || '{}') || {}; } catch (e) { return {}; }
+        try { return JSON.parse(localStorage.getItem(draftKey()) || '{}') || {}; } catch { return {}; }
     }
     function saveDraft() {
         if (!_sec) return;
@@ -38,7 +41,7 @@
         document.querySelectorAll('#screen-warmup [data-wu]').forEach((f) => {
             if (f.value.trim()) d[f.dataset.wu] = f.value; else delete d[f.dataset.wu];
         });
-        try { localStorage.setItem(draftKey(), JSON.stringify(d)); } catch (e) { /* private mode — fine */ }
+        try { localStorage.setItem(draftKey(), JSON.stringify(d)); } catch { /* private mode — fine */ }
     }
 
     const keyChip = (text) => (_showKey && text ? `<span class="wu-key"><i class="fas fa-key"></i> ${esc(text)}</span>` : '');
@@ -279,7 +282,7 @@
                 const data = await safeJson(res);
                 if (!data.success) throw new Error(data.message || '');
                 _key = data.warmUp;
-            } catch (e) {
+            } catch {
                 toast('Không tải được đáp án warm-up', 'error');
                 return;
             }

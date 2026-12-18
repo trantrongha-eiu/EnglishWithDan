@@ -67,7 +67,7 @@
       var ms = document.getElementById('ews-mode-select-modal');
       if (ms && !ms.classList.contains('hidden')) return true;
       return !!document.getElementById('ews-pc-gate');
-    } catch (e) { return false; }
+    } catch { return false; }
   }
 
   function enqueue(opts) {
@@ -112,7 +112,7 @@
     }
     var watchdog = setTimeout(done, WATCHDOG_MS);
     if (job.until) watchVisibility(job.until, done);
-    try { job.show(done); } catch (e) { done(); }
+    try { job.show(done); } catch { done(); }
   }
 
   // Resolve `sel` (selector string or function -> Element) and call cb once
@@ -125,7 +125,7 @@
 
     function el() {
       try { return typeof sel === 'function' ? sel() : document.querySelector(sel); }
-      catch (e) { return null; }
+      catch { return null; }
     }
     function visible(e) {
       if (!e || !document.body || !document.body.contains(e)) return false;
@@ -146,7 +146,7 @@
         childList: true, subtree: true,
         attributes: true, attributeFilter: ['class', 'style', 'hidden']
       });
-    } catch (e) {}
+    } catch {}
     function stop() { clearInterval(iv); if (mo) mo.disconnect(); }
 
     tick();

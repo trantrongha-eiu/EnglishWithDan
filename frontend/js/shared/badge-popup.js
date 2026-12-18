@@ -87,7 +87,7 @@
     // Many unlocked at once (e.g. new badges added to the catalog): skip the rest.
     var skip = document.getElementById('bp-skip-btn');
     if (skip) skip.addEventListener('click', function () { _queue.length = 0; _showNext(); });
-    if (window.playOk) { try { window.playOk(); } catch (e) {} }
+    if (window.playOk) { try { window.playOk(); } catch {} }
   }
 
   function _close() {

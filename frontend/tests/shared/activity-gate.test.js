@@ -21,7 +21,6 @@ describe('ActivityGate.poll', () => {
     jest.useFakeTimers();
     delete window.ActivityGate;
     setHidden(false);
-    // eslint-disable-next-line no-eval
     window.eval(SRC);
     fn = jest.fn();
   });

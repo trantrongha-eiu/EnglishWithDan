@@ -668,7 +668,7 @@
   }
 
   var LANG = 'vi';
-  try { var s = localStorage.getItem(STORAGE_KEY); if (s === 'en' || s === 'vi') LANG = s; } catch (e) {}
+  try { var s = localStorage.getItem(STORAGE_KEY); if (s === 'en' || s === 'vi') LANG = s; } catch {}
 
   var _applying = false;
   var _observer = null;
@@ -684,7 +684,7 @@
   // Built with new RegExp so a browser without \p{} support only loses
   // this fallback instead of failing to parse the whole file.
   var EDGE_RE = null;
-  try { EDGE_RE = new RegExp('^([^\\p{L}\\p{N}"“(]*)([\\s\\S]*?)([^\\p{L}\\p{N}.!?)"”\'\\]]*)$', 'u'); } catch (e) {}
+  try { EDGE_RE = new RegExp('^([^\\p{L}\\p{N}"“(]*)([\\s\\S]*?)([^\\p{L}\\p{N}.!?)"”\'\\]]*)$', 'u'); } catch {}
 
   // VI → EN for one trimmed string: exact hit, then whitespace-collapsed,
   // then with leading symbols / trailing colon stripped, then patterns.
@@ -884,10 +884,10 @@
     lang = lang === 'en' ? 'en' : 'vi';
     if (lang === LANG) { _syncButtons(); return; }
     LANG = lang;
-    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch {}
     apply();
     if (lang === 'en') _loadExtra();
-    try { document.dispatchEvent(new CustomEvent('ews:langchange', { detail: { lang: lang } })); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent('ews:langchange', { detail: { lang: lang } })); } catch {}
   }
 
   function toggle() { set(LANG === 'vi' ? 'en' : 'vi'); }

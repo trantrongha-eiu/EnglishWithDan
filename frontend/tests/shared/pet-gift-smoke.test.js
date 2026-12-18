@@ -7,7 +7,6 @@ const fs = require('fs');
 const path = require('path');
 
 const load = (rel) => {
-  // eslint-disable-next-line no-new-func
   new Function(fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8'))();
 };
 const flush = () => new Promise(r => setTimeout(r, 0));

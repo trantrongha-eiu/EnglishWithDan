@@ -1,3 +1,7 @@
+/* global API -- the Listening page engine (student-src/src/pages/listening/engine.js) */
+/* global showToast -- js/shared/toast.js */
+/* global escAttr, escHtml -- js/shared/utils.js */
+/* global setupDictionaryDouble -- js/shared/dictionary-lookup.js */
 'use strict';
 // Listening Tips — strategy articles shown as a third tab on listening.html
 // (Full đề / Bài lẻ / Listening Tips), mirroring frontend/js/reading-tips.js
@@ -64,7 +68,7 @@ async function initListeningTips() {
     lstRenderSidebar();
     if (lstCurrentKey) lstSelectLesson(lstCurrentKey, { history: 'replace' });
     else document.getElementById('lst-main-content').innerHTML = '<div class="lst-loading">Chưa có nội dung.</div>';
-  } catch (err) {
+  } catch {
     lstLoaded = false; // allow a retry (e.g. transient network error) on next tab switch
     document.getElementById('lst-main-content').innerHTML =
       '<div class="lst-loading"><div class="lst-loading-icon">⚠️</div>Không tải được nội dung.<br><button type="button" class="btn btn-primary" style="margin-top:10px" onclick="initListeningTips()">Thử lại</button></div>';

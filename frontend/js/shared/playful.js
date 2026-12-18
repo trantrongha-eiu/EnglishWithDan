@@ -22,7 +22,7 @@
   'use strict';
 
   var REDUCED = false;
-  try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -104,13 +104,13 @@
     try {
       var saved = JSON.parse(localStorage.getItem(OUTFIT_KEY) || 'null');
       if (saved && saved.day === dayNumber() && LUMI_ACCENT[saved.dress]) return { dress: saved.dress, pattern: saved.pattern, hat: saved.hat };
-    } catch (e) {}
+    } catch {}
     var n = dayNumber();
     return { dress: DRESSES[n % DRESSES.length], pattern: PATTERNS[(n * 7) % PATTERNS.length], hat: DAILY_HATS[(n * 3 + 1) % DAILY_HATS.length] };
   }
 
   function saveOutfit(o) {
-    try { localStorage.setItem(OUTFIT_KEY, JSON.stringify({ day: dayNumber(), dress: o.dress, pattern: o.pattern, hat: o.hat })); } catch (e) {}
+    try { localStorage.setItem(OUTFIT_KEY, JSON.stringify({ day: dayNumber(), dress: o.dress, pattern: o.pattern, hat: o.hat })); } catch {}
   }
 
   // The outfit as worn right now on this page.
@@ -663,7 +663,7 @@
 
   function firstName() {
     var name = '';
-    try { name = ((window.AuthService && window.AuthService.getUser()) || {}).name || ''; } catch (e) {}
+    try { name = ((window.AuthService && window.AuthService.getUser()) || {}).name || ''; } catch {}
     return String(name).trim().split(/\s+/).pop() || 'bạn';
   }
 
@@ -755,8 +755,8 @@
   function buildDock() {
     if (dock || !document.getElementById('globalTopNav')) return;
     // Embedded copies (Entrance Test iframes) belong to the parent page.
-    try { if (window.self !== window.top) return; } catch (e) { return; }
-    try { if (localStorage.getItem(HIDE_KEY) === today()) return; } catch (e) {}
+    try { if (window.self !== window.top) return; } catch { return; }
+    try { if (localStorage.getItem(HIDE_KEY) === today()) return; } catch {}
     dock = document.createElement('div');
     dock.id = 'ews-mascot-dock';
     dock.className = 'ews-mascot-dock';
@@ -791,7 +791,7 @@
       dialog([['lumi', lumiLine(), ['wink', 'happy', 'excited', 'think'][lumiClicks % 4]]]);
     });
     dock.querySelector('.ews-md-close').addEventListener('click', function () {
-      try { localStorage.setItem(HIDE_KEY, today()); } catch (e) {}
+      try { localStorage.setItem(HIDE_KEY, today()); } catch {}
       dock.classList.add('is-leaving');
       setTimeout(function () { if (dock) { dock.remove(); dock = null; } }, 400);
     });
@@ -814,7 +814,7 @@
     if (typeof orig !== 'function' || orig.__danWrapped) return;
     var wrapped = function (msg, type) {
       var r = orig.apply(this, arguments);
-      try { if (type === 'success') hop('excited'); } catch (e) {}
+      try { if (type === 'success') hop('excited'); } catch {}
       return r;
     };
     wrapped.__danWrapped = true;
@@ -981,7 +981,7 @@
     function scan() {
       queued = false;
       fillAskIcons();
-      try { decorateHeaders(); } catch (e) {}
+      try { decorateHeaders(); } catch {}
     }
     new MutationObserver(function () {
       if (queued) return;
@@ -1108,15 +1108,15 @@
   }
 
   function init() {
-    try { watchAskIcons(); } catch (e) {}
-    try { mountHelpButton(); } catch (e) {}
-    try { buildDock(); } catch (e) {}
-    try { mountPeeks(); } catch (e) {}
-    try { wrapToast(); } catch (e) {}
-    try { swapPandas(); } catch (e) {}
-    try { decorateHeaders(); } catch (e) {}
-    try { renderSkillCards(); } catch (e) {}
-    try { mountDanSlots(); } catch (e) {}
+    try { watchAskIcons(); } catch {}
+    try { mountHelpButton(); } catch {}
+    try { buildDock(); } catch {}
+    try { mountPeeks(); } catch {}
+    try { wrapToast(); } catch {}
+    try { swapPandas(); } catch {}
+    try { decorateHeaders(); } catch {}
+    try { renderSkillCards(); } catch {}
+    try { mountDanSlots(); } catch {}
     document.documentElement.classList.add('pf-ready');
   }
 
@@ -1133,5 +1133,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   // toast.js may load after us on some pages.
-  window.addEventListener('load', function () { try { wrapToast(); } catch (e) {} });
+  window.addEventListener('load', function () { try { wrapToast(); } catch {} });
 })();

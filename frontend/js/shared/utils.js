@@ -163,7 +163,7 @@
     var m = /^(\/?)img\/([^/?#]+)$/.exec(String(src || ''));
     if (!m) return src;
     var name;
-    try { name = decodeURIComponent(m[2]); } catch (e) { name = m[2]; }
+    try { name = decodeURIComponent(m[2]); } catch { name = m[2]; }
     var extra = EXTRA[TIER_OF[name]] || [];
     var k = Math.floor(Math.random() * (extra.length + 1));
     return k === extra.length ? src : m[1] + 'img/memes/' + extra[k] + '.jpg';

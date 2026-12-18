@@ -4,9 +4,13 @@
   "private": true,
   "description": "Test infrastructure for the vanilla-JS public frontend (js/shared utilities).",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "lint": "eslint ."
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0"
   }

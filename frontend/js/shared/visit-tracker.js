@@ -55,7 +55,7 @@
         if (res.status !== 401 && res.status < 500) localStorage.removeItem(REF_KEY);
       }).catch(function () {});
     }
-  } catch (e) { /* storage disabled — no referral tracking */ }
+  } catch { /* storage disabled — no referral tracking */ }
 
   // ── Daily visit ping ─────────────────────────────────────────
   var STORAGE_KEY = 'lastVisitPingDate';
@@ -64,7 +64,7 @@
   try {
     if (localStorage.getItem(STORAGE_KEY) === today) return;
     localStorage.setItem(STORAGE_KEY, today);
-  } catch (e) {
+  } catch {
     // Private-browsing/storage-disabled — skip rather than ping on every load.
     return;
   }

@@ -38,7 +38,7 @@
   }
 
   function allowed() {
-    try { return !!_isAllowed(); } catch (e) { return false; }
+    try { return !!_isAllowed(); } catch { return false; }
   }
 
   function build() {

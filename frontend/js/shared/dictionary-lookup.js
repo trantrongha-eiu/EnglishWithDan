@@ -218,7 +218,7 @@
           range.setStart(pos.offsetNode, pos.offset);
         }
       }
-    } catch (e) { return ''; }
+    } catch { return ''; }
     if (!range || !range.startContainer || range.startContainer.nodeType !== 3) return '';
     var text = range.startContainer.textContent || '';
     var offset = range.startOffset;
@@ -409,7 +409,7 @@
       if (_normForMatch(matches[k].segment) !== normWord) continue;
       var val = matches[k].translation.trim().replace(/[,.;:]+$/, '').trim();
       if (!val || val.length > 45 || seen[val.toLowerCase()]) continue;
-      if (/^[a-z0-9\s\-,.'"!?()\[\]]+$/i.test(val)) continue;
+      if (/^[a-z0-9\s\-,.'"!?()[\]]+$/i.test(val)) continue;
       seen[val.toLowerCase()] = true;
       data.otherMeanings.push(val);
     }
@@ -456,13 +456,13 @@
     try {
       var o = JSON.parse(localStorage.getItem(k) || '{}');
       return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
-    } catch (e) { return {}; }
+    } catch { return {}; }
   }
   function _writeMap(k, o) {
-    try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {}
+    try { localStorage.setItem(k, JSON.stringify(o)); } catch {}
   }
   function _myOwner() {
-    try { return localStorage.getItem(MY_OWNER_KEY) || ''; } catch (e) { return ''; }
+    try { return localStorage.getItem(MY_OWNER_KEY) || ''; } catch { return ''; }
   }
   function _currentUid() {
     try {
@@ -470,7 +470,7 @@
       if (!A || !A.isLoggedIn || !A.isLoggedIn()) return '';
       var u = A.getUser && A.getUser();
       return u && (u._id || u.id) ? String(u._id || u.id) : '';
-    } catch (e) { return ''; }
+    } catch { return ''; }
   }
   // The local copy belongs to someone else (another account was logged in
   // on this device, or nobody is now).
@@ -481,7 +481,7 @@
   function _resetMyCopy() {
     _writeMap(MY_MEANINGS_KEY, {});
     _writeMap(MY_PENDING_KEY, {});
-    try { localStorage.removeItem(MY_OWNER_KEY); } catch (e) {}
+    try { localStorage.removeItem(MY_OWNER_KEY); } catch {}
   }
   function _readMyMeanings() { return _readMap(MY_MEANINGS_KEY); }
   function _getMyMeaning(key) {
@@ -579,7 +579,7 @@
         if (pending[w]) server[w] = pending[w]; else delete server[w];
       });
       _writeMap(MY_MEANINGS_KEY, server);
-      try { localStorage.setItem(MY_OWNER_KEY, uid); } catch (e) {}
+      try { localStorage.setItem(MY_OWNER_KEY, uid); } catch {}
       // Repaint an open popup that now has a (different) meaning of theirs.
       var popup = document.getElementById('dict-popup');
       if (_currentData && _word && _renderedKey === _word.toLowerCase() &&
@@ -635,7 +635,7 @@
       // once both it and Translate have settled.
       if (done.trans && done.mem && !data._memMerged) {
         data._memMerged = true;
-        if (memValue) { try { _mergeMyMemory(data, memValue, word); } catch (e) {} }
+        if (memValue) { try { _mergeMyMemory(data, memValue, word); } catch {} }
       }
       paint();
       // A lookup where every source failed (offline, 429) isn't cached —
@@ -651,13 +651,13 @@
 
     _fetchWithTimeout('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=' + enc(word), 6000)
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (v) { try { if (v) data.primaryMeaning = (v[0][0][0] || '').trim(); } catch (e) {} })
+      .then(function (v) { try { if (v) data.primaryMeaning = (v[0][0][0] || '').trim(); } catch {} })
       .catch(function () {})
       .finally(function () { done.trans = true; afterEach(); });
 
     _fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + enc(word), 6000)
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (v) { try { _mergeDictApi(data, v); } catch (e) {} })
+      .then(function (v) { try { _mergeDictApi(data, v); } catch {} })
       .catch(function () {})
       .finally(function () { done.dict = true; afterEach(); });
 
@@ -674,7 +674,7 @@
   function _fmtIpa(p) {
     p = (p || '').trim();
     if (!p) return '';
-    return /^[\/\[].*[\/\]]$/.test(p) ? p : '/' + p.replace(/^\/|\/$/g, '') + '/';
+    return /^[/[].*[/\]]$/.test(p) ? p : '/' + p.replace(/^\/|\/$/g, '') + '/';
   }
 
   function renderDictPopup(data) {
@@ -857,9 +857,9 @@
     box.hidden = false;
     input.value = value;
     if (focus !== false) {
-      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+      try { input.focus({ preventScroll: true }); } catch { input.focus(); }
       if (caret && caret.selStart != null) {
-        try { input.setSelectionRange(caret.selStart, caret.selEnd); } catch (e) {}
+        try { input.setSelectionRange(caret.selStart, caret.selEnd); } catch {}
       } else {
         input.select();
       }
@@ -1008,7 +1008,7 @@
           '<span class="vb-pick-arrow">›</span>' +
         '</div>';
       }).join('');
-    } catch (e) {
+    } catch {
       if (requestId !== _pickerRequestSeq) return;
       listEl.innerHTML = '<div class="rd-vocab-loading" style="color:#e53935">Lỗi tải sổ từ vựng</div>';
     }
@@ -1140,7 +1140,7 @@
       if (typeof window.__ewsExamActive === 'function') return !!window.__ewsExamActive();
       var nav = document.getElementById('globalTopNav');
       if (nav && nav.style.display === 'none') return true;
-    } catch (e) {}
+    } catch {}
     return false;
   }
 

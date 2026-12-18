@@ -69,11 +69,11 @@
         localStorage.setItem('ewsDeviceId', id);
       }
       return id;
-    } catch (e) { return ''; }
+    } catch { return ''; }
   }
   function getUser() {
     try { return JSON.parse(localStorage.getItem('user')); }
-    catch (e) { return null; }
+    catch { return null; }
   }
   function setUser(u) { localStorage.setItem('user', JSON.stringify(u)); }
   function getLastLoginAt() { return parseInt(localStorage.getItem('lastLoginAt') || '0', 10); }
@@ -215,7 +215,7 @@
         // 🔔 this browser's push endpoint (student-src utils/push.js) — the
         // server stops sending this account's notifications here
         var pushEp = null;
-        try { pushEp = localStorage.getItem('ews_push_ep'); localStorage.removeItem('ews_push_ep'); } catch (e) { /* ignore */ }
+        try { pushEp = localStorage.getItem('ews_push_ep'); localStorage.removeItem('ews_push_ep'); } catch { /* ignore */ }
         fetch(AuthService.API + '/auth/logout', {
           method: 'POST',
           headers: pushEp
@@ -224,7 +224,7 @@
           body: pushEp ? JSON.stringify({ pushEndpoint: pushEp }) : undefined,
           keepalive: true
         }).catch(function () {});
-      } catch (e) { /* fetch/keepalive unsupported — ignore, see comment above */ }
+      } catch { /* fetch/keepalive unsupported — ignore, see comment above */ }
     }
     clearSession();
     // Root-relative (leading "/") — some pages are reached through a
@@ -399,7 +399,7 @@
     box.appendChild(icon); box.appendChild(title); box.appendChild(msg); box.appendChild(btn);
     overlay.appendChild(box);
     document.body.appendChild(overlay);
-    try { btn.focus(); } catch (e) { /* ignore */ }
+    try { btn.focus(); } catch { /* ignore */ }
   }
 
   // A student coming back to a tab left open on the pushed-out device would
@@ -433,7 +433,7 @@
             logout('banned');
             return res;
           }
-        } catch (e) { /* ignore parse errors */ }
+        } catch { /* ignore parse errors */ }
       }
       // 1 PC + 1 mobile limit: a newer login on another device took this
       // device's slot (backend/utils/deviceSession.js).
@@ -444,7 +444,7 @@
             _forcedLogoutReason = 'replaced';
             showReplacedPopup();
           }
-        } catch (e) { /* ignore parse errors */ }
+        } catch { /* ignore parse errors */ }
       }
       return res;
     };
@@ -499,7 +499,7 @@
   function checkResume() {
     var active = isActive();
     if (active && !wasActive) {
-      resumeCallbacks.forEach(function (cb) { try { cb(); } catch (e) { /* ignore */ } });
+      resumeCallbacks.forEach(function (cb) { try { cb(); } catch { /* ignore */ } });
     }
     wasActive = active;
   }
@@ -581,6 +581,7 @@
 ;
 
 // ── js/auth.js ────────────────────────────────────────────────────────────
+/* global showToast -- js/shared/toast.js */
 /**
  * frontend/js/auth.js
  * Chạy trên browser – KHÔNG dùng require()
@@ -851,7 +852,7 @@
         var res = await fetch(api() + '/tuition/settings', { headers: authHdr() });
         var data = await res.json();
         _upgradeSettings = data.settings || {};
-      } catch (e) { _upgradeSettings = {}; }
+      } catch { _upgradeSettings = {}; }
       renderBankInfo();
     }
     selectUpgradePlan(1);
@@ -913,7 +914,7 @@
       } else {
         notify(data.message || 'Lỗi gửi yêu cầu', 'error');
       }
-    } catch (e) {
+    } catch {
       notify('Lỗi kết nối server', 'error');
     } finally {
       submitBtn.disabled = false;
@@ -1000,7 +1001,7 @@
       var ms = document.getElementById('ews-mode-select-modal');
       if (ms && !ms.classList.contains('hidden')) return true;
       return !!document.getElementById('ews-pc-gate');
-    } catch (e) { return false; }
+    } catch { return false; }
   }
 
   function enqueue(opts) {
@@ -1045,7 +1046,7 @@
     }
     var watchdog = setTimeout(done, WATCHDOG_MS);
     if (job.until) watchVisibility(job.until, done);
-    try { job.show(done); } catch (e) { done(); }
+    try { job.show(done); } catch { done(); }
   }
 
   // Resolve `sel` (selector string or function -> Element) and call cb once
@@ -1058,7 +1059,7 @@
 
     function el() {
       try { return typeof sel === 'function' ? sel() : document.querySelector(sel); }
-      catch (e) { return null; }
+      catch { return null; }
     }
     function visible(e) {
       if (!e || !document.body || !document.body.contains(e)) return false;
@@ -1079,7 +1080,7 @@
         childList: true, subtree: true,
         attributes: true, attributeFilter: ['class', 'style', 'hidden']
       });
-    } catch (e) {}
+    } catch {}
     function stop() { clearInterval(iv); if (mo) mo.disconnect(); }
 
     tick();
@@ -1400,6 +1401,8 @@
 ;
 
 // ── js/nav.js ─────────────────────────────────────────────────────────────
+/* global toggleDark -- js/theme.js */
+/* global toggleWpSound -- js/shared/sound-effects.js */
 (function () {
   'use strict';
   // A guest (no-login Entrance Test session) only ever sees the test page —
@@ -1446,7 +1449,7 @@
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify({ resourceType: resourceType, resourceId: String(resourceId) }),
       }).catch(function () {});
-    } catch (e) { /* never let tracking break the page */ }
+    } catch { /* never let tracking break the page */ }
   };
 
   // Every skill dropdown follows the same order: exam items + tips on top
@@ -1648,7 +1651,7 @@
     try {
       var u = window.AuthService && window.AuthService.getUser();
       _navLockedCache = !!(u && u.role === 'student' && window.AuthService.hasPremiumAccess && !window.AuthService.hasPremiumAccess(u));
-    } catch (e) { _navLockedCache = false; }
+    } catch { _navLockedCache = false; }
     return _navLockedCache;
   }
   function lockIcon(x) {
@@ -1718,7 +1721,7 @@
   try {
     var _su = window.AuthService ? window.AuthService.getUser() : JSON.parse(localStorage.getItem('user') || 'null');
     _isStaffUser = !!(_su && (_su.role === 'admin' || _su.role === 'teacher'));
-  } catch (e) {}
+  } catch {}
   var STAFF_ADMIN_ICON = _isStaffUser
     ? '<a class="btn-dark-mode" id="navAdminBtn" href="/admin/" title="Về trang quản trị" aria-label="Về trang quản trị"><i class="fas fa-user-shield"></i></a>'
     : '';
@@ -1846,7 +1849,7 @@
         }
       }
     }
-  } catch (e) {}
+  } catch {}
 
   // ── Inject mobile drawer ──────────────────────────────────
   var drawer = document.createElement('div');
@@ -2033,7 +2036,7 @@
   if (!document.getElementById('ews-sentence-lookup-js')) {
     var slScript = document.createElement('script');
     slScript.id = 'ews-sentence-lookup-js';
-    slScript.src = '/js/shared/sentence-lookup.js?v=8740f1292f';
+    slScript.src = '/js/shared/sentence-lookup.js?v=63998ecce4';
     document.body.appendChild(slScript);
   }
 
@@ -2049,7 +2052,7 @@
     if (/^(mock-test|entrance-test|test-dau-vao)(\.html)?$/.test(page)) return;
     var dlScript = document.createElement('script');
     dlScript.id = 'ews-dict-lookup-js';
-    dlScript.src = '/js/shared/dictionary-lookup.js?v=5e52f112e5';
+    dlScript.src = '/js/shared/dictionary-lookup.js?v=c729dae2b7';
     document.body.appendChild(dlScript);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _injectDictLookup);
@@ -2064,7 +2067,7 @@
   if (!document.getElementById('ews-i18n-js')) {
     var i18nScript = document.createElement('script');
     i18nScript.id = 'ews-i18n-js';
-    i18nScript.src = '/js/shared/i18n.js?v=900299d842';
+    i18nScript.src = '/js/shared/i18n.js?v=f447352cf3';
     document.body.appendChild(i18nScript);
   }
 
@@ -2074,7 +2077,7 @@
   if (!document.getElementById('ews-pets-js')) {
     var petScript = document.createElement('script');
     petScript.id = 'ews-pets-js';
-    petScript.src = '/js/shared/pets.js?v=ac475216c9';
+    petScript.src = '/js/shared/pets.js?v=ce0881f307';
     document.body.appendChild(petScript);
   }
 
@@ -2082,7 +2085,7 @@
   if (!document.getElementById('ews-shopfeed-js')) {
     var feedScript = document.createElement('script');
     feedScript.id = 'ews-shopfeed-js';
-    feedScript.src = '/js/shared/shop-feed.js?v=a5d52df9f4';
+    feedScript.src = '/js/shared/shop-feed.js?v=483f8b8cf5';
     document.body.appendChild(feedScript);
   }
 
@@ -2094,17 +2097,17 @@
     var helpBtn = document.getElementById('globalHelpBtn');
     if (!helpBtn) return;
     var SEEN_KEY = 'ews_page_help_seen';
-    try { if (!localStorage.getItem(SEEN_KEY)) helpBtn.classList.add('is-new'); } catch (e) {}
+    try { if (!localStorage.getItem(SEEN_KEY)) helpBtn.classList.add('is-new'); } catch {}
     var loading = false;
     helpBtn.addEventListener('click', function () {
       helpBtn.classList.remove('is-new');
-      try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) {}
+      try { localStorage.setItem(SEEN_KEY, '1'); } catch {}
       if (window.PageHelp) { window.PageHelp.open(); return; }
       if (loading) return;
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=41c28116ac';
+      s.src = '/js/shared/page-help.js?v=7e8b0efdac';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -2454,13 +2457,13 @@
         _navSummaryP = Promise.resolve(c.data);
         return _navSummaryP;
       }
-    } catch (e) {}
+    } catch {}
     _navSummaryP = fetch(API + '/nav/summary', { headers: headers })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.success) return null;
         _navSummaryFresh = true;
-        try { sessionStorage.setItem(NAV_SUMMARY_KEY, JSON.stringify({ tag: tag, at: Date.now(), data: d })); } catch (e) {}
+        try { sessionStorage.setItem(NAV_SUMMARY_KEY, JSON.stringify({ tag: tag, at: Date.now(), data: d })); } catch {}
         return d;
       })
       .catch(function () { return null; });
@@ -2876,7 +2879,7 @@
   // themselves "seen" unless they actually render).
   function _fullscreenActivityActive() {
     if (document.body && !document.body.classList.contains('has-global-nav')) return true;
-    try { if (typeof window._isActivePractice === 'function' && window._isActivePractice()) return true; } catch (e) {}
+    try { if (typeof window._isActivePractice === 'function' && window._isActivePractice()) return true; } catch {}
     return false;
   }
 
@@ -2912,7 +2915,7 @@
   var TUITION_POPUP_SESSION_KEY = 'ews_tuition_popup_shown';
   function _showTuitionReminderPopup(count, dueWindow) {
     if (!dueWindow) {
-      try { if (sessionStorage.getItem(TUITION_POPUP_SESSION_KEY)) return; } catch (e) {}
+      try { if (sessionStorage.getItem(TUITION_POPUP_SESSION_KEY)) return; } catch {}
     }
     // Same id for both triggers, so the queue never shows it twice per load.
     _queueNotice({
@@ -2931,7 +2934,7 @@
         if (!d || !d.success || _fullscreenActivityActive()) { done(); return; }
         var dueMode = d.dueCount > 0;
         if (!dueMode && !(count >= 1 && d.monthCount > 0)) { done(); return; }
-        if (!dueMode) { try { sessionStorage.setItem(TUITION_POPUP_SESSION_KEY, '1'); } catch (e) {} }
+        if (!dueMode) { try { sessionStorage.setItem(TUITION_POPUP_SESSION_KEY, '1'); } catch {} }
 
         // Due mode: every due fee — this month's (from day 8) plus any earlier
         // month's still unconfirmed (summary.due*). Otherwise this month's only.
@@ -3051,7 +3054,7 @@
     if (_fullscreenActivityActive()) return;
     if (document.getElementById('nav-shop-launch-banner')) return;
     var today = new Date(now + 7 * 3600000).toISOString().slice(0, 10);
-    try { if (localStorage.getItem(SHOP_LAUNCH_DISMISS_KEY) === today) return; } catch (e) {}
+    try { if (localStorage.getItem(SHOP_LAUNCH_DISMISS_KEY) === today) return; } catch {}
 
     var daysLeft = Math.ceil((SHOP_LAUNCH_END - now) / 86400000);
     var baseOffset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--expiry-banner-height')) || 0;
@@ -3078,7 +3081,7 @@
     window.addEventListener('resize', applyOffset);
 
     banner.querySelector('button').addEventListener('click', function () {
-      try { localStorage.setItem(SHOP_LAUNCH_DISMISS_KEY, today); } catch (e) {}
+      try { localStorage.setItem(SHOP_LAUNCH_DISMISS_KEY, today); } catch {}
       window.removeEventListener('resize', applyOffset);
       document.documentElement.style.setProperty('--expiry-banner-height', baseOffset + 'px');
       banner.remove();
@@ -3177,7 +3180,7 @@
   'use strict';
 
   var REDUCED = false;
-  try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -3259,13 +3262,13 @@
     try {
       var saved = JSON.parse(localStorage.getItem(OUTFIT_KEY) || 'null');
       if (saved && saved.day === dayNumber() && LUMI_ACCENT[saved.dress]) return { dress: saved.dress, pattern: saved.pattern, hat: saved.hat };
-    } catch (e) {}
+    } catch {}
     var n = dayNumber();
     return { dress: DRESSES[n % DRESSES.length], pattern: PATTERNS[(n * 7) % PATTERNS.length], hat: DAILY_HATS[(n * 3 + 1) % DAILY_HATS.length] };
   }
 
   function saveOutfit(o) {
-    try { localStorage.setItem(OUTFIT_KEY, JSON.stringify({ day: dayNumber(), dress: o.dress, pattern: o.pattern, hat: o.hat })); } catch (e) {}
+    try { localStorage.setItem(OUTFIT_KEY, JSON.stringify({ day: dayNumber(), dress: o.dress, pattern: o.pattern, hat: o.hat })); } catch {}
   }
 
   // The outfit as worn right now on this page.
@@ -3818,7 +3821,7 @@
 
   function firstName() {
     var name = '';
-    try { name = ((window.AuthService && window.AuthService.getUser()) || {}).name || ''; } catch (e) {}
+    try { name = ((window.AuthService && window.AuthService.getUser()) || {}).name || ''; } catch {}
     return String(name).trim().split(/\s+/).pop() || 'bạn';
   }
 
@@ -3910,8 +3913,8 @@
   function buildDock() {
     if (dock || !document.getElementById('globalTopNav')) return;
     // Embedded copies (Entrance Test iframes) belong to the parent page.
-    try { if (window.self !== window.top) return; } catch (e) { return; }
-    try { if (localStorage.getItem(HIDE_KEY) === today()) return; } catch (e) {}
+    try { if (window.self !== window.top) return; } catch { return; }
+    try { if (localStorage.getItem(HIDE_KEY) === today()) return; } catch {}
     dock = document.createElement('div');
     dock.id = 'ews-mascot-dock';
     dock.className = 'ews-mascot-dock';
@@ -3946,7 +3949,7 @@
       dialog([['lumi', lumiLine(), ['wink', 'happy', 'excited', 'think'][lumiClicks % 4]]]);
     });
     dock.querySelector('.ews-md-close').addEventListener('click', function () {
-      try { localStorage.setItem(HIDE_KEY, today()); } catch (e) {}
+      try { localStorage.setItem(HIDE_KEY, today()); } catch {}
       dock.classList.add('is-leaving');
       setTimeout(function () { if (dock) { dock.remove(); dock = null; } }, 400);
     });
@@ -3969,7 +3972,7 @@
     if (typeof orig !== 'function' || orig.__danWrapped) return;
     var wrapped = function (msg, type) {
       var r = orig.apply(this, arguments);
-      try { if (type === 'success') hop('excited'); } catch (e) {}
+      try { if (type === 'success') hop('excited'); } catch {}
       return r;
     };
     wrapped.__danWrapped = true;
@@ -4136,7 +4139,7 @@
     function scan() {
       queued = false;
       fillAskIcons();
-      try { decorateHeaders(); } catch (e) {}
+      try { decorateHeaders(); } catch {}
     }
     new MutationObserver(function () {
       if (queued) return;
@@ -4263,15 +4266,15 @@
   }
 
   function init() {
-    try { watchAskIcons(); } catch (e) {}
-    try { mountHelpButton(); } catch (e) {}
-    try { buildDock(); } catch (e) {}
-    try { mountPeeks(); } catch (e) {}
-    try { wrapToast(); } catch (e) {}
-    try { swapPandas(); } catch (e) {}
-    try { decorateHeaders(); } catch (e) {}
-    try { renderSkillCards(); } catch (e) {}
-    try { mountDanSlots(); } catch (e) {}
+    try { watchAskIcons(); } catch {}
+    try { mountHelpButton(); } catch {}
+    try { buildDock(); } catch {}
+    try { mountPeeks(); } catch {}
+    try { wrapToast(); } catch {}
+    try { swapPandas(); } catch {}
+    try { decorateHeaders(); } catch {}
+    try { renderSkillCards(); } catch {}
+    try { mountDanSlots(); } catch {}
     document.documentElement.classList.add('pf-ready');
   }
 
@@ -4288,7 +4291,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   // toast.js may load after us on some pages.
-  window.addEventListener('load', function () { try { wrapToast(); } catch (e) {} });
+  window.addEventListener('load', function () { try { wrapToast(); } catch {} });
 })();
 ;
 
@@ -4511,7 +4514,7 @@
     var m = /^(\/?)img\/([^/?#]+)$/.exec(String(src || ''));
     if (!m) return src;
     var name;
-    try { name = decodeURIComponent(m[2]); } catch (e) { name = m[2]; }
+    try { name = decodeURIComponent(m[2]); } catch { name = m[2]; }
     var extra = EXTRA[TIER_OF[name]] || [];
     var k = Math.floor(Math.random() * (extra.length + 1));
     return k === extra.length ? src : m[1] + 'img/memes/' + extra[k] + '.jpg';
@@ -4717,7 +4720,7 @@
       if (!A || !A.getToken || !A.getToken()) return null;
       var u = A.getUser ? A.getUser() : null;
       return u && u.role === 'student' ? u : null;
-    } catch (e) { return null; }
+    } catch { return null; }
   }
   function _esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -4741,15 +4744,15 @@
     try {
       var s = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null');
       return s && Date.now() - (s.at || 0) < SHARED_TTL ? s : null;
-    } catch (e) { return null; }
+    } catch { return null; }
   }
   function _writeShared() {
     try {
       if (_activity) localStorage.setItem(SHARED_KEY, JSON.stringify({ skill: _activity.skill, mode: _activity.mode, at: Date.now() }));
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   }
   function _clearShared() {
-    try { localStorage.removeItem(SHARED_KEY); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem(SHARED_KEY); } catch { /* ignore */ }
   }
   // Exam mode in this tab or another one → popups wait
   function _quiet() {
@@ -4773,7 +4776,7 @@
   // ── seen invites (never pop the same one up twice) ─────────
   function _seen(id) {
     if (_seenMem[id]) return true;
-    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').indexOf(id) >= 0; } catch (e) { return false; }
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').indexOf(id) >= 0; } catch { return false; }
   }
   function _markSeen(id) {
     _seenMem[id] = true;
@@ -4781,14 +4784,14 @@
       var l = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').filter(function (x) { return x !== id; });
       l.push(id);
       localStorage.setItem(SEEN_KEY, JSON.stringify(l.slice(-40)));
-    } catch (e) { /* the in-memory copy still stops a repeat on this page */ }
+    } catch { /* the in-memory copy still stops a repeat on this page */ }
   }
 
   function _unmarkSeen(id) {
     delete _seenMem[id];
     try {
       localStorage.setItem(SEEN_KEY, JSON.stringify(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').filter(function (x) { return x !== id; })));
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   }
 
   // ── the card ────────────────────────────────────────────────
@@ -4885,7 +4888,7 @@
       '</div>' +
       (testOpen ? '<div class="vbi-note">Trận mở ở tab mới — bài đang làm vẫn giữ nguyên.</div>' : '');
     document.body.appendChild(el);
-    try { if (typeof window.playOk === 'function' && (!window.isSoundEnabled || window.isSoundEnabled())) window.playOk(); } catch (e) { /* ignore */ }
+    try { if (typeof window.playOk === 'function' && (!window.isSoundEnabled || window.isSoundEnabled())) window.playOk(); } catch { /* ignore */ }
 
     el.querySelector('.vbi-x').onclick = _close;
     el.querySelector('.vbi-later').onclick = function () {
@@ -4988,7 +4991,7 @@
     try {
       var A = window.AuthService;
       fetch((A.API || '') + '/vocab-battle/invites?act=none', { keepalive: true, headers: A.authHeader() }).catch(function () {});
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   });
   setInterval(_tick, 2000);
   // After the page's own first requests
@@ -4997,6 +5000,7 @@
 ;
 
 // ── js/shared/peer-chat-widget.js ─────────────────────────────────────────
+/* global escHtml -- js/shared/utils.js */
 /**
  * shared/peer-chat-widget.js — Facebook-Messenger-style floating chat bubble
  * for student-to-student peer messaging (backend/services/peerService.js,
@@ -5514,7 +5518,7 @@
       try {
         var d = await _api('/user/peer/students');
         _allStudents = d.students || [];
-      } catch (e) {
+      } catch {
         _allStudents = [];
       }
     }
@@ -5660,7 +5664,7 @@
       var conv = _conversations.filter(function (c) { return String(c.userId) === String(_activePeerId); })[0];
       if (conv && conv.unread) { conv.unread = 0; _updateBadge(); }
       if (!_threadPollTimer) _threadPollTimer = _poll(_renderThread, THREAD_POLL_MS);
-    } catch (e) { /* silent — polling retry next tick */ }
+    } catch { /* silent — polling retry next tick */ }
   }
 
   async function _sendMessage() {
@@ -5706,7 +5710,7 @@
       _seeded = true;
 
       if (_panelOpen && _view === 'list') _renderList();
-    } catch (e) { /* silent — retry next tick */ }
+    } catch { /* silent — retry next tick */ }
   }
 
   function _notifyNewMessage(conv) {
@@ -5814,7 +5818,7 @@
 
     var data;
     try { data = text ? JSON.parse(text) : {}; }
-    catch (e) { throw new Error('Phản hồi không hợp lệ từ server.'); }
+    catch { throw new Error('Phản hồi không hợp lệ từ server.'); }
 
     if (!res.ok) {
       var err = new Error(data.message || ('HTTP ' + res.status));
@@ -5851,7 +5855,7 @@
     var me = AS.getUser ? AS.getUser() : null;
     if (!me || me.role !== 'student') return;
     window.__ewdOnlineTracker = true;
-  } catch (e) { return; }
+  } catch { return; }
 
   var API = window.AuthService.API || 'https://englishwithdan.onrender.com/api';
   var KEY = 'ewdOnline';
@@ -5876,15 +5880,15 @@
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || 'null');
       return s && typeof s === 'object' ? s : null;
-    } catch (e) { return memState; }
+    } catch { return memState; }
   }
   function save(s) {
     memState = s;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* memState keeps it */ }
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* memState keeps it */ }
   }
 
   function attending() {
-    try { return document.visibilityState === 'visible' && document.hasFocus(); } catch (e) { return false; }
+    try { return document.visibilityState === 'visible' && document.hasFocus(); } catch { return false; }
   }
 
   // Audio created with `new Audio()` never enters the DOM, so remember every
@@ -5899,7 +5903,7 @@
       };
       proto.__ewdTracked = true;
     }
-  } catch (e) { /* ignore */ }
+  } catch { /* ignore */ }
 
   function mediaPlaying() {
     mediaEls = mediaEls.filter(function (el) { return !el.paused || el.isConnected; });
@@ -6002,7 +6006,7 @@
         if (r.status === 401 || r.status === 403) stopped = true;
         else if (r.status >= 500) requeue(body);
       }).catch(function () { requeue(body); });
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   }
 
   // A failed beat goes back into the next one (same session only).

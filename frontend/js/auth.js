@@ -1,3 +1,4 @@
+/* global showToast -- js/shared/toast.js */
 /**
  * frontend/js/auth.js
  * Chạy trên browser – KHÔNG dùng require()

@@ -13,7 +13,6 @@ const BUNDLE = fs.readFileSync(path.join(__dirname, '../../js/bundles/app-shell.
 describe('SearchMatch in the browser', () => {
   beforeAll(() => {
     delete window.SearchMatch;
-    // eslint-disable-next-line no-eval
     window.eval(SRC);
   });
 

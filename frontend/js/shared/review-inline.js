@@ -1,3 +1,4 @@
+/* global escHtml -- js/shared/utils.js */
 /**
  * shared/review-inline.js — per-mistake review form, mounted INLINE right
  * next to a wrong/skipped question's own already-visible answer/explanation
@@ -149,13 +150,13 @@
 
   function _draftKey(reviewId) { return 'ri-drafts:' + reviewId; }
   function _loadDrafts(reviewId) {
-    try { return JSON.parse(localStorage.getItem(_draftKey(reviewId)) || '{}') || {}; } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem(_draftKey(reviewId)) || '{}') || {}; } catch { return {}; }
   }
   function _persistDrafts(ctx) {
     try {
       if (Object.keys(ctx.drafts).length) localStorage.setItem(_draftKey(ctx.reviewId), JSON.stringify(ctx.drafts));
       else localStorage.removeItem(_draftKey(ctx.reviewId));
-    } catch (e) { /* storage unavailable — drafts stay in memory only */ }
+    } catch { /* storage unavailable — drafts stay in memory only */ }
   }
 
   function _isBlankAnswer(m) { return !m.userAnswer || !String(m.userAnswer).trim(); }
@@ -306,7 +307,7 @@
           headers: Object.assign({ 'Content-Type': 'application/json' }, window.AuthService.authHeader()),
           body: JSON.stringify(_patchFromValues(v, _isBlankAnswer(m))),
         });
-      } catch (e) { /* best effort */ }
+      } catch { /* best effort */ }
     });
   });
 
@@ -511,7 +512,7 @@
     var taxonomy;
     try {
       taxonomy = await _getTaxonomy(opts.skill);
-    } catch (e) {
+    } catch {
       container.innerHTML = '<p style="color:#ef4444;font-size:12.5px">Không tải được danh sách lỗi. Thử lại sau.</p>';
       return;
     }

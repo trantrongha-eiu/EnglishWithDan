@@ -46,16 +46,9 @@
   // Shared resolver: desktop nav-links row, falling back to the mobile
   // hamburger when the row itself is collapsed away. Reused by every
   // page's first step below.
-  function resolveNavMenu() {
-    const links = document.querySelector('.top-nav .nav-links');
-    if (isVisible(links)) return links;
-    const ham = document.getElementById('globalHamburger');
-    return isVisible(ham) ? ham : null;
-  }
-
   function tourUser() {
     try { return window.AuthService && window.AuthService.getUser ? window.AuthService.getUser() : JSON.parse(localStorage.getItem('user') || 'null'); }
-    catch (e) { return null; }
+    catch { return null; }
   }
 
   // A top-level nav dropdown by its own href (e.g. 'app/reading'), only
@@ -590,7 +583,7 @@
     if (tipEl) { tipEl.remove(); tipEl = null; }
     window.removeEventListener('resize', onReposition);
     window.removeEventListener('scroll', onReposition, true);
-    if (currentPage) { try { localStorage.setItem(tourKeyFor(currentPage), '1'); } catch (e) {} }
+    if (currentPage) { try { localStorage.setItem(tourKeyFor(currentPage), '1'); } catch {} }
     currentSteps = null;
     currentPage = null;
   }
@@ -658,7 +651,7 @@
     const steps = PAGE_TOURS[page];
     if (!steps) return;
     endTour(); // reset any stale state before a fresh run
-    currentSteps = steps.filter(function (s) { try { return !!s.resolve(); } catch (e) { return false; } });
+    currentSteps = steps.filter(function (s) { try { return !!s.resolve(); } catch { return false; } });
     if (!currentSteps.length) { currentSteps = null; return; }
     currentPage = page;
     window.addEventListener('resize', onReposition);
@@ -668,7 +661,7 @@
 
   function reset(pageOverride) {
     const page = pageOverride || currentTourPage();
-    try { localStorage.removeItem(tourKeyFor(page)); } catch (e) {}
+    try { localStorage.removeItem(tourKeyFor(page)); } catch {}
   }
 
   // Whether a page has a tour — page-help.js offers "Xem hướng dẫn từng
@@ -701,7 +694,7 @@
     if (params.get('tour') !== '1') return false;
     params.delete('tour');
     const qs = params.toString();
-    try { history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) {}
+    try { history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch {}
     return true;
   }
 
@@ -709,7 +702,7 @@
     if (!PAGE_TOURS[page]) return;
     const chained = takeTourParam();
     let seen = false;
-    try { seen = localStorage.getItem(tourKeyFor(page)) === '1'; } catch (e) {}
+    try { seen = localStorage.getItem(tourKeyFor(page)) === '1'; } catch {}
     const loggedIn = window.AuthService && window.AuthService.isLoggedIn && window.AuthService.isLoggedIn();
     if (!loggedIn || (seen && !chained)) return;
     setTimeout(function () {
@@ -739,12 +732,12 @@
     try {
       if (localStorage.getItem('ews_tour_optout_' + uid) === '1') return null;
       if (localStorage.getItem('ews_tour_login_' + uid) === String(n)) return null;
-    } catch (e) { return null; }
+    } catch { return null; }
     return { uid: uid, n: n };
   }
 
   function showLoginOffer(st) {
-    try { localStorage.setItem('ews_tour_login_' + st.uid, String(st.n)); } catch (e) {}
+    try { localStorage.setItem('ews_tour_login_' + st.uid, String(st.n)); } catch {}
     endTour();
     holeEl = document.createElement('div');
     holeEl.id = 'ews-tour-hole';
@@ -769,7 +762,7 @@
     document.getElementById('ews-tour-go-btn').addEventListener('click', function () { whenReady('dashboard.html', function () { start('dashboard.html'); }); });
     document.getElementById('ews-tour-later-btn').addEventListener('click', endTour);
     document.getElementById('ews-tour-never-btn').addEventListener('click', function () {
-      try { localStorage.setItem('ews_tour_optout_' + st.uid, '1'); } catch (e) {}
+      try { localStorage.setItem('ews_tour_optout_' + st.uid, '1'); } catch {}
       endTour();
     });
   }

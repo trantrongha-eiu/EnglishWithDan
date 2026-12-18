@@ -719,7 +719,7 @@
     document.body.style.overflow = prevOverflow;
     el.classList.remove('open');
     setTimeout(function () { el.remove(); }, 200);
-    if (lastFocus && typeof lastFocus.focus === 'function') { try { lastFocus.focus(); } catch (e) {} }
+    if (lastFocus && typeof lastFocus.focus === 'function') { try { lastFocus.focus(); } catch {} }
   }
 
   window.PageHelp = { open: open, close: close, pageKey: pageKey };

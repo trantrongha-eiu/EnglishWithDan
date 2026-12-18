@@ -97,7 +97,7 @@
   try {
     var u = JSON.parse(localStorage.getItem('user') || 'null');
     staff = !!(u && (u.role === 'admin' || u.role === 'teacher'));
-  } catch (e) { /* malformed — treat as a normal visitor */ }
+  } catch { /* malformed — treat as a normal visitor */ }
 
   // ── Staff can always paste / drop text (incl. localhost) ──
   // Every anti-paste guard on the site (PasteGuard on Writing/Speaking,
@@ -127,7 +127,7 @@
       'để "mở khoá Premium" hay "hack điểm", đó là lừa đảo — họ sẽ chiếm tài khoản của bạn.',
       'font:600 15px/1.5 sans-serif;'
     );
-  } catch (e) { /* no console */ }
+  } catch { /* no console */ }
 
   function isEditable(el) {
     if (!el || el.nodeType !== 1) return false;

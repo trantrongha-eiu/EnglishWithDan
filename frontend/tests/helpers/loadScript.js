@@ -40,7 +40,6 @@ function loadScript(...filenames) {
     const filePath = path.join(SHARED_DIR, filename);
     const code = fs.readFileSync(filePath, 'utf8');
     // Indirect eval — see file header for why this specific form matters.
-    // eslint-disable-next-line no-eval
     window.eval(code);
   }
 }

@@ -27,7 +27,7 @@
       q = m[1] === 'index' ? '/' : '/' + m[1];
     }
     if (q !== p) history.replaceState(history.state, '', q + location.search + location.hash);
-  } catch (e) { /* never block the page over this */ }
+  } catch { /* never block the page over this */ }
 })();
 
 // iPhone / iPad Safari zooms the whole page in when a field under 16px gets
@@ -45,7 +45,7 @@
     };
     fix();
     document.addEventListener('DOMContentLoaded', fix);
-  } catch (e) { /* never block the page over this */ }
+  } catch { /* never block the page over this */ }
 })();
 
 // hex "#rgb" / "#rrggbb" -> "rgba(r,g,b,a)". Shared by the accent applier
@@ -87,7 +87,7 @@ window.hexToRgba = function (hex, alpha) {
       const light = window.hexToRgba(acc.primary, 0.12);
       if (light) S.setProperty('--brand-light', light);
     }
-  } catch (e) { /* malformed value — ignore, keep the brand default */ }
+  } catch { /* malformed value — ignore, keep the brand default */ }
 })();
 
 // Links to a section of this page (#contact) scroll there without adding a
@@ -97,7 +97,7 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[href^="#"]');
   if (!a || (a.target && a.target !== '_self')) return;
   var id = a.getAttribute('href').slice(1);
-  try { id = decodeURIComponent(id); } catch (err) { return; }
+  try { id = decodeURIComponent(id); } catch { return; }
   var el = id && document.getElementById(id);
   if (!el) return;
   e.preventDefault();

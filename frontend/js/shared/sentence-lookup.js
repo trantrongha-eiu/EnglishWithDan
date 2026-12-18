@@ -102,7 +102,7 @@
       // __ewsExamActive flag has a gap or isn't set at all.
       var nav = document.getElementById('globalTopNav');
       if (nav && nav.style.display === 'none') return true;
-    } catch (e) {}
+    } catch {}
     return false;
   }
 
@@ -119,7 +119,7 @@
     try {
       var rect = sel.getRangeAt(0).getBoundingClientRect();
       if (rect && (rect.width || rect.height)) return rect;
-    } catch (err) {}
+    } catch {}
     return null;
   }
 
@@ -298,7 +298,7 @@
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); } catch (err) {}
+    try { document.execCommand('copy'); } catch {}
     document.body.removeChild(ta);
   }
 

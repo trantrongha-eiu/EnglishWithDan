@@ -1,3 +1,6 @@
+/* global apiFetch, state, setTool -- the Reading page engine (student-src/src/pages/reading/engine.js) */
+/* global openUpgradeModal -- js/upgrade-modal.js */
+/* global showToast -- js/shared/toast.js */
 'use strict';
 // Reading Tips → "🎯 Luyện tập" section at the bottom of a tip.
 //

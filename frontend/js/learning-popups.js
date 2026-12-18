@@ -136,7 +136,7 @@
     body().innerHTML = '<div class="lp-empty">Đang tải…</div>';
     foot().innerHTML = '';
     let goal;
-    try { goal = (await apiGet('/goals')).goal; } catch (e) { goal = {}; }
+    try { goal = (await apiGet('/goals')).goal; } catch { goal = {}; }
 
     const selectedDays = new Set(goal.studyDays || []);
     const bandOptions = (val) => '<option value="">— Chưa đặt —</option>' + BANDS.map(b =>
@@ -246,7 +246,7 @@
     foot().innerHTML = '';
 
     let today;
-    try { today = preloaded || await apiGet('/roadmap/today'); } catch (e) {
+    try { today = preloaded || await apiGet('/roadmap/today'); } catch {
       body().innerHTML = '<div class="lp-empty">Không tải được lộ trình hôm nay.</div>';
       return;
     }
@@ -264,7 +264,7 @@
 
     const items = (today.fixed || []).concat(today.blocks || []);
     const makeUp = today.makeUp || [];
-    let html = '';
+    let html;
     if (!items.length) {
       html = '<div class="lp-empty">Hôm nay không có buổi nào trong lộ trình — nghỉ ngơi hoặc tự luyện thêm nhé!</div>';
     } else {
@@ -311,13 +311,13 @@
   // result hook so a review popup only ever appears for sessions that
   // actually began from this flow; normal direct practice is unaffected. ──
   function markStart(category) {
-    try { sessionStorage.setItem('ews_today_src', category); } catch (e) {}
+    try { sessionStorage.setItem('ews_today_src', category); } catch {}
   }
   function consumeStart(category) {
     try {
       const v = sessionStorage.getItem('ews_today_src');
       if (v === category) { sessionStorage.removeItem('ews_today_src'); return true; }
-    } catch (e) {}
+    } catch {}
     return false;
   }
 
@@ -369,7 +369,7 @@
     if (me && (me.role === 'admin' || me.role === 'teacher')) return;
 
     let goal;
-    try { goal = (await apiGet('/goals')).goal; } catch (e) { return; }
+    try { goal = (await apiGet('/goals')).goal; } catch { return; }
     if (!goal.hasGoal) {
       renderGoalBanner(true);
       _queue({ id: 'lp-goal', priority: 30, until: '#lp-overlay', show: () => openGoalFlow(true) });
@@ -379,7 +379,7 @@
     // already on the roadmap page: it shows all of this itself
     if (/^\/app\/lo-trinh(\/|$)/.test(location.pathname)) return;
     let today;
-    try { today = await apiGet('/roadmap/today'); } catch (e) { return; }
+    try { today = await apiGet('/roadmap/today'); } catch { return; }
     const owed = (today.fixed || []).concat(today.blocks || []).some(b => b.status !== 'done');
     // once a day: today's blocks while some are left, or — no roadmap yet —
     // the invitation to build one. From 19:00 VN, a second (evening)

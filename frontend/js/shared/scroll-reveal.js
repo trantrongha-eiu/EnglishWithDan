@@ -16,7 +16,7 @@
   'use strict';
 
   var reduce = false;
-  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
   if (reduce || !('IntersectionObserver' in window)) return;
 
   document.documentElement.classList.add('sr-ready');

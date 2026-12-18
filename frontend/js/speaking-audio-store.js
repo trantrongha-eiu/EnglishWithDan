@@ -93,7 +93,7 @@
         tx.onerror = () => reject(tx.error);
       });
       db.close();
-    } catch (e) { /* non-critical */ }
+    } catch { /* non-critical */ }
   }
 
   window.SpeakingAudioStore = { saveAudioRecording, getAudioRecording, pruneOldRecordings };

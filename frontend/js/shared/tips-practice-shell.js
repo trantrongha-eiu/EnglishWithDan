@@ -1,3 +1,4 @@
+/* global escHtml -- js/shared/utils.js */
 'use strict';
 // shared/tips-practice-shell.js — the part of a Tips "Luyện tập" section
 // that Listening (js/listening-tips-practice.js, .ltp-*) and Reading
@@ -121,10 +122,10 @@
       try {
         const v = JSON.parse(localStorage.getItem(storeKey()) || '{}');
         return v && typeof v === 'object' ? v : {};
-      } catch (e) { return {}; }
+      } catch { return {}; }
     }
     function writeStore(all) {
-      try { localStorage.setItem(storeKey(), JSON.stringify(all)); } catch (e) { /* unavailable or full */ }
+      try { localStorage.setItem(storeKey(), JSON.stringify(all)); } catch { /* unavailable or full */ }
     }
 
     // The saved record for a tip, with its practice dropped if it's stale or
@@ -346,7 +347,7 @@
         const fresh = data && data.practice;
         const nums = (p) => (cfg.itemsOf(p) || []).map(x => x.questionNumber).join(',');
         if (fresh && nums(fresh) === nums(practice)) return fresh;
-      } catch (e) { /* offline: keep the saved copy */ }
+      } catch { /* offline: keep the saved copy */ }
       return practice;
     }
 

@@ -62,12 +62,12 @@
   }
 
   function readStore(key) {
-    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; }
   }
   function writeStore(key, obj, max) {
     var keys = Object.keys(obj);
     if (keys.length > max) keys.slice(0, keys.length - max).forEach(function (k) { delete obj[k]; });
-    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) { /* quota / private mode */ }
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch { /* quota / private mode */ }
   }
 
   _stored = readStore(STORE_KEY);
@@ -138,7 +138,7 @@
       // half-cached file and the real play would hit the network again.
       function free() {
         if (freed) return; freed = true;
-        a.removeAttribute('src'); try { a.load(); } catch (e) {}
+        a.removeAttribute('src'); try { a.load(); } catch {}
       }
       function finish(r) {
         if (done) return; done = true; clearTimeout(t);
@@ -154,7 +154,7 @@
       a.addEventListener('canplaythrough', function () { finish('ok'); free(); });
       a.addEventListener('error', function () { finish('missing'); });
       a.src = url;
-      try { a.load(); } catch (e) { finish('missing'); }
+      try { a.load(); } catch { finish('missing'); }
     });
   }
 
@@ -309,7 +309,7 @@
       var settled = false;
       var startTimer = setTimeout(function () {
         if (settled) return;
-        try { a.pause(); } catch (e) {}
+        try { a.pause(); } catch {}
         finish('slow');
       }, startMs || START_MS);
       function finish(ok) {
@@ -327,7 +327,7 @@
       a.onerror = function () { finish(false); };
       a.src = url;
       a.volume = 1;
-      try { a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; } catch (e) {}
+      try { a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true; } catch {}
       a.playbackRate = slow ? RATE_MP3_SLOW : 1;
       // Some browsers reset playbackRate when a new src loads.
       a.onloadedmetadata = function () { a.playbackRate = slow ? RATE_MP3_SLOW : 1; };
@@ -375,9 +375,9 @@
   function stop() {
     _seq++;
     if (_playing) endedAudio();
-    if (_el) { try { _el.pause(); } catch (e) {} }
+    if (_el) { try { _el.pause(); } catch {} }
     if (_cancelPlay) _cancelPlay();
-    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch {} }
   }
 
   function speak(word, opts) {
@@ -448,7 +448,7 @@
   }
 
   if (window.speechSynthesis) {
-    try { window.speechSynthesis.getVoices(); } catch (e) {}
+    try { window.speechSynthesis.getVoices(); } catch {}
   }
 
   window.WordAudio = {

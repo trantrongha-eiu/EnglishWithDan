@@ -50,11 +50,11 @@
         localStorage.setItem('ewsDeviceId', id);
       }
       return id;
-    } catch (e) { return ''; }
+    } catch { return ''; }
   }
   function getUser() {
     try { return JSON.parse(localStorage.getItem('user')); }
-    catch (e) { return null; }
+    catch { return null; }
   }
   function setUser(u) { localStorage.setItem('user', JSON.stringify(u)); }
   function getLastLoginAt() { return parseInt(localStorage.getItem('lastLoginAt') || '0', 10); }
@@ -196,7 +196,7 @@
         // 🔔 this browser's push endpoint (student-src utils/push.js) — the
         // server stops sending this account's notifications here
         var pushEp = null;
-        try { pushEp = localStorage.getItem('ews_push_ep'); localStorage.removeItem('ews_push_ep'); } catch (e) { /* ignore */ }
+        try { pushEp = localStorage.getItem('ews_push_ep'); localStorage.removeItem('ews_push_ep'); } catch { /* ignore */ }
         fetch(AuthService.API + '/auth/logout', {
           method: 'POST',
           headers: pushEp
@@ -205,7 +205,7 @@
           body: pushEp ? JSON.stringify({ pushEndpoint: pushEp }) : undefined,
           keepalive: true
         }).catch(function () {});
-      } catch (e) { /* fetch/keepalive unsupported — ignore, see comment above */ }
+      } catch { /* fetch/keepalive unsupported — ignore, see comment above */ }
     }
     clearSession();
     // Root-relative (leading "/") — some pages are reached through a
@@ -380,7 +380,7 @@
     box.appendChild(icon); box.appendChild(title); box.appendChild(msg); box.appendChild(btn);
     overlay.appendChild(box);
     document.body.appendChild(overlay);
-    try { btn.focus(); } catch (e) { /* ignore */ }
+    try { btn.focus(); } catch { /* ignore */ }
   }
 
   // A student coming back to a tab left open on the pushed-out device would
@@ -414,7 +414,7 @@
             logout('banned');
             return res;
           }
-        } catch (e) { /* ignore parse errors */ }
+        } catch { /* ignore parse errors */ }
       }
       // 1 PC + 1 mobile limit: a newer login on another device took this
       // device's slot (backend/utils/deviceSession.js).
@@ -425,7 +425,7 @@
             _forcedLogoutReason = 'replaced';
             showReplacedPopup();
           }
-        } catch (e) { /* ignore parse errors */ }
+        } catch { /* ignore parse errors */ }
       }
       return res;
     };
@@ -480,7 +480,7 @@
   function checkResume() {
     var active = isActive();
     if (active && !wasActive) {
-      resumeCallbacks.forEach(function (cb) { try { cb(); } catch (e) { /* ignore */ } });
+      resumeCallbacks.forEach(function (cb) { try { cb(); } catch { /* ignore */ } });
     }
     wasActive = active;
   }

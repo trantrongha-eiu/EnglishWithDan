@@ -71,7 +71,7 @@
 
     var data;
     try { data = text ? JSON.parse(text) : {}; }
-    catch (e) { throw new Error('Phản hồi không hợp lệ từ server.'); }
+    catch { throw new Error('Phản hồi không hợp lệ từ server.'); }
 
     if (!res.ok) {
       var err = new Error(data.message || ('HTTP ' + res.status));

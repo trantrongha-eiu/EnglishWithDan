@@ -107,7 +107,7 @@ describe('WbwDrill — Vietnamese tone-mark position (BUG-090: "thảm hoạ" vs
   }, 10000);
 
   test('works the other way too: target spelled the older way, student types the current-dictionary way', () => {
-    const { host, onComplete, input } = mount('thảm hoạ');
+    const { onComplete, input } = mount('thảm hoạ');
     'thảm'.split('').forEach((ch) => typeChar(input, ch));
     'họa'.split('').forEach((ch) => typeChar(input, ch));
     return new Promise((resolve) => setTimeout(() => { expect(onComplete).toHaveBeenCalled(); resolve(); }, 500));
@@ -161,7 +161,7 @@ describe('WbwDrill — committing (Space/Enter) on a still-in-progress word must
   }, 20000);
 
   test('the same repeated-Space scenario, but now via Enter (previously a silent no-op) — also never fails', async () => {
-    const { host, input, onFail } = mountWithLimit('kém', 3);
+    const { input, onFail } = mountWithLimit('kém', 3);
     'kem'.split('').forEach((ch) => typeChar(input, ch));
     for (let i = 0; i < 5; i++) {
       pressKey(input, 'Enter');
@@ -185,7 +185,7 @@ describe('WbwDrill — committing (Space/Enter) on a still-in-progress word must
   }, 20000);
 
   test('a genuinely wrong word still flashes an error and still fails after the cap, committed via Space', async () => {
-    const { host, input, onFail } = mountWithLimit('kém', 3);
+    const { input, onFail } = mountWithLimit('kém', 3);
     for (let i = 0; i < 4; i++) {
       input.value = 'xyz'; input.dispatchEvent(new Event('input', { bubbles: true }));
       pressKey(input, ' ');
@@ -275,7 +275,7 @@ describe('WbwDrill — maxErrors / onFail (vocab drills fail out after too many 
   });
 
   test('correctly finishing the word before the limit is hit still completes normally', async () => {
-    const { host, input, onComplete, onFail } = mountWithLimit('cat', 3);
+    const { input, onComplete, onFail } = mountWithLimit('cat', 3);
     typeChar(input, 'x');
     await sleep(300);
     typeChar(input, 'c'); typeChar(input, 'a'); typeChar(input, 't');

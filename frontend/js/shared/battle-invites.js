@@ -39,7 +39,7 @@
       if (!A || !A.getToken || !A.getToken()) return null;
       var u = A.getUser ? A.getUser() : null;
       return u && u.role === 'student' ? u : null;
-    } catch (e) { return null; }
+    } catch { return null; }
   }
   function _esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -63,15 +63,15 @@
     try {
       var s = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null');
       return s && Date.now() - (s.at || 0) < SHARED_TTL ? s : null;
-    } catch (e) { return null; }
+    } catch { return null; }
   }
   function _writeShared() {
     try {
       if (_activity) localStorage.setItem(SHARED_KEY, JSON.stringify({ skill: _activity.skill, mode: _activity.mode, at: Date.now() }));
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   }
   function _clearShared() {
-    try { localStorage.removeItem(SHARED_KEY); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem(SHARED_KEY); } catch { /* ignore */ }
   }
   // Exam mode in this tab or another one → popups wait
   function _quiet() {
@@ -95,7 +95,7 @@
   // ── seen invites (never pop the same one up twice) ─────────
   function _seen(id) {
     if (_seenMem[id]) return true;
-    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').indexOf(id) >= 0; } catch (e) { return false; }
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').indexOf(id) >= 0; } catch { return false; }
   }
   function _markSeen(id) {
     _seenMem[id] = true;
@@ -103,14 +103,14 @@
       var l = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').filter(function (x) { return x !== id; });
       l.push(id);
       localStorage.setItem(SEEN_KEY, JSON.stringify(l.slice(-40)));
-    } catch (e) { /* the in-memory copy still stops a repeat on this page */ }
+    } catch { /* the in-memory copy still stops a repeat on this page */ }
   }
 
   function _unmarkSeen(id) {
     delete _seenMem[id];
     try {
       localStorage.setItem(SEEN_KEY, JSON.stringify(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').filter(function (x) { return x !== id; })));
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   }
 
   // ── the card ────────────────────────────────────────────────
@@ -207,7 +207,7 @@
       '</div>' +
       (testOpen ? '<div class="vbi-note">Trận mở ở tab mới — bài đang làm vẫn giữ nguyên.</div>' : '');
     document.body.appendChild(el);
-    try { if (typeof window.playOk === 'function' && (!window.isSoundEnabled || window.isSoundEnabled())) window.playOk(); } catch (e) { /* ignore */ }
+    try { if (typeof window.playOk === 'function' && (!window.isSoundEnabled || window.isSoundEnabled())) window.playOk(); } catch { /* ignore */ }
 
     el.querySelector('.vbi-x').onclick = _close;
     el.querySelector('.vbi-later').onclick = function () {
@@ -310,7 +310,7 @@
     try {
       var A = window.AuthService;
       fetch((A.API || '') + '/vocab-battle/invites?act=none', { keepalive: true, headers: A.authHeader() }).catch(function () {});
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   });
   setInterval(_tick, 2000);
   // After the page's own first requests

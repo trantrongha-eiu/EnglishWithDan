@@ -1,3 +1,7 @@
+/* global API -- the Reading page engine (student-src/src/pages/reading/engine.js) */
+/* global showToast -- js/shared/toast.js */
+/* global escAttr, escHtml -- js/shared/utils.js */
+/* global setupDictionaryDouble -- js/shared/dictionary-lookup.js */
 'use strict';
 // Reading Tips — strategy articles shown as a third tab on reading.html
 // (Full đề / Bài lẻ / Reading Tips), browsable the same way Essential
@@ -66,7 +70,7 @@ async function initReadingTips() {
     rtRenderSidebar();
     if (rtCurrentKey) rtSelectLesson(rtCurrentKey, { history: 'replace' });
     else document.getElementById('rt-main-content').innerHTML = '<div class="rt-loading">Chưa có nội dung.</div>';
-  } catch (err) {
+  } catch {
     rtLoaded = false; // allow a retry (e.g. transient network error) on next tab switch
     document.getElementById('rt-main-content').innerHTML =
       '<div class="rt-loading"><div class="rt-loading-icon">⚠️</div>Không tải được nội dung.<br><button type="button" class="btn btn-primary" style="margin-top:10px" onclick="initReadingTips()">Thử lại</button></div>';

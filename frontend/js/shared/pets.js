@@ -30,7 +30,7 @@
   if (window.Pets) return;
 
   var REDUCED = false;
-  try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
 
   /* ══════════════════════════════════════════════════════════════════
      ART — each pet: back legs, tail, body (head inside), front legs.
@@ -1059,11 +1059,6 @@
     { lv: 7, name: 'Mọc cánh', note: 'mọc một đôi cánh nhỏ trên lưng' },
     { lv: 10, name: 'Thức tỉnh', note: 'cánh vàng, hào quang vàng chói lóa' },
   ];
-  function lvTier(lv) {
-    var t = null;
-    LV_TIERS.forEach(function (x) { if (lv >= x.lv) t = x; });
-    return t;
-  }
   // Walker size multiplier: +3% per level (Lv 10 = +27%).
   function lvScale(lv) { return 1 + 0.03 * (Math.min(10, Math.max(1, +lv || 1)) - 1); }
   function sparkle(x, y, r, fill, delay) {
@@ -1143,7 +1138,7 @@
     l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=ee78b413b3';
     document.head.appendChild(l);
   }
-  try { ensureCss(); } catch (e) {}
+  try { ensureCss(); } catch {}
 
   /* ══════════════════════════════════════════════════════════════════
      WALKER
@@ -1174,8 +1169,8 @@
     vi1: 40, vi2: 48, vi3: 24, vi4: 58, vi5: 64, vi6: 18, vi7: 52, vi8: 44, vi9: 66, vi10: 38, su1: 34, su2: 34, su3: 36, su4: 40, su5: 32,
     capy: 28, axo: 26, panda: 58, duck: 34, kimquy: 22, giong: 70, phuong: 60, kylan: 44 };
 
-  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   // The pet cache is per browser, so it records whose pet it is — logging
   // into another account on the same browser must not show the last one's pet.
@@ -1183,7 +1178,7 @@
     try {
       var u = window.AuthService && window.AuthService.getUser && window.AuthService.getUser();
       return u ? String(u.id || u._id || u.username || '') : '';
-    } catch (e) { return ''; }
+    } catch { return ''; }
   }
 
   // Exam mode only (Simulation / Full Mock / timed tests): practice screens
@@ -1194,7 +1189,7 @@
       var act = window.EwdActivity.get();
       return !!(act && act.mode && act.mode !== 'practice');
     }
-    try { if (typeof window.__ewsExamActive === 'function' && window.__ewsExamActive()) return true; } catch (e) {}
+    try { if (typeof window.__ewsExamActive === 'function' && window.__ewsExamActive()) return true; } catch {}
     return false;
   }
 
@@ -1212,7 +1207,7 @@
         var r = els[i].getBoundingClientRect();
         if (r.height > 0 && r.width > 0 && r.bottom >= h - 4 && r.top > h / 2) top = Math.min(top, r.top);
       }
-    } catch (e) {}
+    } catch {}
     floorInset = Math.max(0, h - top);
   }
 
@@ -1358,8 +1353,8 @@
         self.burst();
         var loot = '+' + d.flames + ' 🔥' + (d.item ? ' & ' + esc(d.item.emoji + ' ' + d.item.name) : '');
         self.say('<span>🎁 ' + esc(NAMES[self.id]) + ' mang về <b>' + loot + '</b>!</span><small class="ews-pet-gift-note">Ví lửa: 🔥 ' + d.wallet + ' · mai lại có quà nhé</small>', 6000);
-        if (window.showToast) try { window.showToast('🎁 Quà linh thú: ' + loot.replace(/<[^>]+>/g, '') + ' đã vào ' + (d.item ? 'ví lửa & Kho đồ' : 'ví lửa'), 'success'); } catch (e) {}
-        try { document.dispatchEvent(new CustomEvent('ews:pet-gift', { detail: d })); } catch (e) {}
+        if (window.showToast) try { window.showToast('🎁 Quà linh thú: ' + loot.replace(/<[^>]+>/g, '') + ' đã vào ' + (d.item ? 'ví lửa & Kho đồ' : 'ví lửa'), 'success'); } catch {}
+        try { document.dispatchEvent(new CustomEvent('ews:pet-gift', { detail: d })); } catch {}
       })
       .catch(function () { self.opening = false; });
   };
@@ -1656,11 +1651,10 @@
         self.placeBubble();
         self.bubbleT = setTimeout(function () { self.bubble.hidden = true; }, d.leveledUp ? 7000 : 5000);
       }, REDUCED ? 0 : (d.leveledUp ? 1300 : 900));
-      try { document.dispatchEvent(new CustomEvent('ews:pet-fed', { detail: d })); } catch (e) {}
+      try { document.dispatchEvent(new CustomEvent('ews:pet-fed', { detail: d })); } catch {}
     }, REDUCED ? 0 : 1750);
   };
   Walker.prototype.feedFail = function (fx, d) {
-    var self = this;
     fx.classList.remove('is-open');
     fx.classList.add('is-poof');
     setTimeout(function () { fx.remove(); }, 450);
@@ -1704,7 +1698,7 @@
   Walker.prototype.rest = function () {
     lsSet(REST_KEY, todayStr());
     clearAll();
-    if (window.showToast) try { window.showToast('Linh thú đi ngủ rồi — mai gặp lại nhé 💤 (gọi dậy ở Kho đồ trang cá nhân)', 'info'); } catch (e) {}
+    if (window.showToast) try { window.showToast('Linh thú đi ngủ rồi — mai gặp lại nhé 💤 (gọi dậy ở Kho đồ trang cá nhân)', 'info'); } catch {}
   };
   Walker.prototype.destroy = function () {
     cancelAnimationFrame(this.raf);
@@ -1805,7 +1799,7 @@
       requestAnimationFrame(function () { fx.classList.add('is-in'); });
       setTimeout(function () { fx.classList.remove('is-in'); }, ms);
       setTimeout(function () { fx.remove(); }, ms + 600);
-    } catch (e) {}
+    } catch {}
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -1935,7 +1929,7 @@
       requestAnimationFrame(function () { fx.classList.add('is-in'); });
       setTimeout(function () { fx.classList.remove('is-in'); }, ms - 300);
       setTimeout(function () { fx.remove(); }, ms + 400);
-    } catch (e) {}
+    } catch {}
   }
 
   // Who walks, as one string — the wanted set (walkKey) against the pets on
@@ -2031,7 +2025,7 @@
         return;
       }
       fetchPet(show);
-    } catch (e) {}
+    } catch {}
   }
 
   window.Pets = {
@@ -2053,17 +2047,17 @@
     // The pets walking with it come from the server right after.
     setActive: function (id) {
       cachedId = id || '';
-      try { localStorage.removeItem(REST_KEY); } catch (e) {}
+      try { localStorage.removeItem(REST_KEY); } catch {}
       show(id, !!(walker && walker.id === id));
       // The 🎁 status comes with the pet — refresh it for the new one.
-      try { fetchPet(reshow); } catch (e) {}
+      try { fetchPet(reshow); } catch {}
     },
     // Kho đồ took a pet out for a walk / sent one home (PUT /shop/pet/walk)
     // or changed a 🎀: re-read who walks and redraw — no entrance unless the
     // leader changed. { wake: false } leaves resting pets asleep.
     refresh: function (o) {
-      if (!o || o.wake !== false) try { localStorage.removeItem(REST_KEY); } catch (e) {}
-      try { fetchPet(reshow); } catch (e) {}
+      if (!o || o.wake !== false) try { localStorage.removeItem(REST_KEY); } catch {}
+      try { fetchPet(reshow); } catch {}
     },
     // Kho đồ / shop changed the 🎀 phụ kiện or fed the pet up a level:
     // redraw the walker in place (no new entrance).

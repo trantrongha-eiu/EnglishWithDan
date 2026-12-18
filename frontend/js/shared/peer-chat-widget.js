@@ -1,3 +1,4 @@
+/* global escHtml -- js/shared/utils.js */
 /**
  * shared/peer-chat-widget.js — Facebook-Messenger-style floating chat bubble
  * for student-to-student peer messaging (backend/services/peerService.js,
@@ -515,7 +516,7 @@
       try {
         var d = await _api('/user/peer/students');
         _allStudents = d.students || [];
-      } catch (e) {
+      } catch {
         _allStudents = [];
       }
     }
@@ -661,7 +662,7 @@
       var conv = _conversations.filter(function (c) { return String(c.userId) === String(_activePeerId); })[0];
       if (conv && conv.unread) { conv.unread = 0; _updateBadge(); }
       if (!_threadPollTimer) _threadPollTimer = _poll(_renderThread, THREAD_POLL_MS);
-    } catch (e) { /* silent — polling retry next tick */ }
+    } catch { /* silent — polling retry next tick */ }
   }
 
   async function _sendMessage() {
@@ -707,7 +708,7 @@
       _seeded = true;
 
       if (_panelOpen && _view === 'list') _renderList();
-    } catch (e) { /* silent — retry next tick */ }
+    } catch { /* silent — retry next tick */ }
   }
 
   function _notifyNewMessage(conv) {

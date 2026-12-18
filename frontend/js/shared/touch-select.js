@@ -51,7 +51,7 @@
     if (!text) return null;
     var range = sel.getRangeAt(0);
     var rect = null;
-    try { rect = range.getBoundingClientRect(); } catch (e) { /* detached */ }
+    try { rect = range.getBoundingClientRect(); } catch { /* detached */ }
     var node = range.commonAncestorContainer;
     var el = node && node.nodeType === 1 ? node : (node && node.parentElement);
     return { text: text, rect: rect, el: el };
@@ -69,7 +69,7 @@
     var ev;
     try {
       ev = new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, detail: 1, button: 0 });
-    } catch (e) { return; }
+    } catch { return; }
     ev.ewsTouchSelect = true;
     s.el.dispatchEvent(ev);
   }
@@ -112,7 +112,7 @@
     var ev;
     try {
       ev = new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window, clientX: t.clientX, clientY: t.clientY, detail: 2, button: 0 });
-    } catch (err) { return; }
+    } catch { return; }
     ev.ewsTouchTap = true;
     synthTapAt = now; synthTapX = t.clientX; synthTapY = t.clientY;
     target.dispatchEvent(ev);

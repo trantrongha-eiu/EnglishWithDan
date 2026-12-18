@@ -75,7 +75,7 @@
       var p = window.location.pathname.replace(/\/+$/, '');
       return /^\/(?:reading|listening)\/(?:test|practice|passage|section)\/[^/]+(?:\/(?:practice|simulation))?$/.test(p)
         || /^\/writing\/(?:task[12]\/[^/]+(?:\/(?:practice|simulation))?|exam(?:\/(?:practice|simulation))?)$/.test(p);
-    } catch (e) { return false; }
+    } catch { return false; }
   }
   var OPENED_ON_ITEM = _readOpenedOnItem();
   function openedOnItem() { return OPENED_ON_ITEM; }
