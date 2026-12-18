@@ -162,6 +162,8 @@ async function info(userId, code, { staff = false } = {}) {
     exam: { ...publicExam(lesson), questionCounts: counts },
     sessions: sessions.map(sessionSummary),
     access: await accessView(lesson, staff, userId),
+    // 🎤 the separate Speaking part (no code) + this student's tries; null = none / off
+    speaking: await require('./courseExamSpeakingService').studentInfo(userId, code),
   };
 }
 

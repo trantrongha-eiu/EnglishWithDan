@@ -45,3 +45,10 @@ exports.result = async (req, res) => {
     res.json({ success: true, ...(await svc.result(req.user._id, codeOf(req.params.code), req.params.sessionId)) });
   } catch (err) { fail(res, err, 'result'); }
 };
+
+// 🎤 GET /api/wt1/exam/:code/speaking — the Speaking part's questions (no code needed)
+exports.speaking = async (req, res) => {
+  try {
+    res.json({ success: true, ...(await require('../services/courseExamSpeakingService').queue(codeOf(req.params.code))) });
+  } catch (err) { fail(res, err, 'speaking'); }
+};

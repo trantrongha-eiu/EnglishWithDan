@@ -115,6 +115,8 @@ async function listExams() {
   const access = await CourseExamAccess.find({ lessonCode: { $in: codes } }).select('lessonCode code updatedAt').lean();
   const accBy = new Map(access.map((a) => [a.lessonCode, a]));
   const assignedBy = await assignedClassesOf(lessons);
+  // 🎤 the separate Speaking part: on / off + tries + average AI band
+  const speakingBy = await require('./courseExamSpeakingService').statsByExam(codes);
   return {
     exams: lessons.map((l) => {
       const st = statBy.get(l.code) || {};
@@ -130,6 +132,7 @@ async function listExams() {
         accessCode: (accBy.get(l.code) || {}).code || '',
         accessUpdatedAt: (accBy.get(l.code) || {}).updatedAt || null,
         assignedClasses: (assignedBy.get(l.code) || []).sort((a, b) => a.name.localeCompare(b.name, 'vi')),
+        speaking: speakingBy.get(l.code) || null,
       };
     }).sort((a, b) => a.courseCode.localeCompare(b.courseCode) || a.order - b.order),
   };

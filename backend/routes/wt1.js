@@ -90,6 +90,9 @@ router.put('/exam/:code/answers',            auth, premiumOnly, examCtrl.save);
 // The Writing part is AI-graded in the background — same hard cap as /submit-writing.
 router.post('/exam/:code/submit',            auth, premiumOnly, writeLimiter, examCtrl.submit);
 router.get('/exam/:code/result/:sessionId',  auth, examCtrl.result);
+// 🎤 The test's separate Speaking part (no access code): its questions for the
+// Speaking page's run (/app/speaking?mindsetExam=<code>) — courseExamSpeakingService.
+router.get('/exam/:code/speaking',           auth, premiumOnly, dailyVocab, examCtrl.speaking);
 
 // ── progress / review (auth only) ──────────────────────────────────
 router.get('/progress',            auth, ctrl.getProgress);

@@ -464,7 +464,7 @@ function SequentialScreen() {
         </div>
         <div id="seq-feedback-body" style={{ display: 'none' }} />
         <div className="seq-results-actions" id="seq-results-actions" style={{ display: 'none' }}>
-          <button type="button" className="btn-secondary" onClick={() => E.exitSequentialSession()}>Về danh sách câu hỏi</button>
+          <button type="button" id="seq-results-back" className="btn-secondary" onClick={() => E.exitSequentialSession()}>Về danh sách câu hỏi</button>
           <button type="button" className="btn-primary" onClick={() => { E.exitSequentialSession(); E.goHistory(); }}><i className="fas fa-clock-rotate-left" /> Xem trong Lịch sử</button>
         </div>
       </div>

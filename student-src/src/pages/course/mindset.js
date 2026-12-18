@@ -246,6 +246,9 @@ export function mindsetOverride(level) {
     return !!(u && (u.role === 'admin' || u.role === 'teacher'));
   }
   function examUrl(l) { return '/app/mindset-exam?lesson=' + encodeURIComponent(l.code); }
+  // 🎤 the test's separate Speaking part (no code, AI-graded on the Speaking
+  // page — backend courseExamSpeakingService)
+  function speakingUrl(l) { return '/app/speaking?mindsetExam=' + encodeURIComponent(l.code); }
   var PART_COUNT = { listening: 'câu', reading: 'câu', language: 'câu' };
   function examCard(l, exercises) {
     var x = l.exam || {};
@@ -265,7 +268,11 @@ export function mindsetOverride(level) {
         ((x.parts || []).some(function (p) { return p.key === 'writing'; }) ? ' Writing do giáo viên chấm.' : '') +
         (isStaffUser() ? ' 👩‍🏫 Giáo viên / admin vào thẳng, không cần mã vào thi.' : ' 🔑 Cần mã vào thi do giáo viên cho khi bắt đầu giờ thi.') +
         (done ? ' <b>Bạn đã nộp bài thi này.</b> Mở trang thi để xem kết quả từng lần thi.' : '') + '</p>' +
-      '<a class="cx-cta ms-exam-go" href="' + esc(examUrl(l)) + '"><i class="fas fa-' + (done ? 'square-poll-vertical' : 'play') + '"></i> ' + (done ? 'Xem kết quả / Thi lại' : 'Vào phòng thi') + '</a>' +
+      '<ul class="ms-exam-speaking"><li><span>🎤 <b>Speaking</b> <small>(thi riêng, không cần mã)</small></span><span>~6–8 phút · Part 1 · 2 · 3 · AI chấm ngay</span></li></ul>' +
+      '<div class="ms-exam-ctas">' +
+        '<a class="cx-cta ms-exam-go" href="' + esc(examUrl(l)) + '"><i class="fas fa-' + (done ? 'square-poll-vertical' : 'play') + '"></i> ' + (done ? 'Xem kết quả / Thi lại' : 'Vào phòng thi') + '</a>' +
+        '<a class="cx-cta ms-exam-speak" href="' + esc(speakingUrl(l)) + '"><i class="fas fa-microphone"></i> Thi Speaking</a>' +
+      '</div>' +
     '</div>';
   }
 

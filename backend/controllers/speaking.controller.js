@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const speakingService = require('../services/speakingService');
 const speakingGradeQueue = require('../services/speakingGradeQueueService');
 const speakingRecording = require('../services/speakingRecordingService');
+const courseExamSpeaking = require('../services/courseExamSpeakingService');
 const catchAsync = require('../middleware/catchAsync');
 
 // ── GET /api/speaking/topics ─────────────────────────────────
@@ -209,10 +210,14 @@ async function analyzeSession(req, res, audioClips) {
     return res.status(400).json({ success: false, message: 'Chưa có câu trả lời nào để chấm.' });
   }
   const combined = speakingService.sessionTranscript(answers);
+  // 🎤 Speaking part of a Mindset midterm / final test: tag the attempt with
+  // that test so the teacher finds it on /admin/mindset-exams.
+  const courseExam = typeof req.body.courseExam === 'string' && await courseExamSpeaking.isExamCode(req.body.courseExam)
+    ? req.body.courseExam : '';
 
   const attemptId = await speakingService.createPendingAttempt(req.user._id, {
     topic, part: partNum, questionText, transcript: combined, duration: durationSec,
-    sessionQuestionIds, answeredQuestionIds, audioClips, sessionAnswers: answers,
+    sessionQuestionIds, answeredQuestionIds, audioClips, sessionAnswers: answers, courseExam,
   });
   if (!attemptId) {
     return res.status(500).json({ success: false, message: 'Không lưu được bài nói. Vui lòng thử lại.' });

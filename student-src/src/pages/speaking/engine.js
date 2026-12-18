@@ -72,6 +72,14 @@ async function apiFetch(path, opts = {}) {
 // graded, finishes the whole mock instead of returning to the practice list.
 let _mockMode = false;
 
+// 🎤 Speaking part of a Mindset midterm / final test
+// (?mindsetExam=<lesson code>, from /app/mindset-exam): { code, title } while
+// that run is open — exam conditions (no dictionary), the attempt is tagged
+// with the test (courseExam) and "Thoát" / the result go back to the test.
+// No access code. Backend: services/courseExamSpeakingService.js.
+let _mindsetExam = null;
+const mindsetExamUrl = (code) => '/app/mindset-exam?lesson=' + encodeURIComponent(code);
+
 // ──────────────────────────────────────────────────────
 // State
 // ──────────────────────────────────────────────────────
@@ -270,6 +278,10 @@ async function init() {
   }
 
   const urlParams = new URLSearchParams(location.search);
+  if (urlParams.get('mindsetExam')) {
+    await startMindsetExamSpeaking(urlParams.get('mindsetExam'));
+    return;
+  }
   const tabParam = urlParams.get('tab') || 'home';
   const partParam = urlParams.get('part');
   const topicParam = urlParams.get('topic');
@@ -949,6 +961,61 @@ async function startSpeakingMockSession() {
     state.seqFromHomework = false;
     state._seqMockStep = true;
     beginSeqRun(queue, 'Bài thi thử — Speaking (Part 1 · 2 · 3)');
+  }, { once: true });
+}
+
+// 🎤 Mindset midterm / final — the test's separate Speaking part (~6–8′,
+// no access code): its fixed questions (GET /api/wt1/exam/:code/speaking —
+// a teacher's copy or the default set) run on the same multi-question
+// engine as "Thi thử full" and are AI-graded as one session. The examiner
+// starts after one tap (the browser only lets audio/mic start from a click).
+async function startMindsetExamSpeaking(code) {
+  state.practiceInited = true; // keep initPractice()/loadTopics() from running
+  showScreen('screen-sequential');
+  document.getElementById('seq-body')?.style.setProperty('display', 'none');
+  const gate = document.createElement('div');
+  gate.className = 'ssr';
+  gate.id = 'mindset-speaking-gate';
+  gate.innerHTML = '<section class="ssr-card ssr-wait" style="max-width:620px;margin:40px auto"><div class="ssr-wait-text">Đang tải đề Speaking…</div></section>';
+  document.getElementById('screen-sequential')?.prepend(gate);
+  let d;
+  try {
+    d = await apiFetch('/api/wt1/exam/' + encodeURIComponent(code) + '/speaking');
+  } catch (e) {
+    gate.innerHTML = `<section class="ssr-card ssr-wait" style="max-width:620px;margin:40px auto">
+        <div style="font-size:40px">😕</div>
+        <h2 class="ssr-wait-title">Không mở được phần thi Speaking</h2>
+        <p class="ssr-wait-text">${escHtml((e && e.message) || 'Thử lại sau nhé.')}</p>
+        <a class="ssr-next-btn" style="margin-top:18px;display:inline-block;text-decoration:none" href="${mindsetExamUrl(code)}">Về bài thi</a>
+      </section>`;
+    return;
+  }
+  const queue = (d.questions || []).filter(q => q && q.question);
+  if (!queue.length) return;
+  _mindsetExam = { code, title: (d.lesson && d.lesson.title) || code };
+  const headerEl = document.getElementById('seq-header-title');
+  if (headerEl) headerEl.textContent = `${_mindsetExam.title} — Speaking`;
+  const progressEl = document.getElementById('seq-progress');
+  if (progressEl) progressEl.textContent = `0/${queue.length}`;
+  const count = (p) => queue.filter(q => q.part === p).length;
+  const mins = d.minutes ? `${d.minutes.min}–${d.minutes.max} phút` : 'khoảng 6–8 phút';
+  gate.innerHTML = `<section class="ssr-card ssr-wait" style="max-width:620px;margin:40px auto">
+      <div style="font-size:40px">🎤</div>
+      <div class="ssr-wait-text" style="font-weight:700">${escHtml(_mindsetExam.title)}</div>
+      <h2 class="ssr-wait-title">Phần thi Speaking · ${mins}</h2>
+      <p class="ssr-wait-text">Part 1: ${count(1)} câu · Part 2: ${count(2)} cue card (1 phút chuẩn bị, nói tối đa 2 phút) · Part 3: ${count(3)} câu.<br>
+      Giám khảo đọc từng câu hỏi, bạn trả lời ngay sau khi nghe. Mỗi câu được ghi âm; nói xong cả bài AI chấm ngay (Band + nhận xét từng câu), giáo viên nghe lại được.</p>
+      <p class="ssr-wait-text">🎧 Nên đeo tai nghe và ngồi chỗ yên tĩnh. Không cần mã vào thi.</p>
+      <button type="button" class="ssr-next-btn" id="mindset-speaking-start" style="margin-top:18px">Bắt đầu phần Speaking</button>
+      <div style="margin-top:12px"><a href="${mindsetExamUrl(code)}">← Về bài thi</a></div>
+    </section>`;
+  document.getElementById('mindset-speaking-start')?.addEventListener('click', () => {
+    gate.remove();
+    state.seqIsFullMock = true; // exam conditions: no dictionary / sentence lookup
+    state.seqFromHomework = false;
+    const back = document.getElementById('seq-results-back');
+    if (back) back.textContent = 'Về bài thi Mindset';
+    beginSeqRun(queue, `${_mindsetExam.title} — Speaking`);
   }, { once: true });
 }
 
@@ -3521,6 +3588,8 @@ function exitSequentialSession() {
   state._seqAudioOnly = false;
   _stopAudioCapture(); // abandoned run — release the mic, nothing is uploaded
   stopExaminerSpeech();
+  // Mindset test: back to the test's page.
+  if (_mindsetExam) { window.location.href = mindsetExamUrl(_mindsetExam.code); return; }
   // Full mock test was launched from the home card, not from browsing a
   // topic — return there instead of the (unvisited) practice sidebar.
   showScreen(state.seqIsFullMock ? 'screen-home' : 'screen-practice');
@@ -3556,7 +3625,11 @@ async function finishSequentialSession() {
     .filter(Boolean);
 
   let topic, questionLabel, partForApi;
-  if (state.seqIsFullMock) {
+  if (_mindsetExam) {
+    topic = 'Mindset ' + (/-FIN-/.test(_mindsetExam.code) ? 'Final' : 'Midterm') + ' Test';
+    questionLabel = `${_mindsetExam.title} — Speaking (Part 1 + 2 + 3, ${state.seqAnswers.length} câu hỏi)`;
+    partForApi = 1;
+  } else if (state.seqIsFullMock) {
     topic = 'Full Mock Test';
     questionLabel = `Bài thi thử Speaking đầy đủ — Part 1 + 2 + 3 (${state.seqAnswers.length} câu hỏi)`;
     partForApi = 1;
@@ -3627,6 +3700,7 @@ async function finishSequentialSession() {
         audioClips,
         answers,
         ...(isMockStep ? { mock: true } : {}),
+        ...(_mindsetExam ? { courseExam: _mindsetExam.code } : {}),
       }),
     });
     clearTimeout(_killer);
@@ -3736,8 +3810,8 @@ function _showSessionOutcome(graded, attemptId, questionLabel, homeworkNote) {
     body.innerHTML = (homeworkNote || '') + '<div id="seq-session-review"></div>';
     window.SpeakingSessionReview.render(document.getElementById('seq-session-review'), graded.attempt, {
       apiFetch,
-      onPractice: _mockMode ? null : (qid) => { exitSequentialSession(); openPracticeForQuestion(qid); },
-      hidePractice: _mockMode,
+      onPractice: (_mockMode || _mindsetExam) ? null : (qid) => { exitSequentialSession(); openPracticeForQuestion(qid); },
+      hidePractice: _mockMode || !!_mindsetExam,
     });
     setupDictionaryDouble('seq-feedback-body', 'speaking-seq-feedback');
     if (window.EWSLearning && window.EWSLearning.consumeStart('speaking')) {
@@ -4829,6 +4903,7 @@ function _resetState() {
   Object.keys(state).forEach(k => { delete state[k]; });
   Object.assign(state, JSON.parse(_STATE_INIT));
   _mockMode = false;
+  _mindsetExam = null;
   _sampleAnswerText = '';
   _lastRecordingBlob = null;
   _audioOnlyRecording = false;

@@ -39,4 +39,17 @@ router.put('/course-exams/:code/access', auth, teacherOnly, wrap((req) => svc.se
 // DELETE /api/admin/course-exams/sessions/:id
 router.delete('/course-exams/sessions/:id', auth, adminOnly, wrap((req) => svc.remove(req.params.id)));
 
+// 🎤 The separate Speaking part (courseExamSpeakingService): questions + on/off,
+// and the students' AI-graded tries (each opens in the usual "Chấm" modal).
+const speaking = require('../../services/courseExamSpeakingService');
+// GET /api/admin/course-exams/:code/speaking — questions (teacher copy or default)
+router.get('/course-exams/:code/speaking', auth, teacherOnly, wrap((req) => speaking.adminView(req.params.code)));
+// PUT /api/admin/course-exams/:code/speaking { enabled?, part1?, part2?, part3? }
+router.put('/course-exams/:code/speaking', auth, teacherOnly, wrap((req) => speaking.save(req.params.code, req.body || {}, req.user)));
+// POST /api/admin/course-exams/:code/speaking/reset — back to the default questions
+// (POST, not DELETE: teachers may not DELETE on admin routes)
+router.post('/course-exams/:code/speaking/reset', auth, teacherOnly, wrap((req) => speaking.reset(req.params.code)));
+// GET /api/admin/course-exams/speaking-attempts?lesson=&classId=&search=&page=&limit=
+router.get('/course-exams/speaking-attempts', auth, teacherOnly, wrap((req) => speaking.listAttempts(req.query)));
+
 module.exports = router;

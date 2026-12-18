@@ -875,7 +875,7 @@ async function gradeSpeakingSession(questionText, answers, partNum, durationSec 
 // or fail outright, and previously nothing was saved until grading
 // succeeded, so a slow/failed grade meant the attempt was invisible or
 // silently lost. Same never-throw contract as saveAttempt.
-async function createPendingAttempt(userId, { questionId, topic, part, questionText, transcript, duration, sessionQuestionIds, answeredQuestionIds, audioClips, sessionAnswers }) {
+async function createPendingAttempt(userId, { questionId, topic, part, questionText, transcript, duration, sessionQuestionIds, answeredQuestionIds, audioClips, sessionAnswers, courseExam }) {
   try {
     const attempt = new SpeakingAttempt({
       userId,
@@ -883,6 +883,7 @@ async function createPendingAttempt(userId, { questionId, topic, part, questionT
       ...cleanSessionIds(sessionQuestionIds, answeredQuestionIds),
       ...(audioClips && audioClips.length ? { audioClips } : {}),
       ...(sessionAnswers && sessionAnswers.length ? { sessionAnswers } : {}),
+      ...(courseExam ? { courseExam } : {}),
       topic: asText(topic),
       part,
       question: asText(questionText),

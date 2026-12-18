@@ -95,6 +95,10 @@ const SpeakingAttemptSchema = new mongoose.Schema({
   // submitSpeaking) — the WT1Submission is the copy the teacher reviews, so
   // the admin review queue skips these. '' = standalone Speaking practice.
   source:       { type: String, default: '' },
+  // 🎤 Speaking part of a Mindset midterm / final test: that test's lesson
+  // code (M0-MID-L1 …) — admin /admin/mindset-exams lists these
+  // (services/courseExamSpeakingService.js). Unset on ordinary practice.
+  courseExam:   { type: String, default: undefined },
   // Teacher's own grade + comment from the admin review queue — see
   // models/shared/teacherReviewSchema.js + services/teacherReviewService.js.
   teacherReview: require('./shared/teacherReviewSchema'),
@@ -108,6 +112,7 @@ const SpeakingAttemptSchema = new mongoose.Schema({
 // getHistory()/admin history both filter by userId sorted by recency —
 // previously unindexed.
 SpeakingAttemptSchema.index({ userId: 1, createdAt: -1 });
+SpeakingAttemptSchema.index({ courseExam: 1, createdAt: -1 }, { partialFilterExpression: { courseExam: { $type: 'string' } } });
 // Retention: auto-delete 3 months after the attempt was created — student
 // practice history isn't kept indefinitely (unlike VocabBook, the personal
 // saved-word notebooks, which have no expiry).

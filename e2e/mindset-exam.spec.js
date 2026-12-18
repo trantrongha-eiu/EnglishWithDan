@@ -201,8 +201,8 @@ test('student: start → plays survive a tab switch → reload resumes → all f
 
   // intro
   await expect(page.locator('.mx-hero h1')).toContainText('Midterm Test (Unit 1–5)');
-  await expect(page.locator('.mx-plan-i')).toHaveCount(4);
-  await expect(page.locator('.mx-plan')).toContainText('30 câu');
+  await expect(page.locator('.mx-hero .mx-plan-i')).toHaveCount(4);
+  await expect(page.locator('.mx-hero .mx-plan')).toContainText('30 câu');
   // 🔑 locked until the teacher sets a code; Start needs one typed
   const startBtn = page.getByRole('button', { name: /Bắt đầu làm bài/ });
   await expect(page.locator('.mx-access')).toContainText('Bài thi chưa mở');

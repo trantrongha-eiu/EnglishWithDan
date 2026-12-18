@@ -11,6 +11,7 @@ import Pagination from '../components/Pagination';
 import { ErrorState, EmptyState, Skeleton, TableBody } from '../components/ui/States';
 import ReviewGradeModal from './submissionReviews/ReviewGradeModal';
 import PrintTestPromptModal from '../components/PrintTestPromptModal';
+import SpeakingPanel from './mindsetExams/SpeakingPanel';
 
 // 📝 Bài thi Mindset — admin side of the midterm / final tests students take
 // on /app/mindset-exam (backend services/courseExamAdminService.js,
@@ -25,6 +26,9 @@ import PrintTestPromptModal from '../components/PrintTestPromptModal';
 // "Khóa lại" clears it — e.g. once a class has finished.
 // 📚 A class that has the test as homework in Lớp học starts without a code
 // (exam.assignedClasses) — shown on the card and the access panel.
+// 🎤 Tab "Speaking" (?tab=speaking): the test's separate Speaking part — no
+// code, AI-graded on the student Speaking page; questions on / off / edit +
+// every try with "Nghe / Chấm" (mindsetExams/SpeakingPanel.jsx).
 
 const PAGE_SIZE = 50;
 const STATUS_TABS = [
@@ -280,6 +284,9 @@ export default function MindsetExams() {
   const [params, setParams] = useSearchParams();
   const lesson = params.get('lesson') || '';
   const classId = params.get('class') || '';
+  const tab = params.get('tab') === 'speaking' ? 'speaking' : 'written';
+  const [spGrade, setSpGrade] = useState(null); // SpeakingAttempt id in the "Chấm" modal
+  const [spReload, setSpReload] = useState(0);
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
@@ -366,6 +373,9 @@ export default function MindsetExams() {
                 {e.writingPending > 0 && <span className="badge badge-red">✍️ {e.writingPending} chờ chấm</span>}
                 {e.accessCode ? <span className="badge badge-green">🔑 {e.accessCode}</span> : !(e.assignedClasses || []).length && <span className="badge badge-gray">🔒 Đang khóa</span>}
                 {(e.assignedClasses || []).length > 0 && <span className="badge badge-blue" title={e.assignedClasses.map((c) => c.name).join(', ')}>📚 {e.assignedClasses.length} lớp được giao</span>}
+                {e.speaking && (e.speaking.enabled
+                  ? <span className="badge badge-blue" title="Phần thi Speaking riêng (không cần mã)">🎤 {e.speaking.attempts} bài{e.speaking.avgBand != null ? ` · TB ${e.speaking.avgBand}` : ''}</span>
+                  : <span className="badge badge-gray">🎤 Speaking tắt</span>)}
               </div>
             </button>
           ))}
@@ -374,19 +384,28 @@ export default function MindsetExams() {
 
       {exam && (
         <>
-          <AccessPanel exam={exam} onChanged={reloadList} />
+          <div className="tabs" role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+            <button type="button" role="tab" aria-selected={tab === 'written'} className={'btn btn-sm ' + (tab === 'written' ? 'btn-primary' : 'btn-ghost')} onClick={() => setParam('tab', '')}>📝 Bài thi {exam.minutes}′ (L · R · V&G{hasWriting ? ' · W' : ''})</button>
+            <button type="button" role="tab" aria-selected={tab === 'speaking'} className={'btn btn-sm ' + (tab === 'speaking' ? 'btn-primary' : 'btn-ghost')} onClick={() => setParam('tab', 'speaking')} data-testid="exam-tab-speaking">🎤 Speaking (thi riêng)</button>
+          </div>
+          {tab === 'written' && <AccessPanel exam={exam} onChanged={reloadList} />}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
             <select className="form-input" style={{ width: 220 }} value={classId} onChange={(e) => setParam('class', e.target.value)} aria-label="Lớp">
               <option value="">Tất cả học sinh</option>
               {(list?.classes || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            {STATUS_TABS.map((t) => (
+            {tab === 'written' && STATUS_TABS.map((t) => (
               <button key={t.key} type="button" className={'btn btn-sm ' + (status === t.key ? 'btn-primary' : 'btn-ghost')} onClick={() => setStatus(t.key)}>{t.label}</button>
             ))}
             <input className="form-input" style={{ width: 220 }} placeholder="Tìm học sinh…" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <button type="button" className="btn btn-ghost btn-sm" onClick={reload}>↻ Làm mới</button>
-            <button type="button" className="btn btn-ghost btn-sm" disabled={!rows.length} onClick={() => downloadCsv(rows, exam)}>⬇️ CSV trang này</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => (tab === 'speaking' ? setSpReload((n) => n + 1) : reload())}>↻ Làm mới</button>
+            {tab === 'written' && <button type="button" className="btn btn-ghost btn-sm" disabled={!rows.length} onClick={() => downloadCsv(rows, exam)}>⬇️ CSV trang này</button>}
           </div>
+
+          {tab === 'speaking' && (
+            <SpeakingPanel exam={exam} classId={classId} q={q} reloadKey={spReload} onChanged={reloadList} onGrade={setSpGrade} />
+          )}
+          {tab === 'written' && <>
 
           <div className="table-wrap">
             <table className="table">
@@ -447,11 +466,13 @@ export default function MindsetExams() {
                 : <span className="muted">Cả lớp đã nộp 🎉</span>}
             </div>
           )}
+          </>}
         </>
       )}
 
       {openId && <SessionModal id={openId} onClose={() => setOpenId(null)} onGrade={(sid) => setGrade(sid)} />}
       {preview && <PreviewModal code={preview} onClose={() => setPreview(null)} />}
+      {spGrade && <ReviewGradeModal source="speaking" id={spGrade} onClose={() => setSpGrade(null)} onSaved={() => { setSpGrade(null); setSpReload((n) => n + 1); }} />}
       {grade && <ReviewGradeModal source="course" id={grade} onClose={() => setGrade(null)} onSaved={() => { setGrade(null); refresh(); }} />}
     </div>
   );

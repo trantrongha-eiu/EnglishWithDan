@@ -188,7 +188,7 @@ for (const [book, CODE, key, title, units, afterUnit] of EXAMS) {
     // intro: locked until a code is set
     await page.goto(`/app/mindset-exam?lesson=${CODE}`);
     await expect(page.locator('.mx-hero h1')).toContainText(title, { timeout: 20000 });
-    await expect(page.locator('.mx-plan-i')).toHaveCount(3);
+    await expect(page.locator('.mx-hero .mx-plan-i')).toHaveCount(3);
     const startBtn = page.getByRole('button', { name: /Bắt đầu làm bài/ });
     await expect(startBtn).toBeDisabled();
     if (CODE === 'M2-FIN-L1') {
