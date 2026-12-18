@@ -5,7 +5,7 @@
 
 const request = require('supertest');
 const app = require('../../app');
-const { createPremiumStudent, signTokenFor } = require('../factories/userFactory');
+const { createPremiumStudent, createTeacher, signTokenFor } = require('../factories/userFactory');
 const DictMyMeaning = require('../../models/DictMyMeaning');
 
 const H = (u) => ({ Authorization: `Bearer ${signTokenFor(u)}` });
@@ -55,5 +55,37 @@ describe('GET/POST /api/dictionary/my-meanings', () => {
     const m = (await list(a)).body.meanings;
     expect(Object.keys(m)).toEqual(['ok']);
     expect(m.ok).toHaveLength(120);
+  });
+});
+
+describe('GET /api/admin/dict-my-meanings (teacher view)', () => {
+  const adminList = (u, qs = '') => request(app).get(`/api/admin/dict-my-meanings${qs}`).set(H(u));
+
+  test('students cannot read it', async () => {
+    const s = await createPremiumStudent({});
+    expect((await adminList(s)).status).toBe(403);
+  });
+
+  test('lists every student newest first, filters by student / word, with names', async () => {
+    const teacher = await createTeacher();
+    const a = await createPremiumStudent({ firstName: 'Lan', lastName: 'Trần' });
+    const b = await createPremiumStudent({ firstName: 'Minh', lastName: 'Lê' });
+    await save(a, { meanings: { as: 'vì' } });
+    await save(b, { meanings: { box: 'thùng' } });
+
+    const all = await adminList(teacher);
+    expect(all.status).toBe(200);
+    const mine = all.body.rows.filter(r => [String(a._id), String(b._id)].includes(String(r.user._id)));
+    expect(mine.map(r => r.word)).toEqual(['box', 'as']);
+    expect(mine[1].user).toMatchObject({ firstName: 'Lan' });
+
+    const one = await adminList(teacher, `?userId=${a._id}`);
+    expect(one.body).toMatchObject({ total: 1, students: 1 });
+    expect(one.body.rows[0]).toMatchObject({ word: 'as', meaning: 'vì' });
+
+    const byWord = await adminList(teacher, `?userId=${b._id}&search=thung`);
+    expect(byWord.body.total).toBe(1);
+    expect((await adminList(teacher, `?userId=${b._id}&search=zzz`)).body.total).toBe(0);
+    expect((await adminList(teacher, '?userId=nope')).status).toBe(400);
   });
 });

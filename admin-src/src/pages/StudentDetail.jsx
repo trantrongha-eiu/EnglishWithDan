@@ -17,6 +17,7 @@ import StudentTuitionModal from './tuition/StudentTuitionModal';
 import ParentsPanel from './users/ParentsPanel';
 import StudentRoadmapTab from './users/StudentRoadmapTab';
 import StudentWeeklyReportTab from './users/StudentWeeklyReportTab';
+import DictMyMeanings from './DictMyMeanings';
 
 // Chi tiết học sinh (redesigned 2026-09-25):
 //  - "Tổng quan" = GET /admin/users/:id/overview: goals, streak, classes,
@@ -234,7 +235,12 @@ function VocabTab({ id }) {
   if (loading) return <Skeleton height={160} />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
   const s = data?.students?.[0];
-  return s ? <VocabDetailPanel student={s} /> : <EmptyState icon="🗂" title="Học sinh chưa có hoạt động từ vựng nào" />;
+  return (
+    <>
+      {s ? <VocabDetailPanel student={s} /> : <EmptyState icon="🗂" title="Học sinh chưa có hoạt động từ vựng nào" />}
+      <div style={{ marginTop: 24 }}><DictMyMeanings userId={id} /></div>
+    </>
+  );
 }
 
 function BadgesTab({ id }) {

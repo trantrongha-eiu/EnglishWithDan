@@ -45,6 +45,7 @@ router.use(require('./parents'));          // Phụ huynh accounts linked to a s
 router.use(require('./tips'));             // Tips 4 kỹ năng: list / preview / show-hide
 router.use(require('./onlineTime'));       // Thời gian online: minutes per student per day + session detail
 router.use(require('./accountSharing'));   // Nghi chia sẻ tài khoản: many devices / logins kicking each other (LoginEvent)
+router.use(require('./dictMyMeanings'));   // Nghĩa học sinh tự sửa trong popup tra từ (read-only)
 router.use(require('./dictationReports')); // Báo lỗi Dictation: student sentence reports, fix in place, config
 router.use(require('./shadowing'));        // Shadowing (Video): lessons list / preview / sentence fixes / show-hide
 router.use(require('./speakingPart2'));    // Part 2 · 7 câu chuyện gốc: per-story + per-student progress (read-only)
