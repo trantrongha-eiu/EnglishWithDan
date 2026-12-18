@@ -92,3 +92,55 @@ test('falls back to caretRangeFromPoint when the target has user-select:none (dr
   expect(document.getElementById('dict-word').textContent).toBe('fox');
   expect(document.getElementById('dict-body').textContent).toContain('con cáo');
 });
+
+// "Nghĩa của tôi": the student types their own meaning; it shows first (with
+// the dictionary's one kept as a chip), sticks for the next lookup, and a
+// blank entry goes back to the dictionary's meaning.
+test('student can set, reuse and clear their own meaning', async () => {
+  localStorage.clear();
+  global.fetch = jest.fn((url) => {
+    if (String(url).includes('translate.googleapis.com')) {
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([[['cái hộp', 'box', null, null, 1]]]) });
+    }
+    return Promise.resolve({ ok: false, json: () => Promise.resolve(null) });
+  });
+  const el = document.getElementById('lookup-container');
+  el.textContent = 'a big box';
+  window.setupDictionaryDouble('lookup-container', 'test');
+  window.getSelection = () => ({ rangeCount: 1, isCollapsed: false, toString: () => 'box', anchorNode: el.firstChild });
+  const open = async () => {
+    el.dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true, clientX: 10, clientY: 10 }));
+    await flush(); await flush();
+  };
+  const primary = () => document.getElementById('dict-primary-meaning').textContent;
+  const typeAndEnter = (v) => {
+    document.querySelector('#dict-body .dict-edit-btn').click();
+    const input = document.getElementById('dict-my-input');
+    expect(document.getElementById('dict-my-edit').hidden).toBe(false);
+    input.value = v;
+    input.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  };
+
+  await open();
+  expect(primary()).toBe('cái hộp');
+  expect(document.querySelector('#dict-body .dict-my-tag')).toBeNull();
+
+  typeAndEnter('  thùng   đựng đồ ');
+  expect(primary()).toBe('thùng đựng đồ');
+  expect(document.querySelector('#dict-body .dict-my-tag')).not.toBeNull();
+  expect(document.getElementById('dict-my-edit').hidden).toBe(true);
+  const chips = [...document.querySelectorAll('#dict-body .dict-meaning-chip')].map((b) => b.dataset.meaning);
+  expect(chips).toContain('cái hộp');
+  expect(JSON.parse(localStorage.getItem('ewd_dict_my_meanings'))).toEqual({ box: 'thùng đựng đồ' });
+
+  // Next lookup of the same word opens on the student's meaning.
+  window.closeDictPopup();
+  await open();
+  expect(primary()).toBe('thùng đựng đồ');
+
+  // Blank → back to the dictionary meaning.
+  typeAndEnter('');
+  expect(primary()).toBe('cái hộp');
+  expect(document.querySelector('#dict-body .dict-my-tag')).toBeNull();
+  expect(JSON.parse(localStorage.getItem('ewd_dict_my_meanings'))).toEqual({});
+});

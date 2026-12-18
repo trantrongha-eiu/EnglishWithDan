@@ -89,7 +89,7 @@
     if (!document.querySelector('link[href*="dictionary-popup.css"]')) {
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = '/css/dictionary-popup.css?v=dd9cf65aa3';
+      link.href = '/css/dictionary-popup.css?v=d8110276ca';
       document.head.appendChild(link);
     }
     if (!document.getElementById('dict-popup')) document.body.insertAdjacentHTML('beforeend', POPUP_HTML);
@@ -429,6 +429,34 @@
   var NOT_FOUND = 'Không tìm thấy';
   var _renderedKey = null;
 
+  // ── "Nghĩa của tôi" — the student's own meaning for a word ────────────
+  // The machine translation is often off for the sense in front of them
+  // ("as" → "BẰNG"), so the ✎ button lets them type their own. It is kept
+  // on this device (localStorage, newest 500 words) and shown first the next
+  // time they look the word up; the dictionary's meaning moves to the
+  // "Nghĩa khác" chips so it's one tap away. "Lưu từ" saves whatever meaning
+  // is showing, so the vocab book gets theirs too.
+  var MY_MEANINGS_KEY = 'ewd_dict_my_meanings';
+  var MY_MEANINGS_MAX = 500;
+  function _readMyMeanings() {
+    try {
+      var o = JSON.parse(localStorage.getItem(MY_MEANINGS_KEY) || '{}');
+      return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+  function _getMyMeaning(key) {
+    var v = _readMyMeanings()[key];
+    return typeof v === 'string' ? v : '';
+  }
+  function _setMyMeaning(key, val) {
+    var all = _readMyMeanings();
+    delete all[key];               // re-insert so the newest stays last
+    if (val) all[key] = val;
+    var keys = Object.keys(all);
+    for (var i = 0; i < keys.length - MY_MEANINGS_MAX; i++) delete all[keys[i]];
+    try { localStorage.setItem(MY_MEANINGS_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+
   function lookupWord(word, x, y) {
     _ensureMarkup();
     var key = word.toLowerCase();
@@ -528,6 +556,24 @@
     var collocOpen = !!(oldColloc && oldColloc.style.display !== 'none');
     var pickedChip = same ? document.querySelector('#dict-body .dict-meaning-chip.active') : null;
     var picked = pickedChip ? pickedChip.getAttribute('data-meaning') : null;
+    // …and a half-typed "Nghĩa của tôi" survives a late paint too.
+    var oldInput = same ? document.getElementById('dict-my-input') : null;
+    if (oldInput && oldInput.closest('[hidden]')) oldInput = null;
+    var editing = oldInput ? { value: oldInput.value, focused: document.activeElement === oldInput,
+      selStart: oldInput.selectionStart, selEnd: oldInput.selectionEnd } : null;
+
+    var custom = _getMyMeaning(key);
+    var dictMeaning = data.primaryMeaning;
+    var shown = custom || dictMeaning;
+    var others = [];
+    var seenOther = {}; seenOther[shown.toLowerCase()] = true;
+    if (custom && dictMeaning && dictMeaning !== NOT_FOUND) others.push(dictMeaning);
+    others = others.concat(data.otherMeanings).filter(function (m) {
+      var k = String(m).toLowerCase();
+      if (seenOther[k]) return false;
+      seenOther[k] = true;
+      return true;
+    });
     var ipa = _fmtIpa(data.phonetic);
     var meta = [ipa, data.partOfSpeech].filter(Boolean).join('  ·  ');
     var phonEl = document.getElementById('dict-phonetic');
@@ -539,9 +585,9 @@
     // onclick="selectDictMeaning(this,'<interpolated>')" broke (or was an
     // injection surface) whenever a MyMemory "other meaning" contained a
     // quote or backslash.
-    var chipsHtml = data.otherMeanings.length
+    var chipsHtml = others.length
       ? '<div class="dict-chips-label">Nghĩa khác:</div><div class="dict-chips-wrap">' +
-        data.otherMeanings.map(function (m) {
+        others.map(function (m) {
           return '<button class="dict-meaning-chip" data-meaning="' + escHtml(m) + '">' + escHtml(m) + '</button>';
         }).join('') + '</div>'
       : '';
@@ -556,9 +602,17 @@
         '<button class="dict-tab" data-tab="collocations" onclick="switchDictTab(\'collocations\')">Collocations</button>' +
       '</div>' +
       '<div class="dict-tab-panel" id="dict-tab-meaning">' +
+        (custom ? '<div class="dict-my-tag"><i class="fas fa-pen"></i> Nghĩa của bạn</div>' : '') +
         '<div class="dict-primary-row">' +
-          '<span class="dict-primary-meaning" id="dict-primary-meaning">' + escHtml(data.primaryMeaning) + '</span>' +
+          '<span class="dict-primary-meaning" id="dict-primary-meaning">' + escHtml(shown) + '</span>' +
+          '<button class="dict-edit-btn" type="button" title="Sửa nghĩa theo ý bạn" aria-label="Sửa nghĩa theo ý bạn"><i class="fas fa-pen"></i></button>' +
           '<button class="dict-save-btn" onclick="saveDictWordToVocab()"><i class="fas fa-plus"></i> Lưu từ</button>' +
+        '</div>' +
+        '<div class="dict-my-edit" id="dict-my-edit" hidden>' +
+          '<input id="dict-my-input" class="dict-my-input" type="text" maxlength="120" autocomplete="off" ' +
+            'placeholder="Gõ nghĩa của bạn… (để trống = nghĩa từ điển)" />' +
+          '<button class="dict-my-ok" type="button" title="Lưu nghĩa"><i class="fas fa-check"></i></button>' +
+          '<button class="dict-my-cancel" type="button" title="Huỷ"><i class="fas fa-times"></i></button>' +
         '</div>' + chipsHtml + exHtml +
       '</div>' +
       '<div class="dict-tab-panel" id="dict-tab-collocations" style="display:none"></div>';
@@ -572,6 +626,8 @@
         selectDictMeaning(chipEls[ci], picked);
       }
     }
+    _wireMyMeaningEditor(key);
+    if (editing) _openMyMeaningEditor(editing.value, editing.focused, editing);
     if (oldColloc) {
       var freshColloc = document.getElementById('dict-tab-collocations');
       if (freshColloc) freshColloc.replaceWith(oldColloc);
@@ -654,6 +710,77 @@
     if (el) el.textContent = val;
     var chips = btn.closest('.dict-chips-wrap').querySelectorAll('.dict-meaning-chip');
     chips.forEach(function (b) { b.classList.toggle('active', b === btn); });
+    // The "Nghĩa của bạn" tag only belongs over the student's own meaning.
+    var tag = document.querySelector('#dict-body .dict-my-tag');
+    if (tag) tag.hidden = val !== _getMyMeaning((_word || '').toLowerCase());
+  }
+
+  // caret: { selStart, selEnd } to put the cursor back after a repaint;
+  // without it the whole text is selected, ready to type over.
+  function _openMyMeaningEditor(value, focus, caret) {
+    var box = document.getElementById('dict-my-edit');
+    var input = document.getElementById('dict-my-input');
+    if (!box || !input) return;
+    box.hidden = false;
+    input.value = value;
+    if (focus !== false) {
+      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+      if (caret && caret.selStart != null) {
+        try { input.setSelectionRange(caret.selStart, caret.selEnd); } catch (e) {}
+      } else {
+        input.select();
+      }
+    }
+  }
+  function _closeMyMeaningEditor() {
+    var box = document.getElementById('dict-my-edit');
+    if (box) box.hidden = true;
+  }
+  // Saves the typed meaning (blank, or the same as the dictionary's = back to
+  // the dictionary's) and repaints. Returns false when no editor was open.
+  function _commitMyMeaning() {
+    var box = document.getElementById('dict-my-edit');
+    var input = document.getElementById('dict-my-input');
+    if (!box || box.hidden || !input || !_currentData) return false;
+    var key = (_word || '').toLowerCase();
+    var val = input.value.replace(/\s+/g, ' ').trim();
+    var dictMeaning = _currentData.primaryMeaning;
+    var had = _getMyMeaning(key);
+    if (!val || val.toLowerCase() === String(dictMeaning || '').toLowerCase()) val = '';
+    _setMyMeaning(key, val);
+    box.hidden = true;
+    // Drop a picked chip so the repaint shows the meaning just saved.
+    var active = document.querySelector('#dict-body .dict-meaning-chip.active');
+    if (active) active.classList.remove('active');
+    renderDictPopup(_currentData);
+    if (val) showVocabToast('Đã lưu nghĩa của bạn cho "' + _word + '"', 'success');
+    else if (had) showVocabToast('Đã dùng lại nghĩa từ điển', 'info');
+    return true;
+  }
+  function _wireMyMeaningEditor(key) {
+    var editBtn = document.querySelector('#dict-body .dict-edit-btn');
+    var input = document.getElementById('dict-my-input');
+    if (!editBtn || !input) return;
+    editBtn.addEventListener('click', function () {
+      var box = document.getElementById('dict-my-edit');
+      if (box && !box.hidden) { _closeMyMeaningEditor(); return; }
+      var cur = document.getElementById('dict-primary-meaning');
+      var start = _getMyMeaning(key) || (cur ? cur.textContent.trim() : '');
+      _openMyMeaningEditor(start === NOT_FOUND ? '' : start, true);
+    });
+    // Page shortcuts (Listening's space = play/pause, exam hotkeys…) must
+    // not fire while the student types here.
+    input.addEventListener('keydown', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); _commitMyMeaning(); }
+      else if (e.key === 'Escape') { e.preventDefault(); _closeMyMeaningEditor(); }
+    });
+    input.addEventListener('keyup', function (e) { e.stopPropagation(); });
+    input.addEventListener('keypress', function (e) { e.stopPropagation(); });
+    var ok = document.querySelector('#dict-body .dict-my-ok');
+    var cancel = document.querySelector('#dict-body .dict-my-cancel');
+    if (ok) ok.addEventListener('click', function () { _commitMyMeaning(); });
+    if (cancel) cancel.addEventListener('click', _closeMyMeaningEditor);
   }
 
   function positionDictPopup(x, y) {
@@ -680,6 +807,8 @@
 
   async function saveDictWordToVocab() {
     if (!_currentData || !_word) return;
+    // A meaning still being typed is the one they mean to save.
+    _commitMyMeaning();
     var meaningEl = document.getElementById('dict-primary-meaning');
     var meaning = (meaningEl && meaningEl.textContent.trim()) || _currentData.primaryMeaning;
     // The "not found" placeholder is not a meaning — it used to be saved as

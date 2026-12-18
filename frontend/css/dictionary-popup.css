@@ -55,6 +55,34 @@
 }
 .dict-save-btn:hover { background: #c62828; }
 
+/* "Nghĩa của tôi" — ✎ next to the meaning opens a one-line editor under it */
+.dict-edit-btn {
+  flex-shrink: 0; background: none; border: 1px solid #e5e7eb; border-radius: 8px;
+  width: 30px; height: 30px; padding: 0; cursor: pointer; color: #6b7280;
+  font-size: 12px; transition: all .15s;
+}
+.dict-edit-btn:hover { background: #eff6ff; border-color: #3d8bff; color: #1d4ed8; }
+.dict-my-tag {
+  font-size: 10px; font-weight: 700; color: #7c3aed; text-transform: uppercase;
+  letter-spacing: .5px; margin-bottom: 2px;
+}
+.dict-my-tag i { font-size: 9px; }
+.dict-my-tag[hidden], .dict-my-edit[hidden] { display: none; }
+.dict-my-edit { display: flex; gap: 6px; align-items: center; margin: -2px 0 10px; }
+.dict-my-input {
+  flex: 1; min-width: 0; border: 1.5px solid #3d8bff; border-radius: 8px;
+  padding: 6px 10px; font-size: 16px; /* 16px: iOS doesn't zoom in on focus */
+  font-family: inherit; outline: none; background: #fff; color: #111;
+}
+.dict-my-ok, .dict-my-cancel {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; border: none;
+  cursor: pointer; font-size: 13px;
+}
+.dict-my-ok { background: #16a34a; color: #fff; }
+.dict-my-ok:hover { background: #15803d; }
+.dict-my-cancel { background: #f3f4f6; color: #6b7280; }
+.dict-my-cancel:hover { background: #e5e7eb; color: #374151; }
+
 .dict-chips-label {
   font-size: 10px; font-weight: 700; color: #9ca3af;
   text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px;
@@ -101,6 +129,11 @@
 [data-theme="dark"] .dict-save-btn         { background: #b91c1c; }
 [data-theme="dark"] .dict-save-btn:hover   { background: #991b1b; }
 [data-theme="dark"] .dict-chips-label      { color: #6b7280; }
+[data-theme="dark"] .dict-edit-btn         { border-color: var(--border2, #333333); color: #9ca3af; }
+[data-theme="dark"] .dict-edit-btn:hover   { background: #1e3a5f; border-color: #3d8bff; color: #93c5fd; }
+[data-theme="dark"] .dict-my-tag           { color: #c4b5fd; }
+[data-theme="dark"] .dict-my-input         { background: var(--bg, #000000); color: #e5e7eb; }
+[data-theme="dark"] .dict-my-cancel        { background: var(--border2, #333333); color: #d1d5db; }
 [data-theme="dark"] .dict-meaning-chip     { background: var(--border2, #333333); border-color: #4b5563; color: #d1d5db; }
 [data-theme="dark"] .dict-meaning-chip:hover  { background: #1e3a5f; border-color: #3d8bff; color: #93c5fd; }
 [data-theme="dark"] .dict-meaning-chip.active { background: #1e3a8a; border-color: #2563eb; color: #bfdbfe; }
