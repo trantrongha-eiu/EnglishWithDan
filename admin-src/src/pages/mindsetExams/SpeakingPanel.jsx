@@ -189,6 +189,11 @@ export default function SpeakingPanel({ exam, classId, q, onGrade, reloadKey, on
               {' '}AI chấm ngay sau khi nói xong (giống trang Speaking). Giáo viên nghe lại từng câu và sửa điểm ở nút “Nghe / Chấm”.
               {' '}{sp.custom ? <b>Đề do giáo viên sửa{sp.updatedAt ? ` (${formatDate(sp.updatedAt)})` : ''}.</b> : 'Đề mặc định theo giáo trình.'}
             </div>
+            <div style={{ fontSize: 12.5, marginTop: 4 }} data-testid="exam-speaking-assigned">
+              {(exam.speakingAssignedClasses || []).length
+                ? <>📚 Đã giao qua Lớp học cho: <b>{exam.speakingAssignedClasses.map((c) => c.name).join(', ')}</b></>
+                : <span className="muted">📚 Chưa giao cho lớp nào — giao ở Lớp học › Bài tập › “Mindset – Speaking bài thi Giữa kỳ / Cuối kỳ” (tự tick khi nộp đủ câu).</span>}
+            </div>
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginLeft: 'auto' }}>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowQ((v) => !v)}>{showQ ? 'Ẩn đề' : '👁 Xem đề'}</button>

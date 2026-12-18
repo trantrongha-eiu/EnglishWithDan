@@ -59,6 +59,9 @@ const assignmentResourceSchema = new mongoose.Schema({
       'speaking_part2',
       // A whole Part 1 topic / Part 2 card + its Part 3, done in one run.
       'speaking_topic',
+      // 🎤 the separate Speaking part of a Mindset midterm / final test —
+      // resourceId = the exam's WT1Lesson, resourceCode = its lesson code.
+      'mindset_exam_speaking',
     ],
   },
   resourceId: { type: mongoose.Schema.Types.ObjectId }, // null only for mock_test / speaking_full_mock

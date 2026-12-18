@@ -18,6 +18,7 @@ describe('studentPathFor', () => {
   it('falls back to a catalog row _id (editor picker)', () => {
     expect(studentPathFor({ resourceType: 'speaking', _id: 'q1' })).toBe('/app/speaking?questionId=q1');
     expect(studentPathFor({ resourceType: 'speaking_topic', _id: 'q1' })).toBe('/app/speaking?topicSet=q1');
+    expect(studentPathFor({ resourceType: 'mindset_exam_speaking', _id: 'l1', resourceCode: 'M1-MID-L1' })).toBe('/app/speaking?mindsetExam=M1-MID-L1&hw=1');
   });
 
   it('adds the assigned passages/sections of a full test', () => {

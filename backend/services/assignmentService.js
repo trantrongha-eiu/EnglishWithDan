@@ -214,7 +214,7 @@ function leftBeforeAssigned(assignment, enrollment) {
 // counts as old work owed. The teacher sets it per assignment ("🧪 Bài thi",
 // Assignment.isExam); left unset (null) it's automatic — any Writing exam /
 // class mock / Speaking full mock item makes it one.
-const EXAM_TYPES = new Set(['writing_exam', 'mock_test', 'speaking_full_mock']);
+const EXAM_TYPES = new Set(['writing_exam', 'mock_test', 'speaking_full_mock', 'mindset_exam_speaking']);
 // A Mindset midterm / final test given as a mindset_course_lesson item
 // (lesson code M<book>-MID-L1 / M<book>-FIN-L1) is an exam too.
 const isMindsetTest = (r) => r.resourceType === 'mindset_course_lesson' && /^M\d+-(MID|FIN)-/.test(r.resourceCode || '');

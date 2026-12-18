@@ -52,6 +52,7 @@ const RESOURCE_CATS = [
   { type: 'task2_course_lesson', label: 'Khóa Task 2 Writing (Buổi học)' },
   { type: 'speaking_course_lesson', label: 'Khóa học Speaking (Buổi học)' },
   { type: 'mindset_course_lesson', label: 'Khóa Mindset (Buổi học)' },
+  { type: 'mindset_exam_speaking', label: 'Mindset – Speaking bài thi Giữa kỳ / Cuối kỳ' },
   { type: 'task1_practice', label: 'Đề Task 1 (Đề lẻ)' },
   { type: 'task2_practice', label: 'Đề Task 2 (Đề lẻ)' },
   { type: 'task2', label: 'Task 2 Luyện đề tuần' },
@@ -79,7 +80,7 @@ const RESOURCE_CATS = [
 const RES_LABEL = Object.fromEntries(RESOURCE_CATS.map((r) => [r.type, r.label]));
 // Types whose picker filters on the catalog row's meta (+ "Chọn tất cả"):
 // Essential Grammar by lesson group, Mindset by "Mindset N · Unit M".
-const GROUP_FILTER_TYPES = new Set(['grammar', 'mindset_course_lesson']);
+const GROUP_FILTER_TYPES = new Set(['grammar', 'mindset_course_lesson', 'mindset_exam_speaking']);
 // The type dropdown, grouped by skill — each group has its own colour (and
 // emoji) so a long list is quick to scan. Every RESOURCE_CATS type is in
 // exactly one group — `types` are offered in the picker, `legacy` ones only
@@ -99,7 +100,7 @@ const RES_GROUPS = [
   { key: 'vocab', label: '📚 TỪ VỰNG & NGỮ PHÁP', icon: '📚', color: '#be185d', bg: '#fdf2f8',
     types: ['vocabulary_lesson', 'vocab_unit', 'grammar'] },
   { key: 'mindset', label: '📗 MINDSET', icon: '📗', color: '#047857', bg: '#ecfdf5',
-    types: ['mindset_course_lesson'] },
+    types: ['mindset_course_lesson', 'mindset_exam_speaking'] },
   { key: 'mock', label: '🧪 THI THỬ', icon: '🧪', color: '#b91c1c', bg: '#fef2f2',
     types: ['mock_test'] },
 ];
@@ -224,6 +225,7 @@ const RES_RULE = {
   task2_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
   speaking_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
   mindset_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi, các bài trắc nghiệm/điền từ đạt trung bình ≥70% VÀ mỗi bài Reading/Listening của buổi đạt ≥70% (lấy lần làm tốt nhất). Đã học xong từ trước khi giao cũng tính.',
+  mindset_exam_speaking: 'Phần thi Speaking riêng của bài thi Mindset (~6–8 phút, Part 1 + 2 + 3, không cần mã). Học viên bấm Bắt đầu là vào thi luôn, AI chấm như trang Speaking. Tự tick khi nộp bài đã trả lời đủ tất cả các câu (không xét điểm). Tự được tính là 🧪 Bài thi — không bị khóa bởi bài về nhà.',
   vocabulary_lesson: 'Tự tick khi đạt ≥70%.',
   shadowing: 'Tự tick khi điểm Shadowing (nói theo) của cả bài đạt ≥70% — mỗi câu lấy lần nói tốt nhất, câu chưa nói tính 0, cộng dồn các lần luyện. Bài giao trước 06/12/2026 vẫn tick khi mở video.',
   listening_tip: 'Tự tick khi học viên mở bài giảng.', reading_tip: 'Tự tick khi học viên mở bài giảng.',
@@ -1745,7 +1747,7 @@ function classMockTitle(cls, d = new Date()) {
 // "🧪 Bài thi" — exams are never homework-locked for students. isExam null =
 // automatic: any Writing exam / class mock / Speaking full mock item makes it one
 // (mirrors backend assignmentService.isExamAssignment).
-const EXAM_RES_TYPES = new Set(['writing_exam', 'mock_test', 'speaking_full_mock']);
+const EXAM_RES_TYPES = new Set(['writing_exam', 'mock_test', 'speaking_full_mock', 'mindset_exam_speaking']);
 function autoIsExam(resources) {
   // + a Mindset midterm / final test (lesson code M<book>-MID-L1 / -FIN-L1)
   return (resources || []).some((r) => r.kind === 'internal' && (EXAM_RES_TYPES.has(r.resourceType)

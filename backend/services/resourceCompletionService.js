@@ -426,6 +426,50 @@ function mindsetLessonRow(d) {
   return { _id: d._id, label: `${unit} · Buổi ${m[3]} — ${d.title}`, meta: unit };
 }
 
+// 🎤 Speaking part of a Mindset midterm / final test (mindset_exam_speaking):
+// one picker row per exam lesson that has a Speaking part.
+function mindsetExamSpeakingRow(d, cfg) {
+  const t = /^M(\d+)-(MID|FIN)\b/.exec(d.code || '');
+  const book = t ? `Mindset ${t[1]}` : 'Mindset';
+  return { _id: d._id, label: `${book} · ${d.title} · 🎤 Speaking`,
+    meta: `${book} · Bài thi${cfg && cfg.enabled === false ? ' · Speaking đang tắt' : ''}` };
+}
+
+// Done = a Speaking run of that test (SpeakingAttempt.courseExam = lesson
+// code) since the assignment in which EVERY question was answered — the
+// same "really said something" bar as a homework topic set (the page's
+// seqAnswerCounts: ≥ 3 words). Owner 2026-12-18: handing it in with every
+// question answered is enough — no band, and no need to wait for the AI.
+const MINDSET_SPEAKING_MIN_WORDS = 3;
+function mindsetSpeakingAnswered(r) {
+  const answers = Array.isArray(r.sessionAnswers) ? r.sessionAnswers : [];
+  const said = answers.filter((a) => speakingWordCount(a && a.transcript) >= MINDSET_SPEAKING_MIN_WORDS).length;
+  return { said, total: answers.length, complete: answers.length > 0 && said === answers.length };
+}
+async function checkMindsetExamSpeaking(studentId, ids, since) {
+  const out = new Map();
+  const lessons = await memoDocs('WT1Lesson', ids,
+    (need) => WT1Lesson.find({ _id: { $in: need } }).select('_id code practiceLinks exam.kind').lean());
+  const idOf = new Map(lessons.map((l) => [l.code, String(l._id)]));
+  if (!idOf.size) return out;
+  const q = { userId: studentId, courseExam: { $in: [...idOf.keys()] } };
+  if (since) q.createdAt = { $gte: since };
+  const rows = await SpeakingAttempt.find(q).sort({ createdAt: -1 }).limit(100)
+    .select('_id createdAt courseExam sessionAnswers.transcript').lean().catch(() => []);
+  for (const r of rows) {
+    const id = idOf.get(r.courseExam);
+    if (!id) continue;
+    const { said, total, complete } = mindsetSpeakingAnswered(r);
+    const prev = out.get(id);
+    // newest first: keep the latest complete run, else the latest run
+    if (!prev || (complete && !prev.completed)) {
+      out.set(id, { completed: complete, completedAt: r.createdAt, attemptId: String(r._id),
+        ...(total ? { scorePercent: Math.round((said / total) * 100) } : {}) });
+    }
+  }
+  return out;
+}
+
 const REGISTRY = {
   reading_test: {
     label: 'Full đề Reading',
@@ -747,6 +791,28 @@ const REGISTRY = {
           .filter((row) => words.every((re) => re.test(`${row.label} ${row.meta}`)));
       } },
     attempt: { model: WT1Progress, custom: true },
+  },
+  // 🎤 The Speaking part of a Mindset midterm / final test (no access code,
+  // services/courseExamSpeakingService.js) — the student link opens it on
+  // /app/speaking?mindsetExam=<code>; see checkMindsetExamSpeaking.
+  mindset_exam_speaking: {
+    label: 'Speaking bài thi Mindset (Giữa kỳ / Cuối kỳ)',
+    catalog: { model: WT1Lesson, filter: { published: true, code: /^M\d+-(MID|FIN)-/ }, courseScope: MINDSET_COURSES,
+      sort: { moduleCode: 1, order: 1 },
+      shape: (d) => mindsetExamSpeakingRow(d),
+      deepLinkKey: (d) => d.code,
+      list: async ({ words }) => {
+        const docs = await WT1Lesson.find({ published: true, code: /^M\d+-(MID|FIN)-/, moduleCode: { $in: await wt1ModuleCodesForCourse(MINDSET_COURSES) } })
+          .select('_id code title moduleCode order').sort({ moduleCode: 1, order: 1 }).lean();
+        const speaking = require('./courseExamSpeakingService'); // lazy — cycle-safe
+        const rows = [];
+        for (const d of docs) {
+          const cfg = await speaking.configOf(d.code);
+          if (cfg) rows.push({ ...mindsetExamSpeakingRow(d, cfg), resourceCode: d.code });
+        }
+        return rows.filter((row) => words.every((re) => re.test(`${row.label} ${row.meta}`)));
+      } },
+    attempt: { check: checkMindsetExamSpeaking },
   },
   // Shadowing (Video) — Shadowing score of the whole lesson >= 70%
   // (checkShadowing; opened = done for homework given before 2026-12-06).

@@ -63,19 +63,20 @@ async function closeExpired(filter = {}, max = 30) {
 
 // Classes that have each test as an active homework (Lớp học) — their
 // students start without a code (courseExamService.assignedTo).
-async function assignedClassesOf(lessons) {
+// type 'mindset_exam_speaking' = classes given the 🎤 Speaking part instead.
+async function assignedClassesOf(lessons, type = 'mindset_course_lesson') {
   const idToCode = new Map(lessons.map((l) => [String(l._id), l.code]));
   const codes = lessons.map((l) => l.code);
   const asgs = await Assignment.find({
     status: 'active',
-    resources: { $elemMatch: { kind: 'internal', resourceType: 'mindset_course_lesson', $or: [{ resourceId: { $in: lessons.map((l) => l._id) } }, { resourceCode: { $in: codes } }] } },
+    resources: { $elemMatch: { kind: 'internal', resourceType: type, $or: [{ resourceId: { $in: lessons.map((l) => l._id) } }, { resourceCode: { $in: codes } }] } },
   }).select('classId resources').lean();
   const cls = await ClassGroup.find({ _id: { $in: asgs.map((a) => a.classId) } }).select('name').lean();
   const nameBy = new Map(cls.map((c) => [String(c._id), c.name]));
   const out = new Map();
   for (const a of asgs) {
     for (const r of a.resources || []) {
-      if (r.kind !== 'internal' || r.resourceType !== 'mindset_course_lesson') continue;
+      if (r.kind !== 'internal' || r.resourceType !== type) continue;
       const code = idToCode.get(String(r.resourceId)) || (codes.includes(r.resourceCode) ? r.resourceCode : '');
       if (!code || !nameBy.has(String(a.classId))) continue;
       const list = out.get(code) || [];
@@ -114,7 +115,8 @@ async function listExams() {
   const pendBy = new Map(pending.map((p) => [p._id, p.n]));
   const access = await CourseExamAccess.find({ lessonCode: { $in: codes } }).select('lessonCode code updatedAt').lean();
   const accBy = new Map(access.map((a) => [a.lessonCode, a]));
-  const assignedBy = await assignedClassesOf(lessons);
+  const [assignedBy, speakingAssignedBy] = await Promise.all([
+    assignedClassesOf(lessons), assignedClassesOf(lessons, 'mindset_exam_speaking')]);
   // 🎤 the separate Speaking part: on / off + tries + average AI band
   const speakingBy = await require('./courseExamSpeakingService').statsByExam(codes);
   return {
@@ -133,6 +135,7 @@ async function listExams() {
         accessUpdatedAt: (accBy.get(l.code) || {}).updatedAt || null,
         assignedClasses: (assignedBy.get(l.code) || []).sort((a, b) => a.name.localeCompare(b.name, 'vi')),
         speaking: speakingBy.get(l.code) || null,
+        speakingAssignedClasses: (speakingAssignedBy.get(l.code) || []).sort((a, b) => a.name.localeCompare(b.name, 'vi')),
       };
     }).sort((a, b) => a.courseCode.localeCompare(b.courseCode) || a.order - b.order),
   };

@@ -40,6 +40,7 @@ export function ruleTag(type) {
   if (type === 'speaking_topic') return quiz('Trả lời hết các câu', 'Bấm Bắt đầu để trả lời lần lượt TẤT CẢ câu hỏi của chủ đề trong một lượt (Part 2 có kèm luôn các câu Part 3). Bỏ trống câu nào thì chưa tính hoàn thành.');
   if (type === 'shadowing') return quiz('Shadowing ≥70% cả bài', 'Ở chế độ Shadowing (nói theo), nói theo các câu của video: điểm cả bài (điểm tốt nhất mỗi câu, câu chưa nói tính 0) phải đạt từ 70% trở lên. Điểm các lần luyện trước được cộng dồn.');
   if (type === 'speaking_part2') return quiz('≥70% câu chuyện', 'Thuộc từ 70% câu chuyện trở lên: mỗi câu của 7 khung nói cần nhại (shadowing) đạt và dịch đúng');
+  if (type === 'mindset_exam_speaking') return quiz('Trả lời hết các câu', 'Phần thi Speaking của bài thi Mindset (~6–8 phút, không cần mã): trả lời lần lượt TẤT CẢ câu hỏi Part 1 + 2 + 3 rồi nộp bài là tính hoàn thành — không xét điểm. Bỏ trống câu nào thì chưa tính.');
   if (type === 'mindset_course_lesson') return quiz('Làm hết · ≥70% · R/L ≥70%', 'Làm hết mọi bài trong buổi học; các bài trắc nghiệm / điền từ đạt trung bình từ 70% trở lên VÀ mỗi bài Reading/Listening của buổi đạt từ 70% trở lên (lấy lần làm tốt nhất — làm lại để nâng điểm)');
   if (COURSE_TYPES.has(type)) return quiz('Làm hết · ≥70%', 'Làm hết mọi bài trong buổi học; các bài trắc nghiệm / điền từ phải đạt trung bình từ 70% trở lên (làm lại để nâng điểm)');
   if (WORD_MIN[type]) return writing(`≥${WORD_MIN[type]} từ`, `Cần nộp đủ ít nhất ${WORD_MIN[type]} từ mới tính hoàn thành`);
@@ -108,6 +109,7 @@ function resourcePath(r) {
       const lv = /^M(\d)-/.exec(code || '');
       return lv ? `app/mindset-${lv[1]}?lesson=${enc(code)}` : null;
     }
+    case 'mindset_exam_speaking': return code ? `app/speaking?mindsetExam=${enc(code)}&hw=1` : null;
     case 'task1_practice': return `app/writing?taskType=1&taskId=${id}`;
     case 'task2_practice': return `app/writing?taskType=2&taskId=${id}`;
     case 'task2': return code ? `app/task2-practice?week=${enc(code)}&topicId=${id}` : 'app/task2-practice';

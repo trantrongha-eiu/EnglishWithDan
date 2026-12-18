@@ -27,6 +27,7 @@ export function studentPathFor(r) {
       const lv = /^M(\d)-/.exec(code || '');
       return lv ? `/app/mindset-${lv[1]}?lesson=${code}` : '/app/mindset-0';
     }
+    case 'mindset_exam_speaking':  return code ? `/app/speaking?mindsetExam=${code}&hw=1` : '/app/mindset-0';
     case 'task2':                  return code ? `/app/task2-practice?week=${code}&topicId=${id}` : '/app/task2-practice';
     case 'speaking':               return `/app/speaking?questionId=${id}`;
     case 'speaking_topic':         return `/app/speaking?topicSet=${id}`;

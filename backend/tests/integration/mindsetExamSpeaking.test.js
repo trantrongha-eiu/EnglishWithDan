@@ -198,3 +198,52 @@ describe('Mindset exam Speaking — admin', () => {
     expect(card.speaking).toEqual({ enabled: true, attempts: 1, students: 1, avgBand: 5.5 });
   });
 });
+
+describe('Mindset exam Speaking — homework (Lớp học)', () => {
+  test('picker lists each test once; link item is an exam; ticks once every question is answered (no band)', async () => {
+    const t = await createTeacher();
+    const s = await createStudent();
+    const cls = await createClassGroup({ teacher: t });
+    await enrollStudent(cls, s);
+    const lesson = await seed();
+
+    const cat = await request(app).get('/api/classes/resources/catalog?type=mindset_exam_speaking').set(authH(t));
+    expect(cat.status).toBe(200);
+    const row = cat.body.items.find((r) => r.resourceCode === CODE);
+    expect(row.label).toBe('Mindset 0 · Midterm Test (Unit 1–5) · 🎤 Speaking');
+    expect(row.meta).toBe('Mindset 0 · Bài thi');
+
+    const made = await request(app).post(`/api/classes/${cls._id}/assignments`).set(authH(t)).send({
+      title: 'Speaking giữa kỳ', resources: [{ kind: 'internal', resourceType: 'mindset_exam_speaking', resourceId: String(lesson._id) }],
+    });
+    expect(made.status).toBe(201);
+    const asgId = String(made.body.assignment._id);
+    expect(made.body.assignment.resources[0].resourceCode).toBe(CODE);
+    const mine = async () => (await request(app).get('/api/assignments/mine').set(authH(s))).body.assignments.find((x) => x._id === asgId);
+    const first = await mine();
+    expect(first.status).not.toBe('completed');
+    expect(first.locked).toBeFalsy();
+
+    const q = (await request(app).get(`/api/wt1/exam/${CODE}/speaking`).set(authH(s))).body.questions;
+    const send = (answers) => request(app).post('/api/speaking/analyze').set(authH(s)).send({
+      question: 'Midterm — Speaking', part: 1, duration: 300, courseExam: CODE, answers });
+    const said = 'I really enjoy it because it helps me relax.';
+
+    // one question left silent → not done yet
+    const part = await send(q.map((x, i) => ({ index: i, part: x.part, question: x.question, transcript: i === 2 ? 'um' : said })));
+    expect(part.status).toBe(202);
+    await waitGraded(part.body.attemptId);
+    expect((await mine()).status).not.toBe('completed');
+
+    // every question answered → done, whatever the AI band (grading fails here)
+    geminiService.checkSpeaking.mockRejectedValue(new Error('AI down'));
+    const all = await send(q.map((x, i) => ({ index: i, part: x.part, question: x.question, transcript: said })));
+    expect(all.status).toBe(202);
+    expect((await mine()).status).toBe('completed');
+
+    const list = await request(app).get('/api/admin/course-exams').set(authH(t));
+    const card = list.body.exams.find((e) => e.code === CODE);
+    expect(card.speakingAssignedClasses.map((c) => c.id)).toEqual([String(cls._id)]);
+    expect(card.assignedClasses).toEqual([]); // the 80′ test itself was not given
+  });
+});

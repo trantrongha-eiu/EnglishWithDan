@@ -1012,7 +1012,9 @@ async function startMindsetExamSpeaking(code) {
   document.getElementById('mindset-speaking-start')?.addEventListener('click', () => {
     gate.remove();
     state.seqIsFullMock = true; // exam conditions: no dictionary / sentence lookup
-    state.seqFromHomework = false;
+    // given in Lớp học (mindset_exam_speaking, link has &hw=1): the results
+    // say whether it counts — every question answered, no band needed
+    state.seqFromHomework = new URLSearchParams(window.location.search).get('hw') === '1';
     const back = document.getElementById('seq-results-back');
     if (back) back.textContent = 'Về bài thi Mindset';
     beginSeqRun(queue, `${_mindsetExam.title} — Speaking`);
@@ -3650,8 +3652,8 @@ async function finishSequentialSession() {
   const skipped = state.seqAnswers.filter(a => !seqAnswerCounts(a.transcript)).length;
   const homeworkNote = state.seqFromHomework
     ? (skipped
-      ? `<div class="seq-homework-note seq-homework-note--warn" role="status"><i class="fas fa-triangle-exclamation"></i> Còn <strong>${skipped} câu</strong> chưa trả lời (hoặc quá ngắn) — bài tập về nhà <strong>chưa được tính hoàn thành</strong>. Hãy làm lại cả chủ đề và trả lời đủ tất cả các câu.</div>`
-      : '<div class="seq-homework-note" role="status"><i class="fas fa-circle-check"></i> Bạn đã trả lời đủ tất cả các câu — bài tập sẽ được tính hoàn thành khi AI chấm xong.</div>')
+      ? `<div class="seq-homework-note seq-homework-note--warn" role="status"><i class="fas fa-triangle-exclamation"></i> Còn <strong>${skipped} câu</strong> chưa trả lời (hoặc quá ngắn) — bài tập về nhà <strong>chưa được tính hoàn thành</strong>. ${_mindsetExam ? 'Hãy thi lại phần Speaking và trả lời đủ tất cả các câu.' : 'Hãy làm lại cả chủ đề và trả lời đủ tất cả các câu.'}</div>`
+      : `<div class="seq-homework-note" role="status"><i class="fas fa-circle-check"></i> Bạn đã trả lời đủ tất cả các câu — ${_mindsetExam ? 'bài tập đã được tính hoàn thành.' : 'bài tập sẽ được tính hoàn thành khi AI chấm xong.'}</div>`)
     : '';
 
   const bodyEl       = document.getElementById('seq-body');
