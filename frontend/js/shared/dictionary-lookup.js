@@ -429,36 +429,169 @@
   var NOT_FOUND = 'Không tìm thấy';
   var _renderedKey = null;
 
-  // ── "Nghĩa của tôi" — the student's own meaning for a word ────────────
+  // ── "Nghĩa của bạn" — the student's own meaning for a word ────────────
   // The machine translation is often off for the sense in front of them
-  // ("as" → "BẰNG"), so the ✎ button lets them type their own. It is kept
-  // on this device (localStorage, newest 500 words) and shown first the next
-  // time they look the word up; the dictionary's meaning moves to the
-  // "Nghĩa khác" chips so it's one tap away. "Lưu từ" saves whatever meaning
-  // is showing, so the vocab book gets theirs too.
+  // ("as" → "BẰNG"), so the ✎ button lets them type their own. It is shown
+  // first the next time they look the word up; the dictionary's meaning
+  // moves to the "Nghĩa khác" chips so it's one tap away. "Lưu từ" saves
+  // whatever meaning is showing, so the vocab book gets theirs too.
+  //
+  // Stored per account on the server (/api/dictionary/my-meanings) so it
+  // follows the student to any device. localStorage is the copy the popup
+  // reads, instantly and offline:
+  //   MY_MEANINGS_KEY  word → meaning, the last state seen
+  //   MY_PENDING_KEY   word → meaning ('' = delete) not yet on the server;
+  //                    retried at the next sync if a save failed
+  //   MY_OWNER_KEY     whose meanings these are — a different account
+  //                    logging in on this device never sees (or uploads)
+  //                    the previous one's
+  // The first sync on a device also uploads meanings typed there before
+  // sync existed (onlyIfMissing: never overwrites the server's).
   var MY_MEANINGS_KEY = 'ewd_dict_my_meanings';
-  var MY_MEANINGS_MAX = 500;
-  function _readMyMeanings() {
+  var MY_PENDING_KEY = 'ewd_dict_my_meanings_pending';
+  var MY_OWNER_KEY = 'ewd_dict_my_meanings_uid';
+  var MY_MEANINGS_MAX = 2000;   // = the server's per-student cap
+  function _myKey(w) { return String(w || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function _readMap(k) {
     try {
-      var o = JSON.parse(localStorage.getItem(MY_MEANINGS_KEY) || '{}');
+      var o = JSON.parse(localStorage.getItem(k) || '{}');
       return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
     } catch (e) { return {}; }
   }
+  function _writeMap(k, o) {
+    try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {}
+  }
+  function _myOwner() {
+    try { return localStorage.getItem(MY_OWNER_KEY) || ''; } catch (e) { return ''; }
+  }
+  function _currentUid() {
+    try {
+      var A = window.AuthService;
+      if (!A || !A.isLoggedIn || !A.isLoggedIn()) return '';
+      var u = A.getUser && A.getUser();
+      return u && (u._id || u.id) ? String(u._id || u.id) : '';
+    } catch (e) { return ''; }
+  }
+  // The local copy belongs to someone else (another account was logged in
+  // on this device, or nobody is now).
+  function _myCopyForeign() {
+    var owner = _myOwner();
+    return !!owner && owner !== _currentUid();
+  }
+  function _resetMyCopy() {
+    _writeMap(MY_MEANINGS_KEY, {});
+    _writeMap(MY_PENDING_KEY, {});
+    try { localStorage.removeItem(MY_OWNER_KEY); } catch (e) {}
+  }
+  function _readMyMeanings() { return _readMap(MY_MEANINGS_KEY); }
   function _getMyMeaning(key) {
-    var v = _readMyMeanings()[key];
+    if (_myCopyForeign()) return '';
+    var v = _readMyMeanings()[_myKey(key)];
     return typeof v === 'string' ? v : '';
   }
   function _setMyMeaning(key, val) {
+    key = _myKey(key);
+    if (!key) return;
+    if (_myCopyForeign()) _resetMyCopy();
     var all = _readMyMeanings();
     delete all[key];               // re-insert so the newest stays last
     if (val) all[key] = val;
     var keys = Object.keys(all);
     for (var i = 0; i < keys.length - MY_MEANINGS_MAX; i++) delete all[keys[i]];
-    try { localStorage.setItem(MY_MEANINGS_KEY, JSON.stringify(all)); } catch (e) {}
+    _writeMap(MY_MEANINGS_KEY, all);
+    if (!_currentUid()) return;    // logged out: this device only
+    var pending = _readMap(MY_PENDING_KEY);
+    pending[key] = val || '';
+    _writeMap(MY_PENDING_KEY, pending);
+    _flushMyMeanings();
+  }
+
+  // Own fetch, not _vocabFetch: a background sync must never log the
+  // student out or toast at them — a failed save just stays pending.
+  function _myMeaningsApi(method, body) {
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 10000) : null;
+    return fetch(VOCAB_API_BASE + '/dictionary/my-meanings', {
+      method: method,
+      headers: Object.assign({ 'Content-Type': 'application/json' },
+        window.AuthService ? window.AuthService.authHeader() : {}),
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      return r.ok ? r.json().catch(function () { return null; }) : null;
+    }).catch(function () { return null; }).finally(function () { if (timer) clearTimeout(timer); });
+  }
+
+  var _flushing = null;
+  var _flushAgain = false;
+  // Sends MY_PENDING_KEY to the server; resolves true once nothing is left.
+  function _flushMyMeanings() {
+    if (_flushing) { _flushAgain = true; return _flushing; }
+    _flushing = (async function () {
+      do {
+        _flushAgain = false;
+        var sent = _readMap(MY_PENDING_KEY);
+        var words = Object.keys(sent).slice(0, 500);
+        if (!words.length) return true;
+        var batch = {};
+        words.forEach(function (w) { batch[w] = sent[w]; });
+        var res = await _myMeaningsApi('POST', { meanings: batch });
+        if (!res || !res.success) return false;
+        // Drop what was sent, unless it was edited again in the meantime.
+        var now = _readMap(MY_PENDING_KEY);
+        words.forEach(function (w) { if (now[w] === batch[w]) delete now[w]; });
+        _writeMap(MY_PENDING_KEY, now);
+        if (Object.keys(now).length) _flushAgain = true;
+      } while (_flushAgain);
+      return true;
+    })().finally(function () { _flushing = null; });
+    return _flushing;
+  }
+
+  // Once per page load per account (first lookup): upload what's pending,
+  // then take the server's list as the local copy.
+  var _syncedUid = '';
+  function _syncMyMeanings() {
+    var uid = _currentUid();
+    if (!uid || _syncedUid === uid) return null;
+    _syncedUid = uid;
+    return (async function () {
+      var owner = _myOwner();
+      if (owner && owner !== uid) _resetMyCopy();
+      else if (!owner) {
+        var local = _readMyMeanings();
+        var words = Object.keys(local);
+        for (var i = 0; i < words.length; i += 500) {
+          var chunk = {};
+          words.slice(i, i + 500).forEach(function (w) { chunk[w] = local[w]; });
+          var up = await _myMeaningsApi('POST', { meanings: chunk, onlyIfMissing: true });
+          if (!up || !up.success) throw new Error('upload failed');
+        }
+      }
+      await _flushMyMeanings();
+      var res = await _myMeaningsApi('GET');
+      if (!res || !res.meanings || typeof res.meanings !== 'object') throw new Error('list failed');
+      if (_currentUid() !== uid) return;
+      var server = res.meanings;
+      // A change made while this ran (still pending) beats the server's copy.
+      var pending = _readMap(MY_PENDING_KEY);
+      Object.keys(pending).forEach(function (w) {
+        if (pending[w]) server[w] = pending[w]; else delete server[w];
+      });
+      _writeMap(MY_MEANINGS_KEY, server);
+      try { localStorage.setItem(MY_OWNER_KEY, uid); } catch (e) {}
+      // Repaint an open popup that now has a (different) meaning of theirs.
+      var popup = document.getElementById('dict-popup');
+      if (_currentData && _word && _renderedKey === _word.toLowerCase() &&
+          popup && !popup.classList.contains('hidden')) {
+        renderDictPopup(_currentData);
+      }
+    })().catch(function () { _syncedUid = ''; });   // try again next lookup
   }
 
   function lookupWord(word, x, y) {
     _ensureMarkup();
+    _syncMyMeanings();
     var key = word.toLowerCase();
     _word = word;
     _renderedKey = null; // a fresh lookup always opens on the "Nghĩa" tab

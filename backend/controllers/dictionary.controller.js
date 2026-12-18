@@ -75,3 +75,38 @@ exports.getCollocations = async (req, res) => {
     res.status(status).json({ success: false, message: err.isOverloaded ? 'Dịch vụ đang quá tải, vui lòng thử lại sau.' : 'Lỗi server' });
   }
 };
+
+// ── "Nghĩa của bạn" (dictionary popup) — the student's own meanings ──
+const dictMyMeaningService = require('../services/dictMyMeaningService');
+
+// GET /api/dictionary/my-meanings → { meanings: { word: meaning } }
+exports.listMyMeanings = async (req, res) => {
+  try {
+    const meanings = await dictMyMeaningService.list(req.user._id);
+    res.json({ success: true, meanings });
+  } catch (err) {
+    console.error('[Dictionary/my-meanings]', err);
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
+// POST /api/dictionary/my-meanings
+// Body: { meanings: { word: meaning } } — "" deletes the word;
+// onlyIfMissing: true adds only words without a meaning yet.
+exports.saveMyMeanings = async (req, res) => {
+  const body = req.body || {};
+  const changes = body.meanings;
+  if (!changes || typeof changes !== 'object' || Array.isArray(changes)) {
+    return res.status(400).json({ success: false, message: 'Thiếu danh sách nghĩa' });
+  }
+  if (Object.keys(changes).length > dictMyMeaningService.MAX_PER_REQUEST) {
+    return res.status(400).json({ success: false, message: `Tối đa ${dictMyMeaningService.MAX_PER_REQUEST} từ mỗi lần` });
+  }
+  try {
+    const result = await dictMyMeaningService.apply(req.user._id, changes, { onlyIfMissing: body.onlyIfMissing === true });
+    res.json({ success: true, ...result });
+  } catch (err) {
+    console.error('[Dictionary/my-meanings save]', err);
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};

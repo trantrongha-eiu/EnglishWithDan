@@ -144,3 +144,58 @@ test('student can set, reuse and clear their own meaning', async () => {
   expect(document.querySelector('#dict-body .dict-my-tag')).toBeNull();
   expect(JSON.parse(localStorage.getItem('ewd_dict_my_meanings'))).toEqual({});
 });
+
+// Synced per account (/api/dictionary/my-meanings): the first lookup uploads
+// meanings typed on this device before sync existed (never overwriting the
+// server's), takes the server's list, and every edit is POSTed.
+test('own meanings sync with the account', async () => {
+  localStorage.clear();
+  localStorage.setItem('ewd_dict_my_meanings', JSON.stringify({ cup: 'cốc', box: 'thùng cũ' }));
+  const savedAuth = window.AuthService;
+  window.AuthService = { API: 'http://x/api', authHeader: () => ({ Authorization: 'Bearer t' }),
+    isLoggedIn: () => true, getUser: () => ({ _id: 'u-sync' }) };
+  const posts = [];
+  global.fetch = jest.fn((url, opts) => {
+    url = String(url);
+    if (url.includes('/dictionary/my-meanings')) {
+      if (opts && opts.method === 'POST') {
+        posts.push(JSON.parse(opts.body));
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ success: true }) });
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ success: true, meanings: { box: 'cái thùng', cup: 'cốc' } }) });
+    }
+    if (url.includes('translate.googleapis.com')) {
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([[['cái hộp', 'box', null, null, 1]]]) });
+    }
+    return Promise.resolve({ ok: false, json: () => Promise.resolve(null) });
+  });
+  const el = document.getElementById('lookup-container');
+  el.textContent = 'a big box';
+  window.setupDictionaryDouble('lookup-container', 'test');
+  window.getSelection = () => ({ rangeCount: 1, isCollapsed: false, toString: () => 'box', anchorNode: el.firstChild });
+  const settle = async () => { for (let i = 0; i < 8; i++) await flush(); };
+  el.dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true, clientX: 10, clientY: 10 }));
+  await settle();
+
+  expect(posts[0]).toEqual({ meanings: { cup: 'cốc', box: 'thùng cũ' }, onlyIfMissing: true });
+  // The server's meaning wins and is painted into the open popup.
+  expect(JSON.parse(localStorage.getItem('ewd_dict_my_meanings'))).toEqual({ box: 'cái thùng', cup: 'cốc' });
+  expect(localStorage.getItem('ewd_dict_my_meanings_uid')).toBe('u-sync');
+  expect(document.getElementById('dict-primary-meaning').textContent).toBe('cái thùng');
+
+  // An edit is sent to the server and leaves nothing pending.
+  document.querySelector('#dict-body .dict-edit-btn').click();
+  const input = document.getElementById('dict-my-input');
+  input.value = 'hộp các-tông';
+  input.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await settle();
+  expect(posts[posts.length - 1]).toEqual({ meanings: { box: 'hộp các-tông' } });
+  expect(JSON.parse(localStorage.getItem('ewd_dict_my_meanings_pending'))).toEqual({});
+
+  // Logged out (or another account): this account's meanings stay hidden.
+  window.AuthService = savedAuth;
+  window.closeDictPopup();
+  el.dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true, clientX: 10, clientY: 10 }));
+  await settle();
+  expect(document.getElementById('dict-primary-meaning').textContent).toBe('cái hộp');
+});

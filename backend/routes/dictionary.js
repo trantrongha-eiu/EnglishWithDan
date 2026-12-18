@@ -59,6 +59,20 @@ const phraseLimiter = rateLimit({
   skip: req => req.user?.role === 'admin',
 });
 
+// "Nghĩa của bạn" sync — plain DB reads/writes, no AI. Every edit in the
+// popup is one small POST, so the limit only stops runaway clients.
+const myMeaningsLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  keyGenerator: req => req.user?._id?.toString() || ipKeyGenerator(req.ip),
+  handler: (req, res) => {
+    logger.security('Rate limit exceeded', { path: req.path, userId: req.user?._id?.toString(), ip: req.ip });
+    res.status(429).json({ success: false, message: 'Quá nhiều yêu cầu, vui lòng thử lại sau ít phút.' });
+  },
+});
+
+router.get('/my-meanings',        auth, myMeaningsLimiter,  ctrl.listMyMeanings);
+router.post('/my-meanings',       auth, myMeaningsLimiter,  ctrl.saveMyMeanings);
 router.post('/phrase-lookup',     auth, phraseLimiter,      ctrl.lookupPhrase);
 router.get('/:word/collocations', auth, collocationsLimiter, ctrl.getCollocations);
 router.post('/examples',          auth, exampleBulkLimiter, ctrl.getExamples);
