@@ -170,7 +170,7 @@ export default function MockTest() {
   useEffect(() => {
     apiFetch('/mock-test/class').then((d) => setClassMocks(d?.mocks || [])).catch(() => setClassMocks([]));
     flushPendingAdvance().then(loadCard);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   const startNew = async () => {
     if (!hasPremiumAccess()) { openUpgrade(); return; }
