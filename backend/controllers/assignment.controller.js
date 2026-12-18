@@ -25,6 +25,7 @@ const r2Service = require('../services/r2Service');
 const contentViewService = require('../services/contentViewService');
 const { findActiveEnrollment } = require('../middleware/classAccess');
 const logger = require('../utils/logger');
+const { withRequestMemo } = require('../utils/requestMemo');
 const { normalizeParts } = require('../utils/partSelection');
 const ListeningTest = require('../models/ListeningTest');
 const ListeningSection = require('../models/ListeningSection');
@@ -573,32 +574,46 @@ exports.getResourceCatalog = async (req, res) => {
   }
 };
 
+// Completion is computed LIVE (not from the AssignmentProgress cache) so the
+// count is right even for an all-internal assignment nobody has ticked —
+// batched per student across the whole class (svc.getClassAssignmentCounts).
+async function classCounts(list) {
+  return withRequestMemo(() => svc.getClassAssignmentCounts(list));
+}
+
 // GET /api/classes/:classId/assignments
+// ?counts=0 → the rows only, fast; the page then asks .../assignments/counts
+// for "Hoàn thành X/Y", so a slow count never blocks the list.
 exports.listAssignments = async (req, res) => {
   try {
     const list = await Assignment.find({ classId: req.classGroup._id }).sort({ createdAt: -1 }).lean();
     const enrolledCount = await ClassEnrollment.countDocuments({ classId: req.classGroup._id, removedAt: null });
     // the editor pre-fills from these rows — show current names, not stale snapshots
     await rcs.refreshResourceSnapshots(list.flatMap((a) => a.resources));
-
-    // Completion is computed LIVE (not from the AssignmentProgress cache) so
-    // the count is right even for an all-internal assignment nobody has
-    // ticked. Classes are small (≤ ~8), so a table per assignment is cheap.
-    const withCounts = await Promise.all(list.map(async (a) => {
-      const rows = await svc.getAssignmentProgressTable(a);
-      return {
-        ...a,
-        resourceCount: a.resources.length,
-        examEffective: svc.isExamAssignment(a),
-        completedStudents: rows.filter((r) => !r.removed && r.status === 'completed').length,
-        // denominator: active students this was actually assigned to — those
-        // who joined after it was given are excluded (not_applicable)
-        assignedStudents: rows.filter((r) => !r.removed && r.status !== 'not_applicable').length,
-      };
+    const counts = req.query.counts === '0' ? null : await classCounts(list);
+    const rows = list.map((a) => ({
+      ...a,
+      resourceCount: a.resources.length,
+      examEffective: svc.isExamAssignment(a),
+      // denominator: active students this was actually assigned to — those
+      // who joined after it was given are excluded (not_applicable)
+      ...(counts ? counts.get(String(a._id)) : {}),
     }));
-
-    res.json({ success: true, enrolledCount, assignments: withCounts });
+    res.json({ success: true, enrolledCount, assignments: rows });
   } catch (err) {
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
+// GET /api/classes/:classId/assignments/counts
+// → { counts: { [assignmentId]: { completedStudents, assignedStudents } } }
+exports.listAssignmentCounts = async (req, res) => {
+  try {
+    const list = await Assignment.find({ classId: req.classGroup._id }).lean();
+    const counts = await classCounts(list);
+    res.json({ success: true, counts: Object.fromEntries(counts) });
+  } catch (err) {
+    logger.error('[assignment] class counts failed', { classId: String(req.classGroup._id), error: err.message });
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -689,7 +704,8 @@ exports.getAssignment = async (req, res) => {
     const assignment = await Assignment.findOne({ _id: req.params.assignmentId, classId: req.classGroup._id }).lean();
     if (!assignment) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     await rcs.refreshResourceSnapshots(assignment.resources);
-    const rows = await svc.getAssignmentProgressTable(assignment);
+    // every student's check reads the same lessons/topics — once per request
+    const rows = await withRequestMemo(() => svc.getAssignmentProgressTable(assignment));
     res.json({ success: true, assignment, rows });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Lỗi server' });

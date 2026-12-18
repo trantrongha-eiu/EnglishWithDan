@@ -40,6 +40,32 @@ describe('AssignmentsTab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
     expect(await screen.findByText('Assignment 05/12')).toBeTruthy();
   });
+
+  // 2026-12-18: the X/Y count took 20 s+ on a big class and failed the whole
+  // list — now the list comes first (?counts=0) and the count after.
+  it('shows the list before the counts; a failed count reads "—", not an error', async () => {
+    let releaseCounts;
+    apiFetch.mockImplementation((p) => {
+      if (p === '/classes/c1/assignments?counts=0') {
+        return Promise.resolve({ enrolledCount: 3, assignments: [{ _id: 'a1', title: 'Assignment 05/12', resourceCount: 2, status: 'active', resources: [] }] });
+      }
+      if (p === '/classes/c1/assignments/counts') return new Promise((r) => { releaseCounts = r; });
+      return Promise.resolve({});
+    });
+    render(<AssignmentsTab cls={CLS} />);
+    expect(await screen.findByText('Assignment 05/12')).toBeTruthy();
+    expect(screen.getByText('…')).toBeTruthy();
+    await act(async () => { releaseCounts({ counts: { a1: { completedStudents: 1, assignedStudents: 3 } } }); });
+    expect(screen.getByText('1/3')).toBeTruthy();
+
+    apiFetch.mockImplementation((p) => (p === '/classes/c1/assignments/counts'
+      ? Promise.reject(new Error('Server phản hồi quá lâu'))
+      : Promise.resolve({ enrolledCount: 3, assignments: [{ _id: 'a2', title: 'Bài mới', resourceCount: 1, status: 'active', resources: [] }] })));
+    const r2 = render(<AssignmentsTab cls={{ ...CLS, _id: 'c1' }} />);
+    expect(await r2.findByText('Bài mới')).toBeTruthy();
+    expect(await r2.findByText('—', { selector: 'span' })).toBeTruthy();
+    expect(r2.queryByText(/Không tải được danh sách bài tập/)).toBeNull();
+  });
 });
 
 describe('AssignmentEditor', () => {

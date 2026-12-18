@@ -39,6 +39,8 @@ router.get('/resources/vocab-lists', ...gate, c.listVocabLists);
 
 // Class-scoped assignment CRUD
 router.get('/:classId/assignments', ...gate, cid, loadOwnedClass, c.listAssignments);
+// before /:assignmentId — "counts" is not an id
+router.get('/:classId/assignments/counts', ...gate, cid, loadOwnedClass, c.listAssignmentCounts);
 router.post('/:classId/assignments', ...gate, cid, loadOwnedClass, c.createAssignment);
 router.post('/:classId/assignments/images', ...gate, cid, loadOwnedClass, handleUpload, c.uploadAssignmentImages);
 router.get('/:classId/assignments/:assignmentId', ...gate, cid, aid, loadOwnedClass, c.getAssignment);

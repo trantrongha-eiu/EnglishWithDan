@@ -1112,13 +1112,25 @@ export function AssignmentsTab({ cls }) {
   // row ids with a Lưu trữ / 🧪 Bài thi request in flight (a 2nd click waits)
   const [busy, setBusy] = useState(() => new Set());
 
+  // "Hoàn thành X/Y" comes separately (GET .../assignments/counts): it checks
+  // every student's attempts and can take seconds on a big class — the list
+  // shows at once and a slow/failed count reads "…" / "—", never an error.
+  // null = still loading, false = failed, else { [assignmentId]: { completedStudents, assignedStudents } }
+  const [counts, setCounts] = useState(null);
   const loadSeq = useRef(0);
+  const loadCounts = (seq) => {
+    setCounts((c) => (c === false ? null : c)); // keep old numbers while refreshing
+    Promise.resolve().then(() => apiFetch(`/classes/${cls._id}/assignments/counts`, { timeout: 90000 }))
+      .then((d) => { if (seq === loadSeq.current) setCounts(d.counts || {}); })
+      .catch(() => { if (seq === loadSeq.current) setCounts(false); });
+  };
   const load = () => {
     const seq = ++loadSeq.current;
-    return apiFetch(`/classes/${cls._id}/assignments`)
+    return apiFetch(`/classes/${cls._id}/assignments?counts=0`)
       .then((d) => {
         if (seq !== loadSeq.current) return; // an older load finishing late
         setList(d.assignments || []); setEnrolledCount(d.enrolledCount || 0); setLoadErr('');
+        loadCounts(seq);
       })
       .catch((e) => {
         if (seq !== loadSeq.current) return;
@@ -1207,7 +1219,13 @@ export function AssignmentsTab({ cls }) {
                     <td><button onClick={() => setOpenId(openId === a._id ? null : a._id)} style={{ fontWeight: 700, color: 'var(--purple)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>{a.title}</button>
                       {a.examEffective && <span className="badge" style={{ marginLeft: 8, background: '#fef2f2', color: '#b91c1c' }} title="Bài thi — học viên không bị khoá dù còn nợ bài cũ">🧪 Bài thi</span>}</td>
                     <td style={{ fontSize: 13 }}>{a.resourceCount}</td>
-                    <td style={{ fontSize: 13 }}>{a.completedStudents}/{a.assignedStudents ?? enrolledCount}</td>
+                    <td style={{ fontSize: 13 }}>{(() => {
+                      const c = (counts && counts[a._id]) || (a.completedStudents != null ? a : null);
+                      if (c) return `${c.completedStudents}/${c.assignedStudents ?? enrolledCount}`;
+                      return counts === false
+                        ? <span title="Chưa đếm được — tải lại trang để thử lại" style={{ color: 'var(--text3)' }}>—</span>
+                        : <span title="Đang đếm…" style={{ color: 'var(--text3)' }}>…</span>;
+                    })()}</td>
                     <td style={{ fontSize: 13 }}>{a.deadline ? formatDate(a.deadline) : '—'}</td>
                     <td><span className={`badge ${a.status === 'archived' ? 'badge-gray' : 'badge-green'}`}><span className="dot" />{a.status === 'archived' ? 'Lưu trữ' : 'Đang giao'}</span></td>
                     <td>

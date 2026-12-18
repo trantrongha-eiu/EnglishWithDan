@@ -874,6 +874,98 @@ async function getAssignmentProgressTable(assignment, now = new Date()) {
   return rows;
 }
 
+// Teacher list "Hoàn thành X/Y" for EVERY assignment of one class in one go.
+// Same counts as running getAssignmentProgressTable per assignment (only
+// active students; joined-after-and-not-done = not_applicable, out of Y), but
+// that cost students × assignments completion checks — 22 s for a 12-student
+// class with 30 assignments (2026-12-18), past the admin's 30 s timeout under
+// load. Here class data is read once and each student gets ONE batched
+// completion check across all their assignments, with the earliest createdAt
+// as `since` and each assignment's own createdAt re-checked by hitPasses —
+// exactly how the student's own homework page (getStudentAssignments) decides
+// ticks, so both sides agree. Items already settled by stored ticks (sticky
+// auto / manual) are never re-checked.
+// Returns Map<assignmentId, { completedStudents, assignedStudents }>.
+async function getClassAssignmentCounts(assignments, now = new Date()) {
+  const out = new Map(assignments.map((a) => [String(a._id), { completedStudents: 0, assignedStudents: 0 }]));
+  if (!assignments.length) return out;
+  const classId = assignments[0].classId;
+  // One active enrollment per student (a re-added student's removed rows
+  // only ever made "removed" rows, which neither count includes).
+  const active = await ClassEnrollment.find({ classId, removedAt: null }).sort({ createdAt: 1 }).lean();
+  const enrollmentOf = new Map();
+  for (const e of active) enrollmentOf.set(String(e.studentId), e);
+  if (!enrollmentOf.size) return out;
+
+  const allResources = assignments.flatMap((a) => a.resources);
+  const [stored, gone] = await Promise.all([
+    AssignmentProgress.find({ assignmentId: { $in: assignments.map((a) => a._id) }, studentId: { $in: [...enrollmentOf.keys()] } }).lean(),
+    rcs.missingResourceItemIds(allResources),
+  ]);
+  const storedOf = new Map(); // studentId -> Map<assignmentId, progress>
+  for (const p of stored) {
+    const k = String(p.studentId);
+    if (!storedOf.has(k)) storedOf.set(k, new Map());
+    storedOf.get(k).set(String(p.assignmentId), p);
+  }
+
+  const hasVocab = assignments.some((a) => a.resources.some(isVocabItem));
+
+  // Content lookups inside checkCompleted (lessons, topics…) are shared
+  // between students per document id — see utils/requestMemo memoDocs.
+  const perStudent = await Promise.all([...enrollmentOf.entries()].map(async ([sid, e]) => {
+    const storedMap = storedOf.get(sid) || new Map();
+    const settled = new Map(assignments.map((a) => [String(a._id), settledItemIds(storedMap.get(String(a._id)))]));
+    const pending = []; // [assignment, resource] still needing the live check
+    for (const a of assignments) {
+      const done = settled.get(String(a._id));
+      for (const r of a.resources) {
+        if (r.kind === 'internal' && !done.has(String(r._id))) pending.push([a, r]);
+      }
+    }
+    const since = pending.reduce((min, [a]) => (!min || a.createdAt < min ? a.createdAt : min), null);
+    const [completion, vocabGoals] = await Promise.all([
+      pending.length ? rcs.checkCompleted(e.studentId, pending.map(([, r]) => rcs.completionItem(r)), since) : new Map(),
+      hasVocab ? resolveVocabGoals(e.studentId, assignments, storedMap, now) : new Map(),
+    ]);
+
+    const stickyWrites = [];
+    const result = [];
+    for (const a of assignments) {
+      const completedIds = new Set(settled.get(String(a._id)));
+      for (const r of a.resources) {
+        if (r.kind !== 'internal' || completedIds.has(String(r._id))) continue;
+        const hit = completion.get(rcs.completionKey(r));
+        if (rcs.hitPasses(hit, r.resourceType, a.createdAt)) {
+          completedIds.add(String(r._id));
+          stickyWrites.push(persistAutoDone(e.studentId, a, r, hit.completedAt, hit.attemptId || '').catch(() => {}));
+        }
+      }
+      let partial = false;
+      for (const r of a.resources) {
+        if (!isVocabItem(r)) continue;
+        const v = vocabGoals.get(vocabGoalKey(a._id, r._id));
+        if (v?.completed) completedIds.add(String(r._id));
+        else if (v && v.practiced > 0) partial = true;
+      }
+      const derived = deriveAssignmentStatus(a, completedIds, now, { partial, gone });
+      const status = derived.status !== 'completed' && assignedBeforeEnrollment(a, e) ? 'not_applicable' : derived.status;
+      result.push([String(a._id), status]);
+    }
+    await Promise.all(stickyWrites);
+    return result;
+  }));
+
+  for (const rows of perStudent) {
+    for (const [aid, status] of rows) {
+      const c = out.get(aid);
+      if (status === 'completed') c.completedStudents += 1;
+      if (status !== 'not_applicable') c.assignedStudents += 1;
+    }
+  }
+  return out;
+}
+
 module.exports = {
   deriveAssignmentStatus,
   isExamAssignment,
@@ -890,6 +982,7 @@ module.exports = {
   getAssignedMock,
   applyHomeworkLocks,
   getAssignmentProgressTable,
+  getClassAssignmentCounts,
   displayNameOf,
   DEADLINE_SOON_MS,
 };

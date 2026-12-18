@@ -75,6 +75,8 @@ const Task1Attempt = require('../models/Task1Attempt');
 const speakingPart2Service = require('./speakingPart2Service');
 
 const { normalizeParts } = require('../utils/partSelection');
+// content lookups below are shared per request (teacher class lists) — see utils/requestMemo
+const { memo, memoDocs, memoKey } = require('../utils/requestMemo');
 
 // A homework item is "hoàn thành" only once the student clears this % — for
 // resource types that HAVE a clean score/total (quiz-style: reading/listening
@@ -140,9 +142,11 @@ function speakingAttemptCounts(d) {
 // ids = anchor question ids → Map<anchorId, { completed, completedAt, attemptId }>.
 async function checkSpeakingTopicSets(studentId, ids, since) {
   const out = new Map();
-  const anchors = await SpeakingQuestion.find({ _id: { $in: ids } }).select('topic part').lean();
+  const anchors = await memoDocs('SpeakingQuestion.anchor', ids,
+    (need) => SpeakingQuestion.find({ _id: { $in: need } }).select('topic part').lean());
   if (!anchors.length) return out;
-  const sets = await speakingSvc().topicSetsFor(anchors, { select: '_id topic part' });
+  const sets = await memo(memoKey('speaking.topicSets', anchors.map((a) => a._id)),
+    () => speakingSvc().topicSetsFor(anchors, { select: '_id topic part' }));
   const q = { userId: studentId, sessionQuestionIds: { $in: anchors.map((a) => a._id) }, topic: { $ne: 'Full Mock Test' } };
   if (since) q.createdAt = { $gte: since };
   const rows = await SpeakingAttempt.find(q).sort({ createdAt: -1 }).limit(200)
@@ -233,7 +237,8 @@ const T2_RECALL_MODES = new Set(['path']);
 const T2_LEGACY_MODES = new Set(['cloze', 'translation', 'chunks', 'build', 'dictation']);
 async function checkTask2Templates(studentId, ids, since) {
   const out = new Map();
-  const tpls = await Task2Template.find({ _id: { $in: ids } }).select('_id typeId level sections').lean();
+  const tpls = await memoDocs('Task2Template', ids,
+    (need) => Task2Template.find({ _id: { $in: need } }).select('_id typeId level sections').lean());
   if (!tpls.length) return out;
   const typeIds = [...new Set(tpls.map((t) => t.typeId))];
   const q = { userId: studentId, templateType: { $in: typeIds } };
@@ -283,14 +288,15 @@ async function checkTask2Templates(studentId, ids, since) {
 const WP_MIN_ANSWERS = 10;
 async function checkWritingPractice(studentId, ids, since) {
   const out = new Map();
-  const topics = await WPTopic.find({ _id: { $in: ids } }).select('_id key').lean();
+  const topics = await memoDocs('WPTopic', ids, (need) => WPTopic.find({ _id: { $in: need } }).select('_id key').lean());
   if (!topics.length) return out;
   const keys = topics.map((t) => t.key);
   const q = { studentId, topic: { $in: keys } };
   if (since) q.createdAt = { $gte: since };
   const [rows, counts] = await Promise.all([
     WritingPracticeAttempt.find(q).select('topic totalItems correctItems createdAt').lean().catch(() => []),
-    WPExercise.aggregate([{ $match: { isActive: true, topicKey: { $in: keys } } }, { $group: { _id: '$topicKey', n: { $sum: 1 } } }]).catch(() => []),
+    memo(memoKey('WPExercise.count', keys),
+      () => WPExercise.aggregate([{ $match: { isActive: true, topicKey: { $in: keys } } }, { $group: { _id: '$topicKey', n: { $sum: 1 } } }])).catch(() => []),
   ]);
   const countOf = new Map(counts.map((c) => [c._id, c.n]));
   for (const t of topics) {
@@ -330,7 +336,8 @@ async function checkTask1Skills(studentId, ids, since) {
   if (since) q.createdAt = { $gte: since };
   const [rows, counts] = await Promise.all([
     Task1Attempt.find(q).select('skillType isCorrect createdAt').lean().catch(() => []),
-    Task1Exercise.aggregate([{ $match: { isActive: true, skillType: { $in: codes } } }, { $group: { _id: '$skillType', n: { $sum: 1 } } }]).catch(() => []),
+    memo(memoKey('Task1Exercise.count', codes),
+      () => Task1Exercise.aggregate([{ $match: { isActive: true, skillType: { $in: codes } } }, { $group: { _id: '$skillType', n: { $sum: 1 } } }])).catch(() => []),
   ]);
   const countOf = new Map(counts.map((c) => [c._id, c.n]));
   for (const s of want) {
@@ -375,7 +382,8 @@ async function checkTask1SetRows(setRows, setFilter, studentId, ids, since) {
   const out = new Map();
   const want = setRows.filter((s) => ids.some((id) => String(id) === String(s._id)));
   if (!want.length) return out;
-  const exs = await Task1Exercise.find({ isActive: true, ...setFilter }).select('_id skillType').lean().catch(() => []);
+  const exs = await memo(memoKey('Task1Exercise.set', setFilter),
+    () => Task1Exercise.find({ isActive: true, ...setFilter }).select('_id skillType').lean()).catch(() => []);
   if (!exs.length) return out;
   const q = { userId: studentId, exerciseId: { $in: exs.map((e) => e._id) } };
   if (since) q.createdAt = { $gte: since };
@@ -1215,7 +1223,8 @@ async function expandEquivalentIds(model, assignedIds) {
 // only rebuilt the next time the week is opened (ensureTopicEssayLinks).
 async function task2EssayCompletions(studentId, topicIds, since) {
   const res = new Map();
-  const topics = await Task2Topic.find({ _id: { $in: topicIds } }).select('_id prompt writingTask2Id').lean();
+  const topics = await memoDocs('Task2Topic', topicIds,
+    (need) => Task2Topic.find({ _id: { $in: need } }).select('_id prompt writingTask2Id').lean());
   if (!topics.length) return res;
   // The lesson's own hand-in ("Nộp bài chấm AI" stamps submittedAt, then
   // opens writing.html) counts as submitted — a student who then leaves
@@ -1324,7 +1333,8 @@ async function checkCompleted(studentId, internalItems, since = null) {
       // used to throw here and fail the whole homework list.
       const ids = [...idSet].filter((x) => x !== '*' && mongoose.isValidObjectId(x)).map((x) => new mongoose.Types.ObjectId(x));
       if (!ids.length) return;
-      const lessons = await WT1Lesson.find({ _id: { $in: ids } }).select('_id code practiceLinks exam.kind').lean();
+      const lessons = await memoDocs('WT1Lesson', ids,
+        (need) => WT1Lesson.find({ _id: { $in: need } }).select('_id code practiceLinks exam.kind').lean());
       // Mindset midterm / final: handing the test in IS the homework — no
       // pass mark (the score is the test result, not a practice bar).
       const examCodes = new Set(lessons.filter((l) => l.exam).map((l) => l.code));
@@ -1344,8 +1354,9 @@ async function checkCompleted(studentId, internalItems, since = null) {
       const { OBJECTIVE_TYPES } = require('./wt1GradingService'); // lazy — pulls in the AI graders
       const [rows, objective] = await Promise.all([
         A.model.find(filter).select('lessonCode completedAt objectiveScorePercent').lean().catch(() => []),
-        WT1Exercise.find({ lessonCode: { $in: codes }, published: true, type: { $in: [...OBJECTIVE_TYPES] } })
-          .distinct('lessonCode').catch(() => []),
+        memo(memoKey('WT1Exercise.objective', codes),
+          () => WT1Exercise.find({ lessonCode: { $in: codes }, published: true, type: { $in: [...OBJECTIVE_TYPES] } })
+            .distinct('lessonCode')).catch(() => []),
       ]);
       const hasObjective = new Set(objective);
       // Mindset lessons also hold Reading / Listening tests (practiceLinks,
@@ -1478,7 +1489,8 @@ async function checkCompleted(studentId, internalItems, since = null) {
     // covNeed maps resourceId -> minimum questions required.
     let covNeed = null;
     if (cov) {
-      const covDocs = await cov.model.find({ _id: { $in: ids } }).select(cov.arrayField).lean().catch(() => []);
+      const covDocs = await memoDocs('coverage.' + cov.model.modelName, ids,
+        (need) => cov.model.find({ _id: { $in: need } }).select(cov.arrayField).lean()).catch(() => []);
       covNeed = new Map(covDocs.map((d) => {
         const total = Array.isArray(d[cov.arrayField]) ? d[cov.arrayField].length : 0;
         return [String(d._id), total > 0 ? Math.max(1, Math.ceil(total * cov.minRatio)) : 0];

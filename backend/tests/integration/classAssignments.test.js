@@ -450,6 +450,31 @@ describe('completion tracking', () => {
     expect(list.body.assignments.find((a) => a._id === String(asg._id)).completedStudents).toBe(1);
   });
 
+  // 2026-12-18: the page loads ?counts=0 first, then .../counts — same numbers
+  test('?counts=0 lists without counts; /assignments/counts gives X/Y per assignment', async () => {
+    const t = await createTeacher();
+    const s1 = await createStudent();
+    const s2 = await createStudent();
+    const { cls } = await makeClassWith(t, [s1, s2]);
+    const rt = await createReadingTest();
+    const a1 = await createAssignment(cls, { resources: [{ kind: 'internal', resourceType: 'reading_test', resourceId: rt._id }] });
+    const a2 = await createAssignment(cls, { resources: [{ kind: 'external', url: 'https://x.com', title: 'x' }] });
+    await seedInternalCompletion('reading_test', { studentId: s1._id, resourceId: rt._id });
+
+    const bare = await request(app).get(`/api/classes/${cls._id}/assignments?counts=0`).set(authH(t));
+    expect(bare.status).toBe(200);
+    expect(bare.body.assignments).toHaveLength(2);
+    expect(bare.body.assignments.every((a) => a.completedStudents === undefined)).toBe(true);
+
+    const res = await request(app).get(`/api/classes/${cls._id}/assignments/counts`).set(authH(t));
+    expect(res.status).toBe(200);
+    expect(res.body.counts[String(a1._id)]).toEqual({ completedStudents: 1, assignedStudents: 2 });
+    expect(res.body.counts[String(a2._id)]).toEqual({ completedStudents: 0, assignedStudents: 2 });
+
+    const other = await createTeacher();
+    expect((await request(app).get(`/api/classes/${cls._id}/assignments/counts`).set(authH(other))).status).toBe(403);
+  });
+
   test('a quiz-style internal resource only counts once the student clears 70% — a low score stays not-done', async () => {
     const t = await createTeacher();
     const s = await createStudent();
