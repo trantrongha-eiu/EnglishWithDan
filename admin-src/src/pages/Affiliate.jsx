@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import Pagination from '../components/Pagination';
+import { useLatest } from '../hooks/useLatest';
 
 // Tài chính → Affiliate (backend/services/affiliateService.js):
 // payout queue, commissions, referrers and the program settings.
@@ -92,7 +93,8 @@ function Payouts({ onChange }) {
       .then((d) => setData({ items: d.items || [], total: d.total || 0 }))
       .catch((e) => toast(e.message, 'error'));
   }
-  useEffect(() => { load(1, status); }, [status]);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(1, status); }, [status, loadRef]);
 
   async function act(kind, payout, adminNote) {
     try {
@@ -213,7 +215,8 @@ function Commissions({ referrerId, onChange }) {
       .then((d) => setData({ items: d.items || [], total: d.total || 0 }))
       .catch((e) => toast(e.message, 'error'));
   }
-  useEffect(() => { load(1, status); }, [status, referrerId]);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(1, status); }, [status, referrerId, loadRef]);
 
   async function cancel(c, reason) {
     try {
@@ -275,7 +278,7 @@ function Referrers({ onPick }) {
   const [items, setItems] = useState(null);
   useEffect(() => {
     apiFetch('/admin/affiliate/referrers').then((d) => setItems(d.items || [])).catch((e) => toast(e.message, 'error'));
-  }, []);
+  }, [toast]);
   return (
     <div className="table-wrap">
       <table className="table">
@@ -377,7 +380,7 @@ export default function Affiliate() {
   function loadOverview() {
     apiFetch('/admin/affiliate/overview').then(setOverview).catch((e) => toast(e.message, 'error'));
   }
-  useEffect(loadOverview, []);
+  useEffect(loadOverview, [toast]);
 
   const openTab = (k) => setParams(k === 'payouts' ? {} : { tab: k }, { replace: true });
 

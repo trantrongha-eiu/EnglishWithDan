@@ -49,7 +49,7 @@ function PassageQuestionsModal({ passageId, passageTitle, onClose }) {
       .catch(() => { setLoadFailed(true); toast('Không tải được câu hỏi', 'error'); })
       .finally(() => setLoading(false));
     return () => clearTimeout(saveTimer.current);
-  }, [passageId]);
+  }, [passageId, toast]);
 
   // editSeq counts edits; saves run one after another (saveChain). A save
   // that finished while a newer edit was still waiting its 700 ms used to
@@ -187,7 +187,7 @@ function PassageModal({ passageId, onClose, onSaved }) {
       })
       .catch(() => { setLoadFailed(true); toast('Không tải được bài đọc', 'error'); })
       .finally(() => setLoading(false));
-  }, [passageId]);
+  }, [passageId, toast]);
 
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const setRange = k => e => setForm(f => ({ ...f, questionRange: { ...f.questionRange, [k]: Number(e.target.value) } }));

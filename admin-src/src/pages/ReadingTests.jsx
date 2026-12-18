@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import Pagination from '../components/Pagination';
 import SortSelect from '../components/SortSelect';
 import { useListFilter } from '../hooks/useListFilter';
+import { useLatest } from '../hooks/useLatest';
 
 export default function ReadingTests() {
   const navigate = useNavigate();
@@ -26,12 +27,13 @@ export default function ReadingTests() {
     .then(d => setTests(d.tests || []))
     .catch(e => toast(e.message, 'error'))
     .finally(() => setLoading(false));
+  const loadRef = useLatest(load);
   useEffect(() => {
-    load();
+    loadRef.current();
     apiFetch('/admin/passages/stats')
       .then(d => setPassageStats(d.stats))
       .catch(() => {});
-  }, []);
+  }, [loadRef]);
 
   async function toggleActive(id, isActive) {
     // Optimistic: flip it locally now (instant), roll back only if the PUT

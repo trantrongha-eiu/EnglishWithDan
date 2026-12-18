@@ -3,6 +3,7 @@ import { apiFetch, formatDate } from '../../utils/api';
 import { useToast } from '../../contexts/ToastContext';
 import { STATUS, EMPTY_MANUAL, overallWritingBand } from './constants';
 import TaskPanel from './TaskPanel';
+import { useLatest } from '../../hooks/useLatest';
 
 // The detailed feedback parts of a task grade (what FeedbackDetail shows
 // and the teacher can trim before confirming).
@@ -90,7 +91,8 @@ export default function GradeModal({ attemptId, onClose, onGraded }) {
       .catch(e => toast(e.message, 'error'));
   }
 
-  useEffect(() => { refresh(); }, [attemptId]);
+  const refreshRef = useLatest(refresh);
+  useEffect(() => { refreshRef.current(); }, [attemptId, refreshRef]);
 
   function setMode(taskKey, newMode) {
     setModes(prev => ({ ...prev, [taskKey]: newMode }));

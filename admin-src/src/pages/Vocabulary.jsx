@@ -5,6 +5,7 @@ import { useConfirm } from '../components/ConfirmDialog';
 import { useAuth } from '../contexts/AuthContext';
 import ImportStatusBox from '../components/ImportStatusBox';
 import SearchMatch from '../utils/searchMatch';
+import { useLatest } from '../hooks/useLatest';
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
@@ -105,7 +106,7 @@ function WordsModal({ unit, onClose }) {
       .then(d => setWords(d.unit?.words || []))
       .catch(() => toast('Không tải được từ vựng', 'error'))
       .finally(() => setLoading(false));
-  }, [unit._id]);
+  }, [unit._id, toast]);
 
   const set = k => e => {
     const val = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
@@ -420,7 +421,8 @@ export default function Vocabulary() {
   const [showImport, setShowImport] = useState(false);
 
   const load = () => apiFetch('/vocab/admin/units').then(d => setUnits(d.units || [])).catch(e => toast(e.message, 'error'));
-  useEffect(() => { load(); }, []);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [loadRef]);
 
   const filtered = useMemo(() => {
     return units.filter(u => !search || SearchMatch.matches([u.title, u.level], search));

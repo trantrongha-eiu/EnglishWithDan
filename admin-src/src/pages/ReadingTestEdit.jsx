@@ -46,7 +46,7 @@ export default function ReadingTestEdit() {
       apiFetch(`/admin/passages?category=${cat}&limit=2000`).then(d => (d.passages || []).filter(p => p.isActualTest))
     )).then(([p1, p2, p3]) => setPassagesByCat({ passage1: p1, passage2: p2, passage3: p3 }))
       .catch(() => toast('Không tải được danh sách bài đọc', 'error'));
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     if (isNew) return;
@@ -63,7 +63,7 @@ export default function ReadingTestEdit() {
       })
       .catch(() => { setLoadFailed(true); toast('Không tải được bộ đề', 'error'); })
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, isNew, toast]); // isNew comes from id
 
   async function save(e) {
     e.preventDefault();

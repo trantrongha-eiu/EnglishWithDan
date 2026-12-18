@@ -8,6 +8,7 @@ import Pagination from '../components/Pagination';
 import GradeModal from './writingGrades/GradeModal';
 import ViewModal from './writingGrades/ViewModal';
 import { STATUS, PAGE } from './writingGrades/constants';
+import { useLatest } from '../hooks/useLatest';
 
 function bandBadge(b) {
   if (b == null) return <span style={{ color: 'var(--text3)', fontSize: 12 }}>–</span>;
@@ -120,8 +121,10 @@ export default function WritingGrades() {
     setPrevFilters([search, statusFilter, typeFilter, rewriteFilter]);
     if (page !== 1) setPage(1);
   }
-  useEffect(() => { load(page); }, [search, statusFilter, typeFilter, rewriteFilter, page]);
-  useEffect(() => { loadCounts(); }, []);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(page); }, [search, statusFilter, typeFilter, rewriteFilter, page, loadRef]);
+  const loadCountsRef = useLatest(loadCounts);
+  useEffect(() => { loadCountsRef.current(); }, [loadCountsRef]);
 
   function delAttempt(id) {
     confirm('Xóa bài nộp này? Không thể khôi phục!', async () => {

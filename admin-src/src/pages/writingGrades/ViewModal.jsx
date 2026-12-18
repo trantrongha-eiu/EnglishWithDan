@@ -40,7 +40,7 @@ export default function ViewModal({ attemptId, onClose }) {
       .then(d => setAttempt(d.attempt))
       .catch(() => toast('Không tải được bài nộp', 'error'))
       .finally(() => setLoading(false));
-  }, [attemptId]);
+  }, [attemptId, toast]);
 
   function download() {
     if (!attempt) return;

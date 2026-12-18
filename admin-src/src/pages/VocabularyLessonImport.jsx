@@ -76,7 +76,7 @@ export default function VocabularyLessonImport() {
       })
       .catch(e => toast(e.message, 'error'))
       .finally(() => setLoadingLesson(false));
-  }, [lessonId]);
+  }, [lessonId, toast]);
 
   async function handleParse() {
     if (!text.trim()) { toast('Chưa có nội dung để kiểm tra', 'warn'); return; }

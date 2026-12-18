@@ -4,6 +4,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../components/ConfirmDialog';
 import Modal from '../../components/ui/Modal';
 import { MONTHS, CUR_YEAR, CUR_MONTH, YEARS, fmtVND, fmtLabel, DEFAULT_FEE_NOTE } from './helpers';
+import { useLatest } from '../../hooks/useLatest';
 
 // Học phí of ONE student, opened from the "💰 Học phí" button on
 // StudentDetail — list (thu / bỏ thu / xoá) + add, without leaving the
@@ -28,13 +29,14 @@ export default function StudentTuitionModal({ user, initialPeriod, onClose, onSa
   });
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
+  const loadRef = useLatest(load);
   useEffect(() => {
-    load();
+    loadRef.current();
     // Prefill the per-month price from Cài đặt ngân hàng → học phí mặc định.
     apiFetch('/tuition/settings')
       .then(d => { if (d.settings?.defaultMonthlyFee) setForm(f => (f.amount ? f : { ...f, amount: String(d.settings.defaultMonthlyFee) })); })
       .catch(() => {});
-  }, []);
+  }, [loadRef]);
 
   async function load() {
     try {

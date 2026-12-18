@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import StudentTuitionModal from '../tuition/StudentTuitionModal';
 import { MONTHS, YEARS, fmtVND, fmtLabel } from '../tuition/helpers';
 import SearchMatch from '../../utils/searchMatch';
+import { useLatest } from '../../hooks/useLatest';
 
 // Class page "Học phí" tab — GET /classes/:id/tuition (rule in
 // tuitionService.getClassTuition). Teachers see their own class read-only;
@@ -33,7 +34,8 @@ export default function ClassTuitionTab({ cls }) {
       .then((d) => { setData(d); if (!period) setPeriod(d.period); })
       .catch((e) => toast(e.message, 'error'));
   };
-  useEffect(() => { load(); }, [cls._id, period?.month, period?.year]);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [cls._id, period?.month, period?.year, loadRef]);
 
   const students = data?.students || [];
   const counts = { missing: 0, unpaid: 0, paid: 0 };

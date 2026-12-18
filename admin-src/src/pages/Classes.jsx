@@ -8,6 +8,7 @@ import { phaseText, keyLabel, relDay, sessionName } from './classes/classProgres
 import ClassKpiModal from './classes/ClassKpiModal';
 import SearchMatch from '../utils/searchMatch';
 import { LEVEL_BOOK_OPTIONS } from '../utils/levelBooks';
+import { useLatest } from '../hooks/useLatest';
 
 const POLICY_BLANK = {
   maxAbsencesAllowed: 3,
@@ -225,7 +226,8 @@ export default function Classes() {
     .then((d) => setClasses(d.classes || []))
     .catch((e) => toast(e.message, 'error'))
     .finally(() => setLoading(false));
-  useEffect(() => { load(); }, []);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [loadRef]);
 
   const needle = q.trim().toLowerCase();
   const rank = (c) => (c.status === 'archived' ? 5 : c.progress?.todaySession ? 0

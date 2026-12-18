@@ -140,7 +140,7 @@ export default function UpgradeRequests() {
     apiFetch(`/admin/upgrade-requests?${params}`)
       .then(d => { if (my !== seq.current) return; setRequests(d.requests || []); setTotal(d.total || 0); setLoadError(''); })
       .catch(e => { if (my !== seq.current) return; setLoadError(e.message || 'Không tải được danh sách'); toast(e.message, 'error'); });
-  }, [statusFilter, page, reload]);
+  }, [statusFilter, page, reload, toast]);
   const load = () => setReload(n => n + 1);
 
   function approve(request) {

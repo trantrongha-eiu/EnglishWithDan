@@ -12,6 +12,7 @@ import SearchMatch from '../utils/searchMatch';
 import ReviewGradeModal from './submissionReviews/ReviewGradeModal';
 import { TeacherBlock } from '../components/Wt1ReviewModal';
 import { MarkedText, MarkLegend } from '../components/SpeechMarks';
+import { useLatest } from '../hooks/useLatest';
 
 const PARTS = [1, 2, 3];
 
@@ -438,14 +439,17 @@ export default function Speaking() {
     finally { setHistLoading(false); }
   };
 
-  useEffect(() => { loadQ(); loadM(); }, []);
+  const loadMRef = useLatest(loadM);
+  const loadQRef = useLatest(loadQ);
+  useEffect(() => { loadQRef.current(); loadMRef.current(); }, [loadMRef, loadQRef]);
 
+  const loadHistoryRef = useLatest(loadHistory);
   useEffect(() => {
     if (tab === 'history' && !histLoaded.current) {
       histLoaded.current = true;
-      loadHistory(1);
+      loadHistoryRef.current(1);
     }
-  }, [tab]);
+  }, [tab, loadHistoryRef]);
 
   // Deep link from Dashboard's "Bài nộp gần nhất" table (and anywhere else
   // that links straight to one submission) — ?viewAttempt=<id> opens
@@ -479,11 +483,13 @@ export default function Speaking() {
   // "no results" next to a "0 / 340 bài" counter. Debounced so typing
   // doesn't fire a request per keystroke; skipped on first mount (that
   // load is handled by the effect above) and while another tab is active.
+  // tab is read, not watched: coming back to the history tab doesn't reload it
+  const tabRef = useLatest(tab);
   useEffect(() => {
-    if (tab !== 'history' || !histLoaded.current) return;
-    const t = setTimeout(() => loadHistory(1), 350);
+    if (tabRef.current !== 'history' || !histLoaded.current) return;
+    const t = setTimeout(() => loadHistoryRef.current(1), 350);
     return () => clearTimeout(t);
-  }, [histSearch, histPartFilter]);
+  }, [histSearch, histPartFilter, tabRef, loadHistoryRef]);
 
   function delQ(id, q) {
     confirm(`Xóa câu hỏi "${q.slice(0, 40)}..."?`, async () => {

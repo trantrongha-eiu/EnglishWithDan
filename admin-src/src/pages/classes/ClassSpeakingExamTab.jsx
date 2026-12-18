@@ -4,6 +4,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { keyLabel } from './classProgressUtils';
 import { addDays, buildRanges, dayParts, MODE_LABEL, slotCount, vnTodayKey, weekDays, weekLabel, weekStart } from './speakingExamUtils';
+import { useLatest } from '../../hooks/useLatest';
 
 // Class page "🎤 Thi Speaking" tab — /classes/:id/speaking-exam
 // (backend/controllers/speakingExam.controller.js). The teacher works week by
@@ -64,7 +65,8 @@ export default function ClassSpeakingExamTab({ cls, roster = [] }) {
       }
     })
     .catch((e) => toast(e.message, 'error'));
-  useEffect(() => { load(); }, [cls._id]);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [cls._id, loadRef]);
 
   const slotMin = data?.slotMinutes || 25;
   const slots = data?.slots || [];

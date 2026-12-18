@@ -10,6 +10,7 @@ import SummaryTab from './tuition/SummaryTab';
 import SettingsTab from './tuition/SettingsTab';
 import { RemindModal, BulkRemindModal } from './tuition/RemindModals';
 import { PAGE, MONTHS, CUR_YEAR, CUR_MONTH, YEARS, fmtVND, fmtLabel, DEFAULT_FEE_NOTE } from './tuition/helpers';
+import { useLatest } from '../hooks/useLatest';
 
 export default function Tuition() {
   const toast   = useToast();
@@ -83,7 +84,9 @@ export default function Tuition() {
 
   // Settings too: "➕ Tạo học phí" pre-fills settings.defaultMonthlyFee, which
   // stayed blank unless the Cài đặt tab had been opened first.
-  useEffect(() => { loadStudents(); loadSettings(); }, []);
+  const loadStudentsRef = useLatest(loadStudents);
+  const loadSettingsRef = useLatest(loadSettings);
+  useEffect(() => { loadStudentsRef.current(); loadSettingsRef.current(); }, [loadStudentsRef, loadSettingsRef]);
 
   // Adjust-during-render (not an effect): reset to page 1 whenever the fee
   // filters (or switching into the fees tab) change, in the same render
@@ -93,11 +96,13 @@ export default function Tuition() {
     setPrevFeesKey([filter, activeTab]);
     if (page !== 1) setPage(1);
   }
+  const loadFeesRef = useLatest(loadFees);
   useEffect(() => {
-    if (activeTab === 'fees') loadFees(1);
-  }, [filter, activeTab]);
-  useEffect(() => { if (activeTab === 'summary') loadSummary(); }, [summaryYear, activeTab]);
-  useEffect(() => { if (activeTab === 'settings') loadSettings(); }, [activeTab]);
+    if (activeTab === 'fees') loadFeesRef.current(1);
+  }, [filter, activeTab, loadFeesRef]);
+  const loadSummaryRef = useLatest(loadSummary);
+  useEffect(() => { if (activeTab === 'summary') loadSummaryRef.current(); }, [summaryYear, activeTab, loadSummaryRef]);
+  useEffect(() => { if (activeTab === 'settings') loadSettingsRef.current(); }, [activeTab, loadSettingsRef]);
 
   async function loadStudents() {
     try {

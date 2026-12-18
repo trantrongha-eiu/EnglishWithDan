@@ -5,6 +5,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useAuth } from '../contexts/AuthContext';
 import SearchMatch from '../utils/searchMatch';
+import { useLatest } from '../hooks/useLatest';
 
 // Seed-reset caveat (see backend/scripts/seedEssentialGrammar.js): every
 // server restart re-upserts every lesson from the seed data via a full
@@ -100,7 +101,7 @@ function LessonStudentsModal({ lessonId, lessonTitle, onClose }) {
       .then(([s, q]) => { setStudents(s.students || []); setMissedQuestions(q.questions || []); })
       .catch(e => toast(e.message, 'error'))
       .finally(() => setLoading(false));
-  }, [lessonId]);
+  }, [lessonId, toast]);
 
   async function openStudentHistory(student) {
     setDetailStudent({ userId: student.userId, name: studentDisplayName(student) });
@@ -254,7 +255,8 @@ export default function EssentialGrammarLessons() {
     .catch(e => toast(e.message, 'error'))
     .finally(() => setLoading(false));
 
-  useEffect(() => { load(); }, []);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [loadRef]);
 
   const categories = [...new Set(lessons.map(l => l.category))];
   const filtered = lessons.filter(l =>

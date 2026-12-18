@@ -8,6 +8,7 @@ import Pagination from '../components/Pagination';
 import { useListFilter } from '../hooks/useListFilter';
 import GapFillPanel from '../components/GapFillPanel';
 import WarmUpPanel from '../components/WarmUpPanel';
+import { useLatest } from '../hooks/useLatest';
 
 function AssembleModal({ sections, onClose, onSuccess }) {
   const toast = useToast();
@@ -272,7 +273,8 @@ export default function ListeningSections() {
       .then(d => setSections(d.sections || []))
       .catch(e => toast(e.message, 'error'));
 
-  useEffect(() => { load(); }, []);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [loadRef]);
 
   // partFilter (Section 1-4 / Actual) isn't a search/status/sort concern, so
   // it's applied before handing off to useListFilter — which then owns

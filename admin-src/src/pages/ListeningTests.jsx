@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import Pagination from '../components/Pagination';
 import SortSelect from '../components/SortSelect';
 import { useListFilter } from '../hooks/useListFilter';
+import { useLatest } from '../hooks/useLatest';
 
 function AudioUploadModal({ test, onClose, onUploaded }) {
   const toast = useToast();
@@ -91,7 +92,8 @@ export default function ListeningTests() {
   } = useListFilter(tests, { searchKeys: ['name', 'seriesName'], initialPage: location.state?.page || 1 });
 
   const load = () => apiFetch('/admin/listening/tests').then(d => setTests(d.tests || [])).catch(e => toast(e.message, 'error'));
-  useEffect(() => { load(); }, []);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [loadRef]);
 
   async function toggleActive(id, isActive) {
     // Optimistic — see ReadingTests.jsx; re-fetching the whole list after

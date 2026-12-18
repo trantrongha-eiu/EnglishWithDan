@@ -5,6 +5,7 @@ import { useConfirm } from '../components/ConfirmDialog';
 import { useAuth } from '../contexts/AuthContext';
 import Pagination from '../components/Pagination';
 import SearchMatch from '../utils/searchMatch';
+import { useLatest } from '../hooks/useLatest';
 
 const PAGE = 20;
 const LEVELS = ['beginner', 'elementary', 'intermediate'];
@@ -247,7 +248,9 @@ export default function WritingPractice() {
   const loadTopics = () => apiFetch('/admin/wp-topics').then(d => setTopics(d.topics || [])).catch(e => toast(e.message, 'error'));
   const loadAttempts = () => { setAttLoading(true); return apiFetch('/admin/wp-attempts?limit=300').then(d => setAttempts((d.attempts || []).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)))).catch(e => toast(e.message, 'error')).finally(() => setAttLoading(false)); };
 
-  useEffect(() => { Promise.all([loadTopics(), loadEx()]).finally(() => setLoading(false)); }, []);
+  const loadExRef = useLatest(loadEx);
+  const loadTopicsRef = useLatest(loadTopics);
+  useEffect(() => { Promise.all([loadTopicsRef.current(), loadExRef.current()]).finally(() => setLoading(false)); }, [loadExRef, loadTopicsRef]);
   // Attempts load lazily the first time the tab is opened — triggered from the
   // Tab onClick (an event handler, not an effect) so `loadAttempts`'
   // setAttLoading(true) isn't a synchronous setState inside an effect body.

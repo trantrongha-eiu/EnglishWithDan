@@ -8,6 +8,7 @@ import Pagination from '../components/Pagination';
 import SortSelect from '../components/SortSelect';
 import { useListFilter } from '../hooks/useListFilter';
 import CoverImageField from '../components/CoverImageField';
+import { useLatest } from '../hooks/useLatest';
 
 function ListFilterBar({ list, searchPlaceholder }) {
   return (
@@ -571,7 +572,11 @@ export default function WritingTests() {
   const loadSamples = () => apiFetch('/admin/writing/samples').then(d => setSamples(d.samples || [])).catch(e => toast(e.message, 'error'));
   const loadExams = () => apiFetch('/admin/writing-exams').then(d => setExams(d.exams || [])).catch(e => toast(e.message, 'error'));
 
-  useEffect(() => { loadT1(); loadT2(); loadSamples(); loadExams(); }, []);
+  const loadExamsRef = useLatest(loadExams);
+  const loadSamplesRef = useLatest(loadSamples);
+  const loadT1Ref = useLatest(loadT1);
+  const loadT2Ref = useLatest(loadT2);
+  useEffect(() => { loadT1Ref.current(); loadT2Ref.current(); loadSamplesRef.current(); loadExamsRef.current(); }, [loadExamsRef, loadSamplesRef, loadT1Ref, loadT2Ref]);
 
   // Strip the ?edit= deep link right after mount so a refresh or Back
   // doesn't keep reopening the editor (?tab= stays — it is the tab).

@@ -8,6 +8,7 @@ import { useAuth } from '../contexts/AuthContext';
 import LessonPreview from '../components/LessonPreview';
 import CoverImageField from '../components/CoverImageField';
 import SearchMatch from '../utils/searchMatch';
+import { useLatest } from '../hooks/useLatest';
 
 const DIFFICULTY_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const PREFILL_KEY = 'vocabLessonImportPrefill';
@@ -95,7 +96,7 @@ function PreviewModal({ lessonId, onClose }) {
     apiFetch(`/vocabulary-lessons/admin/${lessonId}`)
       .then(d => setLesson(d.lesson))
       .catch(e => toast(e.message, 'error'));
-  }, [lessonId]);
+  }, [lessonId, toast]);
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -124,7 +125,7 @@ function ImportHistoryModal({ onClose }) {
       .then(d => setHistory(d.history || []))
       .catch(e => toast(e.message, 'error'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [toast]);
 
   async function openDetail(id) {
     try {
@@ -229,7 +230,7 @@ function LessonStudentsModal({ lessonId, lessonTitle, onClose }) {
       .then(([s, w]) => { setStudents(s.students || []); setMissedWords(w.words || []); })
       .catch(e => toast(e.message, 'error'))
       .finally(() => setLoading(false));
-  }, [lessonId]);
+  }, [lessonId, toast]);
 
   // Back → another student quickly: only the latest click may fill the
   // table (a slower first response used to show under the second name).
@@ -364,7 +365,8 @@ export default function VocabularyLessons() {
     .catch(e => toast(e.message, 'error'))
     .finally(() => setLoading(false));
 
-  useEffect(() => { load(); }, []);
+  const loadRef = useLatest(load);
+  useEffect(() => { loadRef.current(); }, [loadRef]);
 
   const filtered = lessons.filter(l =>
     !search || SearchMatch.matches([l.title, l.targetClass], search)

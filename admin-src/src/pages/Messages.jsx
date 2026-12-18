@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useAdminData } from '../contexts/AdminDataContext';
 import Pagination from '../components/Pagination';
 import StudentPicker from './tuition/StudentPicker';
+import { useLatest } from '../hooks/useLatest';
 
 const PAGE = 20;
 
@@ -62,11 +63,14 @@ export default function Messages() {
   const [onlineStudents, setOnlineStudents] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const loadMessagesRef = useLatest(loadMessages);
+  const loadReceivedRef = useLatest(loadReceived);
+  const loadReportsRef = useLatest(loadReports);
   useEffect(() => {
     loadOnline();
-    Promise.all([loadMessages(1), loadReceived(1), loadReports('open')])
+    Promise.all([loadMessagesRef.current(1), loadReceivedRef.current(1), loadReportsRef.current('open')])
       .finally(() => setLoading(false));
-  }, []);
+  }, [loadMessagesRef, loadReceivedRef, loadReportsRef]);
 
   // Recipient picker: server-side search, 50 rows at a time, fetched only
   // when the compose panel needs it — not a 500-student preload on mount.

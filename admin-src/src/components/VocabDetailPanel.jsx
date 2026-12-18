@@ -121,7 +121,7 @@ export default function VocabDetailPanel({ student }) {
       .then(d => setBooks(d.books || []))
       .catch(e => toast(e.message, 'error'))
       .finally(() => setLoadingBooks(false));
-  }, [student._id]);
+  }, [student._id, toast]);
 
   // Doesn't set setLoadingChart(true) itself — see the state's own comment
   // above. (Earlier version set it via an "adjust state during render"
