@@ -28,7 +28,7 @@ async function loadOwnedClass(req, res, next) {
     }
     req.classGroup = cls;
     next();
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 }

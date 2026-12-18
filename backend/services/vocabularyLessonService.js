@@ -244,7 +244,7 @@ async function rankedQuizAverages(limit) {
 
 // boardDecor() minus `hidden` — the cloak only hides 🔥, not quiz scores.
 function quizDecor(u) {
-  const { hidden, ...decor } = shopService.boardDecor(u || {}); // eslint-disable-line no-unused-vars
+  const { hidden, ...decor } = shopService.boardDecor(u || {});
   return decor;
 }
 

@@ -156,7 +156,7 @@ function gradeGrammarItem(item, rawUserAnswer) {
 }
 
 function stripGrammarQuestionForClient(q) {
-  const { answer, accept, explanation, ...rest } = q; // eslint-disable-line no-unused-vars
+  const { answer, accept, explanation, ...rest } = q;
   return rest;
 }
 

@@ -11,7 +11,6 @@
 // message shown to the client.
 const logger = require('../utils/logger');
 
-// eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, _next) {
   // Some upstream middleware (e.g. app.js's CORS origin check) already
   // logs its own rejection with better context before forwarding the

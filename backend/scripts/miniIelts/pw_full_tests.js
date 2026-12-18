@@ -70,7 +70,7 @@ const strip = p => ({
           out.perPassage.push({ title: p.title, range: `${p.questionRange.start}-${p.questionRange.end}`, missing, passLen: Math.max(0, ...passText) });
         }
         window.onbeforeunload = null;
-        try { clearExamStorage(); } catch (e) { /* ignore */ }
+        try { clearExamStorage(); } catch { /* ignore */ }
         return out;
       });
       if (res.title.trim() !== t.name) problems.push(`title "${res.title}"`);

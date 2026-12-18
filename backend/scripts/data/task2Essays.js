@@ -232,7 +232,7 @@ const ESSAY = {
 };
 
 // ── builder ──────────────────────────────────────────────────────────────
-function buildEssaySections(topicName, essayType, prompt) {
+function buildEssaySections(topicName, essayType) {
   const e = ESSAY[topicName];
   const a = AUG[topicName];
   if (!e || !a) return null;

@@ -246,7 +246,7 @@ function syncIfDue(user) {
     const cut = user && user.badgeTally && user.badgeTally.cut;
     if (cut && Date.now() - SETTLE_MS - new Date(cut).getTime() < DAY_MS) return;
     getUserStats(user._id).catch(() => {});
-  } catch (e) { /* decorative bookkeeping — never break the beat */ }
+  } catch { /* decorative bookkeeping — never break the beat */ }
 }
 
 module.exports = { getUserStats, getBadges, checkAndAwardNewBadges, syncTally, syncIfDue, SETTLE_MS };

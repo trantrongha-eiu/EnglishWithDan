@@ -4,7 +4,6 @@
 //   node wb.js <vol> <test> <part> <from> <to>          (times in seconds or m:ss)
 require('dotenv').config({ path: require('path').join(__dirname, '..', '..', '.env'), quiet: true });
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
-const { findFile } = require('./vol_media');
 const [vol, test, part, from, to] = process.argv.slice(2);
 const sec = t => String(t).includes(':') ? t.split(':').reduce((a, b) => a * 60 + +b, 0) : +t;
 const ff = execFileSync('py', ['-c', 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())']).toString().trim();

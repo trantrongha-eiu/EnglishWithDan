@@ -8,7 +8,7 @@ exports.listLessons = async (req, res) => {
     res.set('Cache-Control', 'public, max-age=120');
     const lessons = await speakingTipService.listLessons();
     res.json({ success: true, lessons });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };

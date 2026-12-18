@@ -429,7 +429,7 @@ async function confirmAllAi({ search } = {}, actor) {
 // Store a fresh AI grade on a course writing row. Clears the "AI bận lúc
 // nộp" flag (the queue's "AI lỗi/bận" tag) and the auto-retry bookkeeping.
 async function saveAiFeedback(sub, ai) {
-  const { graded, ...aiFeedback } = ai; // eslint-disable-line no-unused-vars
+  const { graded, ...aiFeedback } = ai;
   sub.aiFeedback = aiFeedback;
   if (sub.localFeedback && sub.localFeedback.aiUnavailable) {
     sub.localFeedback = { ...sub.localFeedback, aiUnavailable: false, aiRegradedAt: new Date() };

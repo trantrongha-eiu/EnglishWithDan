@@ -88,7 +88,7 @@ async function issueLoginToken(user, ctx) {
   try {
     const r = await User.findByIdAndUpdate(user._id, { $inc: { loginCount: 1 } }, { returnDocument: 'after', projection: { loginCount: 1 } }).lean();
     if (r) user.loginCount = r.loginCount;
-  } catch (e) { /* not essential */ }
+  } catch { /* not essential */ }
   return signToken(user._id, session);
 }
 

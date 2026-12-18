@@ -1,5 +1,5 @@
 // Mindset for IELTS Level 1 — Unit 6: Leisure time (Reading pp. 106–111 · Listening pp. 117–120)
-const { mcq, gap, match, cat, passage, picture, card, qMcq, qTFNG, qMatch, qSummary, qFill, lx, html } = require('../dsl');
+const { mcq, gap, match, passage, picture, card, qTFNG, qSummary, qFill, lx, html } = require('../dsl');
 const { vocabFile } = require('./_vocab');
 
 const SLOT = 3; // sách của lớp: Unit 5–6 → Sổ 3

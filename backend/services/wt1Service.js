@@ -323,7 +323,6 @@ async function assertLessonUnlocked(userId, lessonCode, opts = {}) {
   if (!lesson) throw new NotFoundError('Không tìm thấy buổi học');
   if (opts.staff) return; // admin/teacher: never locked
 
-  const mod = await WT1Module.findOne({ code: lesson.moduleCode }).select('freePractice courseCode').lean();
   const mlessons = await WT1Lesson.find({ moduleCode: lesson.moduleCode, published: true }).sort({ order: 1 }).lean();
   const counts = await lessonExerciseCounts();
   const lessonCodesByExercise = {};

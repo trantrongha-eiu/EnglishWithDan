@@ -15,7 +15,7 @@ exports.listUnits = async (req, res) => {
     res.set('Cache-Control', 'private, max-age=120');
     const units = await vocabService.listUnits();
     res.json(units);
-  } catch (err) {
+  } catch {
     res.status(500).json({ message: 'Cannot load units' });
   }
 };
@@ -27,7 +27,7 @@ exports.getUnit = async (req, res) => {
     // Opening a unit is what a 'vocab_unit' homework item asks for.
     if (unit._id) contentViewService.recordView(req.user._id, 'vocab_unit', unit._id).catch(() => {});
     res.json(unit);
-  } catch (err) {
+  } catch {
     res.status(500).json({ message: 'Cannot load unit' });
   }
 };

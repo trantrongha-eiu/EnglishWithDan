@@ -55,7 +55,7 @@ const PRACTICE_PASSAGE_SAFE_FIELDS =
 // "the answer is B" is the part that must not leak post-access.
 function stripAnswerKeyFromAttempt(attempt) {
   if (attempt && Array.isArray(attempt.answers)) {
-    attempt.answers = attempt.answers.map(({ correctAnswer, ...rest }) => rest); // eslint-disable-line no-unused-vars
+    attempt.answers = attempt.answers.map(({ correctAnswer, ...rest }) => rest);
   }
   return attempt;
 }

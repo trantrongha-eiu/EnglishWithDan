@@ -8,7 +8,7 @@
 // "Mount Hagan" (→ Hagen); docx "a tribe of about 14,000" (PDF + recording: 40,000).
 // Q21-22 options D and E were the same ("electricity production is affected") → 4 options A–D,
 // key B + the electricity option; Q23-26 header said "Questions 21-24"; key "sliver" (→ silver).
-const { note, table, mc, multi, map, matching, short } = require('../vol_build');
+const { note, mc, multi, matching } = require('../vol_build');
 
 module.exports = {
   vol: 1, test: 5,

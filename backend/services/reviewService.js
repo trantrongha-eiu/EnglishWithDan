@@ -8,7 +8,6 @@
 const AttemptReview = require('../models/AttemptReview');
 const ReviewBypassCode = require('../models/ReviewBypassCode');
 const WT1Lesson = require('../models/WT1Lesson');
-const WT1Module = require('../models/WT1Module');
 const WritingAttempt = require('../models/WritingAttempt');
 const TestAttempt = require('../models/TestAttempt');
 const ReadingPracticeAttempt = require('../models/ReadingPracticeAttempt');

@@ -1,7 +1,7 @@
 // Vol 1 – Test 7 (PDF p1–6, key p22; audio test 7/Part 1–4.mp3; transcript Tapescript Test 7.docx)
 // Source errors fixed: key page has no Q34 (→ insects, from the recording); Q23-24 options were lettered
 // A,B,C,C,D (→ A–E, key C/E unchanged in meaning); Q25-26 had no instruction line.
-const { note, table, mc, multi, map, matching, short } = require('../vol_build');
+const { note, mc, multi, matching } = require('../vol_build');
 
 module.exports = {
   vol: 1, test: 7,

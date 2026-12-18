@@ -1328,7 +1328,7 @@ function runPayload(kind, s, run) {
     wordLimit: run[0].limit,
     segment: { start: round(Math.max(0, first.start - 3)), end: round(Math.min(last.end + 2, tl.duration || Infinity)) },
     questions: run.map(it => {
-      const { segment, ...rest } = questionPayload(s, it); // eslint-disable-line no-unused-vars
+      const { segment, ...rest } = questionPayload(s, it);
       return rest;
     }),
   };

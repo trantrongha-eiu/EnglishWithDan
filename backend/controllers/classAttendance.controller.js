@@ -80,7 +80,7 @@ async function loadSession(req, res, next) {
     if (!s) return res.status(404).json({ success: false, message: 'Không tìm thấy buổi học' });
     req.classSession = s;
     next();
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 }
@@ -193,7 +193,7 @@ exports.listClasses = async (req, res) => {
         progress: computeClassProgress(c, sessMap.get(String(c._id)) || []),
       })),
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -233,7 +233,7 @@ exports.listClassStudents = async (req, res) => {
         };
       }),
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -341,7 +341,7 @@ exports.getClass = async (req, res) => {
       roster: enrollments.filter((e) => !e.removedAt).map(shape),
       formerStudents: enrollments.filter((e) => e.removedAt).map(shape),
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -381,7 +381,7 @@ exports.setClassStatus = async (req, res) => {
     req.classGroup.status = status;
     await req.classGroup.save();
     res.json({ success: true, class: req.classGroup });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -434,7 +434,7 @@ exports.removeStudent = async (req, res) => {
     await e.save();
     // Attendance history for this (classId, studentId) is intentionally left in place.
     res.json({ success: true, message: 'Đã xoá khỏi lớp (lịch sử điểm danh vẫn được giữ)' });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -457,7 +457,7 @@ exports.setEnrollmentStatus = async (req, res) => {
     if (status === 'active') await svc.refreshEnrollment(e._id);
     const fresh = await ClassEnrollment.findById(e._id).lean();
     res.json({ success: true, enrollment: fresh });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -480,7 +480,7 @@ exports.listSessions = async (req, res) => {
       sessions: sessions.map((s) => ({ ...s, markedCount: mMap[String(s._id)] || 0 })),
       progress: computeClassProgress(req.classGroup, sessions),
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -737,7 +737,7 @@ exports.getSessionAttendance = async (req, res) => {
   try {
     const roster = await buildRoster(req.classGroup._id, req.classSession._id);
     res.json({ success: true, session: req.classSession.toObject(), roster });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -927,7 +927,7 @@ exports.getDashboard = async (req, res) => {
       class: { _id: cls._id, name: cls.name, policy: cls.policy, totalSessions: cls.totalSessions },
       rows,
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -974,7 +974,7 @@ exports.myAttendanceStatus = async (req, res) => {
       })
       .filter(Boolean);
     res.json({ success: true, classes: out });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -1019,7 +1019,7 @@ exports.enrollmentsForStudent = enrollmentsForStudent;
 exports.myEnrollments = async (req, res) => {
   try {
     res.json({ success: true, enrollments: await enrollmentsForStudent(req.user._id) });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -1137,7 +1137,7 @@ exports.myOverview = async (req, res) => {
   try {
     const classes = await overviewForStudent(req.user._id);
     res.json({ success: true, hasClasses: classes.length > 0, classes });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -1167,7 +1167,7 @@ exports.myClassroom = async (req, res) => {
         ).map((s) => ({ ...s, mark: markOf.get(String(s._id)) || null })),
       })),
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -1224,7 +1224,7 @@ exports.myCheckinStatus = async (req, res) => {
       })
       .filter(Boolean);
     res.json({ success: true, classes: out });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };

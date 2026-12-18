@@ -16,7 +16,6 @@ const fs = require('fs');
 
 const TPL = ['table', 'note-form', 'bullet-list', 'summary-completion', 'drag-drop'];
 const NUMW = { TWO: 2, THREE: 3, FOUR: 4 };
-const ARTICLE = /^(a|A)\s+(?![A-Z]\b)/;               // what renderRadioOpts strips besides "A." / "A)"
 
 function auditUnit(u, add, partNo) {
   const nums = [];

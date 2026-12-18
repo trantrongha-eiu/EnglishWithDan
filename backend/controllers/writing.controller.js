@@ -148,7 +148,7 @@ exports.getUnreadFeedbackCount = async (req, res) => {
   try {
     const count = await writingService.getUnreadFeedbackCount(req.user._id);
     res.json({ success: true, count });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, count: 0 });
   }
 };
@@ -157,7 +157,7 @@ exports.getPracticeNavCounts = async (req, res) => {
   try {
     const counts = await writingService.getPracticeNavCounts(req.user._id);
     res.json({ success: true, counts });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, counts: { 1: 0, 2: 0 } });
   }
 };
@@ -168,7 +168,7 @@ exports.markFeedbackRead = async (req, res) => {
     if (result.status === 'not_found') return res.status(404).json({ success: false });
     if (result.status === 'forbidden') return res.status(403).json({ success: false });
     res.json({ success: true });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false });
   }
 };

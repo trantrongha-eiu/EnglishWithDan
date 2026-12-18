@@ -587,7 +587,7 @@ async function getPendingRewrites(userId) {
 async function submitRewrite(userId, attemptId, { task1 = '', task2 = '' } = {}) {
   let attempt;
   try { attempt = await WritingAttempt.findById(attemptId); }
-  catch (e) { return { status: 'not_found' }; }
+  catch { return { status: 'not_found' }; }
   if (!attempt) return { status: 'not_found' };
   if (String(attempt.userId) !== String(userId)) return { status: 'forbidden' };
   if (attempt.gradingStatus !== 'confirmed') return { status: 'not_confirmed' };

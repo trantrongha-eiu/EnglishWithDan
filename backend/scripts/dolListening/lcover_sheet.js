@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 (async () => {
   const picked = list ? list.map(n => [n, all[n]]) : all.slice(from, from + count).map((e, i) => [from + i, e]);
-  const rows = picked.map(([n, [id, x]]) => `
+  const rows = picked.map(([n, [, x]]) => `
     <div class="row"><div class="t"><b>#${n}</b> ${esc(x.title)}<br><small>${esc(x.query)}</small></div>
     <div class="c">${x.cands.map((c, j) => `<figure><img src="${esc(c.thumb)}"><figcaption><b>${'abcdefgh'[j]}</b> ${esc(c.license)} · ${c.w}×${c.h}<br>${esc(c.file.replace(/^File:/, '').slice(0, 48))}</figcaption></figure>`).join('') || '<i>no candidates</i>'}</div></div>`).join('');
   const html = `<!doctype html><meta charset="utf-8"><style>

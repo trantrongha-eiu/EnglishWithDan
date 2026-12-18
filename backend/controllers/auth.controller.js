@@ -307,7 +307,7 @@ exports.googleCallback = async (req, res) => {
     shopService.announceLogin(req.user._id).catch(() => {});
     const payload = encodeURIComponent(JSON.stringify(user));
     res.redirect(`${frontendUrl}/auth-callback.html?token=${token}&user=${payload}${nextParam}`);
-  } catch (err) {
+  } catch {
     res.redirect(`${frontendUrl}/login.html?error=social_auth_failed`);
   }
 };

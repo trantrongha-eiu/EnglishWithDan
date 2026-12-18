@@ -6,7 +6,7 @@
 //   node pw_fulltest.js "<test name>" …        screenshots → web/shots/full_<n>_p<k>.png
 require('dotenv').config({ path: require('path').join(__dirname, '..', '..', '.env'), quiet: true });
 const { chromium } = require('../../../node_modules/playwright');
-const fs = require('fs'), path = require('path');
+const path = require('path');
 const mongoose = require('mongoose');
 const ListeningTest = require('../../models/ListeningTest');
 const { gradeQuestionGroups } = require('../../services/listeningService');
@@ -19,7 +19,7 @@ const publicShape = t => ({
   sections: t.sections.map(s => ({
     partNumber: s.partNumber, title: s.title, description: s.description, questionRange: s.questionRange,
     questionGroups: s.questionGroups.map(g => ({
-      ...g, questions: g.questions.map(({ correctAnswer, explanation, ...q }) => q), // eslint-disable-line no-unused-vars
+      ...g, questions: g.questions.map(({ correctAnswer, explanation, ...q }) => q),
     })),
   })),
 });

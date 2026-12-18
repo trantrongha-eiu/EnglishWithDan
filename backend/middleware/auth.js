@@ -130,7 +130,7 @@ module.exports = async (req, res, next) => {
       User.updateOne({ _id: user._id }, { lastSeen: now }).catch(() => {});
     }
     next();
-  } catch (err) {
+  } catch {
     return res.status(401).json({ success: false, message: 'Token không hợp lệ hoặc đã hết hạn' });
   }
 };

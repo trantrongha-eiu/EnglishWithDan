@@ -536,7 +536,7 @@ exports.getGapFillCompanions = async (req, res) => {
       _id: c._id, resourceType: c.resourceType, label: c.label || labels.get(c._id) || '',
     })));
     res.json({ success: true, results });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -569,7 +569,7 @@ exports.getResourceCatalog = async (req, res) => {
     if (type === 'task2_template' && (level === 'band6' || level === 'band7')) extraFilters.level = level;
     const items = await rcs.listCatalog(type, search, limit, extraFilters);
     res.json({ success: true, type, items });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -600,7 +600,7 @@ exports.listAssignments = async (req, res) => {
       ...(counts ? counts.get(String(a._id)) : {}),
     }));
     res.json({ success: true, enrolledCount, assignments: rows });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -707,7 +707,7 @@ exports.getAssignment = async (req, res) => {
     // every student's check reads the same lessons/topics — once per request
     const rows = await withRequestMemo(() => svc.getAssignmentProgressTable(assignment));
     res.json({ success: true, assignment, rows });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -758,7 +758,7 @@ exports.setAssignmentStatus = async (req, res) => {
     if (!assignment) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
     await refreshClassStatus(assignment.classId);
     res.json({ success: true, assignment });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -783,7 +783,7 @@ exports.deleteAssignment = async (req, res) => {
     }
     await refreshClassStatus(assignment.classId);
     res.json({ success: true, deletedProgress: deletedCount || 0 });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -819,7 +819,7 @@ exports.myAssignments = async (req, res) => {
     // shared with the nav summary / class-card requests a page load fires at the same time
     const data = await svc.getStudentAssignmentsShared(req.user._id);
     res.json({ success: true, ...data });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -829,7 +829,7 @@ exports.myHomeworkSummary = async (req, res) => {
   try {
     const summary = await svc.getStudentHomeworkSummary(req.user._id);
     res.json({ success: true, ...summary });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -846,7 +846,7 @@ exports.getMyAssignment = async (req, res) => {
     const data = await svc.getStudentAssignments(req.user._id);
     const shaped = data.assignments.find((a) => String(a._id) === String(assignment._id));
     res.json({ success: true, assignment: shaped || null });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -860,7 +860,7 @@ exports.recordView = async (req, res) => {
     const r = await contentViewService.recordViewChecked(req.user._id, String(resourceType || ''), resourceId);
     if (r.error) return res.status(r.error).json({ success: false, message: r.message });
     res.json({ success: true });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -937,7 +937,7 @@ exports.listVocabLists = async (req, res) => {
       }
     }
     res.json({ success: true, lists });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -949,7 +949,7 @@ exports.completeItem = async (req, res) => {
     const r = await svc.markManualItem(req.user._id, req.params.assignmentId, req.params.itemId, done);
     if (r.error) return res.status(r.error).json({ success: false, code: r.code, message: r.message });
     res.json({ success: true, ...r });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };

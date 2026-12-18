@@ -1,6 +1,6 @@
 // READ-ONLY: list CC0/PD Wikimedia Commons photos for result-screen memes.
 //   node search.js <out.json> [queries.json]   (round 2 queries: queries-r2.json)
-const fs=require('fs'),path=require('path');
+const fs=require('fs');
 const OUT=process.argv[2];
 const UA='EWD-meme-research/1.0';
 const FREE=/^(cc0|public domain|pd\b|pdm)/i;

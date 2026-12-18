@@ -81,7 +81,7 @@ async function main() {
 
   const keep = new Set();
   for (const level of ['band6', 'band7']) {
-    Object.keys(META).forEach((typeId, i) => {
+    Object.keys(META).forEach((typeId) => {
       if (!G[level][typeId]) throw new Error(`book has no ${level} ${typeId}`);
       keep.add(`${typeId}|${level}`);
     });

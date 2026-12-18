@@ -44,8 +44,7 @@ function convert(x) {
     const kinds = new Set(blocks.flatMap(b => b.ctrls.map(c => c.kind)));
     const plain = blocks.filter(b => !b.ctrls.length).map(b => b.text);
     const instrLines = []; const rest = [];
-    let inInstr = true;
-    for (const t of plain) { if (INSTR.test(t) && !/^\(?[A-Z][.)]?\s/.test(t)) instrLines.push(t); else { inInstr = false; rest.push(t); } }
+    for (const t of plain) { if (INSTR.test(t) && !/^\(?[A-Z][.)]?\s/.test(t)) instrLines.push(t); else { rest.push(t); } }
     const instruction = instrLines.filter(t => !/^List of/i.test(t)).filter(t => !/^(TRUE|FALSE|YES|NO|NOT GIVEN) if/.test(t) || true).join(' ').replace(/\s+/g, ' ').trim();
     const allText = blocks.map(b => b.text).join('\n');
     const selOpts = blocks.flatMap(b => b.ctrls.filter(c => c.kind === 'select').map(c => c.options))[0] || [];
@@ -97,7 +96,6 @@ function convert(x) {
       const listLine = plain.find(t => /^List of \w+/i.test(t) && / A [A-Z]/.test(t));
       if (listLine) optText = listLine.replace(/^List of \w+\s*/i, '');
       const opts = [];
-      const re = /(?:^|\s)([A-Z])\s+(.+?)(?=\s+[A-Z]\s+[A-Z(]|\s*\n|$)/g;
       let m; const seen = new Set();
       for (const part of optText.split(/\s*\n\s*/)) {
         const mm = part.match(/^\(?([A-Za-z])[.)]?\s+(.+)$/);
@@ -168,10 +166,8 @@ function convert(x) {
       }
       g.interchangeableAnswers = true;
     } else if (kinds.has('text')) {
-      const lines = rest.concat(blocks.filter(b => b.ctrls.length).map(b => b.text));
       // keep original order
       const ordered = blocks.filter(b => b.ctrls.length || !INSTR.test(b.text)).map(b => b.text).filter(t => !instrLines.includes(t));
-      const isHeadingsText = /Paragraph [A-H]/.test(allText) && /List of Headings/i.test(allText);
       const qByLine = ordered.every(t => (t.match(/\[\[Q\d+\]\]/g) || []).length <= 1) && ordered.filter(t => /\[\[Q/.test(t)).every(t => /^\d+\s*[.)]/.test(t));
       if (qByLine && /Answer the questions/i.test(instruction)) {
         g.groupType = 'plain';
@@ -181,7 +177,6 @@ function convert(x) {
         }
       } else {
         g.groupType = 'note-form';
-        const titleIdx = ordered.findIndex(t => !/\[\[Q/.test(t));
         g.noteConfig = {
           title: '',
           lines: ordered.map(t => t.replace(/^\s*\d+\s*[.)]\s+/, '').replace(/\[\[Q(\d+)\]\]/g, '__Q$1__').replace(/\s+([.,;:])/g, '$1')),

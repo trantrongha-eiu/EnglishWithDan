@@ -29,7 +29,7 @@ router.post('/beat', auth, beatLimiter, async (req, res) => {
     if (!result.ok && result.reason === 'bad-sid') return res.status(400).json({ success: false, message: 'Invalid session id' });
     if (result.ok) badgeService.syncIfDue(req.user); // lifetime badge counts, ≤ once a day
     res.json({ success: true, tracked: result.ok });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Không lưu được hoạt động' });
   }
 });

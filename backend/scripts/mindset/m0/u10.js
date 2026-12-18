@@ -1,5 +1,5 @@
 // Mindset for IELTS Foundation — Unit 10: Science and technology (pp. 114–123)
-const { mcq, gap, match, order, write, speak, passage, picture, card, qMcq, qFill, qTable, lx } = require('../dsl');
+const { mcq, gap, match, write, speak, passage, picture, card, qMcq, qFill, qTable, lx } = require('../dsl');
 
 const LECTURE1 = `Good morning, I'm here today to talk about the design and the success of smartphones. They are convenient, and they allow us to keep control of our lives. One important reason why I think smartphones are so successful is because of their simple, clean design. Of course, there are many different brands, but let's look at a common example on this picture.
 First of all, on the front of the phone, we have the glass touch screen, also known as the display. It's very easy, you only need to press your finger on this when you want to use an app. Next, on the top right side of the smartphone, is the power button. You use this to turn the phone on or off again.

@@ -1,7 +1,7 @@
 // Vol 1 – Test 8 (PDF p1–6, key p23; audio test 8/Part 1,3,4.mp3 + "part 2.mp4" (audio track); transcript Tapescript Test 8.docx)
 // Source errors fixed: Q1-6 instruction "ONE MORE THAN TWO WORDS AND OR A NUMBER" (→ NO MORE THAN TWO WORDS AND/OR A
 // NUMBER, covers Q1-10); key "9/nine moth" (→ months); option A of Q21-26 "it is lacks patience".
-const { note, table, mc, multi, map, matching, short } = require('../vol_build');
+const { note, mc, matching } = require('../vol_build');
 
 module.exports = {
   vol: 1, test: 8,

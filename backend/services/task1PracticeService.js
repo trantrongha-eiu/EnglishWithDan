@@ -335,7 +335,7 @@ async function getTestQuestions({ level = 'all', count = 10 }) {
   // simulate the real, hint-free test, matching the intro copy ("Không có
   // gợi ý — giống thi thật").
   return exercises
-    .map(({ sampleAnswers, correctOptionIndex, ...rest }) => rest) // eslint-disable-line no-unused-vars
+    .map(({ sampleAnswers, correctOptionIndex, ...rest }) => rest)
     .map(ex => sanitizeExerciseForClient(ex, { includeHints: false }));
 }
 

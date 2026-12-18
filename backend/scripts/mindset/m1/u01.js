@@ -1,5 +1,5 @@
 // Mindset for IELTS Level 1 — Unit 1: Relationships (Reading pp. 8–11 · Listening pp. 16–18)
-const { mcq, gap, match, cat, passage, card, mark, qMcq, qTF, qFill, qNote, lx, html } = require('../dsl');
+const { mcq, gap, match, cat, passage, card, mark, qMcq, qFill, qNote, lx, html } = require('../dsl');
 
 const SLOT = 1; // sách của lớp: Unit 1–2 → Sổ 1
 
@@ -34,7 +34,6 @@ One thing is definitely true though, it doesn't matter how old we are or how man
 // test (content: html(BLOOD)) stays plain.
 const BLOOD_EX = mark(BLOOD.replace(/^## /, ''), ['value', 'influence', 'stressed', 'handled', 'selfish', 'gain', 'proverb', 'Appreciate']);
 
-const plain = (t) => t.replace(/^## .*\n\n/, '');
 
 // ── audioscripts (Listening scripts, Unit 1) ──
 const T02 = `Conversation 1
@@ -93,6 +92,7 @@ Sales assistant: For £4 we give you a pretty box and your own choice of wrappin
 Customer: Well, it's a special birthday so I'll take the luxury option. But I already have a card, thank you.
 Sales assistant: That's fine. I'll do that for you now. And how would you like to pay – cash or card?`;
 
+// eslint-disable-next-line no-unused-vars -- transcript kept with the unit's content, not rendered
 const T07 = `Customer: Oh, really? So, how much are they?
 Sales assistant: Well they were £30, but actually we've got a sale on at the moment, so they're a little cheaper – only £20. So you can save £10!`;
 

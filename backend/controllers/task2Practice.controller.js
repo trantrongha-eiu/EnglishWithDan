@@ -6,7 +6,7 @@ exports.listTemplates = async (req, res) => {
   try {
     const templates = await task2PracticeService.listTemplates(req.query.level);
     res.json({ success: true, templates });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -15,7 +15,7 @@ exports.listTypeGuides = async (_req, res) => {
   try {
     const guides = await task2PracticeService.listTypeGuides();
     res.json({ success: true, guides });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -24,7 +24,7 @@ exports.listWeeks = async (req, res) => {
   try {
     const weeks = await task2PracticeService.listWeeks();
     res.json({ success: true, weeks });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -33,7 +33,7 @@ exports.listTopicsForWeek = async (req, res) => {
   try {
     const topics = await task2PracticeService.listTopicsForWeek(parseInt(req.params.week));
     res.json({ success: true, topics });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -44,7 +44,7 @@ exports.getTopicQuestions = async (req, res) => {
     const result = await task2PracticeService.getTopicQuestions(req.params.topicId, level);
     if (!result) return res.status(404).json({ success: false, message: 'Không tìm thấy topic' });
     res.json({ success: true, ...result });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -54,7 +54,7 @@ exports.getTopicSample = async (req, res) => {
     const r = await task2PracticeService.getTopicSample(req.params.topicId);
     if (r.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy topic' });
     res.json({ success: true, sample: r.sample });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -64,7 +64,7 @@ exports.getVocabulary = async (req, res) => {
     const result = await task2PracticeService.getVocabulary(req.params.topicId);
     if (!result) return res.status(404).json({ success: false, message: 'Không tìm thấy topic' });
     res.json({ success: true, ...result });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -95,7 +95,7 @@ exports.getExam = async (req, res) => {
     const { week = 'all', level = 'all', count = 10 } = req.query;
     const { questions, total } = await task2PracticeService.getExam({ week, level, count });
     res.json({ success: true, questions, total });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -133,7 +133,7 @@ exports.getHistory = async (req, res) => {
     const limit = Math.min(parseInt(req.query.limit) || 100, 500);
     const attempts = await task2PracticeService.getHistory(req.user._id, limit);
     res.json({ success: true, attempts });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -143,7 +143,7 @@ exports.getAttemptDetail = async (req, res) => {
     const attempt = await task2PracticeService.getAttemptDetail(req.user._id, req.params.attemptId);
     if (!attempt) return res.status(404).json({ success: false, message: 'Không tìm thấy lượt làm' });
     res.json({ success: true, attempt });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -152,7 +152,7 @@ exports.getProgress = async (req, res) => {
   try {
     const stats = await task2PracticeService.getProgress(req.user._id);
     res.json({ success: true, stats });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -161,7 +161,7 @@ exports.getWrongQuestions = async (req, res) => {
   try {
     const wrongIds = await task2PracticeService.getWrongQuestions(req.user._id, req.params.topicId);
     res.json({ success: true, wrongIds });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -170,7 +170,7 @@ exports.getTopicStats = async (req, res) => {
   try {
     const stats = await task2PracticeService.getTopicPracticeStats(req.user._id, req.params.topicId);
     res.json({ success: true, stats });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -200,7 +200,7 @@ exports.saveDraft = async (req, res) => {
     }
     await task2PracticeService.saveDraft(req.user._id, req.body);
     res.json({ success: true });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi lưu tiến độ' });
   }
 };
@@ -209,7 +209,7 @@ exports.getDraft = async (req, res) => {
   try {
     const draft = await task2PracticeService.getDraft(req.user._id, req.params.topicId);
     res.json({ success: true, draft: draft || null });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -218,7 +218,7 @@ exports.deleteDraft = async (req, res) => {
   try {
     await task2PracticeService.deleteDraft(req.user._id, req.params.topicId);
     res.json({ success: true });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -227,7 +227,7 @@ exports.listDrafts = async (req, res) => {
   try {
     const drafts = await task2PracticeService.listDrafts(req.user._id);
     res.json({ success: true, drafts });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -237,7 +237,7 @@ exports.listSessions = async (req, res) => {
   try {
     const sessions = await task2PracticeService.listSessions();
     res.json({ success: true, sessions });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -247,7 +247,7 @@ exports.getLessonWork = async (req, res) => {
     const result = await task2PracticeService.getLessonWork(req.user._id, req.params.topicId);
     if (!result) return res.status(404).json({ success: false, message: 'Không tìm thấy buổi học' });
     res.json({ success: true, ...result });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -264,7 +264,7 @@ exports.saveLessonWork = async (req, res) => {
     const work = await task2PracticeService.saveLessonWork(req.user._id, req.params.topicId, req.body || {});
     if (!work) return res.status(404).json({ success: false, message: 'Không tìm thấy buổi học' });
     res.json({ success: true, work });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi lưu bài' });
   }
 };
@@ -277,7 +277,7 @@ exports.syncVocabProgress = async (req, res) => {
     }
     const progress = await task2PracticeService.syncVocabProgress(req.user._id, items || []);
     res.json({ success: true, progress });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -286,7 +286,7 @@ exports.listLessonProgress = async (req, res) => {
   try {
     const progress = await task2PracticeService.listLessonProgress(req.user._id);
     res.json({ success: true, progress });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };

@@ -50,7 +50,7 @@ function fixUnit(u, fix, log) {
       for (const t of await db.collection('listeningtests').find({ 'sections.title': title }).toArray()) {
         backup.tests.push(JSON.parse(JSON.stringify(t)));
         let n = 0;
-        t.sections.forEach((p, i) => { if (p.title === title) n += fixUnit(p, fix, m => console.log(`T ${t.name} P${p.partNumber}: ${m}`)); });
+        t.sections.forEach((p) => { if (p.title === title) n += fixUnit(p, fix, m => console.log(`T ${t.name} P${p.partNumber}: ${m}`)); });
         if (n) ops.push(['listeningtests', t._id, { sections: t.sections }]);
       }
     }

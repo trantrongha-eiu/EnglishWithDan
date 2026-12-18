@@ -2,7 +2,6 @@
 // Each entry: text: [[from, to]] replacements applied to content AND all question/instruction/note strings,
 // keys: {q: answer}, notes: {q: fullLine}, q: {q: questionText}, fn: (doc) => {}
 const TFNG = n => `Do the following statements agree with the information given in Reading Passage ${n}? Write TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, NOT GIVEN if there is no information on this.`;
-const P = d => ({ passage1: 1, passage2: 2, passage3: 3 })[d.category];
 const YNNG = n => `Do the following statements agree with the views of the writer in Reading Passage ${n}? Write YES if the statement agrees with the views of the writer, NO if the statement contradicts the views of the writer, NOT GIVEN if it is impossible to say what the writer thinks about this.`;
 // renumber a group's questions from `start` (and the __Qn__ placeholders in its notes/table) — for groups rebuilt by hand
 const renum = (g, start) => {
@@ -1380,7 +1379,7 @@ module.exports = {
     fn: d => {
       d.title = 'Have Teenagers Always Existed?';
       d.questionGroups[2].instruction = 'Complete each sentence with the correct ending, A-G, below. Write the correct letter, A-G, in boxes 37-40 on your answer sheet.';
-      const [g0, g1, g2] = d.questionGroups;
+      const [g0, g1] = d.questionGroups;
       g0.instruction = 'Choose the correct letter, A, B, C or D. Write the correct letter in boxes 27-30 on your answer sheet.';
       g1.instruction = YNNG(3);
     },
@@ -1391,7 +1390,7 @@ module.exports = {
     keys: { 30: 'essential element', 31: 'applications', 32: 'portable commodity', 33: 'taxes / tax revenues', 34: 'spirits' },
     fn: d => {
       d.title = 'The History of Salt';
-      const [g0, g1, g2] = d.questionGroups;
+      const [g0, , g2] = d.questionGroups;
       g0.instruction = 'Choose THREE letters, A-H. Write the correct letters in boxes 27-29 on your answer sheet.';
       g0.questions.forEach(q => { q.questionText = 'Which THREE statements are true of salt?'; });
       g2.instruction = TFNG(3);
@@ -1541,7 +1540,7 @@ module.exports = {
       ['efficiency when multitasking, Gloria Mark set', 'efficiency when multitasking. Gloria Mark set'], ['multitask together', 'multitask']],
     keys: { 25: 'prefrontal cortex / prefrontal' },
     fn: d => {
-      const [g0, g1, g2] = d.questionGroups;
+      const [g0, g1] = d.questionGroups;
       g0.instruction = 'Reading Passage 2 has six paragraphs, A-F. Which paragraph contains the following information? Write the correct letter, A-F, in boxes 14-18 on your answer sheet.';
       g1.instruction = 'Look at the following statements (Questions 19-23) and the list of scientists below. Match each statement with the correct scientist, A-E. Write the correct letter, A-E, in boxes 19-23 on your answer sheet. NB You may use any letter more than once.';
       g1.matchingReuseAllowed = true;
@@ -1619,7 +1618,7 @@ module.exports = {
       ['Potential threat to buildings and crops despite of benefit.', 'Potential threat to buildings and crops despite benefits'], ['Answer the questions 35-36 and choose correct letter A , B , C or D .', 'Choose the correct letter, A, B, C or D. Write the correct letter in boxes 35-36 on your answer sheet.'],
       ['Which one is not mentioned as a sand type in this passage?', 'Which one is not mentioned as a type of sand dune in this passage?']],
     fn: d => {
-      const [g0, g1, g2] = d.questionGroups;
+      const [g0, , g2] = d.questionGroups;
       g0.instruction = 'Reading Passage 3 has eight paragraphs, A-H. Choose the correct heading for each paragraph from the list of headings below. Write the correct number, i-x, in boxes 27-34 on your answer sheet.';
       g2.instruction = 'Complete the summary using the list of words, A-J, below. Write the correct answer in boxes 37-40 on your answer sheet.';
     },

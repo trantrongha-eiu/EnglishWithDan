@@ -57,7 +57,7 @@ async function recordLogin({ userId, dt, ctx, kicked, kickedIp }) {
       kicked: !!kicked,
       kickedIp: kicked ? String(kickedIp || '').slice(0, 64) : '',
     });
-  } catch (e) { /* not essential */ }
+  } catch { /* not essential */ }
 }
 
 function deviceKey(e) {

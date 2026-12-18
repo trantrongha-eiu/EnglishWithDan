@@ -3,7 +3,7 @@
 // Parts 1, 3 and 4 are already in the bank (re-recorded wording, same questions/key) → reused, not seeded.
 // Part 4 = bank "Research into Learner Persistence" (Actual Test 13 P4): same lecture content, same questions and
 // key (re-recorded wording) → reused, not seeded.
-const { note, table, mc, multi, map, matching, short } = require('../vol_build');
+const { note, multi, matching } = require('../vol_build');
 
 module.exports = {
   vol: 1, test: 10,

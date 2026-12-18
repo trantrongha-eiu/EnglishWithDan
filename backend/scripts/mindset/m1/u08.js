@@ -1,5 +1,5 @@
 // Mindset for IELTS Level 1 — Unit 8: Natural world (Reading pp. 149–154 · Listening pp. 156–160)
-const { mcq, gap, match, cat, passage, picture, card, qMcq, qMatch, qEndings, qNote, lx, html } = require('../dsl');
+const { mcq, gap, match, cat, passage, picture, card, qMatch, qEndings, qNote, lx, html } = require('../dsl');
 const { vocabFile } = require('./_vocab');
 
 const SLOT = 4; // sách của lớp: Unit 7–8 → Sổ 4

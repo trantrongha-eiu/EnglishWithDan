@@ -72,7 +72,7 @@ const examDailyVocab = async (req, res, next) => {
     const CourseExamSession = require('../models/CourseExamSession');
     const running = await CourseExamSession.exists({ userId: req.user._id, lessonCode: String(req.params.code || ''), status: 'active' });
     if (running) return next();
-  } catch (e) { /* fall through to the normal gate */ }
+  } catch { /* fall through to the normal gate */ }
   return dailyVocab(req, res, next);
 };
 router.get('/exam/:code',                    auth, premiumOnly, examCtrl.info);

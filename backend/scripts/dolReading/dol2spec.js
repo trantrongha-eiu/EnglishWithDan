@@ -53,7 +53,7 @@ function convert(id) {
   if (p.paragraphs) { lettered = true; paras = p.paragraphs.map((x, i) => `${L(i)} ${tidy(x.content).replace(/\n+/g, ' ')}`); }
   else paras = String(p.paragraph?.content || '').split(/\n\s*\n/).map(s => tidy(s).replace(/\n+/g, ' ')).filter(Boolean);
   // groups
-  let n = start; const groups = [], key = {}, used = new Set(), notes = [];
+  let n = start; const groups = [], key = {}, notes = [];
   const helpers = new Set();
   const use = h => { helpers.add(h); return h; };
   for (const g of data.questionGroups) {
@@ -94,7 +94,7 @@ function convert(id) {
       q0.correctOptions.forEach(c => { key[n++] = L(ks.indexOf(c.key)); });
       groups.push(`${use('endings')}(${a}, ${J(q0.options.map(o => tidy(o.value)))}, ${J(q0.endingOptions.map(o => tidy(o.value)))}${I})`);
     } else if (t === 'SHORT_ANSWER') {
-      q0.sentences.forEach((s, i) => { key[n++] = variants(q0.correctAnswers.find(c => c.key === s.key).value); });
+      q0.sentences.forEach((s) => { key[n++] = variants(q0.correctAnswers.find(c => c.key === s.key).value); });
       groups.push(`${use('short')}(${a}, ${J(q0.sentences.map(s => tidy(s.text)))}${I})`);
     } else if (/COMPLETION|COMPLETE|FLOWCHART|FLOW_CHART/.test(t)) {
       const ev = q0.nodeBlanks ? q0.nodeBlanks.flatMap(x => JSON.parse(x.editorValue || '[]')) : q0.sentences ? q0.sentences.flatMap(x => JSON.parse(x.editorValue || '[]')) : JSON.parse(q0.paragraph?.editorValue || q0.editorValue || '[]');

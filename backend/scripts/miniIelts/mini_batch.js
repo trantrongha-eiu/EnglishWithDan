@@ -14,7 +14,7 @@ for (const id of ids) {
   out.push({ source: `https://mini-ielts.com/${id}/reading/${x.slug}`, imageUrl, doc });
   if (imageUrl && !rest.includes('--no-download')) {
     const ext = (imageUrl.match(/\.(jpe?g|png|gif|webp)(\?|$)/i) || [null, 'jpg'])[1];
-    try { execFileSync('curl', ['-sL', '-m', '30', '-A', 'Mozilla/5.0', imageUrl, '-o', path.join(__dirname, 'shots', `cover_${id}.${ext}`)]); } catch (e) { console.log(`  ${id}: download failed`); }
+    try { execFileSync('curl', ['-sL', '-m', '30', '-A', 'Mozilla/5.0', imageUrl, '-o', path.join(__dirname, 'shots', `cover_${id}.${ext}`)]); } catch { console.log(`  ${id}: download failed`); }
   }
   console.log(`${id} ${doc.title} | ${imageUrl || '(no image)'}`);
 }

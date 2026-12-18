@@ -266,7 +266,7 @@ async function getOrGenerateAiPlan(userId, forceRefresh = false) {
       weeklyStudyMinutes: user.weeklyStudyMinutes,
       skillStats,
     });
-  } catch (err) {
+  } catch {
     return null;
   }
 

@@ -10,7 +10,7 @@ exports.recordVisit = async (req, res) => {
       { $inc: { count: 1 } },
       { upsert: true }
     );
-  } catch (e) {
+  } catch {
     // ignore — analytics only
   }
   res.status(204).end();

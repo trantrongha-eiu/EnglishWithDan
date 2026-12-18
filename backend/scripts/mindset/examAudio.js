@@ -30,7 +30,7 @@ function ffmpegPath() {
   try {
     const p = execFileSync('py', ['-c', 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())'], { encoding: 'utf8' }).trim();
     if (p && fs.existsSync(p)) return p;
-  } catch (e) { /* no python / package */ }
+  } catch { /* no python / package */ }
   return 'ffmpeg';
 }
 

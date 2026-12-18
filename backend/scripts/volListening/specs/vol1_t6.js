@@ -1,5 +1,5 @@
 // Vol 1 – Test 6 (PDF "Test 6 .pdf" p1–6, key p22; audio test 6/Part 1–4.mp3; transcript Tapscript Test 6.docx)
-const { note, table, mc, multi, map, matching, short } = require('../vol_build');
+const { note, table, multi, map, short } = require('../vol_build');
 
 module.exports = {
   vol: 1, test: 6,

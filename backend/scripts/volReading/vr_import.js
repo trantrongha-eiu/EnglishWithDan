@@ -75,7 +75,7 @@ async function activate() {
       .filter(n => !only.length || only.includes(n)).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1)) || a.localeCompare(b));
     const plan = [];
     for (const n of drafts) {
-      const { doc, source } = JSON.parse(fs.readFileSync(path.join(dir, 'draft', `${n}.json`), 'utf8'));
+      const { doc } = JSON.parse(fs.readFileSync(path.join(dir, 'draft', `${n}.json`), 'utf8'));
       if (imported[n]) { console.log(`SKIP ${n} "${doc.title}" — already imported ${imported[n]}`); continue; }
       if (bank.some(p => p.title.trim().toLowerCase() === doc.title.trim().toLowerCase())) { console.log(`SKIP ${n} "${doc.title}" — title exists`); continue; }
       const g = grams(words(doc.content));

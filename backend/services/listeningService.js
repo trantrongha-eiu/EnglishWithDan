@@ -75,7 +75,7 @@ function normalizeGapFillAnswer(s) {
 // the answer string is what must not leak post-access.
 function stripAnswerKeyFromAttempt(attempt) {
   if (attempt && Array.isArray(attempt.answers)) {
-    attempt.answers = attempt.answers.map(({ correctAnswer, ...rest }) => rest); // eslint-disable-line no-unused-vars
+    attempt.answers = attempt.answers.map(({ correctAnswer, ...rest }) => rest);
   }
   return attempt;
 }

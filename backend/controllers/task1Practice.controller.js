@@ -6,7 +6,7 @@ exports.getMeta = async (req, res) => {
   try {
     const { counts, setCounts, totalExercises } = await task1PracticeService.getMeta();
     res.json({ success: true, counts, setCounts, totalExercises });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -51,7 +51,7 @@ exports.getTestQuestions = async (req, res) => {
     const { level = 'all', count = 10 } = req.query;
     const exercises = await task1PracticeService.getTestQuestions({ level, count });
     res.json({ success: true, exercises });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -97,7 +97,7 @@ exports.getProgress = async (req, res) => {
   try {
     const { stats, totalXP } = await task1PracticeService.getProgress(req.user._id);
     res.json({ success: true, stats, totalXP });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -107,7 +107,7 @@ exports.getHistory = async (req, res) => {
     const limit = Math.min(parseInt(req.query.limit) || 200, 500);
     const attempts = await task1PracticeService.getHistory(req.user._id, limit);
     res.json({ success: true, attempts });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };

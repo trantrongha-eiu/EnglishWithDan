@@ -189,7 +189,7 @@ async function listTopicSets({ part = null, words = [] } = {}) {
   return items
     .filter((it) => words.every((re) => re.test(it._text)))
     .sort((a, b) => a.part - b.part || a.topic.localeCompare(b.topic))
-    .map(({ _text, ...it }) => it); // eslint-disable-line no-unused-vars
+    .map(({ _text, ...it }) => it);
 }
 
 // A whole-topic run's question ids from the client, cleaned: valid ids

@@ -6,7 +6,7 @@ exports.search = async (req, res) => {
   try {
     const results = await searchService.search(req.query.q, req.user);
     res.json({ success: true, results });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };

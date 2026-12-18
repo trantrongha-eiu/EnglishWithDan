@@ -2,7 +2,7 @@
 // Source errors fixed: Q27-30 box lettered A,B,C,C,D,E (→ A–F; key D/A/E/C read against the re-lettered box, checked
 // with the recording); Q31-40 instruction "NO WORD ONLY" (→ ONE WORD ONLY); key "finace"/"schol" spelling.
 // Part 2 = bank "Global Museum" (Actual Test 13 P2): same talk, same questions and key → reused, not seeded.
-const { note, table, mc, multi, map, matching, short } = require('../vol_build');
+const { note, table, mc, multi, matching } = require('../vol_build');
 
 module.exports = {
   vol: 1, test: 9,

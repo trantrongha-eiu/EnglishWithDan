@@ -34,7 +34,7 @@ function configureGooglePassport() {
     });
 
     return passport;
-  } catch (e) {
+  } catch {
     console.warn('[Auth] passport-google-oauth20 not installed. Google login disabled.');
     return null;
   }

@@ -86,7 +86,7 @@ router.put('/vocab-daily/classes/:id', auth, teacherOnly, async (req, res) => {
   }
 });
 
-router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req, res) => {
+router.get('/vocab-daily/students', auth, teacherOnly, wrap(async (req) => {
   const { classId } = req.query;
   if (!mongoose.isValidObjectId(classId)) return { students: [] };
   const cls = await ClassGroup.findById(classId).select('teacherId name vocabLevelKey').lean();

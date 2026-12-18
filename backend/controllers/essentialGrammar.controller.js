@@ -11,7 +11,7 @@ exports.listLessons = async (req, res) => {
     res.set('Cache-Control', 'private, max-age=120');
     const lessons = await essentialGrammarService.listLessons();
     res.json({ success: true, lessons });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };
@@ -26,7 +26,7 @@ exports.getLesson = async (req, res) => {
     if (!lesson) return res.status(404).json({ success: false, message: 'Không tìm thấy bài học' });
     res.set('Cache-Control', 'private, max-age=120');
     res.json({ success: true, lesson });
-  } catch (err) {
+  } catch {
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 };

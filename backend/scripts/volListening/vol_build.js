@@ -4,7 +4,7 @@
 //   node vol_build.js specs/vol1_t6.js      → web/vol<V>/draft/t<T>p<P>.json + problems list
 // Spec helpers (exported): note, table, mc, multi, map, matching, short — each returns a question group.
 const fs = require('fs'), path = require('path');
-const { splitParts, cleanPart, fromWhisper, applyTurns } = require('./vol_transcript');
+const { splitParts, cleanPart, applyTurns } = require('./vol_transcript');
 
 // Vol 7: one TurboScribe-style transcript per test (.docx, or the PDF of Test 11) — heading lines "Section N" /
 // "Part N" between paragraphs of "(m:ss - m:ss)" timestamps → { part: text } without the timestamps

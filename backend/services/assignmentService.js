@@ -23,10 +23,6 @@ const { withPolicyDefaults } = require('../utils/classPolicy');
 
 const DEADLINE_SOON_MS = 24 * 60 * 60 * 1000;
 
-function itemIsInternal(r) {
-  return r.kind === 'internal';
-}
-
 // vocab_goal ("học N từ trong sổ") + vocab_list ("Bộ từ của lớp") — both
 // judged from the student's vocab-book practice (resolveVocabGoals).
 function isVocabItem(r) {

@@ -1,5 +1,5 @@
 // Mindset for IELTS Level 1 — Unit 7: Fame and the media (Reading pp. 126–131 · Listening pp. 137–141)
-const { mcq, gap, match, cat, order, passage, picture, card, qMatch, qYNNG, qNote, lx, html } = require('../dsl');
+const { mcq, gap, match, cat, passage, picture, card, qMatch, qYNNG, qNote, lx, html } = require('../dsl');
 const { vocabFile } = require('./_vocab');
 
 const SLOT = 4; // sách của lớp: Unit 7–8 → Sổ 4

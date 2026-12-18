@@ -23,7 +23,15 @@ module.exports = [
     },
     rules: {
       ...js.configs.recommended.rules,
-      'no-unused-vars': 'warn',
+      // `const { _id, ...rest } = doc` (drop a field) and a leading `_`
+      // (`_next`, `_q`) mark a name as unused on purpose — not warnings.
+      'no-unused-vars': ['warn', {
+        ignoreRestSiblings: true,
+        argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_',
+        destructuredArrayIgnorePattern: '^_',
+      }],
       'no-console': 'off',
     },
   },

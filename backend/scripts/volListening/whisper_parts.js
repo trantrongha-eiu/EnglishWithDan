@@ -9,13 +9,6 @@ const ff = execFileSync('py', ['-c', 'import imageio_ffmpeg;print(imageio_ffmpeg
 const { partFile } = require('./vol_media');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-function volDir(vol) {
-  const root = path.join(__dirname, '..', '..', '..');
-  const outer = fs.readdirSync(root).find(d => new RegExp(`^VOL ${vol}\\b.*ORIGINAL EXAMS`, 'i').test(d) && fs.statSync(path.join(root, d)).isDirectory());
-  const o = path.join(root, outer);
-  return path.join(o, fs.readdirSync(o).find(d => fs.statSync(path.join(o, d)).isDirectory()));
-}
-
 async function transcribe(file) {
   for (let attempt = 0; attempt < 6; attempt++) {
     const form = new FormData();
@@ -39,7 +32,6 @@ async function transcribe(file) {
 (async () => {
   for (const specFile of process.argv.slice(2)) {
     const spec = require(path.resolve(specFile));
-    const src = volDir(spec.vol);
     const out = path.join(__dirname, 'web', `vol${spec.vol}`, 'whisper');
     fs.mkdirSync(out, { recursive: true });
     for (const s of spec.sections) {
