@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import { apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import { useConfirm } from '../components/ConfirmDialog';
-import { useAuth } from '../contexts/AuthContext';
 import { useAdminData } from '../contexts/AdminDataContext';
 import Pagination from '../components/Pagination';
 import StudentPicker from './tuition/StudentPicker';
@@ -14,7 +13,6 @@ const PAGE = 20;
 export default function Messages() {
   const toast = useToast();
   const confirm = useConfirm();
-  const { isAdmin } = useAuth();
   const { reloadBadges } = useAdminData();
   const [searchParams] = useSearchParams();
 
@@ -358,7 +356,7 @@ export default function Messages() {
 
       {box === 'sent' ? (
         <>
-          {isAdmin && total > 0 && (
+          {total > 0 && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
               <button className="btn btn-danger btn-sm" onClick={deleteAllSent}>🗑 Xóa toàn bộ</button>
             </div>
@@ -409,7 +407,7 @@ export default function Messages() {
                       <td>
                         <div style={{ display: 'flex', gap: 6 }}>
                           <button className="btn btn-ghost btn-sm" onClick={() => startEdit(m)} title="Sửa">✏️</button>
-                          {isAdmin && <button className="btn btn-danger btn-sm" onClick={() => deleteMsg(m._id)}>🗑</button>}
+                          <button className="btn btn-danger btn-sm" onClick={() => deleteMsg(m._id)} title="Xóa">🗑</button>
                         </div>
                       </td>
                     </tr>
@@ -423,7 +421,7 @@ export default function Messages() {
         </>
       ) : box === 'received' ? (
         <>
-          {isAdmin && receivedTotal > 0 && (
+          {receivedTotal > 0 && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
               <button className="btn btn-danger btn-sm" onClick={deleteAllReceived}>🗑 Xóa toàn bộ</button>
             </div>
@@ -459,7 +457,7 @@ export default function Messages() {
                           {m.fromId?._id && (
                             <button className="btn btn-ghost btn-sm" onClick={() => replyTo(m.fromId._id)} title="Trả lời">↩️</button>
                           )}
-                          {isAdmin && <button className="btn btn-danger btn-sm" onClick={() => deleteReceived(m._id)}>🗑</button>}
+                          <button className="btn btn-danger btn-sm" onClick={() => deleteReceived(m._id)} title="Xóa">🗑</button>
                         </div>
                       </td>
                     </tr>
@@ -517,7 +515,7 @@ export default function Messages() {
           m={viewing}
           onClose={() => setViewing(null)}
           onReply={viewing.fromId?._id ? () => { const id = viewing.fromId._id; setViewing(null); replyTo(id); } : null}
-          onDelete={isAdmin ? () => { const id = viewing._id; setViewing(null); deleteReceived(id); } : null}
+          onDelete={() => { const id = viewing._id; setViewing(null); deleteReceived(id); }}
         />
       )}
     </>
