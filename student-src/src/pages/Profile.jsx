@@ -66,10 +66,21 @@ function PlanCard({ user }) {
 function Sidebar({ user, stats, onAvatar }) {
   const fileInput = useRef(null);
   const cover = useRef(null);
+  const aside = useRef(null);
   useEffect(() => { window.Mascot?.mount?.(cover.current, 'wink'); }, []);
+  // The sidebar is sticky: hand its height to profile.css (--pf-side-h) so a
+  // sidebar taller than the screen scrolls with the page to its bottom and
+  // only then sticks — sticking at the top left its lower cards unreachable.
+  useEffect(() => {
+    const el = aside.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => el.style.setProperty('--pf-side-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const name = user ? (`${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username) : 'Đang tải...';
   return (
-    <aside className="profile-sidebar">
+    <aside className="profile-sidebar" ref={aside}>
       <div className="profile-card">
         <div className="profile-card-cover"><div className="pfp-cover-dan" ref={cover} aria-hidden="true" /></div>
         <div className="profile-card-body" id="profileCardBody">

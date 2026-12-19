@@ -17,7 +17,18 @@ body { background: var(--bg); padding-top: var(--nav-height); }
    where this becomes a single 1fr column, the whole page was blowing out
    to ~2x the viewport width and scrolling horizontally instead of actually
    going full-width. */
-.profile-sidebar { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--nav-height) + var(--expiry-banner-height, 0px) + 16px); min-width: 0; }
+/* A sidebar taller than the screen (tablets, short laptop windows) used to
+   stick at the top with its lower cards cut off and no way to reach them
+   (2026-12-19). Profile.jsx sets --pf-side-h; when the sidebar doesn't fit,
+   top goes negative so it scrolls with the page until its bottom is in view
+   (above the phone/tablet tab bar), then sticks there. */
+.profile-sidebar {
+  display: flex; flex-direction: column; gap: 14px; position: sticky; min-width: 0;
+  top: min(calc(var(--nav-height) + var(--expiry-banner-height, 0px) + 16px),
+           calc(100vh - var(--pf-side-h, 0px) - var(--ews-tabbar-h, 0px) - 16px));
+  top: min(calc(var(--nav-height) + var(--expiry-banner-height, 0px) + 16px),
+           calc(100dvh - var(--pf-side-h, 0px) - var(--ews-tabbar-h, 0px) - 16px));
+}
 main { min-width: 0; }
 
 /* ── Profile card ── */

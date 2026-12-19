@@ -2393,6 +2393,21 @@ test.describe('inside the React app', () => {
     await expect(page.locator('.tab-btn[data-tab="goal"]')).toHaveCount(0);
   });
 
+  // 2026-12-19: on a tablet / short window the sticky sidebar is taller than
+  // the screen; it stuck at the top and its lower cards could never be
+  // scrolled into view. Now it scrolls with the page until its bottom shows.
+  test('Hồ sơ: a sidebar taller than the screen can still be scrolled to its bottom', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 520 });
+    await open(page, '/app/profile');
+    const side = page.locator('.profile-sidebar');
+    await expect(page.locator('#statReading')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForTimeout(150);
+    const { bottom, vh } = await side.evaluate((el) => ({ bottom: el.getBoundingClientRect().bottom, vh: innerHeight }));
+    expect(bottom).toBeLessThanOrEqual(vh);
+    await expect(page.locator('.mini-stats')).toBeInViewport({ ratio: 1 });
+  });
+
   test('grammar: finishing a lesson scores it, saves it and offers a retry', async ({ page }) => {
     const { log } = await open(page, '/app/essential-grammar?lesson=present-simple');
     await grammarReady(page);
