@@ -1828,6 +1828,7 @@ let _mediaRecorder = null;
 let _mediaStream = null;
 let _lastRecordingBlob = null;
 let _captureStarting = null; // getUserMedia still pending — see _startAudioCapture
+let _captureErrorName = '';  // why the last _startAudioCapture failed ('' = it didn't) — _seqMicProblem
 
 // ── Mic-conflict guard ────────────────────────────────────
 // On some devices (seen on phones: 2 of 161 saved recordings, 2026-11-14)
@@ -1928,8 +1929,10 @@ function _startAudioCapture() {
       // crash, forced stop) still leaves a usable blob instead of nothing.
       _mediaRecorder.start(1000);
       _startLevelMeter(_mediaStream);
+      _captureErrorName = '';
     } catch (e) {
       console.warn('_startAudioCapture:', e.name, e.message);
+      _captureErrorName = (e && e.name) || 'Error';
       // If getUserMedia already resolved but `new MediaRecorder()` then threw
       // (unsupported container on some browsers), the mic stream is live and
       // would leak — release it before dropping the ref.
@@ -3078,6 +3081,7 @@ function loadSeqQuestion() {
   if (!q) { finishSequentialSession(); return; }
 
   state.seqTextRevealed = false;
+  state._seqRecStarted = false;
   // Reset synchronously (not just in seqRecognition.onstart) — otherwise a
   // student who confirms/exits before recognition has actually started
   // (widened by the TTS-first sequencing below) would carry the previous
@@ -3453,10 +3457,12 @@ function setupSeqRecognition() {
     // See setupRecognition()'s onerror — "no-speech" is a normal pause, not
     // a failure; let onend's restart-or-stop logic handle it.
     if (e.error === 'no-speech') return;
+    state._seqSrError = e.error; // _seqMicProblem: tells "mic blocked / missing" apart
 
     const recStatus = document.getElementById('seq-rec-status');
     const msgs = {
       'not-allowed': 'Bạn chưa cấp quyền micro.',
+      'audio-capture': 'Không mở được micro — máy không tìm thấy micro, hoặc micro đang bị ứng dụng khác dùng.',
       'network':     'Trình duyệt không kết nối được dịch vụ nhận dạng giọng nói (hay gặp trên Brave/Firefox). Vui lòng dùng Google Chrome, hoặc bấm "Ghi nhận câu trả lời" để bỏ qua câu này.',
       'service-not-allowed': 'Dịch vụ nhận dạng giọng nói bị chặn trong trình duyệt này. Vui lòng dùng Google Chrome, hoặc bấm "Ghi nhận câu trả lời" để bỏ qua câu này.',
     };
@@ -3482,6 +3488,9 @@ function startSeqRecording() {
     return;
   }
   state._seqAudioOnly = audioOnly;
+  state._seqRecStarted = true; // this question really tried to record — _seqMicProblem
+  state._seqSrError = '';
+  _captureErrorName = '';
   state._seqUserStoppedRecording = false;
   state._seqRestartAttempts = 0;
   state._seqRecognitionEverStarted = false;
@@ -3497,9 +3506,219 @@ function startSeqRecording() {
   _seqStartRecognition();
 }
 
+// ── A dead mic in a multi-question run (2026-12-19) ───────────────────
+// A student's Part 1 homework: every answer came back empty on her laptop AND
+// her phone (mic blocked / silent there), yet the run let her go through all
+// 4 questions, the AI found nothing, the session was discarded and all she
+// got was "hãy kiểm tra micro" — with no idea what to check. Now an answer
+// with no words and no sign of a working mic stops the run on that question:
+// what's wrong, how to fix it on this device, a live mic test, then
+// "Thử lại câu này" or "Bỏ qua câu này".
+const MIC_HEARD_PEAK = 0.01; // RMS any voice reaches, even a quiet one; a dead/muted mic stays ~0
+
+// null = nothing wrong seen; else 'blocked' | 'nomic' | 'busy' | 'silent'.
+function _seqMicProblem(transcript) {
+  if (!state._seqRecStarted || _wordCount(transcript) >= SEQ_ANSWER_MIN_WORDS) return null;
+  const sr = state._seqSrError;
+  if (sr === 'not-allowed') return 'blocked';
+  if (sr === 'audio-capture') return 'nomic';
+  const ce = _captureErrorName;
+  if (ce === 'NotAllowedError' || ce === 'SecurityError') return 'blocked';
+  if (ce === 'NotFoundError' || ce === 'DevicesNotFoundError' || ce === 'OverconstrainedError') return 'nomic';
+  if (ce === 'NotReadableError' || ce === 'TrackStartError' || ce === 'AbortError') return 'busy';
+  if (ce) return 'nomic';
+  // Recorder running and really measured (a suspended audio context reads 0 —
+  // not evidence): not one moment loud enough to be a voice.
+  const lv = _level;
+  if (lv && lv.samples >= 5 && _meterCtx && _meterCtx.state === 'running' && lv.peak < MIC_HEARD_PEAK) return 'silent';
+  return null;
+}
+
+// Stop this question's take (nothing audible in it — dropped) and explain.
+function _seqPauseForMic(kind) {
+  clearSeqSilenceTimer();
+  hideSeqPrepTimer();
+  hideSeqSpeakCountdown();
+  state._seqStartPending = false;
+  _seqStopRecognition();
+  state.seqIsRecording = false;
+  stopSeqElapsedTimer();
+  state.seqRecordStartTime = null; // the dropped take's time isn't answer time
+  _stopAudioCapture();
+  state._seqAudioOnly = false;
+  _finishSeqRecordingUI();
+  state.seqFinalTranscript = '';
+  state.seqInterimTranscript = '';
+  _showSeqMicHelp(kind);
+}
+
+function _micDevice() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  if (/Mac OS X/i.test(ua)) return 'mac';
+  return 'pc';
+}
+
+function _micHelpContent(kind) {
+  const dev = _micDevice();
+  const inApp = /Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\//i.test(navigator.userAgent || '');
+  const li = (s) => `<li style="margin:4px 0">${s}</li>`;
+  const steps = [];
+  if (inApp) steps.push(li('Bạn đang mở trang trong <b>Zalo / Facebook</b> — các ứng dụng này hay chặn micro. Hãy mở trang bằng <b>Chrome</b> (hoặc Safari trên iPhone).'));
+  let title, lead;
+  if (kind === 'blocked') {
+    title = 'Micro đang bị chặn';
+    lead = 'Trình duyệt hoặc máy chưa cho trang này dùng micro, nên không ghi được câu trả lời nào.';
+    if (dev === 'android') {
+      steps.push(li('Trong Chrome: bấm <b>⋮ → Cài đặt → Cài đặt trang web → Micrô</b> → bỏ chặn trang này (hoặc bấm biểu tượng cạnh địa chỉ trang → <b>Quyền → Micrô → Cho phép</b>).'));
+      steps.push(li('Trong <b>Cài đặt</b> của điện thoại: <b>Ứng dụng → Chrome → Quyền → Micrô → Cho phép</b>.'));
+    } else if (dev === 'ios') {
+      steps.push(li('<b>Cài đặt → Safari (hoặc Chrome) → Micrô → Cho phép</b>, rồi tải lại trang.'));
+    } else {
+      steps.push(li('Bấm biểu tượng <b>🔒 / ⚙</b> ở đầu thanh địa chỉ → <b>Micrô → Cho phép</b>.'));
+      if (dev === 'pc') steps.push(li('Nếu vẫn bị chặn: Windows <b>Settings → Privacy &amp; security → Microphone</b> → bật <b>Microphone access</b> và <b>Let desktop apps access your microphone</b>.'));
+      if (dev === 'mac') steps.push(li('Nếu vẫn bị chặn: <b>System Settings → Privacy &amp; Security → Microphone</b> → bật Google Chrome.'));
+    }
+  } else if (kind === 'busy') {
+    title = 'Micro đang bị ứng dụng khác giữ';
+    lead = 'Một ứng dụng khác đang dùng micro nên trang này không mở được.';
+    steps.push(li('Tắt các ứng dụng đang dùng micro: <b>Zoom, Google Meet, Teams, Zalo/Messenger gọi, ghi âm…</b>, rồi bấm "Thử lại câu này".'));
+    steps.push(li('Vẫn lỗi: đóng hẳn trình duyệt rồi mở lại.'));
+  } else if (kind === 'nomic') {
+    title = 'Không mở được micro';
+    lead = 'Máy không tìm thấy micro nào dùng được.';
+    steps.push(li('Cắm tai nghe <b>có micro</b>, hoặc dùng micro có sẵn của máy.'));
+    if (dev === 'pc') steps.push(li('Windows <b>Settings → System → Sound → Input</b>: chọn đúng micro, nói thử — thanh âm lượng phải nhảy.'));
+    if (dev === 'pc' || dev === 'mac') steps.push(li('Chrome: bấm <b>🔒</b> cạnh địa chỉ → <b>Cài đặt trang web</b>, mục Micrô chọn đúng micro.'));
+  } else {
+    title = 'Không nghe thấy tiếng của bạn';
+    lead = 'Micro đã bật nhưng không thu được tiếng nào. Nếu bạn đã nói mà vẫn thấy thông báo này, micro đang có vấn đề:';
+    steps.push(li('Micro có bị <b>tắt tiếng</b> không: nút mute trên tai nghe, phím tắt micro của laptop (thường là <b>F4 / Fn+F4</b>, có đèn báo).'));
+    if (dev === 'pc' || dev === 'mac') {
+      steps.push(li('Chrome có thể đang dùng <b>sai micro</b>: bấm <b>🔒</b> cạnh địa chỉ → <b>Cài đặt trang web</b> → mục Micrô chọn đúng micro bạn đang dùng.'));
+      if (dev === 'pc') steps.push(li('Windows <b>Settings → System → Sound → Input</b>: chọn đúng micro, kéo <b>Input volume</b> lên, nói thử thấy thanh nhảy.'));
+    } else {
+      steps.push(li('Tắt các ứng dụng khác đang dùng micro (ghi âm, gọi điện, trợ lý giọng nói), rồi đóng hẳn Chrome và mở lại.'));
+    }
+    steps.push(li('Tai nghe Bluetooth: thử tháo ra và dùng micro của máy.'));
+  }
+  return { title, lead, steps: steps.join('') };
+}
+
+let _micTest = null; // live test in the help dialog: { stream, src, timer, to }
+function _stopMicTest() {
+  const t = _micTest;
+  _micTest = null;
+  if (!t) return;
+  clearInterval(t.timer);
+  clearTimeout(t.to);
+  try { t.src && t.src.disconnect(); } catch (_) {}
+  try { t.stream && t.stream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+}
+
+async function _startMicTest(box) {
+  _stopMicTest();
+  _primeAudioMeter(); // from the click — the audio context may start suspended
+  const status = box.querySelector('[data-mic-status]');
+  const bar = box.querySelector('[data-mic-bar]');
+  const say = (s) => { if (status) status.textContent = s; };
+  if (!navigator.mediaDevices?.getUserMedia) { say('❌ Trình duyệt này không dùng được micro — hãy mở trang bằng Chrome.'); return; }
+  say('Đang mở micro…');
+  const mine = {};
+  _micTest = mine;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (_micTest !== mine || !document.body.contains(box)) { stream.getTracks().forEach(tr => tr.stop()); return; }
+    mine.stream = stream;
+    if (!_meterCtx) { say('✅ Đã mở được micro — bấm "Thử lại câu này" để trả lời.'); return; }
+    const src = _meterCtx.createMediaStreamSource(stream);
+    const an = _meterCtx.createAnalyser();
+    an.fftSize = 2048;
+    src.connect(an);
+    mine.src = src;
+    const buf = new Float32Array(an.fftSize);
+    let heard = false;
+    const label = stream.getAudioTracks()[0]?.label || '';
+    say(`Đang nghe${label ? ` (micro: ${label})` : ''} — hãy nói vài từ…`);
+    mine.timer = setInterval(() => {
+      an.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      if (bar) bar.style.width = Math.min(100, Math.round(rms / 0.12 * 100)) + '%';
+      if (!heard && rms > VOICE_LEVEL) {
+        heard = true;
+        say('✅ Micro đã nghe thấy bạn — bấm "Thử lại câu này" để trả lời.');
+      }
+    }, 100);
+    mine.to = setTimeout(() => {
+      if (!heard && _micTest === mine) say('❌ Vẫn chưa nghe thấy tiếng nào — làm theo các bước ở trên rồi bấm "Thử micro" lại.');
+    }, 7000);
+  } catch (e) {
+    if (_micTest === mine) _micTest = null;
+    const n = e && e.name;
+    say('❌ ' + (n === 'NotAllowedError' || n === 'SecurityError' ? 'Micro vẫn đang bị chặn — làm theo các bước ở trên (có thể cần tải lại trang).'
+      : n === 'NotReadableError' || n === 'TrackStartError' ? 'Micro đang bị ứng dụng khác dùng.'
+      : 'Không tìm thấy micro nào.'));
+  }
+}
+
+function _closeSeqMicHelp() {
+  _stopMicTest();
+  const el = document.getElementById('sp-mic-help');
+  if (!el) return;
+  el.remove();
+  if (!document.querySelector('[data-ews-dialog]')) document.documentElement.removeAttribute('data-dialogs');
+}
+
+function _showSeqMicHelp(kind) {
+  _closeSeqMicHelp();
+  const { title, lead, steps } = _micHelpContent(kind);
+  const el = document.createElement('div');
+  el.id = 'sp-mic-help';
+  el.className = 'modal-overlay open'; // speaking.css shows .modal-overlay only with .open
+  el.style.zIndex = '1200'; // above the run's own layers
+  el.setAttribute('data-ews-dialog', '');
+  el.innerHTML = `<div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="sp-mic-help-title" style="width:min(540px,100%);background:#fff;color:#111827;border-radius:16px;display:flex;flex-direction:column;max-height:90vh">
+    <div class="modal-body" style="padding-top:20px">
+      <h3 id="sp-mic-help-title" style="margin:0 0 8px">🎤 ${title}</h3>
+      <p style="margin:0 0 8px;color:var(--text2)">${lead}</p>
+      <ol style="margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.5">${steps}</ol>
+      <div style="border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:10px 12px">
+        <button type="button" class="btn btn-ghost" data-act="test"><i class="fas fa-microphone"></i> Thử micro</button>
+        <div style="height:10px;border-radius:5px;background:#e5e7eb;margin:10px 0 6px;overflow:hidden"><span data-mic-bar style="display:block;height:100%;width:0;background:#22c55e;transition:width .1s"></span></div>
+        <div data-mic-status aria-live="polite" style="font-size:13px;color:var(--text2)">Bấm "Thử micro" rồi nói vài từ — thanh xanh nhảy lên là micro đã nghe thấy bạn.</div>
+      </div>
+      <p style="margin:10px 0 0;font-size:12.5px;color:var(--text2)">Câu không có tiếng sẽ không được tính — bài tập về nhà chỉ hoàn thành khi trả lời đủ các câu.</p>
+    </div>
+    <div class="modal-footer" style="justify-content:flex-end;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-ghost" data-act="skip">Bỏ qua câu này</button>
+      <button type="button" class="btn btn-primary" data-act="retry"><i class="fas fa-rotate-right"></i> Thử lại câu này</button>
+    </div>
+  </div>`;
+  // No backdrop / Escape close: the run is paused on this question until one
+  // of the two buttons decides what happens to it.
+  el.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'test') { _startMicTest(el); return; }
+    if (act === 'retry') { _closeSeqMicHelp(); if (state.seqActive) loadSeqQuestion(); return; }
+    if (act === 'skip') { _closeSeqMicHelp(); if (state.seqActive) confirmSeqAnswer({ force: true }); }
+  });
+  document.body.appendChild(el);
+  document.documentElement.setAttribute('data-dialogs', String(document.querySelectorAll('[data-ews-dialog]').length));
+  el.querySelector('[data-act="retry"]')?.focus();
+}
+
 // autoSkipped: the "haven't said anything yet" timer ran out (speaking-timer.js).
-function confirmSeqAnswer({ autoSkipped = false } = {}) {
+// force: record the answer as it is, even with no voice (_seqPauseForMic's
+// "Bỏ qua câu này", the mock's "Nộp bài").
+function confirmSeqAnswer({ autoSkipped = false, force = false } = {}) {
   if (!state.seqActive) return;
+  if (!force && !autoSkipped && !state._seqConfirming) {
+    const kind = _seqMicProblem((state.seqFinalTranscript + state.seqInterimTranscript).trim());
+    if (kind) { _seqPauseForMic(kind); return; }
+  }
   // Re-entrancy guard — the 120s speak countdown can auto-call this exactly
   // as the student manually clicks "Ghi nhận câu trả lời" (the post-load
   // 500ms lock only disables the button, not this function). A second
@@ -3559,7 +3778,8 @@ function confirmExitSequential() {
       'Câu đang trả lời sẽ được ghi nhận; các câu còn lại bị bỏ qua và AI chấm phần đã nói.',
       () => {
         state.seqQueue = state.seqQueue.slice(0, state.seqIndex + 1);
-        confirmSeqAnswer();
+        _closeSeqMicHelp();
+        confirmSeqAnswer({ force: true });
       },
       { confirmLabel: 'Nộp bài', confirmClass: 'btn-danger' }
     );
@@ -3576,6 +3796,7 @@ function confirmExitSequential() {
 
 function exitSequentialSession() {
   state.seqActive = false;
+  _closeSeqMicHelp();
   clearSeqSilenceTimer();
   hideSeqPrepTimer();
   hideSeqSpeakCountdown();
@@ -4996,6 +5217,7 @@ export function unmount() {
 export function leave() {
   state._left = true; // isLive() is false from here: the next click must not be caught again
   try { stopExaminerSpeech(); } catch (_) {}
+  _closeSeqMicHelp();
   if (state.seqActive || state.seqIsRecording || state.seqRecognition) {
     state.seqActive = false;
     state._seqStartPending = false;

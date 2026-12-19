@@ -66,6 +66,7 @@
     var _triggerEl = null;
     function close() {
       modal.classList.add('hidden');
+      modal.classList.remove('open');
       modal.removeAttribute('data-ews-dialog');
       syncDialogs();
       if (_triggerEl && typeof _triggerEl.focus === 'function') _triggerEl.focus();
@@ -93,6 +94,9 @@
     okBtn.onclick = function () { modal._close(); onOk(); };
     document.getElementById('shared-confirm-cancel').onclick = modal._close;
     modal.classList.remove('hidden');
+    // speaking.css (and listening.css) show a .modal-overlay only with .open —
+    // without it the Speaking run's "Thoát" confirm never appeared (2026-12-19).
+    modal.classList.add('open');
     modal.setAttribute('data-ews-dialog', '');
     syncDialogs();
     // Cancel gets initial focus, not the (usually destructive) confirm
