@@ -225,6 +225,14 @@ export default function Dashboard() {
     loadWeek();
   }), [loadWeek]);
 
+  // Phone tab bar → "Sổ từ vựng" while already here (js/nav.js): show the
+  // notebook drawer. Above 768px the sidebar is always on screen.
+  useEffect(() => {
+    const open = () => { if (window.matchMedia('(max-width: 768px)').matches) setSidebarOpen(true); };
+    window.addEventListener('ews:open-notebooks', open);
+    return () => window.removeEventListener('ews:open-notebooks', open);
+  }, []);
+
   function openBook(b) {
     setSidebarOpen(false);
     navigate(`/dashboard/book/${b._id}`);

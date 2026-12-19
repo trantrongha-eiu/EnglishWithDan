@@ -190,6 +190,7 @@ body:has(> #root > .shop-shell) .duel-modal { line-height: normal; }
     left: 0;
     bottom: 0;
     height: 100vh;
+    height: 100dvh; /* iPhone Safari: 100vh runs under the toolbar */
     width: min(300px, 85vw);
     z-index: 1001;
     box-shadow: var(--shadow-lg);
@@ -200,7 +201,9 @@ body:has(> #root > .shop-shell) .duel-modal { line-height: normal; }
     gap: 8px;
     position: fixed;
     left: 16px;
-    bottom: 20px;
+    /* Above the phone tab bar (css/mobile.css #ewsTabbar, z 990): at a bare
+       20px the bar covered it and the notebooks could not be opened. */
+    bottom: calc(20px + var(--ews-tabbar-h, 0px));
     z-index: 900;
     padding: 10px 16px;
     border: none;

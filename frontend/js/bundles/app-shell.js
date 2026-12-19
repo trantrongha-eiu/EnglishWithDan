@@ -1972,7 +1972,13 @@
     if (b) openTabSheet(+b.getAttribute('data-tab'), b);
   });
   tabSheet.addEventListener('click', function (e) {
-    if (e.target.closest('.ews-ts-backdrop, .ews-ts-close, .ews-ts-item')) closeTabSheet();
+    var it = e.target.closest('.ews-ts-item');
+    // "Sổ từ vựng" while already on it: on phones the notebook list is a
+    // drawer, so the tap opens it (pages/Dashboard.jsx) instead of doing nothing.
+    if (it && it.getAttribute('href') === '/app/dashboard' && /^\/app\/dashboard(\/|$)/.test(location.pathname)) {
+      setTimeout(function () { window.dispatchEvent(new CustomEvent('ews:open-notebooks')); }, 0);
+    }
+    if (it || e.target.closest('.ews-ts-backdrop, .ews-ts-close')) closeTabSheet();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && _tabOpen >= 0) closeTabSheet(); });
   // Drag the sheet's head down to dismiss it, like a native bottom sheet.

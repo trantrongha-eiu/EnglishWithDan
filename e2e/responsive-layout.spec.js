@@ -257,6 +257,28 @@ test.describe('bottom tab bar', () => {
     await page.evaluate(() => window.showTopNav());
     await expect(bar).toBeVisible();
   });
+  // iPhone report 2026-12-19: the bar sat over the "Sổ từ" button, so the
+  // notebooks could not be opened; "Sổ từ vựng" in the sheet now opens them too.
+  test('phone: notebooks open above the bar and from the "Sổ từ vựng" tile', async ({ page }) => {
+    await wire(page, true);
+    await page.goto(BASE + '/app/dashboard');
+    await page.evaluate(() => { const lp = document.getElementById('lp-overlay'); if (lp) lp.classList.remove('open'); });
+    const btn = page.locator('.dash-mobile-books-btn');
+    await expect(btn).toBeVisible();
+    const b = await btn.boundingBox();
+    const barTop = (await page.locator('#ewsTabbar').boundingBox()).y;
+    expect(b.y + b.height).toBeLessThanOrEqual(barTop);
+    const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.dash-mobile-books-btn'), [b.x + b.width / 2, b.y + b.height / 2]);
+    expect(hit, '"Sổ từ" is the element under a tap').toBe(true);
+    await btn.click();
+    const drawer = page.locator('#vocabSidebar.mobile-open');
+    await expect(drawer).toBeVisible();
+    await page.locator('.mobile-nav-overlay').click({ position: { x: 360, y: 300 } });
+    await expect(drawer).toHaveCount(0);
+    await page.locator('#ewsTabbar .ews-tab').nth(0).click();
+    await page.locator('#ewsTabSheet .ews-ts-item', { hasText: 'Sổ từ vựng' }).click();
+    await expect(drawer).toBeVisible();
+  });
   test('desktop: no tab bar', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();
