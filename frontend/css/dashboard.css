@@ -899,7 +899,23 @@ table.lesson-history-table{width:100%;border-collapse:collapse}
 .classify-float-btns{display:flex;gap:8px;flex-wrap:wrap}
 [data-theme="dark"] .classify-float{box-shadow:0 12px 32px rgba(0,0,0,.5)}
 [data-theme="dark"] .classify-float-close:hover{background:rgba(255,255,255,.08)}
-@media(max-width:768px){.classify-float{right:16px;left:16px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+/* Phones: a compact card (it covered half the word list) — title, counts,
+   one note and the buttons; the two explanation lines stay on desktop. Sits
+   just above the "Sổ từ" button; with the tab bar, mobile.css lifts it by
+   --ews-tabbar-h, which already holds the safe area. */
+@media(max-width:768px){
+  .classify-float{right:12px;left:12px;width:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:10px 12px;font-size:12.5px;line-height:1.4;border-radius:12px;border-left-width:3px}
+  html.ews-has-tabbar .classify-float{bottom:72px}
+  .classify-float-close{top:4px;right:4px;width:32px;height:32px;padding:0}
+  .classify-float-title{font-size:14px;margin:0 30px 6px 0}
+  .classify-float-emoji{font-size:15px}
+  .classify-float-text,.classify-float-hint{display:none}
+  .classify-float-counts{gap:4px;margin-bottom:6px}
+  .classify-float-counts .status-select-hint{padding:1px 8px;font-size:11.5px}
+  .classify-float-note{margin:0 0 8px;font-size:12.5px}
+  .classify-float-btns{gap:6px}
+  .classify-float-btns .btn{padding:6px 12px;font-size:13px;min-height:34px}
+}
 @media(prefers-reduced-motion:reduce){.classify-float{transition:none}}
 /* "Phân loại ngay" → the status boxes pulse for a few seconds */
 .status-select.status-pulse{animation:statusPulse 1s ease-in-out 3}
