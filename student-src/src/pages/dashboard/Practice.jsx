@@ -5,6 +5,7 @@ import { useToast } from '../../contexts/ToastContext';
 import WbwDrill from '../../components/WbwDrill';
 import SlowSpeechButton from '../../components/SlowSpeechButton';
 import { ConfirmDialog } from '../../components/Modal';
+import { useDialogMark } from '../../utils/dialogs';
 import UnitStudy from './UnitStudy';
 import { letterHint, buildLetterHint } from '../../utils/lessonQuiz';
 import { clozeFor } from '../../utils/cloze';
@@ -531,12 +532,13 @@ const goalReachedShown = new Set();
 // The homework is done: say so plainly and offer to stop. `p` = this tab's
 // count (null when the server ticked it, e.g. from a cross-book review).
 function GoalReachedModal({ g, p, label, onContinue, onStop }) {
+  useDialogMark(); // 💡/💬 step aside on phones (they sat on the buttons)
   const what = g?.list
     ? <>bộ từ <b>📚 {g.title || 'của lớp'}</b> ({g.target} từ)</>
     : g ? <>chỉ tiêu học <b>{g.target} từ</b> trong {g.requiredSlot ? slotName(g.requiredSlot) : 'sổ từ vựng'}</>
       : <b>{label}</b>;
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" data-ews-dialog="">
       <div className="modal-box modal-sm vgoal-reached" role="dialog" aria-modal="true" aria-labelledby="vgoal-reached-title" style={{ overflow: 'hidden', padding: 0 }}>
         <div className="quit-mascot-wrap">
           <div className="quit-mascot">🎉</div>
@@ -605,6 +607,7 @@ function syncParaphrase(s, unitId) {
 }
 
 function QuitModal({ s, streak, onStay, onLeave }) {
+  useDialogMark(); // 💡/💬 step aside on phones (💡 sat on "Thoát")
   const face = useRef(null);
   const sad = s.wrongSet.size > 0;
   useEffect(() => {
@@ -619,7 +622,7 @@ function QuitModal({ s, streak, onStay, onLeave }) {
   if (wrong > 0) parts.push(`${wrong} từ đang ôn lại`);
   if (streak > 0) parts.push(`Chuỗi ${streak} 🔥 đang chờ bạn!`);
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" data-ews-dialog="">
       <div className="modal-box modal-sm" role="dialog" aria-modal="true" style={{ overflow: 'hidden', padding: 0 }}>
         <div className="quit-mascot-wrap">
           <div className="quit-mascot" ref={face}>{wrong > 0 ? '🥺' : '🐼'}</div>

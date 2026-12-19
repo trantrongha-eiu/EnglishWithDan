@@ -798,7 +798,11 @@ table.lesson-history-table{width:100%;border-collapse:collapse}
   padding:16px 24px;background:var(--surface);border-bottom:1px solid var(--border);
   display:flex;align-items:center;gap:12px;flex-wrap:wrap;
 }
-.book-top-title{display:flex;align-items:center;gap:8px;flex:1}
+/* basis 240px + min-width:0 + a shrinking input: an <input> is ~20ch wide by default, and on
+   a 390px phone it pushed pen / ⋯ / ? past the screen edge (? half cut off);
+   the basis keeps the stats row (a sibling) wrapping below on phones */
+.book-top-title{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0}
+.book-top-title .book-editable-name{flex:1 1 auto;min-width:0;width:100%;text-overflow:ellipsis}
 .book-top-emoji{font-size:22px}
 .book-editable-name{
   font-size:17px;font-weight:700;border:none;outline:none;background:none;
@@ -1259,7 +1263,21 @@ table.words-table{width:100%;border-collapse:collapse;margin-top:14px}
 .vp-stop-btn:hover{background:#dc2626;border-color:#dc2626;box-shadow:0 4px 12px rgba(220,38,38,.35)}
 .vp-stop-btn:active{transform:scale(.97)}
 .vp-stop-btn:focus-visible{outline:2px solid #fca5a5;outline-offset:2px}
-@media (max-width:480px){.vp-progress{gap:10px}.vp-stop-btn{padding:7px 12px;font-size:12px}}
+@media (max-width:480px){
+  .vp-progress{gap:10px}.vp-stop-btn{padding:7px 12px;font-size:12px}
+  /* Phones (debug 2026-12-19): the 4th answer / the typing box fell below
+     the screen. The active mode tab already names the mode — drop the big
+     title, keep the one-line how-to, tighten the bars above the question. */
+  .practice-header{margin-bottom:10px}
+  .practice-header h3{display:none}
+  .practice-header p{font-size:12.5px;line-height:1.4}
+  .practice-progress{margin-bottom:12px}
+  .smart-session-bar{margin-bottom:10px;padding:8px 12px;font-size:12px;line-height:1.45}
+  .unit-header-bar{padding:10px 12px;gap:8px}
+  /* the site-wide "đặt mục tiêu" nudge (learning-popups.js) stays on every
+     other screen; mid-practice on a phone it only pushed the answers down */
+  html:has(#view-unit) #lp-goal-banner{display:none}
+}
 .quiz-elapsed-time{font-size:12px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:5px}
 .quiz-elapsed-time i{color:var(--brand)}
 
@@ -1296,6 +1314,11 @@ table.words-table{width:100%;border-collapse:collapse;margin-top:14px}
   padding:28px;text-align:center;box-shadow:var(--shadow);
 }
 .fc-back{transform:rotateY(180deg)}
+/* WebKit (Safari / iPhone) can ignore backface-visibility and paint the back face
+   (the answer, mirrored) over the front: hide the face turned away, switching at
+   half the flip (.42s, below) when the card is edge-on */
+.fc-face{-webkit-backface-visibility:hidden;transition:visibility 0s linear .21s}
+.flashcard:not(.flipped) .fc-back,.flashcard.flipped .fc-front{visibility:hidden}
 .fc-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
 .fc-main{font-size:22px;font-weight:800;color:var(--text);margin-bottom:8px}
 .fc-sub{font-size:14px;color:var(--text2)}

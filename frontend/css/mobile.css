@@ -1609,4 +1609,12 @@ body:not(.has-global-nav) { padding-top: var(--expiry-banner-height, 0px); }
   /* Exam screens (Reading / Listening): Thoát, the tool row, notes, share */
   .exam-exit-btn, .pc-share-btn { min-width: 40px; min-height: 40px; }
   .tool-btn, .qnote-toggle, .cd-submit-top { min-height: 36px; }
+  /* Sổ từ vựng (phone debug 2026-12-19: 13–25px measured) — the notebook
+     header pen / ⋯ / ?, "+ sổ mới", tip ×, 🔊, the row ✏️ 🗑, ticks, status */
+  .btn-rename, .btn-add-book, .book-add-tip-close, .btn-help-guide, .btn-book-options,
+  .btn-audio, .para-copy-btn { min-width: 36px; min-height: 36px; }
+  .word-actions .btn-sm { min-width: 36px; }
+  .cb-wrap input[type=checkbox] { width: 20px; height: 20px; }
+  .words-table .status-select { min-height: 32px; }
+  .todays-lesson-switch-btn { padding-top: 8px; padding-bottom: 8px; }
 }

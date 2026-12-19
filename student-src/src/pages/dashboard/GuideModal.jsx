@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useDialogMark } from '../../utils/dialogs';
 
 // "Hướng dẫn sử dụng Sổ từ vựng" — same content + .guide-* classes as
 // dashboard.html #modal-guide.
@@ -20,6 +21,7 @@ const STATUS = [
 
 
 export default function GuideModal({ onClose }) {
+  useDialogMark(); // 💡/💬 step aside on phones, like every other dialog
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
@@ -27,7 +29,7 @@ export default function GuideModal({ onClose }) {
   }, [onClose]);
 
   return (
-    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="modal-overlay" data-ews-dialog="" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal-box modal-guide" role="dialog" aria-modal="true">
         <div className="modal-header">
           <h3><i className="fas fa-book-open" /> Hướng dẫn sử dụng Sổ từ vựng</h3>

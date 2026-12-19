@@ -66,7 +66,7 @@
 .vd-level-wait{margin:0;font-size:11px}
 
 /* other books + history */
-.vd-books{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:10px}
+.vd-books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:10px;margin-top:10px}
 .vd-book{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface)}
 .vd-book-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .vd-book.is-focus{border-color:var(--brand,#e53935);box-shadow:0 0 0 3px rgba(229,57,53,.1)}
