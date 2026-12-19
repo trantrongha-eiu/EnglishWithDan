@@ -147,6 +147,7 @@ function MyPet({ data, pets, opening, onGift, onFeed }) {
     );
   }
   const treats = data.items.find((i) => i.key === 'petTreat')?.owned || 0;
+  const ginseng = data.items.find((i) => i.key === 'petGinseng')?.owned || 0;
   return (
     <div className="shop-mypet" id="shop-mypet">
       <span className="shop-mypet-art" aria-hidden="true"><span className="ews-pet is-walking shop-pet-preview"><PetArt pets={pets} id={p.id} look={{ acc: p.acc, lv: p.lv?.level }} /></span></span>
@@ -161,8 +162,9 @@ function MyPet({ data, pets, opening, onGift, onFeed }) {
               {p.giftBonus ? ` (+${p.giftBonus} nhờ cấp)` : ''} · {Math.round((p.drop || 0) * 100)}% rơi vật phẩm.
             </small>
             {treats > 0
-              ? <button type="button" className="btn btn-ghost btn-sm" data-feed onClick={onFeed}>🍪 Cho ăn (còn {treats})</button>
+              ? <button type="button" className="btn btn-ghost btn-sm" data-feed onClick={() => onFeed('petTreat')}>🍪 Cho ăn (còn {treats})</button>
               : <a className="btn btn-ghost btn-sm" href="#shop-items">🍪 Mua Bánh Thưởng</a>}
+            {ginseng > 0 && <button type="button" className="btn btn-ghost btn-sm" data-feed-ginseng onClick={() => onFeed('petGinseng')}>🌿 Nhân sâm (còn {ginseng})</button>}
           </div>
         </div>
         <div className="shop-mypet-status">
@@ -344,6 +346,8 @@ export default function Shop() {
   // The walking pet's "Thả bánh" button follows the 🍪 count here
   const treatsOwned = data?.items?.find((i) => i.key === 'petTreat')?.owned;
   useEffect(() => { if (treatsOwned != null) window.Pets?.setTreats?.(treatsOwned); }, [treatsOwned]);
+  const ginsengOwned = data?.items?.find((i) => i.key === 'petGinseng')?.owned;
+  useEffect(() => { if (ginsengOwned != null) window.Pets?.setGinseng?.(ginsengOwned); }, [ginsengOwned]);
 
   function after(d, okMsg) {
     busy.current = false;
@@ -417,13 +421,15 @@ export default function Shop() {
     });
   }
 
-  function feed() {
+  function feed(key = 'petTreat') {
     if (busy.current) return;
     busy.current = true;
-    shopApi('POST', '/shop/use', { key: 'petTreat' }).then((d) => {
+    const ginseng = key === 'petGinseng';
+    shopApi('POST', '/shop/use', { key }).then((d) => {
       if (d?.success) window.Pets?.setLook?.({ acc: data?.pet?.acc, lv: d.lv?.level });
       after(d, d?.success
-        ? (d.leveledUp ? `🎉 ${d.petName} ăn bánh xong lên cấp ${d.lv.level} luôn!` : `🍪 ${d.petName} ăn ngon lành — +${d.xpGain} XP!`)
+        ? (d.leveledUp ? `🎉 ${d.petName} ăn ${ginseng ? 'nhân sâm' : 'bánh'} xong lên cấp ${d.lv.level} luôn!`
+          : ginseng ? `🌿 ${d.petName} ăn nhân sâm trăm năm — +${d.xpGain} XP!` : `🍪 ${d.petName} ăn ngon lành — +${d.xpGain} XP!`)
         : '');
     });
   }

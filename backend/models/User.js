@@ -202,6 +202,7 @@ const UserSchema = new mongoose.Schema({
     crown:      { type: Number, default: 0 },
     lens:       { type: Number, default: 0 },
     petTreat:   { type: Number, default: 0 },
+    petGinseng: { type: Number, default: 0 },
     bTime:      { type: Number, default: 0 },
     bFifty:     { type: Number, default: 0 },
     bLife:      { type: Number, default: 0 },

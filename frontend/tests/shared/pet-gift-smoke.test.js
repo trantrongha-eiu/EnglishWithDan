@@ -92,6 +92,24 @@ test('up to 3 pets walk: the leader carries the 🎁, a companion gets its own �
   expect(document.getElementById('ews-pet-layer')).toBeNull();
 });
 
+test('🌿 Nhân Sâm gets its own "Cho ăn" button and is sent as petGinseng', async () => {
+  mockFetch({
+    'GET /shop/pet': { success: true, activePet: 'meo', gift: 'none', lv: 1, treats: 0, ginseng: 2 },
+    'POST /shop/use': { success: true, key: 'petGinseng', owned: 1, petId: 'meo', xpGain: 20, lv: { level: 2, xp: 20, from: 15, next: 35 } },
+  });
+  load('js/shared/pets.js');
+  await flush(); await flush();
+  document.querySelector('.ews-pet').click();
+  const btns = [...document.querySelectorAll('.ews-pet-bubble .ews-pet-feed')];
+  expect(btns.map(b => b.dataset.food)).toEqual(['petGinseng']); // no 🍪 owned → no cookie button
+  expect(btns[0].textContent).toContain('còn 2');
+  btns[0].click();
+  await flush(); await flush();
+  const use = global.fetch.mock.calls.find(([u, o]) => /\/shop\/use$/.test(u) && o.method === 'POST');
+  expect(JSON.parse(use[1].body)).toEqual({ key: 'petGinseng', petId: 'meo' });
+  expect(document.querySelector('.ews-pet-cookie, .ews-pet-pop')).not.toBeNull();
+});
+
 test('pets stay on practice screens and hide only in exam mode', async () => {
   mockFetch({ 'GET /shop/pet': { success: true, activePet: 'meo', gift: 'none', walk: [{ id: 'shiba', lv: 1 }] } });
   jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });

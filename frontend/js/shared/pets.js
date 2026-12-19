@@ -1135,7 +1135,7 @@
   function ensureCss() {
     if (document.getElementById('ews-pets-css')) return;
     var l = document.createElement('link');
-    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=ee78b413b3';
+    l.id = 'ews-pets-css'; l.rel = 'stylesheet'; l.href = '/css/pets.css?v=15facbb4b6';
     document.head.appendChild(l);
   }
   try { ensureCss(); } catch {}
@@ -1157,6 +1157,9 @@
   // 🍪 Bánh Thưởng the student owns (GET /api/shop/pet: treats) — a click
   // on the walker offers "Thả bánh" when there is at least one.
   var treats = 0, treatsAt = 0;
+  // 🌿 Nhân Sâm Trăm Năm owned (GET /api/shop/pet: ginseng) — its own
+  // "Cho ăn" button, 2× the XP of a 🍪.
+  var ginseng = 0;
   // The other pets walking with the leader, each with its own 🎀:
   // [{ id, lv, acc }] (GET /shop/pet walk).
   var companions = [];
@@ -1305,7 +1308,7 @@
     });
     this.bubble.addEventListener('click', function (e) {
       if (e.target.closest('.ews-pet-rest')) self.rest();
-      else if (e.target.closest('.ews-pet-feed')) self.feed();
+      else if (e.target.closest('.ews-pet-feed')) self.feed(e.target.closest('.ews-pet-feed').getAttribute('data-food') || 'petTreat');
     });
     if (REDUCED) this.setState('sit');
     walkers.push(this);
@@ -1516,10 +1519,10 @@
     // recheck, then fix the button if the bubble is still up.
     if (Date.now() - treatsAt > 30000) {
       fetchPet(function () {
-        var b = self.bubble.querySelector('.ews-pet-feed');
         if (self.bubble.hidden || self.eating) return;
-        if (b) b.outerHTML = feedBtn() || '';
-        else if (treats > 0) self.bubble.querySelector('span').insertAdjacentHTML('afterend', feedBtn());
+        Array.prototype.forEach.call(self.bubble.querySelectorAll('.ews-pet-feed'), function (b) { b.remove(); });
+        var sp = self.bubble.querySelector('span');
+        if (sp) sp.insertAdjacentHTML('afterend', feedBtn());
       });
     }
     var heart = document.createElement('span');
@@ -1532,7 +1535,7 @@
     this.until = performance.now() + 4000;
     if (tailsOf(this.id) && Math.random() < 0.45) this.bomb();
     clearTimeout(this.bubbleT);
-    this.bubbleT = setTimeout(function () { self.bubble.hidden = true; }, treats > 0 ? 6000 : 4200);
+    this.bubbleT = setTimeout(function () { self.bubble.hidden = true; }, treats + ginseng > 0 ? 6000 : 4200);
   };
 
   /* ── 🍪 Thả bánh: a Bánh Thưởng drops from above onto the pet's mouth
@@ -1540,8 +1543,22 @@
      crumbs flying, then shows the XP it got — and a level-up flash with
      the new look when the cake took it over a level. The cookie hovers at
      the mouth until POST /api/shop/use answers; a refusal poofs it. */
+  // The foods a walker can be given: what falls, the button, the crumbs.
+  var FOODS = {
+    petTreat: { emoji: '🍪', label: 'Thả bánh cho bé ăn', crumbs: ['#b45309', '#d97706', '#78350f', '#fbbf24'] },
+    petGinseng: { emoji: '🌿', label: 'Cho bé ăn nhân sâm', crumbs: ['#a16207', '#eab308', '#16a34a', '#fde68a'] },
+  };
+  function foodCount(key) { return key === 'petGinseng' ? ginseng : treats; }
+  function setFoodCount(key, n) {
+    n = Math.max(0, +n || 0);
+    if (key === 'petGinseng') ginseng = n; else treats = n;
+  }
   function feedBtn() {
-    return treats > 0 ? '<button type="button" class="ews-pet-feed">🍪 Thả bánh cho bé ăn <small>(còn ' + treats + ')</small></button>' : '';
+    return ['petTreat', 'petGinseng'].map(function (k) {
+      var n = foodCount(k), f = FOODS[k];
+      return n > 0 ? '<button type="button" class="ews-pet-feed' + (k === 'petGinseng' ? ' is-ginseng' : '') + '" data-food="' + k + '">'
+        + f.emoji + ' ' + f.label + ' <small>(còn ' + n + ')</small></button>' : '';
+    }).join('');
   }
   function xpBar(lv) {
     if (!lv || !lv.level) return '';
@@ -1550,9 +1567,11 @@
     return '<span class="ews-pet-xp"><i style="width:' + pct + '%"></i></span><small class="ews-pet-gift-note">Lv ' + lv.level + ' · '
       + lv.xp + '/' + lv.next + ' XP — còn ' + (lv.next - lv.xp) + ' XP lên cấp ' + (lv.level + 1) + '</small>';
   }
-  Walker.prototype.feed = function () {
+  Walker.prototype.feed = function (food) {
     var self = this;
     if (this.eating || this.bombing || this.opening) return;
+    var key = FOODS[food] ? food : 'petTreat';
+    this.food = key;
     this.eating = true;
     this.bubble.hidden = true;
     clearTimeout(this.bubbleT);
@@ -1568,7 +1587,7 @@
     fx.style.setProperty('--m', Math.round(Math.max(10, size * 0.2)) + 'px');
     fx.style.setProperty('--k', Math.round(Math.max(15, size * 0.3)) + 'px');
     fx.style.setProperty('--fall', Math.round(size * 1.2) + 'px');
-    fx.innerHTML = '<span class="ews-pet-mouth"></span><span class="ews-pet-cookie">🍪</span>';
+    fx.innerHTML = '<span class="ews-pet-mouth"></span><span class="ews-pet-cookie">' + FOODS[key].emoji + '</span>';
     this.flip.appendChild(fx);
     this.fx = fx;
     void fx.offsetWidth; // commit the start (above the head) so the fall animates
@@ -1580,7 +1599,7 @@
     fetch(API + '/shop/use', {
       method: 'POST',
       headers: Object.assign({ 'Content-Type': 'application/json' }, window.AuthService.authHeader()),
-      body: JSON.stringify({ key: 'petTreat', petId: this.id }),
+      body: JSON.stringify({ key: key, petId: this.id }),
     })
       .then(function (r) { return r.json().catch(function () { return null; }); })
       .catch(function () { return null; })
@@ -1602,7 +1621,7 @@
       var a = (-40 + Math.random() * 130) * Math.PI / 180, dist = 8 + Math.random() * 14;
       c.style.setProperty('--x', Math.round(Math.cos(a) * dist) + 'px');
       c.style.setProperty('--y', Math.round(Math.sin(a) * dist + 6) + 'px');
-      c.style.setProperty('--c', ['#b45309', '#d97706', '#78350f', '#fbbf24'][i % 4]);
+      c.style.setProperty('--c', (FOODS[this.food] || FOODS.petTreat).crumbs[i % 4]);
       fx.appendChild(c);
       (function (el) { setTimeout(function () { el.remove(); }, 700); })(c);
     }
@@ -1622,7 +1641,7 @@
       self.el.classList.remove('is-eating', 'is-chewing');
       self.eating = false;
       self.until = performance.now() + 3000;
-      treats = Math.max(0, +d.owned || 0);
+      setFoodCount(d.key || self.food, d.owned);
       treatsAt = Date.now();
       var lv = d.lv || null, before = self.look.lv;
       if (lv && lv.level && lv.level !== self.look.lv) self.relook(lv.level);
@@ -1640,7 +1659,9 @@
         html = '<span>🎉 <b>' + esc(NAMES[self.id]) + ' lên cấp ' + lv.level + '!</b></span>'
           + (tier ? '<span class="ews-pet-evo">✨ ' + esc(tier.name) + ': bé ' + esc(tier.note) + '!</span>' : '');
       } else {
-        html = '<span>😋 Ngon quá! Cảm ơn cậu nha — <b>+' + (d.xpGain || 0) + ' XP</b></span>';
+        html = (d.key || self.food) === 'petGinseng'
+          ? '<span>💪 Nhân sâm trăm năm! Bé khỏe hẳn ra — <b>+' + (d.xpGain || 0) + ' XP</b></span>'
+          : '<span>😋 Ngon quá! Cảm ơn cậu nha — <b>+' + (d.xpGain || 0) + ' XP</b></span>';
       }
       // After the "+XP" / "LEVEL UP!" have floated up clear of where the bubble goes.
       clearTimeout(self.bubbleT);
@@ -1663,7 +1684,7 @@
     this.eating = false;
     this.until = performance.now() + 2500;
     var code = d && d.code;
-    if (code === 'none_left') { treats = 0; treatsAt = Date.now(); saveCache(); }
+    if (code === 'none_left') { setFoodCount(this.food, 0); treatsAt = Date.now(); saveCache(); }
     this.say('<span>' + esc((d && d.message) || 'Chưa cho bé ăn được, thử lại sau nhé!') + '</span>');
   };
   // A word floating up from the pet (+10 XP, LEVEL UP!).
@@ -1971,7 +1992,7 @@
     });
   }
   var cachedId = '';
-  function saveCache() { lsSet(CACHE_KEY, { id: cachedId, u: uid(), t: Date.now(), gift: giftState, day: todayStr(), acc: look.acc, lv: look.lv, treats: treats, walk: companions }); }
+  function saveCache() { lsSet(CACHE_KEY, { id: cachedId, u: uid(), t: Date.now(), gift: giftState, day: todayStr(), acc: look.acc, lv: look.lv, treats: treats, ginseng: ginseng, walk: companions }); }
 
   // Fresh enough to skip GET /api/shop/pet? The gift status is per day, and
   // a "not studied yet" pet rechecks after STUDY_CACHE_MS.
@@ -1994,6 +2015,7 @@
         if (walker && walker.id === cachedId) walker.look = look;
         companions = (Array.isArray(d.walk) ? d.walk : []).filter(function (c) { return c && c.id && ART[c.id] && c.id !== cachedId; }).slice(0, 2);
         treats = Math.max(0, +d.treats || 0);
+        ginseng = Math.max(0, +d.ginseng || 0);
         treatsAt = Date.now();
         saveCache();
         if (lvChanged && !walker.eating) walker.relook(look.lv, look.acc);
@@ -2020,6 +2042,7 @@
       if (cacheFresh(cached)) {
         cachedId = cached.id; giftState = cached.gift; look = { acc: cached.acc || '', lv: +cached.lv || 1 };
         treats = Math.max(0, +cached.treats || 0);
+        ginseng = Math.max(0, +cached.ginseng || 0);
         companions = Array.isArray(cached.walk) ? cached.walk : [];
         show(cached.id);
         return;
@@ -2072,6 +2095,14 @@
       n = Math.max(0, +n || 0);
       if (n === treats) return;
       treats = n;
+      treatsAt = Date.now();
+      saveCache();
+    },
+    // Same for 🌿 Nhân Sâm Trăm Năm.
+    setGinseng: function (n) {
+      n = Math.max(0, +n || 0);
+      if (n === ginseng) return;
+      ginseng = n;
       treatsAt = Date.now();
       saveCache();
     },

@@ -15,6 +15,7 @@ const USE_MSG = {
   crown: 'Đội vương miện, tên bạn phát sáng trên BXH trong 7 ngày.',
   towel: 'Lau sạch bánh kem trên ảnh đại diện của bạn ngay bây giờ.',
   petTreat: 'Cho linh thú đang đi dạo ăn 1 chiếc bánh: +10 XP để bé lên cấp.',
+  petGinseng: 'Cho linh thú đang đi dạo ăn 1 củ nhân sâm trăm năm: +20 XP (gấp đôi bánh).',
 };
 const html = (__html) => ({ __html });
 const initialOf = (name) => ((name || '?').trim()[0] || '?').toUpperCase();
@@ -276,6 +277,8 @@ export default function InventoryTab({ active, canPlay }) {
   // The walking pet's "Thả bánh" button follows the 🍪 count here
   const treatsOwned = data?.items?.find((i) => i.key === 'petTreat')?.owned;
   useEffect(() => { if (treatsOwned != null) window.Pets?.setTreats?.(treatsOwned); }, [treatsOwned]);
+  const ginsengOwned = data?.items?.find((i) => i.key === 'petGinseng')?.owned;
+  useEffect(() => { if (ginsengOwned != null) window.Pets?.setGinseng?.(ginsengOwned); }, [ginsengOwned]);
 
   function after(d, okMsg) {
     busy.current = false;
@@ -295,10 +298,10 @@ export default function InventoryTab({ active, canPlay }) {
     siteConfirm(`Dùng ${i.name}?`, USE_MSG[i.key] || '', i.key === 'hopeHammer' ? 'Đập búa! 🔨' : 'Dùng', () => {
       run('POST', '/shop/use', { key: i.key }, (d) => {
         // 🍪 Bánh Thưởng: the walker redraws at its new level
-        if (i.key === 'petTreat' && d?.success) window.Pets?.setLook?.({ acc: data.equipped?.petAcc, lv: d.lv?.level });
+        if ((i.key === 'petTreat' || i.key === 'petGinseng') && d?.success) window.Pets?.setLook?.({ acc: data.equipped?.petAcc, lv: d.lv?.level });
         after(d, i.key === 'hopeHammer' ? '🔨 Búa đã đập — hôm nay lửa ×2, học ngay thôi!'
           : i.key === 'towel' ? '🧽 Lau sạch bong! Ảnh đại diện đã hết kem ✨'
-            : i.key === 'petTreat' ? (d?.leveledUp ? `🎉 ${d.petName} lên cấp ${d.lv?.level}!` : `🍪 ${d?.petName} +${d?.xpGain} XP!`)
+            : (i.key === 'petTreat' || i.key === 'petGinseng') ? (d?.leveledUp ? `🎉 ${d.petName} lên cấp ${d.lv?.level}!` : `${i.emoji} ${d?.petName} +${d?.xpGain} XP!`)
               : `${i.emoji} Đã dùng ${i.name}!`);
       });
     });

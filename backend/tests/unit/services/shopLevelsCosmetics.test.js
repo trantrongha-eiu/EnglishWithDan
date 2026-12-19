@@ -97,6 +97,16 @@ describe('🍪 Bánh Thưởng', () => {
     expect((await shopService.useItem(u._id, 'petTreat')).status).toBe('no_pet');
     expect((await User.findById(u._id).lean()).shopItems.petTreat).toBe(1);
   });
+
+  test('🌿 Nhân Sâm Trăm Năm gives twice a Bánh Thưởng\'s XP', async () => {
+    const u = await createStudent({ extra: { pets: ['shiba'], activePet: 'shiba', shopItems: { petGinseng: 1, petTreat: 3 } } });
+    const r = await shopService.useItem(u._id, 'petGinseng');
+    expect(r).toMatchObject({ status: 'ok', key: 'petGinseng', owned: 0, xpGain: TREAT_XP * 2 });
+    expect(await xpOf(u._id, 'shiba')).toBe(TREAT_XP * 2);
+    const after = (await User.findById(u._id).lean()).shopItems;
+    expect(after).toMatchObject({ petGinseng: 0, petTreat: 3 });
+    expect((await shopService.useItem(u._id, 'petGinseng')).status).toBe('none_left');
+  });
 });
 
 describe('🎨 Đồ trang trí', () => {

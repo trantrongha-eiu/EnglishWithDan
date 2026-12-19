@@ -59,6 +59,12 @@ const ITEMS = [
     description: 'Cho linh thú đang đi dạo ăn một chiếc bánh: +10 điểm kinh nghiệm (XP) để bé lên cấp nhanh hơn.',
     usage: 'manual',
   },
+  {
+    // A bigger treat: TREAT_XP_BY_KEY.petGinseng = twice a 🍪.
+    key: 'petGinseng', name: 'Nhân Sâm Trăm Năm', emoji: '🌿', price: 20,
+    description: 'Củ nhân sâm 100 năm cho linh thú đang đi dạo: +20 điểm kinh nghiệm (XP) — gấp đôi Bánh Thưởng.',
+    usage: 'manual',
+  },
   // 🎒 Vật phẩm đấu trường — used inside an Đấu trường từ vựng room
   // (services/vocabBattleService.js useItem; rules: constants/vocabBattle.js).
   {
@@ -197,6 +203,8 @@ const PET_LEVEL_XP = [0, 15, 35, 60, 100, 150, 210, 280, 360, 450];
 const PET_MAX_LEVEL = PET_LEVEL_XP.length;
 const PET_LEVEL_DROP = 0.015;
 const TREAT_XP = 10;
+// What each pet food gives (shopService.useItem; pets.js "Thả bánh" / "Cho ăn nhân sâm").
+const TREAT_XP_BY_KEY = { petTreat: TREAT_XP, petGinseng: TREAT_XP * 2 };
 
 function petLevel(xp) {
   const x = Math.max(0, Math.floor(Number(xp) || 0));
@@ -335,6 +343,6 @@ module.exports = {
   ITEMS, PETS, LEGEND_PETS, HOPE_MULTIPLIER, HOPE_QUOTA, HOPE_PENALTY,
   CAKE_HOURS, CLOAK_HOURS, CROWN_DAYS, MAX_BUY_QTY, FLAME_ROLES, isFlameRole,
   PET_POWERS, petPower, GIFT_DROPS,
-  PET_LEVEL_XP, PET_MAX_LEVEL, PET_LEVEL_DROP, TREAT_XP, petLevel, levelGiftBonus,
+  PET_LEVEL_XP, PET_MAX_LEVEL, PET_LEVEL_DROP, TREAT_XP, TREAT_XP_BY_KEY, petLevel, levelGiftBonus,
   COSMETICS, COSMETIC_SLOTS, MAX_EVENT_DISCOUNT, EVENT_TEMPLATES,
 };

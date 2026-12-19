@@ -62,6 +62,8 @@ describe('🎁 Quà linh thú', () => {
     const r = await shopService.useItem(u._id, 'petTreat');
     expect(r).toMatchObject({ status: 'ok', owned: 2, xpGain: 10 });
     expect((await shopService.getPetState(u._id)).treats).toBe(2);
+    await User.updateOne({ _id: u._id }, { $set: { 'shopItems.petGinseng': 2 } });
+    expect(await shopService.getPetState(u._id)).toMatchObject({ treats: 2, ginseng: 2 });
   });
 
   test('no pet out → no gift', async () => {

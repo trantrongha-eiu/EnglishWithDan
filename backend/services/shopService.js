@@ -16,7 +16,7 @@ const { DAILY_STREAK_BONUS_CAP, streakBonusEarnedToday } = require('./streakBonu
 const {
   ITEMS, PETS, LEGEND_PETS, HOPE_QUOTA, HOPE_PENALTY,
   CAKE_HOURS, CLOAK_HOURS, CROWN_DAYS, MAX_BUY_QTY, FLAME_ROLES, isFlameRole,
-  petPower, GIFT_DROPS, TREAT_XP, petLevel, levelGiftBonus,
+  petPower, GIFT_DROPS, TREAT_XP_BY_KEY, petLevel, levelGiftBonus,
   COSMETICS, COSMETIC_SLOTS,
 } = require('../constants/shop');
 const { creditPetXp, xpOf, levelOf } = require('../utils/petXp');
@@ -543,6 +543,8 @@ async function getPetState(userId) {
     acc: equippedOf(u).petAcc, lv: u.activePet ? levelOf(u, u.activePet) : 1,
     // 🍪 Bánh Thưởng owned: a click on the walker offers "Thả bánh".
     treats: (u.shopItems && u.shopItems.petTreat) || 0,
+    // 🌿 Nhân Sâm Trăm Năm owned: a second "Cho ăn" button (2× the XP).
+    ginseng: (u.shopItems && u.shopItems.petGinseng) || 0,
   };
 }
 
@@ -627,22 +629,22 @@ async function useItem(userId, key, opts = {}) {
     return { status: 'ok', owned: u.shopItems.hopeHammer, hope: { base: 0, quota, penalty: HOPE_PENALTY } };
   }
 
-  // 🍪 Bánh Thưởng: +TREAT_XP to a pet out walking — `opts.petId` (one of
-  // the walkers the student clicked), else the leader.
-  if (key === 'petTreat') {
+  // 🍪 Bánh Thưởng / 🌿 Nhân Sâm: +TREAT_XP_BY_KEY XP to a pet out walking —
+  // `opts.petId` (one of the walkers the student clicked), else the leader.
+  if (TREAT_XP_BY_KEY[key]) {
     const pre = await User.findById(userId).select('activePet walkPets pets').lean();
     const walking = pre ? walkersOf(pre) : [];
     const petId = opts.petId ? (walking.includes(opts.petId) ? opts.petId : '') : walking[0];
     if (!petId) return { status: 'no_pet' };
-    const u = await spendOne(userId, 'petTreat', { pets: petId, $or: [{ activePet: petId }, { walkPets: petId }] }, {});
+    const u = await spendOne(userId, key, { pets: petId, $or: [{ activePet: petId }, { walkPets: petId }] }, {});
     if (!u) return { status: 'none_left' };
-    const xp = await creditPetXp(User, userId, petId, TREAT_XP, { companion: true });
+    const xp = await creditPetXp(User, userId, petId, TREAT_XP_BY_KEY[key], { companion: true });
     if (!xp) {
-      await User.updateOne({ _id: userId }, { $inc: { 'shopItems.petTreat': 1 } });
+      await User.updateOne({ _id: userId }, { $inc: { [`shopItems.${key}`]: 1 } });
       return { status: 'no_pet' };
     }
     return {
-      status: 'ok', owned: u.shopItems.petTreat, petId, petName: PET_BY_ID[petId].name,
+      status: 'ok', key, owned: u.shopItems[key], petId, petName: PET_BY_ID[petId].name,
       xpGain: xp.gain, lv: petLevel(xp.xp), leveledUp: xp.leveledUp,
     };
   }
