@@ -2408,6 +2408,66 @@ test.describe('inside the React app', () => {
     await expect(page.locator('.mini-stats')).toBeInViewport({ ratio: 1 });
   });
 
+  // A real finger drag (touchStart/Move/End; CDP's synthesizeScrollGesture
+  // doesn't scroll at all in this harness) on each part of the sidebar,
+  // with the walking pets + mascot on, must scroll the page on a phone.
+  test('Hồ sơ: on a phone a finger swipe on the sidebar scrolls the page', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    await open(page, '/app/profile');
+    await expect(page.locator('#statReading')).toBeVisible();
+    await page.waitForTimeout(800);
+    const cdp = await ctx.newCDPSession(page);
+    const swipe = async (x, y) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let i = 1; i <= 10; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 25 }] });
+        await page.waitForTimeout(16);
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(500);
+    };
+    const moved = [];
+    for (const sel of ['.profile-card-cover', '.avatar-wrap img, .avatar-placeholder', '.profile-name', '.profile-target', '.plan-card', '.mini-stats']) {
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.waitForTimeout(150);
+      const box = await page.locator(sel).first().boundingBox();
+      const y = Math.round(Math.min(box.y + box.height / 2, 560));
+      await swipe(Math.round(box.x + box.width / 2), y);
+      moved.push([sel, await page.evaluate(() => scrollY)]);
+    }
+    console.log('swipe', JSON.stringify(moved));
+    for (const [sel, y] of moved) expect(y, sel).toBeGreaterThan(100);
+    await ctx.close();
+  });
+
+  // Phone turned sideways (wider than 768 px → the sidebar is sticky, but only
+  // ~390 px tall): swiping on the sidebar must bring its last card into view.
+  for (const vp of [{ width: 844, height: 390 }, { width: 932, height: 430 }, { width: 820, height: 1180 }]) {
+    test(`Hồ sơ: swiping on the sidebar reaches its bottom at ${vp.width}×${vp.height}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: vp, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await open(page, '/app/profile');
+      await expect(page.locator('#statReading')).toBeVisible();
+      await page.waitForTimeout(800);
+      const cdp = await ctx.newCDPSession(page);
+      for (let k = 0; k < 20; k++) {
+        const box = await page.locator('.profile-sidebar').boundingBox();
+        const y = Math.round(Math.max(80, Math.min(box.y + box.height - 40, vp.height - 120)));
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: Math.round(box.x + box.width / 2), y }] });
+        for (let i = 1; i <= 6; i++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(box.x + box.width / 2), y: Math.max(1, y - i * 30) }] });
+          await page.waitForTimeout(16);
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(400);
+        if (await page.locator('.mini-stats').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight)) break;
+      }
+      await expect(page.locator('.mini-stats')).toBeInViewport({ ratio: 1 });
+      await ctx.close();
+    });
+  }
+
   test('grammar: finishing a lesson scores it, saves it and offers a retry', async ({ page }) => {
     const { log } = await open(page, '/app/essential-grammar?lesson=present-simple');
     await grammarReady(page);
