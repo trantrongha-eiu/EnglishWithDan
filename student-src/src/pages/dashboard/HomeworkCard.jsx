@@ -51,6 +51,35 @@ function Tag({ tag }) {
   return <span className={`hw-res-tag ${tag.cls}`} title={tag.title}>{tag.label}</span>;
 }
 
+/* ── course lesson done but under the bar (resourceCompletionService
+   checkCompleted → shortfall): say which part is short, else the student
+   sees ✓ on the course page and no tick here with no clue why ── */
+const exShort = (t) => {
+  const m = /\(((?:G&V )?Ex\. [^)]+)\)/.exec(t || '');
+  return m ? m[1] : (t || '');
+};
+function CourseShortfall({ s }) {
+  if (!s) return null;
+  const lines = [];
+  if (s.quizPercent != null && s.quizPercent < s.need) {
+    const low = (s.lowExercises || []).map((e) => `${exShort(e.title)} (${e.percent}%)`).join(', ');
+    lines.push(`Bài tập trong buổi mới đạt trung bình ${s.quizPercent}% (cần ≥${s.need}%)${low ? ` — làm lại: ${low}` : ''}.`);
+  }
+  const rl = s.lowPractice || [];
+  if (rl.length) {
+    const kinds = new Set(rl.map((x) => x.kind));
+    const kind = kinds.size > 1 ? 'Reading/Listening' : (kinds.has('listening') ? 'Listening' : 'Reading');
+    const items = rl.map((x) => `${exShort(x.title)} (${x.done ? `${x.percent}%` : 'chưa làm'})`).join(', ');
+    lines.push(`${rl.length} bài ${kind} chưa đạt ≥${s.need}%: ${items}.`);
+  }
+  if (!lines.length) return null;
+  return (
+    <span className="hw-res-desc hw-res-desc--warn hw-res-shortfall">
+      ⚠ Chưa tính hoàn thành: {lines.join(' ')} Điểm lấy lần làm cao nhất.
+    </span>
+  );
+}
+
 /* ── vocab_goal progress line (services/vocabGoalService.js evaluateBooks) ── */
 function VocabGoalProgress({ r }) {
   const v = r.vocabGoal;
@@ -245,6 +274,7 @@ function ResourceRow({ a, r, onChanged }) {
         {r.label || r.resourceType}
         {parts && <span className="hw-res-parts" title={parts.title}>{parts.label}</span>}
         {exam && <span className={`hw-res-parts ${exam.cls}`} title={exam.title}>{exam.label}</span>}
+        {!r.completed && <CourseShortfall s={r.shortfall} />}
       </>
     );
     const href = resourceHref(r);

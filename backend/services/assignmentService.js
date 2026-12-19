@@ -439,7 +439,7 @@ async function getStudentAssignments(studentId, now = new Date(), { persist = fa
     const completedItemIds = new Set(manualCompleted);
     const sticky = stickyAutoItems(storedMap.get(String(a._id)));
     const resourcesShaped = a.resources.map((r) => {
-      let completed = false, completedAt = null, vocabGoal = null, mock = null;
+      let completed = false, completedAt = null, vocabGoal = null, mock = null, shortfall = null;
       const autoTracked = itemIsAutoTracked(r);
       if (isVocabItem(r)) {
         const v = vocabMap.get(vocabGoalKey(a._id, r._id));
@@ -457,6 +457,9 @@ async function getStudentAssignments(studentId, now = new Date(), { persist = fa
         } else if (rcs.hitPasses(hit, r.resourceType, a.createdAt)) {
           completed = true; completedAt = hit.completedAt;
           if (!readOnly) stickyWrites.push({ a, r, completedAt: hit.completedAt, attemptRef: hit.attemptId || '' });
+        } else if (hit && hit.shortfall) {
+          // course lesson done but under the bar — the card says why
+          shortfall = hit.shortfall;
         }
       } else {
         completed = manualCompleted.has(String(r._id));
@@ -474,6 +477,8 @@ async function getStudentAssignments(studentId, now = new Date(), { persist = fa
         wordCount: r.kind === 'vocab_list' ? (r.words || []).length : (r.wordCount || null), bookSlot: r.bookSlot || null, vocabGoal,
         // fixed class bundle — the test names stay teacher-side only
         fixedMock: rcs.isFixedMock(r), mock,
+        // { need, quizPercent?, lowExercises[], lowPractice[] } — see checkCompleted
+        shortfall,
         // class mock "Điểm yêu cầu" (overall band) — below it = chép phạt
         requiredBand: rcs.isFixedMock(r) && r.requiredBand ? r.requiredBand : null,
         // assigned passages/sections of a full test ([1, 3]) — null = whole test

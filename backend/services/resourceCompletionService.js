@@ -1419,7 +1419,7 @@ async function checkCompleted(studentId, internalItems, since = null) {
       // exercises has no % and passes once everything is handed in.
       const { OBJECTIVE_TYPES } = require('./wt1GradingService'); // lazy — pulls in the AI graders
       const [rows, objective] = await Promise.all([
-        A.model.find(filter).select('lessonCode completedAt objectiveScorePercent').lean().catch(() => []),
+        A.model.find(filter).select('lessonCode completedAt objectiveScorePercent exerciseBest').lean().catch(() => []),
         memo(memoKey('WT1Exercise.objective', codes),
           () => WT1Exercise.find({ lessonCode: { $in: codes }, published: true, type: { $in: [...OBJECTIVE_TYPES] } })
             .distinct('lessonCode')).catch(() => []),
@@ -1436,22 +1436,52 @@ async function checkCompleted(studentId, internalItems, since = null) {
         for (const l of lessons) rlRefs.set(l.code, coursePractice.practiceRefs(l.practiceLinks));
         rlBest = await coursePractice.bestScores(studentId, [...rlRefs.values()].flat());
       }
+      // A lesson whose every exercise is done but which misses the bar says
+      // WHY on the student's homework card (student 2026-12-19: "đúng hết
+      // rồi mà chưa tick" — the course page showed ✓, the 67% stayed hidden).
+      const failing = [];
       for (const r of rows) {
         const lid = codeToId.get(r.lessonCode);
         if (!lid) continue;
         const pct = Number(r.objectiveScorePercent) || 0;
         const scored = hasObjective.has(r.lessonCode);
-        const rl = (rlRefs.get(r.lessonCode) || []).map((x) => (rlBest.get(x.id) || { percent: 0 }).percent);
+        const rlRows = (rlRefs.get(r.lessonCode) || []).map((x) => ({ ref: x, percent: (rlBest.get(x.id) || { percent: 0 }).percent }));
+        const rl = rlRows.map((x) => x.percent);
         const rlOk = rl.every((p) => p >= PASS_PERCENT);
         const parts = [...(scored ? [pct] : []), ...rl];
+        const completed = examCodes.has(r.lessonCode) || ((!scored || pct >= PASS_PERCENT) && rlOk);
+        if (!completed) failing.push({ r, lid, pct, scored, rlRows });
         out.set(resourceKey(type, lid), {
-          completed: examCodes.has(r.lessonCode) || ((!scored || pct >= PASS_PERCENT) && rlOk), completedAt: r.completedAt,
+          completed, completedAt: r.completedAt,
           // the pre-2026-11-11 rule (every exercise done) — still the bar for
           // homework given before the score rule existed, see hitPasses
           legacyCompleted: true,
           ...(parts.length ? { scorePercent: Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) } : {}),
           ...(rl.length ? { practicePassed: rl.filter((p) => p >= PASS_PERCENT).length, practiceTotal: rl.length } : {}),
         });
+      }
+      if (failing.length) {
+        // titles of the quiz exercises still under the bar (best score)
+        const lowCodes = [];
+        for (const f of failing) {
+          if (!f.scored || f.pct >= PASS_PERCENT) continue;
+          for (const [c, s] of Object.entries(f.r.exerciseBest || {})) if ((Number(s) || 0) < PASS_PERCENT) lowCodes.push(c);
+        }
+        const exRows = lowCodes.length
+          ? await WT1Exercise.find({ code: { $in: lowCodes }, published: true, type: { $in: [...OBJECTIVE_TYPES] } })
+            .select('code lessonCode title order').sort({ order: 1, code: 1 }).lean().catch(() => [])
+          : [];
+        for (const f of failing) {
+          const best = f.r.exerciseBest || {};
+          out.get(resourceKey(type, f.lid)).shortfall = {
+            need: PASS_PERCENT,
+            ...(f.scored ? { quizPercent: f.pct } : {}),
+            lowExercises: exRows.filter((e) => e.lessonCode === f.r.lessonCode)
+              .map((e) => ({ title: e.title || e.code, percent: Math.round(Number(best[e.code]) || 0) })),
+            lowPractice: f.rlRows.filter((x) => x.percent < PASS_PERCENT)
+              .map((x) => ({ kind: x.ref.kind, title: x.ref.title, percent: x.percent, done: rlBest.has(x.ref.id) })),
+          };
+        }
       }
       return;
     }

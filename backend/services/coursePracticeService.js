@@ -19,12 +19,17 @@ function practiceRefs(links) {
   for (const p of links || []) {
     const url = String((p && p.url) || '');
     let m = /^\/(?:app\/reading|reading\.html)\?(?:.*&)?passageId=([a-f0-9]{24})/i.exec(url);
-    if (m) { out.push({ kind: 'reading', id: m[1] }); continue; }
+    const title = String((p && (p.title || p.label)) || '');
+    if (m) { out.push({ kind: 'reading', id: m[1], title }); continue; }
     m = /^\/(?:app\/listening|listening\.html)\?(?:.*&)?sectionId=([a-f0-9]{24})/i.exec(url);
-    if (m) out.push({ kind: 'listening', id: m[1] });
+    if (m) out.push({ kind: 'listening', id: m[1], title });
   }
   return out;
 }
+
+// The course-lesson homework bar (resourceCompletionService PASS_PERCENT):
+// quiz average and every Reading/Listening test of the lesson.
+const PASS_PERCENT = 70;
 
 const pct = (a) => (a.totalQuestions ? Math.round((a.correctCount / a.totalQuestions) * 100) : 0);
 
@@ -68,4 +73,4 @@ async function withResults(userId, links) {
   });
 }
 
-module.exports = { practiceRefs, bestScores, withResults };
+module.exports = { practiceRefs, bestScores, withResults, PASS_PERCENT };

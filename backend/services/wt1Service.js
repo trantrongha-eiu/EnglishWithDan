@@ -305,6 +305,34 @@ async function getOverview(userId, courseCode, opts = {}) {
     };
   });
 
+  // `done` = every exercise handed in. A done lesson that misses the
+  // homework bar (quiz average ≥70% + Mindset: each Reading/Listening test
+  // ≥70%, resourceCompletionService) is flagged `belowPass`, so the course
+  // page stops saying "Hoàn thành" while the homework stays unticked.
+  const srcByCode = new Map(lessons.map((l) => [l.code, l]));
+  const refsByCode = new Map();
+  for (const m of outModules) {
+    for (const l of m.lessons) {
+      const src = srcByCode.get(l.code);
+      if (src && !src.exam) refsByCode.set(l.code, coursePractice.practiceRefs(src.practiceLinks));
+    }
+  }
+  const allRefs = [...refsByCode.values()].flat();
+  const best = allRefs.length ? await coursePractice.bestScores(userId, allRefs) : new Map();
+  for (const m of outModules) {
+    for (const l of m.lessons) {
+      const src = srcByCode.get(l.code);
+      if (!l.done || !src || src.exam) continue;
+      const scored = ((counts[l.code] || {}).types || []).some((t) => grading.OBJECTIVE_TYPES.has(t));
+      const rl = (refsByCode.get(l.code) || []).map((r) => (best.get(r.id) || { percent: 0 }).percent);
+      const quizOk = !scored || l.scorePercent >= coursePractice.PASS_PERCENT;
+      const rlOk = rl.every((p) => p >= coursePractice.PASS_PERCENT);
+      if (quizOk && rlOk) continue;
+      l.belowPass = true;
+      if (rl.length) { l.practicePassed = rl.filter((p) => p >= coursePractice.PASS_PERCENT).length; l.practiceTotal = rl.length; }
+    }
+  }
+
   return {
     course: course ? { code: course.code, title: course.title, targetBand: course.targetBand, description: course.description } : null,
     modules: outModules,
@@ -349,6 +377,29 @@ async function assertLessonUnlocked(userId, lessonCode, opts = {}) {
   throw err;
 }
 
+// Every exercise handed in + the homework bar of a course lesson
+// (resourceCompletionService: quiz average of the best scores ≥70%, and each
+// Reading/Listening test linked from a Mindset lesson ≥70%).
+// → { done, passed, need, quizPercent|null, lowExercises: [{ code, percent }], lowPractice: n, practiceTotal }
+function lessonPassStatus(exercises, subs, durable, practiceLinks) {
+  const best = {};
+  for (const [c, sc] of Object.entries(durable || {})) best[c] = Number(sc) || 0;
+  for (const sub of subs) if (!(sub.exerciseCode in best) || (sub.score || 0) > best[sub.exerciseCode]) best[sub.exerciseCode] = sub.score || 0;
+  const done = exercises.length > 0 && exercises.every((e) => e.code in best);
+  const obj = exercises.filter((e) => grading.OBJECTIVE_TYPES.has(e.type) && e.code in best);
+  const quizPercent = obj.length ? Math.round(obj.reduce((a, e) => a + best[e.code], 0) / obj.length) : null;
+  const P = coursePractice.PASS_PERCENT;
+  const rl = practiceLinks.filter((p) => coursePractice.practiceRefs([p]).length);
+  const lowPractice = rl.filter((p) => !(p.result && p.result.percent >= P)).length;
+  const quizOk = quizPercent == null || quizPercent >= P;
+  return {
+    done, need: P, quizPercent,
+    passed: done && quizOk && !lowPractice,
+    lowExercises: quizOk ? [] : obj.filter((e) => best[e.code] < P).map((e) => ({ code: e.code, percent: Math.round(best[e.code]) })),
+    lowPractice, practiceTotal: rl.length,
+  };
+}
+
 async function getLesson(code, userId, opts = {}) {
   const lesson = await WT1Lesson.findOne({ code, published: true }).lean();
   if (!lesson) return null;
@@ -366,6 +417,7 @@ async function getLesson(code, userId, opts = {}) {
   // free typing (every other course) in sanitizeExercise — see COURSES above.
   const mod = await WT1Module.findOne({ code: lesson.moduleCode }).select('courseCode').lean();
   const courseCode = (mod && mod.courseCode) || COURSE_CODE;
+  const practiceLinks = await coursePractice.withResults(userId, lesson.practiceLinks || []);
 
   return {
     lesson: {
@@ -376,7 +428,9 @@ async function getLesson(code, userId, opts = {}) {
       bookModels: lesson.bookModels || [],
       vocabSave: lesson.vocabSave && lesson.vocabSave.words && lesson.vocabSave.words.length ? lesson.vocabSave : null,
       // Reading/Listening links carry the student's best result (Mindset).
-      practiceLinks: await coursePractice.withResults(userId, lesson.practiceLinks || []),
+      practiceLinks,
+      // done but under the homework bar → the lesson page says what to redo
+      passStatus: lesson.exam ? null : lessonPassStatus(exercises, subs, durable, practiceLinks),
       images: lesson.images || [],
       totalPoints: lesson.totalPoints,
       // Midterm / final: taken on the exam page, never transcripts here

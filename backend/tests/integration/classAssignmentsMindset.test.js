@@ -77,6 +77,55 @@ describe('mindset_course_lesson homework', () => {
     expect((await item()).status).toBe('completed');
   });
 
+  // Student 2026-12-19: "làm xong hết đúng hết mà chưa tick" — the course page
+  // said Hoàn thành at a 67% quiz average and nothing said why.
+  test('a done lesson under the bar says why: homework shortfall, overview belowPass, lesson passStatus', async () => {
+    const t = await createTeacher();
+    const s = await createStudent({ plan: 'premium' });
+    const cls = await createClassGroup({ teacher: t });
+    await enrollStudent(cls, s);
+    const { lesson, passage, section } = await mindsetLesson();
+    await WT1Exercise.create({ code: 'M1-U03-L2-E02', lessonCode: 'M1-U03-L2', type: 'matching', title: 'Types of information (Ex. 8)', published: true });
+    const made = await request(app).post(`/api/classes/${cls._id}/assignments`).set(authH(t)).send({
+      title: 'Mindset 1 · Unit 3', resources: [{ kind: 'internal', resourceType: 'mindset_course_lesson', resourceId: String(lesson._id) }],
+    });
+    const asgId = String(made.body.assignment._id);
+    await WT1Progress.create({
+      userId: s._id, courseCode: 'MINDSET-1', lessonCode: 'M1-U03-L2', completedAt: new Date(),
+      objectiveScorePercent: 67, exerciseBest: { 'M1-U03-L2-E01': 100, 'M1-U03-L2-E02': 33 },
+      completedExercises: ['M1-U03-L2-E01', 'M1-U03-L2-E02'],
+    });
+    await ReadingPracticeAttempt.create({ userId: s._id, passageId: passage._id, totalQuestions: 4, correctCount: 4, status: 'completed' });
+
+    const a = (await request(app).get('/api/assignments/mine').set(authH(s))).body.assignments.find((x) => x._id === asgId);
+    expect(a.status).not.toBe('completed');
+    expect(a.resources[0].shortfall).toEqual({
+      need: 70, quizPercent: 67,
+      lowExercises: [{ title: 'Types of information (Ex. 8)', percent: 33 }],
+      lowPractice: [{ kind: 'listening', title: 'A talk (Ex. 9)', percent: 0, done: false }],
+    });
+
+    const wt1Service = require('../../services/wt1Service');
+    const ov = await wt1Service.getOverview(s._id, 'MINDSET-1');
+    const row = ov.modules.flatMap((m) => m.lessons).find((l) => l.code === 'M1-U03-L2');
+    expect(row).toMatchObject({ done: true, belowPass: true, practicePassed: 1, practiceTotal: 2 });
+
+    const data = await wt1Service.getLesson('M1-U03-L2', s._id, { staff: true });
+    expect(data.lesson.passStatus).toEqual({
+      done: true, passed: false, need: 70, quizPercent: 67,
+      lowExercises: [{ code: 'M1-U03-L2-E02', percent: 33 }], lowPractice: 1, practiceTotal: 2,
+    });
+
+    // redone to pass → ticked, no shortfall, no belowPass
+    await WT1Progress.updateOne({ userId: s._id, lessonCode: 'M1-U03-L2' }, { $set: { objectiveScorePercent: 85, exerciseBest: { 'M1-U03-L2-E01': 100, 'M1-U03-L2-E02': 70 } } });
+    await ListeningPracticeAttempt.create({ userId: s._id, sectionId: section._id, totalQuestions: 10, correctCount: 9, status: 'completed' });
+    const done = (await request(app).get('/api/assignments/mine').set(authH(s))).body.assignments.find((x) => x._id === asgId);
+    expect(done.status).toBe('completed');
+    expect(done.resources[0].shortfall).toBeNull();
+    const ov2 = await wt1Service.getOverview(s._id, 'MINDSET-1');
+    expect(ov2.modules.flatMap((m) => m.lessons).find((l) => l.code === 'M1-U03-L2').belowPass).toBeUndefined();
+  });
+
   test('lesson page returns each Reading/Listening link with the student\'s best result', async () => {
     const s = await createStudent({ plan: 'premium' });
     const { passage } = await mindsetLesson();

@@ -520,6 +520,7 @@ function restoreHighlights(el) {
     var sideActiveShown = null; // lesson code whose module was last auto-opened
     var sideScrolledFor = null; // … and the one last scrolled into view
     function lessonIcon(l, m) {
+      if (l.done && l.belowPass) return '<i class="fas fa-rotate-left" title="Chưa đạt 70%"></i>';
       if (l.done) return '<i class="fas fa-check"></i>';
       if (!l.unlocked) return l.needsTestCode ? '🎫' : '<i class="fas fa-lock"></i>';
       return String(m.lessons.indexOf(l) + 1);
@@ -575,7 +576,7 @@ function restoreHighlights(el) {
             (l.practiceCount ? ' + ' + l.practiceCount + (l.practiceKind === 'listening' ? ' Listening' : l.practiceKind === 'reading' ? ' Reading' : ' R/L') : '') +
             (l.durationMinutes ? ' · ' + l.durationMinutes + '′' : '');
           return '<li class="ce-sl-li">' +
-            '<button type="button" class="ce-sl' + (isAct ? ' is-active' : '') + (l.done ? ' is-done' : '') + (l.unlocked ? '' : ' is-locked') + (isNext ? ' is-next' : '') +
+            '<button type="button" class="ce-sl' + (isAct ? ' is-active' : '') + (l.done && !l.belowPass ? ' is-done' : '') + (l.unlocked ? '' : ' is-locked') + (isNext ? ' is-next' : '') +
               '" data-act="lesson" data-code="' + esc(l.code) + '"' + (l.unlocked ? '' : ' data-locked="1"') + (l.needsTestCode ? ' data-needs-code="1"' : '') +
               (isAct ? ' aria-current="page"' : '') + '>' +
               '<span class="ce-sl-ic">' + lessonIcon(l, m) + '</span>' +
@@ -858,6 +859,13 @@ function restoreHighlights(el) {
       try { localStorage.setItem(MOD_KEY, JSON.stringify(open)); } catch (e) { /* private mode */ }
     }
     function lessonStatus(l, isNext) {
+      // every exercise handed in but under the homework bar (backend
+      // getOverview belowPass): not "Hoàn thành" — the homework won't tick
+      if (l.done && l.belowPass) {
+        return '<span class="cx-pill bad" title="Đã làm hết nhưng chưa đạt: các bài trắc nghiệm cần trung bình ≥70%' +
+          (l.practiceTotal ? ' và mỗi bài Reading/Listening ≥70%' : '') + ' — mở buổi học để xem bài cần làm lại">' +
+          '<i class="fas fa-rotate-left"></i> Chưa đạt 70%</span>';
+      }
       if (l.done) return '<span class="cx-pill ok"><i class="fas fa-check"></i> Hoàn thành</span>';
       if (!l.unlocked) return l.needsTestCode ? '<span class="cx-pill lock">🎫 Cần mã</span>' : '<span class="cx-pill lock"><i class="fas fa-lock"></i> Đang khoá</span>';
       if (isNext) return '<span class="cx-pill go"><i class="fas fa-play"></i> Học tiếp</span>';
@@ -871,16 +879,17 @@ function restoreHighlights(el) {
       var mods = (d.modules || []).map(function (m, mi) {
         var lessons = (m.lessons || []).map(function (l) {
           var isNext = !!(nx && nx.lesson.code === l.code);
-          var icCls = l.done ? 'done' : (l.doneCount > 0 ? 'prog' : '');
+          var passed = l.done && !l.belowPass;
+          var icCls = passed ? 'done' : (l.doneCount > 0 ? 'prog' : '');
           var lockIcon = l.needsTestCode ? '🎫' : '🔒';
-          var icTxt = l.done ? '✓' : (l.unlocked ? (l.doneCount > 0 ? '▶' : (m.lessons.indexOf(l) + 1)) : lockIcon);
+          var icTxt = passed ? '✓' : l.done ? '!' : (l.unlocked ? (l.doneCount > 0 ? '▶' : (m.lessons.indexOf(l) + 1)) : lockIcon);
           var pct = l.exerciseCount ? Math.round((l.doneCount / l.exerciseCount) * 100) : 0;
           // data-locked/data-needs-code drive bindOverview()'s click guard — a
           // locked lesson card used to still open on click despite showing 🔒,
           // since openLesson() ran unconditionally. Server-side, getLesson/
           // check/submitWriting/submitSpeaking now also hard-enforce this
           // (wt1Service.assertLessonUnlocked), so this is UX, not the only gate.
-          return '<div class="t1-lesson' + (l.unlocked ? '' : ' is-locked') + (isNext ? ' is-next' : '') + (l.done ? ' is-done' : '') + '" data-code="' + l.code + '"' +
+          return '<div class="t1-lesson' + (l.unlocked ? '' : ' is-locked') + (isNext ? ' is-next' : '') + (passed ? ' is-done' : '') + (l.belowPass ? ' is-below' : '') + '" data-code="' + l.code + '"' +
             ' role="button" tabindex="0"' +
             (l.unlocked ? '' : ' data-locked="1"') + (l.needsTestCode ? ' data-needs-code="1"' : '') + '>' +
             '<div class="t1-lesson-ic ' + icCls + '">' + icTxt + '</div>' +
@@ -1096,6 +1105,31 @@ function restoreHighlights(el) {
       }
       return '<span class="cx-pill ok"><i class="fas fa-check"></i> Đã làm</span>';
     }
+    // Every exercise handed in but the lesson misses the homework bar
+    // (backend getLesson passStatus): say which ones to redo — a student saw
+    // "Hoàn thành" here while the homework stayed unticked at 67%.
+    function belowPassBox(ps) {
+      if (!ps || !ps.done || ps.passed) return '';
+      var rows = [];
+      if (ps.quizPercent != null && ps.quizPercent < ps.need) {
+        var low = (ps.lowExercises || []).map(function (x) {
+          var ex = state.exercises.find(function (e) { return e.code === x.code; });
+          if (!ex) return '';
+          var m = /\(((?:G&V )?Ex\. [^)]+)\)/.exec(ex.title || '');
+          return '<button type="button" class="cx-below-ex" data-code="' + esc(x.code) + '" title="' + esc(ex.title) + '">' +
+            esc(m ? m[1] : ex.title) + ' · ' + x.percent + '%</button>';
+        }).join('');
+        rows.push('<li>Các bài trắc nghiệm mới đạt trung bình <b>' + ps.quizPercent + '%</b> (cần ≥' + ps.need + '%).' +
+          (low ? ' Làm lại để nâng điểm: <span class="cx-below-list">' + low + '</span>' : '') + '</li>');
+      }
+      if (ps.lowPractice) {
+        rows.push('<li><b>' + ps.lowPractice + '/' + ps.practiceTotal + '</b> bài Reading/Listening chưa đạt ≥' + ps.need +
+          '% — các bài có nhãn <i class="fas fa-redo"></i> bên dưới (hoặc chưa làm).</li>');
+      }
+      if (!rows.length) return '';
+      return '<div class="cx-below" role="status"><div class="cx-below-t"><i class="fas fa-triangle-exclamation"></i> Đã làm hết nhưng buổi học chưa đạt — bài tập về nhà chưa được tính hoàn thành</div>' +
+        '<ul>' + rows.join('') + '</ul><div class="cx-below-n">Mỗi bài lấy điểm lần làm cao nhất, nên làm lại chỉ có thể tăng điểm.</div></div>';
+    }
     function renderLesson() {
       var l = state.lesson || {};
       var n = state.exercises.length;
@@ -1135,6 +1169,7 @@ function restoreHighlights(el) {
             '<div class="cx-lhead-row"><div class="cx-bar"><span style="width:' + pct + '%"></span></div>' +
             '<button class="cx-cta" id="cx-start" data-i="' + (firstTodo < 0 ? 0 : firstTodo) + '">' + startLabel + '</button></div>' : '') +
         '</div>' +
+        belowPassBox(l.passStatus) +
         ((l.objectives && l.objectives.length) ? '<div class="t1-objs"><div class="t1-objs-t">🎯 Mục tiêu buổi học</div><ul>' + l.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>' : '') +
         renderTheory(l.theory) +
         ((l.keyLanguage && l.keyLanguage.length) ? '<details class="t1-key"><summary>🧩 Ngữ pháp / Cấu trúc cần nhớ</summary><ul>' + l.keyLanguage.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></details>' : '') +
@@ -1165,6 +1200,11 @@ function restoreHighlights(el) {
         try { go = cfg.lessonStart ? cfg.lessonStart(state.lesson, state.exercises) : null; } catch (e) { go = null; }
         if (go && go.href) { followHref(go.href); return; }
         openExerciseAt(+st.dataset.i || 0);
+      });
+      document.querySelectorAll('.cx-below-ex').forEach(function (el) {
+        el.addEventListener('click', function () {
+          openExerciseAt(state.exercises.findIndex(function (e) { return e.code === el.dataset.code; }));
+        });
       });
       document.querySelectorAll('.t1-ex-card').forEach(function (el) {
         function go() { openExerciseAt(state.exercises.findIndex(function (e) { return e.code === el.dataset.code; })); }
