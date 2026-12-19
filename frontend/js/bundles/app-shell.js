@@ -2083,7 +2083,7 @@
   if (!document.getElementById('ews-pets-js')) {
     var petScript = document.createElement('script');
     petScript.id = 'ews-pets-js';
-    petScript.src = '/js/shared/pets.js?v=ce0881f307';
+    petScript.src = '/js/shared/pets.js?v=b58bbb8e86';
     document.body.appendChild(petScript);
   }
 
