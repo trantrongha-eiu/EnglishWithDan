@@ -262,7 +262,8 @@ test.describe('bottom tab bar', () => {
   test('phone: notebooks open above the bar and from the "Sổ từ vựng" tile', async ({ page }) => {
     await wire(page, true);
     await page.goto(BASE + '/app/dashboard');
-    await page.evaluate(() => { const lp = document.getElementById('lp-overlay'); if (lp) lp.classList.remove('open'); });
+    // the goal nudge of a new student can open after any one-off close: keep it out
+    await page.addStyleTag({ content: '#lp-overlay{display:none!important}' });
     const btn = page.locator('.dash-mobile-books-btn');
     await expect(btn).toBeVisible();
     const b = await btn.boundingBox();

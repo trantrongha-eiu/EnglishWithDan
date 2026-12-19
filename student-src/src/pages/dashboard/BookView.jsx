@@ -279,6 +279,14 @@ function BookView({ bookId }) {
     }, 900);
     return () => clearTimeout(t);
   }, [bookLoaded, hasWords, bookId, level]);
+  // While the card is up, <html data-classify-float>: on phones the 💡 corner
+  // button (peer-chat-widget.js) sat on the card — dashboard.css hides it.
+  const classifyOpen = classify === bookId;
+  useEffect(() => {
+    if (!classifyOpen) return undefined;
+    document.documentElement.setAttribute('data-classify-float', '');
+    return () => document.documentElement.removeAttribute('data-classify-float');
+  }, [classifyOpen]);
   const classifyNow = () => {
     setClassify(null);
     document.querySelector('.words-table-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
