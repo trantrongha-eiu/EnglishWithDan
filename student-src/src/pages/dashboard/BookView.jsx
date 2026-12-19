@@ -279,8 +279,8 @@ function BookView({ bookId }) {
     }, 900);
     return () => clearTimeout(t);
   }, [bookLoaded, hasWords, bookId, level]);
-  // While the card is up, <html data-classify-float>: on phones the 💡 corner
-  // button (peer-chat-widget.js) sat on the card — dashboard.css hides it.
+  // While the card is up, <html data-classify-float>: on phones the 💡/💬
+  // corner buttons (peer-chat-widget.js) sat on the card — dashboard.css hides them.
   const classifyOpen = classify === bookId;
   useEffect(() => {
     if (!classifyOpen) return undefined;

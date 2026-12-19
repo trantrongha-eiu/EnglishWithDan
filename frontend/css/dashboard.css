@@ -915,8 +915,9 @@ table.lesson-history-table{width:100%;border-collapse:collapse}
   .classify-float-note{margin:0 0 8px;font-size:12.5px}
   .classify-float-btns{gap:6px}
   .classify-float-btns .btn{padding:6px 12px;font-size:13px;min-height:34px}
-  /* the 💡 corner button sat on the card (BookView sets the attribute) */
-  html[data-classify-float] #pcw-root .pcw-fb-launcher{display:none}
+  /* the 💡/💬 corner buttons sat on the card (BookView sets the attribute);
+     an open chat / feedback panel stays */
+  html[data-classify-float] #pcw-root:not(.pcw-any-open){display:none}
 }
 @media(prefers-reduced-motion:reduce){.classify-float{transition:none}}
 /* "Phân loại ngay" → the status boxes pulse for a few seconds */
