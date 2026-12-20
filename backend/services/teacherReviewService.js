@@ -337,7 +337,7 @@ function messageBody({ title, context, review, page, updated, released, rewrite 
   }
   if (released) lines.push('', 'Nhận xét chi tiết (lỗi cần sửa, cấu trúc đã dùng) cũng đã mở trong bài làm.');
   if (rewrite) {
-    lines.push('', '✍️ Bước tiếp theo: VIẾT LẠI bài này theo nhận xét (mở lại bài trong khoá học → "Viết lại bài này"). ' +
+    lines.push('', '✍️ Bài dưới Band 6.0 — bước tiếp theo: VIẾT LẠI bài này theo nhận xét (mở lại bài trong khoá học → "Viết lại bài này"). ' +
       'Phải viết lại xong mới làm được bài viết hoàn chỉnh mới.');
   }
   lines.push('', page

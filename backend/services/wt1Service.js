@@ -406,7 +406,7 @@ async function getLesson(code, userId, opts = {}) {
   await assertLessonUnlocked(userId, code, opts);
   const exercises = await WT1Exercise.find({ lessonCode: code, published: true }).sort({ order: 1 }).lean();
   const subs = await WT1Submission.find({ userId, exerciseCode: { $in: exercises.map((e) => e.code) }, status: { $ne: 'draft' } })
-    .select('exerciseCode score maxScore aiFeedback status createdAt awaitingTeacher teacherReview.reviewedAt rewrite.done').sort({ createdAt: -1 }).lean();
+    .select('exerciseCode score maxScore aiFeedback status createdAt awaitingTeacher teacherReview.reviewedAt teacherReview.band rewrite.done').sort({ createdAt: -1 }).lean();
   const lastByCode = {};
   for (const s of subs) if (!lastByCode[s.exerciseCode]) lastByCode[s.exerciseCode] = s;
   // Exercises whose submissions have all expired (3-month TTL) still show
@@ -654,13 +654,15 @@ function shownBand(s) {
 
 // ── "Viết lại" a graded full essay (user request 2026-12-20) ─────────
 // A full_task1 essay whose grade has reached the student (teacher
-// confirmed) must be rewritten before any other full essay is submitted —
+// confirmed) BELOW Band 6.0 (user rule 2026-12-20) must be rewritten
+// before any other full essay is submitted —
 // the course twin of writingService's rewrite gate, but strict: one
 // un-rewritten essay already blocks. Only each exercise's latest attempt
 // counts, and only essays handed in from the cutoff on (no backlog).
 const REWRITE_TYPES = ['full_task1'];
 const COURSE_REWRITE_CUTOFF = new Date('2026-12-20T00:00:00+07:00');
 const REWRITE_DEFAULT_MIN_WORDS = 150;
+const REWRITE_BELOW_BAND = 6; // shown band (teacher's, else AI's) < 6.0 → rewrite
 
 function countWords(s) { return String(s || '').trim().split(/\s+/).filter(Boolean).length; }
 
@@ -668,6 +670,8 @@ function countWords(s) { return String(s || '').trim().split(/\s+/).filter(Boole
 function needsRewrite(s) {
   if (!s || heldForTeacher(s)) return false;
   if (!(s.createdAt && new Date(s.createdAt) >= COURSE_REWRITE_CUTOFF)) return false;
+  const band = shownBand(s);
+  if (band == null || Number(band) >= REWRITE_BELOW_BAND) return false;
   return !(s.rewrite && s.rewrite.done);
 }
 
@@ -945,5 +949,5 @@ module.exports = {
   COURSE_CODE, sanitizeExercise, gateDefaults,
   getOverview, getLesson, recordSubmission, recordSpeakingItem, getAttemptDetail, getExerciseHistory, getProgress,
   getCourseHistory, getSubmissionReview, assertLessonUnlocked, heldForTeacher,
-  getPendingCourseRewrites, submitCourseRewrite, needsRewrite, isRewriteExercise, REWRITE_TYPES, COURSE_REWRITE_CUTOFF,
+  getPendingCourseRewrites, submitCourseRewrite, needsRewrite, isRewriteExercise, REWRITE_TYPES, COURSE_REWRITE_CUTOFF, REWRITE_BELOW_BAND,
 };

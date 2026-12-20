@@ -47,12 +47,27 @@ beforeEach(() => {
 });
 
 const submit = (u, code, n = 160) => request(app).post('/api/wt1/submit-writing').set(bearer(u)).send({ exerciseCode: code, responses: [words(n)] });
-async function confirm(teacher, subId, band = 6) {
+async function confirm(teacher, subId, band = 5.5) {
   const r = await request(app).put(`/api/admin/submission-reviews/course/${subId}`).set(bearer(teacher)).send({ band, note: 'Sửa lỗi thì.' });
   expect(r.status).toBe(200);
 }
 
 describe('full essay rewrite gate', () => {
+  test('Band 6.0 or above from the teacher → no rewrite owed (the teacher band wins over the AI one)', async () => {
+    const student = await createPremiumStudent();
+    const teacher = await createTeacher();
+    geminiService.checkEssay.mockResolvedValueOnce({ overallBand: 5, scores: {}, feedbackVi: 'x', corrections: [] });
+    await submit(student, 'RW-L1-E');
+    const sub = await WT1Submission.findOne({ userId: student._id, exerciseCode: 'RW-L1-E' }).lean();
+    await confirm(teacher, sub._id, 6);
+    const msg = await Message.findOne({ toId: student._id }).sort({ createdAt: -1 }).lean();
+    expect(msg.body).not.toContain('VIẾT LẠI');
+    expect((await request(app).get('/api/wt1/rewrite-gate').set(bearer(student))).body.count).toBe(0);
+    const lesson = await request(app).get('/api/wt1/lesson/RW-L1').set(bearer(student));
+    expect(lesson.body.exercises.find((e) => e.code === 'RW-L1-E').lastAttempt.rewrite).toBeUndefined();
+    expect((await submit(student, 'RW-L2-E')).status).toBe(200);
+  });
+
   test('graded essay blocks the next full essay until rewritten', async () => {
     const student = await createPremiumStudent();
     const teacher = await createTeacher();
@@ -64,13 +79,13 @@ describe('full essay rewrite gate', () => {
     let gate = await request(app).get('/api/wt1/rewrite-gate').set(bearer(student));
     expect(gate.body).toMatchObject({ count: 0 });
 
-    await confirm(teacher, sub._id, 6);
+    await confirm(teacher, sub._id, 5.5);
     const msg = await Message.findOne({ toId: student._id }).sort({ createdAt: -1 }).lean();
     expect(msg.body).toContain('VIẾT LẠI');
 
     gate = await request(app).get('/api/wt1/rewrite-gate').set(bearer(student));
     expect(gate.body.count).toBe(1);
-    expect(gate.body.items[0]).toMatchObject({ id: String(sub._id), exerciseCode: 'RW-L1-E', lessonCode: 'RW-L1', band: 6, lessonTitle: 'Buổi 9' });
+    expect(gate.body.items[0]).toMatchObject({ id: String(sub._id), exerciseCode: 'RW-L1-E', lessonCode: 'RW-L1', band: 5.5, lessonTitle: 'Buổi 9' });
 
     const lesson = await request(app).get('/api/wt1/lesson/RW-L1').set(bearer(student));
     expect(lesson.body.exercises.find((e) => e.code === 'RW-L1-E').lastAttempt).toMatchObject({ rewrite: 'needed', id: String(sub._id) });
@@ -89,7 +104,7 @@ describe('full essay rewrite gate', () => {
     geminiService.checkEssay.mockResolvedValueOnce({ overallBand: 6.5, scores: { taskAchievement: 7 }, feedbackVi: 'Tốt hơn', corrections: [] });
     const rw = await request(app).post(`/api/wt1/attempt/${sub._id}/rewrite`).set(bearer(student)).send({ text: words(170) });
     expect(rw.status).toBe(200);
-    expect(rw.body).toMatchObject({ originalBand: 6, pending: { count: 0 }, rewrite: { wordCount: 170, ai: { band: 6.5 } } });
+    expect(rw.body).toMatchObject({ originalBand: 5.5, pending: { count: 0 }, rewrite: { wordCount: 170, ai: { band: 6.5 } } });
 
     const saved = await WT1Submission.findById(sub._id).lean();
     expect(saved.rewrite).toMatchObject({ done: true, wordCount: 170 });

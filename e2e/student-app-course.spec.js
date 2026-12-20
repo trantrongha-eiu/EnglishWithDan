@@ -491,8 +491,8 @@ test('a graded full essay must be rewritten before the next one (lock card → r
   const sub = await Sub.create({
     userId: student._id, exerciseCode: 'T1-L09-E07', lessonCode: 'T1-L09', attempt: 1, status: 'submitted',
     responses: ['The graph shows fast food consumption in the UK.'], awaitingTeacher: true,
-    aiFeedback: { bandEstimate: 6, scores: { taskAchievement: 6 }, feedbackVi: 'Cần sửa thì của động từ.' },
-    teacherReview: { band: 6, note: 'Viết lại phần overview cho rõ.', reviewerName: 'GV', reviewedAt: new Date() },
+    aiFeedback: { bandEstimate: 5.5, scores: { taskAchievement: 5.5 }, feedbackVi: 'Cần sửa thì của động từ.' },
+    teacherReview: { band: 5.5, note: 'Viết lại phần overview cho rõ.', reviewerName: 'GV', reviewedAt: new Date() },
   });
   try {
     // another full essay → the lock card, no submit button

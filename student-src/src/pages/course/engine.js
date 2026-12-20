@@ -1717,7 +1717,7 @@ function restoreHighlights(el) {
       var n = rw.items.length;
       return '<div class="ce-rw-lock" role="status"><div class="ce-rw-ic">🔒</div>' +
         '<div class="ce-rw-t">Viết lại bài cũ trước đã</div>' +
-        '<p>Bạn có <b>' + n + '</b> bài viết hoàn chỉnh đã được chấm nhưng chưa viết lại. Viết lại theo nhận xét của giáo viên' +
+        '<p>Bạn có <b>' + n + '</b> bài viết hoàn chỉnh được chấm dưới Band 6.0 nhưng chưa viết lại. Viết lại theo nhận xét của giáo viên' +
         (n > 1 ? ' (cả ' + n + ' bài)' : '') + ' xong mới làm được bài viết mới này.</p>' +
         '<div class="ce-rw-list">' + rw.items.map(function (it) {
           return '<button type="button" class="ce-rw-go" data-lesson="' + esc(it.lessonCode) + '" data-ex="' + esc(it.exerciseCode) + '">' +
@@ -1729,7 +1729,7 @@ function restoreHighlights(el) {
     function rewriteFormHtml(ex, it) {
       var minW = (ex.rubric && ex.rubric.minWords) || 150;
       return '<div class="ce-rw-banner"><b>✍️ Viết lại bài này</b>' +
-        '<div>Bài của bạn đã được chấm' + (it.band != null ? ' (<b>Band ' + bandTxt(it.band) + '</b>)' : '') + '. Đọc kĩ nhận xét, sửa các lỗi rồi <b>tự gõ lại cả bài</b> (≥ ' + minW + ' từ). ' +
+        '<div>Bài của bạn được chấm' + (it.band != null ? ' <b>Band ' + bandTxt(it.band) + '</b>' : '') + ' — dưới Band 6.0 nên cần viết lại. Đọc kĩ nhận xét, sửa các lỗi rồi <b>tự gõ lại cả bài</b> (≥ ' + minW + ' từ). ' +
         'Viết lại xong mới làm được bài viết hoàn chỉnh mới.</div></div>' +
         '<details class="ce-rw-old" open><summary>📋 Bài cũ của bạn + nhận xét</summary><div id="ce-rw-review" class="ce-rw-review">' +
         '<div style="text-align:center;padding:14px"><div class="t1-spinner"></div></div></div></details>' +
