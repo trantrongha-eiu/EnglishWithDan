@@ -99,6 +99,21 @@ const WT1SubmissionSchema = new Schema(
     // Teacher's own grade + comment from the admin review queue — see
     // models/shared/teacherReviewSchema.js + services/teacherReviewService.js.
     teacherReview: require('./shared/teacherReviewSchema'),
+
+    // "Viết lại" of a graded full essay (full_task1, user request
+    // 2026-12-20): once the grade reaches the student, they must rewrite the
+    // essay by hand before another full essay can be submitted — same idea
+    // as the IELTS Writing rewrite gate. AI-graded on submit and shown at
+    // once (no teacher confirm). See wt1Service.getPendingCourseRewrites.
+    rewrite: {
+      _id: false,
+      text: String,
+      wordCount: Number,
+      submittedAt: Date,
+      done: Boolean,
+      aiFeedback: Schema.Types.Mixed, // same shape as aiFeedback above
+      aiUnavailable: Boolean,
+    },
   },
   { timestamps: true }
 );

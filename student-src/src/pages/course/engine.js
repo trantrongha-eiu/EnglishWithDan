@@ -1098,6 +1098,7 @@ function restoreHighlights(el) {
         if (!r) return '<i class="fas fa-chevron-right cx-chev"></i>';
         la = { score: r.kind === 'objective' ? r.score : null };
       }
+      if (la.rewrite === 'needed') return '<span class="cx-pill wait">✍️ Cần viết lại</span>';
       if (la.pendingReview) return '<span class="cx-pill wait">⏳ Chờ GV</span>';
       if (la.score != null && OBJECTIVE[ex.type]) {
         var s = Math.round(la.score);
@@ -1631,6 +1632,7 @@ function restoreHighlights(el) {
     }
 
     function renderExercise() {
+      state._rw = null;
       var ex = curEx();
       if (!ex) return renderLessonDone();
       var pr = pageRange(state.exIdx);
@@ -1644,6 +1646,14 @@ function restoreHighlights(el) {
       }
       var plug = TYPES[ex.type];
       var isWriting = !OBJECTIVE[ex.type];
+      // ✍️ full essay: a graded one not yet rewritten comes first
+      state._rw = rewriteModeFor(ex);
+      if (state._rw) {
+        var rwHeader = exHeader(ex, pr, TYPE_LABEL[ex.type] || ex.type, ex.title || TYPE_LABEL[ex.type] || '', ex.instruction);
+        if (state._rw.mode !== 'rewrite') return rwHeader + '<div class="t1-card" id="t1-body">' + rewriteLockHtml(state._rw) + '</div></div></div>';
+        return rwHeader + renderStimulus(ex.stimulus) + '<div class="t1-card" id="t1-body">' + rewriteFormHtml(ex, state._rw.item) + '</div>' +
+          '<div class="t1-fb hidden" id="t1-fb"></div></div></div>';
+      }
       var paired = hasPairedImageSlots(ex);
       var isPassage = !paired && !!(ex.stimulus && ex.stimulus.kind === 'passage');
       var submitBtn = '<button class="t1-submit" id="t1-submit">' +
@@ -1664,6 +1674,165 @@ function restoreHighlights(el) {
           wordBankHtml + bodyHtml + feedbackHtml;
       }
       return header + content + '</div></div>';
+    }
+
+    // ── ✍️ "Viết lại" gate for full essays (user request 2026-12-20) ──
+    // A full_task1 essay whose grade has reached the student must be
+    // rewritten before another full essay: that exercise opens as a rewrite
+    // form (its old essay + feedback above), every other full essay as a
+    // lock card pointing to it. The list comes from /wt1/rewrite-gate (the
+    // essays may sit in other lessons), kept for a minute; the server
+    // re-checks on submit (403 REWRITE_REQUIRED).
+    var RW_TTL = 60000;
+    function rewriteModeFor(ex) {
+      // class tests (isTest lessons) are never held up by a rewrite
+      if (!ex || ex.type !== 'full_task1' || ex.examPart || (state.lesson && state.lesson.isTest)) return null;
+      var g = state.rwGate;
+      if (!g || Date.now() - g.at > RW_TTL) {
+        loadRewriteGate(ex.code);
+        return { mode: 'wait' };
+      }
+      if (!g.count) return null;
+      var mine = g.items.find(function (it) { return it.exerciseCode === ex.code; });
+      return mine ? { mode: 'rewrite', item: mine } : { mode: 'lock', items: g.items };
+    }
+    var rwLoading = false;
+    function loadRewriteGate(exCode) {
+      if (rwLoading) return;
+      rwLoading = true;
+      api('/wt1/rewrite-gate').then(function (d) {
+        state.rwGate = { at: Date.now(), count: d.count || 0, items: d.items || [] };
+      }).catch(function () {
+        // can't tell → let them write; the server still checks on submit
+        state.rwGate = { at: Date.now(), count: 0, items: [] };
+      }).then(function () {
+        rwLoading = false;
+        var cur = curEx();
+        if (!stopped && state.view === 'exercise' && cur && cur.code === exCode) render(true);
+      });
+    }
+    function bandTxt(b) { return b == null ? '' : (Math.round(b * 10) / 10).toFixed(1); }
+    function rewriteLockHtml(rw) {
+      if (rw.mode === 'wait') return '<div style="text-align:center;padding:24px"><div class="t1-spinner"></div></div>';
+      var n = rw.items.length;
+      return '<div class="ce-rw-lock" role="status"><div class="ce-rw-ic">🔒</div>' +
+        '<div class="ce-rw-t">Viết lại bài cũ trước đã</div>' +
+        '<p>Bạn có <b>' + n + '</b> bài viết hoàn chỉnh đã được chấm nhưng chưa viết lại. Viết lại theo nhận xét của giáo viên' +
+        (n > 1 ? ' (cả ' + n + ' bài)' : '') + ' xong mới làm được bài viết mới này.</p>' +
+        '<div class="ce-rw-list">' + rw.items.map(function (it) {
+          return '<button type="button" class="ce-rw-go" data-lesson="' + esc(it.lessonCode) + '" data-ex="' + esc(it.exerciseCode) + '">' +
+            '<span class="ce-rw-go-t">✍️ ' + esc(plainMarks(it.title)) + '</span>' +
+            '<span class="ce-rw-go-m">' + esc(plainMarks(it.lessonTitle || '')) + (it.band != null ? ' · Band ' + bandTxt(it.band) : '') + '</span>' +
+            '<span class="ce-rw-go-b">Viết lại <i class="fas fa-arrow-right"></i></span></button>';
+        }).join('') + '</div></div>';
+    }
+    function rewriteFormHtml(ex, it) {
+      var minW = (ex.rubric && ex.rubric.minWords) || 150;
+      return '<div class="ce-rw-banner"><b>✍️ Viết lại bài này</b>' +
+        '<div>Bài của bạn đã được chấm' + (it.band != null ? ' (<b>Band ' + bandTxt(it.band) + '</b>)' : '') + '. Đọc kĩ nhận xét, sửa các lỗi rồi <b>tự gõ lại cả bài</b> (≥ ' + minW + ' từ). ' +
+        'Viết lại xong mới làm được bài viết hoàn chỉnh mới.</div></div>' +
+        '<details class="ce-rw-old" open><summary>📋 Bài cũ của bạn + nhận xét</summary><div id="ce-rw-review" class="ce-rw-review">' +
+        '<div style="text-align:center;padding:14px"><div class="t1-spinner"></div></div></div></details>' +
+        '<textarea class="t1-ta" id="t1-rw-ta" rows="14" data-minw="' + minW + '" placeholder="Gõ bài viết lại của bạn ở đây..."></textarea>' +
+        '<div class="t1-wcmeter" id="t1-wcmeter"><div class="bar"><span></span></div><span class="n" id="t1-wc">0</span>' +
+        '<span>/ tối thiểu ' + minW + ' từ</span></div>' +
+        '<button class="t1-submit" id="t1-rw-submit"><i class="fas fa-paper-plane"></i> Nộp bài viết lại</button>';
+    }
+    function rwDraftKey(id) { return 'ce-rw:' + _userTag() + '|' + id; }
+    function bindRewrite(ex) {
+      var rw = state._rw;
+      if (!rw) return;
+      if (rw.mode !== 'rewrite') {
+        stopTimer();
+        document.querySelectorAll('.ce-rw-go').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var lc = b.dataset.lesson, xc = b.dataset.ex;
+            var i = state.exercises.findIndex(function (e) { return e.code === xc; });
+            if (state.lesson && state.lesson.code === lc && i >= 0) { openExerciseAt(i); return; }
+            openLesson(lc, xc);
+          });
+        });
+        return;
+      }
+      var it = rw.item;
+      // the old essay + teacher/AI feedback, same view as Lịch sử
+      api('/wt1/attempt/' + encodeURIComponent(it.id)).then(function (d) {
+        var host = document.getElementById('ce-rw-review');
+        if (!host || state._rw !== rw) return;
+        host.innerHTML = WT1History && WT1History.reviewHtml ? WT1History.reviewHtml(d.review) : '';
+      }).catch(function () {
+        var host = document.getElementById('ce-rw-review');
+        if (host) host.innerHTML = '<div class="wh-empty">Không tải được bài cũ — mở nút Lịch sử của bài này để xem nhận xét.</div>';
+      });
+      var ta = document.getElementById('t1-rw-ta');
+      var meter = document.getElementById('t1-wcmeter');
+      var minW = +ta.dataset.minw || 150;
+      var key = rwDraftKey(it.id);
+      try {
+        var saved = JSON.parse(localStorage.getItem(key) || 'null');
+        if (saved && saved.v && Date.now() - (saved.at || 0) < DRAFT_MAX_AGE) { ta.value = saved.v; toast('Đã khôi phục bài viết lại nháp của bạn — viết tiếp nhé.', 'info'); }
+      } catch (e) { /* private mode */ }
+      var tmr = null;
+      function upd() {
+        var n = ta.value.trim() ? ta.value.trim().split(/\s+/).filter(Boolean).length : 0;
+        document.getElementById('t1-wc').textContent = n;
+        meter.classList.toggle('ok', n >= minW);
+        meter.querySelector('.bar > span').style.width = Math.min(100, Math.round(n / minW * 100)) + '%';
+        return n;
+      }
+      ta.addEventListener('input', function () {
+        upd();
+        clearTimeout(tmr);
+        tmr = setTimeout(function () {
+          try { if (ta.value.trim()) localStorage.setItem(key, JSON.stringify({ v: ta.value, at: Date.now() })); else localStorage.removeItem(key); } catch (e) { /* full */ }
+        }, 500);
+      });
+      upd();
+      var btn = document.getElementById('t1-rw-submit');
+      btn.addEventListener('click', async function () {
+        var n = upd();
+        if (n < minW) { toast('Bài viết lại cần ít nhất ' + minW + ' từ (hiện có ' + n + ').', 'info'); return; }
+        if (state._submitting) return;
+        state._submitting = true; btn.disabled = true;
+        var fb = document.getElementById('t1-fb');
+        fb.className = 't1-fb'; fb.innerHTML = '<div style="text-align:center;padding:20px"><div class="t1-spinner"></div><p style="color:#9ca3af;margin-top:8px;font-size:13px">AI đang chấm bài viết lại...</p></div>';
+        fb.classList.remove('hidden'); fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        try {
+          var d = await api('/wt1/attempt/' + encodeURIComponent(it.id) + '/rewrite', { method: 'POST', body: JSON.stringify({ text: ta.value }) });
+          state.answered = true; stopTimer();
+          try { localStorage.removeItem(key); } catch (e) { /* private mode */ }
+          var p = d.pending || { count: 0, items: [] };
+          state.rwGate = { at: Date.now(), count: p.count || 0, items: p.items || [] };
+          if (ex.lastAttempt) ex.lastAttempt.rewrite = 'done';
+          LESSON_CACHE.delete(lessonKey(state.lesson.code));
+          ta.readOnly = true;
+          showRewriteFeedback(d);
+          renderSide();
+        } catch (e) {
+          state._submitting = false; btn.disabled = false;
+          fb.classList.add('hidden');
+          toast((e && e.message) || 'Lỗi lưu bài viết lại', 'error');
+        }
+      });
+    }
+    function showRewriteFeedback(d) {
+      var rw = d.rewrite || {};
+      var ai = rw.ai;
+      var head = '<div style="text-align:center;font-weight:800;font-size:15px;margin-bottom:6px">✅ Đã nộp bài viết lại</div>';
+      if (ai && ai.band != null && d.originalBand != null) {
+        var diff = Math.round((ai.band - d.originalBand) * 10) / 10;
+        head += '<div style="text-align:center;font-size:13px;color:var(--text2,#4b5563);margin-bottom:4px">Bài cũ Band ' + bandTxt(d.originalBand) + ' → bài viết lại Band <b>' + bandTxt(ai.band) + '</b>' +
+          (diff ? ' (' + (diff > 0 ? '+' : '') + diff + ')' : '') + '</div>';
+      }
+      var body = head + (ai
+        ? aiWritingBody({ bandEstimate: ai.band, scores: ai.scores, feedbackVi: ai.feedbackVi, corrections: ai.corrections, usedStructures: ai.usedStructures, missingStructures: ai.missingStructures })
+        : '<div style="text-align:center;font-size:13px;color:var(--text2,#4b5563)">AI đang bận nên chưa chấm được bài viết lại — bài vẫn được tính là đã viết lại.</div>');
+      var left = (d.pending && d.pending.count) || 0;
+      body += '<div class="ce-rw-next">' + (left
+        ? '✍️ Còn <b>' + left + '</b> bài viết hoàn chỉnh cần viết lại trước khi làm bài mới.'
+        : '🎉 Xong! Bạn đã có thể làm bài viết hoàn chỉnh mới.') + '</div>';
+      if (d.sampleAnswer) body += '<details class="t1-key" style="margin-top:10px"><summary>Xem bài mẫu</summary><div style="font-size:13px;line-height:1.7;margin-top:6px;white-space:pre-wrap">' + esc(d.sampleAnswer) + '</div></details>';
+      showFeedback(body);
     }
 
     // One segment per exercise of the lesson (done / current / to do) —
@@ -1746,7 +1915,8 @@ function restoreHighlights(el) {
           window.scrollTo(0, 0);
         });
       });
-      document.getElementById('t1-submit').addEventListener('click', submit);
+      var subBtn = document.getElementById('t1-submit');
+      if (subBtn) subBtn.addEventListener('click', submit);
       document.getElementById('t1-hist-btn').addEventListener('click', openHistory);
       var passLeft = document.querySelector('.ce-pass-left');
       if (passLeft) {
@@ -1773,6 +1943,7 @@ function restoreHighlights(el) {
       });
       bindAfterBody(ex);
       bindWritingDraft(ex);
+      bindRewrite(ex);
     }
 
     // ✍️ Writing exercises (essay / paragraphs / sentences) keep what's typed
@@ -2083,6 +2254,13 @@ function restoreHighlights(el) {
         } catch (e) {
           state._submitting = false; btn.disabled = false;
           fb.classList.add('hidden');
+          if (e && e.body && e.body.code === 'REWRITE_REQUIRED') {
+            // the text stays in this exercise's draft for later
+            state.rwGate = { at: Date.now(), count: e.body.count || 0, items: e.body.items || [] };
+            toast(e.body.message || 'Bạn cần viết lại bài cũ trước.', 'info');
+            render();
+            return;
+          }
           toast((e && e.message) || 'Lỗi chấm bài', 'error');
         }
         return;
@@ -3012,6 +3190,23 @@ var installPassageTools;
     '.t1-chip.is-picked{outline:3px solid var(--cx-accent,#0ea5e9);outline-offset:2px;transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.15)}',
     '.t1-drop.can-drop{border-color:var(--cx-accent,#0ea5e9);background:var(--cx-accent-soft,#f0f9ff);cursor:pointer}',
     '.can-drop{cursor:pointer}',
+    // ✍️ rewrite gate for full essays (lock card / rewrite form)
+    '.ce-rw-lock{text-align:center;padding:10px 4px}',
+    '.ce-rw-ic{font-size:34px;line-height:1}',
+    '.ce-rw-t{font-weight:900;font-size:16px;margin-top:6px}',
+    '.ce-rw-lock p{font-size:13.5px;line-height:1.65;color:var(--text2,#4b5563);margin:8px auto 12px;max-width:560px}',
+    '.ce-rw-list{display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto}',
+    '.ce-rw-go{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;padding:10px 14px;border:1.5px solid #f59e0b;border-radius:12px;background:rgba(245,158,11,.08);color:inherit;cursor:pointer;font:inherit}',
+    '.ce-rw-go:hover{background:rgba(245,158,11,.16)}',
+    '.ce-rw-go-t{font-weight:800;font-size:13.5px}',
+    '.ce-rw-go-m{grid-column:1;font-size:12px;color:var(--text3,#6b7280)}',
+    '.ce-rw-go-b{grid-column:2;grid-row:1/span 2;font-weight:800;font-size:12.5px;color:#b45309;white-space:nowrap}',
+    '.ce-rw-banner{border:1.5px solid #f59e0b;background:rgba(245,158,11,.09);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:10px}',
+    '.ce-rw-banner>b{display:block;font-size:14.5px;margin-bottom:2px}',
+    '.ce-rw-old{border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:8px 12px;margin-bottom:12px;background:var(--surface,#fff)}',
+    '.ce-rw-old>summary{cursor:pointer;font-weight:800;font-size:13.5px}',
+    '.ce-rw-review{max-height:60vh;overflow-y:auto;margin-top:6px}',
+    '.ce-rw-next{text-align:center;font-size:13.5px;margin-top:12px;padding:8px 10px;border-radius:10px;background:var(--surface2,#f3f4f6)}',
     '@media (max-width:1023px){' +
       '#app.ce-has-side{--ce-stick:calc(var(--ce-top) + 54px)}' +
       '.ce-shell{display:block}' +
@@ -3187,6 +3382,7 @@ var installPassageTools;
       return '<button class="wh-row" data-i="' + i + '"><div class="wh-row-top"><span class="wh-row-t">' + title + '</span>' +
         '<span class="wh-row-s">' + esc(scoreText(r)) + '</span></div><div class="wh-row-m">' + meta +
         (r.teacherReviewed ? ' · <span class="wh-gv">💬 Giáo viên đã chấm' + (r.teacherBand != null ? ' (Band ' + num(r.teacherBand) + ')' : '') + '</span>' : '') +
+        (r.rewritten ? ' · <span class="wh-gv">✍️ Đã viết lại</span>' : '') +
         '</div></button>';
     }).join('') + (st.hasMore ? '<button class="wh-more" id="wh-more">Tải thêm</button>' : '');
     bodyEl.querySelectorAll('.wh-row').forEach(function (b) {
@@ -3230,7 +3426,8 @@ var installPassageTools;
       h += rows.map(function (r, i) {
         return '<button class="ceh-row" data-i="' + i + '"><div class="ceh-row-top"><span>Lượt ' + esc(r.attempt) + '</span>' +
           '<span class="ceh-row-s">' + esc(scoreText(r)) + '</span></div><div class="ceh-row-m">' + fmtDate(r.createdAt) +
-          (r.teacherReviewed ? ' · <span class="ceh-gv">💬 GV đã chấm</span>' : '') + '</div></button>';
+          (r.teacherReviewed ? ' · <span class="ceh-gv">💬 GV đã chấm</span>' : '') +
+          (r.rewritten ? ' · <span class="ceh-gv">✍️ Đã viết lại</span>' : '') + '</div></button>';
       }).join('');
     }
     h += '<button class="ceh-all" id="ceh-all"><i class="fas fa-list"></i> Toàn bộ lịch sử khoá học</button>';
@@ -3371,6 +3568,13 @@ var installPassageTools;
           return '<div class="wh-li">' + mark + ' ' + esc(c.label) + (c.detail ? ' <span style="color:var(--text3,#9ca3af)">(' + esc(c.detail) + ')</span>' : '') + '</div>';
         }).join('') + '</div>';
     }
+    if (r.rewrite) {
+      var rw = r.rewrite, ra = rw.ai;
+      h += '<div class="wh-sec wh-rw"><div class="wh-h">✍️ Bài viết lại · ' + fmtDate(rw.submittedAt) + ' · ' + esc(rw.wordCount) + ' từ' +
+        (ra && ra.band != null ? ' · AI chấm Band ' + num(ra.band) : '') + '</div><div class="wh-text">' + esc(rw.text) + '</div>' +
+        (ra ? scoreBars(ra.scores) + (ra.feedbackVi ? '<div class="wh-li" style="white-space:pre-wrap;margin-top:6px">' + esc(ra.feedbackVi) + '</div>' : '') + corrections(ra.corrections)
+          : (rw.aiUnavailable ? '<div class="wh-li">AI bận lúc nộp — bài viết lại chưa có điểm AI.</div>' : '')) + '</div>';
+    }
     // Speaking answers already carry their sample under each question above.
     var perItem = isSpk && (r.speakingItems || []).some(function (s) { return s.sampleAnswer; });
     if (r.sampleAnswer && !perItem) {
@@ -3385,6 +3589,8 @@ var installPassageTools;
     init: function (o) { cfg.api = o.api; cfg.courseCode = o.courseCode || ''; ensureStyle(); },
     openCourse: openCourse,
     openExercise: openExercise,
+    // the course page's rewrite form shows the old essay + feedback with it
+    reviewHtml: function (r) { ensureStyle(); return renderReview(r); },
     mountSide: mountSide,
     refreshSide: refreshSide,
     close: close,

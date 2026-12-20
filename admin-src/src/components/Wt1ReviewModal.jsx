@@ -150,6 +150,18 @@ export function OpenResponse({ r, marks }) {
           ))}
         </Section>
       )}
+      {r.rewrite && (
+        <Section title={`✍️ Bài viết lại · ${r.rewrite.wordCount} từ${r.rewrite.ai?.band != null ? ` · AI chấm Band ${num(r.rewrite.ai.band)}` : ''}`}>
+          <div style={box}>{r.rewrite.text}</div>
+          {r.rewrite.ai ? (
+            <>
+              <div style={{ marginTop: 6 }}><ScoreGrid scores={r.rewrite.ai.scores} /></div>
+              {r.rewrite.ai.feedbackVi && <div style={{ fontSize: 13, whiteSpace: 'pre-wrap', marginTop: 6 }}>{r.rewrite.ai.feedbackVi}</div>}
+              <Corrections list={r.rewrite.ai.corrections} />
+            </>
+          ) : r.rewrite.aiUnavailable && <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>AI bận lúc nộp — bài viết lại chưa có điểm AI.</div>}
+        </Section>
+      )}
       {r.sampleAnswer && (
         <details style={{ marginTop: 14 }}>
           <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>Bài mẫu</summary>

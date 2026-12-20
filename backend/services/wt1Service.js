@@ -406,7 +406,7 @@ async function getLesson(code, userId, opts = {}) {
   await assertLessonUnlocked(userId, code, opts);
   const exercises = await WT1Exercise.find({ lessonCode: code, published: true }).sort({ order: 1 }).lean();
   const subs = await WT1Submission.find({ userId, exerciseCode: { $in: exercises.map((e) => e.code) }, status: { $ne: 'draft' } })
-    .select('exerciseCode score maxScore aiFeedback status createdAt awaitingTeacher teacherReview.reviewedAt').sort({ createdAt: -1 }).lean();
+    .select('exerciseCode score maxScore aiFeedback status createdAt awaitingTeacher teacherReview.reviewedAt rewrite.done').sort({ createdAt: -1 }).lean();
   const lastByCode = {};
   for (const s of subs) if (!lastByCode[s.exerciseCode]) lastByCode[s.exerciseCode] = s;
   // Exercises whose submissions have all expired (3-month TTL) still show
@@ -446,6 +446,11 @@ async function getLesson(code, userId, opts = {}) {
           ? { score: null, hasAi: false, pendingReview: true, at: last.createdAt }
           : { score: last.score ?? null, hasAi: !!last.aiFeedback, at: last.createdAt })
         : (ex.code in durable ? { score: Number(durable[ex.code]) || 0, hasAi: false, at: null } : null);
+      // graded full essay: 'needed' until rewritten (the card's ✍️ pill)
+      if (last && s.lastAttempt && REWRITE_TYPES.includes(ex.type) && !ex.examPart && !lesson.isTest) {
+        if (last.rewrite && last.rewrite.done) s.lastAttempt.rewrite = 'done';
+        else if (needsRewrite(last)) { s.lastAttempt.rewrite = 'needed'; s.lastAttempt.id = String(last._id); }
+      }
       return s;
     }),
   };
@@ -629,7 +634,7 @@ async function recordSpeakingItem(userId, exercise, itemIndex, itemPayload, tota
 // band if AI-graded, date); a row's full detail (answers/responses/full
 // aiFeedback) is fetched on demand via the existing getAttemptDetail/
 // GET /wt1/attempt/:id, same as clicking into one attempt already works.
-const HISTORY_FIELDS = 'exerciseCode lessonCode attempt score maxScore correctCount status aiFeedback.bandEstimate teacherReview.band teacherReview.reviewedAt awaitingTeacher createdAt';
+const HISTORY_FIELDS = 'exerciseCode lessonCode attempt score maxScore correctCount status aiFeedback.bandEstimate teacherReview.band teacherReview.reviewedAt awaitingTeacher createdAt rewrite.done';
 function clampLimit(limit) { return Math.min(Math.max(Number(limit) || 50, 1), 200); }
 
 // Course writing whose grade is held until the teacher confirms it (admin
@@ -647,6 +652,107 @@ function shownBand(s) {
   return s.teacherReview?.band ?? ai;
 }
 
+// ── "Viết lại" a graded full essay (user request 2026-12-20) ─────────
+// A full_task1 essay whose grade has reached the student (teacher
+// confirmed) must be rewritten before any other full essay is submitted —
+// the course twin of writingService's rewrite gate, but strict: one
+// un-rewritten essay already blocks. Only each exercise's latest attempt
+// counts, and only essays handed in from the cutoff on (no backlog).
+const REWRITE_TYPES = ['full_task1'];
+const COURSE_REWRITE_CUTOFF = new Date('2026-12-20T00:00:00+07:00');
+const REWRITE_DEFAULT_MIN_WORDS = 150;
+
+function countWords(s) { return String(s || '').trim().split(/\s+/).filter(Boolean).length; }
+
+// This submission (the exercise's latest) still owes a rewrite.
+function needsRewrite(s) {
+  if (!s || heldForTeacher(s)) return false;
+  if (!(s.createdAt && new Date(s.createdAt) >= COURSE_REWRITE_CUTOFF)) return false;
+  return !(s.rewrite && s.rewrite.done);
+}
+
+let _rwCodes = { at: 0, codes: null };
+async function rewriteExerciseCodes() {
+  if (_rwCodes.codes && Date.now() - _rwCodes.at < 5 * 60 * 1000) return _rwCodes.codes;
+  // Timed-exam essays (examPart) are graded with the exam, and test lessons'
+  // Part B essays (isTest, unlock code) are class tests: neither is gated
+  // nor owes a rewrite.
+  const testLessons = await WT1Lesson.distinct('code', { isTest: true });
+  const codes = await WT1Exercise.distinct('code', {
+    type: { $in: REWRITE_TYPES }, examPart: { $in: [null, ''] }, lessonCode: { $nin: testLessons },
+  });
+  _rwCodes = { at: Date.now(), codes };
+  return codes;
+}
+
+async function isRewriteExercise(code) { return (await rewriteExerciseCodes()).includes(code); }
+
+async function getPendingCourseRewrites(userId) {
+  const codes = await rewriteExerciseCodes();
+  if (!codes.length) return { count: 0, items: [] };
+  const subs = await WT1Submission.find({
+    userId, exerciseCode: { $in: codes }, status: { $ne: 'draft' }, createdAt: { $gte: COURSE_REWRITE_CUTOFF },
+  }).select('exerciseCode lessonCode attempt createdAt awaitingTeacher teacherReview.reviewedAt teacherReview.band aiFeedback.bandEstimate rewrite.done')
+    .sort({ createdAt: -1 }).lean();
+  const latest = new Map();
+  for (const s of subs) if (!latest.has(s.exerciseCode)) latest.set(s.exerciseCode, s);
+  const owed = [...latest.values()].filter(needsRewrite).reverse(); // oldest first
+  if (!owed.length) return { count: 0, items: [] };
+  const [exs, lessons] = await Promise.all([
+    WT1Exercise.find({ code: { $in: owed.map((s) => s.exerciseCode) } }).select('code title').lean(),
+    WT1Lesson.find({ code: { $in: owed.map((s) => s.lessonCode).filter(Boolean) } }).select('code title').lean(),
+  ]);
+  const exTitle = new Map(exs.map((e) => [e.code, e.title || e.code]));
+  const lsTitle = new Map(lessons.map((l) => [l.code, l.title || l.code]));
+  const items = owed.map((s) => ({
+    id: String(s._id), exerciseCode: s.exerciseCode, lessonCode: s.lessonCode || '',
+    title: exTitle.get(s.exerciseCode) || s.exerciseCode, lessonTitle: lsTitle.get(s.lessonCode) || '',
+    band: shownBand(s), submittedAt: s.createdAt,
+  }));
+  return { count: items.length, items };
+}
+
+// The student hands in the rewrite of one graded essay. AI-graded right
+// away (falls back to "saved, AI busy" — the rewrite still counts).
+// Re-submitting replaces the earlier rewrite.
+async function submitCourseRewrite(userId, submissionId, text) {
+  if (!mongoose.isValidObjectId(submissionId)) return { status: 'not_found' };
+  const sub = await WT1Submission.findOne({ _id: submissionId, userId, status: { $ne: 'draft' } });
+  if (!sub) return { status: 'not_found' };
+  const ex = await WT1Exercise.findOne({ code: sub.exerciseCode }).lean();
+  if (!ex || !(await isRewriteExercise(ex.code))) return { status: 'not_rewritable' };
+  if (heldForTeacher(sub)) return { status: 'not_graded' };
+  const clean = String(text == null ? '' : text).replace(/\r\n?/g, '\n').trim().slice(0, 20000);
+  const wc = countWords(clean);
+  const need = (ex.rubric && ex.rubric.minWords) || REWRITE_DEFAULT_MIN_WORDS;
+  if (wc < need) return { status: 'too_short', need, got: wc };
+
+  let ai = null;
+  let aiUnavailable = false;
+  try { ai = await grading.gradeWritingAI(ex, [clean]); }
+  catch { aiUnavailable = true; }
+  sub.rewrite = { text: clean, wordCount: wc, submittedAt: new Date(), done: true, aiFeedback: ai || undefined, aiUnavailable };
+  sub.markModified('rewrite');
+  await sub.save();
+  const left = await getPendingCourseRewrites(userId);
+  return {
+    status: 'ok', rewrite: rewriteView(sub.rewrite), originalBand: shownBand(sub),
+    sampleAnswer: (ex.rubric && ex.rubric.sampleAnswer) || '', pending: left,
+  };
+}
+
+function rewriteView(rw) {
+  if (!rw || !rw.submittedAt) return null;
+  const ai = rw.aiFeedback;
+  return {
+    text: rw.text || '', wordCount: rw.wordCount || 0, submittedAt: rw.submittedAt, aiUnavailable: !!rw.aiUnavailable,
+    ai: ai ? {
+      scores: ai.scores || {}, band: ai.bandEstimate ?? null, feedbackVi: ai.feedbackVi || '',
+      corrections: ai.corrections || [], usedStructures: ai.usedStructures || [], missingStructures: ai.missingStructures || [],
+    } : null,
+  };
+}
+
 function historyRow(s) {
   const held = heldForTeacher(s);
   return {
@@ -657,6 +763,7 @@ function historyRow(s) {
     // A teacher graded/commented this attempt (admin review queue) — the
     // list shows a "💬 GV" chip; the detail view shows the comment itself.
     teacherReviewed: !!s.teacherReview?.reviewedAt, teacherBand: s.teacherReview?.band ?? null,
+    rewritten: !!s.rewrite?.done,
   };
 }
 
@@ -775,6 +882,7 @@ function buildReview(sub, ex, lessonTitle, opts = {}) {
 
   const ai = held ? null : sub.aiFeedback;
   review.responses = sub.responses || [];
+  review.rewrite = rewriteView(sub.rewrite);
   review.prompts = ex ? (ex.items || []).map((it) => it.prompt).filter(Boolean) : [];
   review.ai = ai ? {
     scores: ai.scores || {}, band: ai.bandEstimate ?? null, feedbackVi: ai.feedbackVi || '',
@@ -837,4 +945,5 @@ module.exports = {
   COURSE_CODE, sanitizeExercise, gateDefaults,
   getOverview, getLesson, recordSubmission, recordSpeakingItem, getAttemptDetail, getExerciseHistory, getProgress,
   getCourseHistory, getSubmissionReview, assertLessonUnlocked, heldForTeacher,
+  getPendingCourseRewrites, submitCourseRewrite, needsRewrite, isRewriteExercise, REWRITE_TYPES, COURSE_REWRITE_CUTOFF,
 };

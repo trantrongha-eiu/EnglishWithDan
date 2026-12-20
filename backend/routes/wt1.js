@@ -59,6 +59,10 @@ router.get('/overview',        auth, premiumOnly, ctrl.getOverview);
 router.get('/lesson/:code',    auth, premiumOnly, dailyVocab, ctrl.getLesson);
 router.post('/check',          auth, premiumOnly, checkLimiter, ctrl.check);
 router.post('/submit-writing', auth, premiumOnly, writeLimiter, ctrl.submitWriting);
+// ✍️ Rewrite of a graded full essay (full_task1) — gate check + hand-in;
+// the hand-in is AI-graded, so it shares the writing rate limit.
+router.get('/rewrite-gate', auth, ctrl.getRewriteGate);
+router.post('/attempt/:attemptId/rewrite', auth, premiumOnly, writeLimiter, ctrl.submitRewrite);
 // speaking_response exercises (Speaking course) — also a real per-call
 // Gemini cost, so it shares /submit-writing's hard rate limit.
 router.post('/submit-speaking', auth, premiumOnly, writeLimiter, optionalAudio('audio'), ctrl.submitSpeaking);

@@ -105,6 +105,18 @@ exports.submitWriting = async (req, res) => {
     }
     if (ex.examPart) return res.status(400).json({ success: false, message: 'Bài viết của bài thi — nộp cả bài trên trang thi.', code: 'EXAM_EXERCISE' });
     await svc.assertLessonUnlocked(req.user._id, ex.lessonCode, gateOpts(req));
+    // A graded full essay not yet rewritten blocks the next one (user
+    // request 2026-12-20). The page shows the lock before the student
+    // writes; this is the server-side backstop.
+    if (svc.REWRITE_TYPES.includes(ex.type) && !isStaff(req.user) && await svc.isRewriteExercise(ex.code)) {
+      const pending = await svc.getPendingCourseRewrites(req.user._id);
+      if (pending.count) {
+        return res.status(403).json({
+          success: false, code: 'REWRITE_REQUIRED', ...pending,
+          message: 'Bạn cần viết lại bài viết hoàn chỉnh đã được chấm trước khi nộp bài mới.',
+        });
+      }
+    }
 
     // The model answer is safe to return now (student has submitted) — the
     // pre-submit payload from wt1Service.sanitizeExercise strips it. Shown
@@ -400,6 +412,37 @@ exports.getCourseHistory = async (req, res) => {
   } catch (err) {
     console.error('[WT1] course history:', err.message);
     res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
+// ✍️ Full essays owed a rewrite (staff never gated) — the course page asks
+// before opening a full_task1 exercise.
+exports.getRewriteGate = async (req, res) => {
+  try {
+    if (isStaff(req.user)) return res.json({ success: true, count: 0, items: [] });
+    res.json({ success: true, ...(await svc.getPendingCourseRewrites(req.user._id)) });
+  } catch (err) {
+    console.error('[WT1] rewrite gate:', err.message);
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
+exports.submitRewrite = async (req, res) => {
+  const text = req.body && req.body.text;
+  if (typeof text !== 'string' || !text.trim()) return res.status(400).json({ success: false, message: 'Bạn chưa viết gì' });
+  try {
+    const r = await svc.submitCourseRewrite(req.user._id, String(req.params.attemptId || ''), text);
+    if (r.status === 'not_found') return res.status(404).json({ success: false, message: 'Không tìm thấy bài làm (lịch sử chỉ lưu 3 tháng)' });
+    if (r.status === 'not_rewritable') return res.status(400).json({ success: false, message: 'Bài này không cần viết lại' });
+    if (r.status === 'not_graded') return res.status(409).json({ success: false, message: 'Bài này chưa được giáo viên chấm xong — chưa viết lại được.' });
+    if (r.status === 'too_short') {
+      return res.status(400).json({ success: false, code: 'TOO_SHORT', need: r.need, got: r.got, message: `Bài viết lại cần ít nhất ${r.need} từ (hiện có ${r.got}).` });
+    }
+    const { status, ...out } = r;
+    res.json({ success: true, ...out });
+  } catch (err) {
+    console.error('[WT1] submit rewrite:', err.message);
+    res.status(500).json({ success: false, message: 'Lỗi lưu bài viết lại' });
   }
 };
 

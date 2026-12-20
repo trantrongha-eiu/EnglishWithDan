@@ -480,3 +480,48 @@ test('word bank: tap a word then a blank; the bank stays below the menu bar', as
   await expect(page.locator('#t1-fb')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a graded full essay must be rewritten before the next one (lock card → rewrite form → unlocked)', async ({ page }) => {
+  const errors = await wire(page);
+  const Sub = model('WT1Submission');
+  // the rewrite is AI-graded: keep this run off the real Gemini quota
+  const grading = require(path.join(BACKEND, 'services', 'wt1GradingService'));
+  const realGrade = grading.gradeWritingAI;
+  grading.gradeWritingAI = async () => ({ model: 'stub', bandEstimate: 6.5, scores: { taskAchievement: 7, coherence: 6, lexical: 6.5, grammar: 6 }, feedbackVi: 'Tốt hơn bài cũ', corrections: [] });
+  const sub = await Sub.create({
+    userId: student._id, exerciseCode: 'T1-L09-E07', lessonCode: 'T1-L09', attempt: 1, status: 'submitted',
+    responses: ['The graph shows fast food consumption in the UK.'], awaitingTeacher: true,
+    aiFeedback: { bandEstimate: 6, scores: { taskAchievement: 6 }, feedbackVi: 'Cần sửa thì của động từ.' },
+    teacherReview: { band: 6, note: 'Viết lại phần overview cho rõ.', reviewerName: 'GV', reviewedAt: new Date() },
+  });
+  try {
+    // another full essay → the lock card, no submit button
+    await page.goto(`${BASE}/app/writing-task1?lesson=T1-L09&ex=T1-L09-E13`);
+    await expect(page.locator('.ce-rw-lock')).toContainText('Viết lại bài cũ trước đã');
+    await expect(page.locator('#t1-submit')).toHaveCount(0);
+    await shot(page, 'rewrite-lock');
+    // → the essay to rewrite: old essay + teacher comment above the box
+    await page.locator('.ce-rw-go').first().click();
+    await expect(page).toHaveURL(/ex=T1-L09-E07/);
+    await expect(page.locator('#t1-rw-ta')).toBeVisible();
+    await expect(page.locator('#ce-rw-review')).toContainText('Viết lại phần overview cho rõ.');
+    await page.locator('#t1-rw-submit').click(); // empty → refused on the page
+    await expect(page.locator('#t1-fb')).toBeHidden();
+    await page.locator('#t1-rw-ta').fill(Array.from({ length: 160 }, (_, i) => 'word' + i).join(' '));
+    await expect(page.locator('#t1-wcmeter')).toHaveClass(/ok/);
+    await shot(page, 'rewrite-form');
+    await page.locator('#t1-rw-submit').click();
+    await expect(page.locator('#t1-fb')).toContainText('Đã nộp bài viết lại');
+    await expect(page.locator('#t1-fb')).toContainText('Band 6.5');
+    await expect(page.locator('#t1-fb')).toContainText('Bạn đã có thể làm bài viết hoàn chỉnh mới');
+    expect((await Sub.findById(sub._id).lean()).rewrite).toMatchObject({ done: true, wordCount: 160 });
+    // the next full essay is open again
+    await page.goto(`${BASE}/app/writing-task1?lesson=T1-L09&ex=T1-L09-E13`);
+    await expect(page.locator('#t1-essay')).toBeVisible();
+    await expect(page.locator('.ce-rw-lock')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  } finally {
+    grading.gradeWritingAI = realGrade;
+    await Sub.deleteOne({ _id: sub._id });
+  }
+});

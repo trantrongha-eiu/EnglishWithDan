@@ -315,7 +315,7 @@ function cleanHighlights(arr) {
 
 const fmtBand = (n) => (n == null ? '–' : Number(n).toFixed(1));
 
-function messageBody({ title, context, review, page, updated, released }) {
+function messageBody({ title, context, review, page, updated, released, rewrite }) {
   const lines = [
     updated
       ? `💬 Giáo viên đã cập nhật nhận xét cho bài "${title}".`
@@ -336,6 +336,10 @@ function messageBody({ title, context, review, page, updated, released }) {
     if (hs.length > 12) lines.push(`… và ${hs.length - 12} chỗ nữa trong bài làm.`);
   }
   if (released) lines.push('', 'Nhận xét chi tiết (lỗi cần sửa, cấu trúc đã dùng) cũng đã mở trong bài làm.');
+  if (rewrite) {
+    lines.push('', '✍️ Bước tiếp theo: VIẾT LẠI bài này theo nhận xét (mở lại bài trong khoá học → "Viết lại bài này"). ' +
+      'Phải viết lại xong mới làm được bài viết hoàn chỉnh mới.');
+  }
   lines.push('', page
     ? `Xem lại bài làm: mở ${page} → nút "Lịch sử" của bài này.`
     : 'Xem lại bài làm ở tab "Lịch sử" trang Luyện Speaking.');
@@ -372,6 +376,8 @@ async function submitReview(source, id, body, actor) {
     await notifyStudent(actor, sub.userId, `💬 Giáo viên đã chấm: ${ex.title || ex.code}`, messageBody({
       title: ex.title || ex.code, context: [ctx.courseTitle, ctx.lessonTitle].filter(Boolean).join(' · '),
       review, page: COURSE_PAGES[ctx.courseCode] || '', updated, released,
+      // first confirm of a full essay → it now owes a rewrite
+      rewrite: !updated && wt1Service.needsRewrite(sub) && await wt1Service.isRewriteExercise(ex.code),
     }));
     return { teacherReview: sub.teacherReview.toObject ? sub.teacherReview.toObject() : sub.teacherReview };
   }
