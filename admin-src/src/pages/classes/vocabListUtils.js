@@ -7,24 +7,46 @@ export const LIST_MAX_WORDS = 100;
 
 export const wordKey = (w) => String(w || '').toLowerCase().trim().replace(/\s+/g, ' ');
 
-// One line per word: "word: nghĩa" · "word - nghĩa" · "word<TAB>nghĩa" ·
-// "word | nghĩa | ví dụ" · "word" (meaning looked up later).
+// Vietnamese letters (minus é: café, résumé, cliché) — a line with one of
+// them and no separator is the meaning of the word above, not a new word.
+const VI_ONLY = /[àáảãạâầấẩẫậăằắẳẵặèẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+
+// Text pasted from Word / Google Docs / Excel: other line breaks (\r, Word's
+// soft break \v, U+2028/2029) and invisible characters (zero-width spaces,
+// BOM, soft hyphen) that made a "blank" line count as a word with no meaning.
+function cleanPaste(raw) {
+  return String(raw || '')
+    .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '')
+    .replace(/[\u00A0\u2007\u202F]/g, ' ')
+    .split(/\r\n|[\r\n\v\f\u2028\u2029\u0085]/);
+}
+
+// One line per word: "word: nghĩa" · "word - nghĩa" · "word – nghĩa" ·
+// "word<TAB>nghĩa" · "word = nghĩa" · "word | nghĩa | ví dụ" · "word"
+// (meaning looked up later). Blank lines are skipped; a Vietnamese line with
+// no separator joins the meaning of the word above ("word\nnghĩa", or a
+// meaning that wrapped onto the next line).
 export function parseWordLines(raw) {
   const out = [];
-  for (const line of String(raw || '').split('\n').map((l) => l.trim()).filter(Boolean)) {
-    let word = line, meaning = '', example = '';
+  for (const rawLine of cleanPaste(raw)) {
+    const line = rawLine.trim();
+    if (!/\p{L}/u.test(line)) continue; // blank, or only "-", "•", "1." …
+    let word = line, meaning = '', example = '', split = true;
     if (line.includes('|')) {
       [word, meaning = '', example = ''] = line.split('|').map((x) => x.trim());
     } else {
-      const tab = line.indexOf('\t');
-      const colon = line.indexOf(':');
-      const dash = line.indexOf(' - ');
-      if (tab > 0) { word = line.slice(0, tab); meaning = line.slice(tab + 1); }
-      else if (colon > 0) { word = line.slice(0, colon); meaning = line.slice(colon + 1); }
-      else if (dash > 0) { word = line.slice(0, dash); meaning = line.slice(dash + 3); }
+      const m = line.match(/\t|\s*[:：]\s*|\s+[-–—=]\s+/);
+      if (m && m.index > 0) { word = line.slice(0, m.index); meaning = line.slice(m.index + m[0].length); }
+      else split = false;
     }
-    word = word.replace(/^[-•*\d.)\s]+/, '').trim(); // "1. word", "- word"
-    if (word) out.push({ word, meaning: meaning.trim(), example: example.trim(), phonetic: '' });
+    word = word.replace(/^[-•*·\d.)\s]+/, '').trim(); // "1. word", "- word"
+    meaning = meaning.trim();
+    if (!split && out.length && VI_ONLY.test(line)) {
+      const prev = out[out.length - 1];
+      prev.meaning = prev.meaning ? `${prev.meaning} ${line}` : line;
+      continue;
+    }
+    if (word) out.push({ word, meaning, example: example.trim(), phonetic: '' });
   }
   return out;
 }
