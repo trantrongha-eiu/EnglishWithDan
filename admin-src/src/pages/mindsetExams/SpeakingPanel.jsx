@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiFetch, formatDate } from '../../utils/api';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -267,7 +268,7 @@ export default function SpeakingPanel({ exam, classId, q, onGrade, reloadKey, on
             empty={!rows.length && <EmptyState icon="🎤" title="Chưa có bài Speaking nào" />}>
             {rows.map((a) => (
               <tr key={a.id}>
-                <td><b>{a.studentName}</b>{a.username && <div className="muted" style={{ fontSize: 12 }}>@{a.username}</div>}</td>
+                <td><Link to={`/students/${a.userId}?tab=mindset-speaking`} title="Lịch sử thi Speaking của học sinh này"><b>{a.studentName}</b></Link>{a.username && <div className="muted" style={{ fontSize: 12 }}>@{a.username}</div>}</td>
                 <td style={{ fontSize: 12.5 }}>{formatDate(a.createdAt)}</td>
                 <td style={{ fontSize: 12.5 }}>{a.duration ? `${Math.floor(a.duration / 60)}′${String(a.duration % 60).padStart(2, '0')}″` : '–'}<div className="muted">{a.clips} bản ghi</div></td>
                 <td><BandCell a={a} /></td>

@@ -287,6 +287,27 @@ describe('Mindset exam Speaking — admin', () => {
     const st = await request(app).post(`/api/admin/course-exams/${CODE}/speaking/confirm-ai`).set(authH(s1)).send({});
     expect(st.status).toBe(403);
   });
+
+  test("one student's tries across every test (Hồ sơ học sinh › Thi Speaking Mindset)", async () => {
+    const t = await createTeacher();
+    const s1 = await createStudent({ firstName: 'An' });
+    const s2 = await createStudent({ firstName: 'Bình' });
+    await seed();
+    await seed('M0-FIN-L1');
+    await SpeakingAttempt.create({ userId: s1._id, courseExam: CODE, part: 1, question: 'q', status: 'analyzed', awaitingTeacher: true, aiFeedback: { overallBand: 5 } });
+    await SpeakingAttempt.create({ userId: s1._id, courseExam: 'M0-FIN-L1', part: 1, question: 'q', status: 'pending', awaitingTeacher: true });
+    await SpeakingAttempt.create({ userId: s1._id, part: 1, question: 'ordinary practice', status: 'analyzed' });
+    await SpeakingAttempt.create({ userId: s2._id, courseExam: CODE, part: 1, question: 'q', status: 'analyzed' });
+
+    const r = await request(app).get(`/api/admin/course-exams/speaking-attempts?userId=${s1._id}`).set(authH(t));
+    expect(r.status).toBe(200);
+    expect(r.body.total).toBe(2);
+    expect(r.body.attempts.map((a) => a.lesson.code).sort()).toEqual(['M0-FIN-L1', CODE].sort());
+    expect(r.body.attempts.every((a) => a.userId === String(s1._id) && a.held)).toBe(true);
+    expect(r.body.attempts.find((a) => a.lesson.code === CODE).lesson.title).toMatch(/Unit 1–5/);
+    const none = await request(app).get('/api/admin/course-exams/speaking-attempts').set(authH(t));
+    expect(none.status).toBe(400);
+  });
 });
 
 describe('Mindset exam Speaking — homework (Lớp học)', () => {

@@ -239,13 +239,17 @@ async function reset(code) {
   return adminView(code);
 }
 
-// q: { lesson, classId, search, page, limit }
+// q: { lesson, userId, classId, search, status, page, limit } — one test
+// (admin /mindset-exams), or every test of one student (userId: admin
+// "Hồ sơ học sinh" › 🎤 Thi Speaking Mindset); at least one of the two.
 async function listAttempts(q = {}) {
   const code = String(q.lesson || '');
-  if (!code) throw new ValidationError('Thiếu mã bài thi');
+  const userId = q.userId && isId(q.userId) ? String(q.userId) : '';
+  if (!code && !userId) throw new ValidationError('Thiếu mã bài thi');
   const page = Math.max(1, Number(q.page) || 1);
   const limit = Math.min(Math.max(Number(q.limit) || 50, 1), 200);
-  const filter = { courseExam: code };
+  const filter = code ? { courseExam: code } : { courseExam: { $type: 'string' } };
+  if (userId) filter.userId = new mongoose.Types.ObjectId(userId);
   if (q.status === 'held') Object.assign(filter, speakingHeld.HELD);
   let classIds = null;
   if (q.classId) {
@@ -260,11 +264,13 @@ async function listAttempts(q = {}) {
   }
   const [rows, total] = await Promise.all([
     SpeakingAttempt.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit)
-      .select('userId createdAt status duration gradingQueued awaitingTeacher audioClips.url aiFeedback.overallBand aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation aiFeedback.noGenuineAnswer teacherReview.band teacherReview.reviewedAt teacherReview.reviewerName')
+      .select('userId courseExam createdAt status duration gradingQueued awaitingTeacher audioClips.url aiFeedback.overallBand aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation aiFeedback.noGenuineAnswer teacherReview.band teacherReview.reviewedAt teacherReview.reviewerName')
       .lean(),
     SpeakingAttempt.countDocuments(filter),
   ]);
   const users = await User.find({ _id: { $in: rows.map((r) => r.userId) } }).select('firstName lastName username email').lean();
+  const lessons = await WT1Lesson.find({ code: { $in: [...new Set(rows.map((r) => r.courseExam))] } }).select('code title moduleCode').lean();
+  const lessonBy = new Map(lessons.map((l) => [l.code, l]));
   const userBy = new Map(users.map((u) => [String(u._id), u]));
   const attempts = rows.map((a) => {
     const ai = a.aiFeedback || {};
@@ -272,6 +278,7 @@ async function listAttempts(q = {}) {
     return {
       ...attemptView(a),
       userId: String(a.userId), studentName: nameOf(userBy.get(String(a.userId))),
+      lesson: { code: a.courseExam, title: (lessonBy.get(a.courseExam) || {}).title || a.courseExam },
       username: (userBy.get(String(a.userId)) || {}).username || '',
       clips: (a.audioClips || []).length,
       scores: graded ? { fluency: ai.fluency, vocabulary: ai.vocabulary, grammar: ai.grammar, pronunciation: ai.pronunciation } : null,

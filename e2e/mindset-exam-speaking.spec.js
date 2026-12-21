@@ -294,6 +294,16 @@ test('admin: 🎤 Speaking tab — link, questions, edit, on / off, the held try
   await panel.getByRole('button', { name: /Nghe & Duyệt/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 10000 });
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-admin-grade.png'), fullPage: true });
+  await page.keyboard.press('Escape');
+
+  // the student's name → Hồ sơ học sinh › 🎤 Thi Speaking Mindset
+  await panel.locator('tbody tr').first().getByRole('link', { name: /Lan/ }).click();
+  await expect(page).toHaveURL(/\/students\/[a-f0-9]{24}\?tab=mindset-speaking/);
+  const tab = page.getByTestId('student-mindset-speaking');
+  await expect(tab).toContainText('Midterm', { timeout: 20000 });
+  await expect(tab).toContainText(/Chờ|AI đang/);
+  await expect(tab.getByRole('button', { name: /Nghe/ })).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-admin-student-tab.png'), fullPage: true });
   expect(errors.filter((e) => /mindset|exam|speak/i.test(e))).toEqual([]);
 });
 

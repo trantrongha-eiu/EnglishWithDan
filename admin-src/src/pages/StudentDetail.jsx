@@ -17,6 +17,7 @@ import StudentTuitionModal from './tuition/StudentTuitionModal';
 import ParentsPanel from './users/ParentsPanel';
 import StudentRoadmapTab from './users/StudentRoadmapTab';
 import StudentWeeklyReportTab from './users/StudentWeeklyReportTab';
+import StudentMindsetSpeakingTab from './users/StudentMindsetSpeakingTab';
 import DictMyMeanings from './DictMyMeanings';
 
 // Chi tiết học sinh (redesigned 2026-09-25):
@@ -276,6 +277,7 @@ const TABS = [
   { key: 'roadmap', label: '🗺️ Lộ trình' },
   { key: 'weekly', label: '📊 Báo cáo tuần' },
   { key: 'history', label: '🕓 Lịch sử làm bài' },
+  { key: 'mindset-speaking', label: '🎤 Thi Speaking' },
   { key: 'vocab', label: '📈 Từ vựng' },
   { key: 'online', label: '⏱️ Thời gian online' },
   { key: 'badges', label: '🏅 Huy hiệu' },
@@ -377,6 +379,7 @@ export default function StudentDetail() {
       {tab === 'roadmap' && <StudentRoadmapTab id={id} />}
       {tab === 'weekly' && <StudentWeeklyReportTab id={id} />}
       {tab === 'history' && <HistoryTab id={id} studentName={displayName(user)} />}
+      {tab === 'mindset-speaking' && <StudentMindsetSpeakingTab id={id} />}
       {tab === 'vocab' && <VocabTab id={id} />}
       {tab === 'online' && <div className="panel" style={{ padding: 16 }}><OnlineTimePanel userId={id} /></div>}
       {tab === 'badges' && <BadgesTab id={id} />}
