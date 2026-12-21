@@ -1610,6 +1610,33 @@ test.describe('inside the React app', () => {
     await expect(page.locator('.msg-item[data-id="m20"]')).toBeInViewport();
   });
 
+  // 2026-12-21: pf-pages.css's overflow: hidden beat inbox.css, so the
+  // viewport-high detail pane cut long teacher feedback off with no scrollbar.
+  for (const [name, width, height] of [['desktop', 1366, 768], ['tablet', 820, 1180], ['phone', 390, 844]]) {
+    test(`a long message can be read to its last line (${name})`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const state = makeState();
+      const long = state.messages.find((m) => m._id === 'm7');
+      long.body = Array.from({ length: 80 }, (_, i) => `• Dòng nhận xét số ${i + 1} của giáo viên.`).join('\n') + '\nDÒNG CUỐI CÙNG';
+      await open(page, '/app/inbox', state);
+      await page.locator('.msg-item[data-id="m7"]').click();
+      const body = page.locator('.detail-body');
+      await expect(body).toContainText('DÒNG CUỐI CÙNG');
+      // scroll the way a finger or wheel would, from the middle of the message
+      await body.hover();
+      for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 400);
+      const box = await page.evaluate(() => {
+        const d = document.querySelector('.msg-detail');
+        const r = document.querySelector('.detail-body').getBoundingClientRect();
+        const pane = d.getBoundingClientRect();
+        const bottom = Math.min(window.innerHeight, pane.bottom);
+        return { bodyBottom: r.bottom, visibleBottom: bottom, overflowY: getComputedStyle(d).overflowY };
+      });
+      expect(box.bodyBottom, JSON.stringify(box)).toBeLessThanOrEqual(box.visibleBottom + 1);
+      await expect(page.locator('.detail-actions .btn-danger')).toBeInViewport();
+    });
+  }
+
   test('the account dock belongs to the vocab home only', async ({ page }) => {
     const errors = (await open(page, '/app/shop')).errors;
     await PAGES.shop.ready(page);
