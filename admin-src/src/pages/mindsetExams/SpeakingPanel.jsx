@@ -8,8 +8,11 @@ import Pagination from '../../components/Pagination';
 import { EmptyState, ErrorState, Skeleton, TableBody } from '../../components/ui/States';
 
 // 🎤 Speaking part of one Mindset midterm / final test — a separate short
-// test (~6–8′, Part 1 → cue card → Part 3), NO access code, run and
-// AI-graded on the student Speaking page (/app/speaking?mindsetExam=<code>).
+// test (3–5′, Part 1 → cue card → Part 3; every answer has a time cap), NO
+// access code, run and AI-graded on the student Speaking page
+// (/app/speaking?mindsetExam=<code> — "📋 Copy link" gives teachers that
+// URL to send to students). The AI grade is HELD: students see nothing until
+// a teacher confirms it here ("Duyệt" per try, or "Duyệt tất cả theo AI").
 // Backend: services/courseExamSpeakingService.js.
 //   • Bật / Tắt for students, the questions (default set from
 //     data/mindsetExamSpeaking.js, or the teacher's copy), "Sửa câu hỏi",
@@ -22,6 +25,24 @@ const PAGE_SIZE = 50;
 const toLines = (a) => (a || []).join('\n');
 const fromLines = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean);
 const bandTone = (b) => (b >= 6.5 ? 'badge-green' : b >= 5 ? 'badge-yellow' : 'badge-red');
+// The student link of a test's Speaking part (send it to students; it opens
+// the exam straight away, no code). Same origin as the admin app.
+const speakingExamUrl = (code) => `${window.location.origin}/app/speaking?mindsetExam=${encodeURIComponent(code)}`;
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
+}
 
 function QuestionsView({ sp }) {
   return (
@@ -90,7 +111,7 @@ function EditModal({ code, sp, onClose, onSaved }) {
         <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>Huỷ</button>
         <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
       </>}>
-      <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>Mỗi dòng một câu hỏi. Bài thi nên dài 6–8 phút: Part 1 khoảng 4–5 câu, 1 cue card, Part 3 khoảng 3–4 câu. Học sinh đã thi rồi vẫn giữ đề cũ trong bài làm của mình.</p>
+      <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>Mỗi dòng một câu hỏi. Bài thi tối đa 5 phút — mỗi câu Part 1 tối đa {sp.timing?.part1 ?? 25}″, Part 2 chuẩn bị {sp.timing?.part2Prep ?? 30}″ + nói {sp.timing?.part2Speak ?? 60}″, mỗi câu Part 3 tối đa {sp.timing?.part3 ?? 40}″ (hết giờ tự chuyển câu). Vừa đủ: Part 1 khoảng 4 câu, 1 cue card, Part 3 khoảng 2 câu — dài hơn thì hệ thống không cho lưu. Học sinh đã thi rồi vẫn giữ đề cũ trong bài làm của mình.</p>
       <h4 style={{ margin: '6px 0' }}>💬 Part 1</h4>
       {p1.map((t, i) => (
         <div key={i} className="card" style={{ padding: 10, marginBottom: 8 }}>
@@ -143,9 +164,12 @@ export default function SpeakingPanel({ exam, classId, q, onGrade, reloadKey, on
   const [editing, setEditing] = useState(false);
   const [showQ, setShowQ] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [onlyHeld, setOnlyHeld] = useState(false);
   const code = exam.code;
+  const link = speakingExamUrl(code);
+  const copyLink = async () => toast((await copyText(link)) ? 'Đã copy link thi Speaking — dán gửi cho học sinh' : 'Không copy được — hãy bôi đen link và copy tay', 'info');
   // back to page 1 when the test / class / search changes (as MindsetExams)
-  const fkey = [code, classId, q].join('|');
+  const fkey = [code, classId, q, onlyHeld].join('|');
   const [prev, setPrev] = useState(fkey);
   if (prev !== fkey) { setPrev(fkey); if (page !== 1) setPage(1); }
 
@@ -154,6 +178,7 @@ export default function SpeakingPanel({ exam, classId, q, onGrade, reloadKey, on
   const p = new URLSearchParams({ lesson: code, page: String(page), limit: String(PAGE_SIZE) });
   if (classId) p.set('classId', classId);
   if (q) p.set('search', q);
+  if (onlyHeld) p.set('status', 'held');
   const listApi = useApi(`/admin/course-exams/speaking-attempts?${p}&r=${reloadKey || 0}`);
   const rows = listApi.data?.attempts || [];
 
@@ -165,6 +190,17 @@ export default function SpeakingPanel({ exam, classId, q, onGrade, reloadKey, on
       cfgApi.reload(); onChanged?.();
     } catch (e) { toast(e.message, 'error'); } finally { setBusy(false); }
   };
+  const heldReady = rows.filter((a) => a.held && a.band != null).length;
+  const confirmAll = () => confirm('Duyệt tất cả bài đang chờ (đã có điểm AI) theo đúng điểm AI và gửi cho học sinh? Bài AI chưa chấm được vẫn chờ bạn nghe và chấm tay.', async () => {
+    setBusy(true);
+    try {
+      const r = await apiFetch(`/admin/course-exams/${encodeURIComponent(code)}/speaking/confirm-ai`, {
+        method: 'POST', body: JSON.stringify({ classId: classId || undefined, search: q || undefined }),
+      });
+      toast(`Đã duyệt & gửi ${r.sent} bài${r.failed ? ` · ${r.failed} lỗi` : ''}`, r.failed ? 'error' : 'success');
+      listApi.reload(); onChanged?.();
+    } catch (e) { toast(e.message, 'error'); } finally { setBusy(false); }
+  });
   const reset = () => confirm('Khôi phục câu hỏi Speaking mặc định của bài thi này? Câu hỏi bạn đã sửa sẽ mất.', async () => {
     setBusy(true);
     try {
@@ -186,8 +222,15 @@ export default function SpeakingPanel({ exam, classId, q, onGrade, reloadKey, on
             <div style={{ fontWeight: 800 }}>🎤 Speaking — thi riêng, không cần mã · ~{sp.minutes.min}–{sp.minutes.max} phút</div>
             <div className="muted" style={{ fontSize: 12.5 }}>
               {sp.enabled ? 'Đang mở: học sinh vào thi từ trang bài thi hoặc thẻ bài thi trong khóa học.' : '🔒 Đang tắt: học sinh không thấy phần Speaking.'}
-              {' '}AI chấm ngay sau khi nói xong (giống trang Speaking). Giáo viên nghe lại từng câu và sửa điểm ở nút “Nghe / Chấm”.
+              {' '}AI chấm xong thì bài <b>chờ giáo viên duyệt</b>: học sinh chỉ thấy điểm + nhận xét sau khi bạn bấm “Duyệt” (nghe lại, sửa điểm nếu cần) hoặc “Duyệt tất cả theo AI”.
               {' '}{sp.custom ? <b>Đề do giáo viên sửa{sp.updatedAt ? ` (${formatDate(sp.updatedAt)})` : ''}.</b> : 'Đề mặc định theo giáo trình.'}
+            </div>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 }} data-testid="exam-speaking-link">
+              <span style={{ fontSize: 12.5, fontWeight: 700 }}>🔗 Link vào thi:</span>
+              <input className="form-input" readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Link thi Speaking cho học sinh"
+                style={{ flex: '1 1 320px', maxWidth: 520, fontSize: 12.5, padding: '4px 8px' }} />
+              <button type="button" className="btn btn-primary btn-sm" onClick={copyLink} data-testid="exam-speaking-copy">📋 Copy link</button>
+              <a className="btn btn-ghost btn-sm" href={link} target="_blank" rel="noreferrer">↗ Mở thử</a>
             </div>
             <div style={{ fontSize: 12.5, marginTop: 4 }} data-testid="exam-speaking-assigned">
               {(exam.speakingAssignedClasses || []).length
@@ -208,6 +251,15 @@ export default function SpeakingPanel({ exam, classId, q, onGrade, reloadKey, on
         {showQ && <div style={{ marginTop: 12 }}><QuestionsView sp={sp} /></div>}
       </div>
 
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
+        <label style={{ fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}>
+          <input type="checkbox" checked={onlyHeld} onChange={(e) => setOnlyHeld(e.target.checked)} /> Chỉ bài chờ duyệt
+        </label>
+        <button type="button" className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }} disabled={busy || !heldReady} onClick={confirmAll}
+          data-testid="exam-speaking-confirm-all" title="Gửi điểm AI của mọi bài đang chờ duyệt (theo lớp / tìm kiếm đang chọn)">
+          ✅ Duyệt tất cả theo AI{heldReady ? ` (${heldReady}${listApi.data?.total > rows.length ? '+' : ''})` : ''}
+        </button>
+      </div>
       <div className="table-wrap">
         <table className="table">
           <thead><tr><th>Học sinh</th><th>Ngày thi</th><th>Thời lượng</th><th>Band AI</th><th>Giáo viên</th><th /></tr></thead>
@@ -219,8 +271,11 @@ export default function SpeakingPanel({ exam, classId, q, onGrade, reloadKey, on
                 <td style={{ fontSize: 12.5 }}>{formatDate(a.createdAt)}</td>
                 <td style={{ fontSize: 12.5 }}>{a.duration ? `${Math.floor(a.duration / 60)}′${String(a.duration % 60).padStart(2, '0')}″` : '–'}<div className="muted">{a.clips} bản ghi</div></td>
                 <td><BandCell a={a} /></td>
-                <td>{a.teacherBand != null ? <span className="badge badge-blue" title={a.reviewerName}>Band {a.teacherBand}</span> : <span className="muted">–</span>}</td>
-                <td><button type="button" className="btn btn-primary btn-sm" onClick={() => onGrade(a.id)}>🎧 Nghe / Chấm</button></td>
+                <td>{a.teacherBand != null
+                  ? <span className="badge badge-blue" title={a.reviewerName}>Band {a.teacherBand}</span>
+                  : a.held ? <><span className="badge badge-yellow">⏳ Chờ duyệt</span><div className="muted" style={{ fontSize: 11 }}>HS chưa thấy điểm</div></>
+                    : <span className="muted">–</span>}</td>
+                <td><button type="button" className={'btn btn-sm ' + (a.held ? 'btn-primary' : 'btn-ghost')} onClick={() => onGrade(a.id)}>{a.held ? '🎧 Nghe & Duyệt' : '🎧 Nghe / Chấm'}</button></td>
               </tr>
             ))}
           </TableBody>

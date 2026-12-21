@@ -374,7 +374,7 @@ export default function MindsetExams() {
                 {e.accessCode ? <span className="badge badge-green">🔑 {e.accessCode}</span> : !(e.assignedClasses || []).length && <span className="badge badge-gray">🔒 Đang khóa</span>}
                 {(e.assignedClasses || []).length > 0 && <span className="badge badge-blue" title={e.assignedClasses.map((c) => c.name).join(', ')}>📚 {e.assignedClasses.length} lớp được giao</span>}
                 {e.speaking && (e.speaking.enabled
-                  ? <span className="badge badge-blue" title="Phần thi Speaking riêng (không cần mã)">🎤 {e.speaking.attempts} bài{e.speaking.avgBand != null ? ` · TB ${e.speaking.avgBand}` : ''}</span>
+                  ? <span className="badge badge-blue" title="Phần thi Speaking riêng (không cần mã)">🎤 {e.speaking.attempts} bài{e.speaking.avgBand != null ? ` · TB ${e.speaking.avgBand}` : ''}{e.speaking.held ? ` · ⏳ ${e.speaking.held} chờ duyệt` : ''}</span>
                   : <span className="badge badge-gray">🎤 Speaking tắt</span>)}
               </div>
             </button>

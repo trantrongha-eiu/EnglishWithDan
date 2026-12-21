@@ -268,7 +268,7 @@ export function mindsetOverride(level) {
         ((x.parts || []).some(function (p) { return p.key === 'writing'; }) ? ' Writing do giáo viên chấm.' : '') +
         (isStaffUser() ? ' 👩‍🏫 Giáo viên / admin vào thẳng, không cần mã vào thi.' : ' 🔑 Cần mã vào thi do giáo viên cho khi bắt đầu giờ thi.') +
         (done ? ' <b>Bạn đã nộp bài thi này.</b> Mở trang thi để xem kết quả từng lần thi.' : '') + '</p>' +
-      '<ul class="ms-exam-speaking"><li><span>🎤 <b>Speaking</b> <small>(thi riêng, không cần mã)</small></span><span>~6–8 phút · Part 1 · 2 · 3 · AI chấm ngay</span></li></ul>' +
+      '<ul class="ms-exam-speaking"><li><span>🎤 <b>Speaking</b> <small>(thi riêng, không cần mã)</small></span><span>3–5 phút · Part 1 · 2 · 3 · GV duyệt điểm</span></li></ul>' +
       '<div class="ms-exam-ctas">' +
         '<a class="cx-cta ms-exam-go" href="' + esc(examUrl(l)) + '"><i class="fas fa-' + (done ? 'square-poll-vertical' : 'play') + '"></i> ' + (done ? 'Xem kết quả / Thi lại' : 'Vào phòng thi') + '</a>' +
         '<a class="cx-cta ms-exam-speak" href="' + esc(speakingUrl(l)) + '"><i class="fas fa-microphone"></i> Thi Speaking</a>' +

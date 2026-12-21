@@ -225,7 +225,7 @@ const RES_RULE = {
   task2_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
   speaking_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
   mindset_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi, các bài trắc nghiệm/điền từ đạt trung bình ≥70% VÀ mỗi bài Reading/Listening của buổi đạt ≥70% (lấy lần làm tốt nhất). Đã học xong từ trước khi giao cũng tính.',
-  mindset_exam_speaking: 'Phần thi Speaking riêng của bài thi Mindset (~6–8 phút, Part 1 + 2 + 3, không cần mã). Học viên bấm Bắt đầu là vào thi luôn, AI chấm như trang Speaking. Tự tick khi nộp bài đã trả lời đủ tất cả các câu (không xét điểm). Tự được tính là 🧪 Bài thi — không bị khóa bởi bài về nhà.',
+  mindset_exam_speaking: 'Phần thi Speaking riêng của bài thi Mindset (3–5 phút, Part 1 + 2 + 3, không cần mã). Học viên bấm Bắt đầu là vào thi luôn; AI chấm, giáo viên duyệt điểm ở trang Bài thi Mindset › Speaking rồi học viên mới thấy điểm. Tự tick khi nộp bài đã trả lời đủ tất cả các câu (không xét điểm). Tự được tính là 🧪 Bài thi — không bị khóa bởi bài về nhà.',
   vocabulary_lesson: 'Tự tick khi đạt ≥70%.',
   shadowing: 'Tự tick khi điểm Shadowing (nói theo) của cả bài đạt ≥70% — mỗi câu lấy lần nói tốt nhất, câu chưa nói tính 0, cộng dồn các lần luyện. Bài giao trước 06/12/2026 vẫn tick khi mở video.',
   listening_tip: 'Tự tick khi học viên mở bài giảng.', reading_tip: 'Tự tick khi học viên mở bài giảng.',

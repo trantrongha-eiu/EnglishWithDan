@@ -60,7 +60,7 @@ async function bandsOf(userId, from, to) {
     model('TestAttempt').find({ userId: uid, status: { $in: ['completed', 'timeout'] }, endTime: { $gte: from, $lt: to }, bandScore: { $gt: 0 } }).select('bandScore').lean(),
     model('ListeningAttempt').find({ userId: uid, status: { $in: ['completed', 'timeout'] }, submittedAt: { $gte: from, $lt: to }, bandScore: { $gt: 0 } }).select('bandScore').lean(),
     model('WritingAttempt').find({ userId: uid, gradingStatus: 'confirmed', 'grading.confirmedAt': { $gte: from, $lt: to }, 'grading.overallBand': { $gt: 0 } }).select('grading.overallBand').lean(),
-    model('SpeakingAttempt').find({ userId: uid, createdAt: { $gte: from, $lt: to }, 'aiFeedback.overallBand': { $gt: 0 } }).select('aiFeedback.overallBand teacherReview.band').lean(),
+    model('SpeakingAttempt').find({ userId: uid, createdAt: { $gte: from, $lt: to }, 'aiFeedback.overallBand': { $gt: 0 }, ...require('../utils/speakingHeld').NOT_HELD }).select('aiFeedback.overallBand teacherReview.band').lean(),
   ].map((p) => p.catch(() => [])));
   const pack = (xs) => (xs.length ? { band: band(avg(xs)), n: xs.length } : null);
   return {

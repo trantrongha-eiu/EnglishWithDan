@@ -49,7 +49,11 @@ router.put('/course-exams/:code/speaking', auth, teacherOnly, wrap((req) => spea
 // POST /api/admin/course-exams/:code/speaking/reset — back to the default questions
 // (POST, not DELETE: teachers may not DELETE on admin routes)
 router.post('/course-exams/:code/speaking/reset', auth, teacherOnly, wrap((req) => speaking.reset(req.params.code)));
-// GET /api/admin/course-exams/speaking-attempts?lesson=&classId=&search=&page=&limit=
+// GET /api/admin/course-exams/speaking-attempts?lesson=&classId=&search=&status=held&page=&limit=
 router.get('/course-exams/speaking-attempts', auth, teacherOnly, wrap((req) => speaking.listAttempts(req.query)));
+// POST /api/admin/course-exams/:code/speaking/confirm-ai { classId?, search? } —
+// confirm every held try that has an AI grade with that grade (the students
+// get band + feedback + an inbox message). The AI grade is HELD until then.
+router.post('/course-exams/:code/speaking/confirm-ai', auth, teacherOnly, wrap((req) => speaking.confirmAllAi(req.params.code, req.body || {}, req.user)));
 
 module.exports = router;

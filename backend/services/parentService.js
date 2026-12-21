@@ -123,7 +123,7 @@ async function getScores(studentId) {
     // Speaking: AI bands, plus the teacher's own grade + comment once the
     // admin review queue (teacherReviewService, 2026-11-12) has reviewed it.
     // Course mirrors (source 'course') are reviewed on their WT1 copy.
-    SpeakingAttempt.find({ userId: studentId, status: 'analyzed', 'aiFeedback.noGenuineAnswer': { $ne: true } })
+    SpeakingAttempt.find({ userId: studentId, status: 'analyzed', 'aiFeedback.noGenuineAnswer': { $ne: true }, ...require('../utils/speakingHeld').NOT_HELD })
       .sort({ createdAt: -1 }).limit(SCORE_LIMIT)
       .select('topic part createdAt aiFeedback.overallBand aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation aiFeedback.provisional teacherReview.band teacherReview.note teacherReview.reviewedAt')
       .lean(),

@@ -99,6 +99,11 @@ const SpeakingAttemptSchema = new mongoose.Schema({
   // code (M0-MID-L1 …) — admin /admin/mindset-exams lists these
   // (services/courseExamSpeakingService.js). Unset on ordinary practice.
   courseExam:   { type: String, default: undefined },
+  // true = the AI grade is HELD for the teacher (Mindset exam Speaking,
+  // 2026-12-21): the student sees "chờ giáo viên duyệt" — no band, no AI
+  // feedback — until teacherReview.reviewedAt is set (admin "Duyệt").
+  // utils/speakingHeld.js; unset everywhere else.
+  awaitingTeacher: { type: Boolean, default: undefined },
   // Teacher's own grade + comment from the admin review queue — see
   // models/shared/teacherReviewSchema.js + services/teacherReviewService.js.
   teacherReview: require('./shared/teacherReviewSchema'),

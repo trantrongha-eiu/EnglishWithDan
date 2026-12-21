@@ -79,6 +79,12 @@ let _mockMode = false;
 // No access code. Backend: services/courseExamSpeakingService.js.
 let _mindsetExam = null;
 const mindsetExamUrl = (code) => '/app/mindset-exam?lesson=' + encodeURIComponent(code);
+// The exam's answer caps (seconds, from the server — courseExamSpeakingService
+// .TIMING): { part1, part2Prep, part2Speak, part3 } — every answer stops on
+// its own so the whole test stays within 3–5 minutes. null = no caps (practice,
+// mock test: Part 2 = 1′ prep + 3′, Part 1/3 open-ended).
+const _examTiming = () => (_mindsetExam && _mindsetExam.timing) || null;
+const _fmtSecs = (n) => (n >= 60 && n % 60 === 0 ? `${n / 60} phút` : n > 60 ? `${Math.floor(n / 60)} phút ${n % 60} giây` : `${n} giây`);
 
 // ──────────────────────────────────────────────────────
 // State
@@ -964,7 +970,7 @@ async function startSpeakingMockSession() {
   }, { once: true });
 }
 
-// 🎤 Mindset midterm / final — the test's separate Speaking part (~6–8′,
+// 🎤 Mindset midterm / final — the test's separate Speaking part (3–5′,
 // no access code): its fixed questions (GET /api/wt1/exam/:code/speaking —
 // a teacher's copy or the default set) run on the same multi-question
 // engine as "Thi thử full" and are AI-graded as one session. The examiner
@@ -992,19 +998,20 @@ async function startMindsetExamSpeaking(code) {
   }
   const queue = (d.questions || []).filter(q => q && q.question);
   if (!queue.length) return;
-  _mindsetExam = { code, title: (d.lesson && d.lesson.title) || code };
+  _mindsetExam = { code, title: (d.lesson && d.lesson.title) || code, timing: d.timing || null };
+  const T = _examTiming();
   const headerEl = document.getElementById('seq-header-title');
   if (headerEl) headerEl.textContent = `${_mindsetExam.title} — Speaking`;
   const progressEl = document.getElementById('seq-progress');
   if (progressEl) progressEl.textContent = `0/${queue.length}`;
   const count = (p) => queue.filter(q => q.part === p).length;
-  const mins = d.minutes ? `${d.minutes.min}–${d.minutes.max} phút` : 'khoảng 6–8 phút';
+  const mins = d.minutes ? `${d.minutes.min}–${d.minutes.max} phút` : '3–5 phút';
   gate.innerHTML = `<section class="ssr-card ssr-wait" style="max-width:620px;margin:40px auto">
       <div style="font-size:40px">🎤</div>
       <div class="ssr-wait-text" style="font-weight:700">${escHtml(_mindsetExam.title)}</div>
       <h2 class="ssr-wait-title">Phần thi Speaking · ${mins}</h2>
-      <p class="ssr-wait-text">Part 1: ${count(1)} câu · Part 2: ${count(2)} cue card (1 phút chuẩn bị, nói tối đa 2 phút) · Part 3: ${count(3)} câu.<br>
-      Giám khảo đọc từng câu hỏi, bạn trả lời ngay sau khi nghe. Mỗi câu được ghi âm; nói xong cả bài AI chấm ngay (Band + nhận xét từng câu), giáo viên nghe lại được.</p>
+      <p class="ssr-wait-text">Part 1: ${count(1)} câu${T ? ` (tối đa ${_fmtSecs(T.part1)}/câu)` : ''} · Part 2: ${count(2)} cue card (${T ? `${_fmtSecs(T.part2Prep)} chuẩn bị, nói tối đa ${_fmtSecs(T.part2Speak)}` : '1 phút chuẩn bị, nói tối đa 2 phút'}) · Part 3: ${count(3)} câu${T ? ` (tối đa ${_fmtSecs(T.part3)}/câu)` : ''}.<br>
+      Giám khảo đọc từng câu hỏi, bạn trả lời ngay sau khi nghe; hết giờ câu nào thì tự chuyển câu sau (nói xong sớm thì bấm "Ghi nhận câu trả lời"). Mỗi câu được ghi âm; AI chấm xong, <b>giáo viên duyệt điểm rồi gửi kết quả</b> vào hộp thư của bạn.</p>
       <p class="ssr-wait-text">🎧 Nên đeo tai nghe và ngồi chỗ yên tĩnh. Không cần mã vào thi.</p>
       <button type="button" class="ssr-next-btn" id="mindset-speaking-start" style="margin-top:18px">Bắt đầu phần Speaking</button>
       <div style="margin-top:12px"><a href="${mindsetExamUrl(code)}">← Về bài thi</a></div>
@@ -3221,7 +3228,7 @@ function _seqRecordingStartedUI() {
     // waits for the student to press "Ghi nhận câu trả lời" (or tap the mic).
     // Part 2 keeps its real-exam 2-minute-plus cap (3 min countdown).
     const q = state.seqQueue[state.seqIndex];
-    if (q && q.part === 2) startSeqSpeakCountdown();
+    if (q && (q.part === 2 || _examTiming())) startSeqSpeakCountdown();
   }
 }
 
@@ -3928,6 +3935,22 @@ async function finishSequentialSession() {
     });
     clearTimeout(_killer);
     historyStore.invalidate();
+    if (data.held && _mindsetExam) {
+      // Mindset exam: the AI grades it in the background, but the grade is
+      // HELD until a teacher confirms it — nothing to wait for here.
+      _stopFeedbackLoadingMessages();
+      if (loadingEl)    loadingEl.style.display    = 'none';
+      if (feedbackBody) {
+        feedbackBody.style.display = 'block';
+        feedbackBody.innerHTML = homeworkNote + `<div class="feedback-queued" role="status" data-testid="mx-speaking-held">
+          <div class="feedback-queued-icon"><i class="fas fa-circle-check"></i></div>
+          <div><div class="feedback-queued-title">Đã nộp bài thi Speaking ✓</div>
+          <div class="feedback-queued-text">AI đang chấm từng câu; <b>giáo viên sẽ nghe lại, duyệt điểm rồi gửi kết quả</b> (Band + nhận xét) vào hộp thư của bạn. Xem lại ở trang bài thi → 🎤 Speaking.</div></div>
+        </div>`;
+      }
+      if (actionsEl)    actionsEl.style.display    = 'flex';
+      return;
+    }
     if (data.grading && data.attemptId) {
       if (isMockStep) {
         state._mockSpeakingAttemptId = data.attemptId;
@@ -4186,8 +4209,8 @@ async function retrySpeakingGrading(attemptId, btn) {
   const original = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang chấm lại...'; }
   try {
-    await apiFetch(`/api/speaking/${attemptId}/retry`, { method: 'POST' });
-    toast('Đã chấm lại thành công!', 'success');
+    const r = await apiFetch(`/api/speaking/${attemptId}/retry`, { method: 'POST' });
+    toast(r && r.held ? 'AI đã chấm xong — chờ giáo viên duyệt điểm.' : 'Đã chấm lại thành công!', 'success');
     historyStore.load({ force: true });
     return true;
   } catch (e) {
@@ -4267,6 +4290,7 @@ async function openHistoryModal(attempt) {
       <div class="q-text" style="font-size:15px">${escHtml(attempt.question || '')}</div>
     </div>
 
+    ${attempt.heldForTeacher && attempt.status !== 'error' ? '<div class="history-status-note history-status-queued">⏳ Bài thi Mindset — giáo viên đang duyệt điểm. Khi duyệt xong, Band + nhận xét hiện ở đây và trong hộp thư.</div>' : ''}
     ${attempt.status === 'pending' ? (attempt.gradingQueued
       ? '<div class="history-status-note history-status-queued">⏳ AI đang xử lý — điểm sẽ được gửi sau (hộp thư sẽ báo khi có điểm).</div>'
       : '<div class="history-status-note history-status-pending">⏳ Đang chấm bài, vui lòng quay lại sau ít phút...</div>') : ''}
@@ -4758,7 +4782,7 @@ function getElapsedSeconds() {
 // Part 2 – Prep Timer (60s)
 function startSeqPrepTimer() {
   clearInterval(state.seqPrepTimer);
-  state.seqPrepSecondsLeft = 60;
+  state.seqPrepSecondsLeft = (_examTiming() && _examTiming().part2Prep) || 60;
 
   const prepEl  = document.getElementById('seq-p2-prep');
   const clockEl = document.getElementById('seq-p2-prep-clock');
@@ -4791,10 +4815,17 @@ function hideSeqPrepTimer() {
   if (prepEl) prepEl.style.display = 'none';
 }
 
-// Part 2 – Speaking Countdown (3 min — student can stop any time)
+// Part 2 – Speaking Countdown (3 min — student can stop any time). In a
+// Mindset exam every answer has one (_examTiming: Part 1 / Part 2 / Part 3
+// caps) so the test can't run past ~5 minutes.
 function startSeqSpeakCountdown() {
   clearInterval(state.seqSpeakTimer);
-  state.seqSpeakSecondsLeft = 180;
+  const T = _examTiming();
+  const q = state.seqQueue[state.seqIndex];
+  const part = q ? q.part : 2;
+  const total = T ? ((part === 1 ? T.part1 : part === 3 ? T.part3 : T.part2Speak) || 180) : 180;
+  const warnAt = total > 45 ? 30 : 10;
+  state.seqSpeakSecondsLeft = total;
 
   const cdEl = document.getElementById('seq-p2-speak-countdown');
   const tmEl = document.getElementById('seq-p2-speak-time');
@@ -4804,14 +4835,14 @@ function startSeqSpeakCountdown() {
   state.seqSpeakTimer = setInterval(() => {
     state.seqSpeakSecondsLeft--;
     if (tmEl) tmEl.textContent = fmtTime(state.seqSpeakSecondsLeft);
-    if (state.seqSpeakSecondsLeft === 30) showToast('⚠️ Còn 30 giây!', 'warn');
+    if (state.seqSpeakSecondsLeft === warnAt) showToast(`⚠️ Còn ${warnAt} giây!`, 'warn');
     if (state.seqSpeakSecondsLeft <= 0) {
       clearInterval(state.seqSpeakTimer);
       state.seqSpeakTimer = null;
       if (state.seqIsRecording && state.seqRecognition) {
         try { state.seqRecognition.stop(); } catch (e) {}
       }
-      showToast('⏰ Hết 3 phút — tự động chuyển câu tiếp theo.', 'info');
+      showToast(`⏰ Hết ${_fmtSecs(total)} — tự động chuyển câu tiếp theo.`, 'info');
       hideSeqSpeakCountdown();
       confirmSeqAnswer();
     }

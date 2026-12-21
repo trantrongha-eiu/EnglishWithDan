@@ -127,11 +127,16 @@ function initialForm(d, prefill) {
     return { band, scores, note: prefill.note || t?.note || '' };
   }
   const scores = {};
-  keys.forEach(k => { scores[k] = t?.scores?.[k] ?? ''; });
+  // A held speaking try (Mindset exam): the AI's 4 criteria pre-filled too,
+  // so "Xác nhận & gửi" is one click.
+  const aiFb = d.source === 'speaking' && d.held && !t ? (d.attempt?.aiFeedback || {}) : null;
+  const half = (v) => (Number(v) > 0 ? Math.round(Number(v) * 2) / 2 : '');
+  keys.forEach(k => { scores[k] = t?.scores?.[k] ?? (aiFb ? half(aiFb[k]) : ''); });
   // Pre-fill with the AI's band so confirming the AI grade is one click;
-  // speaking leaves the criteria empty — the teacher grades by ear.
+  // speaking leaves the criteria empty — the teacher grades by ear — unless
+  // the grade is held for the teacher (then the student has seen nothing).
   const aiBand = d.source === 'course' ? d.review?.ai?.band : d.attempt?.aiFeedback?.overallBand;
-  const band = t ? (t.band ?? '') : (d.kind === 'writing' && aiBand ? Math.round(Number(aiBand) * 2) / 2 : '');
+  const band = t ? (t.band ?? '') : ((d.kind === 'writing' || d.held) && aiBand ? Math.round(Number(aiBand) * 2) / 2 : '');
   return { band, scores, note: t?.note || '' };
 }
 
@@ -345,7 +350,7 @@ function GradeForm({ d, onSaved, prefill, highlights, setHighlights, onDirty }) 
           ⏳ Học sinh <b>chưa thấy điểm</b> bài này. Band AI đã điền sẵn bên dưới — kiểm tra/sửa rồi bấm xác nhận: học sinh nhận band của giáo viên + nhận xét, và phần nhận xét chi tiết của AI mở ra cho học sinh.
         </div>
       )}
-      {!d.teacherReview && isSpk && d.attempt?.status !== 'error' && d.attempt?.status !== 'pending' && (
+      {!d.teacherReview && isSpk && !d.held && d.attempt?.status !== 'error' && d.attempt?.status !== 'pending' && (
         <div className="muted" style={{ marginBottom: 10, fontSize: 12 }}>Điểm AI đã gửi thẳng cho học sinh. Chấm/nhận xét thêm ở đây là không bắt buộc.</div>
       )}
 

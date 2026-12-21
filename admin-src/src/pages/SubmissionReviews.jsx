@@ -169,7 +169,7 @@ export default function SubmissionReviews() {
                 <td>
                   {r.reviewedAt
                     ? <>{bandBadge(r.teacherBand)}<div className="muted" style={{ fontSize: 11 }}>{r.reviewerName}</div></>
-                    : isWriting
+                    : (isWriting || r.held)
                       ? <><span className="badge badge-yellow">Chờ xác nhận</span>{r.held && <div className="muted" style={{ fontSize: 11 }}>HS chưa thấy điểm</div>}</>
                       : r.aiUnavailable
                         ? <span className="badge badge-yellow">Cần GV chấm</span>
@@ -177,7 +177,7 @@ export default function SubmissionReviews() {
                 </td>
                 <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{formatDate(r.createdAt)}</td>
                 <td>
-                  <button type="button" className={`btn btn-sm ${r.reviewedAt || (!isWriting && !r.aiUnavailable) ? 'btn-ghost' : 'btn-primary'}`} onClick={() => setOpen({ source: r.source, id: r.id })}>
+                  <button type="button" className={`btn btn-sm ${r.reviewedAt || (!isWriting && !r.held && !r.aiUnavailable) ? 'btn-ghost' : 'btn-primary'}`} onClick={() => setOpen({ source: r.source, id: r.id })}>
                     {r.reviewedAt ? 'Xem / sửa' : isWriting ? 'Xác nhận' : r.aiUnavailable ? 'Chấm' : 'Xem / nhận xét'}
                   </button>
                 </td>

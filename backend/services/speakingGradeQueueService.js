@@ -120,6 +120,9 @@ async function runJob(job) {
   const user = await User.findById(job.userId);
   await speakingService.finalizeAttempt(job.attemptId, feedback, user, resolvedTranscript);
   await SpeakingAttempt.updateOne({ _id: job.attemptId }, { $set: { gradingQueued: false } });
+  // A grade held for the teacher (Mindset exam Speaking): no band to the
+  // student yet — the teacher's confirm sends the message.
+  if (await SpeakingAttempt.exists({ _id: job.attemptId, ...require('../utils/speakingHeld').HELD })) return;
   const band = feedback.overallBand != null ? Number(feedback.overallBand).toFixed(1) : '—';
   await notify(job.userId, `Đã có điểm Speaking: Band ${band}`,
     `✅ AI đã chấm xong câu "${q}".\n\n• Band tổng: ${band}${feedback.provisional ? ' (tạm tính — chưa chấm phát âm vì không có bản ghi âm)' : ''}\n`

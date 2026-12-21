@@ -17,6 +17,7 @@ const { isV2, normalizeSpeakingV2, candidateText } = require('./speakingScoringV
 const badgeService = require('./badgeService');
 const { awardPracticeFlames } = require('./streakBonusService');
 const { isFlameRole } = require('../constants/shop');
+const speakingHeld = require('../utils/speakingHeld');
 
 // Daniel's Speaking textbook's 7 Part 2 cue-card groups — same taxonomy
 // speaking-course.html's Part 2 module (SPK-P2-M2, "Buổi 4-11") already
@@ -875,7 +876,7 @@ async function gradeSpeakingSession(questionText, answers, partNum, durationSec 
 // or fail outright, and previously nothing was saved until grading
 // succeeded, so a slow/failed grade meant the attempt was invisible or
 // silently lost. Same never-throw contract as saveAttempt.
-async function createPendingAttempt(userId, { questionId, topic, part, questionText, transcript, duration, sessionQuestionIds, answeredQuestionIds, audioClips, sessionAnswers, courseExam }) {
+async function createPendingAttempt(userId, { questionId, topic, part, questionText, transcript, duration, sessionQuestionIds, answeredQuestionIds, audioClips, sessionAnswers, courseExam, awaitingTeacher }) {
   try {
     const attempt = new SpeakingAttempt({
       userId,
@@ -884,6 +885,7 @@ async function createPendingAttempt(userId, { questionId, topic, part, questionT
       ...(audioClips && audioClips.length ? { audioClips } : {}),
       ...(sessionAnswers && sessionAnswers.length ? { sessionAnswers } : {}),
       ...(courseExam ? { courseExam } : {}),
+      ...(awaitingTeacher ? { awaitingTeacher: true } : {}), // utils/speakingHeld.js
       topic: asText(topic),
       part,
       question: asText(questionText),
@@ -987,6 +989,8 @@ async function retryGrading(attemptId, user) {
         return { status: 'no_answer' };
       }
       await finalizeAttempt(attempt._id, feedback, user, sessionTranscript(answers));
+      // held for the teacher: graded, but the student doesn't see it yet
+      if (speakingHeld.isHeld(attempt)) return { status: 'ok', held: true, feedback: null, attemptId: attempt._id };
       return { status: 'ok', feedback, attemptId: attempt._id };
     } catch (aiErr) {
       await markAttemptError(attempt._id);
@@ -1035,14 +1039,16 @@ async function getHistory(userId, limit = 30) {
     SpeakingAttempt.find(filter).sort({ createdAt: -1 }).limit(limit).select('-sessionAnswers.words').lean(),
     SpeakingAttempt.countDocuments(filter),
   ]);
-  return { attempts, total };
+  // a grade held for the teacher (Mindset exam Speaking) stays hidden
+  return { attempts: attempts.map(speakingHeld.studentView), total };
 }
 
 // One attempt, owner-only, with everything the review screen needs (word
 // timings included) — the session review polls this while grading runs.
 async function getAttempt(attemptId, userId) {
   if (!mongoose.isValidObjectId(attemptId)) return null;
-  return SpeakingAttempt.findOne({ _id: attemptId, userId }).lean();
+  const a = await SpeakingAttempt.findOne({ _id: attemptId, userId }).lean();
+  return a ? speakingHeld.studentView(a) : null;
 }
 
 async function listMaterials({ quarter, topic }) {

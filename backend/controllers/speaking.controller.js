@@ -212,23 +212,28 @@ async function analyzeSession(req, res, audioClips) {
   const combined = speakingService.sessionTranscript(answers);
   // 🎤 Speaking part of a Mindset midterm / final test: tag the attempt with
   // that test so the teacher finds it on /admin/mindset-exams.
+  // Its AI grade is HELD for the teacher (awaitingTeacher, 2026-12-21): the
+  // AI grades it in the background like any run, a teacher confirms it on
+  // the admin page, and only then does the student see band + feedback.
   const courseExam = typeof req.body.courseExam === 'string' && await courseExamSpeaking.isExamCode(req.body.courseExam)
     ? req.body.courseExam : '';
 
   const attemptId = await speakingService.createPendingAttempt(req.user._id, {
     topic, part: partNum, questionText, transcript: combined, duration: durationSec,
     sessionQuestionIds, answeredQuestionIds, audioClips, sessionAnswers: answers, courseExam,
+    awaitingTeacher: !!courseExam,
   });
   if (!attemptId) {
     return res.status(500).json({ success: false, message: 'Không lưu được bài nói. Vui lòng thử lại.' });
   }
-  res.status(202).json({ success: true, grading: true, attemptId });
+  res.status(202).json({ success: true, grading: true, attemptId, ...(courseExam ? { held: true } : {}) });
 
   const user = req.user;
   try {
     const fb = await speakingService.gradeSpeakingSession(questionText, answers, partNum, durationSec);
     if (fb.noGenuineAnswer) {
-      if (isMock) return void await speakingService.markAttemptError(attemptId);
+      // an exam try is kept too (as error): the teacher listens and decides
+      if (isMock || courseExam) return void await speakingService.markAttemptError(attemptId);
       await speakingService.discardPendingAttempt(attemptId);
       for (const c of audioClips) await speakingRecording.remove(c.url);
       return;
@@ -437,7 +442,7 @@ exports.retry = catchAsync(async (req, res) => {
     if (result.status === 'no_answer') {
       return res.status(422).json({ success: false, message: 'AI không nghe thấy câu trả lời trong lượt này (có thể micro không thu được tiếng) — hãy kiểm tra micro và luyện lại câu này nhé.' });
     }
-    res.json({ success: true, feedback: result.feedback, attemptId: result.attemptId });
+    res.json({ success: true, feedback: result.feedback, attemptId: result.attemptId, ...(result.held ? { held: true } : {}) });
   } catch (aiErr) {
     console.error('[Speaking] retry Gemini error:', aiErr.message);
     if (aiErr.isOverloaded) {

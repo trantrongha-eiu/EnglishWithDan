@@ -34,8 +34,8 @@ function clock(sec) {
   return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(r).padStart(2, '0');
 }
 
-// 🎤 The test's separate Speaking part — no access code, ~6–8 minutes, run
-// and AI-graded on the Speaking page (/app/speaking?mindsetExam=<code>,
+// 🎤 The test's separate Speaking part — no access code, 3–5 minutes, run
+// and AI-graded on the Speaking page (grade held until a teacher confirms it) (/app/speaking?mindsetExam=<code>,
 // backend services/courseExamSpeakingService.js). info.speaking = null when
 // the test has none or the teacher switched it off.
 function SpeakingCard({ code, sp }) {
@@ -43,6 +43,7 @@ function SpeakingCard({ code, sp }) {
   const href = '/app/speaking?mindsetExam=' + encodeURIComponent(code);
   const band = (a) => {
     if (a.teacherBand != null) return <><b>{a.teacherBand}</b> <span className="mx-muted">(giáo viên)</span></>;
+    if (a.held && a.status !== 'error') return <span className="mx-muted">{a.status === 'pending' ? 'Đang chấm…' : 'Chờ giáo viên duyệt'}</span>;
     if (a.band != null) return <b>{a.band}</b>;
     if (a.status === 'pending') return <span className="mx-muted">{a.queued ? 'AI sẽ chấm sau' : 'Đang chấm…'}</span>;
     return <span className="mx-muted">Chưa chấm được</span>;
@@ -51,14 +52,17 @@ function SpeakingCard({ code, sp }) {
     <div className="mx-card mx-speaking" data-testid="mx-speaking">
       <h2 className="mx-h2">🎤 Speaking <span className="mx-muted">· thi riêng, không cần mã</span></h2>
       <p className="mx-sub">
-        Khoảng {sp.minutes ? `${sp.minutes.min}–${sp.minutes.max}` : '6–8'} phút, như phòng thi IELTS thật:
-        giám khảo đọc câu hỏi, bạn trả lời và được ghi âm. AI chấm Band ngay sau khi nói xong, kèm nhận xét từng câu.
+        Khoảng {sp.minutes ? `${sp.minutes.min}–${sp.minutes.max}` : '3–5'} phút, như phòng thi IELTS thật:
+        giám khảo đọc câu hỏi, bạn trả lời và được ghi âm (hết giờ mỗi câu tự chuyển câu sau).
+        AI chấm từng câu, giáo viên duyệt điểm rồi gửi Band + nhận xét vào hộp thư của bạn.
       </p>
       <div className="mx-plan">
         {(sp.parts || []).filter((p) => p.count).map((p) => (
           <div key={p.part} className="mx-plan-i">
             <div className="mx-plan-ic">{p.part === 2 ? '🗂️' : '💬'}</div>
-            <div><b>{p.title}</b><span>{p.part === 2 ? '1 cue card · 1′ chuẩn bị, nói tối đa 2′' : `${p.count} câu`}{p.topics && p.topics.length ? ' · ' + p.topics.join(', ') : ''}</span></div>
+            <div><b>{p.title}</b><span>{p.part === 2
+                ? `1 cue card · ${sp.timing ? `${sp.timing.part2Prep}″ chuẩn bị, nói tối đa ${sp.timing.part2Speak}″` : '1′ chuẩn bị, nói tối đa 2′'}`
+                : `${p.count} câu${sp.timing ? ` · tối đa ${p.part === 1 ? sp.timing.part1 : sp.timing.part3}″/câu` : ''}`}{p.topics && p.topics.length ? ' · ' + p.topics.join(', ') : ''}</span></div>
           </div>
         ))}
       </div>

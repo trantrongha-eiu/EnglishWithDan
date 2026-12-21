@@ -70,7 +70,8 @@ const BANDS = [
   { key: 'reading', model: TestAttempt, match: { status: 'completed' }, field: '$bandScore' },
   { key: 'listening', model: ListeningAttempt, match: { status: 'completed' }, field: '$bandScore' },
   { key: 'writing', model: WritingAttempt, match: { 'grading.overallBand': { $ne: null } }, field: '$grading.overallBand' },
-  { key: 'speaking', model: SpeakingAttempt, match: { status: 'analyzed' }, field: '$aiFeedback.overallBand' },
+  // (a band still held for the teacher doesn't count yet — utils/speakingHeld)
+  { key: 'speaking', model: SpeakingAttempt, match: { status: 'analyzed', ...require('../utils/speakingHeld').NOT_HELD }, field: '$aiFeedback.overallBand' },
 ];
 
 // Rows of one source part, split at `cut`: { fold: before cut, live: after }.

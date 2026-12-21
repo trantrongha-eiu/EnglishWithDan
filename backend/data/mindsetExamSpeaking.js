@@ -2,9 +2,15 @@
 
 // 🎤 Speaking part of the Mindset midterm / final tests — the default
 // questions of each test (lesson code → set). A separate short test
-// (~6–8 minutes, like a real IELTS Speaking: Part 1 → Part 2 cue card →
-// Part 3), taken on the Speaking page (/app/speaking?mindsetExam=<code>)
-// and AI-graded there as one session. No access code.
+// (3–5 minutes, never more — user rule 2026-12-21; shaped like IELTS
+// Speaking: Part 1 → Part 2 cue card → Part 3), taken on the Speaking page
+// (/app/speaking?mindsetExam=<code>) and AI-graded there as one session,
+// the grade held until a teacher confirms it. No access code.
+//
+// Size: 4 Part 1 questions (2 topics × 2) + 1 cue card + 2 Part 3
+// questions. With the answer caps in courseExamSpeakingService.TIMING
+// (25″ / 30″ prep + 60″ / 40″) the worst case is just under 5 minutes —
+// one more question and save() would refuse it.
 //
 // Every set is original, written from the TOPICS + GRAMMAR of that range of
 // units (the books' own speaking prompts are not copied):
@@ -33,7 +39,6 @@ module.exports = {
       { topic: 'Daily life', questions: [
         'What time do you usually get up on weekdays?',
         'What do you usually do in the evening?',
-        'Is your weekend different from your weekdays?',
       ] },
       { topic: 'Your home', questions: [
         'Do you live in a house or a flat?',
@@ -46,10 +51,9 @@ module.exports = {
       bullets: ['where you went', 'who you went with', 'what you did there'],
       explain: 'why you enjoyed this holiday',
     },
-    part3: { topic: 'Food, hobbies and travel', questions: [
+    part3: { topic: 'Food and travel', questions: [
       'What food do people in your country usually eat at home?',
       'Why do many people like travelling to other countries?',
-      'Do young people have more free time than older people? Why?',
     ] },
   },
 
@@ -58,7 +62,6 @@ module.exports = {
       { topic: 'Your town', questions: [
         'What is your hometown like?',
         'How do you usually travel around your town?',
-        'Is public transport good where you live?',
       ] },
       { topic: 'Learning English', questions: [
         'Why are you learning English?',
@@ -74,7 +77,6 @@ module.exports = {
     part3: { topic: 'Health and technology', questions: [
       'What should people do to stay healthy?',
       'How has technology changed the way students study?',
-      'Do you think people will use cars less in the future? Why?',
     ] },
   },
 
@@ -95,9 +97,8 @@ module.exports = {
       bullets: ['who this person is', 'how you know this person', 'how he or she helped you'],
       explain: 'how you feel about this person',
     },
-    part3: { topic: 'Education, work and food', questions: [
+    part3: { topic: 'Education and food', questions: [
       'What makes a good teacher?',
-      'Is it better to work for a big company or a small company? Why?',
       'How have people\'s eating habits changed in your country in recent years?',
     ] },
   },
@@ -119,9 +120,8 @@ module.exports = {
       bullets: ['where it is', 'when you went there', 'what you did there'],
       explain: 'why you think this place is beautiful',
     },
-    part3: { topic: 'Fame, shopping and nature', questions: [
+    part3: { topic: 'Fame and nature', questions: [
       'Why do so many young people want to be famous?',
-      'Do you think people buy too many things nowadays?',
       'What can ordinary people do to protect the natural world?',
     ] },
   },
@@ -143,9 +143,8 @@ module.exports = {
       bullets: ['where you were going', 'how you travelled', 'what happened during the journey'],
       explain: 'why you remember this journey',
     },
-    part3: { topic: 'Cities, leisure and the media', questions: [
+    part3: { topic: 'Cities and the media', questions: [
       'How have cities in your country changed in the last twenty years?',
-      'Should governments spend more money on parks and sports centres? Why?',
       'Do you trust the news you see on social media? Why or why not?',
     ] },
   },
@@ -167,10 +166,8 @@ module.exports = {
       bullets: ['what it was', 'when and where it took place', 'what people did'],
       explain: 'why you enjoyed it',
     },
-    part3: { topic: 'Traditions, education and business', questions: [
-      'Is it important for young people to keep old traditions? Why?',
+    part3: { topic: 'Education and business', questions: [
       'What are the advantages of studying abroad?',
-      'If you could change one thing about the education system in your country, what would it be?',
       'What should companies do to protect the environment?',
     ] },
   },

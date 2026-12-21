@@ -56,6 +56,8 @@ function statusOf(a) {
   if (a.status === 'pending') return a.gradingQueued ? 'queued' : 'pending';
   if (a.status === 'error') return 'error';
   if (a.aiFeedback?.noGenuineAnswer) return 'empty';
+  // Mindset exam: graded, but held until the teacher confirms (utils/speakingHeld)
+  if (a.heldForTeacher) return 'held';
   return 'ok';
 }
 
@@ -63,6 +65,7 @@ function Band({ a, big }) {
   const st = statusOf(a);
   const b = a.aiFeedback?.overallBand;
   const teacher = a.teacherReview?.reviewedAt && a.teacherReview.band != null ? a.teacherReview.band : null;
+  if (st === 'held') return <div className={`sph-band sph-band--wait${big ? ' sph-band--big' : ''}`} title="Chờ giáo viên duyệt"><i className="fas fa-user-check" /></div>;
   if (st === 'pending' || st === 'queued') return <div className={`sph-band sph-band--wait${big ? ' sph-band--big' : ''}`} title="Đang chấm"><i className="fas fa-hourglass-half" /></div>;
   if (st === 'error') return <div className={`sph-band sph-band--err${big ? ' sph-band--big' : ''}`} title="Chấm thất bại"><i className="fas fa-triangle-exclamation" /></div>;
   if (st === 'empty' || !b) return <div className={`sph-band sph-band--na${big ? ' sph-band--big' : ''}`} title="Không phát hiện nội dung">—</div>;
@@ -118,6 +121,7 @@ function AttemptCard({ a }) {
         <div className="sph-card-q">{a.question || 'Không có câu hỏi'}</div>
         {st === 'queued' && <div className="sph-note sph-note--wait">⏳ AI đang xử lý — điểm sẽ được gửi sau (hộp thư sẽ báo khi có điểm).</div>}
         {st === 'pending' && <div className="sph-note sph-note--wait">⏳ Đang chấm bài, quay lại sau ít phút nhé.</div>}
+        {st === 'held' && <div className="sph-note sph-note--wait">⏳ Bài thi Mindset — giáo viên đang duyệt điểm, kết quả sẽ gửi vào hộp thư.</div>}
         {st === 'empty' && <div className="sph-note">Không phát hiện được nội dung trả lời trong bản ghi.</div>}
         {st === 'error' && (
           <div className="sph-note sph-note--err">⚠️ Chấm bài thất bại cho lượt này.

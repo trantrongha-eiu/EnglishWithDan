@@ -1,7 +1,8 @@
 // @ts-check
 /**
- * 🎤 Speaking part of the Mindset midterm / final tests — a separate ~6–8′
- * test, NO access code, run + AI-graded on the Speaking page
+ * 🎤 Speaking part of the Mindset midterm / final tests — a separate 3–5′
+ * test (answer caps), NO access code, run + AI-graded on the Speaking page,
+ * the grade held until a teacher confirms it
  * (/app/speaking?mindsetExam=<code>; backend courseExamSpeakingService).
  *
  * Same self-contained setup as mindset-exam.spec.js (in-memory MongoDB with
@@ -29,7 +30,7 @@ const BACKEND = path.join(ROOT, 'backend');
 const FRONTEND = path.join(ROOT, 'frontend');
 const DATA = path.join(BACKEND, 'scripts', 'data', 'mindset0');
 const PROD_API = 'https://englishwithdan.onrender.com';
-const STATIC_PORT = 3000;
+const STATIC_PORT = Number(process.env.E2E_STATIC_PORT) || 3000; // another free port when :3000 is busy
 const SHOTS = process.env.E2E_SHOTS || '';
 const CODE = 'M0-MID-L1';
 
@@ -193,28 +194,28 @@ test('student: exam page Speaking card → run Part 1 · 2 · 3 → handed in �
   await expect(page).toHaveURL(/\/app\/speaking\?mindsetExam=M0-MID-L1/);
   const startBtn = page.locator('#mindset-speaking-start');
   await expect(startBtn).toBeVisible({ timeout: 20000 });
-  await expect(page.locator('#mindset-speaking-gate')).toContainText('Part 1: 5 câu');
-  await expect(page.locator('#mindset-speaking-gate')).toContainText('Part 3: 3 câu');
+  await expect(page.locator('#mindset-speaking-gate')).toContainText('Part 1: 4 câu');
+  await expect(page.locator('#mindset-speaking-gate')).toContainText('Part 3: 2 câu');
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-gate.png') });
   await startBtn.click();
 
   await expect(page.locator('#seq-header-title')).toContainText('Speaking');
-  await expect(page.locator('#seq-progress')).toHaveText('1/9');
+  await expect(page.locator('#seq-progress')).toHaveText('1/7');
   await expect(page.locator('#seq-q-part-badge')).toHaveText('Part 1');
   await expect(page.locator('#seq-q-topic-badge')).toHaveText('Daily life');
 
-  // answer through every question (fake mic): Part 1 ×5, the cue card, Part 3 ×3
+  // answer through every question (fake mic): Part 1 ×4, the cue card, Part 3 ×2
   const confirm = page.locator('#seq-btn-confirm');
-  for (let i = 1; i <= 9; i++) {
-    await expect(page.locator('#seq-progress')).toHaveText(`${i}/9`, { timeout: 15000 });
-    if (i === 6) {
+  for (let i = 1; i <= 7; i++) {
+    await expect(page.locator('#seq-progress')).toHaveText(`${i}/7`, { timeout: 15000 });
+    if (i === 5) {
       await expect(page.locator('#seq-q-part-badge')).toHaveText('Part 2');
       await expect(page.locator('#seq-q-cue')).toContainText('You should say:');
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-cue-card.png') });
       const skip = page.locator('#seq-p2-prep .p2-prep-skip');
       if (await skip.isVisible().catch(() => false)) await skip.click();
     }
-    if (i === 7) await expect(page.locator('#seq-q-part-badge')).toHaveText('Part 3');
+    if (i === 6) await expect(page.locator('#seq-q-part-badge')).toHaveText('Part 3');
     await expect(confirm).toBeEnabled({ timeout: 10000 });
     await page.waitForTimeout(700);
     await confirm.click();
@@ -225,14 +226,17 @@ test('student: exam page Speaking card → run Part 1 · 2 · 3 → handed in �
   const back = page.locator('#seq-results-back');
   await expect(back).toHaveText('Về bài thi Mindset', { timeout: 120000 });
   await expect(page.locator('#seq-results-actions')).toBeVisible({ timeout: 120000 });
+  // held for the teacher: no waiting for the AI, "giáo viên duyệt" note
+  await expect(page.getByTestId('mx-speaking-held')).toContainText('giáo viên sẽ nghe lại, duyệt điểm');
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-handed-in.png') });
 
   const SpeakingAttempt = require(path.join(BACKEND, 'models', 'SpeakingAttempt'));
   const rows = await SpeakingAttempt.find({ userId: student._id }).lean();
   expect(rows).toHaveLength(1);
   expect(rows[0].courseExam).toBe(CODE);
-  expect(rows[0].sessionAnswers).toHaveLength(9);
-  expect(rows[0].sessionAnswers.map((a) => a.part)).toEqual([1, 1, 1, 1, 1, 2, 3, 3, 3]);
+  expect(rows[0].sessionAnswers).toHaveLength(7);
+  expect(rows[0].awaitingTeacher).toBe(true);
+  expect(rows[0].sessionAnswers.map((a) => a.part)).toEqual([1, 1, 1, 1, 2, 3, 3]);
 
   await back.click();
   await expect(page).toHaveURL(new RegExp(`/app/mindset-exam\\?lesson=${CODE}`));
@@ -241,7 +245,7 @@ test('student: exam page Speaking card → run Part 1 · 2 · 3 → handed in �
   expect(errors.filter((e) => /mindset|exam|speak/i.test(e))).toEqual([]);
 });
 
-test('admin: 🎤 Speaking tab — questions, edit, on / off, the try with Nghe / Chấm', async ({ page }) => {
+test('admin: 🎤 Speaking tab — link, questions, edit, on / off, the held try with Nghe & Duyệt', async ({ page }) => {
   test.setTimeout(120 * 1000);
   const errors = await wire(page, admin);
   await page.setViewportSize({ width: 1400, height: 1000 });
@@ -254,6 +258,10 @@ test('admin: 🎤 Speaking tab — questions, edit, on / off, the try with Nghe 
   await expect(panel).toContainText('Đề mặc định theo giáo trình');
   await expect(panel.locator('tbody tr')).toHaveCount(1);
   await expect(panel.locator('tbody tr').first()).toContainText('Lan');
+  await expect(panel.locator('tbody tr').first()).toContainText('Chờ duyệt');
+  // the link teachers copy and send to students
+  await expect(page.getByTestId('exam-speaking-link').locator('input')).toHaveValue(new RegExp(`/app/speaking\\?mindsetExam=${CODE}$`));
+  await expect(page.getByTestId('exam-speaking-copy')).toBeVisible();
 
   await panel.getByRole('button', { name: /Xem đề/ }).click();
   await expect(panel).toContainText('Describe a holiday you enjoyed.');
@@ -279,7 +287,7 @@ test('admin: 🎤 Speaking tab — questions, edit, on / off, the try with Nghe 
   await expect(panel).toContainText('Đề mặc định theo giáo trình', { timeout: 10000 });
 
   // the try opens in the usual review modal
-  await panel.getByRole('button', { name: /Nghe \/ Chấm/ }).click();
+  await panel.getByRole('button', { name: /Nghe & Duyệt/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 10000 });
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-admin-grade.png'), fullPage: true });
   expect(errors.filter((e) => /mindset|exam|speak/i.test(e))).toEqual([]);

@@ -1,5 +1,6 @@
 // 🎤 Speaking part of the Mindset midterm / final tests
-// (courseExamSpeakingService): a separate ~6–8′ test, NO access code —
+// (courseExamSpeakingService): a separate 3–5′ test (answer caps, ≤ 5′
+// worst case), NO access code, AI grade HELD until a teacher confirms —
 //   GET /api/wt1/exam/:code/speaking → the questions in the Speaking engine's
 //   queue shape (Part 1 → cue card → Part 3), default set or a teacher's copy;
 //   POST /api/speaking/analyze { answers, courseExam } → the attempt is
@@ -59,29 +60,30 @@ beforeEach(() => {
 });
 
 describe('Mindset exam Speaking — default sets', () => {
-  test('all 6 tests have a 6–8 minute set: Part 1 (2 topics) → 1 cue card → Part 3', () => {
+  test('all 6 tests have a 3–5 minute set: Part 1 (2 topics) → 1 cue card → Part 3', () => {
     expect(Object.keys(DEFAULTS).sort()).toEqual(['M0-FIN-L1', 'M0-MID-L1', 'M1-FIN-L1', 'M1-MID-L1', 'M2-FIN-L1', 'M2-MID-L1']);
     for (const [code, set] of Object.entries(DEFAULTS)) {
       const q = svc.queueOf(set);
       expect(q.map((x) => x.part)).toEqual([...q.filter((x) => x.part === 1).map(() => 1), 2, ...q.filter((x) => x.part === 3).map(() => 3)]);
       expect(set.part1).toHaveLength(2);
-      expect(q.filter((x) => x.part === 1).length).toBeGreaterThanOrEqual(4);
-      expect(q.filter((x) => x.part === 3).length).toBeGreaterThanOrEqual(3);
+      expect(q.filter((x) => x.part === 1).length).toBe(4);
+      expect(q.filter((x) => x.part === 3).length).toBe(2);
       const cue = q.find((x) => x.part === 2);
       expect(cue.question).toMatch(/^Describe /);
       expect(cue.cueCard).toMatch(/^You should say:\n- /);
       expect(cue.cueCard).toMatch(/\nand explain .+\.$/);
-      const m = svc.minutesOf(set);
-      expect(m.min).toBeGreaterThanOrEqual(5);
-      expect(m.max).toBeLessThanOrEqual(8);
+      expect(svc.maxSecondsOf(set)).toBeLessThanOrEqual(svc.MAX_SECONDS);
+      expect(svc.MAX_SECONDS).toBe(300);
+      expect(svc.minutesOf(set)).toEqual({ min: 3, max: 5 });
       expect(code).toMatch(/^M\d-(MID|FIN)-L1$/);
     }
   });
 });
 
 describe('Mindset exam Speaking — student', () => {
-  test('questions without any access code; analyze tags the attempt; info lists the try', async () => {
+  test('questions without any access code; analyze tags the attempt; grade HELD until the teacher confirms', async () => {
     const s = await createStudent();
+    const t = await createTeacher();
     await seed();
 
     const r = await request(app).get(`/api/wt1/exam/${CODE}/speaking`).set(authH(s));
@@ -89,23 +91,72 @@ describe('Mindset exam Speaking — student', () => {
     expect(r.body.lesson.code).toBe(CODE);
     expect(r.body.questions[0]).toMatchObject({ part: 1, topic: 'Daily life', question: DEFAULTS[CODE].part1[0].questions[0] });
     expect(r.body.questions.filter((q) => q.part === 2)).toHaveLength(1);
-    expect(r.body.minutes.min).toBeGreaterThan(0);
+    expect(r.body.minutes).toEqual({ min: 3, max: 5 });
+    expect(r.body.timing).toEqual(svc.TIMING);
 
     const a = await request(app).post('/api/speaking/analyze').set(authH(s)).send({
       question: 'Midterm — Speaking', topic: 'Mindset Midterm Test', part: 1, duration: 300, courseExam: CODE,
       answers: [{ index: 0, part: 1, question: r.body.questions[0].question, transcript: 'I usually get up at six because I start work early.' }],
     });
     expect(a.status).toBe(202);
-    const graded = await waitGraded(a.body.attemptId);
+    expect(a.body.held).toBe(true);
+    const id = String(a.body.attemptId);
+    const graded = await waitGraded(id);
     expect(graded.courseExam).toBe(CODE);
     expect(graded.status).toBe('analyzed');
+    expect(graded.awaitingTeacher).toBe(true);
+    expect(graded.aiFeedback.overallBand).toBeGreaterThan(0); // the AI did grade it
 
-    const info = await request(app).get(`/api/wt1/exam/${CODE}`).set(authH(s));
+    // the student sees no band / AI feedback anywhere yet
+    let info = await request(app).get(`/api/wt1/exam/${CODE}`).set(authH(s));
     expect(info.status).toBe(200);
     expect(info.body.speaking.enabled).toBe(true);
     expect(info.body.speaking.attempts).toHaveLength(1);
-    expect(info.body.speaking.attempts[0]).toMatchObject({ id: String(a.body.attemptId), status: 'analyzed' });
+    expect(info.body.speaking.attempts[0]).toMatchObject({ id, status: 'analyzed', band: null, held: true });
+    const one = await request(app).get(`/api/speaking/attempts/${id}`).set(authH(s));
+    expect(one.body.attempt.heldForTeacher).toBe(true);
+    expect(one.body.attempt.aiFeedback).toBeUndefined();
+    const hist = await request(app).get('/api/speaking/history').set(authH(s));
+    expect(hist.body.attempts[0].heldForTeacher).toBe(true);
+    expect(hist.body.attempts[0].aiFeedback).toBeUndefined();
+
+    // the teacher's queue has it as "chờ chấm", with the AI band
+    const counts = await request(app).get('/api/admin/submission-reviews/counts').set(authH(t));
+    expect(counts.body.counts.speaking).toBe(1);
+    const queue = await request(app).get('/api/admin/submission-reviews?kind=speaking&status=pending').set(authH(t));
+    expect(queue.body.rows[0]).toMatchObject({ id, held: true });
+    expect(queue.body.rows[0].context).toMatch(/Mindset/);
+    const detail = await request(app).get(`/api/admin/submission-reviews/speaking/${id}`).set(authH(t));
+    expect(detail.body.held).toBe(true);
+    expect(detail.body.attempt.aiFeedback.overallBand).toBeGreaterThan(0);
+
+    // confirm → released: band + AI feedback + teacher band, inbox message
+    const ok = await request(app).put(`/api/admin/submission-reviews/speaking/${id}`).set(authH(t)).send({ band: 5.5, note: 'Tốt' });
+    expect(ok.status).toBe(200);
+    info = await request(app).get(`/api/wt1/exam/${CODE}`).set(authH(s));
+    expect(info.body.speaking.attempts[0]).toMatchObject({ held: false, teacherBand: 5.5 });
     expect(info.body.speaking.attempts[0].band).toBeGreaterThan(0);
+    const after = await request(app).get(`/api/speaking/attempts/${id}`).set(authH(s));
+    expect(after.body.attempt.heldForTeacher).toBeUndefined();
+    expect(after.body.attempt.aiFeedback.overallBand).toBeGreaterThan(0);
+    const msg = await require('../../models/Message').findOne({ toId: s._id }).lean();
+    expect(msg.subject).toMatch(/bài thi Speaking: Band 5\.5/);
+    expect(msg.body).toMatch(new RegExp(`/app/mindset-exam\\?lesson=${CODE}`));
+    const counts2 = await request(app).get('/api/admin/submission-reviews/counts').set(authH(t));
+    expect(counts2.body.counts.speaking).toBe(0);
+  });
+
+  test('ordinary practice is never held', async () => {
+    const s = await createStudent();
+    await seed();
+    const a = await request(app).post('/api/speaking/analyze').set(authH(s)).send({
+      question: 'x', part: 1, answers: [{ index: 0, part: 1, question: 'Q', transcript: 'I like reading books in the evening.' }],
+    });
+    expect(a.body.held).toBeUndefined();
+    const row = await waitGraded(a.body.attemptId);
+    expect(row.awaitingTeacher).toBeUndefined();
+    const one = await request(app).get(`/api/speaking/attempts/${a.body.attemptId}`).set(authH(s));
+    expect(one.body.attempt.aiFeedback.overallBand).toBeGreaterThan(0);
   });
 
   test('an unknown / made-up courseExam is not stored; a switched-off part is refused', async () => {
@@ -141,6 +192,10 @@ describe('Mindset exam Speaking — admin', () => {
 
     const bad = await request(app).put(base).set(authH(t)).send({ part3: { topic: 'x', questions: '' } });
     expect(bad.status).toBe(400);
+    // longer than 5 minutes (worst case) is refused
+    const long = await request(app).put(base).set(authH(t)).send({ part3: { topic: 'x', questions: 'A?\nB?\nC?\nD?' } });
+    expect(long.status).toBe(400);
+    expect(long.body.message).toMatch(/Đề quá dài/);
 
     const put = await request(app).put(base).set(authH(t)).send({
       part1: [{ topic: 'Weather', questions: 'Do you like rainy days?\n\n  What is the weather like today?  ' }],
@@ -154,7 +209,7 @@ describe('Mindset exam Speaking — admin', () => {
     expect(put.body.speaking.part3.questions).toEqual(DEFAULTS[CODE].part3.questions);
 
     const q = await request(app).get(`/api/wt1/exam/${CODE}/speaking`).set(authH(s));
-    expect(q.body.questions.map((x) => x.part)).toEqual([1, 1, 2, 3, 3, 3]);
+    expect(q.body.questions.map((x) => x.part)).toEqual([1, 1, 2, 3, 3]);
     expect(q.body.questions[2].cueCard).toBe('You should say:\n- what it was\n- who it was for\nand explain why you chose it.');
 
     const off = await request(app).put(base).set(authH(t)).send({ enabled: false });
@@ -195,7 +250,40 @@ describe('Mindset exam Speaking — admin', () => {
 
     const list = await request(app).get('/api/admin/course-exams').set(authH(t));
     const card = list.body.exams.find((e) => e.code === CODE);
-    expect(card.speaking).toEqual({ enabled: true, attempts: 1, students: 1, avgBand: 5.5 });
+    expect(card.speaking).toEqual({ enabled: true, attempts: 1, students: 1, avgBand: 5.5, held: 0 });
+  });
+
+  test('held tries: list filter + "Duyệt tất cả theo AI" confirms the AI-graded ones only', async () => {
+    const t = await createTeacher();
+    const s1 = await createStudent({ firstName: 'An' });
+    const s2 = await createStudent({ firstName: 'Bình' });
+    await seed();
+    const graded = await SpeakingAttempt.create({
+      userId: s1._id, courseExam: CODE, part: 1, question: 'q', status: 'analyzed', awaitingTeacher: true,
+      aiFeedback: { overallBand: 5.25, fluency: 5.5, vocabulary: 5, grammar: 5.25, pronunciation: 6 },
+    });
+    const failed = await SpeakingAttempt.create({ userId: s2._id, courseExam: CODE, part: 1, question: 'q', status: 'error', awaitingTeacher: true });
+    await SpeakingAttempt.create({ userId: s2._id, courseExam: CODE, part: 1, question: 'old', status: 'analyzed', aiFeedback: { overallBand: 6 } });
+
+    const held = await request(app).get(`/api/admin/course-exams/speaking-attempts?lesson=${CODE}&status=held`).set(authH(t));
+    expect(held.body.total).toBe(2);
+    expect(held.body.attempts.every((a) => a.held)).toBe(true);
+    let list = await request(app).get('/api/admin/course-exams').set(authH(t));
+    expect(list.body.exams.find((e) => e.code === CODE).speaking.held).toBe(2);
+
+    const r = await request(app).post(`/api/admin/course-exams/${CODE}/speaking/confirm-ai`).set(authH(t)).send({});
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ sent: 1, failed: 0 });
+    const g = await SpeakingAttempt.findById(graded._id).lean();
+    expect(g.teacherReview.band).toBe(5.5);
+    expect(g.teacherReview.scores).toMatchObject({ fluency: 5.5, vocabulary: 5, grammar: 5.5, pronunciation: 6 });
+    const f = await SpeakingAttempt.findById(failed._id).lean();
+    expect(f.teacherReview && f.teacherReview.reviewedAt).toBeFalsy();
+    list = await request(app).get('/api/admin/course-exams').set(authH(t));
+    expect(list.body.exams.find((e) => e.code === CODE).speaking.held).toBe(1);
+
+    const st = await request(app).post(`/api/admin/course-exams/${CODE}/speaking/confirm-ai`).set(authH(s1)).send({});
+    expect(st.status).toBe(403);
   });
 });
 

@@ -21,7 +21,10 @@
 //    'error', or still 'pending' after STUCK_PENDING_MS (mock test with no
 //    transcript, crashed grade): the student got nothing, and a mock run
 //    waits on that band. Course speaking never ends up there (an AI failure
-//    503s and stores nothing).
+//    503s and stores nothing). EXCEPTION (2026-12-21): the Mindset exam
+//    Speaking part (SpeakingAttempt.awaitingTeacher, utils/speakingHeld.js)
+//    is HELD like course writing — the student sees nothing until the
+//    teacher confirms, so those rows are "chờ chấm" too.
 //
 // Confirming writes `teacherReview` on the row (models/shared/
 // teacherReviewSchema.js) and sends the student an inbox message; the
@@ -48,6 +51,7 @@ const wt1Service = require('./wt1Service');
 const grading = require('./wt1GradingService');
 const geminiService = require('./geminiService');
 const logger = require('../utils/logger');
+const speakingHeld = require('../utils/speakingHeld');
 const { NotFoundError, ValidationError, AppError } = require('../errors/AppError');
 
 const QUEUE_CUTOFF = new Date('2026-11-12T00:00:00+07:00');
@@ -112,10 +116,13 @@ function speakingQuery(status, userIds) {
     { status: 'error' },
     { status: 'pending', createdAt: { $lt: new Date(Date.now() - STUCK_PENDING_MS) } },
   ];
+  // a Mindset exam try held for the teacher (awaitingTeacher) waits even
+  // with its AI grade (reviewedFilter adds "not reviewed yet")
+  const heldExam = { status: 'analyzed', awaitingTeacher: true };
   return {
     source: { $ne: 'course' },
-    // "pending" = only the answers the AI couldn't grade (see top).
-    $or: status === 'pending' ? noAiGrade : [{ status: 'analyzed' }, ...noAiGrade],
+    // "pending" = the answers the AI couldn't grade + held exam tries (see top).
+    $or: status === 'pending' ? [...noAiGrade, heldExam] : [{ status: 'analyzed' }, ...noAiGrade],
     'aiFeedback.noGenuineAnswer': { $ne: true }, createdAt: { $gte: QUEUE_CUTOFF },
     ...reviewedFilter(status),
     ...(userIds ? { userId: { $in: userIds } } : {}),
@@ -164,13 +171,20 @@ async function courseRows(subs, exByCode) {
   });
 }
 
+// "Luyện Speaking · Part 2 · Topic" / "Mock Test" / "Bài thi Mindset · M0-FIN-L1"
+function speakingContext(a) {
+  if (a.courseExam) return `🎤 Bài thi Mindset · Speaking · ${a.courseExam}`;
+  return a.topic === 'Full Mock Test' ? 'Luyện Speaking · Mock Test' : `Luyện Speaking · Part ${a.part}${a.topic ? ` · ${a.topic}` : ''}`;
+}
+
 function speakingRows(attempts) {
   return attempts.map((a) => ({
     source: 'speaking', id: a._id, createdAt: a.createdAt,
     student: { id: a.userId?._id, name: displayName(a.userId), username: a.userId?.username || '' },
     title: a.question || a.topic || 'Speaking',
-    context: a.topic === 'Full Mock Test' ? 'Luyện Speaking · Mock Test' : `Luyện Speaking · Part ${a.part}${a.topic ? ` · ${a.topic}` : ''}`,
+    context: speakingContext(a),
     exerciseType: 'speaking', attempt: null,
+    held: speakingHeld.isHeld(a),
     aiBand: a.aiFeedback?.overallBand || null, score: null, aiUnavailable: a.status !== 'analyzed',
     words: null, hasAudio: !!(a.audioUrl || (a.audioClips || []).length),
     teacherBand: a.teacherReview?.band ?? null,
@@ -180,7 +194,7 @@ function speakingRows(attempts) {
 
 const USER_FIELDS = 'username firstName lastName';
 const COURSE_LIST_FIELDS = 'userId exerciseCode lessonCode attempt createdAt score responses aiFeedback.bandEstimate localFeedback.aiUnavailable audioUrl itemResults.audioUrl teacherReview awaitingTeacher';
-const SPEAKING_LIST_FIELDS = 'userId topic part question createdAt status audioUrl audioClips.url aiFeedback.overallBand teacherReview';
+const SPEAKING_LIST_FIELDS = 'userId topic part question createdAt status audioUrl audioClips.url aiFeedback.overallBand teacherReview courseExam awaitingTeacher';
 
 async function list({ kind = 'writing', status = 'pending', search, page = 1, limit = 30 } = {}) {
   if (!KINDS.has(kind)) throw new ValidationError('kind phải là writing hoặc speaking');
@@ -261,9 +275,10 @@ async function getDetail(source, id) {
   return {
     source, kind: 'speaking',
     student: { id: a.userId?._id, name: displayName(a.userId), username: a.userId?.username || '' },
-    context: a.topic === 'Full Mock Test' ? 'Luyện Speaking · Mock Test' : `Luyện Speaking · Part ${a.part}${a.topic ? ` · ${a.topic}` : ''}`,
+    context: speakingContext(a),
     attempt: { ...a, userId: undefined },
     teacherReview: a.teacherReview?.reviewedAt ? a.teacherReview : null,
+    held: speakingHeld.isHeld(a),
     scoreKeys: SCORE_KEYS.speaking,
   };
 }
@@ -385,12 +400,21 @@ async function submitReview(source, id, body, actor) {
   if (!a) throw new NotFoundError('Không tìm thấy bài làm (lịch sử chỉ lưu 3 tháng)');
   const review = cleanReview('speaking', body);
   const updated = !!a.teacherReview?.reviewedAt;
+  // first confirm of a held exam try: the AI feedback opens with it
+  const released = !updated && speakingHeld.isHeld(a) && a.status === 'analyzed';
   a.teacherReview = { ...review, reviewedBy: actor._id, reviewerName: displayName(actor), reviewedAt: now };
   await a.save();
-  const title = a.topic === 'Full Mock Test' ? 'Speaking Mock Test' : (a.question || a.topic || 'Speaking');
-  await notifyStudent(actor, a.userId, `💬 Giáo viên đã chấm bài Speaking`, messageBody({
-    title, context: a.topic && a.topic !== 'Full Mock Test' ? `Part ${a.part} · ${a.topic}` : '', review, page: '', updated,
-  }));
+  if (a.courseExam) {
+    const title = `${a.question || 'Bài thi Mindset — Speaking'}`;
+    await notifyStudent(actor, a.userId, `💬 Đã có điểm bài thi Speaking${review.band != null ? `: Band ${fmtBand(review.band)}` : ''}`, messageBody({
+      title, context: '', review, page: `/app/mindset-exam?lesson=${a.courseExam}`, updated, released,
+    }).replace(/→ nút "Lịch sử" của bài này\./, '→ phần 🎤 Speaking → "Xem nhận xét".'));
+  } else {
+    const title = a.topic === 'Full Mock Test' ? 'Speaking Mock Test' : (a.question || a.topic || 'Speaking');
+    await notifyStudent(actor, a.userId, `💬 Giáo viên đã chấm bài Speaking`, messageBody({
+      title, context: a.topic && a.topic !== 'Full Mock Test' ? `Part ${a.part} · ${a.topic}` : '', review, page: '', updated,
+    }));
+  }
   return { teacherReview: a.teacherReview.toObject ? a.teacherReview.toObject() : a.teacherReview };
 }
 

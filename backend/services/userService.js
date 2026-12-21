@@ -18,6 +18,7 @@ const { effectiveStreak, coverMissedDaysWithShields } = require('../utils/streak
 const shopService = require('./shopService');
 const { todayVNDate } = require('./streakBonusService');
 const { FLAME_ROLES, isFlameRole, petPower } = require('../constants/shop');
+const { NOT_HELD: NOT_HELD_SPEAKING } = require('../utils/speakingHeld'); // a band held for the teacher isn't the student's yet
 
 // targetBand/targetExamDate are the SAME underlying User fields
 // goalService.js's /api/goals validates (see that file's own comment) —
@@ -243,7 +244,7 @@ async function getStats(userId) {
       .sort({ createdAt: -1 })
       .limit(STATS_HISTORY_LIMIT)
       .lean(),
-    SpeakingAttempt.find({ userId, status: 'analyzed' })
+    SpeakingAttempt.find({ userId, status: 'analyzed', ...NOT_HELD_SPEAKING })
       .select('aiFeedback.overallBand createdAt')
       .sort({ createdAt: -1 })
       .limit(STATS_HISTORY_LIMIT)
@@ -272,7 +273,7 @@ async function getStats(userId) {
     // a teacher has gotten to grading yet.
     WritingAttempt.countDocuments({ userId, ...COUNTABLE_ATTEMPT }),
     SpeakingAttempt.aggregate([
-      { $match: { userId: new mongoose.Types.ObjectId(userId), status: 'analyzed' } },
+      { $match: { userId: new mongoose.Types.ObjectId(userId), status: 'analyzed', ...NOT_HELD_SPEAKING } },
       { $group: { _id: null, avg: { $avg: '$aiFeedback.overallBand' }, count: { $sum: 1 } } },
     ]),
     // NOT leaned: resetIfStale()/save() below need a real Mongoose document.

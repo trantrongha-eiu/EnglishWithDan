@@ -3,14 +3,18 @@
 // 🎤 Speaking part of the Mindset midterm / final tests.
 //
 // A SEPARATE short test next to the 80-minute sitting (courseExamService):
-// ~6–8 minutes, Part 1 (2 topics) → Part 2 cue card (1′ prep, up to 2′) →
-// Part 3, NO access code. It runs on the Speaking page's multi-question
-// engine (/app/speaking?mindsetExam=<lessonCode>: examiner voice, one
-// recording per question, Whisper transcripts) and is AI-graded there like
-// any Speaking full test (POST /api/speaking/analyze with answers[] →
-// session review). The attempt is an ordinary SpeakingAttempt tagged
-// `courseExam: <lessonCode>`, so it shows in the student's Speaking history
-// and the teacher can open / re-grade it (admin "Chấm" = ReviewGradeModal).
+// 3–5 minutes (user rule 2026-12-21: never more than 5), Part 1 → Part 2
+// cue card → Part 3, NO access code. It runs on the Speaking page's
+// multi-question engine — the same one as the mock test ("Thi thử")
+// Speaking step (/app/speaking?mindsetExam=<lessonCode>: examiner voice, one
+// recording per question, Whisper transcripts), with the TIMING caps below
+// so every answer stops on its own. It is AI-graded like any full test
+// (POST /api/speaking/analyze with answers[] → session review), but the
+// grade is HELD for the teacher (SpeakingAttempt.awaitingTeacher,
+// utils/speakingHeld.js): admin confirms it (ReviewGradeModal, or
+// "Duyệt tất cả theo AI" = confirmAllAi) and only then does the student see
+// band + feedback (inbox message). The attempt is a SpeakingAttempt tagged
+// `courseExam: <lessonCode>`, so it is in the student's Speaking history too.
 //
 //   configOf      the test's questions: a teacher's copy (CourseExamSpeaking)
 //                 or the default set (data/mindsetExamSpeaking.js)
@@ -26,10 +30,18 @@ const WT1Lesson = require('../models/WT1Lesson');
 const User = require('../models/User');
 const ClassEnrollment = require('../models/ClassEnrollment');
 const { userIdsMatching } = require('../utils/userSearch');
+const speakingHeld = require('../utils/speakingHeld');
 const { NotFoundError, ValidationError, AuthorizationError } = require('../errors/AppError');
 
 const MAX_TOPICS = 4;
 const MAX_QUESTIONS = 8;
+
+// Seconds a student may talk per answer (the engine stops the recording and
+// moves on), Part 2's preparation time, and roughly how long the examiner
+// voice takes to read a question. WORST case of a set (everyone talks to
+// every cap) must stay ≤ MAX_SECONDS — save() refuses a longer set.
+const TIMING = { part1: 25, part2Prep: 30, part2Speak: 60, part3: 40, examiner: 4 };
+const MAX_SECONDS = 5 * 60;
 const MAX_LEN = 300;
 const ATTEMPTS_SHOWN = 10;
 
@@ -74,20 +86,25 @@ function queueOf(cfg) {
   return q;
 }
 
-// ~30″ a Part 1 answer, Part 2 = 1′ prep + up to 2′, ~45″ a Part 3 answer
-// (examiner voice included) → the "~N phút" the students see (6–8′ for the
-// default sets).
-function minutesOf(cfg) {
+// Worst case (every answer runs to its cap, examiner voice included).
+function maxSecondsOf(cfg) {
   const p1 = (cfg.part1 || []).reduce((n, t) => n + (t.questions || []).length, 0);
   const p3 = ((cfg.part3 && cfg.part3.questions) || []).length;
-  const sec = p1 * 30 + (cfg.part2 ? 180 : 0) + p3 * 45;
-  return { min: Math.max(1, Math.floor(sec / 60) - 1), max: Math.max(2, Math.ceil(sec / 60)) };
+  const T = TIMING;
+  return p1 * (T.part1 + T.examiner) + (cfg.part2 && cfg.part2.question ? T.part2Prep + T.part2Speak + T.examiner : 0) + p3 * (T.part3 + T.examiner);
+}
+
+// The "N–M phút" the students see: M = the worst case, N = about 60% of it
+// (most answers end before the cap) — 3–5′ for the default sets.
+function minutesOf(cfg) {
+  const sec = maxSecondsOf(cfg);
+  return { min: Math.max(1, Math.round((sec * 0.6) / 60)), max: Math.max(2, Math.ceil(sec / 60)) };
 }
 
 function summaryOf(cfg) {
   const p1 = (cfg.part1 || []).reduce((n, t) => n + (t.questions || []).length, 0);
   return {
-    enabled: cfg.enabled, minutes: minutesOf(cfg),
+    enabled: cfg.enabled, minutes: minutesOf(cfg), maxSeconds: maxSecondsOf(cfg), timing: { ...TIMING },
     parts: [
       { part: 1, title: 'Part 1', count: p1, topics: (cfg.part1 || []).map((t) => t.topic) },
       { part: 2, title: 'Part 2', count: cfg.part2 ? 1 : 0, topics: cfg.part2 ? [cfg.part2.topic] : [] },
@@ -103,14 +120,18 @@ async function isExamCode(code) {
 }
 
 // ── student ─────────────────────────────────────────────────────────────
-function attemptView(a) {
+// `student`: the student's own card — an AI band held for the teacher is
+// left out (held: true → "chờ giáo viên duyệt").
+function attemptView(a, { student = false } = {}) {
   const ai = a.aiFeedback || {};
   const tr = a.teacherReview || {};
+  const held = speakingHeld.isHeld(a);
   return {
     id: String(a._id), createdAt: a.createdAt, status: a.status, duration: a.duration || 0,
-    band: a.status === 'analyzed' && !ai.noGenuineAnswer ? (ai.overallBand ?? null) : null,
+    band: a.status === 'analyzed' && !ai.noGenuineAnswer && !(student && held) ? (ai.overallBand ?? null) : null,
     teacherBand: tr.reviewedAt ? (tr.band ?? null) : null,
     queued: !!a.gradingQueued,
+    held,
   };
 }
 
@@ -129,8 +150,8 @@ async function studentInfo(userId, code) {
     if (!cfg || !cfg.enabled) return null;
     const rows = await SpeakingAttempt.find({ userId, courseExam: code })
       .sort({ createdAt: -1 }).limit(ATTEMPTS_SHOWN)
-      .select('createdAt status duration aiFeedback.overallBand aiFeedback.noGenuineAnswer teacherReview.band teacherReview.reviewedAt gradingQueued').lean();
-    return { ...summaryOf(cfg), attempts: rows.map(attemptView) };
+      .select('createdAt status duration awaitingTeacher aiFeedback.overallBand aiFeedback.noGenuineAnswer teacherReview.band teacherReview.reviewedAt gradingQueued').lean();
+    return { ...summaryOf(cfg), attempts: rows.map((a) => attemptView(a, { student: true })) };
   } catch (err) {
     console.warn('[CourseExamSpeaking] info:', err.message);
     return null;
@@ -175,6 +196,16 @@ async function save(code, body = {}, user = null) {
   if (body.part1 !== undefined) set.part1 = cleanPart1(body.part1);
   if (body.part2 !== undefined) set.part2 = cleanPart2(body.part2);
   if (body.part3 !== undefined) set.part3 = cleanPart3(body.part3);
+  // never longer than MAX_SECONDS (user rule 2026-12-21: 3–5 minutes)
+  if (['part1', 'part2', 'part3'].some((k) => set[k] !== undefined)) {
+    const cur = (await configOf(code)) || {};
+    const next = { part1: set.part1 || cur.part1, part2: set.part2 || cur.part2, part3: set.part3 || cur.part3 };
+    const sec = maxSecondsOf(next);
+    if (sec > MAX_SECONDS) {
+      throw new ValidationError(`Đề quá dài: nếu học sinh nói hết giờ mỗi câu sẽ mất ${Math.ceil(sec / 60)} phút (tối đa ${MAX_SECONDS / 60} phút). `
+        + `Mỗi câu Part 1 tối đa ${TIMING.part1}″, Part 2 chuẩn bị ${TIMING.part2Prep}″ + nói ${TIMING.part2Speak}″, mỗi câu Part 3 tối đa ${TIMING.part3}″ — bớt câu Part 1 / Part 3 nhé.`);
+    }
+  }
   if (!DEFAULTS[code]) {
     // a test with no default set needs all three parts the first time
     const own = await CourseExamSpeaking.findOne({ lessonCode: code }).lean();
@@ -201,6 +232,7 @@ async function listAttempts(q = {}) {
   const page = Math.max(1, Number(q.page) || 1);
   const limit = Math.min(Math.max(Number(q.limit) || 50, 1), 200);
   const filter = { courseExam: code };
+  if (q.status === 'held') Object.assign(filter, speakingHeld.HELD);
   let classIds = null;
   if (q.classId) {
     if (!isId(q.classId)) throw new ValidationError('Lớp không hợp lệ');
@@ -214,7 +246,7 @@ async function listAttempts(q = {}) {
   }
   const [rows, total] = await Promise.all([
     SpeakingAttempt.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit)
-      .select('userId createdAt status duration gradingQueued audioClips.url aiFeedback.overallBand aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation aiFeedback.noGenuineAnswer teacherReview.band teacherReview.reviewedAt teacherReview.reviewerName')
+      .select('userId createdAt status duration gradingQueued awaitingTeacher audioClips.url aiFeedback.overallBand aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation aiFeedback.noGenuineAnswer teacherReview.band teacherReview.reviewedAt teacherReview.reviewerName')
       .lean(),
     SpeakingAttempt.countDocuments(filter),
   ]);
@@ -244,12 +276,43 @@ async function listAttempts(q = {}) {
   return { attempts, total, page, limit, notTaken };
 }
 
+// "✅ Duyệt tất cả theo AI": every try of this test still held for the
+// teacher that HAS an AI grade is confirmed with that grade (band rounded to
+// .5 + the 4 criteria) — exactly one "Xác nhận & gửi" click each in the
+// review modal, so each student gets band + AI feedback + the inbox
+// message. Tries the AI couldn't grade stay for the teacher's ear.
+// opts.classId / opts.search follow the page's filters.
+const BULK_MAX = 300;
+async function confirmAllAi(code, opts = {}, actor) {
+  await lessonOf(code);
+  const { attempts } = await listAttempts({ lesson: code, classId: opts.classId, search: opts.search, status: 'held', limit: 200 });
+  const ids = attempts.filter((a) => a.band != null).map((a) => a.id);
+  const more = await SpeakingAttempt.find({ _id: { $in: ids } }).select('aiFeedback').limit(BULK_MAX).lean();
+  const review = require('./teacherReviewService');
+  const half = (v) => (v == null || !Number.isFinite(Number(v)) || Number(v) <= 0 ? undefined : Math.min(9, Math.round(Number(v) * 2) / 2));
+  let sent = 0, failed = 0;
+  for (const a of more) {
+    const ai = a.aiFeedback || {};
+    const scores = {};
+    for (const k of ['fluency', 'vocabulary', 'grammar', 'pronunciation']) { const v = half(ai[k]); if (v != null) scores[k] = v; }
+    try {
+      await review.submitReview('speaking', String(a._id), { band: half(ai.overallBand), scores }, actor);
+      sent += 1;
+    } catch (err) {
+      failed += 1;
+      console.warn('[CourseExamSpeaking] bulk confirm failed', String(a._id), err.message);
+    }
+  }
+  return { sent, failed, left: attempts.length - sent };
+}
+
 // Per test: how many tries / students / average AI band (admin test cards).
 async function statsByExam(codes) {
   const rows = await SpeakingAttempt.aggregate([
     { $match: { courseExam: { $in: codes } } },
     { $group: {
       _id: '$courseExam', attempts: { $sum: 1 }, students: { $addToSet: '$userId' },
+      held: { $sum: { $cond: [{ $and: [{ $eq: ['$awaitingTeacher', true] }, { $not: [{ $ifNull: ['$teacherReview.reviewedAt', false] }] }] }, 1, 0] } },
       avg: { $avg: { $cond: [{ $and: [{ $eq: ['$status', 'analyzed'] }, { $ne: ['$aiFeedback.noGenuineAnswer', true] }] }, '$aiFeedback.overallBand', null] } },
     } },
   ]);
@@ -262,11 +325,11 @@ async function statsByExam(codes) {
     const s = statBy.get(c) || {};
     out.set(c, {
       enabled: (ownBy.get(c) || {}).enabled !== false,
-      attempts: s.attempts || 0, students: (s.students || []).length,
+      attempts: s.attempts || 0, students: (s.students || []).length, held: s.held || 0,
       avgBand: s.avg == null ? null : Math.round(s.avg * 2) / 2,
     });
   }
   return out;
 }
 
-module.exports = { configOf, queueOf, queue, studentInfo, isExamCode, adminView, save, reset, listAttempts, statsByExam, minutesOf };
+module.exports = { configOf, queueOf, queue, studentInfo, isExamCode, adminView, save, reset, listAttempts, statsByExam, minutesOf, maxSecondsOf, confirmAllAi, TIMING, MAX_SECONDS };

@@ -238,7 +238,7 @@ async function getWritingWeakness(userId) {
 const SPEAKING_CRITERIA = ['fluency', 'vocabulary', 'grammar', 'pronunciation'];
 
 async function getSpeakingWeakness(userId) {
-  const attempts = await SpeakingAttempt.find({ userId, status: 'analyzed', 'aiFeedback.noGenuineAnswer': { $ne: true } })
+  const attempts = await SpeakingAttempt.find({ userId, status: 'analyzed', 'aiFeedback.noGenuineAnswer': { $ne: true }, ...require('../utils/speakingHeld').NOT_HELD })
     .select('aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation')
     .lean();
 
