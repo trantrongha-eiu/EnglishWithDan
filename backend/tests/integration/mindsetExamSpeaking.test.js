@@ -112,7 +112,8 @@ describe('Mindset exam Speaking — student', () => {
     expect(info.status).toBe(200);
     expect(info.body.speaking.enabled).toBe(true);
     expect(info.body.speaking.attempts).toHaveLength(1);
-    expect(info.body.speaking.attempts[0]).toMatchObject({ id, status: 'analyzed', band: null, held: true });
+    expect(info.body.speaking.attempts[0]).toMatchObject({ id, status: 'analyzed', band: null, scores: null, review: null, held: true });
+    expect(info.body.speaking.prepSeconds).toBe(120);
     const one = await request(app).get(`/api/speaking/attempts/${id}`).set(authH(s));
     expect(one.body.attempt.heldForTeacher).toBe(true);
     expect(one.body.attempt.aiFeedback).toBeUndefined();
@@ -134,7 +135,8 @@ describe('Mindset exam Speaking — student', () => {
     const ok = await request(app).put(`/api/admin/submission-reviews/speaking/${id}`).set(authH(t)).send({ band: 5.5, note: 'Tốt' });
     expect(ok.status).toBe(200);
     info = await request(app).get(`/api/wt1/exam/${CODE}`).set(authH(s));
-    expect(info.body.speaking.attempts[0]).toMatchObject({ held: false, teacherBand: 5.5 });
+    expect(info.body.speaking.attempts[0]).toMatchObject({ held: false, teacherBand: 5.5, review: { band: 5.5, note: 'Tốt' } });
+    expect(info.body.speaking.attempts[0].scores).toMatchObject({ fluency: 5.5, pronunciation: 6 });
     expect(info.body.speaking.attempts[0].band).toBeGreaterThan(0);
     const after = await request(app).get(`/api/speaking/attempts/${id}`).set(authH(s));
     expect(after.body.attempt.heldForTeacher).toBeUndefined();

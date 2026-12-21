@@ -9,8 +9,8 @@
 //
 // Size: 4 Part 1 questions (2 topics × 2) + 1 cue card + 2 Part 3
 // questions. With the answer caps in courseExamSpeakingService.TIMING
-// (25″ / 30″ prep + 60″ / 40″) the worst case is just under 5 minutes —
-// one more question and save() would refuse it.
+// (25″ / 60″ / 40″) the worst-case speaking time is ~4½ minutes, plus up to
+// 2 minutes' preparation for the cue card (not counted in the 5-minute cap).
 //
 // Every set is original, written from the TOPICS + GRAMMAR of that range of
 // units (the books' own speaking prompts are not copied):

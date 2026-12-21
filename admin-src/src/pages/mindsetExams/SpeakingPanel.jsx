@@ -111,7 +111,7 @@ function EditModal({ code, sp, onClose, onSaved }) {
         <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>Huỷ</button>
         <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
       </>}>
-      <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>Mỗi dòng một câu hỏi. Bài thi tối đa 5 phút — mỗi câu Part 1 tối đa {sp.timing?.part1 ?? 25}″, Part 2 chuẩn bị {sp.timing?.part2Prep ?? 30}″ + nói {sp.timing?.part2Speak ?? 60}″, mỗi câu Part 3 tối đa {sp.timing?.part3 ?? 40}″ (hết giờ tự chuyển câu). Vừa đủ: Part 1 khoảng 4 câu, 1 cue card, Part 3 khoảng 2 câu — dài hơn thì hệ thống không cho lưu. Học sinh đã thi rồi vẫn giữ đề cũ trong bài làm của mình.</p>
+      <p className="muted" style={{ fontSize: 12.5, marginTop: 0 }}>Mỗi dòng một câu hỏi. Phần nói tối đa 5 phút (chưa tính {Math.round((sp.timing?.part2Prep ?? 120) / 60)} phút chuẩn bị Part 2) — mỗi câu Part 1 tối đa {sp.timing?.part1 ?? 25}″, Part 2 nói tối đa {sp.timing?.part2Speak ?? 60}″, mỗi câu Part 3 tối đa {sp.timing?.part3 ?? 40}″ (hết giờ tự chuyển câu). Vừa đủ: Part 1 khoảng 4 câu, 1 cue card, Part 3 khoảng 2 câu — dài hơn thì hệ thống không cho lưu. Đề cố định: mọi học sinh, mọi lần thi lại đều là đề này. Học sinh đã thi rồi vẫn giữ đề cũ trong bài làm của mình.</p>
       <h4 style={{ margin: '6px 0' }}>💬 Part 1</h4>
       {p1.map((t, i) => (
         <div key={i} className="card" style={{ padding: 10, marginBottom: 8 }}>
@@ -219,7 +219,7 @@ export default function SpeakingPanel({ exam, classId, q, onGrade, reloadKey, on
       <div className="card" style={{ padding: 14, marginBottom: 12, borderLeft: `4px solid ${sp.enabled ? 'var(--green, #059669)' : 'var(--red, #dc2626)'}` }}>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <div>
-            <div style={{ fontWeight: 800 }}>🎤 Speaking — thi riêng, không cần mã · ~{sp.minutes.min}–{sp.minutes.max} phút</div>
+            <div style={{ fontWeight: 800 }}>🎤 Speaking — thi riêng, không cần mã · {sp.minutes.min}–{sp.minutes.max} phút nói{sp.prepSeconds ? ` + ${Math.round(sp.prepSeconds / 60)}′ chuẩn bị Part 2` : ''}</div>
             <div className="muted" style={{ fontSize: 12.5 }}>
               {sp.enabled ? 'Đang mở: học sinh vào thi từ trang bài thi hoặc thẻ bài thi trong khóa học.' : '🔒 Đang tắt: học sinh không thấy phần Speaking.'}
               {' '}AI chấm xong thì bài <b>chờ giáo viên duyệt</b>: học sinh chỉ thấy điểm + nhận xét sau khi bạn bấm “Duyệt” (nghe lại, sửa điểm nếu cần) hoặc “Duyệt tất cả theo AI”.

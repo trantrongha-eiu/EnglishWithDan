@@ -163,3 +163,27 @@
 }
 /* phones / tablets: the bottom tab bar (nav.js #ewsTabbar) */
 @media (max-width:1024px){ .mx-page{padding-bottom:calc(56px + var(--ews-tabbar-h,0px))} }
+
+/* 🎤 Speaking part: tries + feedback (MindsetExam.jsx SpeakingCard) */
+.mx-sp-tries{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mx-sp-tries-h{font-weight:800;font-size:14px;color:var(--text)}
+.mx-sp-try{border:1.5px solid var(--border,#e5e7eb);border-left-width:4px;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;background:var(--surface,#fff)}
+.mx-sp-try.is-done{border-left-color:#16a34a}
+.mx-sp-try.is-wait{border-left-color:#3b82f6}
+.mx-sp-try.is-teacher{border-left-color:#f59e0b}
+.mx-sp-try.is-bad{border-left-color:#dc2626}
+.mx-sp-try-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.mx-sp-try-n{font-weight:800;font-size:14px;color:var(--text)}
+.mx-sp-badge{margin-left:auto;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.05);color:var(--text2)}
+.mx-sp-badge.is-done{background:rgba(22,163,74,.12);color:#15803d}
+.mx-sp-badge.is-wait{background:rgba(59,130,246,.12);color:#1d4ed8}
+.mx-sp-badge.is-teacher{background:rgba(245,158,11,.14);color:#b45309}
+.mx-sp-badge.is-bad{background:rgba(220,38,38,.1);color:#b91c1c}
+.mx-sp-crit{font-size:13px;font-weight:700;color:var(--text2)}
+.mx-sp-note{font-size:13.5px;line-height:1.55;color:var(--text);background:rgba(22,163,74,.06);border-radius:8px;padding:7px 10px;white-space:pre-wrap}
+.mx-sp-link{font-size:13px;font-weight:700;color:var(--brand,#e53935);text-decoration:none;align-self:flex-start}
+.mx-sp-link:hover{text-decoration:underline}
+@media (max-width:600px){
+  .mx-sp-badge{margin-left:0}
+  .mx-speaking .mx-actions .mx-btn-big{width:100%;justify-content:center}
+}

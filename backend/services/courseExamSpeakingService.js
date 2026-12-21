@@ -37,10 +37,12 @@ const MAX_TOPICS = 4;
 const MAX_QUESTIONS = 8;
 
 // Seconds a student may talk per answer (the engine stops the recording and
-// moves on), Part 2's preparation time, and roughly how long the examiner
-// voice takes to read a question. WORST case of a set (everyone talks to
-// every cap) must stay ≤ MAX_SECONDS — save() refuses a longer set.
-const TIMING = { part1: 25, part2Prep: 30, part2Speak: 60, part3: 40, examiner: 4 };
+// moves on), Part 2's preparation time (2 minutes — user 2026-12-21; can be
+// skipped), and roughly how long the examiner voice takes to read a
+// question. The SPEAKING time's worst case (everyone talks to every cap,
+// examiner included, prep NOT counted) must stay ≤ MAX_SECONDS — save()
+// refuses a longer set. Students see "3–5 phút nói + tối đa 2 phút chuẩn bị".
+const TIMING = { part1: 25, part2Prep: 120, part2Speak: 60, part3: 40, examiner: 4 };
 const MAX_SECONDS = 5 * 60;
 const MAX_LEN = 300;
 const ATTEMPTS_SHOWN = 10;
@@ -86,16 +88,17 @@ function queueOf(cfg) {
   return q;
 }
 
-// Worst case (every answer runs to its cap, examiner voice included).
+// Worst-case SPEAKING time (every answer runs to its cap, examiner voice
+// included; Part 2's preparation time is not counted — see TIMING).
 function maxSecondsOf(cfg) {
   const p1 = (cfg.part1 || []).reduce((n, t) => n + (t.questions || []).length, 0);
   const p3 = ((cfg.part3 && cfg.part3.questions) || []).length;
   const T = TIMING;
-  return p1 * (T.part1 + T.examiner) + (cfg.part2 && cfg.part2.question ? T.part2Prep + T.part2Speak + T.examiner : 0) + p3 * (T.part3 + T.examiner);
+  return p1 * (T.part1 + T.examiner) + (cfg.part2 && cfg.part2.question ? T.part2Speak + T.examiner : 0) + p3 * (T.part3 + T.examiner);
 }
 
-// The "N–M phút" the students see: M = the worst case, N = about 60% of it
-// (most answers end before the cap) — 3–5′ for the default sets.
+// The "N–M phút" (speaking) the students see: M = the worst case, N = about
+// 60% of it (most answers end before the cap) — 3–5′ for the default sets.
 function minutesOf(cfg) {
   const sec = maxSecondsOf(cfg);
   return { min: Math.max(1, Math.round((sec * 0.6) / 60)), max: Math.max(2, Math.ceil(sec / 60)) };
@@ -104,7 +107,8 @@ function minutesOf(cfg) {
 function summaryOf(cfg) {
   const p1 = (cfg.part1 || []).reduce((n, t) => n + (t.questions || []).length, 0);
   return {
-    enabled: cfg.enabled, minutes: minutesOf(cfg), maxSeconds: maxSecondsOf(cfg), timing: { ...TIMING },
+    enabled: cfg.enabled, minutes: minutesOf(cfg), maxSeconds: maxSecondsOf(cfg),
+    prepSeconds: cfg.part2 && cfg.part2.question ? TIMING.part2Prep : 0, timing: { ...TIMING },
     parts: [
       { part: 1, title: 'Part 1', count: p1, topics: (cfg.part1 || []).map((t) => t.topic) },
       { part: 2, title: 'Part 2', count: cfg.part2 ? 1 : 0, topics: cfg.part2 ? [cfg.part2.topic] : [] },
@@ -126,10 +130,20 @@ function attemptView(a, { student = false } = {}) {
   const ai = a.aiFeedback || {};
   const tr = a.teacherReview || {};
   const held = speakingHeld.isHeld(a);
+  const visible = a.status === 'analyzed' && !ai.noGenuineAnswer && !(student && held);
+  const crit = (o) => {
+    const out = {};
+    for (const k of ['fluency', 'vocabulary', 'grammar', 'pronunciation']) if (o && o[k] != null && Number(o[k]) > 0) out[k] = Number(o[k]);
+    return Object.keys(out).length ? out : null;
+  };
   return {
     id: String(a._id), createdAt: a.createdAt, status: a.status, duration: a.duration || 0,
-    band: a.status === 'analyzed' && !ai.noGenuineAnswer && !(student && held) ? (ai.overallBand ?? null) : null,
+    band: visible ? (ai.overallBand ?? null) : null,
+    // the AI's 4 criteria — for the student only once released
+    scores: visible ? crit(ai) : null,
     teacherBand: tr.reviewedAt ? (tr.band ?? null) : null,
+    // the teacher's own grade + comment (student card: "feedback rõ ràng")
+    review: tr.reviewedAt ? { band: tr.band ?? null, scores: crit(tr.scores), note: tr.note || '', reviewerName: tr.reviewerName || '', reviewedAt: tr.reviewedAt } : null,
     queued: !!a.gradingQueued,
     held,
   };
@@ -150,7 +164,7 @@ async function studentInfo(userId, code) {
     if (!cfg || !cfg.enabled) return null;
     const rows = await SpeakingAttempt.find({ userId, courseExam: code })
       .sort({ createdAt: -1 }).limit(ATTEMPTS_SHOWN)
-      .select('createdAt status duration awaitingTeacher aiFeedback.overallBand aiFeedback.noGenuineAnswer teacherReview.band teacherReview.reviewedAt gradingQueued').lean();
+      .select('createdAt status duration awaitingTeacher aiFeedback.overallBand aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation aiFeedback.noGenuineAnswer teacherReview.band teacherReview.scores teacherReview.note teacherReview.reviewerName teacherReview.reviewedAt gradingQueued').lean();
     return { ...summaryOf(cfg), attempts: rows.map((a) => attemptView(a, { student: true })) };
   } catch (err) {
     console.warn('[CourseExamSpeaking] info:', err.message);
@@ -202,8 +216,8 @@ async function save(code, body = {}, user = null) {
     const next = { part1: set.part1 || cur.part1, part2: set.part2 || cur.part2, part3: set.part3 || cur.part3 };
     const sec = maxSecondsOf(next);
     if (sec > MAX_SECONDS) {
-      throw new ValidationError(`Đề quá dài: nếu học sinh nói hết giờ mỗi câu sẽ mất ${Math.ceil(sec / 60)} phút (tối đa ${MAX_SECONDS / 60} phút). `
-        + `Mỗi câu Part 1 tối đa ${TIMING.part1}″, Part 2 chuẩn bị ${TIMING.part2Prep}″ + nói ${TIMING.part2Speak}″, mỗi câu Part 3 tối đa ${TIMING.part3}″ — bớt câu Part 1 / Part 3 nhé.`);
+      throw new ValidationError(`Đề quá dài: nếu học sinh nói hết giờ mỗi câu sẽ mất ${Math.ceil(sec / 60)} phút nói (tối đa ${MAX_SECONDS / 60} phút, chưa tính ${TIMING.part2Prep / 60} phút chuẩn bị Part 2). `
+        + `Mỗi câu Part 1 tối đa ${TIMING.part1}″, Part 2 nói tối đa ${TIMING.part2Speak}″, mỗi câu Part 3 tối đa ${TIMING.part3}″ — bớt câu Part 1 / Part 3 nhé.`);
     }
   }
   if (!DEFAULTS[code]) {

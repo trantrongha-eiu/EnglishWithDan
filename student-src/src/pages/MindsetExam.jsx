@@ -5,6 +5,7 @@ import { siteConfirm, siteToast, useLeaveWarning } from '../utils/shell';
 import { AudioCard, ExerciseBlock, Rich } from './mindsetExam/parts';
 import { isAnswered, itemCount } from './mindsetExam/helpers';
 import Result from './mindsetExam/Result';
+import { tryStatus, critLine, fmtSec } from '../utils/mindsetSpeakingTry';
 
 // 📝 Mindset midterm / final test — /app/mindset-exam?lesson=M0-MID-L1
 // (backend services/courseExamService.js, content scripts/mindset/<m>/exams).
@@ -34,26 +35,23 @@ function clock(sec) {
   return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(r).padStart(2, '0');
 }
 
-// 🎤 The test's separate Speaking part — no access code, 3–5 minutes, run
-// and AI-graded on the Speaking page (grade held until a teacher confirms it) (/app/speaking?mindsetExam=<code>,
-// backend services/courseExamSpeakingService.js). info.speaking = null when
-// the test has none or the teacher switched it off.
+// 🎤 The test's separate Speaking part — no access code, 3–5 minutes of
+// speaking (+ up to 2′ to prepare the cue card), ONE fixed set of questions
+// per test (every retake gets the same set), run and AI-graded on the
+// Speaking page (/app/speaking?mindsetExam=<code>, backend
+// services/courseExamSpeakingService.js). The grade is held until a teacher
+// confirms it; each try then shows band, 4 criteria and the teacher's note.
+// info.speaking = null when the test has none or the teacher switched it off.
 function SpeakingCard({ code, sp }) {
   const tries = sp.attempts || [];
   const href = '/app/speaking?mindsetExam=' + encodeURIComponent(code);
-  const band = (a) => {
-    if (a.teacherBand != null) return <><b>{a.teacherBand}</b> <span className="mx-muted">(giáo viên)</span></>;
-    if (a.held && a.status !== 'error') return <span className="mx-muted">{a.status === 'pending' ? 'Đang chấm…' : 'Chờ giáo viên duyệt'}</span>;
-    if (a.band != null) return <b>{a.band}</b>;
-    if (a.status === 'pending') return <span className="mx-muted">{a.queued ? 'AI sẽ chấm sau' : 'Đang chấm…'}</span>;
-    return <span className="mx-muted">Chưa chấm được</span>;
-  };
+  const T = sp.timing;
   return (
     <div className="mx-card mx-speaking" data-testid="mx-speaking">
       <h2 className="mx-h2">🎤 Speaking <span className="mx-muted">· thi riêng, không cần mã</span></h2>
       <p className="mx-sub">
-        Khoảng {sp.minutes ? `${sp.minutes.min}–${sp.minutes.max}` : '3–5'} phút, như phòng thi IELTS thật:
-        giám khảo đọc câu hỏi, bạn trả lời và được ghi âm (hết giờ mỗi câu tự chuyển câu sau).
+        Khoảng {sp.minutes ? `${sp.minutes.min}–${sp.minutes.max}` : '3–5'} phút nói{sp.prepSeconds ? ` (+ tối đa ${fmtSec(sp.prepSeconds)} chuẩn bị cue card)` : ''}, như phòng thi IELTS thật:
+        giám khảo đọc câu hỏi, bạn trả lời và được ghi âm (hết giờ mỗi câu tự chuyển câu sau). Đề cố định — thi lại vẫn là đề này.
         AI chấm từng câu, giáo viên duyệt điểm rồi gửi Band + nhận xét vào hộp thư của bạn.
       </p>
       <div className="mx-plan">
@@ -61,27 +59,40 @@ function SpeakingCard({ code, sp }) {
           <div key={p.part} className="mx-plan-i">
             <div className="mx-plan-ic">{p.part === 2 ? '🗂️' : '💬'}</div>
             <div><b>{p.title}</b><span>{p.part === 2
-                ? `1 cue card · ${sp.timing ? `${sp.timing.part2Prep}″ chuẩn bị, nói tối đa ${sp.timing.part2Speak}″` : '1′ chuẩn bị, nói tối đa 2′'}`
-                : `${p.count} câu${sp.timing ? ` · tối đa ${p.part === 1 ? sp.timing.part1 : sp.timing.part3}″/câu` : ''}`}{p.topics && p.topics.length ? ' · ' + p.topics.join(', ') : ''}</span></div>
+                ? `1 cue card · ${T ? `${fmtSec(T.part2Prep)} chuẩn bị, nói tối đa ${fmtSec(T.part2Speak)}` : '1′ chuẩn bị, nói tối đa 2′'}`
+                : `${p.count} câu${T ? ` · tối đa ${fmtSec(p.part === 1 ? T.part1 : T.part3)}/câu` : ''}`}{p.topics && p.topics.length ? ' · ' + p.topics.join(', ') : ''}</span></div>
           </div>
         ))}
       </div>
       {!!tries.length && (
-        <table className="mx-table">
-          <thead><tr><th>Ngày</th><th>Band</th><th /></tr></thead>
-          <tbody>
-            {tries.map((a) => (
-              <tr key={a.id}>
-                <td>{new Date(a.createdAt).toLocaleString('vi-VN')}</td>
-                <td>{band(a)}</td>
-                <td><a href={`/app/speaking?tab=history&attempt=${a.id}`}>Xem nhận xét</a></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="mx-sp-tries" data-testid="mx-speaking-tries">
+          <div className="mx-sp-tries-h">📋 Lịch sử thi Speaking ({tries.length} lần)</div>
+          {tries.map((a, i) => {
+            const st = tryStatus(a);
+            const crit = critLine(a);
+            const open = st.tone === 'done';
+            return (
+              <div key={a.id} className={`mx-sp-try is-${st.tone}`}>
+                <div className="mx-sp-try-top">
+                  <span className="mx-sp-try-n">Lần {tries.length - i}</span>
+                  <span className="mx-muted">{new Date(a.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+                  <span className={`mx-sp-badge is-${st.tone}`}>{st.label}</span>
+                </div>
+                {crit && <div className="mx-sp-crit">{crit}</div>}
+                {a.review && a.review.note && (
+                  <div className="mx-sp-note"><b>💬 Nhận xét của giáo viên{a.review.reviewerName ? ` (${a.review.reviewerName})` : ''}:</b> {a.review.note}</div>
+                )}
+                {!open && st.tone !== 'bad' && <div className="mx-muted">Khi giáo viên duyệt xong, Band + nhận xét hiện ở đây và trong hộp thư.</div>}
+                <a className="mx-sp-link" href={`/app/speaking?tab=history&attempt=${a.id}`}>
+                  {open ? 'Xem nhận xét chi tiết từng câu →' : 'Xem bài đã nộp →'}
+                </a>
+              </div>
+            );
+          })}
+        </div>
       )}
       <div className="mx-actions">
-        <a className="mx-btn mx-btn-primary mx-btn-big" href={href}><i className="fas fa-microphone" /> {tries.length ? 'Thi Speaking lại' : 'Vào thi Speaking'}</a>
+        <a className="mx-btn mx-btn-primary mx-btn-big" href={href}><i className="fas fa-microphone" /> {tries.length ? '🔁 Thi Speaking lại' : 'Vào thi Speaking'}</a>
       </div>
     </div>
   );

@@ -194,8 +194,8 @@ test('student: exam page Speaking card → run Part 1 · 2 · 3 → handed in �
   await expect(page).toHaveURL(/\/app\/speaking\?mindsetExam=M0-MID-L1/);
   const startBtn = page.locator('#mindset-speaking-start');
   await expect(startBtn).toBeVisible({ timeout: 20000 });
-  await expect(page.locator('#mindset-speaking-gate')).toContainText('Part 1: 4 câu');
-  await expect(page.locator('#mindset-speaking-gate')).toContainText('Part 3: 2 câu');
+  await expect(page.locator('#mindset-speaking-gate')).toContainText('Part 1 · 4 câu');
+  await expect(page.locator('#mindset-speaking-gate')).toContainText('Part 3 · 2 câu');
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-gate.png') });
   await startBtn.click();
 
@@ -223,11 +223,14 @@ test('student: exam page Speaking card → run Part 1 · 2 · 3 → handed in �
 
   // handed in: the run is saved (AI can't grade here — no key)
   await expect(page.locator('#seq-results')).toBeVisible({ timeout: 30000 });
-  const back = page.locator('#seq-results-back');
-  await expect(back).toHaveText('Về bài thi Mindset', { timeout: 120000 });
-  await expect(page.locator('#seq-results-actions')).toBeVisible({ timeout: 120000 });
-  // held for the teacher: no waiting for the AI, "giáo viên duyệt" note
-  await expect(page.getByTestId('mx-speaking-held')).toContainText('giáo viên sẽ nghe lại, duyệt điểm');
+  // held for the teacher: no waiting for the AI, "giáo viên duyệt" note,
+  // 🔁 Thi lại + the list of tries (this one: "vừa nộp")
+  await expect(page.getByTestId('mx-speaking-held')).toContainText('giáo viên sẽ nghe lại, duyệt điểm', { timeout: 120000 });
+  await expect(page.getByTestId('mx-speaking-retake')).toBeVisible();
+  await expect(page.getByTestId('mx-speaking-history')).toContainText('Lần 1', { timeout: 20000 });
+  await expect(page.getByTestId('mx-speaking-history')).toContainText('vừa nộp');
+  await expect(page.getByTestId('mx-speaking-history')).toContainText(/AI|giáo viên/);
+  const back = page.locator('.mxs-done-actions a', { hasText: 'Về bài thi Mindset' });
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-handed-in.png') });
 
   const SpeakingAttempt = require(path.join(BACKEND, 'models', 'SpeakingAttempt'));
@@ -240,7 +243,8 @@ test('student: exam page Speaking card → run Part 1 · 2 · 3 → handed in �
 
   await back.click();
   await expect(page).toHaveURL(new RegExp(`/app/mindset-exam\\?lesson=${CODE}`));
-  await expect(page.getByTestId('mx-speaking').locator('tbody tr')).toHaveCount(1, { timeout: 20000 });
+  await expect(page.getByTestId('mx-speaking-tries').locator('.mx-sp-try')).toHaveCount(1, { timeout: 20000 });
+  await expect(page.getByTestId('mx-speaking-tries')).toContainText(/AI đang|Chờ giáo viên/); // no AI key here → "AI đang bận"
   await expect(page.getByTestId('mx-speaking')).toContainText('Thi Speaking lại');
   expect(errors.filter((e) => /mindset|exam|speak/i.test(e))).toEqual([]);
 });
@@ -290,5 +294,70 @@ test('admin: 🎤 Speaking tab — link, questions, edit, on / off, the held try
   await panel.getByRole('button', { name: /Nghe & Duyệt/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 10000 });
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-admin-grade.png'), fullPage: true });
+  expect(errors.filter((e) => /mindset|exam|speak/i.test(e))).toEqual([]);
+});
+
+// 📱 The run on a phone: everything fits the width (no sideways scroll), the
+// cue card shows its "Describe …" line, the 2-minute prep box and the
+// "Ghi nhận câu trả lời" button stay on screen without scrolling.
+test('student on a phone (375×740): Part 1 → cue card + 2′ prep → handed in, nothing off-screen', async ({ page }) => {
+  test.setTimeout(6 * 60 * 1000);
+  const errors = await wire(page, student);
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto(`/app/speaking?mindsetExam=${CODE}`);
+  const startBtn = page.locator('#mindset-speaking-start');
+  await expect(startBtn).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('#mindset-speaking-gate')).toContainText('2 phút chuẩn bị');
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-phone-gate.png') });
+  await startBtn.click();
+
+  const noSideways = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  const onScreen = async (loc) => {
+    const box = await loc.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(740);
+    expect(box.x + box.width).toBeLessThanOrEqual(375 + 1);
+  };
+  const confirm = page.locator('#seq-btn-confirm');
+  for (let i = 1; i <= 7; i++) {
+    await expect(page.locator('#seq-progress')).toHaveText(`${i}/7`, { timeout: 15000 });
+    await noSideways();
+    if (i === 1) {
+      await expect(confirm).toBeEnabled({ timeout: 10000 });
+      await onScreen(confirm);
+      await onScreen(page.locator('#seq-rec-indicator'));
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-phone-part1.png') });
+    }
+    if (i === 5) {
+      await expect(page.locator('#seq-q-cue')).toContainText('Describe a holiday you enjoyed.');
+      await expect(page.locator('#seq-q-cue')).toContainText('You should say:');
+      await expect(page.locator('#seq-p2-prep')).toBeVisible();
+      await expect(page.locator('#seq-p2-prep-clock')).toHaveText(/^(2:00|1:5\d)$/);
+      await onScreen(page.locator('#seq-p2-prep .p2-prep-skip'));
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-phone-prep.png') });
+      // while preparing there's nothing to record: mic + "Ghi nhận" hidden
+      await expect(confirm).toBeHidden();
+      await page.locator('#seq-p2-prep .p2-prep-skip').click();
+      await expect(page.locator('#seq-p2-prep')).toBeHidden();
+      await expect(confirm).toBeVisible();
+      await onScreen(confirm);
+      // 💡/💬 floats are hidden during the run on a phone
+      await expect(page.locator('#pcw-root')).toBeHidden();
+      const mic = await page.locator('#seq-rec-indicator').boundingBox();
+      expect(mic.width).toBeLessThanOrEqual(80);
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-phone-part2-speak.png') });
+    }
+    await expect(confirm).toBeEnabled({ timeout: 10000 });
+    await page.waitForTimeout(700);
+    await confirm.click();
+  }
+  await expect(page.getByTestId('mx-speaking-held')).toBeVisible({ timeout: 120000 });
+  await expect(page.getByTestId('mx-speaking-history')).toContainText('Lần 2', { timeout: 20000 });
+  await noSideways();
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-phone-done.png'), fullPage: true });
+  // 🔁 Thi lại → the same fixed test from the start
+  await page.getByTestId('mx-speaking-retake').click();
+  await expect(page.locator('#mindset-speaking-start')).toBeVisible({ timeout: 20000 });
   expect(errors.filter((e) => /mindset|exam|speak/i.test(e))).toEqual([]);
 });

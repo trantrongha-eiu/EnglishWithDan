@@ -13,6 +13,7 @@
    Router's shape, URLs are /app/speaking?… instead of speaking.html?….
 ═══════════════════════════════════════════════════════════════════════ */
 import { historyStore } from './historyStore';
+import { tryStatus, critLine } from '../../utils/mindsetSpeakingTry';
 
 const API = (window.AuthService && window.AuthService.API && window.AuthService.API.replace(/\/api\/?$/, '')) || 'https://englishwithdan.onrender.com';
 const PAGE = '/app/speaking';
@@ -982,13 +983,17 @@ async function startMindsetExamSpeaking(code) {
   const gate = document.createElement('div');
   gate.className = 'ssr';
   gate.id = 'mindset-speaking-gate';
-  gate.innerHTML = '<section class="ssr-card ssr-wait" style="max-width:620px;margin:40px auto"><div class="ssr-wait-text">Đang tải đề Speaking…</div></section>';
-  document.getElementById('screen-sequential')?.prepend(gate);
+  gate.innerHTML = '<section class="ssr-card ssr-wait mxs-gate"><div class="ssr-wait-text">Đang tải đề Speaking…</div></section>';
+  // under the "Thoát" bar (prepending put the bar below the card)
+  const seqScreen = document.getElementById('screen-sequential');
+  const topbar = seqScreen && seqScreen.querySelector('.sp-topbar');
+  if (topbar) topbar.after(gate); else seqScreen?.prepend(gate);
+  _seqRunningClass(true); // the test starts here: 💡/💬 off on a phone
   let d;
   try {
     d = await apiFetch('/api/wt1/exam/' + encodeURIComponent(code) + '/speaking');
   } catch (e) {
-    gate.innerHTML = `<section class="ssr-card ssr-wait" style="max-width:620px;margin:40px auto">
+    gate.innerHTML = `<section class="ssr-card ssr-wait mxs-gate">
         <div style="font-size:40px">😕</div>
         <h2 class="ssr-wait-title">Không mở được phần thi Speaking</h2>
         <p class="ssr-wait-text">${escHtml((e && e.message) || 'Thử lại sau nhé.')}</p>
@@ -1005,16 +1010,22 @@ async function startMindsetExamSpeaking(code) {
   const progressEl = document.getElementById('seq-progress');
   if (progressEl) progressEl.textContent = `0/${queue.length}`;
   const count = (p) => queue.filter(q => q.part === p).length;
-  const mins = d.minutes ? `${d.minutes.min}–${d.minutes.max} phút` : '3–5 phút';
-  gate.innerHTML = `<section class="ssr-card ssr-wait" style="max-width:620px;margin:40px auto">
-      <div style="font-size:40px">🎤</div>
-      <div class="ssr-wait-text" style="font-weight:700">${escHtml(_mindsetExam.title)}</div>
-      <h2 class="ssr-wait-title">Phần thi Speaking · ${mins}</h2>
-      <p class="ssr-wait-text">Part 1: ${count(1)} câu${T ? ` (tối đa ${_fmtSecs(T.part1)}/câu)` : ''} · Part 2: ${count(2)} cue card (${T ? `${_fmtSecs(T.part2Prep)} chuẩn bị, nói tối đa ${_fmtSecs(T.part2Speak)}` : '1 phút chuẩn bị, nói tối đa 2 phút'}) · Part 3: ${count(3)} câu${T ? ` (tối đa ${_fmtSecs(T.part3)}/câu)` : ''}.<br>
-      Giám khảo đọc từng câu hỏi, bạn trả lời ngay sau khi nghe; hết giờ câu nào thì tự chuyển câu sau (nói xong sớm thì bấm "Ghi nhận câu trả lời"). Mỗi câu được ghi âm; AI chấm xong, <b>giáo viên duyệt điểm rồi gửi kết quả</b> vào hộp thư của bạn.</p>
-      <p class="ssr-wait-text">🎧 Nên đeo tai nghe và ngồi chỗ yên tĩnh. Không cần mã vào thi.</p>
-      <button type="button" class="ssr-next-btn" id="mindset-speaking-start" style="margin-top:18px">Bắt đầu phần Speaking</button>
-      <div style="margin-top:12px"><a href="${mindsetExamUrl(code)}">← Về bài thi</a></div>
+  const mins = (d.minutes ? `${d.minutes.min}–${d.minutes.max} phút nói` : '3–5 phút nói')
+    + (T && T.part2Prep ? ` + tối đa ${_fmtSecs(T.part2Prep)} chuẩn bị Part 2` : '');
+  gate.innerHTML = `<section class="ssr-card ssr-wait mxs-gate">
+      <div class="mxs-gate-ic">🎤</div>
+      <div class="ssr-wait-text mxs-gate-kicker">${escHtml(_mindsetExam.title)}</div>
+      <h2 class="ssr-wait-title mxs-gate-title">Phần thi Speaking · ${mins}</h2>
+      <ul class="mxs-gate-list">
+        <li><span>💬</span><span><b>Part 1</b> · ${count(1)} câu${T ? ` · tối đa ${_fmtSecs(T.part1)}/câu` : ''}</span></li>
+        <li><span>🗂️</span><span><b>Part 2</b> · ${count(2)} cue card · ${T ? `${_fmtSecs(T.part2Prep)} chuẩn bị, nói tối đa ${_fmtSecs(T.part2Speak)}` : '1 phút chuẩn bị, nói tối đa 2 phút'}</span></li>
+        <li><span>💬</span><span><b>Part 3</b> · ${count(3)} câu${T ? ` · tối đa ${_fmtSecs(T.part3)}/câu` : ''}</span></li>
+        <li><span>⏱️</span><span>Giám khảo đọc từng câu, bạn trả lời ngay. Hết giờ tự chuyển câu; nói xong sớm thì bấm <b>"Ghi nhận câu trả lời"</b>.</span></li>
+        <li><span>🧑‍🏫</span><span>AI chấm từng câu, <b>giáo viên duyệt điểm rồi gửi kết quả</b> vào hộp thư. Đề cố định — thi lại vẫn là đề này.</span></li>
+        <li><span>🎧</span><span>Nên đeo tai nghe, ngồi chỗ yên tĩnh. Không cần mã vào thi.</span></li>
+      </ul>
+      <button type="button" class="ssr-next-btn mxs-gate-start" id="mindset-speaking-start">Bắt đầu phần Speaking</button>
+      <div class="mxs-gate-back"><a href="${mindsetExamUrl(code)}">← Về bài thi</a></div>
     </section>`;
   document.getElementById('mindset-speaking-start')?.addEventListener('click', () => {
     gate.remove();
@@ -1026,6 +1037,46 @@ async function startMindsetExamSpeaking(code) {
     if (back) back.textContent = 'Về bài thi Mindset';
     beginSeqRun(queue, `${_mindsetExam.title} — Speaking`);
   }, { once: true });
+}
+
+// 🔁 "Thi lại" after handing in a Mindset exam's Speaking part: the same
+// fixed questions from the start (a fresh page load = a clean run).
+function _retakeMindsetSpeaking() {
+  if (!_mindsetExam) return;
+  const hw = new URLSearchParams(window.location.search).get('hw') === '1';
+  window.location.href = '/app/speaking?mindsetExam=' + encodeURIComponent(_mindsetExam.code) + (hw ? '&hw=1' : '');
+}
+
+// 📋 The student's tries of this test's Speaking part (newest first), each
+// with where it stands (AI đang chấm / chờ giáo viên duyệt / Band …),
+// the criteria + teacher's note once released, and "Xem" (the review modal).
+async function _renderMindsetTries(el, code, justSentId) {
+  if (!el) return;
+  el.innerHTML = '<div class="mxs-tries-h">📋 Lịch sử thi Speaking</div><div class="mxs-try-empty">Đang tải…</div>';
+  let tries = [];
+  try {
+    const d = await apiFetch('/api/wt1/exam/' + encodeURIComponent(code));
+    tries = (d.speaking && d.speaking.attempts) || [];
+  } catch (_) {
+    el.innerHTML = '';
+    return;
+  }
+  if (!_alive || !el.isConnected) return;
+  if (!tries.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="mxs-tries-h">📋 Lịch sử thi Speaking (${tries.length} lần)</div>` + tries.map((a, i) => {
+    const st = tryStatus(a);
+    const crit = critLine(a);
+    const when = new Date(a.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+    const note = a.review && a.review.note
+      ? `<div class="mxs-try-note"><b>💬 Giáo viên${a.review.reviewerName ? ' ' + escHtml(a.review.reviewerName) : ''}:</b> ${escHtml(a.review.note)}</div>` : '';
+    return `<div class="mxs-try is-${st.tone}${a.id === justSentId ? ' is-new' : ''}">
+      <div class="mxs-try-top"><b>Lần ${tries.length - i}</b>${a.id === justSentId ? ' <span class="mxs-try-new">vừa nộp</span>' : ''}<span class="mxs-try-when">${escHtml(when)}</span>
+        <span class="mxs-badge is-${st.tone}">${escHtml(st.label)}</span></div>
+      ${crit ? `<div class="mxs-try-crit">${escHtml(crit)}</div>` : ''}${note}
+      <button type="button" class="mxs-try-open" data-mxs-open="${escHtml(a.id)}">${st.tone === 'done' ? 'Xem nhận xét chi tiết từng câu' : 'Xem bài đã nộp'} <i class="fas fa-chevron-right"></i></button>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-mxs-open]').forEach((b) => b.addEventListener('click', () => openHistoryAttemptById(b.dataset.mxsOpen)));
 }
 
 // Full mock test — Speaking step could not be loaded with all 3 parts
@@ -2904,8 +2955,16 @@ function confirmStartFromPreview() {
 // full mock test below. Fully replaces whatever sequential state existed
 // before (queue/index/answers/timers) and drives the screen-sequential UI
 // identically regardless of how the queue was composed.
+// <html class="sp-seq-running"> while a multi-question run is on screen —
+// on a phone the floating 💡/💬 buttons hide then (they sat on "Ghi nhận
+// câu trả lời"; speaking.css).
+function _seqRunningClass(on) {
+  document.documentElement.classList.toggle('sp-seq-running', !!on);
+}
+
 function beginSeqRun(queue, headerTitle) {
   if (!queue.length) return;
+  _seqRunningClass(true);
 
   state.seqQueue        = queue;
   state.seqIndex         = 0;
@@ -3123,8 +3182,14 @@ function loadSeqQuestion() {
   if (topicBadge) topicBadge.textContent = q.topic || '';
   if (qText) { qText.textContent = q.question; qText.style.display = 'none'; }
   if (qCue) {
-    if (q.cueCard) { qCue.textContent = q.cueCard; qCue.style.display = 'block'; }
-    else             qCue.style.display = 'none';
+    // The cue card always shows its "Describe …" line on top — the student
+    // plans from the card (the question-text toggle only hides Part 1/3).
+    if (q.cueCard) {
+      const title = q.part === 2 && q.question && !q.cueCard.startsWith(q.question)
+        ? `<div class="q-cue-title">${escHtml(q.question)}</div>` : '';
+      qCue.innerHTML = title + escHtml(q.cueCard);
+      qCue.style.display = 'block';
+    } else qCue.style.display = 'none';
   }
   if (toggleIcon)  toggleIcon.className = 'fas fa-eye';
   if (toggleLabel) toggleLabel.textContent = 'Hiện câu hỏi';
@@ -3802,6 +3867,7 @@ function confirmExitSequential() {
 }
 
 function exitSequentialSession() {
+  _seqRunningClass(false);
   state.seqActive = false;
   _closeSeqMicHelp();
   clearSeqSilenceTimer();
@@ -3834,6 +3900,7 @@ function seqAnswerCounts(transcript) {
 }
 
 async function finishSequentialSession() {
+  _seqRunningClass(false);
   state.seqActive = false;
 
   // Each answer's recording is uploaded as the student moves on; wait for
@@ -3945,10 +4012,17 @@ async function finishSequentialSession() {
         feedbackBody.innerHTML = homeworkNote + `<div class="feedback-queued" role="status" data-testid="mx-speaking-held">
           <div class="feedback-queued-icon"><i class="fas fa-circle-check"></i></div>
           <div><div class="feedback-queued-title">Đã nộp bài thi Speaking ✓</div>
-          <div class="feedback-queued-text">AI đang chấm từng câu; <b>giáo viên sẽ nghe lại, duyệt điểm rồi gửi kết quả</b> (Band + nhận xét) vào hộp thư của bạn. Xem lại ở trang bài thi → 🎤 Speaking.</div></div>
-        </div>`;
+          <div class="feedback-queued-text">AI đang chấm từng câu; <b>giáo viên sẽ nghe lại, duyệt điểm rồi gửi kết quả</b> (Band + nhận xét) vào hộp thư của bạn và hiện ngay trong lịch sử bên dưới.</div></div>
+        </div>
+        <div class="mxs-done-actions">
+          <button type="button" class="btn-primary" id="mxs-retake" data-testid="mx-speaking-retake"><i class="fas fa-rotate-right"></i> Thi lại</button>
+          <a class="btn-secondary" href="${mindsetExamUrl(_mindsetExam.code)}"><i class="fas fa-arrow-left"></i> Về bài thi Mindset</a>
+        </div>
+        <div class="mxs-tries" id="mxs-tries" data-testid="mx-speaking-history"></div>`;
+        document.getElementById('mxs-retake')?.addEventListener('click', _retakeMindsetSpeaking);
+        _renderMindsetTries(document.getElementById('mxs-tries'), _mindsetExam.code, String(data.attemptId || ''));
       }
-      if (actionsEl)    actionsEl.style.display    = 'flex';
+      if (actionsEl)    actionsEl.style.display    = 'none'; // own buttons above
       return;
     }
     if (data.grading && data.attemptId) {
@@ -4788,6 +4862,8 @@ function startSeqPrepTimer() {
   const clockEl = document.getElementById('seq-p2-prep-clock');
   if (!prepEl) return;
   prepEl.style.display = 'block';
+  // nothing to record while preparing: the mic + "Ghi nhận" hide (is-prep)
+  document.getElementById('seq-body')?.classList.add('is-prep');
   if (clockEl) clockEl.textContent = fmtTime(state.seqPrepSecondsLeft);
 
   state.seqPrepTimer = setInterval(() => {
@@ -4813,6 +4889,7 @@ function skipSeqPrep() {
 function hideSeqPrepTimer() {
   const prepEl = document.getElementById('seq-p2-prep');
   if (prepEl) prepEl.style.display = 'none';
+  document.getElementById('seq-body')?.classList.remove('is-prep');
 }
 
 // Part 2 – Speaking Countdown (3 min — student can stop any time). In a
@@ -5158,6 +5235,7 @@ function _resetState() {
   Object.assign(state, JSON.parse(_STATE_INIT));
   _mockMode = false;
   _mindsetExam = null;
+  _seqRunningClass(false);
   _sampleAnswerText = '';
   _lastRecordingBlob = null;
   _audioOnlyRecording = false;
