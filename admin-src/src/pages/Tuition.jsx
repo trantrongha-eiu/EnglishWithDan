@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { API, apiFetch, formatDate } from '../utils/api';
 import { useToast } from '../contexts/ToastContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -9,7 +9,8 @@ import StudentPicker from './tuition/StudentPicker';
 import SummaryTab from './tuition/SummaryTab';
 import SettingsTab from './tuition/SettingsTab';
 import { RemindModal, BulkRemindModal } from './tuition/RemindModals';
-import { PAGE, MONTHS, CUR_YEAR, CUR_MONTH, YEARS, fmtVND, fmtLabel, DEFAULT_FEE_NOTE } from './tuition/helpers';
+import FeeClassSelect from './tuition/FeeClassSelect';
+import { PAGE, MONTHS, CUR_YEAR, CUR_MONTH, YEARS, fmtVND, fmtLabel, feeClassName, feeClassValue, DEFAULT_FEE_NOTE } from './tuition/helpers';
 import { useLatest } from '../hooks/useLatest';
 
 export default function Tuition() {
@@ -47,9 +48,10 @@ export default function Tuition() {
   const [editFee, setEditFee]       = useState(null);
   const [isCopy, setIsCopy]         = useState(false);
   const [formData, setFormData]     = useState({
-    studentId: '', feeType: 'monthly', month: String(CUR_MONTH),
+    studentId: '', classId: '', feeType: 'monthly', month: String(CUR_MONTH),
     year: String(CUR_YEAR), monthCount: '1', courseName: '', amount: '', note: DEFAULT_FEE_NOTE,
   });
+  const setFeeClass = useCallback((classId) => setFormData(f => ({ ...f, classId })), []);
   const [saving, setSaving] = useState(false);
 
   // ── Summary state ──
@@ -172,7 +174,7 @@ export default function Tuition() {
 
   function openCreate() {
     setEditFee(null); setIsCopy(false); setStudentUnpaid(null);
-    setFormData({ studentId: '', feeType: 'monthly', month: String(CUR_MONTH), year: String(CUR_YEAR), monthCount: '1', courseName: '', amount: settings?.defaultMonthlyFee || '', note: DEFAULT_FEE_NOTE });
+    setFormData({ studentId: '', classId: '', feeType: 'monthly', month: String(CUR_MONTH), year: String(CUR_YEAR), monthCount: '1', courseName: '', amount: settings?.defaultMonthlyFee || '', note: DEFAULT_FEE_NOTE });
     setShowForm(true);
   }
   function openCopy(fee) {
@@ -183,6 +185,7 @@ export default function Tuition() {
     const sid = fee.studentId?._id || fee.studentId;
     setFormData({
       studentId:  sid,
+      classId:    feeClassValue(fee),
       feeType:    fee.feeType,
       month:      String(nextMonth),
       year:       String(nextYear),
@@ -198,6 +201,7 @@ export default function Tuition() {
     setEditFee(fee); setIsCopy(false); setStudentUnpaid(null);
     setFormData({
       studentId:  fee.studentId?._id || fee.studentId,
+      classId:    feeClassValue(fee),
       feeType:    fee.feeType,
       month:      String(fee.month || CUR_MONTH),
       year:       String(fee.year  || CUR_YEAR),
@@ -485,13 +489,21 @@ export default function Tuition() {
                     <StudentPicker
                       students={students}
                       value={formData.studentId}
-                      onChange={sid => { setFormData(f => ({ ...f, studentId: sid })); fetchStudentUnpaid(sid); }}
+                      onChange={sid => { setFormData(f => ({ ...f, studentId: sid, classId: '' })); fetchStudentUnpaid(sid); }}
                     />
                     {studentUnpaid && (
                       <div style={{ marginTop: 8, padding: '8px 14px', background: '#fef9c3', border: '1px solid #fde047', borderRadius: 8, fontSize: 13, fontWeight: 600, color: '#854d0e' }}>
                         ⚠️ Học viên này đang nợ <strong>{studentUnpaid.count} kỳ</strong>, tổng cộng: <strong>{Number(studentUnpaid.total).toLocaleString('vi-VN')} ₫</strong> chưa đóng.
                       </div>
                     )}
+                  </div>
+                )}
+                {/* Class — học phí theo lớp */}
+                {formData.studentId && (
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Lớp *</label>
+                    <FeeClassSelect studentId={formData.studentId} value={formData.classId} onChange={setFeeClass}
+                      current={editFee && typeof editFee.classId === 'object' ? editFee.classId : null} />
                   </div>
                 )}
                 {/* Type */}
@@ -603,7 +615,10 @@ export default function Tuition() {
                           {f.feeType === 'monthly' ? '📅 Tháng' : '🎓 Khóa'}
                         </span>
                       </td>
-                      <td style={{ fontWeight: 600 }}>{fmtLabel(f)}</td>
+                      <td style={{ fontWeight: 600 }}>
+                        {fmtLabel(f)}
+                        {feeClassName(f) && <div style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 500 }}>🏫 {feeClassName(f)}</div>}
+                      </td>
                       <td style={{ fontWeight: 700, color: 'var(--text)' }}>{fmtVND(f.amount)}</td>
                       <td style={{ textAlign: 'center' }}>
                         <input type="checkbox" checked={f.isPaid} onChange={() => togglePaid(f)}

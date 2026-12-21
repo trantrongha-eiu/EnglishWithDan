@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiFetch, formatDate } from '../../utils/api';
 import { useToast } from '../../contexts/ToastContext';
 import { useConfirm } from '../../components/ConfirmDialog';
 import Modal from '../../components/ui/Modal';
-import { MONTHS, CUR_YEAR, CUR_MONTH, YEARS, fmtVND, fmtLabel, DEFAULT_FEE_NOTE } from './helpers';
+import FeeClassSelect from './FeeClassSelect';
+import { MONTHS, CUR_YEAR, CUR_MONTH, YEARS, fmtVND, fmtLabel, feeClassName, DEFAULT_FEE_NOTE } from './helpers';
 import { useLatest } from '../../hooks/useLatest';
 
 // Học phí of ONE student, opened from the "💰 Học phí" button on
@@ -17,17 +18,20 @@ function addMonths(month, year, n) {
   return { month: (idx % 12) + 1, year: Math.floor(idx / 12) };
 }
 
-export default function StudentTuitionModal({ user, initialPeriod, onClose, onSaved }) {
+// initialClassId: the class it was opened from (class Học phí tab, the
+// "chưa nhập học phí" popup) — preselected in the Lớp picker.
+export default function StudentTuitionModal({ user, initialPeriod, initialClassId = '', onClose, onSaved }) {
   const toast = useToast();
   const confirm = useConfirm();
   const [fees, setFees] = useState(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
-    feeType: 'monthly',
+    feeType: 'monthly', classId: initialClassId ? String(initialClassId) : '',
     month: String(initialPeriod?.month || CUR_MONTH), year: String(initialPeriod?.year || CUR_YEAR),
     monthCount: '1', courseName: '', amount: '', note: DEFAULT_FEE_NOTE,
   });
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const setClass = useCallback((v) => setForm(f => ({ ...f, classId: v })), []);
 
   const loadRef = useLatest(load);
   useEffect(() => {
@@ -92,6 +96,10 @@ export default function StudentTuitionModal({ user, initialPeriod, onClose, onSa
   return (
     <Modal title={`💰 Học phí — ${user.username}`} onClose={onClose} width={640} busy={saving}>
       <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 12, background: 'var(--surface2)', borderRadius: 10, padding: 14, marginBottom: 16 }}>
+        <div className="form-group" style={{ margin: 0 }}>
+          <label className="form-label">Lớp</label>
+          <FeeClassSelect studentId={user._id} value={form.classId} onChange={setClass} />
+        </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <div className="form-group" style={{ margin: 0, flex: 1, minWidth: 120 }}>
             <label className="form-label">Loại học phí</label>
@@ -165,6 +173,7 @@ export default function StudentTuitionModal({ user, initialPeriod, onClose, onSa
                   <tr key={f._id}>
                     <td style={{ fontWeight: 600 }}>
                       {f.feeType === 'monthly' ? '📅 ' : '🎓 '}{fmtLabel(f)}
+                      {feeClassName(f) && <div style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 500 }}>🏫 {feeClassName(f)}</div>}
                       {f.note && <div style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 400 }}>{f.note}</div>}
                     </td>
                     <td style={{ fontWeight: 700 }}>{fmtVND(f.amount)}</td>

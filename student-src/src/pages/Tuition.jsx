@@ -8,9 +8,10 @@ import { siteToastTitled } from '../utils/shell';
 
 const fmtVND = (n) => `${Number(n || 0).toLocaleString('vi-VN')} ₫`;
 const typeLabel = (fee) => (fee.feeType === 'monthly' ? 'Học phí tháng' : 'Học phí khóa học');
+// + the class the fee is for (học phí theo lớp, 2026-12-21)
 const periodLabel = (fee) => (fee.feeType === 'monthly'
   ? `Tháng ${fee.month}/${fee.year}`
-  : fee.courseName || 'Khóa học');
+  : fee.courseName || 'Khóa học') + (fee.classId?.name ? ` — ${fee.classId.name}` : '');
 
 function DebtBanner({ fees, unpaid, paid }) {
   // No fees at all: the empty state below says so (the banner used to repeat it)

@@ -23,8 +23,15 @@ const parentNotifyService = require('./parentNotifyService');
 // the single-fee wording when there's exactly one fee (the common case for
 // a per-fee or per-month-bulk reminder) and an itemized multi-fee wording
 // otherwise (the cron's "everything this student owes" case).
+// The fee's class name, when classId was populated with it ('' otherwise).
+function feeClassName(fee) {
+  const c = fee && fee.classId;
+  return c && typeof c === 'object' && typeof c.name === 'string' ? c.name : '';
+}
 function feeLabel(fee) {
-  return fee.feeType === 'monthly' ? `tháng ${fee.month}/${fee.year}` : `khóa "${fee.courseName}"`;
+  const base = fee.feeType === 'monthly' ? `tháng ${fee.month}/${fee.year}` : `khóa "${fee.courseName}"`;
+  const cls = feeClassName(fee);
+  return cls ? `${base} — ${cls}` : base;
 }
 function fmtVNDAmount(amount) {
   return Number(amount || 0).toLocaleString('vi-VN');
@@ -188,7 +195,7 @@ async function feeSearchFilter(q) {
 }
 
 async function listFees(query) {
-  const { studentId, month, year, feeType, isPaid, studentNotified, q } = query;
+  const { studentId, classId, month, year, feeType, isPaid, studentNotified, q } = query;
   // Clamped: page=abc / limit=0 used to 500 or return everything.
   const page = Math.max(1, parseInt(query.page, 10) || 1);
   const limit = Math.min(500, Math.max(1, parseInt(query.limit, 10) || 50));
@@ -197,6 +204,11 @@ async function listFees(query) {
   if (studentId) {
     if (!validId(studentId)) return { fees: [], total: 0, stats: { totalAmount: 0, paidAmount: 0, pendingNotify: 0 } };
     filter.studentId = studentId;
+  }
+  if (classId) {
+    if (classId === 'none') filter.classId = null;
+    else if (validId(classId)) filter.classId = new mongoose.Types.ObjectId(String(classId));
+    else return { fees: [], total: 0, stats: { totalAmount: 0, paidAmount: 0, pendingNotify: 0 } };
   }
   if (month)     filter.month     = Number(month);
   if (year)      filter.year      = Number(year);
@@ -209,6 +221,7 @@ async function listFees(query) {
     TuitionFee.countDocuments(filter),
     TuitionFee.find(filter)
       .populate('studentId', 'username email firstName lastName tuitionReminderCount')
+      .populate('classId', 'name')
       .sort({ year: -1, month: -1, createdAt: -1 })
       .skip(skip).limit(limit).lean(),
     TuitionFee.aggregate([
@@ -292,9 +305,48 @@ async function refreshAmounts(fees) {
   }
 }
 
-async function createFee({ studentId, feeType, month, year, courseName, amount, note, createdBy }) {
+// ── Which class a fee is for ──
+// The student's classes the fee form offers: every enrollment not removed,
+// newest first; `live` = still studying there (the ones the auto-pick and the
+// "chưa nhập học phí" check use).
+async function listStudentClasses(studentId) {
+  if (!validId(studentId)) return [];
+  const ens = await ClassEnrollment.find({ studentId, removedAt: null })
+    .select('classId status enrolledAt').sort({ enrolledAt: -1 }).lean();
+  if (!ens.length) return [];
+  const classes = await ClassGroup.find({ _id: { $in: ens.map(e => e.classId) } }).select('name status').lean();
+  const byId = new Map(classes.map(c => [String(c._id), c]));
+  return ens
+    .map((e) => {
+      const c = byId.get(String(e.classId));
+      return c && {
+        classId: String(c._id), name: c.name,
+        live: c.status === 'active' && LIVE_ENROLLMENT.includes(e.status),
+      };
+    })
+    .filter(Boolean);
+}
+
+// classId the staff form sent → the class to store. Given: must be a real
+// class. Not given ('' / undefined): the student's only live class, none
+// when they have no class, and a 400 when they study in several — the
+// admin has to say which class the money is for.
+async function resolveFeeClass(studentId, classId) {
+  const bad = (msg) => Object.assign(new Error(msg), { status: 400 });
+  if (classId === 'none') return null;
+  if (classId) {
+    if (!validId(classId) || !(await ClassGroup.exists({ _id: classId }))) throw bad('Không tìm thấy lớp');
+    return String(classId);
+  }
+  const live = (await listStudentClasses(studentId)).filter(c => c.live);
+  if (live.length === 1) return live[0].classId;
+  if (live.length > 1) throw bad(`Học viên đang học ${live.length} lớp (${live.map(c => c.name).join(', ')}) — chọn lớp cho khoản học phí này`);
+  return null;
+}
+
+async function createFee({ studentId, classId = null, feeType, month, year, courseName, amount, note, createdBy }) {
   const fee = await TuitionFee.create({
-    studentId, feeType,
+    studentId, classId: classId || null, feeType,
     month: feeType === 'monthly' ? Number(month) : undefined,
     year:  feeType === 'monthly' ? Number(year)  : undefined,
     courseName: feeType === 'course' ? courseName : '',
@@ -304,7 +356,7 @@ async function createFee({ studentId, feeType, month, year, courseName, amount, 
   });
   // A referrer's waiting "trừ học phí" reward comes off the new fee
   if (await affiliateService.applyPendingCredits(studentId)) await refreshAmounts([fee]);
-  return fee.populate('studentId', 'username email firstName lastName');
+  return fee.populate([{ path: 'studentId', select: 'username email firstName lastName' }, { path: 'classId', select: 'name' }]);
 }
 
 // "Nhập N tháng" from the admin forms: one monthly record per month, starting
@@ -312,8 +364,9 @@ async function createFee({ studentId, feeType, month, year, courseName, amount, 
 // per-month summary, reminders and "đã thu" stay per month as before. Months
 // that already have a fee for this student are skipped (the unique index
 // would reject them) and reported back rather than failing the whole batch.
+// Per class: the same month in another class is not "taken".
 const MAX_MONTH_COUNT = 24;
-async function createMonthlyFees({ studentId, month, year, monthCount, amount, note, createdBy }) {
+async function createMonthlyFees({ studentId, classId = null, month, year, monthCount, amount, note, createdBy }) {
   const count = Math.min(MAX_MONTH_COUNT, Math.max(1, Math.floor(Number(monthCount) || 1)));
   const periods = [];
   let m = Number(month), y = Number(year);
@@ -322,13 +375,13 @@ async function createMonthlyFees({ studentId, month, year, monthCount, amount, n
     if (++m > 12) { m = 1; y += 1; }
   }
   const existing = await TuitionFee.find({
-    studentId, feeType: 'monthly', $or: periods,
+    studentId, classId: classId || null, feeType: 'monthly', $or: periods,
   }).select('month year').lean();
   const taken = new Set(existing.map(f => `${f.month}/${f.year}`));
   const toCreate = periods.filter(p => !taken.has(`${p.month}/${p.year}`));
   const fees = toCreate.length
     ? await TuitionFee.insertMany(toCreate.map(p => ({
-      studentId, feeType: 'monthly', month: p.month, year: p.year,
+      studentId, classId: classId || null, feeType: 'monthly', month: p.month, year: p.year,
       amount: Number(amount), note: note || '', createdBy,
     })))
     : [];
@@ -355,10 +408,17 @@ function classBillingPeriod(cls, todayKey) {
   return { month: Number(key.slice(5, 7)), year: Number(key.slice(0, 4)) };
 }
 
+// A fee counts for a class when it was entered for that class, or for no
+// class at all (fees from before 2026-12-21 the migration couldn't place,
+// students without a class) — so a student in 2 classes needs a fee in each.
+function feeCoversClass(f, classId) {
+  return !f.classId || String(f.classId._id || f.classId) === String(classId);
+}
+
 // The fees (of one student) that cover an enrollment for a billing month.
-function coveringFees(fees, enrolledAt, { month, year }) {
+function coveringFees(fees, enrolledAt, { month, year }, classId) {
   const since = new Date(enrolledAt || 0).getTime() - COURSE_FEE_SLACK_MS;
-  return fees.filter(f => (f.feeType === 'monthly'
+  return fees.filter(f => feeCoversClass(f, classId) && (f.feeType === 'monthly'
     ? f.month === month && f.year === year
     : new Date(f.createdAt).getTime() >= since));
 }
@@ -391,14 +451,14 @@ async function getClassStudentsMissingTuition(now = new Date()) {
 
   const studentIds = [...new Set(enrollments.map(e => String(e.studentId)))];
   const feesByStudent = groupFeesByStudent(await TuitionFee.find({ studentId: { $in: studentIds } })
-    .select('studentId feeType month year createdAt').lean());
+    .select('studentId classId feeType month year createdAt').lean());
 
   const byStudent = new Map();
   for (const e of enrollments) {
     const cls = classById.get(String(e.classId));
     const { month, year } = classBillingPeriod(cls, todayKey);
     const sid = String(e.studentId);
-    if (coveringFees(feesByStudent.get(sid) || [], e.enrolledAt, { month, year }).length) continue;
+    if (coveringFees(feesByStudent.get(sid) || [], e.enrolledAt, { month, year }, e.classId).length) continue;
     if (!byStudent.has(sid)) byStudent.set(sid, { studentId: sid, month, year, classes: [] });
     byStudent.get(sid).classes.push({ classId: String(cls._id), name: cls.name });
   }
@@ -426,12 +486,12 @@ async function getClassTuition(cls, { month, year } = {}, now = new Date()) {
     .select('studentId status enrolledAt').lean();
   const live = enrollments.filter(e => e.studentId?.role === 'student');
   const feesByStudent = groupFeesByStudent(await TuitionFee.find({ studentId: { $in: live.map(e => e.studentId._id) } })
-    .select('studentId feeType month year courseName amount isPaid paidDate studentNotified createdAt').lean());
+    .select('studentId classId feeType month year courseName amount isPaid paidDate studentNotified createdAt').lean());
 
   const students = live.map(e => {
     const u = e.studentId;
     const mine = feesByStudent.get(String(u._id)) || [];
-    const fees = coveringFees(mine, e.enrolledAt, period);
+    const fees = coveringFees(mine, e.enrolledAt, period, cls._id);
     const unpaid = mine.filter(f => !f.isPaid);
     return {
       studentId: String(u._id), username: u.username, email: u.email, firstName: u.firstName, lastName: u.lastName,
@@ -447,7 +507,7 @@ async function getClassTuition(cls, { month, year } = {}, now = new Date()) {
 }
 
 async function updateFee(id, body, sender) {
-  const { amount, note, courseName, month, year, feeType } = body;
+  const { amount, note, courseName, month, year, feeType, classId } = body;
   // "true"/"false" strings were stored as booleans by Mongoose but missed
   // the `isPaid === true` check below — no confirmation message, no reset.
   const isPaid = body.isPaid === undefined ? undefined : toBool(body.isPaid);
@@ -464,6 +524,11 @@ async function updateFee(id, body, sender) {
   if (fieldErr) { const e = new Error(fieldErr); e.status = 400; throw e; }
   if (nextType === 'course' && courseName !== undefined && !String(courseName).trim()) {
     const e = new Error('Vui lòng nhập tên khóa học'); e.status = 400; throw e;
+  }
+
+  // '' / 'none' = no class; otherwise it has to be a real class
+  if (classId !== undefined) {
+    fee.classId = classId && classId !== 'none' ? await resolveFeeClass(fee.studentId, classId) : null;
   }
 
   const amountChanged = amount !== undefined && Number(amount) !== fee.amount;
@@ -502,6 +567,7 @@ async function updateFee(id, body, sender) {
   }
 
   await fee.save();
+  await fee.populate('classId', 'name'); // the class name goes into the messages below
 
   // Previously the student only found out payment was confirmed by
   // revisiting the page and seeing the badge change — no message either
@@ -524,7 +590,7 @@ async function updateFee(id, body, sender) {
   // referrer's commission; un-marking it cancels that commission.
   if (wasPaid || fee.isPaid) await affiliateService.syncTuitionFee(fee, sender);
 
-  return fee.populate('studentId', 'username email firstName lastName');
+  return fee.populate([{ path: 'studentId', select: 'username email firstName lastName' }, { path: 'classId', select: 'name' }]);
 }
 
 async function deleteFee(id) {
@@ -543,7 +609,7 @@ async function deleteFee(id) {
 // nothing to remind about (it used to tell the student they still owed it).
 async function sendReminder(feeId, customMessage, sender) {
   if (!validId(feeId)) return null;
-  const fee = await TuitionFee.findById(feeId).populate('studentId', 'username email').lean();
+  const fee = await TuitionFee.findById(feeId).populate('studentId', 'username email').populate('classId', 'name').lean();
   if (!fee || !fee.studentId) return null;
   if (fee.isPaid) return 'paid';
   await Message.create({
@@ -570,7 +636,7 @@ async function sendBulkReminders({ month, year, customMessage }, sender) {
   // Monthly fees of a deleted student come back with studentId null — one
   // such row used to crash the whole "Nhắc cả tháng" (nobody got reminded).
   const fees = (await TuitionFee.find({ feeType: 'monthly', month: Number(month), year: Number(year), isPaid: false })
-    .populate('studentId', 'username email _id').lean()).filter((f) => f.studentId);
+    .populate('studentId', 'username email _id').populate('classId', 'name').lean()).filter((f) => f.studentId);
   if (!fees.length) return 0;
   const monthLabel = `tháng ${month}/${year}`;
   const msgs = fees.map(fee => ({
@@ -638,7 +704,7 @@ async function getMySummary(studentId, now = new Date()) {
 
 async function getMyFees(studentId) {
   const [fees, settings] = await Promise.all([
-    TuitionFee.find({ studentId }).sort({ year: -1, month: -1, createdAt: -1 }).lean(),
+    TuitionFee.find({ studentId }).populate('classId', 'name').sort({ year: -1, month: -1, createdAt: -1 }).lean(),
     TuitionSettings.getSingleton()
   ]);
   return { fees, settings };
@@ -659,7 +725,8 @@ async function notifyPayment(feeId, student) {
   );
   if (!fee) return { status: 'already_notified' };
   const admins = await User.find({ role: 'admin' }, '_id username').lean();
-  const monthLabel = fee.feeType === 'monthly' ? `tháng ${fee.month}/${fee.year}` : `khóa "${fee.courseName}"`;
+  await fee.populate('classId', 'name');
+  const monthLabel = feeLabel(fee);
   const amount = fee.amount.toLocaleString('vi-VN');
   if (admins.length) {
     await Message.insertMany(admins.map(admin => ({
@@ -678,6 +745,7 @@ module.exports = {
   getSettings, updateSettings, uploadQr, deleteQr,
   listFees, getSummary, getAdminSummary, getUnpaidByStudent, listStudents,
   createFee, createMonthlyFees, updateFee, deleteFee, getClassStudentsMissingTuition, getClassTuition,
+  listStudentClasses, resolveFeeClass, feeCoversClass,
   sendReminder, sendBulkReminders,
   getMySummary, getMyFees, notifyPayment,
   buildReminderBody, sendTuitionReminderEmail, bumpTuitionReminderCount, isBilledThisMonth,

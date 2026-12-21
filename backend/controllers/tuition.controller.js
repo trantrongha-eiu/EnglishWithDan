@@ -79,6 +79,12 @@ exports.getClassTuition = guard('class tuition error:', async (req, res) => {
   res.json({ success: true, period, students });
 });
 
+// The fee form's "Lớp" choices for one student
+exports.listStudentClasses = guard('student classes error:', async (req, res) => {
+  const classes = await tuitionService.listStudentClasses(req.params.id);
+  res.json({ success: true, classes });
+});
+
 exports.createFee = guard('POST / error:', async (req, res) => {
   const { studentId, feeType, month, year, courseName, amount, note, monthCount } = req.body;
   if (!studentId || !feeType || amount === undefined) {
@@ -90,16 +96,25 @@ exports.createFee = guard('POST / error:', async (req, res) => {
   if (!mongoose.isValidObjectId(studentId) || !(await User.exists({ _id: studentId }))) {
     return res.status(400).json({ success: false, message: 'Không tìm thấy học viên' });
   }
+  // Học phí theo lớp: the class the money is for (auto when the student
+  // studies in exactly one class; several → the form must say which)
+  let classId;
+  try {
+    classId = await tuitionService.resolveFeeClass(studentId, req.body.classId);
+  } catch (e) {
+    if (e.status === 400) return res.status(400).json({ success: false, message: e.message });
+    throw e;
+  }
   if (feeType === 'monthly' && Number(monthCount) > 1) {
-    const { fees, skipped } = await tuitionService.createMonthlyFees({ studentId, month, year, monthCount, amount, note, createdBy: req.user._id });
-    if (!fees.length) return res.status(400).json({ success: false, message: 'Tất cả các tháng này đã có học phí cho học viên này' });
+    const { fees, skipped } = await tuitionService.createMonthlyFees({ studentId, classId, month, year, monthCount, amount, note, createdBy: req.user._id });
+    if (!fees.length) return res.status(400).json({ success: false, message: 'Tất cả các tháng này đã có học phí cho học viên này ở lớp này' });
     return res.status(201).json({ success: true, fees, skipped });
   }
   try {
-    const fee = await tuitionService.createFee({ studentId, feeType, month, year, courseName, amount, note, createdBy: req.user._id });
+    const fee = await tuitionService.createFee({ studentId, classId, feeType, month, year, courseName, amount, note, createdBy: req.user._id });
     res.status(201).json({ success: true, fee });
   } catch (e) {
-    if (e.code === 11000) return res.status(400).json({ success: false, message: 'Học phí tháng này đã tồn tại cho học viên này' });
+    if (e.code === 11000) return res.status(400).json({ success: false, message: 'Học phí tháng này đã tồn tại cho học viên này ở lớp này' });
     throw e;
   }
 });
@@ -111,7 +126,7 @@ exports.updateFee = guard('error:', async (req, res) => {
   } catch (e) {
     if (e.status === 400) return res.status(400).json({ success: false, message: e.message });
     // Moved onto a month this student already has a fee for.
-    if (e.code === 11000) return res.status(400).json({ success: false, message: 'Học viên này đã có học phí tháng đó' });
+    if (e.code === 11000) return res.status(400).json({ success: false, message: 'Học viên này đã có học phí tháng đó ở lớp này' });
     throw e;
   }
   if (!fee) return res.status(404).json({ success: false, message: 'Không tìm thấy' });

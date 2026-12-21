@@ -120,6 +120,12 @@ mongoose.connect(process.env.MONGO_URI)
       googleOAuth: !!process.env.GOOGLE_CLIENT_ID,
       email: !!process.env.EMAIL_USER,
     });
+    // Học phí theo lớp (2026-12-21): old unique index out, old fees tagged
+    try {
+      await require('./utils/tuitionFeeClassMigration').run();
+    } catch (e) {
+      logger.error('startup', 'tuition fee class migration failed', { errorMessage: e.message });
+    }
     // Auto-seed writing practice exercises if DB is empty
     try {
       const WPExercise = require('./models/WPExercise');

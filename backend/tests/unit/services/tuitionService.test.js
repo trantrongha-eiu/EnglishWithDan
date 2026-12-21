@@ -630,4 +630,112 @@ describe('tuitionService', () => {
       expect((await tuitionService.listFees({ q: 'không ai' })).total).toBe(0);
     });
   });
+
+  // 2026-12-21: học phí theo lớp — a student in 2 classes pays each class
+  describe('per-class tuition', () => {
+    const ClassGroup = require('../../../models/ClassGroup');
+    const ClassEnrollment = require('../../../models/ClassEnrollment');
+    const { createTeacher } = require('../../factories/userFactory');
+    const NOW = new Date('2026-10-09T05:00:00Z');
+
+    async function twoClasses() {
+      const teacher = await createTeacher();
+      const a = await ClassGroup.create({ name: 'Lớp A', teacherId: teacher._id });
+      const b = await ClassGroup.create({ name: 'Lớp B', teacherId: teacher._id });
+      const student = await createStudent();
+      for (const c of [a, b]) await ClassEnrollment.create({ classId: c._id, studentId: student._id, enrolledAt: new Date('2026-09-01') });
+      return { a, b, student };
+    }
+
+    it('a fee for class A does not cover class B', async () => {
+      const { a, b, student } = await twoClasses();
+      await createTuitionFee({ studentId: student._id, month: 10, year: 2026, amount: 1, extra: { classId: a._id } });
+      const rows = await tuitionService.getClassStudentsMissingTuition(NOW);
+      expect(rows).toHaveLength(1);
+      expect(rows[0].classes).toEqual([{ classId: String(b._id), name: 'Lớp B' }]);
+      expect((await tuitionService.getClassTuition(a, {}, NOW)).students[0].status).toBe('unpaid');
+      expect((await tuitionService.getClassTuition(b, {}, NOW)).students[0].status).toBe('missing');
+    });
+
+    it('the same month can be entered once per class', async () => {
+      const { a, b, student } = await twoClasses();
+      await tuitionService.createFee({ studentId: student._id, classId: a._id, feeType: 'monthly', month: 10, year: 2026, amount: 1 });
+      await tuitionService.createFee({ studentId: student._id, classId: b._id, feeType: 'monthly', month: 10, year: 2026, amount: 2 });
+      await expect(tuitionService.createFee({ studentId: student._id, classId: b._id, feeType: 'monthly', month: 10, year: 2026, amount: 3 }))
+        .rejects.toMatchObject({ code: 11000 });
+      const { fees, skipped } = await tuitionService.createMonthlyFees({ studentId: student._id, classId: a._id, month: 10, year: 2026, monthCount: 2, amount: 1 });
+      expect(skipped).toEqual([{ month: 10, year: 2026 }]);
+      expect(fees.map(f => [f.month, String(f.classId)])).toEqual([[11, String(a._id)]]);
+      expect(await tuitionService.getClassStudentsMissingTuition(NOW)).toEqual([]);
+    });
+
+    it('a fee without a class still counts for every class', async () => {
+      const { student } = await twoClasses();
+      await createTuitionFee({ studentId: student._id, month: 10, year: 2026, amount: 1 });
+      expect(await tuitionService.getClassStudentsMissingTuition(NOW)).toEqual([]);
+    });
+
+    it('resolveFeeClass: picks the only class, asks when there are several', async () => {
+      const { a, student } = await twoClasses();
+      await expect(tuitionService.resolveFeeClass(student._id, '')).rejects.toMatchObject({ status: 400 });
+      expect(await tuitionService.resolveFeeClass(student._id, String(a._id))).toBe(String(a._id));
+      expect(await tuitionService.resolveFeeClass(student._id, 'none')).toBeNull();
+      await expect(tuitionService.resolveFeeClass(student._id, String(new mongoose.Types.ObjectId()))).rejects.toMatchObject({ status: 400 });
+      await ClassEnrollment.updateOne({ classId: a._id }, { status: 'dropped' });
+      const classes = await tuitionService.listStudentClasses(student._id);
+      expect(classes.map(c => [c.name, c.live])).toEqual(expect.arrayContaining([['Lớp A', false], ['Lớp B', true]]));
+      expect(await tuitionService.resolveFeeClass(student._id, undefined)).toBe(String(classes.find(c => c.live).classId));
+      const loner = await createStudent();
+      expect(await tuitionService.resolveFeeClass(loner._id, '')).toBeNull();
+    });
+
+    it('reminders name the class', async () => {
+      const { a, student } = await twoClasses();
+      const admin = await createAdmin();
+      const fee = await createTuitionFee({ studentId: student._id, month: 10, year: 2026, amount: 1, extra: { classId: a._id } });
+      await tuitionService.sendReminder(fee._id, undefined, admin);
+      const msg = await Message.findOne({ toId: student._id }).lean();
+      expect(msg.subject).toContain('tháng 10/2026 — Lớp A');
+    });
+  });
+
+  describe('tuitionFeeClassMigration', () => {
+    const ClassGroup = require('../../../models/ClassGroup');
+    const ClassEnrollment = require('../../../models/ClassEnrollment');
+    const { createTeacher } = require('../../factories/userFactory');
+    const migration = require('../../../utils/tuitionFeeClassMigration');
+
+    it('tags old fees with the one class that fits, leaves ambiguous ones without a class', async () => {
+      const teacher = await createTeacher();
+      const a = await ClassGroup.create({ name: 'A', teacherId: teacher._id });
+      const b = await ClassGroup.create({ name: 'B', teacherId: teacher._id });
+      const one = await createStudent();
+      const two = await createStudent();
+      await ClassEnrollment.create({ classId: a._id, studentId: one._id, enrolledAt: new Date('2026-09-01') });
+      for (const c of [a, b]) await ClassEnrollment.create({ classId: c._id, studentId: two._id, enrolledAt: new Date('2026-09-01') });
+      const [f1, f2] = await Promise.all([
+        createTuitionFee({ studentId: one._id, month: 10, year: 2026, amount: 1 }),
+        createTuitionFee({ studentId: two._id, month: 10, year: 2026, amount: 1 }),
+      ]);
+      // old docs had no classId field at all
+      await TuitionFee.collection.updateMany({}, { $unset: { classId: '' } });
+
+      const r = await migration.backfillClassIds();
+      expect(r).toEqual({ tagged: 1, untagged: 1 });
+      expect(String((await TuitionFee.findById(f1._id)).classId)).toBe(String(a._id));
+      const amb = await TuitionFee.collection.findOne({ _id: f2._id });
+      expect(amb.classId).toBeNull();
+      expect(await migration.backfillClassIds()).toEqual({ tagged: 0, untagged: 0 });
+    });
+
+    it('drops the old per-student unique index', async () => {
+      await TuitionFee.createIndexes();
+      await TuitionFee.collection.createIndex({ studentId: 1, feeType: 1, month: 1, year: 1 },
+        { unique: true, partialFilterExpression: { feeType: 'monthly' } });
+      await migration.dropOldIndex();
+      const names = (await TuitionFee.collection.indexes()).map(i => i.name);
+      expect(names).not.toContain(migration.OLD_INDEX);
+      expect(names).toContain('uniq_monthly_per_class');
+    });
+  });
 });

@@ -84,7 +84,7 @@ export default function ClassTuitionTab({ cls }) {
         </div>
       </div>
       <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 10 }}>
-        Tính học phí tháng {period ? `${period.month}/${period.year}` : '…'} cho học viên đang học (hoặc học phí khóa học nhập từ lúc vào lớp).
+        Tính học phí tháng {period ? `${period.month}/${period.year}` : '…'} cho học viên đang học (hoặc học phí khóa học nhập từ lúc vào lớp) — chỉ khoản nhập cho lớp này (hoặc không gắn lớp). Học viên học 2 lớp cần học phí riêng ở mỗi lớp.
       </div>
 
       <div className="table-wrap">
@@ -132,6 +132,7 @@ export default function ClassTuitionTab({ cls }) {
         <StudentTuitionModal
           user={{ _id: editing.studentId, username: editing.username }}
           initialPeriod={period}
+          initialClassId={cls._id}
           onClose={() => setEditing(null)}
           onSaved={load}
         />

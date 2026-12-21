@@ -2,6 +2,13 @@ const mongoose = require('mongoose');
 
 const TuitionFeeSchema = new mongoose.Schema({
   studentId:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  // The class this fee is for (2026-12-21: a student in 2 classes pays each
+  // class separately). null = not tied to a class — fees from before the
+  // field, or a student with no class; such a fee still counts for any of
+  // the student's classes (tuitionService.feeCoversClass). The startup
+  // migration (utils/tuitionFeeClassMigration.js) fills it in on old fees
+  // whenever only one class fits.
+  classId:     { type: mongoose.Schema.Types.ObjectId, ref: 'ClassGroup', default: null },
   feeType:     { type: String, enum: ['monthly', 'course'], required: true },
   // monthly
   month:       { type: Number, min: 1, max: 12 },
@@ -27,14 +34,16 @@ const TuitionFeeSchema = new mongoose.Schema({
   createdBy:   { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true });
 
-// Unique compound index — prevents duplicate monthly fees per student.
-// partialFilterExpression scopes this to feeType:'monthly' only, so course fees
+// Unique compound index — prevents duplicate monthly fees per student per
+// class (one per class since 2026-12-21; the old per-student index
+// studentId_1_feeType_1_month_1_year_1 is dropped at startup by
+// utils/tuitionFeeClassMigration.js). partialFilterExpression scopes this to feeType:'monthly' only, so course fees
 // (which always share studentId/feeType, only month/year differ as undefined)
 // never collide with each other. `sparse` doesn't achieve this: it only skips a
 // document when ALL indexed fields are missing, and studentId/feeType never are.
 TuitionFeeSchema.index(
-  { studentId: 1, feeType: 1, month: 1, year: 1 },
-  { unique: true, partialFilterExpression: { feeType: 'monthly' } }
+  { studentId: 1, classId: 1, feeType: 1, month: 1, year: 1 },
+  { unique: true, partialFilterExpression: { feeType: 'monthly' }, name: 'uniq_monthly_per_class' }
 );
 
 // Serves the auto-reminder cron's `find({month,year,isPaid:false})` — that

@@ -15,6 +15,15 @@ export function fmtLabel(fee) {
   if (fee.feeType === 'monthly') return `${MONTHS[fee.month] || fee.month}/${fee.year}`;
   return fee.courseName || '(Khóa học)';
 }
+// The fee's class (populated classId) — '' for a fee not tied to a class
+export function feeClassName(fee) {
+  return fee?.classId && typeof fee.classId === 'object' ? fee.classId.name || '' : '';
+}
+// the id to put back into a form ('none' = no class)
+export function feeClassValue(fee) {
+  const c = fee?.classId;
+  return c ? String(c._id || c) : 'none';
+}
 
 // Pre-filled "Ghi chú" when adding a fee (Tuition page form + StudentTuitionModal);
 // the admin can still edit or clear it. Copy/edit keep the fee's own note.

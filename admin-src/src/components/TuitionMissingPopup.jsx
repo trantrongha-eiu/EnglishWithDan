@@ -65,7 +65,7 @@ export default function TuitionMissingPopup() {
           )}
         >
           <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>
-            Đang học trong lớp nhưng chưa có khoản học phí tháng này (hoặc tháng lớp bắt đầu), cũng chưa có học phí khóa học từ lúc vào lớp.
+            Đang học trong lớp nhưng chưa có khoản học phí tháng này (hoặc tháng lớp bắt đầu) cho lớp đó, cũng chưa có học phí khóa học từ lúc vào lớp. Học phí tính riêng từng lớp — học sinh học 2 lớp cần nhập cho cả 2.
           </div>
           <div className="table-wrap" style={{ maxHeight: 380, overflowY: 'auto' }}>
             <table className="table">
@@ -95,6 +95,7 @@ export default function TuitionMissingPopup() {
         <StudentTuitionModal
           user={{ _id: editing.studentId, username: editing.username }}
           initialPeriod={{ month: editing.month, year: editing.year }}
+          initialClassId={editing.classes?.[0]?.classId || ''}
           onClose={() => setEditing(null)}
           onSaved={reload}
         />,

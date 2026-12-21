@@ -105,7 +105,7 @@ export function firstScoreTab(data, current = 'mock') {
 
 const MONTHS = ['', 'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
 export function feeLabel(f) {
-  return f.feeType === 'monthly'
+  return (f.feeType === 'monthly'
     ? 'Học phí ' + (MONTHS[f.month] || 'tháng ' + f.month).toLowerCase() + '/' + f.year
-    : 'Học phí khóa ' + (f.courseName || '');
+    : 'Học phí khóa ' + (f.courseName || '')) + (f.className ? ' — ' + f.className : '');
 }

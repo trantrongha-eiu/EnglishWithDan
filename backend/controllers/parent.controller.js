@@ -100,6 +100,7 @@ exports.getTuition = async (req, res) => {
       success: true,
       fees: fees.map((f) => ({
         _id: f._id, feeType: f.feeType, month: f.month, year: f.year, courseName: f.courseName,
+        className: (f.classId && f.classId.name) || '',
         amount: f.amount, isPaid: f.isPaid, paidDate: f.paidDate || null,
         studentNotified: !!f.studentNotified, note: f.note || '',
       })),
