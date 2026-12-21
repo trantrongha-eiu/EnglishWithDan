@@ -1031,8 +1031,10 @@ exports.myEnrollments = async (req, res) => {
 // is only fetched once by dashboard.html.
 // Shared by the student's own /my/overview and the parent view
 // (routes/parent.js) — returns the per-class summary array.
-async function overviewForStudent(studentId) {
-  const enrollments = await ClassEnrollment.find({ studentId, removedAt: null }).lean();
+// `archived`: the classes the teacher archived instead ("Xem lại lớp đã lưu
+// trữ") — read-only: no auto-attendance, no status refresh.
+async function overviewForStudent(studentId, { archived = false } = {}) {
+  let enrollments = await ClassEnrollment.find({ studentId, removedAt: null }).lean();
   if (!enrollments.length) return [];
 
   const classIds = enrollments.map((e) => e.classId);
@@ -1044,11 +1046,17 @@ async function overviewForStudent(studentId) {
       { $group: { _id: '$classId', count: { $sum: 1 } } },
     ]),
   ]);
-  const activeClasses = classes.filter((c) => c.status === 'active');
+  const activeClasses = classes.filter((c) => (archived ? c.status === 'archived' : c.status === 'active'));
   if (!activeClasses.length) return [];
+  if (archived) {
+    // newest archived class first
+    const order = new Map(activeClasses.map((c) => [String(c._id), new Date(c.endDate || c.startDate || 0).getTime()]));
+    enrollments = enrollments.filter((e) => order.has(String(e.classId)))
+      .sort((a, b) => order.get(String(b.classId)) - order.get(String(a.classId)));
+  }
 
   const sizeMap = new Map(sizeAgg.map((r) => [String(r._id), r.count]));
-  await autoMark(activeClasses.map((c) => c._id));
+  if (!archived) await autoMark(activeClasses.map((c) => c._id));
   const sessMap = await sessionsByClass(activeClasses.map((c) => c._id));
   const teachers = await User.find({ _id: { $in: activeClasses.map((c) => c.teacherId) } })
     .select('username firstName lastName').lean();
@@ -1063,8 +1071,10 @@ async function overviewForStudent(studentId) {
   // warning/failed status catches up too. Same when the stored status no
   // longer matches the current rules (e.g. written under an older policy
   // reading) — the badge on the card must not say "Cảnh báo" for nothing.
-  const missedByClass = await assignmentService.getMissedAssignmentsByClass(studentId);
-  for (let i = 0; i < enrollments.length; i += 1) {
+  const missedByClass = archived
+    ? await assignmentService.getMissedAssignmentsByClass(studentId, null, { readOnly: true, includeArchivedClasses: true })
+    : await assignmentService.getMissedAssignmentsByClass(studentId);
+  for (let i = 0; !archived && i < enrollments.length; i += 1) {
     const e = enrollments[i];
     const c = clsMap.get(String(e.classId));
     if (!c) continue;
@@ -1145,10 +1155,20 @@ exports.myOverview = async (req, res) => {
 // GET /api/classes/my/classroom — the student's "Lớp học" page: everything in
 // /my/overview plus each class's full timetable with this student's own
 // attendance mark on every session. Classmates' names are not included.
+// ?archived=1 → the archived classes instead (read-only "Xem lại"); the
+// normal answer carries archivedCount so the page can offer that button.
+async function archivedClassCount(studentId) {
+  const ids = await ClassEnrollment.distinct('classId', { studentId, removedAt: null });
+  return ids.length ? ClassGroup.countDocuments({ _id: { $in: ids }, status: 'archived' }) : 0;
+}
 exports.myClassroom = async (req, res) => {
   try {
-    const classes = await overviewForStudent(req.user._id);
-    if (!classes.length) return res.json({ success: true, hasClasses: false, classes: [] });
+    const archived = req.query.archived === '1';
+    const [classes, archivedCount] = await Promise.all([
+      overviewForStudent(req.user._id, { archived }),
+      archived ? null : archivedClassCount(req.user._id),
+    ]);
+    if (!classes.length) return res.json({ success: true, hasClasses: false, classes: [], archivedCount: archivedCount || 0 });
     const classIds = classes.map((c) => c.classId);
     const [sessMap, records] = await Promise.all([
       sessionsByClass(classIds),
@@ -1158,6 +1178,7 @@ exports.myClassroom = async (req, res) => {
     res.json({
       success: true,
       hasClasses: true,
+      ...(archived ? { archived: true } : { archivedCount }),
       classes: classes.map((c) => ({
         ...c,
         startTime: c.progress?.startTime || '',

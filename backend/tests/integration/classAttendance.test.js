@@ -476,6 +476,35 @@ describe('GET /api/classes/my/classroom — the student Lớp học page', () =>
     expect(String(c.sessions[1]._id)).toBe(String(next._id));
     expect(JSON.stringify(res.body)).not.toContain(s2.email);
   });
+
+  // 2026-12-21: archived classes hidden until "Xem lại lớp đã lưu trữ"
+  test('archived class: hidden (homework too) until ?archived=1', async () => {
+    const ClassGroup = require('../../models/ClassGroup');
+    const t = await createTeacher();
+    const s = await createStudent();
+    const live = await makeClass(t, { name: 'Lớp đang học' });
+    const old = await makeClass(t, { name: 'Lớp cũ' });
+    await addStudent(t, live._id, s);
+    await addStudent(t, old._id, s);
+    for (const [c, title] of [[live, 'HW mới'], [old, 'HW cũ']]) {
+      const r = await request(app).post(`/api/classes/${c._id}/assignments`).set(auth(t))
+        .send({ title, resources: [{ kind: 'external', url: 'https://x.com' }] });
+      expect(r.status).toBe(201);
+    }
+    await ClassGroup.updateOne({ _id: old._id }, { status: 'archived' });
+
+    const room = await request(app).get('/api/classes/my/classroom').set(auth(s));
+    expect(room.body.classes.map((c) => c.className)).toEqual(['Lớp đang học']);
+    expect(room.body.archivedCount).toBe(1);
+    const hw = await request(app).get('/api/assignments/mine').set(auth(s));
+    expect(hw.body.assignments.map((a) => a.title)).toEqual(['HW mới']);
+
+    const back = await request(app).get('/api/classes/my/classroom?archived=1').set(auth(s));
+    expect(back.body).toMatchObject({ hasClasses: true, archived: true });
+    expect(back.body.classes.map((c) => c.className)).toEqual(['Lớp cũ']);
+    const all = await request(app).get('/api/assignments/mine?archivedClasses=1').set(auth(s));
+    expect(all.body.assignments.map((a) => a.title).sort()).toEqual(['HW cũ', 'HW mới']);
+  });
 });
 
 describe('GET /api/classes/my/overview — dashboard homepage class summary', () => {

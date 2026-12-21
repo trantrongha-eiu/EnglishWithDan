@@ -13,6 +13,9 @@ import SpeakingExamBlock, { SpeakingExamHistory, seDayLabel } from './dashboard/
 //   GET /classes/my/classroom gates the page; check-in, homework and the
 //   Speaking exam are best-effort: their tab says so if they fail.
 // A student in no class sees how to contact the teacher.
+// Archived classes ("Lưu trữ" by the teacher) stay hidden — the page and the
+// homework lists leave them out — until the student presses "Xem lại lớp đã
+// lưu trữ": ?archived=1 shows them read-only (no check-in, no Speaking).
 
 const TABS = [
   { key: 'overview', icon: 'fa-gauge-high', label: 'Tổng quan' },
@@ -78,7 +81,7 @@ function Shortcut({ icon, title, text, href, onClick }) {
     : <button type="button" className="cr-shortcut" onClick={onClick}>{body}</button>;
 }
 
-function Overview({ c, ck, homework, se, animate, closed, onToggle, reload, go }) {
+function Overview({ c, ck, homework, se, animate, closed, onToggle, reload, go, review }) {
   const list = homework?.assignments || [];
   const open = list.filter((a) => a.status !== 'completed');
   const overdue = open.filter((a) => a.status === 'overdue').length;
@@ -106,7 +109,7 @@ function Overview({ c, ck, homework, se, animate, closed, onToggle, reload, go }
       <div className="cr-shortcuts">
         <Shortcut icon="📅" title="Lịch học" text={`${(c.sessions || []).length} buổi · điểm danh từng buổi`} onClick={() => go('schedule')} />
         <Shortcut icon="📚" title="Bài tập" text={hwText} onClick={() => go('homework')} />
-        <Shortcut icon="🎤" title="Thi Speaking" text={seText} onClick={() => go('speaking')} />
+        {!review && <Shortcut icon="🎤" title="Thi Speaking" text={seText} onClick={() => go('speaking')} />}
         <Shortcut icon="💰" title="Học phí" text="Xem các khoản cần đóng" href="/app/tuition" />
         <Shortcut icon="✉️" title="Hộp thư" text="Tin nhắn từ giáo viên" href="/app/inbox" />
       </div>
@@ -206,7 +209,32 @@ function Speaking({ c, se, reload }) {
   );
 }
 
+// "Xem lại lớp đã lưu trữ" ↔ back to the classes being studied
+function ArchivedSwitch({ review, count, onSwitch }) {
+  if (review) {
+    return (
+      <div className="cr-note" style={{ marginBottom: 12 }}>
+        🗂 Bạn đang xem lại lớp đã lưu trữ — lớp đã kết thúc, chỉ để xem lại.{' '}
+        <button type="button" className="se-btn" onClick={() => onSwitch(false)}>← Về lớp đang học</button>
+      </div>
+    );
+  }
+  if (!count) return null;
+  return (
+    <div className="cr-note" style={{ marginTop: 16 }}>
+      <button type="button" className="se-btn" onClick={() => onSwitch(true)}>🗂 Xem lại lớp đã lưu trữ ({count})</button>
+    </div>
+  );
+}
+
+// A fresh page per mode (key), so switching never shows the other mode's data
 export default function Classroom() {
+  const [params] = useSearchParams();
+  const review = params.get('archived') === '1';
+  return <ClassroomView key={review ? 'archived' : 'live'} review={review} />;
+}
+
+function ClassroomView({ review }) {
   const [params, setParams] = useSearchParams();
   const [state, setState] = useState({ status: 'loading' });
   const [animate, setAnimate] = useState(true); // count-ups only on the first paint
@@ -219,7 +247,12 @@ export default function Classroom() {
   const load = useCallback(() => {
     const id = ++seq.current;
     lastRefresh.current = Date.now();
-    return Promise.all([
+    return Promise.all(review ? [
+      apiFetch('/classes/my/classroom?archived=1'),
+      null,
+      apiFetch('/assignments/mine?archivedClasses=1').catch(() => null),
+      null,
+    ] : [
       apiFetch('/classes/my/classroom'),
       apiFetch('/classes/my/checkin').catch(() => null),
       apiFetch('/assignments/mine').catch(() => null),
@@ -230,6 +263,7 @@ export default function Classroom() {
       setState({
         status: 'ready',
         classes: room.classes || [],
+        archivedCount: room.archivedCount || 0,
         checkin: new Map((ck?.classes || []).map((c) => [String(c.classId), c])),
         homework,
         se,
@@ -238,7 +272,12 @@ export default function Classroom() {
       // a refresh that fails keeps what is on screen
       if (id === seq.current && !painted.current) setState({ status: 'error' });
     });
-  }, []);
+  }, [review]);
+  const switchMode = (toArchived) => {
+    setParams(toArchived ? { archived: '1' } : {});
+    window.scrollTo({ top: 0 });
+  };
+  const tabs = review ? TABS.filter((t) => t.key !== 'speaking') : TABS;
 
   const reload = useCallback(() => { setAnimate(false); return load(); }, [load]);
 
@@ -262,17 +301,25 @@ export default function Classroom() {
         <button type="button" className="se-btn" onClick={() => { setState({ status: 'loading' }); load(); }}>Thử lại</button>
       </div>
     );
+  } else if (!state.classes.length && review) {
+    body = (
+      <>
+        <ArchivedSwitch review onSwitch={switchMode} />
+        <div className="cr-note">Bạn không có lớp nào đã lưu trữ.</div>
+      </>
+    );
   } else if (!state.classes.length) {
     body = (
       <div className="cr-empty">
         <div className="cr-empty-icon" aria-hidden="true">🏫</div>
         <Contact title="Bạn chưa có lớp học" text="Hãy liên hệ giáo viên để được xếp lớp. Sau khi vào lớp, lịch học, điểm danh, bài tập và lịch thi Speaking sẽ hiện ở đây." />
+        <ArchivedSwitch count={state.archivedCount} onSwitch={switchMode} />
       </div>
     );
   } else {
     const { classes, checkin, se } = state;
     const c = classes.find((x) => String(x.classId) === params.get('class')) || classes[0];
-    const tab = TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'overview';
+    const tab = tabs.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'overview';
     const homework = homeworkForClass(state.homework, c);
     const sc = se?.classes?.find((x) => String(x.classId) === String(c.classId));
     const badge = {
@@ -281,6 +328,7 @@ export default function Classroom() {
     };
     const select = (nextTab, classId = c.classId) => {
       const q = {};
+      if (review) q.archived = '1';
       if (classes.length > 1) q.class = String(classId);
       if (nextTab !== 'overview') q.tab = nextTab;
       setParams(q, { replace: true });
@@ -293,13 +341,14 @@ export default function Classroom() {
     const onTabKey = (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
-      const i = TABS.findIndex((t) => t.key === tab);
-      select(TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length].key);
+      const i = tabs.findIndex((t) => t.key === tab);
+      select(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length].key);
       requestAnimationFrame(() => tabsRef.current?.querySelector('[aria-selected="true"]')?.focus());
     };
 
     body = (
       <>
+        {review && <ArchivedSwitch review onSwitch={switchMode} />}
         {classes.length > 1 && (
           <div className="cr-classes" role="group" aria-label="Chọn lớp">
             {classes.map((x) => {
@@ -310,7 +359,7 @@ export default function Classroom() {
         )}
         <Hero c={c} />
         <div className="cr-tabs" role="tablist" aria-label="Thông tin lớp học" ref={tabsRef} onKeyDown={onTabKey}>
-          {TABS.map((t) => {
+          {tabs.map((t) => {
             const on = t.key === tab;
             return (
               <button key={t.key} type="button" role="tab" className={`cr-tab${on ? ' is-on' : ''}`} aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => select(t.key)}>
@@ -322,14 +371,15 @@ export default function Classroom() {
         <div id="crPanel" role="tabpanel">
           {tab === 'overview' && (
             <Overview c={c} ck={checkin.get(String(c.classId))} homework={homework} se={se} animate={animate} closed={closed}
-              onToggle={(k) => setClosed((o) => ({ ...o, [`${c.classId}:${k}`]: !o[`${c.classId}:${k}`] }))} reload={reload} go={go} />
+              onToggle={(k) => setClosed((o) => ({ ...o, [`${c.classId}:${k}`]: !o[`${c.classId}:${k}`] }))} reload={reload} go={go} review={review} />
           )}
           {tab === 'schedule' && <Schedule c={c} />}
           {tab === 'homework' && (homework
             ? <HomeworkCard homework={{ data: homework, stale: false }} reload={reload} />
             : <LoadFailed what="bài tập" reload={reload} />)}
-          {tab === 'speaking' && <Speaking c={c} se={se} reload={reload} />}
+          {tab === 'speaking' && !review && <Speaking c={c} se={se} reload={reload} />}
         </div>
+        {!review && <ArchivedSwitch count={state.archivedCount} onSwitch={switchMode} />}
       </>
     );
   }

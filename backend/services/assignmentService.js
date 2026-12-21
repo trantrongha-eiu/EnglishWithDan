@@ -370,8 +370,18 @@ async function simulationTimes(resources) {
   return out;
 }
 
-async function getStudentAssignments(studentId, now = new Date(), { persist = false, readOnly = false } = {}) {
-  const enrollments = await ClassEnrollment.find({ studentId, removedAt: null }).lean();
+// `includeArchivedClasses`: classes the teacher archived ("Lưu trữ") are left
+// out by default (2026-12-21) — their homework no longer shows, locks or
+// warns; the student sees it again only on "Xem lại lớp đã lưu trữ"
+// (/classes/my/classroom?archived=1). The enrollment status math
+// (getOverdueCountForClass) keeps them, so archiving changes no record.
+async function getStudentAssignments(studentId, now = new Date(), { persist = false, readOnly = false, includeArchivedClasses = false } = {}) {
+  let enrollments = await ClassEnrollment.find({ studentId, removedAt: null }).lean();
+  if (enrollments.length && !includeArchivedClasses) {
+    const archived = new Set((await ClassGroup.find({ _id: { $in: enrollments.map((e) => e.classId) }, status: 'archived' })
+      .select('_id').lean()).map((c) => String(c._id)));
+    if (archived.size) enrollments = enrollments.filter((e) => !archived.has(String(e.classId)));
+  }
   if (!enrollments.length) return { assignments: [], homeworkWarning: null, homeworkLock: null, hasClasses: false };
 
   const enrollByClass = new Map(enrollments.map((e) => [String(e.classId), e]));
@@ -651,7 +661,7 @@ function getStudentAssignmentsShared(studentId) {
 //    assignment left incomplete keeps counting (archivedIsMissed).
 //    Returns { count, overdue, late } — count is what the thresholds see.
 async function getOverdueCountForClass(studentId, classId, now = new Date()) {
-  const { assignments } = await getStudentAssignments(studentId, now);
+  const { assignments } = await getStudentAssignments(studentId, now, { includeArchivedClasses: true });
   let overdue = 0, late = 0;
   for (const a of assignments) {
     if (String(a.classId) !== String(classId)) continue;
@@ -666,8 +676,10 @@ async function getOverdueCountForClass(studentId, classId, now = new Date()) {
 // warning popup. Map classId -> { count, missed: [...], late: [...] } where
 // each entry is { _id, title, deadline, archived, done, total }.
 // No `now` = a live student request: shares an in-flight computation.
-async function getMissedAssignmentsByClass(studentId, now) {
-  const { assignments } = now ? await getStudentAssignments(studentId, now) : await getStudentAssignmentsShared(studentId);
+// `opts` (e.g. { includeArchivedClasses, readOnly }) → a fresh computation.
+async function getMissedAssignmentsByClass(studentId, now, opts = null) {
+  const { assignments } = opts ? await getStudentAssignments(studentId, now || new Date(), opts)
+    : now ? await getStudentAssignments(studentId, now) : await getStudentAssignmentsShared(studentId);
   const out = new Map();
   for (const a of assignments) {
     if (a.status !== 'overdue' && !a.late) continue;

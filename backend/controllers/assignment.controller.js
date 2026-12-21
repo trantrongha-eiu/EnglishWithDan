@@ -816,6 +816,12 @@ exports.uploadAssignmentImages = async (req, res) => {
 // GET /api/assignments/mine
 exports.myAssignments = async (req, res) => {
   try {
+    // ?archivedClasses=1 — "Xem lại lớp đã lưu trữ" on /app/classroom: the
+    // archived classes' homework too (read-only view, nothing written)
+    if (req.query.archivedClasses === '1') {
+      const data = await svc.getStudentAssignments(req.user._id, new Date(), { readOnly: true, includeArchivedClasses: true });
+      return res.json({ success: true, ...data });
+    }
     // shared with the nav summary / class-card requests a page load fires at the same time
     const data = await svc.getStudentAssignmentsShared(req.user._id);
     res.json({ success: true, ...data });
