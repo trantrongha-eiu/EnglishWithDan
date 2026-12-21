@@ -172,6 +172,20 @@ async function studentInfo(userId, code) {
   }
 }
 
+// Hồ sơ → Lịch sử: the student's own tries across EVERY Mindset exam
+// (newest first; band held for the teacher stays hidden).
+async function myHistory(userId, { limit = 60 } = {}) {
+  const rows = await SpeakingAttempt.find({ userId, courseExam: { $type: 'string' } })
+    .sort({ createdAt: -1 }).limit(Math.min(Math.max(Number(limit) || 60, 1), 200))
+    .select('courseExam createdAt status duration awaitingTeacher aiFeedback.overallBand aiFeedback.fluency aiFeedback.vocabulary aiFeedback.grammar aiFeedback.pronunciation aiFeedback.noGenuineAnswer teacherReview.band teacherReview.scores teacherReview.note teacherReview.reviewerName teacherReview.reviewedAt gradingQueued').lean();
+  const lessons = await WT1Lesson.find({ code: { $in: [...new Set(rows.map((r) => r.courseExam))] } }).select('code title').lean();
+  const titleBy = new Map(lessons.map((l) => [l.code, l.title]));
+  return rows.map((a) => ({
+    ...attemptView(a, { student: true }),
+    lesson: { code: a.courseExam, title: titleBy.get(a.courseExam) || a.courseExam },
+  }));
+}
+
 // ── admin ───────────────────────────────────────────────────────────────
 async function adminView(code) {
   await lessonOf(code);
@@ -353,4 +367,4 @@ async function statsByExam(codes) {
   return out;
 }
 
-module.exports = { configOf, queueOf, queue, studentInfo, isExamCode, adminView, save, reset, listAttempts, statsByExam, minutesOf, maxSecondsOf, confirmAllAi, TIMING, MAX_SECONDS };
+module.exports = { configOf, queueOf, queue, studentInfo, myHistory, isExamCode, adminView, save, reset, listAttempts, statsByExam, minutesOf, maxSecondsOf, confirmAllAi, TIMING, MAX_SECONDS };

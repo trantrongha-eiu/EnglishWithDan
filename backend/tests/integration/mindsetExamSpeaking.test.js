@@ -307,6 +307,16 @@ describe('Mindset exam Speaking — admin', () => {
     expect(r.body.attempts.find((a) => a.lesson.code === CODE).lesson.title).toMatch(/Unit 1–5/);
     const none = await request(app).get('/api/admin/course-exams/speaking-attempts').set(authH(t));
     expect(none.status).toBe(400);
+
+    // the student's own Hồ sơ › Lịch sử: own tries only, held band hidden
+    const mine = await request(app).get('/api/wt1/exam-speaking/history').set(authH(s1));
+    expect(mine.status).toBe(200);
+    expect(mine.body.attempts).toHaveLength(2);
+    expect(mine.body.attempts.every((a) => a.held && a.band == null && a.scores == null)).toBe(true);
+    expect(mine.body.attempts.find((a) => a.lesson.code === CODE).lesson.title).toMatch(/Unit 1–5/);
+    const other = await request(app).get('/api/wt1/exam-speaking/history').set(authH(s2));
+    expect(other.body.attempts.map((a) => a.lesson.code)).toEqual([CODE]);
+    expect(other.body.attempts[0].held).toBe(false);
   });
 });
 

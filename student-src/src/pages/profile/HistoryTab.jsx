@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { apiFetch } from '../../utils/api';
+import { tryStatus, critLine, fmtSec } from '../../utils/mindsetSpeakingTry';
 
 // Hồ sơ → Lịch sử. The server sends up to 60 attempts per skill; each table
 // shows the latest few with a "Xem thêm" row.
@@ -47,6 +49,44 @@ function HistoryCard({ id, bodyId, icon, title, head, rows, more }) {
   );
 }
 
+const TONE_COLOR = { done: 'var(--success, #16a34a)', wait: 'var(--text-light)', teacher: '#b45309', bad: 'var(--danger, #dc2626)' };
+
+// 🎤 Mindset midterm/final Speaking — every try across the tests (GET
+// /api/wt1/exam-speaking/history). Bands held for the teacher stay hidden
+// (tryStatus says "chờ giáo viên duyệt"). Hidden for students with no try.
+function MindsetSpeakingCard({ active }) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    if (!active || rows) return;
+    let live = true;
+    apiFetch('/wt1/exam-speaking/history').then((d) => { if (live) setRows(d.attempts || []); }).catch(() => { if (live) setRows([]); });
+    return () => { live = false; };
+  }, [active, rows]);
+  if (!rows || !rows.length) return null;
+  return (
+    <HistoryCard id="mindsetSpeakingHistoryCard" bodyId="mindsetSpeakingHistory" icon="fa-microphone-alt" title="Lịch sử thi Speaking (bài thi Mindset)"
+      head={['#', 'Ngày', 'Bài thi', 'Kết quả', '']}
+      rows={rows.map((a) => {
+        const st = tryStatus(a);
+        const crit = critLine(a);
+        const note = a.review && a.review.note;
+        return [
+          <span key="d">{dayVN(a.createdAt)}{a.duration > 0 && <><br /><small style={{ color: 'var(--text-light)' }}>{fmtSec(Math.round(a.duration))} nói</small></>}</span>,
+          <span key="t" style={{ fontWeight: 600 }}>{a.lesson.title}</span>,
+          <div key="r" data-testid="mxs-history-result">
+            <div style={{ fontWeight: 600, color: TONE_COLOR[st.tone] }}>{st.label}</div>
+            {crit && <div style={{ fontSize: '.85em', color: 'var(--text-light)' }}>{crit}</div>}
+            {note && <div style={{ fontSize: '.88em', marginTop: 4, whiteSpace: 'pre-line' }}>💬 <b>{a.review.reviewerName || 'Giáo viên'}:</b> {note}</div>}
+          </div>,
+          <span key="a" style={{ display: 'inline-flex', flexDirection: 'column', gap: 4 }}>
+            <a className="btn btn-ghost btn-sm" href={`/app/mindset-exam?lesson=${encodeURIComponent(a.lesson.code)}`}>Xem bài thi</a>
+            <a className="btn btn-ghost btn-sm" href={`/app/speaking?mindsetExam=${encodeURIComponent(a.lesson.code)}`}>🔁 Thi lại</a>
+          </span>,
+        ];
+      })} />
+  );
+}
+
 export default function HistoryTab({ active, stats }) {
   const list = (k) => stats?.[k].history || [];
   const words = (n) => (n != null ? `${n} từ` : '-');
@@ -72,6 +112,7 @@ export default function HistoryTab({ active, stats }) {
           dayVN(a.createdAt),
           a.aiFeedback?.overallBand ? <Band key="b" cls="badge-warning" value={a.aiFeedback.overallBand} /> : '-',
         ])} />
+      <MindsetSpeakingCard active={active} />
 
       <a href="/app/review-history" className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 18px', textDecoration: 'none', color: 'inherit' }}>
         <span style={{ fontWeight: 700 }}><i className="fas fa-clipboard-check" /> My Mistakes — Lịch sử Review lỗi sai</span>

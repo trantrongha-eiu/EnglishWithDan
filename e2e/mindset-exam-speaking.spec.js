@@ -246,6 +246,16 @@ test('student: exam page Speaking card → run Part 1 · 2 · 3 → handed in �
   await expect(page.getByTestId('mx-speaking-tries').locator('.mx-sp-try')).toHaveCount(1, { timeout: 20000 });
   await expect(page.getByTestId('mx-speaking-tries')).toContainText(/AI đang|Chờ giáo viên/); // no AI key here → "AI đang bận"
   await expect(page.getByTestId('mx-speaking')).toContainText('Thi Speaking lại');
+
+  // 👤 Hồ sơ › Lịch sử lists the try too (every Mindset test in one table)
+  await page.goto('/app/profile?tab=history');
+  const card = page.locator('#mindsetSpeakingHistoryCard');
+  await expect(card).toBeVisible({ timeout: 20000 });
+  await expect(card.locator('#mindsetSpeakingHistory tr')).toHaveCount(1);
+  await expect(card).toContainText(/Unit 1–5/);
+  await expect(card.getByTestId('mxs-history-result')).toContainText(/AI đang|Chờ giáo viên/);
+  await expect(card.getByRole('link', { name: /Thi lại/ })).toHaveAttribute('href', `/app/speaking?mindsetExam=${CODE}`);
+  await page.screenshot({ path: 'test-results/shots5/mxs-profile-history.png', fullPage: true });
   expect(errors.filter((e) => /mindset|exam|speak/i.test(e))).toEqual([]);
 });
 
@@ -358,9 +368,18 @@ test('student on a phone (375×740): Part 1 → cue card + 2′ prep → handed 
       expect(mic.width).toBeLessThanOrEqual(80);
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'mxs-phone-part2-speak.png') });
     }
-    await expect(confirm).toBeEnabled({ timeout: 10000 });
-    await page.waitForTimeout(700);
-    await confirm.click();
+    // The fake mic only beeps now and then: a take with no beep in it trips
+    // the "Không nghe thấy tiếng" popup (engine _seqMicProblem 'silent') —
+    // then "Thử lại câu này" and answer again, as a student would.
+    for (let take = 0; take < 4; take++) {
+      await expect(confirm).toBeEnabled({ timeout: 10000 });
+      await page.waitForTimeout(1500);
+      await confirm.click();
+      const help = page.locator('#sp-mic-help');
+      if (!(await help.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false))) break;
+      await help.getByRole('button', { name: /Thử lại câu này/ }).click();
+      await expect(help).toHaveCount(0);
+    }
   }
   await expect(page.getByTestId('mx-speaking-held')).toBeVisible({ timeout: 120000 });
   await expect(page.getByTestId('mx-speaking-history')).toContainText('Lần 2', { timeout: 20000 });

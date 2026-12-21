@@ -96,6 +96,7 @@ router.post('/exam/:code/submit',            auth, premiumOnly, writeLimiter, ex
 router.get('/exam/:code/result/:sessionId',  auth, examCtrl.result);
 // 🎤 The test's separate Speaking part (no access code): its questions for the
 // Speaking page's run (/app/speaking?mindsetExam=<code>) — courseExamSpeakingService.
+router.get('/exam-speaking/history',       auth, examCtrl.speakingHistory);
 router.get('/exam/:code/speaking',           auth, premiumOnly, dailyVocab, examCtrl.speaking);
 
 // ── progress / review (auth only) ──────────────────────────────────

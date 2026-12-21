@@ -46,6 +46,13 @@ exports.result = async (req, res) => {
   } catch (err) { fail(res, err, 'result'); }
 };
 
+// 🎤 GET /api/wt1/exam-speaking/history — the student's own tries, every exam
+exports.speakingHistory = async (req, res) => {
+  try {
+    res.json({ success: true, attempts: await require('../services/courseExamSpeakingService').myHistory(req.user._id, { limit: req.query.limit }) });
+  } catch (err) { fail(res, err, 'speakingHistory'); }
+};
+
 // 🎤 GET /api/wt1/exam/:code/speaking — the Speaking part's questions (no code needed)
 exports.speaking = async (req, res) => {
   try {
