@@ -2125,6 +2125,22 @@ body.tool-hl .check-box { user-select: none; }
   overflow-y: auto;
 }
 
+/* Diagram / flow-chart picture shown above a NON-map group (engine.js
+   renderQuestionGroup header). It reuses .rq-map-img-wrap, but the sticky
+   pin only makes sense beside a map's questions: here it stayed pinned while
+   the student scrolled, covering the note-form lines and leaving the answer
+   boxes floating over the picture (Actual Mocktest 66 "A New Ice Age",
+   2026-12-21). Keep it in normal flow, full width, above the questions. */
+.question-group > .rq-map-img-wrap {
+  position: static;
+  flex: none;
+  width: auto;
+  margin: 0 0 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+[data-theme="dark"] .question-group > .rq-map-img-wrap { border-color: var(--border2, #333333); }
+
 @media (max-width: 640px) {
   .rq-map-group { flex-direction: column; }
   .rq-map-img-wrap {
