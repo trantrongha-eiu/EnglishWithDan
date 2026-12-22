@@ -1164,3 +1164,39 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
   .ews-nudge { width: calc(100% - 32px); margin-top: 10px; padding: 12px; }
   .ews-nudge-text { flex-basis: calc(100% - 56px); }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   SUB-SCREEN HEADER + DOC VIEWER — Speaking History / Tài liệu / Tips,
+   Writing Tài liệu mẫu / Tips: the "Quay lại" button is the same ink pill
+   as the practice top bar, the PDF list sits on paper like the rest
+   ══════════════════════════════════════════════════════════════════════ */
+:root :is(.sp-page-header, .wsampl-topbar) .btn-secondary {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  padding: 8px 16px; border: 2px solid var(--pf-ink); border-radius: 999px;
+  background: var(--surface); color: var(--text); font-weight: 800; white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--pf-ink);
+  transition: transform .18s var(--pf-spring), box-shadow .18s;
+}
+:root :is(.sp-page-header, .wsampl-topbar) .btn-secondary:hover { transform: translateY(-2px); box-shadow: 3px 4px 0 var(--pf-ink); background: var(--surface); }
+:root .sp-page-header-inner { gap: 12px; }
+:root .sp-page-header-title { margin: 0; min-width: 0; }
+
+:root .pv-sidebar { background: var(--surface); border-right: 2.5px solid var(--pf-ink); }
+:root .pv-sidebar-filter { border-bottom: 2px dashed var(--dh-line, #eadbc2); }
+:root .pv-chip { border-radius: 999px; border-width: 2px; font-weight: 700; }
+:root .pv-chip.active { background: var(--pf-sun); color: var(--pf-ink); border-color: var(--pf-ink); }
+:root .pv-doc-card {
+  border: 2px solid var(--dh-line, #eadbc2); border-radius: 14px; box-shadow: 0 3px 0 var(--dh-line, #eadbc2);
+  background: var(--surface); margin-bottom: 10px;
+}
+:root .pv-doc-card:hover { border-color: var(--pf-ink); box-shadow: 2px 3px 0 var(--pf-ink); }
+:root .pv-doc-card.active { border-color: var(--pf-ink); background: #fff4c2; box-shadow: 3px 3px 0 var(--pf-ink); }
+[data-theme="dark"] .pv-doc-card.active { background: #2a2310; }
+:root .pv-viewer { background: var(--bg); }
+:root .pv-placeholder { color: var(--text3, #9ca3af); }
+:root .pv-placeholder p { font-weight: 700; }
+:root :is(.pv-doc-empty, .materials-empty) { padding: 32px 16px; text-align: center; color: var(--text3, #9ca3af); font-size: 13px; }
+@media (max-width: 768px) {
+  :root .pv-sidebar { border-right: none; border-bottom: 2.5px solid var(--pf-ink); }
+  :root :is(.sp-page-header, .wsampl-topbar) .btn-secondary { padding: 7px 12px; font-size: 13px; }
+}

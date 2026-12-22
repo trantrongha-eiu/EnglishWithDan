@@ -245,3 +245,79 @@
   :root .sp-home-hero, :root .sp-home-card,
   :root .btn-record::before { animation: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-22 redesign — the paper / callout tiers of the dashboard
+   (speaking-history.css loads after this sheet → :root on every rule)
+   ══════════════════════════════════════════════════════════════════════ */
+/* Home "Bài gần đây": a paper card, not a thin grey box */
+:root .sph-recent {
+  border: 2px solid var(--dh-line, #eadbc2); border-radius: 20px; box-shadow: 0 3px 0 var(--dh-line, #eadbc2);
+  padding: 16px 18px 10px;
+}
+:root .sph-recent-head h2 { font-family: var(--pf-head); font-weight: 900; font-size: 19px; }
+:root .sph-recent-head h2 i {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; font-size: 13px;
+  background: var(--pf-sun); color: var(--pf-ink); border: 2px solid var(--pf-ink);
+}
+:root .sph-link { border-width: 2px; }
+:root .sph-link:not(.sph-link--err) { border-color: var(--pf-ink); color: var(--text); box-shadow: 2px 2px 0 var(--pf-ink); }
+:root .sph-link:not(.sph-link--err):hover { color: var(--text); transform: translateY(-1px); }
+:root .sph-recent-row { border-top: 1px dashed var(--dh-line, #eadbc2); }
+:root .sph-recent-row:hover { background: var(--pf-paper2, #fff4dc); }
+:root .sph-recent-row:hover .sph-recent-go { color: var(--text); transform: translateX(3px); }
+
+/* History: stat tiles + attempt cards on paper, filter pills like the Part pills */
+:root .sph-stat,
+:root .sph-trend { border: 2px solid var(--dh-line, #eadbc2); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line, #eadbc2); }
+:root .sph-stat-num { font-family: var(--pf-head); font-weight: 900; font-size: 28px; }
+:root .sph-tabs { border-bottom: 2px dashed var(--dh-line, #eadbc2); }
+:root .sph-tab { font-family: var(--pf-head); font-weight: 900; }
+:root .sph-chip { border: 2px solid var(--dh-line, #eadbc2); font-weight: 700; color: var(--text2); }
+:root .sph-chip:hover { border-color: var(--pf-ink); color: var(--text); }
+:root .sph-chip.active { background: var(--pf-sun); border-color: var(--pf-ink); color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); }
+:root .sph-card {
+  border: 2px solid var(--dh-line, #eadbc2); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line, #eadbc2);
+}
+:root .sph-card:hover,
+:root .sph-card:focus-visible { border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-ink); transform: translateY(-2px); }
+:root .sph-card--error { border-color: #f5b9a8; box-shadow: 0 3px 0 #f5b9a8; }
+:root .sph-card-q { font-weight: 700; }
+:root .sph-band { border-radius: 16px; }
+:root .sph-mini-btn { border: 2px solid var(--dh-line, #eadbc2); }
+:root .sph-mini-btn:hover { border-color: var(--pf-ink); color: var(--text); }
+:root .sph-search { border: 2px solid var(--pf-ink) !important; border-radius: 999px !important; background: var(--surface); }
+:root[data-theme="dark"] .sph-chip.active { color: var(--pf-ink); }
+
+/* Tips: sidebar + lesson on paper */
+:root .sst-sidebar,
+:root .sst-main { border: 2px solid var(--dh-line, #eadbc2); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line, #eadbc2); background: var(--surface); }
+:root .sst-hero { border-radius: 16px 16px 0 0; }
+:root .sst-lesson-item { border-radius: 10px; }
+:root .sst-lesson-item.active { background: #ffe9a8; color: var(--pf-ink); box-shadow: inset 4px 0 0 var(--pf-tangerine); }
+:root[data-theme="dark"] .sst-lesson-item.active { background: #2a2310; color: #ffd23f; }
+
+/* Practice on a phone: the sidebar row is only as tall as the sidebar (the
+   grid used to stretch it to half the screen and leave a blank gap above
+   the topics), and the top bar fits one line */
+@media (max-width: 768px) {
+  :root .practice-layout { grid-template-rows: auto 1fr; align-content: start; }
+  :root .practice-sidebar { max-height: none; border-right: none; border-bottom: 2.5px solid var(--pf-ink); }
+  :root .practice-sidebar .question-list { max-height: 196px; }
+  :root #screen-practice .sp-topbar { gap: 8px; padding: 0 12px; }
+  :root #screen-practice .sp-topbar-title { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  :root #screen-practice :is(.sp-topbar-back, .sp-topbar-history) { white-space: nowrap; flex: none; }
+}
+@media (max-width: 420px) {
+  :root #screen-practice .sp-topbar-title i { display: none; }
+}
+/* The header lines up with what's under it: History's 940px column,
+   full width over Tài liệu / Tips */
+:root #screen-history .sp-page-header-inner { max-width: 940px; }
+:root :is(#screen-materials, #screen-speaking-tips) .sp-page-header-inner { max-width: none; }
+/* Tips stacked: the lesson card is as tall as the lesson, not stretched
+   to the bottom of the page (flex:1 in a min-height column) */
+@media (max-width: 900px) {
+  :root .sst-main { flex: none; width: 100%; }
+  :root .sst-sidebar { box-sizing: border-box; }
+}
