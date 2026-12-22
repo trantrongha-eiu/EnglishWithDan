@@ -3152,3 +3152,103 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
 :root[data-theme="dark"] .t2c-sec:focus-within { border-color: #6b6b6b; box-shadow: 3px 3px 0 #2b2b2b; }
 :root[data-theme="dark"] .t2c-tab.active { color: #fcd34d; }
 :root[data-theme="dark"] .t2c-wc { color: #1d1a16; }
+
+/* ══ TASK 2 TEMPLATE — 2026-12-23 redesign (/app/task2-template) ══════════
+   The blue grid hero stays the one ink card. Type tabs = paper (active sun +
+   ink); guide + homework + "đến hạn ôn" = callouts; type card, 5 path steps,
+   step header and every practice card = paper; only the current step is
+   inked. Sentence rows / chunks / chips lose their ink outline (soft line,
+   type colour on hover); main CTAs stay sun pills with ink.
+   task2-template.css loads first (incl. its [data-theme=dark] rules, same
+   specificity) → dark backgrounds are restated below with :root[data-theme]. */
+:root .t2-type-tab-btn { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); }
+:root .t2-type-tab-btn:hover:not(.active) { border-color: var(--tab-color, #4d63d8); box-shadow: 0 3px 0 color-mix(in srgb, var(--tab-color, #4d63d8) 35%, transparent); }
+:root .t2-type-tab-btn.active { border-color: var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-ink); }
+:root .t2-tab-icon-wrap { border: 0; border-radius: 10px; }
+:root .t2-tab-mode-dot.on { box-shadow: none; }
+:root .t2-tab-done-badge, :root .t2-tab-pct-badge { border: 1.5px solid var(--dh-line); }
+:root .t2-tab-done-badge { border-color: #8cc63f; }
+:root .t2-tpl-vi-btn-tab { border: 2px solid var(--dh-line); box-shadow: none; }
+:root .t2-tpl-vi-btn-tab:hover { border-color: var(--pf-ink); transform: none; }
+
+/* guide = callout accordion */
+:root .t2-guide { border: 2px solid #f1cd78; box-shadow: none; border-radius: 18px; }
+:root .t2-guide > summary { background: #fff6df; }
+:root .t2-guide[open] > summary { border-bottom: 2px dashed #f1cd78; }
+:root .t2-g-prog { border: 1.5px solid #f1cd78; }
+:root .t2-g-prog.is-ok { border-color: #9fd36a; }
+:root .t2-g-quizbox { background: #fff6df; border: 2px solid #f1cd78; box-shadow: none; }
+:root .t2-g-quizbox.is-passed { background: #f3fbea; border-color: #c4e59a; }
+:root .t2-g-copy { border: 2px solid var(--dh-line); }
+:root .gq { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); }
+:root .gq-res-img { border: 0; }
+
+/* type card + notices */
+:root .t2-type-info-card { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line), inset 5px 0 0 var(--tab-color, var(--tpl-type-c)); padding-left: 20px; }
+:root .t2-type-info-icon { border: 0; border-radius: 14px; }
+:root .t2-type-lvl, :root .t2-type-structure { border-color: var(--dh-line); }
+:root .pth-hw { border: 2px solid #c7d4f5; box-shadow: none; }
+:root .pth-hw.is-done { background: #f3fbea; border-color: #c4e59a; }
+:root .pth-review.is-due { background: #fff6df; border: 2px solid #f1cd78; box-shadow: none; }
+:root .pth-review.pth-weak { border-width: 2px; }
+
+/* the 5 path steps */
+:root .pth-steps { gap: 10px; }
+:root .pth-step { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); border-radius: 18px; }
+:root .pth-step.is-done { background: #f3fbea; border-color: #c4e59a; box-shadow: 0 3px 0 #c4e59a; }
+:root .pth-step.is-current { background: #fff6d6; border: 2.5px solid var(--pf-ink); box-shadow: var(--pf-shadow); transform: none; }
+:root .pth-step.is-locked { opacity: .7; background: transparent; border: 2px dashed var(--dh-line); box-shadow: none; }
+:root .pth-step-num { border: 0; border-radius: 14px; width: 44px; height: 44px; }
+:root .pth-step.is-done .pth-step-num { background: #d8f5a8; color: #2f6b12; }
+:root .pth-step.is-current .pth-step-num { border: 2px solid var(--pf-ink); }
+:root .pth-step.is-locked .pth-step-num { background: transparent; border: 2px dashed var(--dh-line); color: #a79a85; }
+:root .pth-step-meta { border: 1.5px solid var(--dh-line); }
+:root .pth-step.is-done .pth-step-meta { background: #fff; border-color: #c4e59a; }
+
+/* buttons: secondary = paper pill, primary = sun pill with ink */
+:root .pth-btn:not(.pth-btn--primary):not(.ask-lulu) { border: 2px solid var(--dh-line); box-shadow: 0 2px 0 var(--dh-line); }
+:root .pth-btn:not(.pth-btn--primary):not(.ask-lulu):hover:not(:disabled) { border-color: var(--pf-ink); box-shadow: 0 2px 0 var(--pf-ink); transform: translateY(-1px); }
+:root .pth-icon-btn { border: 1.5px solid var(--dh-line); box-shadow: none; }
+:root .pth-icon-btn:hover { border-color: var(--pf-ink); }
+
+/* step screens */
+:root .pth-act-hdr { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); }
+:root .pth-card { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); }
+:root .pth-sent { border: 2px solid var(--dh-line); box-shadow: none; }
+:root .pth-sent:hover:not(:disabled) { border-color: var(--tpl-type-c); background: color-mix(in srgb, var(--tpl-type-c) 5%, #fff); }
+:root .pth-sent.is-ok { border-color: #8cc63f; }
+:root .pth-sent.is-wrong { border-color: #f19999; box-shadow: none; }
+:root .pth-sent.is-hint { border-color: #f1cd78; }
+:root .pth-sent-n { border: 0; border-radius: 8px; }
+:root .pth-para-chip { border: 2px solid var(--dh-line); box-shadow: none; }
+:root .pth-para-chip.active { border-color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); }
+:root .pth-para-chip.is-done:not(.active) { border-color: #c4e59a; }
+:root .pth-para-chip:disabled { background: transparent; border-style: dashed; }
+:root .pth-stage.active { box-shadow: none; }
+:root .pth-chunk { border: 2px solid var(--dh-line); box-shadow: 0 2px 0 var(--dh-line); }
+:root .pth-chunk:hover:not(:disabled) { border-color: var(--tpl-type-c); background: color-mix(in srgb, var(--tpl-type-c) 5%, #fff); }
+:root .pth-chunk.is-picked { border-color: color-mix(in srgb, var(--tpl-type-c) 45%, #fff); box-shadow: none; }
+:root .pth-textarea { border: 2px solid var(--dh-line); }
+:root .pth-textarea:focus { border-color: var(--pf-ink); }
+:root .pth-tier-img { border: 0; }
+:root .t2-exam-bar { border: 2px solid #f6c48f; box-shadow: 0 3px 0 #f6c48f; }
+
+/* dark */
+:root[data-theme="dark"] .t2-guide > summary, :root[data-theme="dark"] .pth-review.is-due,
+:root[data-theme="dark"] .pth-step.is-current, :root[data-theme="dark"] .t2-g-quizbox { background: #2a2208; }
+:root[data-theme="dark"] .t2-guide, :root[data-theme="dark"] .pth-review.is-due, :root[data-theme="dark"] .t2-g-quizbox,
+:root[data-theme="dark"] .t2-g-prog, :root[data-theme="dark"] .t2-guide[open] > summary { border-color: #6b5410; }
+:root[data-theme="dark"] .pth-step.is-current, :root[data-theme="dark"] .t2-type-tab-btn.active { border-color: #555; box-shadow: 3px 3px 0 #000; }
+:root[data-theme="dark"] .pth-step.is-done, :root[data-theme="dark"] .pth-hw.is-done, :root[data-theme="dark"] .t2-g-quizbox.is-passed { background: #0f2508; border-color: #3f7a1c; box-shadow: none; }
+:root[data-theme="dark"] .pth-step.is-done .pth-step-num { background: #1d4a0c; color: #c8f0a8; }
+:root[data-theme="dark"] .pth-step.is-done .pth-step-meta { background: #0b1a06; border-color: #3f7a1c; color: #c8f0a8; }
+:root[data-theme="dark"] .pth-step.is-locked { background: transparent; }
+:root[data-theme="dark"] .pth-step.is-locked .pth-step-num { background: transparent; color: #777; }
+:root[data-theme="dark"] .pth-hw { border-color: #24365e; }
+:root[data-theme="dark"] .pth-sent:hover:not(:disabled), :root[data-theme="dark"] .pth-chunk:hover:not(:disabled) { background: color-mix(in srgb, var(--tpl-type-c) 14%, #141414); }
+:root[data-theme="dark"] .pth-chunk.is-picked { background: color-mix(in srgb, var(--tpl-type-c) 22%, #141414); border-color: color-mix(in srgb, var(--tpl-type-c) 50%, #141414); }
+:root[data-theme="dark"] .pth-sent.is-ok { border-color: #3f7a1c; }
+:root[data-theme="dark"] .pth-sent.is-wrong { border-color: #7f1d1d; }
+:root[data-theme="dark"] .pth-textarea:focus { border-color: #777; }
+:root[data-theme="dark"] .t2-exam-bar { border-color: #7c2d12; box-shadow: none; }
+:root[data-theme="dark"] .pth-para-chip.active { border-color: #000; }
