@@ -21,6 +21,42 @@ const DEFAULT_CARD = { title: 'Thi thử 4 kỹ năng', meta: 'Đề ngẫu nhi�
 // Shown while the open run is looked up, so the page doesn't jump when it lands
 const LOADING_CARD = { ...DEFAULT_CARD, btnLabel: 'Đang tải…', loading: true };
 
+// The 4 steps of a run, in 2 sittings — the stepper on the random-mock card.
+const STEPS = [
+  { key: 'listening', icon: 'fa-headphones', time: '~30 phút' },
+  { key: 'reading', icon: 'fa-book-open', time: '60 phút' },
+  { key: 'writing', icon: 'fa-pen', time: '60 phút' },
+  { key: 'speaking', icon: 'fa-microphone', time: '11–14 phút' },
+];
+function MockSteps({ progress }) {
+  const cur = progress && progress !== 'done' ? STEP_INDEX[progress] : 0;
+  const tile = (st) => {
+    const i = STEP_INDEX[st.key];
+    const state = !cur ? 'todo' : i < cur ? 'done' : i === cur ? 'current' : 'todo';
+    return (
+      <li key={st.key} className={`mt-step is-${state}`}>
+        <span className="mt-step-ic"><i className={`fas ${state === 'done' ? 'fa-check' : st.icon}`} /></span>
+        <span className="mt-step-name">{SKILL_LABEL[st.key]}</span>
+        <span className="mt-step-time">{state === 'current' ? 'Tiếp theo' : st.time}</span>
+      </li>
+    );
+  };
+  return (
+    <div className="mt-steps" aria-label="Các bước của bài thi thử">
+      <div className="mt-sit"><div className="mt-sit-label">Lượt 1 · làm liền mạch</div><ol>{STEPS.slice(0, 3).map(tile)}</ol></div>
+      <div className="mt-sit mt-sit-2"><div className="mt-sit-label">Lượt 2 · làm sau</div><ol>{tile(STEPS[3])}</ol></div>
+    </div>
+  );
+}
+
+const PROCTOR_RULES = [
+  ['fa-person-walking-arrow-right', <>Rời màn hình làm bài, chuyển tab / cửa sổ hoặc đóng / tải lại trang → tính <b>1 gậy</b>. Đủ <b>5 gậy</b> thì lượt thi thử bị huỷ, không tính kết quả và phải đợi khoảng 5 phút mới bắt đầu lượt mới.</>],
+  ['fa-paper-plane', <>Khi bị huỷ, bài làm của kỹ năng đang làm (tính đến lúc bị huỷ) vẫn được gửi cho giáo viên.</>],
+  ['fa-display', <>Trên máy tính, bạn phải <b>chia sẻ toàn bộ màn hình</b> trước mỗi kỹ năng. Mỗi lần vi phạm, hệ thống chụp 1 ảnh màn hình gửi cho giáo viên (không quay video).</>],
+  ['fa-eye-slash', <>Trong lúc làm bài, đừng bấm nút <b>&quot;Ẩn&quot;</b> / <b>&quot;Dừng chia sẻ&quot;</b> trên thanh chia sẻ màn hình của trình duyệt — bấm vào cũng bị tính 1 gậy. Muốn ẩn thanh đó thì bấm &quot;Ẩn&quot; trong 10 giây đầu ngay sau khi vừa chia sẻ.</>],
+  ['fa-forward', <>Listening → Reading → Writing làm liền mạch, không dừng giữa chừng; Speaking làm sau.</>],
+];
+
 const pageForSkill = (skill, mockId) => `${SKILL_PAGE[skill] || SKILL_PAGE.listening}?mock=${encodeURIComponent(mockId)}&skill=${skill}`;
 const toast = (msg, type, ms) => (window.toast ? window.toast(msg, type, ms) : window.alert(msg));
 const errMsg = (e, fallback) => (e && e.body && e.body.message) || (e && e.message) || fallback;
@@ -200,12 +236,11 @@ export default function MockTest() {
   };
 
   return (
-    <div className="et-shell">
+    <div className="et-shell mt-page">
       <div className="et-hero pf-hero pf-hero-purple">
         <div className="pf-hero-body">
           <h1>Full <span className="pf-tag">Mock Test</span></h1>
-          <p className="pf-hero-sub">Bài thi thử đầy đủ 4 kỹ năng IELTS (Listening, Reading, Writing, Speaking) với đề ngẫu nhiên,
-            làm trong 2 lượt (Listening+Reading+Writing liền mạch, sau đó Speaking) và có giám sát trong suốt quá trình làm bài.</p>
+          <p className="pf-hero-sub">Thi thử đủ 4 kỹ năng IELTS với đề ngẫu nhiên, có giám sát như phòng thi thật.</p>
         </div>
       </div>
       {classMocks.length > 0 && (
@@ -214,19 +249,22 @@ export default function MockTest() {
           <div className="cm-practice-label">Hoặc tự luyện thêm với đề ngẫu nhiên:</div>
         </div>
       )}
-      <div className="et-card">
+      <div className="et-card mt-run">
         {card && (
-          <div className="mocktest-card" id="mocktest-card" style={{ display: 'flex' }}>
-            <div className="mocktest-icon"><i className="fas fa-graduation-cap" /></div>
-            <div className="mocktest-info">
-              <div className="mocktest-label">IELTS Full Mock Test</div>
-              <div className="mocktest-title" id="mocktest-title">{card.title}</div>
-              <div className="mocktest-meta" id="mocktest-meta">{card.meta}</div>
+          <div className={`mocktest-card${card.open ? ' is-open' : ''}`} id="mocktest-card">
+            <div className="mt-run-head">
+              <div className="mocktest-icon"><i className="fas fa-graduation-cap" /></div>
+              <div className="mocktest-info">
+                <div className="mocktest-label">IELTS Full Mock Test</div>
+                <div className="mocktest-title" id="mocktest-title">{card.title}</div>
+                <div className="mocktest-meta" id="mocktest-meta">{card.meta}</div>
+              </div>
             </div>
+            <MockSteps progress={card.open && card.open.progress} />
             <div className="mocktest-actions">
               <button className="btn btn-primary" id="mocktest-btn" disabled={busy === 'start' || card.loading}
                 onClick={card.open ? () => goExam(card.open) : startNew}>{busy === 'start' ? 'Đang tạo đề…' : card.btnLabel}</button>
-              <Link className="mocktest-history-link" to="/review-history?view=mock">Lịch sử thi thử</Link>
+              <Link className="mocktest-history-link" to="/review-history?view=mock"><i className="fas fa-clock-rotate-left" /> Lịch sử thi thử</Link>
               {card.open && (
                 <button type="button" className="mocktest-abandon-link" id="mocktest-abandon" disabled={busy === 'abandon'} onClick={abandon}>
                   {busy === 'abandon' ? 'Đang huỷ…' : 'Bỏ qua & làm lại'}
@@ -236,14 +274,12 @@ export default function MockTest() {
           </div>
         )}
       </div>
-      <div className="et-card">
-        <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 6 }}><i className="fas fa-shield-halved" /> Quy định giám sát</div>
-        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: 'var(--text2)', lineHeight: 1.8 }}>
-          <li>Rời màn hình làm bài, chuyển tab / cửa sổ hoặc đóng / tải lại trang → tính <b>1 gậy</b>. Đủ <b>5 gậy</b> thì lượt thi thử bị huỷ, không tính kết quả và phải đợi khoảng 5 phút mới bắt đầu lượt mới.</li>
-          <li>Khi bị huỷ, bài làm của kỹ năng đang làm (tính đến lúc bị huỷ) vẫn được gửi cho giáo viên.</li>
-          <li>Trên máy tính, bạn phải <b>chia sẻ toàn bộ màn hình</b> trước mỗi kỹ năng. Mỗi lần vi phạm, hệ thống chụp 1 ảnh màn hình gửi cho giáo viên (không quay video).</li>
-          <li>Trong lúc làm bài, đừng bấm nút <b>&quot;Ẩn&quot;</b> / <b>&quot;Dừng chia sẻ&quot;</b> trên thanh chia sẻ màn hình của trình duyệt — bấm vào cũng bị tính 1 gậy. Muốn ẩn thanh đó thì bấm &quot;Ẩn&quot; trong 10 giây đầu ngay sau khi vừa chia sẻ.</li>
-          <li>Listening → Reading → Writing làm liền mạch, không dừng giữa chừng; Speaking làm sau.</li>
+      <div className="et-card mt-rules-card">
+        <div className="mt-rules-title"><span className="mt-rules-ic"><i className="fas fa-shield-halved" /></span> Quy định giám sát</div>
+        <ul className="mt-rules">
+          {PROCTOR_RULES.map(([icon, text]) => (
+            <li key={icon}><span className="mt-rule-ic"><i className={`fas ${icon}`} /></span><span>{text}</span></li>
+          ))}
         </ul>
       </div>
     </div>
