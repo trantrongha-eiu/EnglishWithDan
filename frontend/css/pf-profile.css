@@ -180,3 +180,46 @@
   :root .streak-fire, :root .streak-display::after, :root .profile-card-cover::after,
   :root .profile-layout .card { animation: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-22 redesign — the dashboard's tiers: the profile card stays the
+   ink feature card, every info card is paper; the tabs are one ink bar at
+   the top of the column; the activity chart fills its card
+   ══════════════════════════════════════════════════════════════════════ */
+:root .plan-card,
+:root .card-plain,
+:root .profile-layout main .card {
+  border: 2px solid var(--dh-line, #eadbc2); border-radius: 20px;
+  box-shadow: 0 3px 0 var(--dh-line, #eadbc2);
+}
+:root .profile-layout main .card-header { border-bottom: 2px dashed var(--dh-line, #eadbc2); }
+:root .profile-layout main a.card:hover { border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-ink); }
+
+:root .profile-layout .tabs {
+  flex-wrap: nowrap; gap: 4px; padding: 4px; margin-bottom: 18px; overflow-x: auto;
+  background: var(--surface); border: 2px solid var(--pf-ink); border-radius: 999px;
+  box-shadow: 2px 3px 0 var(--pf-ink);
+}
+:root .profile-layout .tab-btn {
+  flex: 1 0 auto; padding: 8px 12px; border: none; border-radius: 999px;
+  background: none; box-shadow: none; color: var(--text2); font-size: 13px;
+}
+:root .profile-layout .tab-btn:hover { transform: none; box-shadow: none; background: var(--pf-paper2, #fff4dc); color: var(--text); }
+:root .profile-layout .tab-btn.active { background: var(--pf-sun); color: var(--pf-ink); box-shadow: none; }
+
+/* 26 weeks × 7 days stretched to the card's width — it was a 370px block
+   in a 620px card */
+:root #heatGrid { width: 100%; grid-template-rows: repeat(7, auto); grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+:root #heatGrid .heat-cell { width: auto; height: auto; aspect-ratio: 1; border-radius: 3px; }
+:root .heat-scroll { overflow: visible; }
+
+@media (max-width: 768px) {
+  /* phone/tablet: the sidebar sits above the tabs — off Tổng quan only the
+     profile card stays, so a tab's content starts near the top */
+  :root .profile-layout:not([data-tab="overview"]) .profile-sidebar > :not(.profile-card) { display: none; }
+  :root .profile-layout .tabs { border-radius: 18px; }
+  :root .profile-layout .tab-btn { border-radius: 14px; }
+}
+@media (max-width: 480px) {
+  :root .profile-layout .tab-btn { font-size: 12px; padding: 8px 10px; min-width: 0; }
+}

@@ -224,6 +224,16 @@ export default function Profile() {
     document.querySelector('.tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [tab]);
 
+  // Phone: the tab bar scrolls sideways — keep the open tab in view
+  // (?tab=history opened "Lịch sử" past the right edge)
+  useEffect(() => {
+    const bar = document.querySelector('.profile-layout .tabs');
+    const on = bar?.querySelector('.tab-btn.active');
+    if (!bar || !on || bar.scrollWidth <= bar.clientWidth) return;
+    const left = on.getBoundingClientRect().left - bar.getBoundingClientRect().left + bar.scrollLeft;
+    bar.scrollLeft = left - (bar.clientWidth - on.offsetWidth) / 2;
+  }, [tab, canPlay]);
+
   function openTab(name) {
     if (name === tab) {
       document.querySelector('.tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -263,11 +273,23 @@ export default function Profile() {
   const signOut = () => { if (window.logout) window.logout(); else logout(); };
 
   return (
-    <div className="profile-layout">
+    // data-tab: on a phone the plan + stat cards above the tabs only show on
+    // Tổng quan, so Chỉnh sửa / Lịch sử… start near the top
+    <div className="profile-layout" data-tab={tab}>
       <Sidebar user={user} stats={stats} onAvatar={uploadAvatar} />
 
       <main>
-        {stats?.streak > 0 && (
+        {/* The tabs come first: every tab is one tap away, the activity chart
+            belongs to Tổng quan */}
+        <div className="tabs">
+          {TABS.filter((t) => t.key !== 'inventory' || canPlay).map((t) => (
+            <button key={t.key} className={`tab-btn${tab === t.key ? ' active' : ''}`} data-tab={t.key} onClick={() => openTab(t.key)}>
+              <i className={`fas ${t.icon}`} /> {t.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'overview' && stats?.streak > 0 && (
           <div className="streak-display" id="streakDisplay" style={{ display: 'flex' }}>
             <div className="streak-fire">🔥</div>
             <div className="streak-info">
@@ -277,15 +299,7 @@ export default function Profile() {
           </div>
         )}
 
-        <Heatmap cells={heat} />
-
-        <div className="tabs">
-          {TABS.filter((t) => t.key !== 'inventory' || canPlay).map((t) => (
-            <button key={t.key} className={`tab-btn${tab === t.key ? ' active' : ''}`} data-tab={t.key} onClick={() => openTab(t.key)}>
-              <i className={`fas ${t.icon}`} /> {t.label}
-            </button>
-          ))}
-        </div>
+        {tab === 'overview' && <Heatmap cells={heat} />}
 
         <OverviewTab active={tab === 'overview'} user={user} stats={stats} badges={badges} />
         <EditTab active={tab === 'edit'} form={form} setForm={setForm} onSaved={load} loaded={!!user} />
