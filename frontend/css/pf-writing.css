@@ -353,3 +353,36 @@
 @media (min-width: 577px) {
   :root #practice-task-select { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-22 redesign — Writing practice lists
+   ══════════════════════════════════════════════════════════════════════ */
+/* .history-body is its own scroller: stick to ITS top, not the nav's
+   (top: nav+16px put the sidebar 80px below the list at rest) */
+:root .history-body.practice-split-mode #practice-side { top: 0; }
+
+/* Header row: title, back, a real search field */
+:root .practice-task-list-header { margin-bottom: 18px; }
+:root .wt-search-input {
+  height: 40px; width: 260px; padding: 0 16px; font-size: 14px;
+  background: #fff; color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink);
+}
+:root .wt-search-input::placeholder { color: #8b8273; }
+[data-theme="dark"] .wt-search-input { background: #111; color: #eee; }
+
+/* Task 2 cover without a topic photo: a slim band in the essay group's
+   colour (same colour as its group in the sidebar), not a 120px block */
+:root .wt-task-card-cover:not(:has(img)) { height: 46px; background: var(--cat, #5873e8); }
+:root .wt-task-card-cover:not(:has(img)) .wt-task-card-cover-logo { font-size: 17px; }
+:root .wt-task-card-prompt { color: var(--text); font-size: 14px; line-height: 1.55; }
+
+/* Phones / small tablets: page header first, then the essay groups, the
+   cards, the history — #practice-task-list dissolves like #practice-side
+   (hidden, its inline display:none still wins) */
+@media (max-width: 768px) {
+  .history-body.practice-split-mode #practice-task-list { display: contents; }
+  .history-body.practice-split-mode .practice-task-list-header { order: -1; width: 100%; margin-bottom: 4px; }
+  .history-body.practice-split-mode #practice-task-items { order: 1; width: 100%; }
+  :root .wt-search-input { width: 100%; }
+  :root .practice-task-list-title { font-size: 20px; }
+}

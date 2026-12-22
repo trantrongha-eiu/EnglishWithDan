@@ -324,17 +324,17 @@
       if (nav && nav.parentNode) nav.parentNode.insertBefore(el, nav.nextSibling);
       else document.body.insertBefore(el, document.body.firstChild);
     }
-    el.style.cssText = 'margin:12px auto;max-width:1100px;width:calc(100% - 24px);border-radius:12px;padding:12px 16px;'
-      + 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;'
-      + (blocked ? 'background:#fef3c7;border:1px solid #f59e0b;color:#92400e'
-                 : 'background:#f8f9fb;border:1px solid #e5e7eb;color:#374151');
+    // Styled in css/playful.css (.ews-nudge): the site's callout look
+    el.removeAttribute('style');
+    el.className = 'ews-nudge' + (blocked ? ' is-blocked' : '');
     el.innerHTML =
-      '<span>' + (blocked
-        ? '🔒 Bạn có <b>' + count + '</b> bài Writing đã chấm chưa viết lại — viết lại ít nhất 1 bài để làm bài Writing mới.'
-        : '🟡 Bạn có <b>' + count + '</b> bài Writing đã chấm chưa viết lại — viết lại dựa trên feedback để tiến bộ.') + '</span>'
-      + '<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
-      +   '<button type="button" class="wrr-go" style="padding:8px 16px;border:none;border-radius:8px;background:var(--brand,#e53935);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit">Viết lại ngay</button>'
-      +   (blocked ? '<button type="button" class="wrr-code" style="padding:8px 12px;background:none;border:1px solid currentColor;border-radius:8px;color:inherit;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit">Nhập mã mở khoá</button>' : '')
+      '<span class="ews-nudge-ic" aria-hidden="true">' + (blocked ? '🔒' : '✍️') + '</span>'
+      + '<span class="ews-nudge-text">' + (blocked
+        ? 'Bạn có <b>' + count + '</b> bài Writing đã chấm chưa viết lại — viết lại ít nhất 1 bài để làm bài Writing mới.'
+        : 'Bạn có <b>' + count + '</b> bài Writing đã chấm chưa viết lại — viết lại dựa trên feedback để tiến bộ.') + '</span>'
+      + '<span class="ews-nudge-actions">'
+      +   '<button type="button" class="wrr-go ews-nudge-go">Viết lại ngay</button>'
+      +   (blocked ? '<button type="button" class="wrr-code ews-nudge-alt">Nhập mã mở khoá</button>' : '')
       + '</span>';
     el.querySelector('.wrr-go').onclick = function () { _goRewrite(firstId); };
     var codeBtn = el.querySelector('.wrr-code');

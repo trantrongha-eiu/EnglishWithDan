@@ -2640,7 +2640,8 @@ function _renderTaskPage() {
     const bandHtml = done
       ? `<span class="wt-task-card-band" style="color:${bandColor};border-color:${bandColor}">Band ${done.band}</span>`
       : '';
-    return `<div class="wt-task-card${coverHtml ? ' wt-task-card--cover' : ''}" data-id="${escHtml(String(t._id))}">
+    // --cat: the essay group's colour — a Task 2 cover without a photo is a band in it
+    return `<div class="wt-task-card${coverHtml ? ' wt-task-card--cover' : ''}" data-id="${escHtml(String(t._id))}"${cat ? ` style="--cat:${cat.color}"` : ''}>
       ${coverHtml}
       <div class="wt-task-card-header">
         <span class="wt-task-card-num">${idx}</span>

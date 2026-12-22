@@ -1131,3 +1131,36 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
 @media (max-width: 900px) {
   :root .list-container .plele-content { align-self: stretch; width: 100%; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   SITE NUDGE under the nav (js/shared/review-required-popup.js:
+   "bài Writing chưa viết lại") — the dashboard's callout look
+   ══════════════════════════════════════════════════════════════════════ */
+.ews-nudge {
+  --co-bg: #fff6df; --co-line: #f1cd78;
+  display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
+  max-width: 1160px; width: calc(100% - 32px); margin: 14px auto 0; padding: 12px 16px;
+  background: var(--co-bg); border: 2px solid var(--co-line); border-radius: 18px;
+  box-shadow: 0 3px 0 var(--co-line); color: var(--text); font-size: 13.5px; line-height: 1.5;
+}
+.ews-nudge.is-blocked { --co-bg: #fff1ec; --co-line: #f5b9a8; }
+[data-theme="dark"] .ews-nudge { --co-bg: #161310; --co-line: #3a3226; }
+.ews-nudge-ic {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+  background: var(--surface); border: 2px solid var(--co-line); font-size: 19px; line-height: 1;
+}
+.ews-nudge-text { flex: 1 1 260px; min-width: 0; }
+.ews-nudge-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.ews-nudge-go,
+.ews-nudge-alt {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 7px 18px; border-radius: 999px;
+  font-family: inherit; font-size: 13.5px; font-weight: 800; white-space: nowrap; cursor: pointer;
+  transition: transform .18s var(--pf-spring), box-shadow .18s;
+}
+.ews-nudge-go { border: 2px solid var(--pf-ink); background: var(--brand, #e53935); color: #fff; box-shadow: 2px 2px 0 var(--pf-ink); }
+.ews-nudge-go:hover { transform: translateY(-2px); box-shadow: 3px 4px 0 var(--pf-ink); }
+.ews-nudge-alt { border: 2px solid var(--co-line); background: var(--surface); color: var(--text); }
+@media (max-width: 640px) {
+  .ews-nudge { width: calc(100% - 32px); margin-top: 10px; padding: 12px; }
+  .ews-nudge-text { flex-basis: calc(100% - 56px); }
+}
