@@ -36,7 +36,11 @@
     el.classList.add('qtf');
     el.innerHTML = `
       <div class="qtf-head">
-        <span class="qtf-title">Dạng câu hỏi</span>
+        <button type="button" class="qtf-toggle" aria-expanded="true">
+          <span class="qtf-title">Dạng câu hỏi</span>
+          <span class="qtf-sel" hidden></span>
+          <i class="fas fa-chevron-down qtf-caret" aria-hidden="true"></i>
+        </button>
         <button type="button" class="qtf-clear" hidden>Bỏ chọn</button>
       </div>
       <div class="qtf-list">${keys.map(k => `
@@ -47,9 +51,20 @@
         </label>`).join('')}
       </div>`;
     const clearBtn = el.querySelector('.qtf-clear');
+    const toggle = el.querySelector('.qtf-toggle');
+    const selBadge = el.querySelector('.qtf-sel');
+    // Phones / tablets (the list is a block of chips there): folded away
+    // behind the title until tapped — open when a link already ticked a type
+    const setOpen = (open) => {
+      el.classList.toggle('qtf-closed', !open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => setOpen(el.classList.contains('qtf-closed')));
 
     function sync() {
       clearBtn.hidden = !selected.size;
+      selBadge.hidden = !selected.size;
+      selBadge.textContent = selected.size ? `${selected.size} đã chọn` : '';
       el.querySelectorAll('.qtf-item').forEach(l => l.classList.toggle('qtf-on', selected.has(l.dataset.k)));
     }
     [].concat(initial || []).forEach(k => {
@@ -59,6 +74,7 @@
       if (box) box.checked = true;
     });
     sync();
+    setOpen(!(window.matchMedia && window.matchMedia('(max-width: 900px)').matches) || selected.size > 0);
     el.addEventListener('change', e => {
       const box = e.target;
       if (!box.matches('input[type=checkbox]')) return;

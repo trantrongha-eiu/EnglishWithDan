@@ -1,0 +1,16 @@
+(function(){let e={matching:`Matching`,"matching-features":`Matching Features`,"matching-headings":`Matching Headings`,"matching-information":`Matching Information`,"sentence-endings":`Matching Sentence Endings`,"multiple-choice":`Multiple Choice`,"diagram-labelling":`Plan, map, diagram labelling`,"sentence-completion":`Sentence Completion`,"short-answer":`Short-answer Questions`,"summary-completion":`Summary, form completion`,tfng:`TRUE-FALSE-NOT GIVEN`,ynng:`YES-NO-NOT GIVEN`},t={reading:[`matching-features`,`matching-headings`,`matching-information`,`sentence-endings`,`multiple-choice`,`diagram-labelling`,`sentence-completion`,`short-answer`,`summary-completion`,`tfng`,`ynng`],listening:[`matching`,`multiple-choice`,`diagram-labelling`,`sentence-completion`,`short-answer`,`summary-completion`]};function n({mount:n,module:r,onChange:i,initial:a}){let o=typeof n==`string`?document.getElementById(n):n,s=t[r]||[],c=new Set;if(!o)return{matches:()=>!0,setCounts(){},hasSelection:()=>!1,clear(){}};o.classList.add(`qtf`),o.innerHTML=`
+      <div class="qtf-head">
+        <button type="button" class="qtf-toggle" aria-expanded="true">
+          <span class="qtf-title">Dạng câu hỏi</span>
+          <span class="qtf-sel" hidden></span>
+          <i class="fas fa-chevron-down qtf-caret" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="qtf-clear" hidden>Bỏ chọn</button>
+      </div>
+      <div class="qtf-list">${s.map(t=>`
+        <label class="qtf-item" data-k="${t}">
+          <input type="checkbox" value="${t}">
+          <span class="qtf-name">${e[t]}</span>
+          <span class="qtf-count"></span>
+        </label>`).join(``)}
+      </div>`;let l=o.querySelector(`.qtf-clear`),u=o.querySelector(`.qtf-toggle`),d=o.querySelector(`.qtf-sel`),f=e=>{o.classList.toggle(`qtf-closed`,!e),u.setAttribute(`aria-expanded`,String(e))};u.addEventListener(`click`,()=>f(o.classList.contains(`qtf-closed`)));function p(){l.hidden=!c.size,d.hidden=!c.size,d.textContent=c.size?`${c.size} đã chọn`:``,o.querySelectorAll(`.qtf-item`).forEach(e=>e.classList.toggle(`qtf-on`,c.has(e.dataset.k)))}[].concat(a||[]).forEach(e=>{if(!s.includes(e))return;c.add(e);let t=o.querySelector(`input[value="${e}"]`);t&&(t.checked=!0)}),p(),f(!(window.matchMedia&&window.matchMedia(`(max-width: 900px)`).matches)||c.size>0),o.addEventListener(`change`,e=>{let t=e.target;t.matches(`input[type=checkbox]`)&&(t.checked?c.add(t.value):c.delete(t.value),p(),i&&i())}),l.addEventListener(`click`,()=>{m.clear(),i&&i()});let m={matches(e){return!c.size||(e.qtypes||[]).some(e=>c.has(e))},setCounts(e){let t={};(e||[]).forEach(e=>(e.qtypes||[]).forEach(e=>{t[e]=(t[e]||0)+1})),o.querySelectorAll(`.qtf-item`).forEach(e=>{let n=t[e.dataset.k]||0;e.querySelector(`.qtf-count`).textContent=n,e.classList.toggle(`qtf-zero`,!n)})},hasSelection:()=>c.size>0,clear(){c.clear(),o.querySelectorAll(`input[type=checkbox]`).forEach(e=>{e.checked=!1}),p()}};return m}function r(t){return(t.qtypes||[]).map(t=>e[t]).filter(Boolean)}window.QTypeFilter={LABELS:e,ORDER:t,create:n,labelsOf:r}})();

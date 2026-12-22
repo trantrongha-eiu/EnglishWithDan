@@ -1000,3 +1000,134 @@ body:has(#ls-mode-title) .list-header { background-color: #4d63d8; }
   .dash-home .rmt-card:not(.rmt-invite):not(.push-invite), .dash-home .weakness-card { padding: 16px; }
   .dash-help-guide { margin-left: 0; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   LIST PAGES — Reading / Listening list screens (2026-12-22)
+   Hero: title + one line on top, ONE toolbar row under it (search ·
+   status segmented control · history), the same at every width.
+   Bài lẻ: the dashboard's paper cards, cover tinted by passage like the
+   Full đề covers. The page sheets (reading-extra / listening-extra) load
+   after this file, hence the :root .list-container prefix.
+   ══════════════════════════════════════════════════════════════════════ */
+:root .list-header {
+  flex-direction: column; align-items: stretch; gap: 16px;
+  padding: 22px 196px 20px 26px; min-height: 0;
+}
+:root .list-header > div:first-child { max-width: 720px; }
+:root .list-header h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; line-height: 1.2; margin: 0; }
+:root .list-header .list-subtitle { margin: 6px 0 0; font-size: 14px; max-width: 620px; }
+:root .list-header .list-filter,
+:root .list-header #lele-header-btns { margin-left: 0 !important; flex-wrap: wrap; gap: 10px; align-items: center; }
+:root .list-header #lele-header-btns .lele-status-filter { gap: 10px; }
+
+/* search: a real white field (Full đề's placeholder was white on white) */
+:root .list-header .test-search-input {
+  width: 280px !important; height: 40px; padding: 0 16px;
+  background: #fff; color: var(--pf-ink); border: 2px solid var(--pf-ink); border-radius: 999px;
+  font-size: 14px; box-shadow: 2px 2px 0 var(--pf-ink); backdrop-filter: none;
+}
+:root .list-header .test-search-input::placeholder { color: #8b8273; opacity: 1; }
+:root .list-header .test-search-input:focus { border-color: var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-ink), 0 0 0 4px rgba(255,210,63,.55); }
+[data-theme="dark"] :root .list-header .test-search-input,
+html[data-theme="dark"] .list-header .test-search-input { background: #111; color: #eee; border-color: #000; }
+
+/* Tất cả · Đã làm · Chưa làm — one segmented control */
+.lh-seg {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  border-radius: 999px; background: rgba(0,0,0,.2); border: 2px solid rgba(255,255,255,.32);
+}
+:root .list-header .lh-seg .filter-btn {
+  margin: 0; min-height: 32px; padding: 4px 14px; border: 0; border-radius: 999px;
+  background: transparent; color: #fff; box-shadow: none; font-weight: 800; white-space: nowrap;
+}
+:root .list-header .lh-seg .filter-btn:hover { transform: none; background: rgba(255,255,255,.16); }
+:root .list-header .lh-seg .filter-btn.active { background: #fff; color: var(--pf-ink); box-shadow: none; }
+:root .list-header .lh-seg .filter-btn i { font-size: 11px; margin-right: 2px; }
+:root .list-header .rd-hist-btn,
+:root .list-header .ls-hist-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 16px;
+  border: 2px solid rgba(255,255,255,.55); border-radius: 999px; background: transparent;
+  color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+:root .list-header .rd-hist-btn:hover,
+:root .list-header .ls-hist-btn:hover { background: rgba(255,255,255,.16); border-color: #fff; }
+:root .list-header .lele-done-count { padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.2); font-weight: 800; }
+
+/* ── Bài lẻ: sidebar tabs like the Full đề "Bộ đề" box ─────────────── */
+:root .list-container .plele-tab {
+  min-height: 42px; border: 2px solid var(--dh-line); border-radius: 12px;
+  background: var(--surface); color: var(--text2); font-weight: 700;
+}
+:root .list-container .plele-tab:hover { border-color: var(--pf-ink); color: var(--text); }
+:root .list-container .plele-tab.plele-active,
+:root .list-container .plele-tab[data-category="actual-test"].plele-active {
+  border-color: var(--pf-ink); background: #fff3c4; color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink);
+}
+:root .list-container .plele-tab.plele-active .plele-range { color: #8b6d1f; }
+:root .list-container .plele-badge { border-radius: 7px; }
+[data-theme="dark"] .list-container .plele-tab.plele-active { background: #2a2410; color: #fde68a; }
+
+/* ── Bài lẻ cards ─────────────────────────────────────────────────── */
+:root .list-container .practice-card {
+  background: var(--surface); border: 2px solid var(--dh-line); border-radius: 18px;
+  box-shadow: 0 3px 0 var(--dh-line);
+  transition: transform .2s var(--pf-spring), box-shadow .2s, border-color .2s;
+}
+:root .list-container .practice-card:hover {
+  transform: translateY(-4px); border-color: var(--pf-ink); box-shadow: 4px 4px 0 var(--pf-ink);
+}
+:root .list-container .practice-card-cover { height: 96px; --pc: #3559c7; background-color: var(--pc);
+  background-image: radial-gradient(circle at 100% 0, rgba(255,255,255,.16) 0 34px, transparent 35px),
+                    repeating-linear-gradient(135deg, transparent 0 16px, rgba(255,255,255,.07) 16px 26px);
+}
+:root .list-container .practice-card-cover:has(.practice-card-cat-badge.p2) { --pc: #17936a; }
+:root .list-container .practice-card-cover:has(.practice-card-cat-badge.p3) { --pc: #d9800f; }
+:root .list-container .practice-card-cover:has(.practice-card-cat-badge.at) { --pc: #c8264f; }
+:root .list-container .practice-cover-logo { color: rgba(255,255,255,.92); font-family: 'Lilita One', var(--pf-head); font-style: normal; font-weight: 400; letter-spacing: .02em; font-size: 22px; }
+:root .list-container .practice-cover-logo span { color: var(--pf-sun); }
+:root .list-container .practice-card-cat-badge { border-radius: 999px; padding: 3px 9px; border: 1.5px solid rgba(255,255,255,.85); }
+:root .list-container .practice-card-body { padding: 14px; }
+:root .list-container .practice-card-title { font-size: 14px; font-weight: 800; color: var(--text); }
+:root .list-container .practice-card-qtypes { color: var(--text2); }
+:root .list-container .practice-card-btn {
+  min-height: 38px; border: 2px solid var(--pf-ink); border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--pf-ink); font-weight: 800;
+  transition: transform .18s var(--pf-spring), box-shadow .18s;
+}
+:root .list-container .practice-card:hover .practice-card-btn { transform: translateY(-1px); box-shadow: 3px 3px 0 var(--pf-ink); }
+:root .list-container .practice-done-ribbon { border-radius: 999px; }
+[data-theme="dark"] .list-container .practice-card-title { color: #f3f4f6; }
+
+/* ── Phones ───────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  :root .list-header { padding: 18px 16px 16px; gap: 14px; }
+  :root .list-header > div:first-child { padding-right: 78px; }
+  :root .list-header h2 { font-size: 22px; }
+  :root .list-header .list-subtitle { font-size: 13px; }
+  .lh-mascot { width: 80px; top: 8px; bottom: auto; right: 6px; }
+  :root .list-header .list-filter,
+  :root .list-header #lele-header-btns { gap: 8px; width: 100%; }
+  /* its children join the row: "0/16 đã làm" and Lịch sử share one line */
+  :root .list-header #lele-header-btns .lele-status-filter { display: contents; }
+  :root .list-header #lele-header-btns .lh-seg { flex-basis: 100%; }
+  :root .list-header .test-search-input { width: 100% !important; flex: 1 1 100%; }
+  :root .list-header .lh-seg { flex: 1 1 auto; }
+  :root .list-header .lh-seg .filter-btn { flex: 1; padding: 4px 8px; }
+  /* Full đề covers: same look, ~70px shorter each */
+  :root .test-card.tid-card { min-height: 0; }
+  .tid-card-title { font-size: 38px; margin: 14px 0 12px; }
+  /* Bài lẻ: tabs scroll sideways instead of 3 rows */
+  :root .list-container .plele-cat-tabs {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0 -2px; padding: 2px 2px 6px;
+    scrollbar-width: none;
+  }
+  :root .list-container .plele-cat-tabs::-webkit-scrollbar { display: none; }
+  :root .list-container .plele-tab { flex: none; width: auto; white-space: nowrap; }
+  :root .list-container .practice-card-cover { height: 72px; }
+}
+/* Stacked Bài lẻ (sidebar on top): the cards take the full row — with
+   align-items:flex-start the column shrank to its content (Listening's
+   grid was one 314px column on a 768px tablet) */
+@media (max-width: 900px) {
+  :root .list-container .plele-content { align-self: stretch; width: 100%; }
+}

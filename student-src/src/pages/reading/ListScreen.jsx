@@ -508,17 +508,21 @@ export default function ListScreen() {
               : isTips ? <span className="rd-tag-blue">Reading Tips</span>
                 : <span className="tag-red">Reading Full đề</span>}
           </h2>
-          <p className="list-subtitle" id="list-mode-subtitle" style={isLele || isTips ? { display: 'none' } : undefined}>
-            Làm bài Reading IELTS đầy đủ 3 passages, có đếm giờ 60 phút và tính band score như khi thi thật.
+          <p className="list-subtitle" id="list-mode-subtitle">
+            {isLele ? 'Luyện từng passage theo dạng câu hỏi — chấm điểm và giải thích ngay sau khi nộp.'
+              : isTips ? 'Mẹo làm từng dạng câu hỏi Reading, kèm bài tập ngắn để luyện ngay.'
+                : 'Làm bài Reading IELTS đầy đủ 3 passages, có đếm giờ 60 phút và tính band score như khi thi thật.'}
           </p>
         </div>
         <div id="lele-header-btns" style={{ display: isLele ? 'flex' : 'none', alignItems: 'center', gap: 8, marginLeft: 'auto', flexWrap: 'wrap' }}>
           <input type="search" id="practice-search-input" className="test-search-input" placeholder="🔍 Tìm tên bài..." style={{ width: 180 }} autoComplete="off"
             value={leleState.search} onChange={(e) => setLeleField({ search: e.target.value, page: 1 })} />
           <span id="practice-filter-bar" className="lele-status-filter">
-            <button className={`filter-btn lele-status-btn${leleState.status === 'all' ? ' active' : ''}`} onClick={() => setLeleField({ status: 'all', page: 1 })}>Tất cả</button>
-            <button className={`filter-btn lele-status-btn${leleState.status === 'done' ? ' active' : ''}`} onClick={() => setLeleField({ status: 'done', page: 1 })}><i className="fas fa-check" /> Đã làm</button>
-            <button className={`filter-btn lele-status-btn${leleState.status === 'new' ? ' active' : ''}`} onClick={() => setLeleField({ status: 'new', page: 1 })}>Chưa làm</button>
+            <span className="lh-seg" role="group" aria-label="Lọc theo trạng thái">
+              <button className={`filter-btn lele-status-btn${leleState.status === 'all' ? ' active' : ''}`} onClick={() => setLeleField({ status: 'all', page: 1 })}>Tất cả</button>
+              <button className={`filter-btn lele-status-btn${leleState.status === 'done' ? ' active' : ''}`} onClick={() => setLeleField({ status: 'done', page: 1 })}><i className="fas fa-check" /> Đã làm</button>
+              <button className={`filter-btn lele-status-btn${leleState.status === 'new' ? ' active' : ''}`} onClick={() => setLeleField({ status: 'new', page: 1 })}>Chưa làm</button>
+            </span>
             <span id="practice-done-count" className="lele-done-count">{doneCount}</span>
           </span>
           <button onClick={E.showHistoryModal} className="rd-hist-btn">
@@ -532,9 +536,11 @@ export default function ListScreen() {
               // A search looks through every book, not just the one picked on the left.
               if (e.target.value.trim()) setSeries('');
             }} />
-          <button className={`filter-btn${filter === 'all' ? ' active' : ''}`} onClick={() => { setFilter('all'); setPage(1); }}>Tất cả</button>
-          <button className={`filter-btn${filter === 'done' ? ' active' : ''}`} onClick={() => { setFilter('done'); setPage(1); }}>Đã làm</button>
-          <button className={`filter-btn${filter === 'new' ? ' active' : ''}`} onClick={() => { setFilter('new'); setPage(1); }}>Chưa làm</button>
+          <span className="lh-seg" role="group" aria-label="Lọc theo trạng thái">
+            <button className={`filter-btn${filter === 'all' ? ' active' : ''}`} onClick={() => { setFilter('all'); setPage(1); }}>Tất cả</button>
+            <button className={`filter-btn${filter === 'done' ? ' active' : ''}`} onClick={() => { setFilter('done'); setPage(1); }}><i className="fas fa-check" /> Đã làm</button>
+            <button className={`filter-btn${filter === 'new' ? ' active' : ''}`} onClick={() => { setFilter('new'); setPage(1); }}>Chưa làm</button>
+          </span>
           <button className="rd-hist-btn" onClick={E.showHistoryModal}>
             <i className="fas fa-history" /> Lịch sử
           </button>
