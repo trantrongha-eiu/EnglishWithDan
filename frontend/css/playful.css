@@ -1200,3 +1200,92 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
   :root .pv-sidebar { border-right: none; border-bottom: 2.5px solid var(--pf-ink); }
   :root :is(.sp-page-header, .wsampl-topbar) .btn-secondary { padding: 7px 12px; font-size: 13px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   LỚP HỌC (/app/classroom, Classroom.jsx + classroom.css): the dashboard's
+   paper tier for every card, an ink segmented tab bar, shortcut tiles
+   ══════════════════════════════════════════════════════════════════════ */
+.cr-layout #crPanel { gap: var(--dh-gap, 20px); }
+.cr-layout .cr-card,
+.cr-layout .cr-contact {
+  background: var(--surface); border: 2px solid var(--dh-line); border-radius: 20px;
+  box-shadow: 0 3px 0 var(--dh-line);
+}
+.cr-layout #class-info-card::before { height: 5px; }
+.cr-layout .ci-head h3,
+.cr-layout .cr-contact h2 { font-family: var(--pf-head); font-weight: 900; font-size: 17px; }
+
+/* tabs: one ink pill bar, the open tab filled yellow */
+.cr-layout .cr-tabs {
+  gap: 4px; padding: 4px; margin-bottom: var(--dh-gap, 20px);
+  background: var(--surface); border: 2px solid var(--pf-ink); border-radius: 999px;
+  box-shadow: 2px 3px 0 var(--pf-ink);
+}
+.cr-layout .cr-tab { border-radius: 999px; font-weight: 800; color: var(--text2); }
+.cr-layout .cr-tab:hover { background: var(--pf-paper2, #fff4dc); color: var(--text); }
+.cr-layout .cr-tab.is-on { background: var(--pf-sun); color: var(--pf-ink); }
+.cr-layout .cr-tab em { background: var(--brand, #e53935); font-weight: 800; }
+[data-theme="dark"] .cr-layout .cr-tab.is-on { color: var(--pf-ink); }
+
+/* class switcher (2+ classes) */
+.cr-layout .cr-class { border: 2px solid var(--dh-line); font-weight: 800; }
+.cr-layout .cr-class.is-on { background: var(--pf-sun); border-color: var(--pf-ink); color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); }
+
+/* the status reason above the card: a callout, not a thin strip */
+.cr-layout .ci-reason {
+  padding: 12px 16px; border-radius: 16px; font-size: 13.5px; font-weight: 700;
+  border-width: 2px; box-shadow: 0 3px 0 rgba(245,158,11,.35);
+}
+.cr-layout .ci-reason--failed { box-shadow: 0 3px 0 rgba(220,38,38,.3); }
+
+/* shortcuts: paper tiles with an icon tile, lift on hover */
+.cr-layout .cr-shortcuts { gap: 14px; }
+.cr-layout .cr-shortcut {
+  padding: 14px 16px; border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line);
+  transition: transform .18s var(--pf-spring), box-shadow .18s, border-color .15s;
+}
+.cr-layout .cr-shortcut:hover { border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-ink); transform: translateY(-2px); }
+.cr-layout .cr-shortcut-icon {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 13px;
+  background: var(--pf-paper2, #fff4dc); border: 2px solid var(--dh-line); font-size: 20px;
+}
+.cr-layout .cr-shortcut b { font-family: var(--pf-head); font-weight: 900; font-size: 15px; }
+.cr-layout .cr-shortcut:hover > i { color: var(--text); transform: translateX(3px); }
+.cr-layout .cr-shortcut > i { transition: transform .18s; }
+
+/* contact rows */
+.cr-layout .cr-contact-item { border: 2px solid var(--dh-line); border-radius: 14px; background: var(--surface); }
+.cr-layout .cr-contact-item:hover { border-color: var(--pf-ink); }
+.cr-layout .cr-contact-item i {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+  background: rgba(107,69,196,.1); font-size: 15px;
+}
+
+/* schedule */
+.cr-layout .cr-stats { gap: 12px; }
+.cr-layout .cr-stats div { border: 2px solid var(--dh-line); border-radius: 16px; box-shadow: 0 3px 0 var(--dh-line); padding: 12px 6px; }
+.cr-layout .cr-stats b { font-family: var(--pf-head); font-weight: 900; font-size: 24px; }
+.cr-layout .cr-week-title { font-family: var(--pf-head); font-weight: 900; }
+.cr-layout .cr-sess { border: 2px solid var(--dh-line); border-radius: 14px; padding: 10px 14px; }
+.cr-layout .cr-sess--now { border-color: var(--pf-ink); background: #fff4c2; box-shadow: 3px 3px 0 var(--pf-ink); }
+[data-theme="dark"] .cr-layout .cr-sess--now { background: #2a2310; }
+.cr-layout .cr-sess-date b { font-family: var(--pf-head); font-weight: 900; color: var(--text); }
+.cr-layout .cr-pill--now { background: var(--pf-ink); color: #fff; }
+.cr-layout .cr-past { border-top: 2px dashed var(--dh-line); }
+.cr-layout .cr-note { border: 2px dashed var(--dh-line); border-radius: 16px; }
+
+@media (max-width: 640px) {
+  .cr-layout .cr-tabs { border-radius: 18px; }
+  .cr-layout .cr-tab { border-radius: 14px; }
+  .cr-layout .cr-stats { gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cr-layout .cr-stats div { padding: 9px 2px; border-radius: 14px; }
+  .cr-layout .cr-stats b { font-size: 19px; }
+  .cr-layout .cr-stats span { font-size: 11px; }
+  .cr-layout .cr-sess { padding: 8px 10px; }
+  /* 5 shortcuts: a 2-column grid of small tiles, not 5 full-width rows */
+  .cr-layout .cr-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cr-layout .cr-shortcut { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+  .cr-layout .cr-shortcut > span:nth-child(2) { width: 100%; }
+  .cr-layout .cr-shortcut > i { display: none; }
+  .cr-layout .cr-shortcut:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+}
