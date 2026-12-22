@@ -1289,3 +1289,329 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
   .cr-layout .cr-shortcut > i { display: none; }
   .cr-layout .cr-shortcut:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; align-items: center; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   VOCAB — 2026-12-22 redesign. Sổ từ vựng (dashboard/BookView.jsx),
+   Paraphrase / Vocab Topics lists (dashboard/Browse.jsx) and 📅 Học từ
+   vựng mỗi ngày (VocabDaily.jsx): the dashboard's paper / callout / ink
+   tiers. Phones: tools in one swipe row, word rows as two-line cards.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Sổ từ vựng ──────────────────────────────────────────────────────── */
+#book-content {
+  width: 100%; max-width: 1280px; margin: 0 auto;
+  padding: 24px 28px 40px; gap: 14px;
+}
+#book-content > .book-topbar,
+#book-content > .mascot-banner,
+#book-content > .book-add-tip,
+#book-content > .level-today,
+#book-content > .vgoal-wrap { margin: 0; }
+
+#book-content .book-topbar {
+  padding: 16px 20px 14px; gap: 10px 16px;
+  background: var(--surface); border: 2px solid var(--dh-line); border-radius: 20px;
+  box-shadow: 0 3px 0 var(--dh-line);
+}
+#book-content .book-top-emoji {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  border-radius: 14px; background: var(--pf-paper2); border: 2px solid var(--dh-line);
+}
+#book-content .book-editable-name { font-family: var(--pf-head); font-weight: 900; font-size: 21px; }
+#book-content .book-stats { gap: 8px; align-items: center; }
+#book-content .stat-dot {
+  cursor: pointer; padding: 5px 12px; border-radius: 999px; font-weight: 800;
+  border: 2px solid var(--dh-line); background: var(--surface); transition: border-color .15s, background .15s;
+}
+#book-content .stat-dot:hover { border-color: var(--pf-ink); }
+#book-content .stat-dot.active { background: var(--pf-sun); border-color: var(--pf-ink); color: var(--pf-ink); }
+#book-content .book-progress-bar {
+  flex: 1 0 100%; height: 8px; margin: 2px 0 0; border-radius: 999px; background: var(--pf-paper2);
+}
+#book-content .book-progress-fill { border-radius: 999px; }
+
+/* Lulu's streak line + "Mách nhỏ": callouts, not full-bleed strips */
+#book-content .mascot-banner {
+  padding: 10px 16px; border: 2px solid #f6d3b8; border-radius: 18px; box-shadow: 0 3px 0 #f6d3b8;
+}
+#book-content .book-add-tip {
+  padding: 12px 40px 12px 14px; border-width: 2px; border-radius: 18px; box-shadow: 0 3px 0 #bfdbfe;
+}
+#book-content .level-today { border-width: 2px; border-radius: 20px; }
+:root[data-theme="dark"] #book-content .mascot-banner { border-color: #3d2a1a; box-shadow: 0 3px 0 #3d2a1a; }
+:root[data-theme="dark"] #book-content .book-add-tip { box-shadow: 0 3px 0 #1e3a5f; }
+
+/* tools: pills; the main practice button is the ink one */
+#book-content .book-action-bar { padding: 0; background: none; border: 0; gap: 10px 12px; }
+#book-content .book-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+#book-content .book-tools .btn {
+  border-radius: 999px; font-weight: 800; padding: 7px 14px;
+  border: 2px solid var(--dh-line); background: var(--surface); color: var(--text2); box-shadow: 0 2px 0 var(--dh-line);
+  transition: transform .15s var(--pf-spring), box-shadow .15s, border-color .15s;
+}
+#book-content .book-tools .btn:hover { border-color: var(--pf-ink); color: var(--text); box-shadow: 2px 3px 0 var(--pf-ink); transform: translateY(-1px); }
+#book-content .book-tools .btn-primary,
+#book-content .book-tools .btn-primary:hover { background: var(--brand); color: #fff; border-color: var(--pf-ink); box-shadow: 2px 3px 0 var(--pf-ink); }
+#book-content .book-tools .btn { font-size: 12.5px; }
+#book-content .book-tools .btn-hard-words { opacity: 1; border: 2px solid var(--dh-line) !important; }
+#book-content .book-tools .btn-hard-words.has-hard-words { border: 2px solid var(--pf-ink) !important; color: #fff !important; }
+/* learning tools first; managing tools (add / import / copy / move) after */
+#book-content .book-tools .bt-learn { order: 1; }
+#book-content .book-tools .bt-manage { order: 3; }
+@media (min-width: 769px) {
+  /* row 1: learn · row 2: manage, quieter, with the search on its right */
+  #book-content .book-action-bar { gap: 10px 8px; }
+  #book-content .book-tools { display: contents; }
+  #book-content .book-action-bar::before { content: ''; flex-basis: 100%; height: 0; order: 2; }
+  #book-content .book-search-wrap { order: 4; margin-left: auto; }
+  #book-content .bulk-bar.show { order: 5; }
+  #book-content .book-tools .bt-manage {
+    padding: 6px 11px; background: transparent; border-color: transparent; box-shadow: none; color: var(--text2);
+  }
+  #book-content .book-tools .bt-manage:hover { background: var(--surface); border-color: var(--dh-line); box-shadow: none; transform: none; }
+}
+#book-content .book-search-input {
+  width: 210px; padding: 8px 14px 8px 32px; border: 2px solid var(--dh-line); border-radius: 999px; background: var(--surface);
+}
+#book-content .book-search-input:focus { width: 240px; border-color: var(--pf-ink); }
+#book-content .bulk-bar.show {
+  flex: 1 0 100%; order: 3; padding: 8px 12px; border-radius: 16px;
+  background: #fff4c2; border: 2px solid var(--pf-ink); box-shadow: 2px 3px 0 var(--pf-ink);
+}
+:root[data-theme="dark"] #book-content .bulk-bar.show { background: #2a2310; }
+
+/* the word list: one paper card */
+#book-content .words-table-wrap {
+  flex: none; overflow: visible; padding: 2px 10px 6px;
+  background: var(--surface); border: 2px solid var(--dh-line); border-radius: 20px; box-shadow: 0 3px 0 var(--dh-line);
+}
+#book-content .words-table { margin-top: 0; }
+#book-content .words-table thead th { position: static; background: none; border-bottom: 2px solid var(--dh-line); }
+#book-content .words-table tbody td { border-bottom: 1px solid var(--dh-line); }
+#book-content .words-table tbody tr:last-child td { border-bottom: 0; }
+#book-content .words-table tbody tr:hover td { background: var(--pf-paper2); }
+#book-content .words-table tbody tr.selected td { background: #fff4c2; }
+#book-content .word-chip-main { font-family: var(--pf-head); font-weight: 900; font-size: 15px; }
+:root[data-theme="dark"] #book-content .words-table tbody tr.selected td { background: #2a2310; }
+
+@media (max-width: 768px) {
+  #book-content { padding-top: 14px; padding-left: 12px; padding-right: 12px; gap: 12px; }
+  #book-content .book-topbar { padding: 12px 14px; gap: 8px; border-radius: 18px; }
+  #book-content .book-editable-name { font-size: 18px; }
+  #book-content .book-top-emoji { width: 36px; height: 36px; border-radius: 12px; font-size: 18px; }
+  #book-content .stat-dot { padding: 3px 9px; }
+  #book-content .mascot-banner { padding: 6px 12px; border-radius: 16px; gap: 10px; }
+  #book-content .mascot-panda .dan-svg { width: 40px; }
+  #book-content .mascot-msg { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  #book-content .book-stats { gap: 6px; }
+  #book-content .book-stats > span:nth-last-child(2) { display: none; }
+  #book-content .book-add-tip { padding: 10px 36px 10px 12px; font-size: 12px; border-radius: 16px; }
+  /* all tools in one sideways row, not four rows of buttons */
+  #book-content .book-tools {
+    flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -12px; padding: 2px 12px 6px; -webkit-overflow-scrolling: touch;
+  }
+  #book-content .book-tools::-webkit-scrollbar { display: none; }
+  #book-content .book-tools .btn { flex: none; white-space: nowrap; }
+  #book-content .book-search-input, #book-content .book-search-input:focus { width: 100%; }
+  #book-content .bulk-bar.show { order: -1; }
+
+  /* word rows: two-line cards — word + actions, then meaning + status */
+  #book-content .words-table-wrap { padding: 0 4px; border-radius: 18px; }
+  #book-content .words-table { min-width: 0; }
+  #book-content .words-table thead tr { display: flex; }
+  #book-content .words-table thead th { display: none; }
+  #book-content .words-table thead th:first-child {
+    display: flex; align-items: center; gap: 10px; width: auto; padding: 10px 8px; flex: 1;
+  }
+  #book-content .words-table thead th:first-child::after { content: 'Chọn tất cả'; letter-spacing: .4px; }
+  #book-content .words-table.is-level thead { display: none; }
+  #book-content .words-table tbody tr.word-row-anim {
+    display: grid; grid-template-columns: 22px minmax(0, 1fr) auto;
+    grid-template-areas: "cb word act" "cb mean st";
+    align-items: center; gap: 4px 10px; padding: 10px 8px; border-bottom: 1px solid var(--dh-line);
+  }
+  #book-content .words-table tbody tr.word-row-anim:last-child { border-bottom: 0; }
+  #book-content .words-table tbody tr.word-row-anim td { display: block; padding: 0; border: 0; background: none; }
+  #book-content .words-table tbody tr.word-row-anim.selected { background: #fff4c2; }
+  :root[data-theme="dark"] #book-content .words-table tbody tr.word-row-anim.selected { background: #2a2310; }
+  #book-content .words-table tbody tr.word-row-anim > td:nth-child(1) { grid-area: cb; align-self: start; padding-top: 3px; width: auto; }
+  #book-content .words-table tbody tr.word-row-anim > td:nth-child(2) { grid-area: st; justify-self: end; }
+  #book-content .words-table tbody tr.word-row-anim > td:nth-child(3) { grid-area: word; }
+  #book-content .words-table tbody tr.word-row-anim > td:nth-child(4) { grid-area: mean; font-size: 13.5px; }
+  #book-content .words-table tbody tr.word-row-anim > td:nth-child(5),
+  #book-content .words-table tbody tr.word-row-anim > td:nth-child(6) { display: none; }
+  #book-content .words-table tbody tr.word-row-anim > td:nth-child(7) { grid-area: act; }
+  /* IELTS level books: status | word | meaning | example */
+  #book-content .words-table.is-level tbody tr.word-row-anim {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "word st" "mean st";
+  }
+  #book-content .words-table.is-level tbody tr.word-row-anim > td:nth-child(1) { grid-area: st; align-self: center; padding: 0; }
+  #book-content .words-table.is-level tbody tr.word-row-anim > td:nth-child(2) { grid-area: word; justify-self: stretch; }
+  #book-content .words-table.is-level tbody tr.word-row-anim > td:nth-child(3) { grid-area: mean; font-size: 13.5px; }
+  #book-content .words-table.is-level tbody tr.word-row-anim > td:nth-child(4) { display: none; }
+  #book-content .word-actions { gap: 4px; }
+  #book-content .word-actions .btn { padding: 4px 8px; }
+  #book-content .status-select { font-size: 11px; padding: 3px 8px; }
+}
+
+/* ── Paraphrase / Vocab Topics lists ─────────────────────────────────── */
+.practice-browse .pb-inner { max-width: 1180px; }
+.practice-browse .pb-head { align-items: center; margin-bottom: 20px; }
+.practice-browse .pb-head > .btn {
+  border: 2px solid var(--pf-ink); border-radius: 999px; font-weight: 800; background: var(--surface);
+  box-shadow: 2px 2px 0 var(--pf-ink);
+}
+.practice-browse .pb-head h2 { font-family: var(--pf-head); font-weight: 900; font-size: 26px; }
+.practice-browse .pb-suggest-head,
+.practice-browse .pb-group-label { font-family: var(--pf-head); font-weight: 900; font-size: 13px; color: var(--text2); }
+.practice-browse .pb-suggest-chip {
+  border: 2px solid var(--dh-line); border-radius: 16px; box-shadow: 0 3px 0 var(--dh-line);
+  transition: transform .18s var(--pf-spring), box-shadow .18s, border-color .15s;
+}
+.practice-browse .pb-suggest-chip:hover { border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-ink); transform: translateY(-2px); }
+.practice-browse .pb-suggest-icon { border-radius: 12px; }
+.practice-browse .pb-suggest-title { font-family: var(--pf-head); font-weight: 900; font-size: 14.5px; }
+
+/* "Cách học hiệu quả": a yellow callout with white step cards */
+.practice-browse .pb-guide {
+  background: #fff6df; border: 2px solid #f1cd78; border-radius: 20px; box-shadow: 0 3px 0 #f1cd78;
+}
+.practice-browse .pb-guide summary { font-family: var(--pf-head); font-weight: 900; }
+.practice-browse .pb-guide-toggle { white-space: nowrap; flex: none; }
+.practice-browse .pb-guide-steps li { background: var(--surface); border: 2px solid #f6e2b0; border-radius: 14px; }
+.practice-browse .pb-guide-tip { border-radius: 12px; }
+:root[data-theme="dark"] .practice-browse .pb-guide { background: #221c0e; border-color: #4a3a14; box-shadow: 0 3px 0 #4a3a14; }
+:root[data-theme="dark"] .practice-browse .pb-guide-steps li { border-color: #3a2f12; }
+
+.practice-browse .pb-search { border: 2px solid var(--dh-line); border-radius: 999px; background: var(--surface); }
+.practice-browse .pb-toolbar > .btn { border: 2px solid var(--dh-line); border-radius: 999px; font-weight: 800; background: var(--surface); }
+.practice-browse .pb-toolbar > .btn:hover { border-color: var(--pf-ink); }
+.practice-browse .pb-search:focus-within { border-color: var(--pf-ink); box-shadow: none; }
+
+/* cards: paper tier, lift to ink on hover */
+.practice-browse .pb-grid { gap: 16px; }
+.practice-browse .pb-card {
+  border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line);
+  transition: transform .18s var(--pf-spring), box-shadow .18s, border-color .15s;
+}
+.practice-browse .pb-card:hover { border-color: var(--pf-ink); box-shadow: 3px 5px 0 var(--pf-ink); transform: translateY(-3px); }
+.practice-browse .pb-card.is-current { border-color: var(--pf-ink); background: #fff4c2; box-shadow: 3px 4px 0 var(--pf-ink); }
+:root[data-theme="dark"] .practice-browse .pb-card.is-current { background: #2a2310; }
+.practice-browse .pb-card-title { font-family: var(--pf-head); font-weight: 900; font-size: 16px; }
+/* Topic covers: warm paper with the Daniel mark in ink, a different
+   tint per card (a lesson's own thumbnail still covers it) */
+.practice-browse .pb-card-cover {
+  --c1: #ffe7a8; --c2: #ffd1b8;
+  height: 92px; margin: 0 -18px 6px; border-bottom: 2px solid var(--dh-line);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(29,26,22,.10) 1px, transparent 0) 0 0 / 14px 14px,
+    linear-gradient(135deg, var(--c1), var(--c2));
+}
+.practice-browse .pb-grid > .pb-card--cover:nth-child(6n+2) .pb-card-cover { --c1: #d6ecff; --c2: #e4dcff; }
+.practice-browse .pb-grid > .pb-card--cover:nth-child(6n+3) .pb-card-cover { --c1: #d4f5e0; --c2: #fff2b8; }
+.practice-browse .pb-grid > .pb-card--cover:nth-child(6n+4) .pb-card-cover { --c1: #ffdbe6; --c2: #ffe9c7; }
+.practice-browse .pb-grid > .pb-card--cover:nth-child(6n+5) .pb-card-cover { --c1: #e4dcff; --c2: #d4f5e0; }
+.practice-browse .pb-grid > .pb-card--cover:nth-child(6n+6) .pb-card-cover { --c1: #fff2b8; --c2: #d6ecff; }
+.practice-browse .pb-card-cover-logo { font-family: var(--pf-head); font-size: 22px; color: var(--pf-ink); letter-spacing: 0; }
+.practice-browse .pb-card-cover-logo span { color: var(--brand); }
+:root[data-theme="dark"] .practice-browse .pb-card-cover { filter: brightness(.55) saturate(.8); }
+:root[data-theme="dark"] .practice-browse .pb-card-cover-logo { color: #1d1a16; }
+
+@media (max-width: 768px) {
+  .practice-browse .pb-head { align-items: flex-start; margin-bottom: 14px; }
+  .practice-browse .pb-head h2 { font-size: 22px; }
+  .practice-browse .pb-grid { gap: 10px; }
+  /* topic cards: a row with a small cover tile, not a 230px block each */
+  .practice-browse .pb-card--cover {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto 1fr;
+    column-gap: 14px; row-gap: 2px; align-items: center; padding: 10px 14px 10px 10px;
+  }
+  .practice-browse .pb-card--cover .pb-card-cover {
+    grid-row: 1 / 3; height: 64px; margin: 0; border: 2px solid var(--dh-line); border-radius: 14px;
+  }
+  .practice-browse .pb-card--cover .pb-card-cover-logo { font-size: 13px; }
+  .practice-browse .pb-card--cover .pb-card-top { align-self: end; }
+  .practice-browse .pb-card--cover .pb-card-title { align-self: start; font-size: 15px; }
+  .practice-browse .pb-card--cover .pb-card-go { display: none; }
+  .practice-browse .pb-card { padding: 12px 14px; gap: 6px; }
+}
+
+/* ── 📅 Học từ vựng mỗi ngày ─────────────────────────────────────────── */
+.vd-page { max-width: 980px; padding: 28px 20px 56px; gap: var(--dh-gap, 20px); }
+.vd-page .vd-card {
+  padding: 20px 22px; border: 2px solid var(--dh-line); border-radius: 20px; box-shadow: 0 3px 0 var(--dh-line);
+}
+.vd-page .vd-h2 { font-family: var(--pf-head); font-weight: 900; font-size: 18px; }
+.vd-page .vd-muted { font-size: 13px; }
+
+/* the session card is the ink feature card, tinted by the book's level */
+.vd-page .vd-hero { border-color: var(--pf-ink); border-radius: 22px; box-shadow: 5px 6px 0 var(--pf-ink); }
+.vd-page .vd-hero.lvl-ielts4 { background: linear-gradient(135deg, rgba(74,222,128,.18), transparent 65%), var(--surface); }
+.vd-page .vd-hero.lvl-ielts6 { background: linear-gradient(135deg, rgba(56,189,248,.18), transparent 65%), var(--surface); }
+.vd-page .vd-hero.lvl-ielts7 { background: linear-gradient(135deg, rgba(251,191,36,.22), transparent 65%), var(--surface); }
+.vd-page .vd-hero-sub a { color: var(--brand); font-weight: 800; text-decoration: none; border-bottom: 2px solid currentColor; }
+.vd-page .vd-hero-title h1 { font-family: var(--pf-head); font-weight: 900; font-size: 26px; letter-spacing: -.01em; }
+.vd-page .vd-dot { border: 2px solid var(--dh-line); padding: 5px 14px 5px 5px; }
+.vd-page .vd-dot small { font-weight: 800; }
+.vd-page .vd-dot.is-done { border-color: #86d9a5; background: rgba(34,197,94,.08); }
+.vd-page .vd-today-count b { font-family: var(--pf-head); font-weight: 900; font-size: 22px; }
+.vd-page .vd-headline { font-family: var(--pf-head); font-weight: 900; font-size: 17px; }
+.vd-page .vd-lock { border-radius: 14px; border: 2px solid rgba(239,68,68,.25); padding: 10px 14px; }
+.vd-page .vd-lock.is-soft { border-color: rgba(34,197,94,.3); }
+.vd-page .vd-go,
+.vd-page .vd-focus > .btn-primary {
+  border-radius: 14px; font-weight: 800; border: 2px solid var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-ink);
+  transition: transform .15s var(--pf-spring), box-shadow .15s;
+}
+.vd-page .vd-go:hover:not(:disabled),
+.vd-page .vd-focus > .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 4px 6px 0 var(--pf-ink); }
+.vd-page .vd-go.btn-ghost { background: var(--surface); }
+.vd-page .vd-skip { border-radius: 14px; border: 2px solid #f1cd78; font-weight: 800; }
+
+/* giờ vàng: the yellow callout */
+.vd-page .vd-golden {
+  border-color: #f1cd78; box-shadow: 0 3px 0 #f1cd78;
+  background: linear-gradient(135deg, #fff6df, var(--surface) 70%);
+}
+:root[data-theme="dark"] .vd-page .vd-golden { border-color: #4a3a14; box-shadow: 0 3px 0 #4a3a14; background: linear-gradient(135deg, #221c0e, var(--surface) 70%); }
+.vd-page .vd-golden-big b { font-family: var(--pf-head); font-size: 30px; }
+.vd-page .vd-stat { border: 2px solid var(--dh-line); border-radius: 16px; padding: 12px 14px; }
+.vd-page .vd-stat b { font-family: var(--pf-head); font-size: 22px; }
+.vd-page .vd-chip { border-width: 2px; font-weight: 700; }
+
+/* 5 levels */
+.vd-page .vd-levels { align-items: start; }
+.vd-page .vd-level-bar { border: 2px solid var(--dh-line); border-radius: 14px; background: var(--pf-paper2); }
+.vd-page .vd-level-bar span { border-radius: 10px 10px 0 0; }
+.vd-page .vd-level b { font-family: var(--pf-head); font-size: 20px; }
+
+/* other books + history */
+.vd-page .vd-book {
+  border: 2px solid var(--dh-line); border-radius: 16px; padding: 12px 14px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.vd-page .vd-book:hover { border-color: var(--pf-ink); box-shadow: 2px 3px 0 var(--pf-ink); }
+.vd-page .vd-book-body > b, .vd-page .vd-book-body > strong { font-family: var(--pf-head); font-weight: 900; }
+.vd-page .vd-book .btn { border-radius: 999px; border: 2px solid var(--dh-line); font-weight: 800; }
+.vd-page .vd-table th { border-bottom: 2px solid var(--dh-line); }
+.vd-page .vd-table td { border-bottom-color: var(--dh-line); }
+
+@media (max-width: 640px) {
+  .vd-page { padding: 16px 12px 40px; }
+  .vd-page .vd-card { padding: 16px; border-radius: 18px; }
+  .vd-page .vd-hero { box-shadow: 4px 4px 0 var(--pf-ink); }
+  .vd-page .vd-hero-top { align-items: flex-start; gap: 12px; }
+  .vd-page .vd-hero-title h1 { font-size: 20px; }
+  .vd-page .vd-hero-sub { font-size: 13px; }
+  /* the two session pills side by side, the count above them */
+  .vd-page .vd-today { gap: 8px; }
+  .vd-page .vd-today-count { flex: 1 0 100%; order: -1; margin-left: 0; }
+  .vd-page .vd-dot { flex: 1 1 0; min-width: 0; gap: 6px; padding: 4px 8px 4px 4px; }
+  .vd-page .vd-dot span { width: 24px; height: 24px; flex: none; }
+  .vd-page .vd-dot small { font-size: 11.5px; line-height: 1.25; }
+  .vd-page .vd-go, .vd-page .vd-skip { width: 100%; justify-content: center; }
+  .vd-page .vd-golden-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .vd-page .vd-golden-big b { font-size: 24px; }
+  .vd-page .vd-stat { padding: 10px 12px; }
+}

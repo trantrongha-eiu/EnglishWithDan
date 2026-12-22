@@ -516,8 +516,8 @@ function BookView({ bookId }) {
                 {isFiltered ? ` / ${words.length} từ` : ` / ${VOCAB_BOOK_MAX_WORDS} từ`}</>}
           </span>
         </div>
+        <div className="book-progress-bar"><div className={`book-progress-fill${completePulse ? ' complete' : ''}`} style={{ width: `${pct}%` }} /></div>
       </div>
-      <div className="book-progress-bar"><div className={`book-progress-fill${completePulse ? ' complete' : ''}`} style={{ width: `${pct}%` }} /></div>
       <StreakBanner stats={stats} />
 
       {/* homework "học N từ trong sổ" this book counts for */}
@@ -542,54 +542,56 @@ function BookView({ bookId }) {
       ) : <AddTip />}
 
       <div className="book-action-bar">
+        <div className="book-tools">
         {/* IELTS 0–4.0 / 4–6+ / 6–7+: one way to study — the daily session,
             which mixes every question type (Mixed). No Flashcard / Preview /
             single-type modes / "từ hay sai" practice for these books. */}
         {level ? (
-          <button className="btn btn-primary btn-sm" onClick={() => navigate(`/vocab-daily?book=${book.levelBook}`)}
+          <button className="btn btn-primary btn-sm bt-learn" onClick={() => navigate(`/vocab-daily?book=${book.levelBook}`)}
             title="Sổ IELTS học theo phiên mỗi ngày — trộn Quiz / Nghe / Gõ từ (Mixed)">
             <i className="fas fa-random" /> Học (Mixed)
           </button>
         ) : (
-          <button className="btn btn-primary btn-sm" onClick={() => practice('mixed')}
+          <button className="btn btn-primary btn-sm bt-learn" onClick={() => practice('mixed')}
             title="Trộn ngẫu nhiên Quiz / Điền từ / Nghe / Dịch — có thể đổi sang từng dạng riêng ở thanh tab">
             <i className="fas fa-random" /> Luyện tập (Mixed)
           </button>
         )}
         {!level && (
-          <button className="btn btn-ghost btn-sm" onClick={() => practice('flashcard')}>
+          <button className="btn btn-ghost btn-sm bt-learn" onClick={() => practice('flashcard')}>
             <i className="fas fa-sync-alt" /> Flashcard
           </button>
         )}
         {!level && (
-          <button className="btn btn-ghost btn-sm" onClick={() => practice('study')}>
+          <button className="btn btn-ghost btn-sm bt-learn" onClick={() => practice('study')}>
             <i className="fas fa-eye" /> Preview
           </button>
         )}
         {!level && (
           <>
-            <button className="btn btn-ghost btn-sm" onClick={addWord}>
+            <button className="btn btn-ghost btn-sm bt-manage" onClick={addWord}>
               <i className="fas fa-plus" /> Add word
             </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => setBulkOpen(true)} title="Nhập nhiều từ một lúc từ danh sách">
+            <button className="btn btn-ghost btn-sm bt-manage" onClick={() => setBulkOpen(true)} title="Nhập nhiều từ một lúc từ danh sách">
               <i className="fas fa-file-import" /> Nhập hàng loạt
             </button>
           </>
         )}
-        <button className="btn btn-ghost btn-sm" onClick={copyList}
+        <button className="btn btn-ghost btn-sm bt-manage" onClick={copyList}
           title="Copy danh sách dạng “word: nghĩa”. Đang tick chọn từ thì chỉ copy các từ đã chọn; đang lọc/tìm thì copy các từ đang hiện.">
           <i className="fas fa-copy" /> Copy danh sách
         </button>
         {!level && (
-          <button className={`btn btn-sm btn-hard-words${hardCount ? ' has-hard-words' : ''}`} onClick={() => practice('mixed', 'hard')}>
+          <button className={`btn btn-sm bt-learn btn-hard-words${hardCount ? ' has-hard-words' : ''}`} onClick={() => practice('mixed', 'hard')}>
             <i className="fas fa-fire" /> Ôn lại từ hay sai{hardCount ? ` (${hardCount})` : ''}
           </button>
         )}
         {!level && words.length > 0 && (books?.length || 0) > 1 && (
-          <button className="btn btn-ghost btn-sm" onClick={() => openBookMenu(bookId, 'move')} title="Chuyển toàn bộ từ của sổ này sang sổ khác">
+          <button className="btn btn-ghost btn-sm bt-manage" onClick={() => openBookMenu(bookId, 'move')} title="Chuyển toàn bộ từ của sổ này sang sổ khác">
             <i className="fas fa-share-square" style={{ color: '#0891b2' }} /> Chuyển sang sổ khác
           </button>
         )}
+        </div>
 
         <div className={`bulk-bar${selected.size && !level ? ' show' : ''}`}>
           <span>Đã chọn <span className="bulk-count">{selected.size}</span> từ · chuyển sang:</span>
@@ -609,7 +611,7 @@ function BookView({ bookId }) {
       </div>
 
       <div className="words-table-wrap">
-        <table className="words-table">
+        <table className={`words-table${level ? ' is-level' : ''}`}>
           <thead>
             <tr>
               {!level && (
