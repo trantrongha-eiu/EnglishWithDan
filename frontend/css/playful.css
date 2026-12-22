@@ -1901,3 +1901,99 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
   :root .shop-shell .shop-pet > p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   :root .shop-shell .shop-mypet { padding: 12px 14px; }
 }
+
+/* ══ BXH VOCAB — 2026-12-22 redesign (/app/leaderboard, .vlb-shell) ════════
+   Your standing = ink feature tiles; the 2 boards = paper cards; wallet strip
+   = callout; top 3 rows tinted gold/silver/bronze; your row = sun highlight.
+   pf-pages.css loads after → :root + 2 classes. */
+:root .vlb-shell { padding-top: 24px; }
+:root .vlb-shell .et-hero.pf-hero { margin-bottom: 18px; }
+
+/* wallet strip → callout */
+:root .vlb-shell .vlb-shop {
+  background: #fff6df; border: 2px solid #f1cd78; border-radius: 18px; box-shadow: none; padding: 10px 12px 10px 18px; margin-bottom: 16px;
+}
+:root .vlb-shell .vlb-shop-wallet b { font-family: var(--pf-head); font-size: 19px; }
+:root .vlb-shell .vlb-shop-wallet { margin-right: auto; }
+:root .vlb-shell .vlb-shop-bits { flex: 1 1 260px; }
+:root .vlb-shell .vlb-shop .btn,
+:root .vlb-shell .vlb-me-tile .btn {
+  background: var(--brand); color: #fff; border: 2px solid var(--pf-ink); border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--pf-ink); font-weight: 900; padding: 7px 15px; font-size: 13px;
+}
+:root .vlb-shell .vlb-shop .btn:hover,
+:root .vlb-shell .vlb-me-tile .btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pf-ink); }
+
+/* your standing */
+:root .vlb-shell .vlb-me { gap: 20px; margin-bottom: 22px; }
+:root .vlb-shell .vlb-me-tile { padding: 16px 20px; box-shadow: 5px 6px 0 var(--pf-ink); }
+:root .vlb-shell .vlb-me-icon {
+  width: 50px; height: 50px; border-radius: 16px; font-size: 22px; border: 2.5px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); transform: rotate(-5deg);
+}
+:root .vlb-shell .vlb-me-tile--streak .vlb-me-icon { background: #ffd9b8; color: #c2410c; }
+:root .vlb-shell .vlb-me-tile--quiz .vlb-me-icon { background: #cfe3ff; color: #1d4ed8; }
+:root .vlb-shell .vlb-me-label { letter-spacing: .08em; font-weight: 800; }
+:root .vlb-shell .vlb-me-value { font-family: var(--pf-head); font-size: 28px; }
+
+/* boards → paper */
+:root .vlb-shell .vlb-grid .dan-leaderboard-card {
+  border: 2px solid var(--dh-line); border-radius: 20px; box-shadow: 0 3px 0 var(--dh-line); background: var(--surface); padding: 20px 20px 18px;
+}
+:root .vlb-shell .vlb-grid .dan-lb-title { display: flex; align-items: center; gap: 10px; font-size: 18px; margin-bottom: 6px; }
+:root .vlb-shell .vlb-grid .dan-lb-title i {
+  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 15px; flex-shrink: 0;
+  background: var(--pf-sun); color: var(--pf-ink); border: 2px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); transform: rotate(-4deg);
+}
+:root .vlb-shell .vlb-board-sub { font-size: 12.5px; padding-bottom: 12px; margin-bottom: 8px; border-bottom: 2px dashed var(--dh-line); }
+:root .vlb-shell .dan-lb-list { display: flex; flex-direction: column; gap: 4px; }
+:root .vlb-shell .vlb-grid .dan-lb-row { border-radius: 14px; border: 2px solid transparent; padding: 8px 12px; }
+:root .vlb-shell .vlb-grid .dan-lb-row.dan-lb-clickable:hover { background: var(--pf-paper2); border-color: var(--dh-line); }
+:root .vlb-shell .vlb-grid .dan-lb-row:has(.dan-lb-rank.top1) { background: #fff4c2; }
+:root .vlb-shell .vlb-grid .dan-lb-row:has(.dan-lb-rank.top2) { background: #eef1f6; }
+:root .vlb-shell .vlb-grid .dan-lb-row:has(.dan-lb-rank.top3) { background: #fbe9dc; }
+:root .vlb-shell .vlb-grid .dan-lb-row.is-me {
+  background: #fff4c2; border-color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink);
+}
+:root .vlb-shell .vlb-grid .dan-lb-rank { font-family: var(--pf-head); font-weight: 900; }
+:root .vlb-shell .vlb-grid .dan-lb-name { font-weight: 800; }
+:root .vlb-shell .vlb-grid .dan-lb-streak,
+:root .vlb-shell .vlb-grid .dan-lb-quiz-score { font-family: var(--pf-head); font-weight: 900; font-size: 15px; }
+:root .vlb-shell .vlb-more {
+  margin-top: 10px; background: var(--surface); color: var(--text); border: 2px solid var(--pf-ink); border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--pf-ink); font-weight: 800;
+}
+:root .vlb-shell .vlb-more:hover:not(:disabled) { background: var(--pf-sun); }
+:root .vlb-shell .vlb-gap { padding: 4px 0; }
+
+:root[data-theme="dark"] .vlb-shell .vlb-shop { background: #221c0e; border-color: #4a3a14; }
+:root[data-theme="dark"] .vlb-shell .vlb-me-tile--streak .vlb-me-icon { background: #3a2210; color: #fdba74; }
+:root[data-theme="dark"] .vlb-shell .vlb-me-tile--quiz .vlb-me-icon { background: #142440; color: #93c5fd; }
+:root[data-theme="dark"] .vlb-shell .vlb-grid .dan-lb-row:has(.dan-lb-rank.top1),
+:root[data-theme="dark"] .vlb-shell .vlb-grid .dan-lb-row.is-me { background: #2a2410; }
+:root[data-theme="dark"] .vlb-shell .vlb-grid .dan-lb-row:has(.dan-lb-rank.top2) { background: #1e2228; }
+:root[data-theme="dark"] .vlb-shell .vlb-grid .dan-lb-row:has(.dan-lb-rank.top3) { background: #2a1c14; }
+:root[data-theme="dark"] .vlb-shell .vlb-grid .dan-lb-row.is-me { border-color: #6b5a1c; box-shadow: none; }
+
+@media (max-width: 640px) {
+  :root .vlb-shell { padding: 16px 12px 32px; }
+  :root .vlb-shell .vlb-shop { padding: 10px 12px; gap: 6px 10px; }
+  :root .vlb-shell .vlb-shop-bits { order: 3; flex-basis: 100%; font-size: 12.5px; }
+  :root .vlb-shell .vlb-shop .btn { padding: 5px 12px; font-size: 12.5px; }
+  :root .vlb-shell .vlb-me { gap: 14px; margin-bottom: 16px; }
+  /* tile: [icon][rank][button] then the sentence full width */
+  :root .vlb-shell .vlb-me-tile {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 8px; padding: 14px;
+  }
+  :root .vlb-shell .vlb-me-body { display: contents; }
+  :root .vlb-shell .vlb-me-icon { grid-row: 1 / span 2; width: 42px; height: 42px; font-size: 18px; align-self: start; }
+  :root .vlb-shell .vlb-me-label { grid-column: 2; grid-row: 1; align-self: end; }
+  :root .vlb-shell .vlb-me-value { grid-column: 2; grid-row: 2; font-size: 22px; margin: 0; align-self: start; }
+  :root .vlb-shell .vlb-me-sub { grid-column: 1 / -1; grid-row: 3; font-size: 12.5px; }
+  :root .vlb-shell .vlb-me-value small { display: block; margin: 2px 0 0; font-family: var(--font, inherit); font-size: 12px; }
+  :root .vlb-shell .vlb-me-tile .btn { grid-column: 3; grid-row: 1 / span 2; width: auto; padding: 6px 12px; font-size: 12.5px; }
+  :root .vlb-shell .vlb-grid .dan-leaderboard-card { padding: 14px 10px 12px; }
+  :root .vlb-shell .vlb-grid .dan-lb-title { font-size: 16px; padding: 0 4px; }
+  :root .vlb-shell .vlb-board-sub { padding: 0 4px 10px; }
+  :root .vlb-shell .vlb-grid .dan-lb-row { padding: 7px 8px; }
+  :root .vlb-shell .vlb-lulu { margin-bottom: 10px; }
+}

@@ -123,11 +123,10 @@ function ShopStrip({ shop }) {
   if (shop.cakes) bits.push(`Bạn có ${shop.cakes} 🎂 — bấm 🎂 cạnh tên một bạn để ném`);
   if (shop.lenses) bits.push(`🔍 ×${shop.lenses} — bấm 🔍 cạnh người đang tàng hình để soi`);
   if (d.pet?.skill) bits.push(`${d.pet.skill.icon} ${d.pet.name}: ${d.pet.skill.name}`);
-  bits.push('⚔️ cạnh tên = thách đấu cược 🔥');
   return (
     <div className="vlb-shop" id="vlb-shop">
       <span className="vlb-shop-wallet">Ví lửa <b>🔥 {d.wallet}</b></span>
-      <span className="vlb-shop-bits">{bits.join(' · ')}</span>
+      {bits.length > 0 && <span className="vlb-shop-bits">{bits.join(' · ')}</span>}
       <Link className="btn btn-primary btn-sm" to="/shop"><i className="fas fa-store" /> Cửa hàng</Link>
     </div>
   );
