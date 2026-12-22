@@ -1225,6 +1225,34 @@ describe('joined the class after an assignment was given', () => {
     expect(list.body.assignments.find((a) => a._id === String(openOld._id)).assignedStudents).toBe(0);
     expect(list.body.assignments.find((a) => a._id === String(counted._id)).assignedStudents).toBe(1);
   });
+
+  test('teacher "Bắt làm" makes an older assignment theirs, and can undo it', async () => {
+    const t = await createTeacher();
+    const s = await createStudent();
+    const cls = await createClassGroup({ teacher: t });
+    await enrollStudent(cls, s, { enrolledAt: past(1) });
+    const old = await createAssignment(cls, { createdAt: past(2), deadline: new Date(Date.now() + 3 * 864e5) });
+    const url = `/api/classes/${cls._id}/assignments/${old._id}/require`;
+
+    expect((await request(app).post(url).set(authH(t)).send({ studentIds: [] })).status).toBe(400);
+    expect((await request(app).post(url).set(authH(s)).send({ studentIds: [String(s._id)], required: true })).status).toBe(403);
+
+    const on = await request(app).post(url).set(authH(t)).send({ studentIds: [String(s._id)], required: true });
+    expect(on.status).toBe(200);
+    const mine = await request(app).get('/api/assignments/mine').set(authH(s));
+    expect(mine.body.assignments.map((a) => a._id)).toContain(String(old._id));
+    const row = (await request(app).get(`/api/classes/${cls._id}/assignments/${old._id}`).set(authH(t)))
+      .body.rows.find((r) => r.studentId === String(s._id));
+    expect(row.status).toBe('not_started');
+    expect(row.forced).toBe(true);
+    const list = await request(app).get(`/api/classes/${cls._id}/assignments`).set(authH(t));
+    expect(list.body.assignments.find((a) => a._id === String(old._id)).assignedStudents).toBe(1);
+
+    const off = await request(app).post(url).set(authH(t)).send({ studentIds: [String(s._id)], required: false });
+    expect(off.status).toBe(200);
+    const after = await request(app).get('/api/assignments/mine').set(authH(s));
+    expect(after.body.assignments.map((a) => a._id)).not.toContain(String(old._id));
+  });
 });
 
 describe('removed from class', () => {

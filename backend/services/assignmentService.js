@@ -187,10 +187,20 @@ function effectiveMissCount(overdue, late) {
 // from their join date on) — it is hidden from them and never counted as a
 // miss, even if its deadline is still open. Measured against the CURRENT
 // enrollment, so a removed-then-re-added student starts fresh too.
-function assignedBeforeEnrollment(assignment, enrollment) {
+// A teacher can still make it theirs ("Bắt làm", Assignment.requiredStudentIds).
+function teacherRequired(assignment, enrollment) {
+  const ids = assignment.requiredStudentIds;
+  if (!ids || !ids.length || !enrollment || !enrollment.studentId) return false;
+  const sid = String(enrollment.studentId);
+  return ids.some((id) => String(id) === sid);
+}
+function joinedAfterGiven(assignment, enrollment) {
   const joined = enrollment && (enrollment.enrolledAt || enrollment.createdAt);
   if (!joined || !assignment.createdAt) return false;
   return new Date(assignment.createdAt).getTime() < new Date(joined).getTime();
+}
+function assignedBeforeEnrollment(assignment, enrollment) {
+  return joinedAfterGiven(assignment, enrollment) && !teacherRequired(assignment, enrollment);
 }
 
 // The mirror case: the student had already left the class (soft-removed)
@@ -871,6 +881,8 @@ async function getAssignmentProgressTable(assignment, now = new Date()) {
       enrollmentId: e._id, studentId: e.studentId, removed: !!e.removedAt,
       student: { name: displayNameOf(sMap.get(String(e.studentId))), username: sMap.get(String(e.studentId))?.username || '' },
       completed: done, total, missing: total - done, status,
+      // joined after it was given, but the teacher made them do it ("Bắt làm")
+      forced: joinedAfterGiven(assignment, e) && teacherRequired(assignment, e),
       late: status === 'completed' && missFlagApplies(assignment, storedMap.get(String(e.studentId))),
       allCompletedAt: storedMap.get(String(e.studentId))?.allCompletedAt || null,
       items: assignment.resources.map((r) => ({

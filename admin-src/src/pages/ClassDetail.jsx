@@ -1253,7 +1253,7 @@ export function AssignmentsTab({ cls }) {
                   {openId === a._id && (
                     <tr>
                       <td colSpan={6} style={{ background: 'var(--bg)' }}>
-                        <AssignmentProgressPanel cls={cls} assignmentId={a._id} />
+                        <AssignmentProgressPanel cls={cls} assignmentId={a._id} onChanged={load} />
                       </td>
                     </tr>
                   )}
@@ -1332,8 +1332,11 @@ function MissingItemsCell({ row, resources }) {
   );
 }
 
-function AssignmentProgressPanel({ cls, assignmentId }) {
+function AssignmentProgressPanel({ cls, assignmentId, onChanged }) {
   const toast = useToast();
+  const confirm = useConfirm();
+  // "Bắt làm": make students who joined after it was given owe it anyway
+  const [requiring, setRequiring] = useState(false);
   const [data, setData] = useState(null);
   // failed load: a message + Thử lại (it used to stay on "Đang tải…" for good)
   const [err, setErr] = useState('');
@@ -1357,9 +1360,36 @@ function AssignmentProgressPanel({ cls, assignmentId }) {
   const isVocab = (k) => k === 'vocab_goal' || k === 'vocab_list';
   const hasVocabGoal = (data.assignment?.resources || []).some((r) => isVocab(r.kind));
   const mockItem = (data.assignment?.resources || []).find((r) => r.resourceType === 'mock_test' && r.mockBundle);
+  const lateJoiners = data.rows.filter((r) => r.status === 'not_applicable' && !r.removed);
+  const deadlinePassed = data.assignment?.deadline && new Date(data.assignment.deadline) < new Date();
+  function setRequired(rows, required) {
+    if (requiring || !rows.length) return;
+    const names = rows.map((r) => r.student.name || r.student.username).join(', ');
+    const msg = required
+      ? `Bắt ${names} làm bài này? Bài sẽ hiện trong "Bài tập cần làm" của học viên và tính vào Hoàn thành X/Y.${deadlinePassed ? ' ⚠️ Hạn nộp đã qua — chưa làm sẽ tính Quá hạn ngay (sửa Deadline nếu muốn cho thêm thời gian).' : ''}`
+      : `Bỏ bắt làm cho ${names}? Bài quay về "Vào lớp sau khi giao — không cần làm".`;
+    confirm(msg, async () => {
+      setRequiring(true);
+      try {
+        await apiFetch(`/classes/${cls._id}/assignments/${assignmentId}/require`, {
+          method: 'POST', body: JSON.stringify({ studentIds: rows.map((r) => r.studentId), required }),
+        });
+        toast(required ? 'Đã bắt làm' : 'Đã bỏ bắt làm');
+        setAttempt((n) => n + 1);
+        if (onChanged) onChanged();
+      } catch (e) { toast(e.message, 'error'); } finally { setRequiring(false); }
+    });
+  }
   return (
     <div style={{ padding: '10px 6px' }}>
       <AssignmentResourceList resources={data.assignment?.resources || []} />
+      {lateJoiners.length > 1 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+          <button className="btn btn-ghost btn-sm" disabled={requiring} onClick={() => setRequired(lateJoiners, true)}
+            title="Học viên vào lớp sau khi giao bài này mặc định không cần làm — bấm để bắt tất cả làm luôn">
+            📌 Bắt tất cả làm luôn ({lateJoiners.length})</button>
+        </div>
+      )}
       <table className="table" style={{ margin: 0 }}>
         <thead><tr><th>HỌC VIÊN</th><th>HOÀN THÀNH</th>{hasVocabGoal && <th>SỔ TỪ VỰNG</th>}{mockItem && <th>THI THỬ</th>}<th>THIẾU</th><th>XONG LÚC</th><th>TRẠNG THÁI</th></tr></thead>
         <tbody>
@@ -1385,7 +1415,20 @@ function AssignmentProgressPanel({ cls, assignmentId }) {
               )}
               <td style={{ fontSize: 13 }}><MissingItemsCell row={r} resources={data.assignment?.resources || []} /></td>
               <td style={{ fontSize: 13 }}>{r.allCompletedAt ? formatDate(r.allCompletedAt) : '—'}</td>
-              <td><span className={`badge ${ASG_STATUS[r.status] || 'badge-gray'}`}><span className="dot" />{ASG_LABEL[r.status] || r.status}</span></td>
+              <td>
+                <span className={`badge ${ASG_STATUS[r.status] || 'badge-gray'}`}><span className="dot" />{ASG_LABEL[r.status] || r.status}</span>
+                {r.status === 'not_applicable' && !r.removed && (
+                  <button className="btn btn-ghost btn-sm" style={{ marginLeft: 6 }} disabled={requiring} onClick={() => setRequired([r], true)}
+                    title="Bắt học viên này làm bài dù vào lớp sau khi giao">📌 Bắt làm luôn</button>
+                )}
+                {r.forced && (
+                  <span style={{ marginLeft: 6, fontSize: 12, color: 'var(--text3)', whiteSpace: 'nowrap' }}>
+                    📌 GV bắt làm{' '}
+                    <button className="btn btn-ghost btn-sm" disabled={requiring} onClick={() => setRequired([r], false)}
+                      title="Bỏ bắt làm — quay về không cần làm (vào lớp sau khi giao)">Bỏ</button>
+                  </span>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

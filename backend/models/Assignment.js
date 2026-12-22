@@ -142,6 +142,11 @@ const AssignmentSchema = new mongoose.Schema({
   // stays visible; only a teacher archiving it hides it from students.
   status:      { type: String, enum: ['active', 'archived'], default: 'active' },
 
+  // "Bắt làm": students who joined the class AFTER this was given (normally
+  // not theirs to do — assignmentService.assignedBeforeEnrollment) but whom
+  // the teacher made owe it anyway, from the admin progress table.
+  requiredStudentIds: { type: [mongoose.Schema.Types.ObjectId], default: undefined },
+
   // The deadline value the deadline-passed sweep last snapshotted (cron
   // assignmentSweep.runDeadlineSnapshot) — lets it flag every student still
   // incomplete right after the deadline, before anyone can make it up unseen.

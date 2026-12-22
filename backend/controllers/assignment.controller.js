@@ -746,6 +746,60 @@ exports.updateAssignment = async (req, res) => {
   }
 };
 
+// POST /api/classes/:classId/assignments/:assignmentId/require
+// body { studentIds: [id…], required: true|false }
+// "Bắt làm": a student who joined after this was given normally doesn't owe
+// it (not_applicable); required:true makes it theirs like everyone else's —
+// it shows on their homework list, counts in X/Y and, past the deadline, as
+// a miss. required:false undoes it. Only active students of this class.
+exports.setRequiredStudents = async (req, res) => {
+  try {
+    const { studentIds, required } = req.body || {};
+    const ids = [...new Set((Array.isArray(studentIds) ? studentIds : []).map(String))].filter((id) => mongoose.isValidObjectId(id));
+    if (!ids.length || typeof required !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'Cần studentIds và required (true/false)' });
+    }
+    const assignment = await Assignment.findOne({ _id: req.params.assignmentId, classId: req.classGroup._id }).lean();
+    if (!assignment) return res.status(404).json({ success: false, message: 'Không tìm thấy bài tập' });
+    const enrolled = await ClassEnrollment.find({ classId: req.classGroup._id, removedAt: null, studentId: { $in: ids } }).select('studentId').lean();
+    if (!enrolled.length) return res.status(400).json({ success: false, message: 'Học viên không còn trong lớp' });
+    const oids = enrolled.map((e) => e.studentId);
+    const already = new Set((assignment.requiredStudentIds || []).map(String));
+    const update = required
+      ? { $addToSet: { requiredStudentIds: { $each: oids } } }
+      : { $pull: { requiredStudentIds: { $in: oids } } };
+    const updated = await Assignment.findOneAndUpdate({ _id: assignment._id }, update, { returnDocument: 'after' }).lean();
+    await refreshClassStatus(assignment.classId);
+    // tell the newly required students it's now on their list (best-effort)
+    const fresh = required ? oids.filter((id) => !already.has(String(id))) : [];
+    if (fresh.length) {
+      try {
+        const due = assignment.deadline
+          ? ` Hạn nộp: ${assignment.deadline.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} ${assignment.deadline.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' })}.`
+          : '';
+        await Message.insertMany(fresh.map((sid) => ({
+          fromId: req.user._id,
+          fromName: req.user.username,
+          toId: sid,
+          subject: `📚 Bài tập cần làm: ${assignment.title}`,
+          body: `Giáo viên lớp "${req.classGroup.name}" giao cho bạn bài tập "${assignment.title}" (giao trước khi bạn vào lớp).${due} Xem trong "Bài tập cần làm" trên trang chủ.`,
+          type: 'reminder',
+        })));
+      } catch (err) {
+        logger.error('[assignment] require-student inbox notice failed', { assignmentId: String(assignment._id), error: err.message });
+      }
+    }
+    logger.security('Assignment required students changed', {
+      actorId: String(req.user._id), classId: String(req.classGroup._id), assignmentId: String(assignment._id),
+      required, studentIds: oids.map(String),
+    });
+    res.json({ success: true, requiredStudentIds: updated?.requiredStudentIds || [] });
+  } catch (err) {
+    logger.error('[assignment] setRequiredStudents failed', { error: err.message });
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
 // POST /api/classes/:classId/assignments/:assignmentId/archive
 exports.setAssignmentStatus = async (req, res) => {
   try {

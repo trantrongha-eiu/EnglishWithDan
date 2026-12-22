@@ -122,7 +122,7 @@ async function accessCodeOf(lessonCode) {
 async function assignedTo(userId, lesson) {
   if (!userId) return false;
   const enrollments = await ClassEnrollment.find({ studentId: userId, removedAt: null })
-    .select('classId enrolledAt createdAt').lean();
+    .select('classId studentId enrolledAt createdAt').lean();
   if (!enrollments.length) return false;
   const byClass = new Map(enrollments.map((e) => [String(e.classId), e]));
   const asgs = await Assignment.find({
@@ -132,7 +132,7 @@ async function assignedTo(userId, lesson) {
       kind: 'internal', resourceType: 'mindset_course_lesson',
       $or: [{ resourceId: lesson._id }, { resourceCode: lesson.code }],
     } },
-  }).select('classId createdAt').lean();
+  }).select('classId createdAt requiredStudentIds').lean();
   // lazy: assignmentService pulls in the whole homework stack
   const { assignedBeforeEnrollment } = require('./assignmentService');
   return asgs.some((a) => !assignedBeforeEnrollment(a, byClass.get(String(a.classId))));
