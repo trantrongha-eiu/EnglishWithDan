@@ -37,6 +37,14 @@ const CHOICES = [
   ['dictation', '⌨️', '3. Dictation', 'Nghe từng câu rồi gõ lại. Chép đúng cả câu sẽ hiện nghĩa tiếng Việt.'],
 ];
 
+// Card colour (badge + stripe) by kind of video
+const CAT_GROUP = {
+  'ielts-part1': 'p1', 'ielts-part2': 'p2', 'ielts-part3': 'p3', 'ielts-mock-test': 'p3',
+  '6-minute-english': 'bbc', '6-minute-grammar': 'bbc', 'kids-stories': 'bbc',
+  'fun-shorts': 'fun', comedy: 'fun', animated: 'fun', 'ted-shorts': 'ted', 'everyday-english': 'daily',
+  'spelling-numbers': 'skill', grammar: 'skill', 'connected-speech': 'skill', 'connected-speech-advanced': 'skill',
+};
+
 const fmtDur = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
 function Score({ id, score }) {
@@ -293,7 +301,7 @@ function LessonCard({ l, onOpen }) {
     <span className={`sh-pill ${p[mode] >= 85 ? 'good' : ''}`} title={`${name}: đã làm ${done[mode] || 0}/${l.segmentCount} câu — điểm tính trên cả bài`}><i className={`fas ${icon}`} /> {p[mode]}%</span>
   );
   return (
-    <div className="sh-card" data-slug={l.slug} onClick={() => onOpen(l.slug)}>
+    <div className="sh-card" data-slug={l.slug} data-cat={CAT_GROUP[l.category] || 'other'} onClick={() => onOpen(l.slug)}>
       <div className="sh-thumb">
         <img src={`https://i.ytimg.com/vi/${encodeURIComponent(l.youtubeId)}/hqdefault.jpg`} alt="" loading="lazy" />
         <span className="sh-cat">{CATEGORY_LABEL[l.category] || l.category}</span>
@@ -513,7 +521,7 @@ export default function Shadowing() {
         <div className="sh-head pf-hero pf-hero-teal" data-mascot="excited">
           <div className="pf-hero-body">
             <h1>Luyện <span className="pf-tag">Shadowing</span></h1>
-            <p className="pf-hero-sub">Nghe từng câu trong video rồi nói theo (Shadowing) hoặc chép lại (Dictation). Từ video ngắn vui, TED Talks, tiếng Anh giao tiếp hằng ngày (A2–B1) đến bài nói mẫu IELTS Speaking Part 1–3 trình độ C1–C2.</p>
+            <p className="pf-hero-sub">Nghe từng câu trong video rồi nói theo (Shadowing) hoặc chép lại (Dictation), từ video vui, TED, BBC đến bài nói mẫu IELTS Speaking.</p>
           </div>
         </div>
 
