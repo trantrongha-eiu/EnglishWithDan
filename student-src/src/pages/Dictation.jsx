@@ -932,7 +932,7 @@ function searchText(s) {
 function LessonCard({ s, onOpen }) {
   if (s.kind === 'drill') {
     return (
-      <div className="dict-card" onClick={() => onOpen(s)}>
+      <div className="dict-card" data-part={s.category === 'spelling' ? 'spell' : 'num'} onClick={() => onOpen(s)}>
         <div className="dict-card-badges">
           <span className={`dict-badge ${s.category === 'spelling' ? 'spell' : 'num'}`}>{s.category === 'spelling' ? '🔤 Đánh vần tên' : '🔢 Số & mã số'}</span>
         </div>
@@ -945,7 +945,7 @@ function LessonCard({ s, onOpen }) {
   const count = spell ? s.segmentCount || 0 : s.sentenceCount;
   const seconds = spell ? s.duration : s.audioDuration;
   return (
-    <div className="dict-card" onClick={() => onOpen(s)}>
+    <div className="dict-card" data-part={spell ? 'video' : s.partNumber} onClick={() => onOpen(s)}>
       <div className="dict-card-badges">
         {spell
           ? <><span className="dict-badge">Đánh vần &amp; số</span><span className="dict-badge video"><i className="fab fa-youtube" /> Video</span></>
