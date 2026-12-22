@@ -268,11 +268,11 @@ export default function Roadmap() {
 
   return (
     <div className="rm-page">
-      <div className="rm-card rm-hero">
+      <div className="rm-hero pf-hero pf-hero-teal" data-mascot="none">
         <div className="rm-hero-top">
-          <div>
-            <h1>🗺️ Lộ trình của tôi</h1>
-            <p className="rm-hero-sub">Lịch học tuần cho Reading · Listening · Writing · Speaking · Từ vựng · Ngữ pháp — học xong buổi nào, buổi đó tự đánh dấu.</p>
+          <div className="pf-hero-body">
+            <h1>Lộ trình <span className="pf-tag">của tôi</span></h1>
+            <p className="rm-hero-sub pf-hero-sub">Lịch học tuần cho Reading · Listening · Writing · Speaking · Từ vựng · Ngữ pháp — học xong buổi nào, buổi đó tự đánh dấu.</p>
           </div>
           {!setup && !editing && (
             <div className="rm-hero-actions">
