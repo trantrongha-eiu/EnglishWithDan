@@ -1749,3 +1749,155 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
   :root .mt-page .mocktest-abandon-link { margin-left: 0; }
   :root .mt-page .mt-rules-card { padding: 16px; }
 }
+
+/* ══ SHOP — 2026-12-22 redesign (/app/shop, .shop-shell) ═══════════════════
+   One card language: wallet = ink feature card; items / cosmetics / pets =
+   paper cards that lift to ink on hover; owned + walking pets get a sun ring;
+   buy = brand pill. Section heads = Nunito 900 + emoji tile + dashed divider.
+   Phones: item cards put the buy button beside the name, cosmetics 2-up.
+   pf-pages.css (loads after) styles .shop-card/.shop-wallet → :root + 2 classes here. */
+:root .shop-shell { padding-top: 24px; }
+:root .shop-shell .et-hero.pf-hero { margin-bottom: 20px; }
+
+/* wallet */
+:root .shop-shell .shop-wallet { padding: 16px 22px; margin-bottom: 14px; box-shadow: 5px 6px 0 var(--pf-ink); }
+:root .shop-shell .shop-wallet-value { font-family: var(--pf-head); font-size: 36px; }
+:root .shop-shell .shop-wallet-side { gap: 8px 10px; font-weight: 700; }
+:root .shop-shell .shop-wallet-side > span {
+  padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .7); border: 2px solid #f6c79b; font-size: 13px;
+}
+:root .shop-shell .shop-wallet-side .btn,
+:root .shop-shell .shop-mypet .btn-ghost,
+:root .shop-shell .shop-card-actions .btn-ghost {
+  background: var(--surface); color: var(--text); border: 2px solid var(--pf-ink); border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--pf-ink); font-weight: 800; padding: 6px 13px; font-size: 12.5px;
+}
+:root .shop-shell .shop-wallet-side .btn:hover,
+:root .shop-shell .shop-mypet .btn-ghost:hover,
+:root .shop-shell .shop-card-actions .btn-ghost:hover { background: var(--pf-sun); color: var(--pf-ink); }
+
+/* section chips — ink pill bar like the other pages */
+:root .shop-shell .shop-secnav { background: var(--bg); box-shadow: none; border-bottom: 2px dashed var(--dh-line); padding: 10px 4px 12px; }
+:root .shop-shell .shop-secnav-chip,
+:root .shop-shell .cos-tab {
+  border: 2px solid var(--dh-line); background: var(--surface); color: var(--text2); font-weight: 800; border-radius: 999px;
+}
+:root .shop-shell .shop-secnav-chip:hover,
+:root .shop-shell .cos-tab:hover { border-color: var(--pf-ink); color: var(--text); }
+:root .shop-shell .shop-secnav-chip.is-on,
+:root .shop-shell .cos-tab.is-on {
+  background: var(--pf-sun); color: var(--pf-ink); border-color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink);
+}
+
+/* pet out walking + event + effects = callouts */
+:root .shop-shell .shop-mypet {
+  background: #fff3e6; border: 2px solid #f6c79b; border-radius: 20px; box-shadow: none; padding: 14px 18px;
+}
+:root .shop-shell .shop-mypet-art { border: 2px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); }
+:root .shop-shell .shop-mypet-body > b { font-family: var(--pf-head); font-weight: 900; font-size: 16px; }
+:root .shop-shell .shop-mypet .shop-skill { background: var(--surface); }
+:root .shop-shell .shop-effect { border-width: 2px; border-radius: 16px; }
+:root .shop-shell .shop-event { border-width: 2px; border-radius: 18px; }
+
+/* section heads */
+:root .shop-shell .shop-section { margin-bottom: 0; padding: 22px 0 26px; }
+:root .shop-shell .shop-section + .shop-section { border-top: 2px dashed var(--dh-line); }
+:root .shop-shell .shop-h2 { font-family: var(--pf-head); font-weight: 900; font-size: 21px; gap: 10px; margin-bottom: 6px; }
+:root .shop-shell .shop-h2 > span {
+  width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+  background: var(--pf-sun); border: 2px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); transform: rotate(-4deg);
+}
+:root .shop-shell .shop-sub { font-size: 13.5px; line-height: 1.6; max-width: 860px; }
+:root .shop-shell .shop-sub--lv {
+  margin: 16px 0 0; max-width: none; padding: 10px 14px; border-radius: 14px; background: #fff6df; border: 2px solid #f1cd78; color: var(--text);
+}
+
+/* cards: paper → ink on hover */
+:root .shop-shell .shop-grid { gap: 14px; }
+:root .shop-shell .shop-grid--pets { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); }
+:root .shop-shell .shop-card,
+:root .shop-shell .cos-card {
+  border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line); background: var(--surface);
+  transition: transform .2s var(--pf-spring), box-shadow .2s, border-color .2s;
+}
+:root .shop-shell .shop-card { padding: 16px; }
+:root .shop-shell .shop-card:hover,
+:root .shop-shell .cos-card:hover { transform: translate(-1px, -2px); border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-ink); }
+:root .shop-shell .shop-card h3,
+:root .shop-shell .cos-card h3 { font-family: var(--pf-head); font-weight: 900; }
+:root .shop-shell .shop-emoji { border: 2px solid var(--dh-line); }
+:root .shop-shell .shop-pet-stage,
+:root .shop-shell .cos-prev { border-radius: 14px; }
+:root .shop-shell .shop-pet.is-owned,
+:root .shop-shell .cos-card.is-owned { border-color: #f1cd78; }
+:root .shop-shell .shop-pet.is-active,
+:root .shop-shell .cos-card.is-on { border-color: var(--pf-ink); box-shadow: 0 0 0 3px var(--pf-sun), 3px 4px 0 3px var(--pf-ink); }
+:root .shop-shell .shop-pet--legend { border-color: #fb923c; box-shadow: 0 3px 0 #fb923c, 0 8px 22px rgba(234, 88, 12, .16); }
+:root .shop-shell .shop-pet--susano { border-color: #a855f7; box-shadow: 0 3px 0 #a855f7, 0 8px 22px rgba(126, 34, 206, .2); }
+:root .shop-shell .shop-pet--legend:hover,
+:root .shop-shell .shop-pet--susano:hover { border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-ink); }
+:root .shop-shell .shop-pet > p { flex: 0 0 auto; }
+:root .shop-shell .shop-pet > .shop-skill { margin-top: auto; }
+:root .shop-shell .shop-tails { top: 24px; right: 24px; border: 2px solid var(--pf-ink); box-shadow: none; }
+
+/* buy = brand pill */
+:root .shop-shell .shop-card-actions { margin-top: 6px; }
+:root .shop-shell .shop-card-actions .btn-primary {
+  background: var(--brand); color: #fff; border: 2px solid var(--pf-ink); border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--pf-ink); font-weight: 900; padding: 6px 14px; font-size: 13px;
+}
+:root .shop-shell .shop-card-actions .btn-primary:hover:not([disabled]) { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pf-ink); }
+:root .shop-shell .shop-card-actions .btn[disabled] { opacity: 1; background: var(--pf-paper2); color: var(--text3); border-color: var(--dh-line); box-shadow: none; }
+
+:root[data-theme="dark"] .shop-shell .shop-wallet-side > span { background: rgba(0, 0, 0, .25); border-color: #4a3014; }
+:root[data-theme="dark"] .shop-shell .shop-mypet { background: #221a10; border-color: #4a3014; }
+:root[data-theme="dark"] .shop-shell .shop-sub--lv { background: #221c0e; border-color: #4a3a14; }
+:root[data-theme="dark"] .shop-shell .shop-pet.is-owned,
+:root[data-theme="dark"] .shop-shell .cos-card.is-owned { border-color: #4a3a14; }
+
+@media (max-width: 640px) {
+  :root .shop-shell { padding: 16px 12px 32px; }
+  /* wallet: number + streak on one line, the 2 links beside each other */
+  :root .shop-shell .shop-wallet { padding: 12px 16px; gap: 10px; }
+  :root .shop-shell .shop-wallet-main { flex-direction: row; align-items: baseline; justify-content: space-between; width: 100%; gap: 8px; }
+  :root .shop-shell .shop-wallet-value { font-size: 30px; }
+  :root .shop-shell .shop-wallet-side { width: 100%; flex-wrap: wrap; gap: 6px; }
+  :root .shop-shell .shop-wallet-side > span { margin-right: auto; padding: 4px 9px; font-size: 11.5px; white-space: nowrap; }
+  :root .shop-shell .shop-wallet-side .btn { padding: 4px 9px; font-size: 11.5px; white-space: nowrap; }
+  :root .shop-shell .shop-wallet-side .btn i { display: none; }
+  :root .shop-shell .shop-wallet-side { gap: 6px 5px; }
+  :root .shop-shell .shop-section { padding: 18px 0 20px; }
+  :root .shop-shell .shop-h2 { font-size: 19px; }
+  :root .shop-shell .shop-h2 > span { width: 32px; height: 32px; font-size: 16px; }
+  :root .shop-shell .shop-sub { font-size: 13px; }
+  :root .shop-shell .shop-grid { gap: 10px; }
+  :root .shop-shell .shop-card:hover,
+  :root .shop-shell .cos-card:hover { transform: none; }
+  /* item cards: [icon name · owned][buy] then the text */
+  :root .shop-shell .shop-grid--items .shop-card {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 6px; padding: 12px 14px;
+  }
+  :root .shop-shell .shop-grid--items .shop-card > p { grid-column: 1 / -1; font-size: 12.5px; }
+  :root .shop-shell .shop-grid--items .shop-card-actions {
+    grid-column: 2; grid-row: 1; margin: 0; flex-direction: column; align-items: stretch; gap: 6px;
+  }
+  :root .shop-shell .shop-grid--items .shop-card-actions .btn { text-align: center; justify-content: center; }
+  :root .shop-shell .shop-grid--items .shop-emoji { width: 40px; height: 40px; font-size: 22px; }
+  /* cosmetics 2-up */
+  :root .shop-shell .cos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  :root .shop-shell .cos-card { padding: 10px; }
+  :root .shop-shell .cos-card h3 { font-size: 14px; }
+  :root .shop-shell .cos-card p { font-size: 12px; }
+  :root .shop-shell .cos-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px 12px; padding: 2px 12px 4px; }
+  :root .shop-shell .cos-tab { flex: 0 0 auto; white-space: nowrap; }
+  /* pets: [art | name, text, buy] then the skill full width */
+  :root .shop-shell .shop-pet { grid-template-rows: auto auto 1fr auto; padding: 12px; }
+  :root .shop-shell .shop-pet > .shop-pet-stage { grid-row: 1 / span 3; height: 104px; }
+  :root .shop-shell .shop-pet > h3 { grid-row: 1; }
+  :root .shop-shell .shop-pet > p { grid-row: 2; font-size: 12.5px; }
+  :root .shop-shell .shop-pet > .shop-card-actions { grid-column: 2; grid-row: 3; align-self: end; margin: 0; }
+  :root .shop-shell .shop-pet > .shop-skill { grid-row: 4; }
+  /* pets: 2-line description */
+  :root .shop-shell .shop-pet > p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  :root .shop-shell .shop-mypet { padding: 12px 14px; }
+}
