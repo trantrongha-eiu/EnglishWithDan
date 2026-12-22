@@ -29,9 +29,26 @@ function formatFull(dateStr) {
 }
 
 const senderOf = (m) => (m.isBroadcast ? BROADCAST : m.fromName || 'Giáo viên');
+// In the list the 📢 avatar already says it
+const rowSenderOf = (m) => (m.isBroadcast ? 'Thông báo chung' : senderOf(m));
 const subjectOf = (m) => m.subject || '(Không có tiêu đề)';
 // Admin búa / lửa, or a vật phẩm / linh thú another player sent
 const hasAnyGift = (m) => !!(m.giftHammers || m.giftStreakDays || m.giftItem || m.giftPet);
+
+// Round tile before each message: what kind of message it is at a glance
+// (thông báo chung / quà / nhắc nhở), else the sender's initial.
+function avatarOf(m) {
+  if (m.isBroadcast) return { kind: 'broadcast', face: '📢' };
+  if (hasAnyGift(m) || m.type === 'gift') return { kind: 'gift', face: '🎁' };
+  if (m.type === 'reminder') return { kind: 'reminder', face: '🔔' };
+  const name = (m.fromName || 'Giáo viên').replace(/^(thầy|cô|thay|co)\s+/i, '');
+  return { kind: 'person', face: (name.trim()[0] || '?').toUpperCase() };
+}
+
+function Avatar({ msg, large }) {
+  const a = avatarOf(msg);
+  return <span className={`msg-avatar is-${a.kind}${large ? ' is-lg' : ''}`} aria-hidden="true">{a.face}</span>;
+}
 
 // On a phone the message opens below the whole list: bring it (or, going back,
 // its row) into view once React has drawn it.
@@ -46,7 +63,7 @@ function scrollOnPhone(elementId, messageId) {
 function Placeholder() {
   return (
     <div className="detail-placeholder">
-      <i className="fas fa-envelope-open-text" />
+      <span className="ibx-ph-icon"><i className="fas fa-envelope-open-text" /></span>
       <p>Chọn một tin nhắn để đọc</p>
     </div>
   );
@@ -95,7 +112,7 @@ function GiftBox({ msg, pets, onClaim }) {
   );
 }
 
-function ReplyBox({ msg }) {
+function ReplyBox({ msg, actions }) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const box = useRef(null);
@@ -120,9 +137,12 @@ function ReplyBox({ msg }) {
     <div className="reply-box">
       <textarea id="replyText" ref={box} placeholder={`Trả lời ${senderOf(msg)}...`} rows={3} maxLength={4000}
         value={text} onChange={(e) => setText(e.target.value)} />
-      <button className="btn btn-primary" id="replySendBtn" disabled={sending} onClick={send}>
-        {sending ? <><i className="fas fa-spinner fa-spin" /> Đang gửi...</> : <><i className="fas fa-reply" /> Gửi phản hồi</>}
-      </button>
+      <div className="reply-foot">
+        {actions}
+        <button className="btn btn-primary" id="replySendBtn" disabled={sending} onClick={send}>
+          {sending ? <><i className="fas fa-spinner fa-spin" /> Đang gửi...</> : <><i className="fas fa-reply" /> Gửi phản hồi</>}
+        </button>
+      </div>
     </div>
   );
 }
@@ -296,7 +316,7 @@ export default function Inbox() {
   const msg = messages.find((m) => m._id === detailId);
 
   return (
-    <div className="inbox-layout">
+    <div className={`inbox-layout ibx${detailOpen ? ' is-reading' : ''}`}>
       <div className="msg-list-panel">
         <div className="panel-head">
           <h3><i className="fas fa-inbox" /> Hộp thư đến</h3>
@@ -311,13 +331,16 @@ export default function Inbox() {
               role="button" tabIndex={0} aria-current={m._id === selectedId || undefined}
               onClick={() => select(m._id)}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(m._id); } }}>
-              <div className="msg-sender">
-                {!m.isRead && <span className="dot-unread" />}
-                <span className="msg-from">{senderOf(m)}</span>
-                <span className="msg-time">{timeAgo(m.createdAt)}</span>
+              <Avatar msg={m} />
+              <div className="msg-main">
+                <div className="msg-sender">
+                  {!m.isRead && <span className="dot-unread" />}
+                  <span className="msg-from">{rowSenderOf(m)}</span>
+                  <span className="msg-time">{timeAgo(m.createdAt)}</span>
+                </div>
+                <div className="msg-subject"><span className="msg-subject-text">{subjectOf(m)}</span>{hasAnyGift(m) && !m.giftClaimed && <> <span className="gift-tag">🎁 Có quà</span></>}</div>
+                <div className="msg-preview">{(m.body || '').slice(0, 80)}</div>
               </div>
-              <div className="msg-subject">{subjectOf(m)}{hasAnyGift(m) && !m.giftClaimed && <> <span className="gift-tag">🎁 Có quà</span></>}</div>
-              <div className="msg-preview">{(m.body || '').slice(0, 80)}</div>
             </div>
           ))}
           {messages.length > 0 && messages.length < total && (
@@ -336,19 +359,23 @@ export default function Inbox() {
           <>
             <button className="mobile-back-btn" onClick={backToList}><i className="fas fa-arrow-left" /> Danh sách tin nhắn</button>
             <div className="detail-head">
-              <h2 className="detail-subject">{subjectOf(msg)}</h2>
-              <div className="detail-meta">
-                <span><i className="fas fa-user" /> Từ: <strong>{senderOf(msg)}</strong></span>
-                <span><i className="fas fa-clock" /> {formatFull(msg.createdAt)}</span>
-                {msg.isBroadcast && <span className="broadcast-badge">{BROADCAST}</span>}
+              <Avatar msg={msg} large />
+              <div className="detail-headtext">
+                <h2 className="detail-subject">{subjectOf(msg)}</h2>
+                <div className="detail-meta">
+                  <span><i className="fas fa-user" /> Từ: <strong>{senderOf(msg)}</strong></span>
+                  <span><i className="fas fa-clock" /> {formatFull(msg.createdAt)}</span>
+                  {msg.isBroadcast && <span className="broadcast-badge">{BROADCAST}</span>}
+                </div>
               </div>
             </div>
             <div className="detail-body">{msg.body}</div>
             <GiftBox key={`gift-${msg._id}`} msg={msg} pets={pets} onClaim={claimGift} />
-            <ReplyBox key={`reply-${msg._id}`} msg={msg} />
-            <div className="detail-actions">
-              <button className="btn btn-danger" onClick={() => deleteMsg(msg)}><i className="fas fa-trash" /> Xóa</button>
-            </div>
+            <ReplyBox key={`reply-${msg._id}`} msg={msg} actions={(
+              <div className="detail-actions">
+                <button className="btn btn-danger" onClick={() => deleteMsg(msg)}><i className="fas fa-trash" /> Xóa</button>
+              </div>
+            )} />
           </>
         )}
       </div>
