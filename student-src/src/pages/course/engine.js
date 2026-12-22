@@ -1548,7 +1548,8 @@ function restoreHighlights(el) {
         (ui.progressHtml ? ui.progressHtml(pct) : stepsHtml(pr)) +
         '<div class="t1-crumb" style="padding-top:8px"><span id="t1-back-ls" role="link" tabindex="0">' + esc(state.lesson.title) + '</span> › <b>' + esc(crumb) + '</b></div>' +
         '<div class="cx-task"><div class="cx-task-t">' + esc(title) + '</div>' +
-          (instr && instr !== title ? '<div class="t1-instr">' + rt(instr) + '</div>' : '') + '</div>' +
+          (instr && instr !== title ? '<div class="t1-instr">' + rt(instr) + '</div>' : '') +
+          (ex.timerMinutes ? '<div class="cx-timer-note"><i class="fas fa-stopwatch"></i> Bài tính giờ ' + ex.timerMinutes + ' phút — hết giờ bài sẽ tự nộp. Để ý đồng hồ ở góc trên.</div>' : '') + '</div>' +
         toolsHtml(state.exercises[pr[0]]);
     }
     // Highlight / translate tools of every exercise screen (passage or not):
@@ -2175,11 +2176,28 @@ function restoreHighlights(el) {
         // background tab throttles setInterval, so the old decrement ran slow
         // (a student who switched tabs got extra minutes).
         var endAt = Date.now() + state.timeLeft * 1000;
+        // The clock used to hand the essay in silently at 0 — a student
+        // mid-sentence thought pressing Enter had sent it (2026-12-22). Now:
+        // a heads-up at 5′ and 1′ left, and a clear "hết giờ" when it fires.
+        var warned = {};
+        state._timeUp = false;
         state.timer = setInterval(function () {
           state.timeLeft = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
           var t = document.getElementById('t1-timer');
           if (t) { t.innerHTML = timerHtml(state.timeLeft); t.classList.toggle('low', state.timeLeft <= 60); }
-          if (state.timeLeft <= 0) { stopTimer(); if (!state.answered) submit(); }
+          if (!state.answered) [5, 1].forEach(function (m) {
+            if (warned[m] || state.timeLeft > m * 60 || state.timeLeft <= 0 || ex.timerMinutes <= m) return;
+            warned[m] = true;
+            if (window.showToast) window.showToast('⏰ Còn ' + m + ' phút — hết giờ bài sẽ tự nộp.', 'warning', 6000);
+          });
+          if (state.timeLeft <= 0) {
+            stopTimer();
+            if (!state.answered) {
+              state._timeUp = true;
+              if (window.showToast) window.showToast('⏰ Hết ' + ex.timerMinutes + ' phút — bài đã được nộp tự động.', 'warning', 9000);
+              submit();
+            }
+          }
         }, 1000);
       }
     }
@@ -2244,7 +2262,9 @@ function restoreHighlights(el) {
         else responses.push((document.getElementById('t1-essay') || {}).value ? document.getElementById('t1-essay').value.trim() : '');
         if (!responses.some(function (r) { return r; })) { toast('Bạn chưa viết gì', 'info'); return; }
         state._submitting = true; btn.disabled = true;
-        fb.className = 't1-fb'; fb.innerHTML = '<div style="text-align:center;padding:20px"><div class="t1-spinner"></div><p style="color:#9ca3af;margin-top:8px;font-size:13px">' + (ex.type === 'sentence_writing' ? 'Đang chấm...' : 'AI đang chấm bài...') + '</p></div>';
+        fb.className = 't1-fb'; fb.innerHTML = '<div style="text-align:center;padding:20px"><div class="t1-spinner"></div>' +
+          (state._timeUp ? '<p class="cx-timeup">⏰ Hết ' + ex.timerMinutes + ' phút — bài đã được nộp tự động.</p>' : '') +
+          '<p style="color:#9ca3af;margin-top:8px;font-size:13px">' + (ex.type === 'sentence_writing' ? 'Đang chấm...' : 'AI đang chấm bài...') + '</p></div>';
         fb.classList.remove('hidden'); fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         try {
           var d = await api('/wt1/submit-writing', { method: 'POST', body: JSON.stringify({ exerciseCode: ex.code, responses: responses }) });

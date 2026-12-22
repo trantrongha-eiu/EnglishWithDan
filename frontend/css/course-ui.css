@@ -118,6 +118,11 @@ details.cx-mod[open] .cx-mod-body { animation: cxOpen .22s ease both; }
   border-left: 7px solid var(--cx-accent); border-radius: 16px; box-shadow: 3px 3px 0 var(--cx-ink); }
 .cx-task-t { font: 900 16.5px/1.35 var(--pf-head, inherit); }
 .cx-task .t1-instr { margin: 6px 0 0; font-size: 14px; line-height: 1.65; color: var(--text2, #374151); white-space: pre-line; }
+/* timed exercise: say up front that time-up hands the work in */
+.cx-timer-note { margin: 10px 0 0; padding: 7px 11px; border-radius: 10px; background: #fff7e0; border: 1.5px dashed #f59e0b;
+  color: #92400e; font-size: 13px; font-weight: 700; line-height: 1.45; }
+.cx-timer-note i { margin-right: 4px; }
+.cx-timeup { margin: 10px 0 0; color: #b45309; font-weight: 800; font-size: 14px; }
 
 /* the submit button stays in reach on long exercises — not on the
    Speaking recorder, where it would float over the mic */
