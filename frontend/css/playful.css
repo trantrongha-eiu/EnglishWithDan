@@ -763,3 +763,240 @@ body:has(#ls-mode-title) .list-header { background-color: #4d63d8; }
   :root .list-header .list-filter,
   :root .list-header #lele-header-btns { margin-left: 0 !important; flex-wrap: wrap; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   DASHBOARD HOME (pages/dashboard/Welcome.jsx) — 2026-12-22 redesign
+   One column, one rhythm (20px between blocks), three card tiers:
+     ink     — the playful feature cards (streak, topic lesson, arena,
+               skill tiles): bold ink outline + hard offset shadow
+     paper   — information cards (roadmap, vocab session, class,
+               homework, weakness): cream outline, soft paper shadow
+     callout — nudges (goal, roadmap invite, notifications, Premium):
+               tinted fill, icon tile, one pill action on the right
+   ══════════════════════════════════════════════════════════════════════ */
+:root { --dh-line: #eadbc2; --dh-gap: 20px; }
+[data-theme="dark"] { --dh-line: #2c2c2c; }
+
+#book-welcome.dash-home { flex: 1; overflow-y: auto; padding: 32px 36px 56px; }
+.dash-home-inner {
+  max-width: 1180px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: var(--dh-gap);
+}
+.dash-home-inner > * { margin: 0 !important; }
+.dash-home-inner > :empty { display: none; }
+
+/* ── Greeting ──────────────────────────────────────────────────────── */
+.dash-greet {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 14px 24px; flex-wrap: wrap; padding: 0 2px 4px;
+}
+.dash-greet-text { min-width: 0; }
+.dash-greet-date {
+  font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #b4530b;
+}
+.dash-greet-title {
+  font-family: var(--pf-head); font-weight: 900; font-size: 32px; line-height: 1.15;
+  letter-spacing: -.01em; color: var(--text); margin: 4px 0 6px;
+}
+.dash-greet-name {
+  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--pf-sun) 75%, transparent) 60%);
+  padding: 0 3px; border-radius: 3px;
+}
+.dash-greet-sub { margin: 0; font-size: 14.5px; color: var(--text2); }
+.dash-greet-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.dash-greet-chip {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 6px 14px;
+  border: 2px solid var(--pf-ink); border-radius: 999px; background: var(--surface);
+  color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none;
+  box-shadow: 2px 2px 0 var(--pf-ink);
+  transition: transform .18s var(--pf-spring), box-shadow .18s;
+}
+.dash-greet-chip b { font-weight: 900; font-size: 14px; }
+.dash-greet-chip:hover { transform: translateY(-2px); box-shadow: 3px 4px 0 var(--pf-ink); color: var(--text); }
+.dash-greet-chip i { color: var(--text3); }
+.dash-greet-chip.is-fire i { color: #f97316; }
+.dash-greet-chip.is-hw { background: var(--pf-sun); color: var(--pf-ink); }
+.dash-greet-chip.is-hw i { color: var(--pf-ink); }
+[data-theme="dark"] .dash-greet-date { color: #fdba74; }
+[data-theme="dark"] .dash-greet-chip.is-hw { color: #1d1a16; }
+
+/* ── Section heads ─────────────────────────────────────────────────── */
+.dash-home .dash-vocab-hero,
+.dash-home .dash-skills { display: flex; flex-direction: column; gap: 16px; }
+.dash-home .dash-sec-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 10px 0 0; padding-top: 22px; border-top: 2px dashed var(--dh-line);
+}
+.dash-home .dash-sec-text { min-width: 0; }
+.dash-home .dash-sec-title {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 4px;
+  font-family: var(--pf-head); font-weight: 900; font-size: 24px; line-height: 1.2; color: var(--text);
+}
+.dash-sec-ic {
+  flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px;
+  border-radius: 12px; font-size: 18px; line-height: 1;
+  background: var(--pf-sun); border: 2px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); color: var(--pf-ink);
+}
+[data-theme="dark"] .dash-sec-ic { color: #1d1a16; }
+.dash-home .dash-sec-sub { margin: 0; font-size: 14px; color: var(--text2); }
+.dash-home .dash-vocab-hero-lb { min-height: 38px; }
+
+/* ── Paper tier ────────────────────────────────────────────────────── */
+.dash-home #class-info-card,
+.dash-home #homework-card,
+.dash-home .level-home,
+.dash-home .rmt-card:not(.rmt-invite):not(.push-invite),
+.dash-home .weakness-card {
+  margin: 0; padding: 18px 20px;
+  background: var(--surface); border: 2px solid var(--dh-line); border-radius: 20px;
+  box-shadow: 0 3px 0 var(--dh-line);
+}
+.dash-home #class-info-card::before,
+.dash-home #homework-card::before { height: 5px; }
+.dash-home .level-home.is-locked { border-color: #f4b0b0; box-shadow: 0 3px 0 #f4b0b0; }
+.dash-home .level-home.is-done { border-color: #a7e3bd; box-shadow: 0 3px 0 #a7e3bd; }
+.dash-home .level-home-title,
+.dash-home .rmt-head b,
+.dash-home .weakness-card-title { font-family: var(--pf-head); font-weight: 900; font-size: 17px; }
+.dash-home .weakness-card-title { margin-bottom: 14px; }
+.dash-home .rmt-item { border-radius: 12px; }
+[data-theme="dark"] .dash-home .level-home.is-locked { border-color: #7f1d1d; box-shadow: 0 3px 0 #7f1d1d; }
+[data-theme="dark"] .dash-home .level-home.is-done { border-color: #14532d; box-shadow: 0 3px 0 #14532d; }
+
+/* Weakness empty / error / loading: one compact row, not a tall block */
+.dash-home .weakness-state {
+  display: grid; grid-template-columns: auto 1fr auto; column-gap: 14px; align-items: center;
+  text-align: left; padding: 0;
+}
+.dash-home .weakness-state-icon {
+  grid-row: 1 / 3; margin: 0; width: 46px; height: 46px; border-radius: 14px;
+  display: grid; place-items: center; font-size: 20px; background: var(--pf-paper2);
+}
+.dash-home .weakness-state-title { grid-column: 2; }
+.dash-home .weakness-state-sub { grid-column: 2; margin: 2px 0 0; }
+.dash-home .weakness-state .btn { grid-column: 3; grid-row: 1 / 3; }
+@media (max-width: 560px) {
+  .dash-home .weakness-state { grid-template-columns: auto 1fr; }
+  .dash-home .weakness-state .btn { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin-top: 12px; }
+}
+
+/* ── Callout tier ──────────────────────────────────────────────────── */
+.dash-home .dash-callout,
+#dash-goal-slot #lp-goal-banner,
+.dash-home .rmt-invite,
+.dash-home .push-invite {
+  --co-bg: #fff6df; --co-line: #f1cd78;
+  display: flex; align-items: center; gap: 14px; flex-wrap: nowrap;
+  width: auto; max-width: none; margin: 0; padding: 14px 18px;
+  background: var(--co-bg); border: 2px solid var(--co-line); border-radius: 18px;
+  box-shadow: 0 3px 0 var(--co-line); color: var(--text); font-size: 13.5px; line-height: 1.5;
+}
+.dash-home .rmt-invite { --co-bg: #fff1ec; --co-line: #f5b9a8; }
+.dash-home .push-invite { --co-bg: #eef2ff; --co-line: #c4cdfb; }
+.dash-home .dash-callout.is-premium { --co-bg: #f5f0ff; --co-line: #cfbff5; }
+[data-theme="dark"] .dash-home .dash-callout,
+[data-theme="dark"] #dash-goal-slot #lp-goal-banner,
+[data-theme="dark"] .dash-home .rmt-invite,
+[data-theme="dark"] .dash-home .push-invite { --co-bg: #161310; --co-line: #3a3226; }
+.dash-callout-ic,
+.dash-home .rmt-ico {
+  flex: none; display: grid; place-items: center; width: 46px; height: 46px;
+  border-radius: 14px; background: var(--surface); border: 2px solid var(--co-line); font-size: 22px; line-height: 1;
+}
+.dash-callout-body,
+.dash-home .rmt-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--text2); }
+.dash-callout-body b,
+.dash-home .rmt-body b { font-size: 15px; color: var(--text); }
+#dash-goal-slot #lp-goal-banner > span { flex: 1; min-width: 0; }
+#dash-goal-slot #lp-goal-banner > span::first-letter { font-size: 18px; }
+/* one pill action, the same everywhere */
+.dash-callout-go,
+#dash-goal-slot #lp-goal-banner .lp-gb-go,
+.dash-home .rmt-go {
+  flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 7px 18px;
+  border: 2px solid var(--pf-ink); border-radius: 999px; background: var(--brand, #e53935);
+  color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 800; white-space: nowrap; cursor: pointer;
+  box-shadow: 2px 2px 0 var(--pf-ink); transition: transform .18s var(--pf-spring), box-shadow .18s;
+}
+.dash-callout-go:hover,
+#dash-goal-slot #lp-goal-banner .lp-gb-go:hover,
+.dash-home .rmt-invite:hover .rmt-go { transform: translateY(-2px); box-shadow: 3px 4px 0 var(--pf-ink); }
+.dash-callout.is-premium .dash-callout-go { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+.dash-home .push-invite-actions .btn { min-height: 38px; border-radius: 999px; }
+@media (max-width: 640px) {
+  .dash-home .dash-callout,
+  #dash-goal-slot #lp-goal-banner,
+  .dash-home .rmt-invite,
+  .dash-home .push-invite { flex-wrap: wrap; padding: 14px; }
+  /* the text takes the line beside the icon; the action drops under it */
+  .dash-callout-body,
+  .dash-home .rmt-body { flex: 1 1 calc(100% - 60px); }
+  #dash-goal-slot #lp-goal-banner > span { flex: 1 1 100%; }
+  .dash-callout-go,
+  #dash-goal-slot #lp-goal-banner .lp-gb-go,
+  .dash-home .rmt-go { width: auto; margin-left: auto; }
+  .dash-home .rmt-ico, .dash-callout-ic { width: 40px; height: 40px; font-size: 19px; }
+}
+
+/* ── Ink tier: vocab row ───────────────────────────────────────────── */
+.dash-home .dash-vocab-hero-head { margin-bottom: 0; }
+.dash-home .dash-vocab-hero-row { gap: var(--dh-gap); }
+.dash-home .dash-vocab-hero-row > * { margin: 0; }
+.dash-home .dash-vocab-hero .dan-streak-card,
+.dash-home .dash-vocab-hero .todays-lesson-card,
+.dash-home .dash-arena-card { border-radius: 22px; }
+/* Topic lesson at half width: Lulu + text on one line, the button under them */
+.dash-home .dash-vocab-hero .todays-lesson-card { flex-wrap: wrap; align-content: center; gap: 16px 20px; }
+.dash-home .dash-vocab-hero .todays-lesson-info { flex: 1 1 240px; }
+.dash-home .dash-vocab-hero .todays-lesson-card > .btn { margin-left: auto; }
+.dash-home .todays-lesson-label,
+.dash-home .todays-lesson-switch-btn { white-space: nowrap; }
+.dash-home .todays-lesson-label-row { flex-wrap: wrap; gap: 4px 10px; }
+.dash-home .dash-vocab-hero .todays-lesson-title { font-family: var(--pf-head); font-weight: 900; }
+
+/* ── Skill tiles: shorter, so the row reads as one menu ─────────────── */
+.dash-home .skill-cards { margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.dash-home .skill-card { min-height: 214px; box-shadow: 6px 6px 0 var(--pf-ink); border-radius: 14px; }
+.dash-home .skill-card:hover { box-shadow: 8px 9px 0 var(--pf-ink); }
+.dash-home .sk-creature,
+.dash-home .sk-creature svg { height: 104px; }
+@media (min-width: 1440px) {
+  .dash-home .skill-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dash-home .skill-card { min-height: 250px; }
+  .dash-home .sk-title { font-size: 20px; }
+}
+@media (max-width: 640px) {
+  .dash-home .skill-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .dash-home .skill-card { min-height: 164px; padding: 12px 12px 0; box-shadow: 4px 4px 0 var(--pf-ink); }
+  .dash-home .sk-ic { width: 38px; height: 38px; font-size: 16px; }
+  .dash-home .sk-title { font-size: 17px; margin: 10px 0 0; }
+  .dash-home .sk-creature,
+  .dash-home .sk-creature svg { height: 80px; }
+  .dash-home .sk-badge { font-size: 12px; bottom: 8px; }
+  .dash-home .sk-spark.s3 { display: none; }
+}
+
+/* ── Help footer ───────────────────────────────────────────────────── */
+.dash-help {
+  display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
+  padding: 16px 18px; border: 2px dashed var(--dh-line); border-radius: 18px;
+}
+.dash-help-label { font-size: 13px; font-weight: 800; color: var(--text2); white-space: nowrap; }
+.dash-help-label i { color: #f59e0b; margin-right: 4px; }
+.dash-help .feat-chip-row { margin: 0; flex: 1 1 320px; }
+.dash-help-guide { margin-left: auto; border-radius: 999px; }
+
+@media (max-width: 1024px) {
+  #book-welcome.dash-home { padding: 28px 24px 48px; }
+}
+@media (max-width: 640px) {
+  :root { --dh-gap: 16px; }
+  .dash-greet-title { font-size: 25px; }
+  .dash-greet-sub { font-size: 13.5px; }
+  .dash-home .dash-sec-title { font-size: 20px; }
+  .dash-sec-ic { width: 32px; height: 32px; font-size: 15px; border-radius: 10px; }
+  .dash-home .dash-sec-head { padding-top: 18px; margin-top: 6px; }
+  .dash-home #class-info-card, .dash-home #homework-card, .dash-home .level-home,
+  .dash-home .rmt-card:not(.rmt-invite):not(.push-invite), .dash-home .weakness-card { padding: 16px; }
+  .dash-help-guide { margin-left: 0; }
+}

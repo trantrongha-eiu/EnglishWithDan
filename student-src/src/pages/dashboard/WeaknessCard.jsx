@@ -116,7 +116,7 @@ export default function WeaknessCard() {
 
   const view = locked ? { locked: true } : st;
   return (
-    <div className="weakness-card" style={{ marginBottom: 24 }}>
+    <div className="weakness-card">
       <div className="weakness-card-title"><i className="fas fa-bullseye" /> Điểm cần cải thiện</div>
       {!view && <div className="weakness-state"><div className="weakness-state-sub">Đang tải…</div></div>}
       {view?.locked && (

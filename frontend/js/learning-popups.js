@@ -330,7 +330,10 @@
     var existing = document.getElementById('lp-goal-banner');
     if (!show) { if (existing) existing.remove(); return; }
     if (existing) return;
-    var host = document.getElementById('view-mybook')
+    // the vocab home keeps a slot for it in its own column (Welcome.jsx)
+    var slot = document.getElementById('dash-goal-slot');
+    var host = slot
+      || document.getElementById('view-mybook')
       || document.querySelector('.dash-main')
       || document.getElementById('globalTopNav')
       || document.body;
@@ -341,7 +344,9 @@
       'gợi ý lộ trình &amp; thời gian luyện hiệu quả cho 4 kỹ năng theo band mục tiêu và ngày thi.</span>' +
       '<button type="button" class="lp-gb-go">Đặt mục tiêu</button>';
     el.querySelector('.lp-gb-go').addEventListener('click', function () { openGoalFlow(true); });
-    if (host === document.body || host === document.getElementById('globalTopNav')) {
+    if (host === slot) {
+      host.appendChild(el);
+    } else if (host === document.body || host === document.getElementById('globalTopNav')) {
       if (host.nextSibling) host.parentNode.insertBefore(el, host.nextSibling);
       else document.body.insertBefore(el, document.body.firstChild);
     } else {
