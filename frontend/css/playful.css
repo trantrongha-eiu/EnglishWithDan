@@ -2468,3 +2468,83 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
   :root .eg-layout .eg-tr-item { padding: 12px 13px; }
   :root .eg-layout .eg-block:has(> .eg-tip-item) { padding: 12px 14px 6px; }
 }
+
+/* ══ COURSES — 2026-12-22 redesign (Task 1 / Task 2 / Speaking courses: #app.ce-page)
+   Calmer outline + module cards (paper, course-colour top line; "Học tiếp"
+   card sun-tinted with ink), soft progress tracks, objectives = callout,
+   exercise choices = tappable rows (sun when picked), Kiểm tra = sun CTA.
+   The ink progress card + lesson header stay as the feature cards. Mindset
+   courses keep their own calm look (mindset-course.css) — excluded.
+   Engine injects its two-pane CSS + course-ui.css loads last → #app prefix. */
+/* outline sidebar: paper, not ink */
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-side { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-side-top { border-bottom: 2px dashed var(--dh-line); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-side-x { border: 2px solid var(--dh-line); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-side-x:hover { border-color: var(--pf-ink); color: var(--text); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-sm-h:hover,
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-sl:hover,
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-st:hover { background: var(--pf-paper2); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-sm-c { background: var(--pf-paper2); border: 1.5px solid var(--dh-line); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-st.is-cur { border: 2px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); padding: 3px 5px; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-mbar { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); }
+
+/* module cards (overview, next to the outline): paper, course-colour top line, "Học tiếp" one stands out */
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-units { gap: 14px; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-unit {
+  border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: inset 0 5px 0 var(--cx-accent), 0 3px 0 var(--dh-line);
+  padding: 18px 16px 14px;
+}
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-unit:hover:not(:disabled) { border-color: var(--pf-ink); transform: translate(-1px, -2px); box-shadow: inset 0 5px 0 var(--cx-accent), 3px 4px 0 var(--pf-ink); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-unit.is-now { background: #fff8db; border-color: var(--pf-ink); box-shadow: inset 0 5px 0 var(--cx-accent), 3px 3px 0 var(--pf-ink); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-unit-go { display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-unit.is-now .ce-unit-go {
+  background: var(--pf-sun); color: var(--pf-ink); border: 2px solid var(--pf-ink); border-radius: 999px; padding: 3px 12px;
+  box-shadow: 2px 2px 0 var(--pf-ink); margin-top: auto;
+}
+:root #app.ce-page:not([data-course^="MINDSET"]) .ce-ov-units .cx-mod-tools > span { font-size: 17px; }
+
+/* progress bars: soft track instead of an ink outline */
+:root #app.ce-page:not([data-course^="MINDSET"]) .cx-mod-bar,
+:root #app.ce-page:not([data-course^="MINDSET"]) .cx-bar { border: 1.5px solid var(--dh-line); background: var(--pf-paper2); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .cx-bar { border-width: 2px; }
+
+/* lesson page */
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-objs { background: #fff6df; border: 2px solid #f1cd78; border-radius: 16px; padding: 12px 16px; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-objs-t { font-family: var(--pf-head); font-weight: 900; font-size: 14.5px; color: var(--text); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-objs ul { font-size: 13.5px; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-ex-card.cx-ex { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-ex-card.cx-ex:hover { border-color: var(--pf-ink); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-ex-card.cx-ex.is-next { border-color: var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-ink); }
+
+/* exercise view: paper body, tappable choice rows, brand submit */
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-card { border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-item { border-top: 2px dashed var(--dh-line); padding: 14px 0; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-item:first-child { border-top: 0; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-item .q { font-size: 14.5px; font-weight: 700; margin-bottom: 8px; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-mc {
+  align-items: center; gap: 10px; padding: 8px 12px; margin: 0 0 6px; border: 2px solid var(--dh-line); border-radius: 12px;
+  background: var(--surface); transition: border-color .15s, background .15s;
+}
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-mc:hover { border-color: var(--pf-ink); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-mc input { margin: 0; accent-color: var(--pf-ink); width: 16px; height: 16px; flex: none; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-mc:has(input:checked) { border-color: var(--pf-ink); background: #fff4c2; font-weight: 700; box-shadow: 2px 2px 0 var(--pf-ink); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-submit {
+  background: var(--pf-sun); color: var(--pf-ink); border: 2.5px solid var(--pf-ink); border-radius: 999px;
+  font-family: var(--pf-head); font-weight: 900; font-size: 15px; box-shadow: 3px 3px 0 var(--pf-ink);
+}
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-submit:hover:not(:disabled) { filter: none; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pf-ink); }
+:root #app.ce-page:not([data-course^="MINDSET"]) .t1-submit:disabled { box-shadow: none; }
+:root #app.ce-page:not([data-course^="MINDSET"]) .cx-task { border: 2px solid var(--dh-line); border-left: 7px solid var(--cx-accent); box-shadow: 0 3px 0 var(--dh-line); }
+
+:root[data-theme="dark"] #app.ce-page:not([data-course^="MINDSET"]) .ce-unit.is-now { background: #2a2410; }
+:root[data-theme="dark"] #app.ce-page:not([data-course^="MINDSET"]) .t1-objs { background: #221c0e; border-color: #4a3a14; }
+:root[data-theme="dark"] #app.ce-page:not([data-course^="MINDSET"]) .t1-mc:has(input:checked) { background: #2a2410; }
+:root[data-theme="dark"] #app.ce-page:not([data-course^="MINDSET"]) .t1-mc input { accent-color: var(--pf-sun); }
+
+@media (max-width: 640px) {
+  /* the course name tag wrapped into a 2-line block on phones */
+  :root #app.ce-page:not([data-course^="MINDSET"]) .pf-hero h2 { font-size: 22px; line-height: 1.25; }
+  :root #app.ce-page:not([data-course^="MINDSET"]) .pf-hero h2 .pf-tag { font-size: .85em; }
+  :root #app.ce-page:not([data-course^="MINDSET"]) .pf-hero .pf-hero-sub { -webkit-line-clamp: 2; }
+  :root #app.ce-page:not([data-course^="MINDSET"]) .t1-mc { padding: 8px 10px; }
+}
