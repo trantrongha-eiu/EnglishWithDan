@@ -2664,3 +2664,135 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
   :root .rm-page .rm-block-foot .rm-chip { grid-column: 1 / -1; justify-self: start; margin: 0 0 2px; }
   :root .rm-page .rm-block-foot > :not(.rm-chip) { justify-self: start; }
 }
+
+/* ══ HỌC PHÍ — 2026-12-23 redesign (/app/tuition, .tuition-layout) ═══════
+   Debt banner = the one ink feature card (flat brand colour + grid); fee rows
+   on paper with a status stripe, amounts/status/action in aligned columns;
+   "Đã chuyển khoản" = sun CTA; policy + transfer memo = callouts; QR in a
+   white ink frame. pf-pages.css inks every card with !important → beat it. */
+:root .tuition-layout { padding-top: 24px; }
+:root .tuition-layout .tuition-hero { margin-bottom: 18px; }
+:root .tuition-layout .policy-note {
+  border: 2px solid #f1cd78 !important; border-radius: 14px !important; box-shadow: none !important;
+  background: #fff6df; color: #7c4a03; font-weight: 600; margin-bottom: 18px;
+}
+:root .tuition-layout .policy-note i { color: #d97706; font-size: 16px; }
+
+/* debt banner */
+:root .tuition-layout .debt-banner { padding: 20px 24px; gap: 18px; margin-bottom: 26px; }
+:root .tuition-layout .debt-banner.has-debt,
+:root .tuition-layout .debt-banner.no-debt {
+  background-image: linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+:root .tuition-layout .debt-banner.has-debt { background-color: #e0383e; }
+:root .tuition-layout .debt-banner.no-debt { background-color: #22a565; }
+:root .tuition-layout .debt-banner.loading { border: 2px solid var(--dh-line) !important; box-shadow: 0 3px 0 var(--dh-line) !important; }
+:root .tuition-layout .debt-icon {
+  width: 60px; height: 60px; display: grid; place-items: center; font-size: 30px;
+  background: #fff; border: 2.5px solid var(--pf-ink); border-radius: 18px; box-shadow: 2px 2px 0 var(--pf-ink);
+}
+:root .tuition-layout .debt-banner.loading .debt-icon { background: var(--pf-paper2); }
+:root .tuition-layout .debt-label { font-weight: 700; opacity: .92; }
+:root .tuition-layout .debt-amount { font-family: var(--pf-head); font-weight: 900; font-size: 34px; letter-spacing: -.5px; }
+:root .tuition-layout .debt-sub { font-weight: 600; opacity: .9; }
+
+/* section heads */
+:root .tuition-layout .section-title { font-size: 17px; margin: 0 0 12px; gap: 10px; }
+:root .tuition-layout .section-title > i {
+  width: 30px; height: 30px; display: inline-grid; place-items: center; flex-shrink: 0;
+  background: var(--pf-sun); color: var(--pf-ink); font-size: 13px;
+  border: 2px solid var(--pf-ink); border-radius: 10px; box-shadow: 1.5px 1.5px 0 var(--pf-ink);
+}
+:root .tuition-layout .tu-count {
+  min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; display: inline-grid; place-items: center;
+  background: #e0383e; color: #fff; font-size: 12.5px; border: 2px solid var(--pf-ink);
+}
+
+/* fee rows = paper + status stripe, aligned columns */
+:root .tuition-layout .fee-card {
+  border: 2px solid var(--dh-line) !important; border-left: 6px solid var(--tu-c, var(--dh-line)) !important;
+  border-radius: 16px !important; box-shadow: 0 3px 0 var(--dh-line) !important;
+  display: grid; grid-template-columns: minmax(0, 1fr) 150px 186px; align-items: center;
+  gap: 8px 18px; padding: 14px 18px; margin-bottom: 10px; transition: transform .15s;
+}
+:root .tuition-layout .fee-card.unpaid { --tu-c: #e0383e; }
+:root .tuition-layout .fee-card.notified { --tu-c: #7c3aed; }
+:root .tuition-layout .fee-card.paid { --tu-c: #22a565; opacity: 1; background: var(--pf-paper2); }
+:root .tuition-layout .fee-card:hover { transform: translateY(-1px); }
+:root .tuition-layout .fee-period { min-width: 0; }
+:root .tuition-layout .fee-type-label { font-size: 10.5px; font-weight: 800; letter-spacing: .6px; }
+:root .tuition-layout .fee-period-text { font-family: var(--pf-head); font-weight: 900; font-size: 16.5px; line-height: 1.3; }
+:root .tuition-layout .fee-note { font-weight: 600; }
+:root .tuition-layout .fee-amount { font-family: var(--pf-head); font-weight: 900; font-size: 20px; min-width: 0; text-align: right; white-space: nowrap; }
+:root .tuition-layout .fee-amount.paid-color { color: #15803d; }
+:root .tuition-layout .fee-period { grid-column: 1; grid-row: 1; }
+:root .tuition-layout .status-badge { grid-column: 1; grid-row: 2; justify-self: start; border: 1.5px solid currentColor; padding: 4px 12px; }
+:root .tuition-layout .fee-amount { grid-column: 2; grid-row: 1 / 3; }
+:root .tuition-layout .btn-notify { grid-column: 3; grid-row: 1 / 3; }
+:root .tuition-layout .btn-notify {
+  justify-self: end; background: var(--pf-sun); color: var(--pf-ink); border: 2px solid var(--pf-ink);
+  border-radius: 999px; box-shadow: 2px 2px 0 var(--pf-ink); padding: 9px 16px; font-weight: 900; transition: transform .15s, box-shadow .15s;
+}
+:root .tuition-layout .btn-notify:hover:not(:disabled) { background: var(--pf-sun); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pf-ink); }
+
+/* "Xem … đã đóng" = paper pill */
+:root .tuition-layout .paid-toggle {
+  padding: 7px 16px; gap: 8px; margin-bottom: 12px; background: var(--surface); color: var(--text2);
+  border: 2px solid var(--dh-line); box-shadow: 0 2px 0 var(--dh-line);
+}
+:root .tuition-layout .paid-toggle:hover { border-color: var(--pf-ink); color: var(--text); }
+:root .tuition-layout .paid-toggle i { transition: transform .15s; font-size: 11px; }
+
+/* transfer info */
+:root .tuition-layout .payment-card {
+  border: 2px solid var(--dh-line) !important; border-radius: 20px !important; box-shadow: 0 3px 0 var(--dh-line) !important;
+  padding: 22px 24px; margin-top: 28px;
+}
+:root .tuition-layout .tu-pay-title { margin-bottom: 16px; }
+:root .tuition-layout .payment-layout { gap: 28px; }
+:root .tuition-layout .payment-layout > div:first-child { flex: 1 1 320px; min-width: 0; }
+:root .tuition-layout .bank-info { line-height: 1.45; }
+:root .tuition-layout .bank-row { padding: 9px 0; border-bottom: 1.5px dashed var(--dh-line); }
+:root .tuition-layout .bank-row:last-child { border-bottom: 0; }
+:root .tuition-layout .bank-label { font-weight: 600; }
+:root .tuition-layout .bank-account-num {
+  color: var(--pf-ink); background: var(--pf-paper2); border: 2px solid var(--dh-line); border-radius: 12px; padding: 4px 6px 4px 12px;
+}
+:root .tuition-layout .copy-btn {
+  width: 32px; height: 32px; display: inline-grid; place-items: center; padding: 0;
+  background: var(--pf-sun); color: var(--pf-ink); border: 2px solid var(--pf-ink); border-radius: 10px; box-shadow: 1.5px 1.5px 0 var(--pf-ink);
+}
+:root .tuition-layout .copy-btn:hover { background: var(--pf-sun); transform: translate(-1px, -1px); }
+:root .tuition-layout .payment-note { background: #fff6df; border: 2px solid #f1cd78; border-radius: 14px; color: #7c4a03; }
+:root .tuition-layout .qr-wrap { padding: 12px 12px 10px; background: #fff; border: 2.5px solid var(--pf-ink); border-radius: 18px; box-shadow: 3px 3px 0 var(--pf-ink); }
+:root .tuition-layout .qr-wrap img { border: 0; border-radius: 8px; }
+:root .tuition-layout .qr-caption { font-weight: 800; color: #4b5563; }
+:root .tuition-layout .empty-state { background: var(--surface); border: 2px dashed var(--dh-line); border-radius: 20px; }
+
+:root[data-theme="dark"] .tuition-layout .policy-note,
+:root[data-theme="dark"] .tuition-layout .payment-note { background: #221c0e; border-color: #4a3a14 !important; color: #fcd34d; }
+:root[data-theme="dark"] .tuition-layout .bank-account-num { color: var(--text); }
+:root[data-theme="dark"] .tuition-layout .fee-amount.paid-color { color: #4ade80; }
+
+@media (max-width: 640px) {
+  :root .tuition-layout { padding: 16px 12px; }
+  :root .tuition-layout .tuition-hero h1 { font-size: 23px; }
+  :root .tuition-layout .policy-note { font-size: 13px; padding: 10px 14px; align-items: flex-start; }
+  :root .tuition-layout .policy-note i { margin-top: 3px; }
+  :root .tuition-layout .debt-banner { padding: 16px; gap: 12px; flex-wrap: nowrap; align-items: flex-start; }
+  :root .tuition-layout .debt-icon { width: 44px; height: 44px; font-size: 22px; border-radius: 14px; }
+  :root .tuition-layout .debt-info { min-width: 0; }
+  :root .tuition-layout .debt-label, :root .tuition-layout .debt-sub { font-size: 12.5px; }
+  :root .tuition-layout .debt-amount { font-size: 27px; }
+  :root .tuition-layout .fee-card { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px; gap: 10px 10px; }
+  :root .tuition-layout .fee-period-text { font-size: 15px; }
+  :root .tuition-layout .fee-amount { font-size: 17px; align-self: start; grid-column: 2; grid-row: 1; }
+  :root .tuition-layout .btn-notify { grid-column: 2; grid-row: 2; }
+  :root .tuition-layout .debt-label, :root .tuition-layout .debt-sub { line-height: 1.35; }
+  :root .tuition-layout .qr-wrap img { max-width: 180px; max-height: 180px; }
+  :root .tuition-layout .btn-notify { padding: 8px 14px; font-size: 12.5px; }
+  :root .tuition-layout .payment-card { padding: 18px 16px; }
+  :root .tuition-layout .bank-label { min-width: 112px; }
+  :root .tuition-layout .qr-wrap { margin: 0 auto; }
+}

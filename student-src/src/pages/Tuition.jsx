@@ -83,7 +83,7 @@ function PaymentCard({ settings: s }) {
   if (!s.bankAccount && !s.bankName) return null;
   return (
     <div className="payment-card" id="paymentCard">
-      <h3 style={{ margin: '0 0 20px', fontSize: 16, fontWeight: 700 }}><i className="fas fa-university" /> Thông tin chuyển khoản</h3>
+      <h3 className="section-title tu-pay-title"><i className="fas fa-university" /> Thông tin chuyển khoản</h3>
       <div className="payment-layout">
         <div style={{ flex: 1, minWidth: 220 }}>
           <div className="bank-info" id="bankInfoBody">
@@ -205,7 +205,7 @@ export default function Tuition() {
 
           {unpaid.length > 0 && (
             <div id="unpaidSection" style={{ marginBottom: 28 }}>
-              <div className="section-title"><i className="fas fa-exclamation-circle" style={{ color: '#dc2626' }} /> Học phí chưa đóng</div>
+              <div className="section-title"><i className="fas fa-receipt" /> Học phí chưa đóng <span className="tu-count">{unpaid.length}</span></div>
               <div id="unpaidList">{unpaid.map(card)}</div>
             </div>
           )}
