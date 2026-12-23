@@ -9,6 +9,11 @@ export default function Task2Foundations() {
   useEffect(() => {
     document.body.classList.add('f2-app');
     bindDict('f2-app', 'task2-foundations');
+    // Phones show each table row as a card: every cell carries its column name.
+    document.querySelectorAll('#f2-app table.f2-t').forEach((t) => {
+      const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => { if (heads[i]) td.dataset.label = heads[i]; }));
+    });
     return () => document.body.classList.remove('f2-app');
   }, []);
 

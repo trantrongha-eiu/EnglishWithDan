@@ -3252,3 +3252,63 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
 :root[data-theme="dark"] .pth-textarea:focus { border-color: #777; }
 :root[data-theme="dark"] .t2-exam-bar { border-color: #7c2d12; box-shadow: none; }
 :root[data-theme="dark"] .pth-para-chip.active { border-color: #000; }
+
+/* ══ TASK 2 NỀN TẢNG — 2026-12-23 redesign (/app/task2-foundations) ══════
+   Reading article: pink hero stays the one ink card; section accordions are
+   paper rows and only an OPEN one is inked (what you are reading); part
+   heads = tangerine kicker pills; notes = callouts, formulas = paper with a
+   blue stripe; tables on soft lines; phones turn each table row into a card
+   (td[data-label] set in Task2Foundations.jsx). CTA = callout + sun/paper.
+   pf-pages.css loads AFTER playful here → #f2-app prefix wins. */
+:root #f2-app .f2-part { margin-top: 30px; }
+:root #f2-app .f2-part-hd { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 12px; border-radius: 999px; background: #fff1e0; border: 1.5px solid #f6c48f; color: #c2410c; font-size: 12px; }
+:root #f2-app .f2-part-hd .en { color: #b45309; opacity: .7; }
+:root #f2-app .f2-acc { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); border-radius: 16px; margin-top: 10px; transition: border-color .15s, box-shadow .15s; }
+:root #f2-app .f2-acc:not([open]) > summary:hover { background: #fffaf0; }
+:root #f2-app .f2-acc > summary::after { content: '+'; transform: none; width: 26px; height: 26px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--pf-paper2, #fdf0dc); color: var(--text, #1d1a16); font-size: 16px; }
+:root #f2-app .f2-acc[open] { border: 2.5px solid var(--pf-ink); box-shadow: var(--pf-shadow); }
+:root #f2-app .f2-acc[open] > summary { background: #fff6d6; border-bottom: 2px dashed #f1cd78; }
+:root #f2-app .f2-acc[open] > summary::after { content: '–'; transform: none; background: var(--pf-sun); }
+:root #f2-app .f2-body { font-size: 13.5px; color: var(--text2, #4b5563); }
+:root #f2-app .f2-body h4 { color: #c2410c; }
+:root #f2-app .f2-note { background: #fff6df; border: 1.5px solid #f1cd78; border-radius: 12px; color: #7a4a06; font-size: 12.5px; line-height: 1.65; padding: 10px 13px; }
+:root #f2-app .f2-formula { background: var(--surface, #fff); border: 1.5px solid var(--dh-line); border-left: 4px solid #4d63d8; border-radius: 10px; font-size: 12.5px; }
+:root #f2-app table.f2-t { border-collapse: separate; border-spacing: 0; border: 1.5px solid var(--dh-line); border-radius: 12px; overflow: hidden; }
+:root #f2-app table.f2-t th, :root #f2-app table.f2-t td { border: 0; border-top: 1px solid var(--dh-line); border-left: 1px solid var(--dh-line); }
+:root #f2-app table.f2-t tr > :first-child { border-left: 0; }
+:root #f2-app table.f2-t thead th { border-top: 0; background: var(--pf-paper2, #fdf0dc); color: #7a6a52; font-weight: 800; }
+:root #f2-app table.f2-t td:last-child { background: #fffaf0; }
+:root #f2-app .f2-cta { background: #fff6df; border: 2px solid #f1cd78; border-radius: 18px; padding: 16px 18px; }
+:root #f2-app .f2-cta .t b { color: var(--text, #1d1a16); font-family: var(--pf-head); font-weight: 900; font-size: 15px; }
+:root #f2-app .f2-cta a { border-radius: 999px; padding: 9px 18px; font-weight: 800; border: 2px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); background: var(--pf-sun) !important; color: var(--pf-ink); transition: transform .15s; }
+:root #f2-app .f2-cta a + a { background: var(--surface, #fff) !important; }
+:root #f2-app .f2-cta a:hover { transform: translateY(-1px); }
+@media (max-width: 640px) {
+  #f2-app { padding: 16px 14px 96px; }
+  :root #f2-app .f2-acc > summary { font-size: 14px; padding: 12px 13px; }
+  :root #f2-app .f2-body { padding: 12px 13px 14px; }
+  :root #f2-app table.f2-t, :root #f2-app table.f2-t tbody, :root #f2-app table.f2-t tr, :root #f2-app table.f2-t td { display: block; width: auto; }
+  :root #f2-app table.f2-t { border: 0; border-radius: 0; overflow: visible; }
+  :root #f2-app table.f2-t thead { display: none; }
+  :root #f2-app table.f2-t tr { border: 1.5px solid var(--dh-line); border-radius: 12px; overflow: hidden; margin: 8px 0; }
+  :root #f2-app table.f2-t td { border: 0; border-top: 1px dashed var(--dh-line); padding: 8px 11px; font-size: 12.5px; }
+  :root #f2-app table.f2-t td:first-child { border-top: 0; background: var(--pf-paper2, #fdf0dc); color: var(--text, #1d1a16); }
+  :root #f2-app table.f2-t td[data-label]::before { content: attr(data-label); display: block; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #9b8a6f; margin-bottom: 2px; }
+  :root #f2-app .f2-cta a { flex: 1 1 auto; text-align: center; }
+}
+:root[data-theme="dark"] #f2-app .f2-part-hd { background: #2a1405; border-color: #7c2d12; color: #fdba74; }
+:root[data-theme="dark"] #f2-app .f2-part-hd .en { color: #fdba74; }
+:root[data-theme="dark"] #f2-app .f2-acc[open] { border-color: #555; box-shadow: 3px 3px 0 #000; }
+:root[data-theme="dark"] #f2-app .f2-acc[open] > summary { background: #2a2208; border-bottom-color: #6b5410; }
+:root[data-theme="dark"] #f2-app .f2-acc:not([open]) > summary:hover { background: #1a1a1a; }
+:root[data-theme="dark"] #f2-app .f2-acc > summary::after { background: #1f1f1f; color: #ddd; }
+:root[data-theme="dark"] #f2-app .f2-acc[open] > summary::after { background: var(--pf-sun); color: #1d1a16; }
+:root[data-theme="dark"] #f2-app .f2-body h4 { color: #fdba74; }
+:root[data-theme="dark"] #f2-app .f2-note, :root[data-theme="dark"] #f2-app .f2-cta { background: #2a2208; border-color: #6b5410; color: #fcd34d; }
+:root[data-theme="dark"] #f2-app .f2-cta .t { color: #ddd; }
+:root[data-theme="dark"] #f2-app .f2-cta .t b { color: #f1f1f1; }
+:root[data-theme="dark"] #f2-app .f2-formula { background: #141414; color: #e4e4e7; }
+:root[data-theme="dark"] #f2-app table.f2-t thead th, :root[data-theme="dark"] #f2-app table.f2-t td:first-child { background: #18181b; color: #d4d4d8; }
+:root[data-theme="dark"] #f2-app table.f2-t td:last-child { background: #141210; }
+:root[data-theme="dark"] #f2-app .f2-cta a { border-color: #000; color: #1d1a16; }
+:root[data-theme="dark"] #f2-app .f2-cta a + a { background: #1f1f1f !important; color: #eee; border-color: #3a3a3a; }
