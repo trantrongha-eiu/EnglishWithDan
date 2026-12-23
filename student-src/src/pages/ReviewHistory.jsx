@@ -64,7 +64,7 @@ function ReviewCard({ r }) {
     <div className="card rh-item">
       <div className="card-body">
         <div className="rh-item-meta">
-          <span className="badge badge-primary">{ATTEMPT_LABEL[r.attemptType] || r.attemptType}</span>
+          <span className={`badge badge-primary rh-kind rh-kind-${String(r.attemptType || '').startsWith('listening') ? 'listening' : 'reading'}`}>{ATTEMPT_LABEL[r.attemptType] || r.attemptType}</span>
           <span>{r.completedAt ? new Date(r.completedAt).toLocaleDateString('vi-VN') : ''}</span>
           <span>· {mistakes.length} câu sai</span>
         </div>
@@ -72,9 +72,9 @@ function ReviewCard({ r }) {
           <div className="rh-mistake" key={i}>
             <div className="rh-mistake-q">Câu {m.questionNumber}{m.questionType ? ` · ${m.questionType}` : ''}</div>
             {m.errorCategory && <div className="rh-mistake-row">❌ <strong>{m.errorCategory}</strong> — {m.errorReason || ''}</div>}
-            {m.retryResult && <div className="rh-mistake-row">{m.retryResult === 'correct' ? '✅ Thử lại: đúng' : '❌ Thử lại: vẫn sai'}</div>}
+            {m.retryResult && <div className={`rh-mistake-row rh-retry ${m.retryResult === 'correct' ? 'ok' : 'bad'}`}>{m.retryResult === 'correct' ? '✅ Thử lại: đúng' : '❌ Thử lại: vẫn sai'}</div>}
             {m.note && <div className="rh-mistake-note">&quot;{m.note}&quot;</div>}
-            {m.learningPoint?.content && <div className="rh-mistake-note">📌 {m.learningPoint.content}</div>}
+            {m.learningPoint?.content && <div className="rh-mistake-note rh-lp">📌 {m.learningPoint.content}</div>}
           </div>
         ))}
       </div>
@@ -97,10 +97,10 @@ function MockCard({ a }) {
   if (steps.reading?.attemptId) links.push([`/app/reading?review=${steps.reading.attemptId}`, 'Xem lại Reading']);
   links.push(['/app/speaking?tab=history', 'Lịch sử Speaking'], ['/app/writing?history=1', 'Lịch sử Writing']);
   return (
-    <div className="card rh-item">
+    <div className={`card rh-item rh-mock is-${a.status || 'completed'}`}>
       <div className="card-body">
         <div className="rh-item-meta">
-          <span className="badge badge-primary">🎯 Thi thử Full 4 kỹ năng</span>
+          <span className="badge badge-primary rh-kind rh-kind-mock">🎯 Thi thử Full 4 kỹ năng</span>
           <span>{new Date(a.createdAt).toLocaleString('vi-VN')}</span>
         </div>
         <div className="mt-overall-row">
