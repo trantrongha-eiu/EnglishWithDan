@@ -3591,3 +3591,89 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
 :root .sp2-hub .t2-meter > span { background: var(--pf-sun); }
 :root .sp2-hub .t2-meter.ok > span { background: #22a565; }
 :root[data-theme="dark"] .sp2-hub .t2-meter { background: #2c2c2c; }
+
+/* ══ CHIẾN LƯỢC LUYỆN ĐỀ — 2026-12-23 redesign (/app/reading-listening-strategy)
+   A long reference article: the olive hero stays the one ink card; the
+   timetable header, blocks, week cards, tables and the log on paper (soft
+   line + 3px soft shadow); only the open week is inked; rules/notes =
+   callouts; progress sun; sidebar white on a soft line, current section =
+   sun tint. pf-pages loads after playful → `:root .st-layout` prefix. */
+:root body:has(.st-layout) { background: var(--pf-paper); }
+:root .st-layout .st-sidebar { background: var(--surface); border-right: 2px solid var(--dh-line); }
+:root .st-layout .st-toc a { border-radius: 12px; border-left: 0; font-weight: 600; }
+:root .st-layout .st-toc a:hover { background: #fff6df; color: var(--text); }
+:root .st-layout .st-toc a.active { background: #fff6d6; color: var(--pf-ink); box-shadow: inset 3px 0 0 var(--pf-ink); font-weight: 800; }
+:root .st-layout .st-toc a.active .st-toc-num { color: var(--pf-ink); }
+:root .st-layout .st-mob-toc { background: var(--surface); border: 2px solid var(--dh-line); border-radius: 16px; box-shadow: 0 3px 0 var(--dh-line); }
+:root .st-layout .st-mob-toc[open] summary { border-bottom: 1.5px dashed var(--dh-line); }
+
+:root .st-layout .tt-hero, :root .st-layout .st-block {
+  background: var(--surface); border: 2px solid var(--dh-line); border-radius: 20px; box-shadow: 0 3px 0 var(--dh-line);
+}
+:root .st-layout .tt-hero-eyebrow, :root .st-layout .st-block-label { color: var(--brand, #e53935); }
+:root .st-layout .tt-hero-meta span { border: 1.5px solid var(--dh-line); background: var(--surface); }
+:root .st-layout .tt-band-toggle { background: var(--surface); border: 2px solid var(--dh-line); box-shadow: none; padding: 4px; }
+:root .st-layout .tt-band-btn.active, :root .st-layout .tt-band-btn[aria-selected="true"] { background: var(--pf-sun); color: var(--pf-ink); box-shadow: inset 0 0 0 2px var(--pf-ink); }
+:root .st-layout .tt-stat { border: 1.5px solid var(--dh-line); border-radius: 16px; }
+:root .st-layout .tt-stat .tt-stat-num { color: var(--text); font-family: var(--pf-head); font-weight: 900; }
+:root .st-layout .tt-progress-track { height: 10px; background: var(--dh-line); border: 0; }
+:root .st-layout .tt-progress-fill { background: var(--pf-sun); }
+
+:root .st-layout .tt-week { border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line); transition: border-color .15s; }
+:root .st-layout .tt-week:hover { border-color: color-mix(in srgb, var(--pf-ink) 35%, var(--dh-line)); }
+:root .st-layout .tt-week[open] { border: 2.5px solid var(--pf-ink); box-shadow: var(--pf-shadow); }
+:root .st-layout .tt-week[open] > summary { background: #fff6d6; border-bottom: 2px solid var(--pf-ink); margin-bottom: 6px; }
+:root .st-layout .tt-week-badge { border-radius: 12px; background: #fdecec; color: #c62828; font-weight: 900; }
+:root .st-layout .tt-week[open] .tt-week-badge { background: var(--pf-ink); color: #fff; }
+:root .st-layout .tt-week-head .tt-week-title { font-family: var(--pf-head); font-weight: 900; }
+:root .st-layout .tt-week-count { background: var(--surface); border: 1.5px solid var(--dh-line); color: var(--text2); }
+:root .st-layout .tt-week-count.done { background: #f3fbea; border-color: #c4e59a; color: #2f7a3e; }
+:root .st-layout .tt-session { border-bottom: 1.5px dashed var(--dh-line); }
+:root .st-layout .tt-session input[type=checkbox] { accent-color: #22a565; }
+:root .st-layout .tt-session-format { background: var(--surface); border: 1.5px solid var(--dh-line); color: var(--text2); }
+
+:root .st-layout .st-callout { background: #fff6df; border: 2px solid #f1cd78; border-radius: 16px; }
+:root .st-layout .st-callout .st-callout-t { color: #7c4a03; }
+:root .st-layout .st-callout p { color: #4a3a12; }
+:root .st-layout .st-table-wrap, :root .st-layout .tt-log-table-wrap { border: 1.5px solid var(--dh-line); border-radius: 14px; }
+:root .st-layout table.st-table th, :root .st-layout table.tt-log-table th { background: #fff6df; }
+:root .st-layout table.st-table th, :root .st-layout table.st-table td,
+:root .st-layout table.tt-log-table th, :root .st-layout table.tt-log-table td { border-bottom-color: var(--dh-line); }
+:root .st-layout .st-flow .st-chip { background: var(--surface); border: 1.5px solid var(--dh-line); color: var(--text); }
+:root .st-layout .tt-t1-card, :root .st-layout .st-ref { background: var(--surface); border: 1.5px solid var(--dh-line); border-radius: 16px; }
+:root .st-layout .st-pair { background: #fffaf0; border: 1.5px solid var(--dh-line); border-radius: 10px; }
+:root .st-layout .st-step { border-bottom: 1.5px dashed var(--dh-line); }
+:root .st-layout .st-step-badge { border-radius: 9px; background: #fdecec; color: #c62828; font-weight: 900; }
+:root .st-layout .st-ul li::before { background: var(--pf-sun); opacity: 1; border-radius: 50%; width: 7px; height: 7px; }
+:root .st-layout .st-phase { border: 2px solid var(--dh-line); border-left: 5px solid var(--pc, #999); border-radius: 16px; box-shadow: 0 3px 0 var(--dh-line); }
+:root .st-layout .st-phase h3 { font-family: var(--pf-head); font-weight: 900; }
+:root .st-layout .st-summary { background: #fff6df; border: 2px solid #f1cd78; border-radius: 20px; }
+:root .st-layout .st-summary h3 { color: #7c4a03; }
+:root .st-layout .st-summary .st-final { background: var(--brand, #e53935); border: 2.5px solid var(--pf-ink); border-radius: 16px; box-shadow: 3px 3px 0 var(--pf-ink); }
+
+:root .st-layout .tt-log-form select, :root .st-layout .tt-log-form input { background: var(--surface); border: 2px solid var(--dh-line); border-radius: 12px; }
+:root .st-layout .tt-log-form select:focus, :root .st-layout .tt-log-form input:focus { outline: none; border-color: var(--pf-ink); box-shadow: 0 0 0 3px rgba(255,201,60,.45); }
+:root .st-layout .tt-log-form button {
+  background: var(--pf-sun); color: var(--pf-ink); border: 2px solid var(--pf-ink); border-radius: 999px; box-shadow: 2px 2px 0 var(--pf-ink);
+  font-weight: 900; transition: transform .15s, box-shadow .15s;
+}
+:root .st-layout .tt-log-form button:hover { filter: none; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pf-ink); }
+:root .st-layout .tt-log-skill-badge { background: var(--surface); border: 1.5px solid var(--dh-line); color: var(--text); }
+:root .st-layout .tt-log-reviewed { accent-color: #22a565; }
+
+:root[data-theme="dark"] .st-layout .st-toc a:hover, :root[data-theme="dark"] .st-layout .st-toc a.active { background: #2a2412; color: #fcd34d; box-shadow: inset 3px 0 0 var(--pf-sun); }
+:root[data-theme="dark"] .st-layout .st-toc a.active .st-toc-num { color: #fcd34d; }
+:root[data-theme="dark"] .st-layout .tt-week[open] { border-color: #6b6b6b; box-shadow: 4px 4px 0 #2b2b2b; }
+:root[data-theme="dark"] .st-layout .tt-week[open] > summary { background: #2a2412; border-bottom-color: #6b6b6b; }
+:root[data-theme="dark"] .st-layout .tt-week[open] .tt-week-badge { background: var(--pf-sun); color: #1d1a16; }
+:root[data-theme="dark"] .st-layout .tt-week-badge, :root[data-theme="dark"] .st-layout .st-step-badge { background: #2a0d0d; color: #ff8a8a; }
+:root[data-theme="dark"] .st-layout .tt-week-count.done { background: #0f2508; border-color: #2f5a14; color: #a7e08a; }
+:root[data-theme="dark"] .st-layout .st-callout, :root[data-theme="dark"] .st-layout .st-summary,
+:root[data-theme="dark"] .st-layout table.st-table th, :root[data-theme="dark"] .st-layout table.tt-log-table th { background: #2a2208; border-color: #6b5410; }
+:root[data-theme="dark"] .st-layout table.st-table th, :root[data-theme="dark"] .st-layout table.tt-log-table th { border-bottom-color: #6b5410; color: #fde68a; }
+:root[data-theme="dark"] .st-layout .st-callout .st-callout-t, :root[data-theme="dark"] .st-layout .st-summary h3 { color: #fcd34d; }
+:root[data-theme="dark"] .st-layout .st-callout p { color: #f3e3b5; }
+:root[data-theme="dark"] .st-layout .st-pair { background: #1a1710; }
+:root[data-theme="dark"] .st-layout .st-summary .st-final { border-color: #6b6b6b; box-shadow: 3px 3px 0 #2b2b2b; }
+:root[data-theme="dark"] .st-layout .tt-log-form button { color: #1d1a16; }
+:root .st-layout .st-sec-num { width: auto; min-width: 34px; padding: 0 6px; box-sizing: border-box; }
