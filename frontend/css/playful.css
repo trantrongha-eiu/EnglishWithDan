@@ -3782,3 +3782,234 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
 :root[data-theme="dark"] .vb-page .vb-feedback.bad { border-color: #5a1a1a; }
 :root[data-theme="dark"] .vb-page .vb-cw:last-child, :root[data-theme="dark"] .vb-page .vb-tabs button.on { border-color: #8a8a8a; }
 :root[data-theme="dark"] .vb-page .vb-save { box-shadow: 0 3px 0 #2c2c2c; }
+
+/* ══ VOCAB LUYỆN TẬP — 2026-12-23 redesign (.practice-shell) ═════════════
+   Vocab Topic lesson (/dashboard/lesson/:id: Learn / Quiz / Results), Sổ từ
+   practice (/dashboard/book/:id/practice, /practice) and Paraphrase units
+   (/dashboard/unit/:n): Back = ink pill, mode tabs = pill bar (current sun),
+   word cards / answers / stats on paper, the live question = the one ink
+   card, primary "Tiếp" / "Bắt đầu" = sun pill, smart-session line = callout.
+   dashboard.css is global and loads before playful → `.practice-shell` is
+   enough; dark keeps the same tiers (dashboard.css dark rules lose here). */
+.practice-shell { background: var(--pf-paper); }
+.practice-shell .unit-header-bar {
+  padding: 14px 24px; gap: 12px; background: var(--pf-paper); border-bottom: 0;
+}
+.practice-shell .unit-header-bar h3 { font-family: var(--pf-head); font-weight: 900; font-size: 19px; color: var(--text); }
+.practice-shell .unit-header-bar .btn-ghost {
+  border-radius: 999px; font-weight: 800; padding: 6px 14px; background: var(--surface); color: var(--text);
+  border: 2px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); transition: transform .15s var(--pf-spring), box-shadow .15s;
+}
+.practice-shell .unit-header-bar .btn-ghost:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pf-ink); }
+.practice-shell .unit-header-bar .btn-ghost:last-child:not(:first-child) { border-color: var(--dh-line); box-shadow: none; padding: 6px 10px; }
+.practice-shell .unit-header-bar .btn-ghost:last-child:not(:first-child):hover { border-color: var(--pf-ink); transform: none; }
+
+/* mode tabs: one pill bar, current = sun */
+.practice-shell .mode-tabs {
+  gap: 6px; padding: 0 24px 12px; background: var(--pf-paper); border-bottom: 2px dashed var(--dh-line); align-items: center;
+}
+.practice-shell .tab-btn {
+  padding: 7px 14px; border: 2px solid var(--dh-line); border-radius: 999px; background: var(--surface);
+  font-weight: 800; color: var(--text2); transition: border-color .15s, transform .15s var(--pf-spring);
+}
+.practice-shell .tab-btn:hover { color: var(--text); border-color: var(--pf-ink); }
+.practice-shell .tab-btn.active { background: var(--pf-sun); color: var(--pf-ink); border-color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); }
+.practice-shell .tab-btn.is-locked:not(.active) { border-style: dashed; color: var(--text3); }
+.practice-shell .lesson-saveall-btn {
+  margin: 0 0 0 auto; padding: 7px 14px; border-radius: 999px; font-weight: 800;
+  background: var(--brand); color: #fff; border: 2px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink);
+}
+.practice-shell .lesson-saveall-btn:disabled { opacity: 1; background: #eaf7ee; color: #16794a; border-color: #a7e0b8; box-shadow: none; }
+.practice-shell .mode-body { background: var(--pf-paper); }
+
+/* Learn / Study word cards: paper */
+.practice-shell .vocab-grid { gap: 16px; }
+.practice-shell .vocab-card {
+  border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line); padding: 16px 18px;
+}
+.practice-shell .vocab-card:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--dh-line); border-color: color-mix(in srgb, var(--pf-ink) 35%, var(--dh-line)); }
+.practice-shell .vocab-card-img { width: calc(100% + 36px); margin: -16px -18px 12px; border-radius: 16px 16px 0 0; }
+.practice-shell .vocab-num {
+  display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 8px;
+  background: var(--pf-sun); color: var(--pf-ink); font-size: 11.5px; font-weight: 900;
+}
+.practice-shell .vocab-word-big { font-family: var(--pf-head); font-weight: 900; }
+.practice-shell .vocab-pos { background: var(--pf-paper2); color: #8a5a00; border-radius: 999px; font-weight: 800; }
+.practice-shell .btn-save-to-book {
+  border: 2px solid var(--dh-line); border-radius: 999px; font-weight: 800; background: var(--surface);
+}
+.practice-shell .btn-save-to-book:hover { border-color: var(--pf-ink); color: var(--text); background: var(--surface); }
+
+/* smart session line + quiz head + progress */
+.practice-shell .smart-session-bar {
+  background: #fff6df; border: 2px solid #f1cd78; border-radius: 16px; color: #6b4e00; padding: 10px 14px;
+}
+.practice-shell .smart-session-bar b { color: #4a3600; }
+.practice-shell .smart-session-bar .ssb-all {
+  border: 2px solid var(--pf-ink); border-radius: 999px; background: var(--surface); color: var(--pf-ink); font-weight: 800; padding: 4px 12px;
+}
+.practice-shell .smart-session-bar .ssb-all:hover { background: var(--pf-sun); color: var(--pf-ink); border-color: var(--pf-ink); }
+.practice-shell .practice-header h3 { font-family: var(--pf-head); font-weight: 900; }
+.practice-shell .progress-bar { height: 10px; border-radius: 999px; background: var(--dh-line); }
+.practice-shell .progress-fill { background: var(--pf-sun); border-radius: 999px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); }
+.practice-shell .progress-text { font-weight: 800; }
+.practice-shell .vp-stop-btn {
+  background: var(--surface); color: #c62828; border: 2px solid var(--dh-line); box-shadow: none; padding: 6px 14px;
+}
+.practice-shell .vp-stop-btn:hover { background: #fdecec; border-color: #c62828; box-shadow: none; }
+
+/* the live question: the one ink card */
+.practice-shell .question-card {
+  background: var(--surface); border: 2.5px solid var(--pf-ink); border-radius: 22px; box-shadow: var(--pf-shadow);
+}
+.practice-shell .question-number { color: var(--text3); font-weight: 900; }
+.practice-shell .question-text { font-family: var(--pf-head); font-weight: 900; }
+.practice-shell .answer-option {
+  display: flex; align-items: center; background: var(--surface); color: var(--text);
+  border: 2px solid var(--dh-line); border-radius: 14px; box-shadow: 0 3px 0 var(--dh-line); font-weight: 700;
+  transition: transform .15s var(--pf-spring), border-color .15s, background .15s;
+}
+.practice-shell .answer-option:hover:not(.opt-locked) { background: #fffaf0; color: var(--text); border-color: var(--pf-ink); transform: translateY(-1px); }
+.practice-shell .answer-option.correct { background: #eaf7ee; border-color: #22a565; color: #16613a; box-shadow: 0 3px 0 #9ad8ad; }
+.practice-shell .answer-option.wrong { background: #fdecec; border-color: #e53935; color: #9b1c1c; box-shadow: 0 3px 0 #f2b2b2; }
+.practice-shell .opt-key { width: 26px; height: 26px; border-radius: 9px; border: 0; background: #fff6df; color: #8a5a00; font-weight: 900; }
+.practice-shell .answer-option.correct .opt-key { background: #22a565; color: #fff; }
+.practice-shell .answer-option.wrong .opt-key { background: #e53935; color: #fff; }
+.practice-shell .feedback-correct,
+.practice-shell .feedback-wrong,
+.practice-shell .feedback-hint { border-width: 2px; border-radius: 14px; }
+.practice-shell .feedback-correct { border-color: #a7e0b8; }
+.practice-shell .feedback-wrong { border-color: #f2b2b2; }
+.practice-shell .feedback-hint { border-color: #f1cd78; background: #fff6df; }
+.practice-shell .quiz-answer-detail { background: var(--pf-paper); border: 2px solid var(--dh-line); border-radius: 14px; }
+
+/* typed answers, hints, audio */
+.practice-shell .fb-input { border: 2px solid var(--dh-line); border-radius: 14px; }
+.practice-shell .fb-input:focus { border-color: var(--pf-ink); box-shadow: 0 0 0 3px rgba(255,201,60,.45); outline: none; }
+.practice-shell .btn-check {
+  background: var(--brand); color: #fff; border: 2px solid var(--pf-ink); border-radius: 14px; font-weight: 800; box-shadow: 2px 2px 0 var(--pf-ink);
+}
+.practice-shell .btn-check:hover { background: var(--brand); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pf-ink); }
+.practice-shell .btn-hint-sm.ask-lulu { border: 2px solid #f1cd78; background: #fff6df; border-radius: 14px; }
+.practice-shell .listen-hint { background: #fff6df; border: 2px solid #f1cd78; border-radius: 12px; color: #6b4e00; font-weight: 700; }
+.practice-shell .fb-meaning-hint { color: var(--text2); }
+.practice-shell .btn-play-audio {
+  background: #eef6ff; border: 2px solid #c8dcf7; border-radius: 18px; color: #1f5fbf; box-shadow: 0 3px 0 #c8dcf7;
+}
+.practice-shell .btn-play-audio:hover { background: #e2efff; border-color: var(--pf-ink); }
+.practice-shell .btn-slow-audio { border-width: 2px; border-color: var(--dh-line); background: var(--surface); font-weight: 800; }
+.practice-shell .cloze-sentence { background: #fffaf0; border: 2px solid var(--dh-line); border-left: 6px solid var(--pf-sun); border-radius: 14px; }
+.practice-shell .pos-chip { border-radius: 999px; background: var(--pf-paper2); color: #8a5a00; font-weight: 800; }
+.practice-shell .btn-reveal-meaning { border-width: 2px; border-radius: 999px; font-weight: 800; }
+.practice-shell .mix-type-chip { border-radius: 999px; font-weight: 900; }
+
+/* flashcard: faces on paper inside the ink card */
+.practice-shell .fc-face,
+.practice-shell .fc-face.fc-front { background: #fffaf0; border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line); }
+.practice-shell .fc-face.fc-back { background: var(--surface); }
+.practice-shell .fc-main { font-family: var(--pf-head); font-weight: 900; }
+.practice-shell .btn-remembered,
+.practice-shell .btn-not-remembered { border-width: 2px; border-radius: 14px; font-weight: 800; }
+.practice-shell .btn-remembered { border-color: #a7e0b8; box-shadow: 0 3px 0 #a7e0b8; }
+.practice-shell .btn-not-remembered { border-color: #f2b2b2; box-shadow: 0 3px 0 #f2b2b2; }
+
+/* main buttons: sun pills */
+.practice-shell .btn-next {
+  width: auto; min-width: 220px; margin: 18px auto 0; padding: 12px 28px; border-radius: 999px;
+  background: var(--pf-sun); color: var(--pf-ink); border: 2.5px solid var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-ink);
+  font-family: var(--pf-head); font-weight: 900; font-size: 15px; transition: transform .15s var(--pf-spring), box-shadow .15s;
+}
+.practice-shell .btn-next:hover { background: var(--pf-sun); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pf-ink); }
+.practice-shell .lesson-quiz-locked-count { font-weight: 800; }
+.practice-shell .lesson-quiz-locked-learn { border: 2px solid var(--dh-line); border-radius: 999px; font-weight: 800; }
+
+/* results: score card ink, stats + history on paper */
+.practice-shell .results-card { border: 2.5px solid var(--pf-ink); border-radius: 24px; box-shadow: var(--pf-shadow); }
+.practice-shell .results-card h2 { font-family: var(--pf-head); font-weight: 900; }
+.practice-shell .score-ring-track { stroke: var(--dh-line); }
+.practice-shell .results-btns .btn { border-radius: 999px; font-weight: 800; border: 2px solid var(--dh-line); }
+.practice-shell .results-btns .btn-primary { background: var(--pf-sun); color: var(--pf-ink); border-color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); }
+.practice-shell .results-card .btn-blue { background: var(--brand); color: #fff; border: 2px solid var(--pf-ink); border-radius: 999px; font-weight: 800; box-shadow: 2px 2px 0 var(--pf-ink); }
+.practice-shell .results-card .btn-blue:hover { background: var(--brand); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pf-ink); }
+.practice-shell .dan-lb-title { font-family: var(--pf-head); font-weight: 900; font-size: 15px; }
+.practice-shell .dan-lb-list {
+  padding: 6px; background: var(--surface); border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line);
+}
+.practice-shell .dan-lb-row { border-radius: 12px; border: 2px solid transparent; }
+.practice-shell .dan-lb-row.is-me { background: #fff6d6; border-color: var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); }
+.practice-shell .dan-lb-quiz-score { color: var(--text); font-weight: 900; }
+.practice-shell .wl-item { border-radius: 12px; }
+.practice-shell .lesson-results-stat {
+  border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line);
+}
+.practice-shell .lesson-results-stat-value { font-family: var(--pf-head); font-weight: 900; }
+.practice-shell .table-wrap {
+  background: var(--surface); border: 2px solid var(--dh-line); border-radius: 18px; box-shadow: 0 3px 0 var(--dh-line); overflow: hidden;
+}
+.practice-shell .lesson-history-table thead th { background: #fff6df; border-bottom: 2px solid var(--dh-line); color: #8a5a00; }
+.practice-shell .lesson-history-table tbody td { border-bottom: 1px solid var(--dh-line); }
+
+/* Paraphrase unit (UnitStudy) */
+.practice-shell .paraphrase-section {
+  border: 2px solid var(--dh-line); border-radius: 20px; box-shadow: 0 3px 0 var(--dh-line);
+}
+.practice-shell .para-table-header,
+.practice-shell .para-study-head { background: #fff6df; border-bottom: 2px solid #f1cd78; }
+.practice-shell .para-study-title,
+.practice-shell .para-table-title { font-family: var(--pf-head); font-weight: 900; color: var(--text); }
+.practice-shell .para-view-toggle { border: 2px solid var(--dh-line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.practice-shell .para-view-btn.active { background: var(--pf-sun); color: var(--pf-ink); }
+.practice-shell .para-card {
+  border: 2px solid var(--dh-line); border-radius: 16px; box-shadow: 0 3px 0 var(--dh-line);
+}
+.practice-shell .para-card:hover { border-color: color-mix(in srgb, var(--pf-ink) 35%, var(--dh-line)); box-shadow: 0 5px 0 var(--dh-line); }
+.practice-shell .para-card.flipped { border-color: var(--pf-ink); box-shadow: 2px 3px 0 var(--pf-ink); }
+.practice-shell .para-card-phrase { font-family: var(--pf-head); font-weight: 900; }
+.practice-shell .para-rate-btn { border-width: 2px; border-radius: 999px; font-weight: 800; }
+.practice-shell .para-card-save { border: 2px solid var(--dh-line); border-radius: 999px; font-weight: 800; }
+
+@media (max-width: 768px) {
+  .practice-shell .unit-header-bar { padding: 10px 12px; gap: 8px; }
+  .practice-shell .unit-header-bar h3 { font-size: 16px; }
+  .practice-shell .mode-tabs { padding: 0 12px 10px; }
+  .practice-shell .tab-btn { padding: 6px 12px; font-size: 12.5px; }
+  .practice-shell .lesson-saveall-btn { margin-left: 4px; }
+  .practice-shell .question-card { border-radius: 18px; box-shadow: 3px 3px 0 var(--pf-ink); }
+  .practice-shell .btn-next { width: 100%; min-width: 0; }
+  .practice-shell .vocab-grid { gap: 12px; }
+  /* "Đã lưu từng câu…" squeezed the title onto two lines: icon only */
+  .practice-shell .practice-save-state:not(.is-retry) { font-size: 0; }
+  .practice-shell .practice-save-state:not(.is-retry) i { font-size: 15px; }
+}
+
+:root[data-theme="dark"] .practice-shell .tab-btn.active,
+:root[data-theme="dark"] .practice-shell .btn-next,
+:root[data-theme="dark"] .practice-shell .results-btns .btn-primary { color: #1d1a16; }
+:root[data-theme="dark"] .practice-shell .lesson-saveall-btn:disabled { background: #10281a; color: #86efac; border-color: #14532d; }
+:root[data-theme="dark"] .practice-shell .vocab-pos,
+:root[data-theme="dark"] .practice-shell .pos-chip { background: #2a2208; color: #fcd34d; }
+:root[data-theme="dark"] .practice-shell .smart-session-bar,
+:root[data-theme="dark"] .practice-shell .listen-hint,
+:root[data-theme="dark"] .practice-shell .feedback-hint,
+:root[data-theme="dark"] .practice-shell .btn-hint-sm.ask-lulu,
+:root[data-theme="dark"] .practice-shell .para-table-header,
+:root[data-theme="dark"] .practice-shell .para-study-head,
+:root[data-theme="dark"] .practice-shell .lesson-history-table thead th { background: #2a2208; border-color: #6b5410; color: #fde68a; }
+:root[data-theme="dark"] .practice-shell .smart-session-bar b { color: #fff3c4; }
+:root[data-theme="dark"] .practice-shell .smart-session-bar .ssb-all { background: var(--surface); color: var(--text); border-color: #8a8a8a; }
+:root[data-theme="dark"] .practice-shell .opt-key { background: #2a2208; color: #fde68a; }
+:root[data-theme="dark"] .practice-shell .answer-option:hover:not(.opt-locked),
+:root[data-theme="dark"] .practice-shell .cloze-sentence,
+:root[data-theme="dark"] .practice-shell .fc-face.fc-front { background: #221c0e; }
+:root[data-theme="dark"] .practice-shell .answer-option:hover:not(.opt-locked) { border-color: #8a8a8a; }
+:root[data-theme="dark"] .practice-shell .answer-option.correct { background: rgba(34,197,94,.16); border-color: #22a565; color: #86efac; box-shadow: 0 3px 0 #14532d; }
+:root[data-theme="dark"] .practice-shell .answer-option.wrong { background: rgba(229,57,53,.16); border-color: #e53935; color: #fca5a5; box-shadow: 0 3px 0 #5a1a1a; }
+:root[data-theme="dark"] .practice-shell .feedback-correct { border-color: #14532d; }
+:root[data-theme="dark"] .practice-shell .feedback-wrong { border-color: #5a1a1a; }
+:root[data-theme="dark"] .practice-shell .btn-play-audio { background: #10213a; border-color: #1e3a5f; color: #93c5fd; box-shadow: 0 3px 0 #1e3a5f; }
+:root[data-theme="dark"] .practice-shell .vp-stop-btn { color: #fca5a5; }
+:root[data-theme="dark"] .practice-shell .vp-stop-btn:hover { background: #2a1212; }
+:root[data-theme="dark"] .practice-shell .btn-remembered { border-color: #14532d; box-shadow: 0 3px 0 #14532d; }
+:root[data-theme="dark"] .practice-shell .btn-not-remembered { border-color: #5a1a1a; box-shadow: 0 3px 0 #5a1a1a; }
+:root[data-theme="dark"] .practice-shell .dan-lb-row.is-me { background: #2a2412; border-color: #8a8a8a; box-shadow: 2px 2px 0 #2b2b2b; }
+:root[data-theme="dark"] .practice-shell .para-card.flipped { border-color: #8a8a8a; box-shadow: 2px 3px 0 #2b2b2b; }
