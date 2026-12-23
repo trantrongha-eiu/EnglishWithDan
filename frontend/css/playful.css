@@ -3677,3 +3677,108 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
 :root[data-theme="dark"] .st-layout .st-summary .st-final { border-color: #6b6b6b; box-shadow: 3px 3px 0 #2b2b2b; }
 :root[data-theme="dark"] .st-layout .tt-log-form button { color: #1d1a16; }
 :root .st-layout .st-sec-num { width: auto; min-width: 34px; padding: 0 6px; box-sizing: border-box; }
+
+/* ══ ĐẤU TRƯỜNG — 2026-12-23 redesign (/app/vocab-battle) ══════════════════
+   The purple hero, the live question / Nối chữ stage and the result card
+   stay ink (the one thing to look at on each screen); game cards, lists,
+   board rows, answers, word tiles, rank rows and the review on paper (soft
+   line + 3px soft shadow); "me" / whose turn / picked = sun tint + ink.
+   Secondary buttons = paper pills; "Mời bạn" etc. keep the sun pill.
+   vocab-battle.css loads after playful → `:root .vb-page` prefix. */
+:root .vb-page .vb-btn { border-width: 2px; box-shadow: 2px 2px 0 var(--vb-ink); }
+:root .vb-page .vb-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--vb-ink); }
+:root .vb-page .vb-btn:not(.vb-btn--primary) { border-color: var(--dh-line); box-shadow: none; }
+:root .vb-page .vb-btn:not(.vb-btn--primary):hover:not(:disabled) { border-color: var(--pf-ink); box-shadow: none; transform: translateY(-1px); }
+:root .vb-page .vb-tabs button { border: 2px solid var(--dh-line); }
+:root .vb-page .vb-tabs button:hover:not(.on) { border-color: var(--pf-ink); }
+:root .vb-page .vb-tabs button.on { border-color: var(--vb-ink); }
+
+:root .vb-page .vb-game, :root .vb-page .vb-panel, :root .vb-page .vb-card, :root .vb-page .vb-mode {
+  border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line);
+}
+:root .vb-page .vb-game:hover, :root .vb-page .vb-mode:hover:not(:disabled), :root .vb-page .vb-card--link:hover {
+  transform: translateY(-2px); border-color: color-mix(in srgb, var(--pf-ink) 40%, var(--dh-line)); box-shadow: 0 5px 0 var(--dh-line);
+}
+:root .vb-page .vb-game-emoji { border: 0; border-radius: 14px; }
+:root .vb-page .vb-game--chain, :root .vb-page .vb-mode--chain, :root .vb-page .vb-card--invite, :root .vb-page .vb-panel--wait {
+  background: #fff6df; border-color: #f1cd78; box-shadow: 0 3px 0 #f1cd78;
+}
+:root .vb-page .vb-game-best { color: #8a5a00; }
+:root .vb-page .vb-rules { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); border-radius: 18px; }
+:root .vb-page .vb-empty { border: 2px dashed var(--dh-line); }
+
+/* form bits */
+:root .vb-page .vb-input { border: 2px solid var(--dh-line); }
+:root .vb-page .vb-input:focus { border-color: var(--pf-ink); box-shadow: 0 0 0 3px rgba(255,201,60,.45); }
+:root .vb-page .vb-seg button, :root .vb-page .vb-type, :root .vb-page .vb-chip { border-color: var(--dh-line); }
+:root .vb-page .vb-seg button.on, :root .vb-page .vb-type.on, :root .vb-page .vb-chip--on { border-color: var(--vb-ink); }
+
+/* room + quiz run */
+:root .vb-page .vb-board-row { border: 2px solid var(--dh-line); }
+:root .vb-page .vb-board-row.me { border-color: var(--vb-ink); background: #fff6d6; box-shadow: 2px 2px 0 var(--vb-ink); }
+:root .vb-page .vb-board-row.win { background: #fff6df; }
+:root .vb-page .vb-bar { background: var(--dh-line); }
+:root .vb-page .vb-timer { border: 0; background: var(--dh-line); }
+:root .vb-page .vb-item { border-color: var(--dh-line); box-shadow: none; }
+:root .vb-page .vb-item:hover:not(:disabled) { border-color: var(--pf-ink); }
+:root .vb-page .vb-opt { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line); transition: transform .15s var(--pf-spring, ease), border-color .15s; }
+:root .vb-page .vb-opt:hover:not(:disabled) { border-color: var(--pf-ink); transform: translateY(-1px); }
+:root .vb-page .vb-opt-key { border-radius: 9px; background: #fff6df; font-weight: 900; }
+:root .vb-page .vb-opt.picked { background: #fff6d6; border-color: var(--vb-ink); }
+:root .vb-page .vb-opt.picked .vb-opt-key { background: var(--pf-ink); color: #fff; }
+:root .vb-page .vb-opt.right { background: var(--vb-ok-bg); border-color: var(--vb-ok); box-shadow: 0 3px 0 #9ad8ad; }
+:root .vb-page .vb-opt.wrong { background: var(--vb-bad-bg); border-color: var(--vb-bad); box-shadow: 0 3px 0 #f2b2b2; }
+:root .vb-page .vb-feedback { border: 2px solid transparent; }
+:root .vb-page .vb-feedback.ok { border-color: #a7e0b8; }
+:root .vb-page .vb-feedback.part { border-color: #f1cd78; }
+:root .vb-page .vb-feedback.bad { border-color: #f2b2b2; }
+:root .vb-page .vb-mitem { border-color: var(--dh-line); }
+:root .vb-page .vb-mitem.sel { border-color: var(--vb-ink); }
+:root .vb-page .vb-line { border-color: var(--dh-line); }
+:root .vb-page .vb-tok { border-color: var(--dh-line); box-shadow: 0 2px 0 var(--dh-line); }
+:root .vb-page .vb-tok:hover:not(:disabled) { border-color: var(--pf-ink); }
+:root .vb-page .vb-tok.on { border-color: var(--vb-ink); box-shadow: 2px 2px 0 var(--vb-ink); }
+:root .vb-page .vb-play { border-width: 2px; box-shadow: 2px 2px 0 var(--vb-ink); }
+:root .vb-page .vb-q-img { border-color: var(--dh-line); }
+
+/* Nối chữ */
+:root .vb-page .vb-chain-p { border: 2px solid var(--dh-line); }
+:root .vb-page .vb-chain-p.turn { border-color: var(--vb-ink); background: #fff6d6; box-shadow: 2px 2px 0 var(--vb-ink); }
+:root .vb-page .vb-cw { border-color: var(--dh-line); }
+:root .vb-page .vb-cw:last-child { border-color: var(--vb-ink); }
+:root .vb-page .vb-cw.timeout { border-color: #f2b2b2; }
+
+/* result + review + save bar */
+:root .vb-page .vb-ri { border: 2px solid var(--dh-line); border-left-width: 6px; border-radius: 16px; }
+:root .vb-page .vb-ri.ok { border-left-color: var(--vb-ok); }
+:root .vb-page .vb-ri.part { border-left-color: #f0b400; }
+:root .vb-page .vb-ri.bad { border-left-color: var(--vb-bad); }
+:root .vb-page .vb-save { border: 2px solid var(--dh-line); box-shadow: 0 3px 0 var(--dh-line), 0 10px 24px -14px rgba(29,26,22,.35); }
+
+/* BXH */
+:root .vb-page .vb-rank-tabs { border: 2px solid var(--dh-line); box-shadow: none; }
+:root .vb-page .vb-rank-tabs button + button { border-left: 2px solid var(--dh-line); }
+:root .vb-page .vb-rank-tabs button.on { box-shadow: inset 0 0 0 2px var(--vb-ink); border-radius: 14px; }
+:root .vb-page .vb-rank-row, :root .vb-page .vb-rival { border: 2px solid var(--dh-line); }
+:root .vb-page .vb-rival { border-left-width: 6px; }
+:root .vb-page .vb-rival.ahead { border-left-color: var(--vb-ok); }
+:root .vb-page .vb-rival.behind { border-left-color: var(--vb-bad); }
+:root .vb-page .vb-rank-row.me { border-color: var(--vb-ink); background: #fff6d6; box-shadow: 2px 2px 0 var(--vb-ink); }
+:root .vb-page .vb-pod-step { border-width: 2px; }
+
+:root[data-theme="dark"] .vb-page .vb-btn:not(.vb-btn--primary) { border-color: #333; }
+:root[data-theme="dark"] .vb-page .vb-game--chain, :root[data-theme="dark"] .vb-page .vb-mode--chain,
+:root[data-theme="dark"] .vb-page .vb-card--invite, :root[data-theme="dark"] .vb-page .vb-panel--wait { background: #2a2208; border-color: #6b5410; box-shadow: 0 3px 0 #3a2e0c; }
+:root[data-theme="dark"] .vb-page .vb-game-best { color: #fcd34d; }
+:root[data-theme="dark"] .vb-page .vb-opt-key { background: #2a2208; color: #fde68a; }
+:root[data-theme="dark"] .vb-page .vb-opt.picked, :root[data-theme="dark"] .vb-page .vb-board-row.me,
+:root[data-theme="dark"] .vb-page .vb-chain-p.turn, :root[data-theme="dark"] .vb-page .vb-rank-row.me { background: #2a2412; border-color: #8a8a8a; box-shadow: 2px 2px 0 #2b2b2b; }
+:root[data-theme="dark"] .vb-page .vb-opt.picked .vb-opt-key { background: var(--pf-sun); color: #1d1a16; }
+:root[data-theme="dark"] .vb-page .vb-opt.right { box-shadow: 0 3px 0 #14532d; }
+:root[data-theme="dark"] .vb-page .vb-opt.wrong { box-shadow: 0 3px 0 #5a1a1a; }
+:root[data-theme="dark"] .vb-page .vb-board-row.win { background: #221c0e; }
+:root[data-theme="dark"] .vb-page .vb-feedback.ok { border-color: #14532d; }
+:root[data-theme="dark"] .vb-page .vb-feedback.part { border-color: #6b5410; }
+:root[data-theme="dark"] .vb-page .vb-feedback.bad { border-color: #5a1a1a; }
+:root[data-theme="dark"] .vb-page .vb-cw:last-child, :root[data-theme="dark"] .vb-page .vb-tabs button.on { border-color: #8a8a8a; }
+:root[data-theme="dark"] .vb-page .vb-save { box-shadow: 0 3px 0 #2c2c2c; }
