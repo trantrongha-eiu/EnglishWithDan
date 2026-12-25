@@ -4988,3 +4988,36 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
   :root body #ews-mode-select-modal .modal-box { width: calc(100% - 20px); }
   :root body #ews-mode-select-modal .modal-body { padding: 22px 18px !important; }
 }
+
+/* ══ APP 404 (2026-12-25) — pages/NotFound.jsx: an /app/… address no route knows.
+   One ink card on the cream page, sun "Lỗi 404" pill, brand main button. */
+.app-404 { min-height: 64vh; display: grid; place-items: center; padding: 32px 16px; }
+.app-404-card {
+  width: min(520px, 100%); text-align: center; padding: 34px 30px 30px;
+  background: var(--surface); border: 3px solid var(--pf-ink); border-radius: 24px; box-shadow: var(--pf-shadow-lg);
+}
+.app-404-icon {
+  width: 72px; height: 72px; margin: 0 auto 14px; display: grid; place-items: center; font-size: 34px;
+  background: var(--pf-paper2); border: 2.5px solid var(--pf-ink); border-radius: 20px; box-shadow: 3px 3px 0 var(--pf-ink);
+}
+.app-404-code {
+  display: inline-block; padding: 3px 12px; border-radius: 999px; font-family: var(--pf-head); font-weight: 900; font-size: 13px;
+  background: var(--pf-sun); color: #1d1a16; border: 2px solid var(--pf-ink);
+}
+.app-404-title { margin: 12px 0 8px; font-family: var(--pf-head); font-weight: 900; font-size: 24px; }
+.app-404-msg { margin: 0 auto 22px; max-width: 400px; color: var(--text2); line-height: 1.6; }
+.app-404-msg code { padding: 1px 6px; border-radius: 6px; background: var(--pf-paper2); font-size: 13px; word-break: break-all; }
+.app-404-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.app-404-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px; text-decoration: none;
+  font-family: var(--pf-head); font-weight: 900; color: var(--text);
+  background: var(--surface); border: 2px solid var(--dh-line);
+}
+.app-404-btn:hover { border-color: var(--pf-ink); }
+.app-404-btn.is-main { background: var(--brand, #e53935); color: #fff; border: 2.5px solid var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-ink); }
+.app-404-btn.is-main:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pf-ink); }
+[data-theme="dark"] .app-404-card { border-color: #3a3a3a; box-shadow: 7px 7px 0 #000; }
+[data-theme="dark"] .app-404-icon { background: #1a1a1a; border-color: #3a3a3a; box-shadow: none; }
+[data-theme="dark"] .app-404-code { border-color: #000; }
+[data-theme="dark"] .app-404-msg code { background: #1a1a1a; }
+[data-theme="dark"] .app-404-btn.is-main { border-color: #000; box-shadow: 3px 3px 0 #000; }
