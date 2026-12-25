@@ -282,13 +282,13 @@ function PayoutForm({ data, onDone }) {
                   const st = PAYOUT_STATUS[p.status] || PAYOUT_STATUS.pending;
                   return (
                     <tr key={p.id}>
-                      <td>{day(p.createdAt)}</td>
-                      <td><b>{vnd(p.amount)}</b></td>
-                      <td>
+                      <td data-label="Ngày">{day(p.createdAt)}</td>
+                      <td data-label="Số tiền"><b>{vnd(p.amount)}</b></td>
+                      <td data-label="Tài khoản">
                         {[p.bankName, p.bankAccount].filter(Boolean).join(' · ') || (p.qrImageUrl ? '' : '–')}
                         {p.qrImageUrl && <div><a href={p.qrImageUrl} target="_blank" rel="noopener noreferrer"><i className="fas fa-qrcode" /> Mã QR</a></div>}
                       </td>
-                      <td>
+                      <td data-label="Trạng thái">
                         <span className={`aff-pill ${st.cls}`}>{st.text}</span>
                         {p.adminNote && <div className="aff-sub">{p.adminNote}</div>}
                       </td>
@@ -354,7 +354,7 @@ export default function Affiliate() {
         <>
           {!data.settings.enabled && <p className="aff-note">Chương trình Affiliate đang tạm dừng — link vẫn giữ nguyên, hoa hồng mới sẽ được tính khi chương trình mở lại.</p>}
 
-          <div className="card">
+          <div className="card aff-main">
             <div className="card-header">
               <span style={{ fontWeight: 700 }}><i className="fas fa-bullhorn" /> Giới thiệu bạn bè — Premium {data.settings.premiumPercent}% · Đăng ký học {vnd(data.settings.tuitionCash)}/người</span>
             </div>
@@ -363,7 +363,7 @@ export default function Affiliate() {
               <label className="form-label" htmlFor="affLink">Link giới thiệu của bạn</label>
               <div className="aff-link-row">
                 <input className="form-control" id="affLink" readOnly value={link} onFocus={(e) => e.target.select()} />
-                <button type="button" className="btn btn-primary" onClick={copy}>
+                <button type="button" className="btn btn-primary aff-copy" onClick={copy}>
                   <i className={`fas ${copied ? 'fa-check' : 'fa-copy'}`} /> {copied ? 'Đã chép' : 'Sao chép link'}
                 </button>
                 <button type="button" className="btn btn-ghost" onClick={share}><i className="fas fa-share-nodes" /> Chia sẻ</button>
@@ -398,10 +398,10 @@ export default function Affiliate() {
                       <tbody>
                         {data.commissions.map((c) => (
                           <tr key={c.id} className={c.status === 'cancelled' ? 'aff-row-cancelled' : ''}>
-                            <td>{day(c.createdAt)}</td>
-                            <td>{c.buyer}</td>
-                            <td>{rewardCells(c)[0]}</td>
-                            <td>
+                            <td data-label="Ngày">{day(c.createdAt)}</td>
+                            <td data-label="Người mua">{c.buyer}</td>
+                            <td data-label="Đơn hàng">{rewardCells(c)[0]}</td>
+                            <td data-label="Hoa hồng">
                               {rewardCells(c)[1]}
                               {c.status === 'cancelled' && <div className="aff-sub">Đã hủy{c.cancelReason ? `: ${c.cancelReason}` : ''}</div>}
                             </td>
@@ -427,10 +427,10 @@ export default function Affiliate() {
                       <tbody>
                         {data.referrals.map((r) => (
                           <tr key={r.id}>
-                            <td>{r.name}</td>
-                            <td>{day(r.joinedAt)}</td>
-                            <td>{r.orders ? `${vnd(r.paid)} (${r.orders} đơn)` : 'Chưa mua'}</td>
-                            <td>{vnd(r.commission)}</td>
+                            <td data-label="Tên">{r.name}</td>
+                            <td data-label="Ngày tham gia">{day(r.joinedAt)}</td>
+                            <td data-label="Đã thanh toán">{r.orders ? `${vnd(r.paid)} (${r.orders} đơn)` : 'Chưa mua'}</td>
+                            <td data-label="Hoa hồng">{vnd(r.commission)}</td>
                           </tr>
                         ))}
                       </tbody>

@@ -4134,3 +4134,140 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
 :root[data-theme="dark"] .rh-layout .mt-chip.done { background: rgba(16, 185, 129, .12); color: #6ee7b7; border-color: rgba(16, 185, 129, .35); }
 :root[data-theme="dark"] .rh-layout .rh-pagination .btn:not(:disabled),
 :root[data-theme="dark"] .rh-layout .rh-empty .btn { border-color: #8a8a8a; box-shadow: 2px 2px 0 #000; }
+
+/* ══ AFFILIATE — 2026-12-23 redesign (/app/affiliate, .aff-layout) ═════════
+   Hero + the referral-link card (.aff-main) + the reward choice (action
+   waiting) stay ink; payout + history cards = paper; guide + notes = sun
+   callouts; "Số dư khả dụng" = the one sun stat; Sao chép link = sun pill.
+   Phones: tables → one card per row (td[data-label], Affiliate.jsx).
+   student.css has .aff-layout .card (0,2,0) → rules here start :root .aff-layout. */
+:root .aff-layout { max-width: 880px; }
+:root .aff-layout .card { border: 2px solid var(--dh-line); border-radius: 20px; box-shadow: 0 3px 0 var(--dh-line); }
+:root .aff-layout .card.aff-main,
+:root .aff-layout .card.aff-rewards { border: 2.5px solid var(--pf-ink); box-shadow: var(--pf-shadow); }
+:root .aff-layout .card.aff-rewards { background: #fffaf0; }
+:root .aff-layout .card-header { border-bottom: 2px dashed var(--dh-line); font-size: 16.5px; }
+:root .aff-layout .card-header > span { font-weight: 900 !important; display: inline-flex; align-items: center; gap: 8px; }
+:root .aff-layout .card-header i {
+  width: 30px; height: 30px; margin: 0; display: inline-grid; place-items: center; flex-shrink: 0; font-size: 13px;
+  color: #8a5a00; background: #fff6df; border: 1.5px solid #f1cd78; border-radius: 10px;
+}
+:root .aff-layout .aff-main .card-header i,
+:root .aff-layout .aff-rewards .card-header i { color: var(--pf-ink); background: var(--pf-sun); border: 2px solid var(--pf-ink); box-shadow: 1.5px 1.5px 0 var(--pf-ink); }
+
+/* guide + notes */
+:root .aff-layout .aff-guide { background: #fff6df; border: 1.5px solid #f1cd78; border-radius: 14px; padding: 12px 16px; color: #4a3a12; }
+:root .aff-layout .aff-guide summary { color: #8a5a00; font-weight: 900; list-style: none; display: flex; align-items: center; gap: 8px; }
+:root .aff-layout .aff-guide summary::-webkit-details-marker { display: none; }
+:root .aff-layout .aff-guide summary::after { content: '+'; margin-left: auto; width: 24px; height: 24px; display: grid; place-items: center; font-size: 16px; font-weight: 900; color: var(--pf-ink); background: #fff; border: 1.5px solid #f1cd78; border-radius: 999px; }
+:root .aff-layout .aff-guide[open] summary::after { content: '−'; }
+:root .aff-layout .aff-guide b { color: var(--text); }
+:root .aff-layout .aff-note { background: #fff6df; border: 1.5px solid #f1cd78; border-radius: 12px; color: #4a3a12; font-weight: 600; }
+:root .aff-layout > .aff-note { margin-bottom: 14px; }
+
+/* link row */
+:root .aff-layout .form-control { border: 2px solid var(--dh-line); border-radius: 12px; }
+:root .aff-layout .aff-link-row { gap: 8px; margin: 6px 0 2px; }
+:root .aff-layout .aff-link-row .form-control { height: 44px; background: #fffaf0; font-weight: 700; color: var(--text); }
+:root .aff-layout .btn { border-radius: 999px; }
+:root .aff-layout .btn.btn-primary.aff-copy { background: var(--pf-sun); color: var(--pf-ink); font-family: var(--pf-head); height: 44px; padding: 0 18px; }
+:root .aff-layout .aff-link-row .btn-ghost { height: 44px; padding: 0 16px; font-weight: 800; color: var(--text); background: var(--surface); border: 2px solid var(--dh-line); }
+:root .aff-layout .aff-link-row .btn-ghost:hover { border-color: var(--pf-ink); }
+:root .aff-layout .aff-main .aff-sub b { font-family: var(--pf-head); letter-spacing: .04em; color: var(--text); padding: 1px 8px; background: var(--pf-paper2); border-radius: 6px; }
+
+/* reward choice */
+:root .aff-layout .aff-reward { border-bottom: 1.5px dashed var(--dh-line); }
+:root .aff-layout .aff-reward-credit { background: var(--surface); color: var(--text); border: 2px solid var(--pf-ink); box-shadow: 2px 2px 0 var(--pf-ink); }
+
+/* stats */
+:root .aff-layout .aff-stats { gap: 12px; }
+:root .aff-layout .aff-stat { padding: 13px 16px; background: var(--surface); border: 2px solid var(--dh-line); border-radius: 16px; box-shadow: 0 3px 0 var(--dh-line); }
+:root .aff-layout .aff-stat-label { font-size: 12.5px; font-weight: 800; color: var(--text2); }
+:root .aff-layout .aff-stat-value { font-family: var(--pf-head); font-size: 22px; font-weight: 900; }
+:root .aff-layout .aff-stat--accent { background: #fff6d6; border: 2.5px solid var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-ink); }
+:root .aff-layout .aff-stat--accent .aff-stat-value { color: var(--pf-ink); }
+:root .aff-layout .aff-stat--accent .aff-stat-label { color: #8a5a00; }
+
+/* payout form */
+:root .aff-layout .aff-qr { background: #fffaf0; border: 2px dashed var(--dh-line); border-radius: 16px; padding: 14px; }
+:root .aff-layout .aff-qr-img { border: 2px solid var(--dh-line); border-radius: 12px; }
+:root .aff-layout .aff-qr-empty { background: var(--surface); color: #c8b48c; }
+:root .aff-layout .aff-qr-body > b { font-family: var(--pf-head); font-weight: 900; font-size: 15px; }
+:root .aff-layout .aff-qr-actions .btn-ghost { background: var(--surface); color: #c62828; border: 2px solid var(--dh-line); font-weight: 800; }
+:root .aff-layout .btn.btn-primary:disabled { background: var(--pf-paper2); color: var(--text3); border-color: var(--dh-line); box-shadow: none; transform: none; opacity: 1; }
+:root .aff-layout .form-label { font-size: 12px; color: var(--text2); }
+
+/* tables */
+:root .aff-layout .aff-table-wrap { border: 2px solid var(--dh-line); border-radius: 14px; overflow: hidden; overflow-x: auto; }
+:root .aff-layout .aff-table th { background: #fff6df; color: #8a5a00; font-weight: 900; padding: 10px 12px; border-bottom: 1.5px solid #f1cd78; }
+:root .aff-layout .aff-table td { padding: 10px 12px; border-bottom: 1.5px solid var(--dh-line); }
+:root .aff-layout .aff-table tbody tr:last-child td { border-bottom: 0; }
+:root .aff-layout .aff-table tbody tr:hover td { background: #fffaf0; }
+:root .aff-layout .aff-table td b { font-family: var(--pf-head); font-weight: 900; }
+:root .aff-layout .aff-pill { padding: 3px 10px; font-weight: 800; border: 1.5px solid; }
+:root .aff-layout .aff-pill--wait { background: #fff6df; color: #8a5a00; border-color: #f1cd78; }
+:root .aff-layout .aff-pill--ok { background: #eaf7ee; color: #157a43; border-color: #a7e0b8; }
+:root .aff-layout .aff-pill--bad { background: #fdecec; color: #c62828; border-color: #f2b2b2; }
+:root .aff-layout .aff-empty { padding: 22px; text-align: center; font-weight: 700; background: #fffaf0; border: 2px dashed var(--dh-line); border-radius: 14px; }
+
+@media (max-width: 640px) {
+  :root .aff-layout .aff-link-row .form-control { flex-basis: 100%; }
+  :root .aff-layout .aff-link-row .btn { flex: 1 1 0; justify-content: center; }
+  :root .aff-layout .card.aff-main,
+  :root .aff-layout .card.aff-rewards { box-shadow: 3px 3px 0 var(--pf-ink); }
+  :root .aff-layout .aff-stat-value { font-size: 19px; }
+  :root .aff-layout .aff-qr { align-items: flex-start; }
+  :root .aff-layout .aff-qr-img { flex-basis: 72px; width: 72px; height: 72px; }
+  /* tables → a card per row */
+  :root .aff-layout .aff-table-wrap { border: 0; border-radius: 0; overflow: visible; }
+  :root .aff-layout .aff-table thead { display: none; }
+  :root .aff-layout .aff-table,
+  :root .aff-layout .aff-table tbody,
+  :root .aff-layout .aff-table tr,
+  :root .aff-layout .aff-table td { display: block; width: 100%; }
+  :root .aff-layout .aff-table tr { margin-bottom: 10px; padding: 6px 12px; background: #fffaf0; border: 2px solid var(--dh-line); border-radius: 14px; }
+  :root .aff-layout .aff-table td { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1.5px dashed var(--dh-line); text-align: right; }
+  :root .aff-layout .aff-table tbody tr:last-child td { border-bottom: 1.5px dashed var(--dh-line); }
+  :root .aff-layout .aff-table tr td:last-child { border-bottom: 0 !important; }
+  :root .aff-layout .aff-table td::before { content: attr(data-label); flex-shrink: 0; text-align: left; font-size: 11.5px; font-weight: 900; color: #8a5a00; text-transform: uppercase; letter-spacing: .03em; }
+  :root .aff-layout .aff-table td > * { margin-left: auto; }
+  :root .aff-layout .aff-table tbody tr:hover td { background: transparent; }
+}
+
+/* dark */
+:root[data-theme="dark"] .aff-layout .card.aff-main,
+:root[data-theme="dark"] .aff-layout .card.aff-rewards,
+:root[data-theme="dark"] .aff-layout .aff-stat--accent { border-color: #8a8a8a; box-shadow: 4px 4px 0 #000; }
+:root[data-theme="dark"] .aff-layout .card.aff-rewards { background: var(--surface); }
+:root[data-theme="dark"] .aff-layout .card-header i,
+:root[data-theme="dark"] .aff-layout .aff-guide,
+:root[data-theme="dark"] .aff-layout .aff-note,
+:root[data-theme="dark"] .aff-layout .aff-pill--wait,
+:root[data-theme="dark"] .aff-layout .aff-table th { background: #2a2208; border-color: #6b5410; color: #fde68a; }
+:root[data-theme="dark"] .aff-layout .aff-main .card-header i,
+:root[data-theme="dark"] .aff-layout .aff-rewards .card-header i,
+:root[data-theme="dark"] .aff-layout .btn.btn-primary.aff-copy { color: #1d1a16; }
+:root[data-theme="dark"] .aff-layout .aff-guide summary { color: #fde68a; }
+:root[data-theme="dark"] .aff-layout .aff-guide summary::after { background: #1c1913; border-color: #6b5410; color: #fde68a; }
+:root[data-theme="dark"] .aff-layout .aff-link-row .form-control,
+:root[data-theme="dark"] .aff-layout .aff-qr,
+:root[data-theme="dark"] .aff-layout .aff-empty,
+:root[data-theme="dark"] .aff-layout .aff-table tbody tr:hover td { background: #1c1913; }
+:root[data-theme="dark"] .aff-layout .aff-stat--accent { background: #2a2412; }
+:root[data-theme="dark"] .aff-layout .aff-stat--accent .aff-stat-value { color: #fde68a; }
+:root[data-theme="dark"] .aff-layout .aff-stat--accent .aff-stat-label { color: #fde68a; }
+:root[data-theme="dark"] .aff-layout .aff-reward-credit { border-color: #8a8a8a; box-shadow: 2px 2px 0 #000; }
+:root[data-theme="dark"] .aff-layout .aff-pill--ok { background: rgba(16, 185, 129, .12); color: #6ee7b7; border-color: rgba(16, 185, 129, .35); }
+:root[data-theme="dark"] .aff-layout .aff-pill--bad { background: rgba(185, 28, 28, .15); color: #fca5a5; border-color: rgba(185, 28, 28, .4); }
+:root[data-theme="dark"] .aff-layout .aff-main .aff-sub b { background: #2a2412; }
+:root[data-theme="dark"] .aff-layout .btn.btn-primary:disabled { background: #222; }
+:root[data-theme="dark"] .aff-layout .aff-table th { color: #fde68a; }
+@media (max-width: 640px) {
+  :root[data-theme="dark"] .aff-layout .aff-table tr { background: #1c1913; }
+  :root[data-theme="dark"] .aff-layout .aff-table td::before { color: #fde68a; }
+}
+:root .aff-layout .aff-table a { color: #1d4ed8; font-weight: 800; text-decoration: none; }
+:root .aff-layout .aff-table a:hover { text-decoration: underline; }
+:root[data-theme="dark"] .aff-layout .aff-table a { color: #93c5fd; }
+:root[data-theme="dark"] .aff-layout .aff-main .card-header i,
+:root[data-theme="dark"] .aff-layout .aff-rewards .card-header i { background: var(--pf-sun); border-color: #8a8a8a; box-shadow: 1.5px 1.5px 0 #000; }
