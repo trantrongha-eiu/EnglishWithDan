@@ -90,7 +90,7 @@ function History({ attempts }) {
   const finished = attempts.filter((a) => a.status !== 'in-progress');
   if (!finished.length) return null;
   return (
-    <div id="et-history-card" className="et-card">
+    <div id="et-history-card" className="et-card et-history-card">
       <h3 className="et-section-heading" style={{ marginTop: 0 }}><i className="fas fa-clock-rotate-left"></i> Lịch sử làm bài</h3>
       <div id="et-history-list">
         {finished.map((a) => {
@@ -131,11 +131,12 @@ export default function Landing({ view }) {
             Kết quả chỉ mang tính chất tham khảo để xếp lớp, <b>không phải điểm IELTS chính thức</b>.</p>
         </div>
       </div>
-      <div className="et-card">
+      <div className="et-card et-struct-card">
         <StructureTable structure={view.structure} />
       </div>
-      <div className="et-card">
-        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: 'var(--text2)', lineHeight: 1.8 }}>
+      <div className="et-card et-rules-card">
+        <h3 className="et-section-heading"><i className="fas fa-clipboard-list"></i> Lưu ý khi làm bài</h3>
+        <ul className="et-rules">
           <li>Bài làm được giám sát (chống chuyển tab / thoát màn hình) trong suốt quá trình làm bài — rời màn hình làm bài <b>5 lần</b> (5 gậy) thì lượt thi bị huỷ. Bài làm đến lúc bị huỷ vẫn được lưu cho giáo viên xem.</li>
           <li>Trên máy tính, bạn phải <b>chia sẻ toàn bộ màn hình</b> trước khi bắt đầu. Mỗi lần rời bài thi, hệ thống chụp 1 ảnh màn hình gửi cho giáo viên (không quay video).</li>
           <li>Trong lúc làm bài, đừng bấm nút <b>&quot;Ẩn&quot;</b> / <b>&quot;Dừng chia sẻ&quot;</b> trên thanh chia sẻ màn hình của trình duyệt — bấm vào cũng bị tính 1 gậy. Muốn ẩn thanh đó thì bấm &quot;Ẩn&quot; ngay sau khi vừa chia sẻ.</li>

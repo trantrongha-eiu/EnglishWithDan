@@ -74,9 +74,9 @@ function ResultBody({ r }) {
         ? { band: r.overallBand, text: 'Đây mới là điểm xuất phát thôi — Lulu sẽ đồng hành cùng cậu lên band nha! 🍊' }
         : { pct: 60, mood: 'think', text: 'Còn chờ chấm Writing nữa thôi — sắp có kết quả tổng rồi nè!' }} />
       {r.adminNote && (
-        <div className="et-card" style={{ marginBottom: 'var(--space-5)' }}>
+        <div className="et-teacher-note">
           <b><i className="fas fa-comment-dots"></i> Nhận xét của giáo viên</b>
-          <div style={{ whiteSpace: 'pre-wrap', marginTop: 6, color: 'var(--text2)' }}>{r.adminNote}</div>
+          <div className="et-teacher-note-text">{r.adminNote}</div>
         </div>
       )}
       <div className="et-result-grid">
