@@ -1050,7 +1050,7 @@ function _renderHistory() {
     } else if (a.rewrite?.done) {
       rwCell = '<span style="color:#15803d;font-size:12px;font-weight:700">✅ Đã viết lại</span>' + _rewriteAiBandTag(a);
     } else if (_rewriteRequired(a)) {
-      rwCell = `<button class="btn-view-attempt" style="background:#fffbeb;border-color:#fde68a;color:#92400e" onclick="openRewrite('${a._id}')"><i class="fas fa-pen-fancy"></i> Viết lại</button>`;
+      rwCell = `<button class="btn-view-attempt is-rw-todo" onclick="openRewrite('${a._id}')"><i class="fas fa-pen-fancy"></i> Viết lại</button>`;
     } else {
       rwCell = `<button class="btn-view-attempt" style="opacity:.7" onclick="openRewrite('${a._id}')" title="Không bắt buộc">Viết lại</button>`;
     }
@@ -1072,7 +1072,7 @@ function _renderHistory() {
   }).join('');
 
   container.innerHTML = `
-    <div class="rw-pending-banner" style="display:none;align-items:center;gap:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#92400e">
+    <div class="rw-pending-banner" style="display:none">
       <i class="fas fa-pen-fancy"></i>
       <span>Bạn có <b class="rw-pending-count">0</b> bài đã chấm chưa viết lại. Có 2 bài chưa viết lại sẽ bị chặn làm bài mới.</span>
     </div>
@@ -1195,17 +1195,17 @@ async function viewAttempt(id) {
     let rewriteCtaHtml = '';
     if (a.gradingStatus === 'confirmed' && !_isStaffUser()) {
       if (rw.done) {
-        rewriteCtaHtml = `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#166534;display:flex;align-items:center;justify-content:space-between;gap:10px">
+        rewriteCtaHtml = `<div class="wr-rv-cta is-done">
               <span><i class="fas fa-check-circle"></i> Bạn đã viết lại bài này${rw.submittedAt ? ' · ' + new Date(rw.submittedAt).toLocaleDateString('vi-VN') : ''}.</span>
               <button class="btn-secondary" style="flex-shrink:0" onclick="openRewrite('${a._id}')">Xem / sửa lại</button>
             </div>`;
       } else if (_rewriteRequired(a)) {
-        rewriteCtaHtml = `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#92400e;display:flex;align-items:center;justify-content:space-between;gap:10px">
+        rewriteCtaHtml = `<div class="wr-rv-cta is-todo">
               <span><i class="fas fa-pen-fancy"></i> Đọc kĩ các lỗi, ghi vào vở, rồi viết lại bài này dựa trên feedback để không lặp lại lỗi.</span>
               <button class="btn-primary" style="flex-shrink:0" onclick="openRewrite('${a._id}')"><i class="fas fa-pen-fancy"></i> Viết lại bài</button>
             </div>`;
       } else {
-        rewriteCtaHtml = `<div style="background:var(--surface2,#f9fafb);border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:var(--text3,#6b7280);display:flex;align-items:center;justify-content:space-between;gap:10px">
+        rewriteCtaHtml = `<div class="wr-rv-cta is-opt">
               <span>Bài trước ngày áp dụng — viết lại là <b>không bắt buộc</b>.</span>
               <button class="btn-secondary" style="flex-shrink:0" onclick="openRewrite('${a._id}')">Viết lại (tùy chọn)</button>
             </div>`;
