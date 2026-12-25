@@ -75,20 +75,69 @@
     var ids = cfg.ids;
     var _proctor = null;
 
+    // Where the badge sits. A page marks its Submit button(s) with
+    // [data-proctor-dock]; while one is on screen the badge docks right
+    // before it (the bar beside Submit is empty space — 2026-12-25: the
+    // floating bottom-left pill covered "Part 1" and the first question
+    // numbers). No visible dock → the old fixed bottom-left pill.
+    var BADGE_FLOAT_CSS = [
+      'position:fixed', 'left:12px', 'bottom:12px', 'z-index:2147483400', 'margin:0', 'border:0',
+      'padding:5px 10px', 'box-shadow:0 4px 14px rgba(0,0,0,.28)', 'max-width:60vw'
+    ];
+    var BADGE_DOCK_CSS = [
+      'position:relative', 'left:auto', 'bottom:auto', 'z-index:3', 'margin:0 10px 0 0',
+      'padding:6px 11px', 'box-shadow:none', 'max-width:none', 'align-self:center',
+      'border:1px solid rgba(255,255,255,.16)'
+    ];
+    var BADGE_BASE_CSS = [
+      'font:700 12px/1.2 inherit', 'border-radius:999px', 'flex:none',
+      'display:flex', 'align-items:center', 'gap:6px', 'pointer-events:none',
+      'background:rgba(31,41,55,.92)', 'color:#e5e7eb',
+      'transition:background .2s,color .2s,opacity .2s', 'white-space:nowrap'
+    ];
+
     function _makeBadge() {
       var b = document.createElement('div');
       b.id = ids.badge;
-      b.style.cssText = [
-        'position:fixed', 'left:12px', 'bottom:12px', 'z-index:2147483400',
-        'font:700 12px/1.2 inherit', 'padding:5px 10px', 'border-radius:999px',
-        'display:flex', 'align-items:center', 'gap:6px', 'pointer-events:none',
-        'background:rgba(31,41,55,.92)', 'color:#e5e7eb',
-        'box-shadow:0 4px 14px rgba(0,0,0,.28)', 'transition:background .2s,color .2s,opacity .2s',
-        'max-width:60vw', 'white-space:nowrap'
-      ].join(';');
+      b.style.cssText = BADGE_BASE_CSS.concat(BADGE_FLOAT_CSS).join(';');
       b.innerHTML = '<span aria-hidden="true">👁️</span><span class="' + ids.txt + '">' + cfg.watchingText + '</span>';
       _fsRoot().appendChild(b);
       return b;
+    }
+
+    // The first [data-proctor-dock] the student can see (inside the
+    // fullscreen element when there is one), or null.
+    function _findDock() {
+      var fs = document.fullscreenElement || document.webkitFullscreenElement;
+      var list = document.querySelectorAll('[data-proctor-dock]');
+      for (var i = 0; i < list.length; i++) {
+        var d = list[i];
+        if (!d.parentNode || !d.getClientRects().length) continue;
+        if (fs && !fs.contains(d)) continue;
+        return d;
+      }
+      return null;
+    }
+
+    function _placeBadge() {
+      var p = _proctor;
+      if (!p || !p.badge) return;
+      var b = p.badge;
+      var d = _findDock();
+      var docked = !!d;
+      if (d) {
+        if (b.nextSibling !== d) d.parentNode.insertBefore(b, d);
+      } else {
+        var root = _fsRoot();
+        if (b.parentNode !== root) root.appendChild(b);
+      }
+      if (docked !== p.badgeDocked) {
+        p.badgeDocked = docked;
+        var keep = { background: b.style.background, color: b.style.color, opacity: b.style.opacity };
+        b.style.cssText = BADGE_BASE_CSS.concat(docked ? BADGE_DOCK_CSS : BADGE_FLOAT_CSS).join(';');
+        b.style.background = keep.background; b.style.color = keep.color; b.style.opacity = keep.opacity;
+        _renderBadge();
+      }
     }
 
     function _expandBadge() {
@@ -130,8 +179,18 @@
         compact = '';
       }
       var label = _proctor.badgeExpanded ? full : compact;
-      if (txt) { txt.textContent = label; txt.style.display = label ? '' : 'none'; }
-      _proctor.badge.style.opacity = _proctor.badgeExpanded ? '1' : '.8';
+      if (txt) {
+        txt.textContent = label; txt.style.display = label ? '' : 'none';
+        // Docked beside Submit, the long message is a bubble above the
+        // pill so the bar doesn't grow and shrink with it.
+        var bubble = !!(_proctor.badgeDocked && _proctor.badgeExpanded);
+        txt.style.cssText = (label ? '' : 'display:none;') + (bubble ? [
+          'position:absolute', 'right:0', 'bottom:calc(100% + 8px)', 'padding:7px 11px',
+          'border-radius:10px', 'background:' + _proctor.badge.style.background,
+          'color:' + _proctor.badge.style.color, 'box-shadow:0 4px 14px rgba(0,0,0,.28)'
+        ].join(';') : '');
+      }
+      _proctor.badge.style.opacity = (_proctor.badgeExpanded || _proctor.badgeDocked) ? '1' : '.8';
     }
 
     function _alarmOn() {
@@ -354,7 +413,7 @@
       _proctor = Object.assign({
         count: 0, maxViolations: 5,
         lastLeaveAt: 0, navigatingAway: false, navLocked: false, disqualified: false,
-        badge: null, actx: null, alarm: null, alarmSafety: null,
+        badge: null, badgeDocked: false, placeTimer: null, actx: null, alarm: null, alarmSafety: null,
         flashTimer: null, titleTimer: null, origTitle: null, navHideTimer: null
       }, fields);
       // Admin/teacher accounts are never proctored: no badge, alarm, strikes,
@@ -366,6 +425,10 @@
         if (!_proctor) return;
         _proctor.badge = _makeBadge();
         _renderBadge();
+        _placeBadge();
+        // Screens switch (list → exam → result) without telling us: re-check
+        // where the badge belongs a few times a second.
+        _proctor.placeTimer = setInterval(_placeBadge, 600);
       };
       if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount, { once: true });
 
@@ -393,7 +456,7 @@
       _proctor.onFsChange = function () {
         if (!_proctor) return;
         var root = _fsRoot();
-        if (_proctor.badge && _proctor.badge.parentNode !== root) root.appendChild(_proctor.badge);
+        _placeBadge();
         var fl = document.getElementById(ids.flash);
         if (fl && fl.parentNode !== root) root.appendChild(fl);
       };
@@ -429,6 +492,7 @@
       document.removeEventListener('webkitfullscreenchange', _proctor.onFsChange);
       clearInterval(_proctor.flashTimer);
       clearInterval(_proctor.badgeTimer);
+      clearInterval(_proctor.placeTimer);
       clearTimeout(_proctor.titleTimer);
       if (_proctor.origTitle) document.title = _proctor.origTitle;
       if (_proctor.badge && _proctor.badge.parentNode) _proctor.badge.parentNode.removeChild(_proctor.badge);

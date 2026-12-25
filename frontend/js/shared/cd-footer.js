@@ -75,7 +75,7 @@
         '<button type="button" class="cdf-arrow cdf-next" aria-label="Câu tiếp" title="Câu tiếp"><i class="fas fa-arrow-right"></i></button>' +
       '</div>' +
       '<div class="cdf-actions">' +
-        '<button type="button" class="cdf-submit">' + esc(cfg.submitLabel) + '</button>' +
+        '<button type="button" class="cdf-submit" data-proctor-dock>' + esc(cfg.submitLabel) + '</button>' +
       '</div>';
     root.innerHTML = html;
     refresh();

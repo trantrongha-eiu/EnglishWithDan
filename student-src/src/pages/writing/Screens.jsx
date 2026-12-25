@@ -216,7 +216,7 @@ function Screens() {
           <div className="footer-spacer" />
           <button className="arrow-btn" id="btn-prev" onClick={() => E.prevTask()} title="Task trước" aria-label="Task trước"><i className="fas fa-chevron-left" /></button>
           <button className="arrow-btn" id="btn-next" onClick={() => E.nextTask()} title="Task sau" aria-label="Task sau"><i className="fas fa-chevron-right" /></button>
-          <button className="btn-submit-exam" onClick={() => E.confirmSubmit()}><i className="fas fa-paper-plane" /> Nộp bài</button>
+          <button className="btn-submit-exam" data-proctor-dock="" onClick={() => E.confirmSubmit()}><i className="fas fa-paper-plane" /> Nộp bài</button>
         </div>
       </div>
 
@@ -430,7 +430,7 @@ function Screens() {
         </div>
 
         <div className="exam-footer" style={{ justifyContent: 'flex-end', gap: 12 }}>
-          <button className="btn-submit-exam" onClick={() => E.confirmSubmitPractice()}><i className="fas fa-paper-plane" /> Nộp bài</button>
+          <button className="btn-submit-exam" data-proctor-dock="" onClick={() => E.confirmSubmitPractice()}><i className="fas fa-paper-plane" /> Nộp bài</button>
         </div>
       </div>
 

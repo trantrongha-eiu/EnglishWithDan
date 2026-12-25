@@ -386,3 +386,29 @@
   :root .wt-search-input { width: 100%; }
   :root .practice-task-list-title { font-size: 20px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   2026-12-25 exam screen (light touch) — phone footer in one row
+   The 62px footer above beat writing.css's phone `height:auto` wrap, so
+   on a phone the second row (← → + Nộp bài, and the 👁️ proctor badge that
+   now docks beside Nộp bài) was pushed below the screen. Phones: the word
+   counts are already in the "Số từ" bar and Part 1 / Part 2 switch tasks,
+   so the counts + arrows go and the rest fits one row.
+   ══════════════════════════════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  #screen-exam .exam-footer { flex-wrap: nowrap; gap: 8px; padding: 0 10px; height: 56px; }
+  #screen-exam .exam-footer .wr-footer-wc,
+  #screen-exam .exam-footer .arrow-btn { display: none; }
+  #screen-exam .footer-spacer { display: block; flex: 1; }
+  #screen-exam .task-nav-btns { margin-left: 0; }
+  #screen-exam .task-nav-btn { padding: 0 11px; font-size: 14px; white-space: nowrap; }
+  #screen-exam .review-label { font-size: 12px; white-space: nowrap; }
+  #screen-exam .btn-submit-exam { padding: 10px 14px; white-space: nowrap; }
+  #screen-exam .exam-footer #exam-proctor-badge,
+  #screen-exam .exam-footer #mock-proctor-badge { margin-right: 0 !important; }
+}
+@media (max-width: 420px) { #screen-exam .btn-submit-exam i { display: none; } }
+@media (max-width: 370px) {
+  #screen-exam .task-nav-btn { padding: 0 7px; }
+  #screen-exam .review-label { font-size: 0; gap: 0; }
+}
