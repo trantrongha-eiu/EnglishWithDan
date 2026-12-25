@@ -4822,3 +4822,169 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
 [data-theme="dark"] .ls-page .section-nav-fixed { background: #0d0d0d; border-top-color: #2c2c2c; }
 [data-theme="dark"] .ls-page .section-nav-fixed .snf-section-btn { background: #111; border-color: #2c2c2c; color: #bbb; }
 [data-theme="dark"] .ls-page .section-nav-fixed .snf-section-btn.active { background: var(--pf-sun); color: #1d1a16; border-color: #000; }
+
+/* ══ SHARED POPUPS — 2026-12-25 redesign ════════════════════════════════
+   One look for every site popup: ink frame (3px, radius 22, hard shadow),
+   Nunito 900 title, primary = brand pill with ink border, secondary =
+   paper pill, info boxes = sun callouts. Covers: Học phí reminder
+   (nav.js, inline styles → !important), Huy hiệu mới (badge-popup.js),
+   confirmDialog (confirm-dialog.js), "chờ Review" + mã mở khoá
+   (review-required-popup.js), Đặt mục tiêu / Hôm nay học gì
+   (learning-popups.js), Show me around tip (onboarding-tour.js), Chọn chế
+   độ làm bài (exam-mode-select.js), Học từ vựng trước lock (VocabGate).
+   Those scripts inject their own <style> later → ids + :root here. ═══════ */
+:root body #nav-tuition-popup-overlay > [role=dialog],
+:root body #bp-backdrop .bp-card,
+:root body #shared-confirm-modal .modal-box,
+:root body #rd-popup-backdrop .rd-popup-box,
+:root body #lp-overlay #lp-card,
+:root body #ews-mode-select-modal .modal-box,
+:root body .vgate .vgate-card {
+  background: var(--surface) !important; color: var(--text) !important;
+  border: 3px solid var(--pf-ink) !important; border-radius: 22px !important; box-shadow: var(--pf-shadow-lg) !important;
+}
+:root body #nav-tuition-popup-overlay #nav-tuition-popup-title,
+:root body #bp-backdrop .bp-name,
+:root body #shared-confirm-modal #shared-confirm-title,
+:root body #rd-popup-backdrop .rd-popup-title,
+:root body #lp-overlay #lp-title,
+:root body #ews-mode-select-modal #ews-ms-title,
+:root body .vgate .vgate-card h1 { font-family: var(--pf-head) !important; font-weight: 900 !important; color: var(--text) !important; }
+/* primary actions */
+:root body #nav-tuition-popup-overlay #nav-tuition-popup-go,
+:root body #bp-backdrop .bp-btn,
+:root body #shared-confirm-modal #shared-confirm-ok,
+:root body #rd-popup-backdrop .rd-code-submit,
+:root body #lp-overlay .lp-btn-primary, :root body #lp-overlay #lp-card .btn-primary, :root body #lp-overlay #lp-save,
+:root body #ews-tour-tip .ews-tour-next,
+:root body #ews-mode-select-modal .ews-ms-btn-sim,
+:root body .vgate .vgate-go {
+  background: var(--brand, #e53935) !important; color: #fff !important; border: 2.5px solid var(--pf-ink) !important;
+  border-radius: 999px !important; box-shadow: 2px 2px 0 var(--pf-ink) !important;
+  font-family: var(--pf-head) !important; font-weight: 900 !important; text-decoration: none !important;
+  transition: transform .15s, box-shadow .15s !important;
+}
+:root body :is(#nav-tuition-popup-go, .bp-btn, #shared-confirm-ok, .rd-code-submit, .ews-tour-next, .ews-ms-btn-sim, .vgate-go):hover {
+  transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pf-ink) !important;
+}
+:root body #shared-confirm-modal #shared-confirm-ok:not(.btn-danger) { background: var(--pf-sun) !important; color: var(--pf-ink) !important; }
+:root body #bp-backdrop .bp-btn { background: var(--pf-sun) !important; color: var(--pf-ink) !important; }
+:root body #ews-mode-select-modal .ews-ms-btn-practice {
+  background: var(--pf-sun) !important; color: var(--pf-ink) !important; border: 2.5px solid var(--pf-ink) !important;
+  border-radius: 999px !important; box-shadow: 2px 2px 0 var(--pf-ink) !important; font-family: var(--pf-head) !important; font-weight: 900 !important;
+}
+/* secondary actions */
+:root body #nav-tuition-popup-overlay #nav-tuition-popup-later,
+:root body #shared-confirm-modal #shared-confirm-cancel,
+:root body #rd-popup-backdrop .rd-popup-dismiss,
+:root body #ews-tour-tip .ews-tour-skip {
+  background: var(--surface) !important; color: var(--text) !important; border: 2px solid var(--dh-line) !important;
+  border-radius: 999px !important; font-weight: 800 !important; box-shadow: none !important;
+}
+:root body :is(#nav-tuition-popup-later, #shared-confirm-cancel, .rd-popup-dismiss, .ews-tour-skip):hover { border-color: var(--pf-ink) !important; }
+:root body #rd-popup-backdrop .rd-popup-dismiss { padding: 8px 20px !important; margin-top: 4px; }
+:root body #ews-tour-tip .ews-tour-skip { padding: 7px 14px !important; }
+
+/* Học phí: icon in a sun tile, the text as a callout */
+:root body #nav-tuition-popup-overlay > [role=dialog] > div:first-child {
+  width: 64px; height: 64px; margin: 0 auto 12px !important; display: grid; place-items: center; font-size: 34px !important;
+  background: var(--pf-sun); border: 2.5px solid var(--pf-ink); border-radius: 18px; box-shadow: 2px 2px 0 var(--pf-ink);
+}
+:root body #nav-tuition-popup-overlay > [role=dialog] > p {
+  padding: 12px 14px; background: #fff6df; border: 2px solid #f1cd78; border-radius: 14px; color: #5b3c00 !important;
+}
+:root body #nav-tuition-popup-overlay #nav-tuition-popup-later,
+:root body #nav-tuition-popup-overlay #nav-tuition-popup-go { padding: 10px 22px !important; }
+
+/* Huy hiệu mới */
+:root body #bp-backdrop .bp-label {
+  display: inline-block; padding: 4px 12px; font-family: var(--pf-head); font-weight: 900; color: #8a5a00;
+  background: #fff6df; border: 1.5px solid #f1cd78; border-radius: 999px;
+}
+:root body #bp-backdrop .bp-icon {
+  width: 96px; height: 96px; margin: 14px auto 10px; display: grid; place-items: center;
+  background: var(--pf-paper2); border: 2.5px solid var(--pf-ink); border-radius: 26px; box-shadow: 3px 3px 0 var(--pf-ink);
+}
+:root body #bp-backdrop .bp-skip { color: var(--text2); font-weight: 800; }
+
+/* confirm */
+:root body #shared-confirm-modal .modal-footer { gap: 10px; border-top: 0; padding-bottom: 22px; }
+:root body #shared-confirm-modal .modal-footer .btn { padding: 9px 20px; }
+
+/* chờ Review + mã mở khoá */
+:root body #rd-popup-backdrop .rd-popup-emoji {
+  width: 60px; height: 60px; margin: 0 auto 10px; display: grid; place-items: center;
+  background: var(--pf-sun); border: 2.5px solid var(--pf-ink); border-radius: 18px; box-shadow: 2px 2px 0 var(--pf-ink);
+}
+:root body #rd-popup-backdrop .rd-pitem { border: 2px solid var(--dh-line) !important; border-radius: 14px !important; background: var(--surface) !important; }
+:root body #rd-popup-backdrop .rd-pitem:hover { border-color: var(--pf-ink) !important; }
+:root body #rd-popup-backdrop .rd-pgo { color: var(--brand, #e53935) !important; font-weight: 900; }
+:root body #rd-popup-backdrop .rd-code-input { border: 2.5px solid var(--pf-ink) !important; border-radius: 12px !important; box-shadow: 2px 2px 0 var(--pf-ink); }
+:root body #rd-popup-backdrop .rd-code-input:focus { box-shadow: 0 0 0 3px rgba(255,210,63,.55) !important; }
+:root body #rd-popup-backdrop .rd-code-toggle { color: var(--text2) !important; font-weight: 800; }
+
+/* Đặt mục tiêu / Hôm nay học gì */
+:root body #lp-overlay #lp-head { border-bottom: 2px solid var(--dh-line); }
+:root body #lp-overlay #lp-close { width: 34px; height: 34px; border-radius: 999px; border: 2px solid var(--dh-line); background: var(--surface); }
+:root body #lp-overlay .lp-goal-intro, :root body #lp-overlay [class*=-intro] {
+  background: #fff6df !important; border: 2px solid #f1cd78 !important; border-radius: 14px !important; color: #5b3c00;
+}
+:root body #lp-overlay .lp-field :is(select, input) { border: 2px solid var(--dh-line) !important; border-radius: 12px !important; }
+:root body #lp-overlay .lp-field :is(select, input):focus { border-color: var(--pf-ink) !important; box-shadow: 0 0 0 3px rgba(255,210,63,.45) !important; outline: none; }
+:root body #lp-overlay #lp-card button:is(.lp-day, .lp-chip, [data-day]) { border-radius: 999px; }
+
+/* Show me around tip */
+:root body #ews-tour-tip {
+  border: 3px solid var(--pf-ink) !important; border-radius: 20px !important; box-shadow: var(--pf-shadow) !important; background: var(--surface) !important;
+}
+:root body #ews-tour-tip .ews-tour-step {
+  display: inline-block; padding: 3px 10px; color: #8a5a00 !important; background: #fff6df; border: 1.5px solid #f1cd78; border-radius: 999px; font-weight: 900;
+}
+:root body #ews-tour-tip .ews-tour-title { font-family: var(--pf-head); font-weight: 900; }
+
+/* Chọn chế độ làm bài */
+:root body #ews-mode-select-modal .ews-ms-parts { border: 2px solid var(--dh-line) !important; border-radius: 16px !important; background: var(--pf-paper) !important; }
+:root body #ews-mode-select-modal .ews-ms-parts-title { font-family: var(--pf-head); font-weight: 900; }
+:root body #ews-mode-select-modal .ews-ms-chip {
+  border: 2px solid var(--dh-line) !important; background: var(--surface) !important; color: var(--text2) !important; border-radius: 999px !important; font-weight: 800 !important;
+}
+:root body #ews-mode-select-modal .ews-ms-chip[aria-pressed=true] { background: var(--pf-sun) !important; color: var(--pf-ink) !important; border-color: var(--pf-ink) !important; }
+:root body #ews-mode-select-modal .ews-ms-card { border: 2px solid var(--dh-line) !important; border-radius: 18px !important; background: var(--surface) !important; box-shadow: 0 3px 0 var(--dh-line) !important; }
+:root body #ews-mode-select-modal .ews-ms-card:hover { border-color: var(--pf-ink) !important; }
+:root body #ews-mode-select-modal .ews-ms-title { font-family: var(--pf-head); font-weight: 900; }
+:root body #ews-mode-select-modal .ews-ms-icon {
+  width: 48px; height: 48px; display: grid; place-items: center; font-size: 24px;
+  background: var(--pf-paper2); border: 2px solid var(--pf-ink); border-radius: 14px;
+}
+
+/* Học từ vựng trước lock */
+:root body .vgate .vgate-icon {
+  width: 72px; height: 72px; margin: 0 auto 14px; display: grid; place-items: center; font-size: 36px;
+  background: var(--pf-sun); border: 2.5px solid var(--pf-ink); border-radius: 20px; box-shadow: 3px 3px 0 var(--pf-ink);
+}
+:root body .vgate .vgate-go { padding: 11px 24px !important; display: inline-flex; align-items: center; gap: 8px; }
+:root body .vgate .vgate-skip {
+  margin-top: 12px; padding: 7px 14px; color: #8a5a00 !important; background: #fff6df !important; border: 1.5px solid #f1cd78 !important;
+  border-radius: 999px; font-weight: 800; text-decoration: none !important;
+}
+
+/* dark */
+[data-theme="dark"] body :is(#nav-tuition-popup-overlay > [role=dialog], #bp-backdrop .bp-card, #shared-confirm-modal .modal-box, #rd-popup-backdrop .rd-popup-box, #lp-overlay #lp-card, #ews-mode-select-modal .modal-box, .vgate .vgate-card, #ews-tour-tip) {
+  background: #111 !important; border-color: #3a3a3a !important; box-shadow: 7px 7px 0 #000 !important;
+}
+[data-theme="dark"] body :is(#nav-tuition-popup-overlay > [role=dialog] > p, #lp-overlay .lp-goal-intro, #bp-backdrop .bp-label, #ews-tour-tip .ews-tour-step, .vgate .vgate-skip) {
+  background: #2a2110 !important; border-color: #5c4718 !important; color: #f3e2b8 !important;
+}
+[data-theme="dark"] body :is(#nav-tuition-popup-later, #shared-confirm-cancel, .rd-popup-dismiss, .ews-tour-skip, #rd-popup-backdrop .rd-pitem, #ews-mode-select-modal .ews-ms-card, #ews-mode-select-modal .ews-ms-chip) {
+  background: #161616 !important; border-color: #2c2c2c !important;
+}
+[data-theme="dark"] body #ews-mode-select-modal .ews-ms-parts { background: #0b0b0b !important; border-color: #2c2c2c !important; }
+[data-theme="dark"] body #ews-mode-select-modal .ews-ms-chip[aria-pressed=true],
+[data-theme="dark"] body #ews-mode-select-modal .ews-ms-btn-practice,
+[data-theme="dark"] body #bp-backdrop .bp-btn { background: var(--pf-sun) !important; color: #1d1a16 !important; border-color: #000 !important; }
+[data-theme="dark"] body :is(#nav-tuition-popup-go, .bp-btn, #shared-confirm-ok, .rd-code-submit, .ews-tour-next, .ews-ms-btn-sim, .ews-ms-btn-practice, .vgate-go) { border-color: #000 !important; box-shadow: 2px 2px 0 #000 !important; }
+[data-theme="dark"] body #bp-backdrop .bp-icon, [data-theme="dark"] body #ews-mode-select-modal .ews-ms-icon { background: #1a1a1a; border-color: #000; }
+@media (max-width: 600px) {
+  :root body #ews-mode-select-modal .modal-box { width: calc(100% - 20px); }
+  :root body #ews-mode-select-modal .modal-body { padding: 22px 18px !important; }
+}
