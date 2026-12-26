@@ -5,20 +5,23 @@
 import { useEffect, useRef } from 'react';
 import { allSentencesOf } from '../../utils/task2Template';
 
-const MAX_AGE = 30 * 86400000;
+export const MAX_AGE = 30 * 86400000;
 export const RUN_VIEWS = ['warmup', 'drill', 'assemble', 'review', 'fix'];
 
-function key(ctx, view) {
-  let uid = '';
-  try { const u = JSON.parse(localStorage.getItem('user') || '{}'); uid = String(u._id || u.id || ''); } catch { /* none */ }
-  return `tpl_run:${uid}:${ctx.level}:${ctx.typeId}:${view}`;
+export function userId() {
+  try { const u = JSON.parse(localStorage.getItem('user') || '{}'); return String(u._id || u.id || ''); } catch { return ''; }
 }
-// A run only fits the template text it was started on
-function signature(tpl) {
-  const text = allSentencesOf(tpl).map((s) => s.key + s.en).join('|');
+export function hashText(text) {
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return `${text.length}-${h}`;
+}
+function key(ctx, view) {
+  return `tpl_run:${userId()}:${ctx.level}:${ctx.typeId}:${view}`;
+}
+// A run only fits the template text it was started on
+function signature(tpl) {
+  return hashText(allSentencesOf(tpl).map((s) => s.key + s.en).join('|'));
 }
 
 export function clearRun(ctx, view) {

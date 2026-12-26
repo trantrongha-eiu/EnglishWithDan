@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { siteToast } from '../../utils/shell';
 import GuideQuiz from './GuideQuiz';
+import { clearQuizDraft, loadQuizDraft, saveQuizDraft } from './quizDraft';
 import {
   buildSectionQuiz, GUIDE_KEYS, GUIDE_PASS, GUIDE_SECTIONS, guideAllPassed, guidePassedCount, QUIZ_SIZE, sectionOpen, sectionPassed,
 } from './guideQuizRules';
@@ -51,7 +52,7 @@ export function ModelEssay({ me, open }) {
 // One guide section. Locked until the section before it is passed; open
 // ones end with their reading-check quiz (the content hides while the quiz
 // runs, so it checks what was understood, not what can be looked up).
-function Sub({ icon, title, locked, passed, best, open, onToggle, quiz, onQuiz, children }) {
+function Sub({ icon, title, locked, passed, best, open, onToggle, quiz, draft, onQuiz, onResume, children }) {
   return (
     <details className={`t2-g-sec${locked ? ' is-locked' : ''}${passed ? ' is-passed' : ''}`} open={!locked && open}
       onToggle={(e) => { if (!locked) onToggle(e.currentTarget.open); }}>
@@ -67,12 +68,15 @@ function Sub({ icon, title, locked, passed, best, open, onToggle, quiz, onQuiz, 
               {children}
               <div className={`t2-g-quizbox${passed ? ' is-passed' : ''}`}>
                 <div className="t2-g-quizbox-txt">
-                  {passed
+                  {draft
+                    ? <><b>🔖 Quiz đang làm dở · đã trả lời {draft.answers.length}/{draft.items.length} câu</b><span>Làm tiếp từ chỗ đã dừng — đúng ≥ {GUIDE_PASS}% là đạt.</span></>
+                    : passed
                     ? <><b>✅ Đã đạt quiz mục này</b><span>Muốn chắc hơn thì làm lại — điểm cao nhất được giữ.</span></>
                     : <><b>📝 Kiểm tra đọc hiểu · {QUIZ_SIZE} câu</b><span>Đọc kỹ mục trên rồi làm quiz — đúng ≥ {GUIDE_PASS}% để mở mục tiếp theo. Khi làm quiz, nội dung sẽ được ẩn đi.</span></>}
                 </div>
-                <button className={`pth-btn${passed ? '' : ' pth-btn--primary'}`} onClick={onQuiz}>
-                  {passed ? <><i className="fas fa-rotate-right" /> Làm lại</> : <><i className="fas fa-play" /> Làm quiz</>}
+                {draft && <button className="pth-btn pth-btn--primary t2-g-quiz-resume" onClick={onResume}><i className="fas fa-play" /> Làm tiếp câu {draft.i + 1}/{draft.items.length}</button>}
+                <button className={`pth-btn${passed || draft ? '' : ' pth-btn--primary'}`} onClick={onQuiz}>
+                  {draft ? <><i className="fas fa-rotate-right" /> Làm lại từ đầu</> : passed ? <><i className="fas fa-rotate-right" /> Làm lại</> : <><i className="fas fa-play" /> Làm quiz</>}
                 </button>
               </div>
             </>
@@ -92,7 +96,8 @@ export default function TypeGuide({ g, guides, typeId, hidden, qp, onQuizDone, o
   const firstOpen = off ? -1 : GUIDE_KEYS.findIndex((k) => !sectionPassed(qp, k));
   const [guideOpen, setGuideOpen] = useState(!all);
   const [openKey, setOpenKey] = useState(firstOpen >= 0 ? GUIDE_KEYS[firstOpen] : null);
-  const [quiz, setQuiz] = useState(null); // { key, items, seq }
+  const [quiz, setQuiz] = useState(null); // { key, items, seq, saved? }
+  const [, redraw] = useState(0);
   const rootRef = useRef(null);
   // Results arrive after the first paint: open the first section still to pass
   const loaded = qp != null;
@@ -107,8 +112,20 @@ export default function TypeGuide({ g, guides, typeId, hidden, qp, onQuizDone, o
   const me = g.modelEssay || {};
 
   function startQuiz(key) {
+    clearQuizDraft(typeId, key);
     setQuiz({ key, items: buildSectionQuiz(key, typeId, guides || {}), seq: Date.now() });
     setOpenKey(key);
+  }
+  function resumeQuiz(key, d) {
+    setQuiz({ key, items: d.items, seq: d.id, saved: { answers: d.answers, i: d.i } });
+    setOpenKey(key);
+  }
+  // The draft goes only once the server has the result: after a failed save
+  // the quiz can be opened again and handed in.
+  function finishQuiz(key, id, c, n) {
+    Promise.resolve(onQuizDone?.(key, c, n)).then((ok) => {
+      if (ok) { clearQuizDraft(typeId, key, id); redraw((x) => x + 1); }
+    });
   }
   function goNext(key) {
     const i = GUIDE_KEYS.indexOf(key);
@@ -129,15 +146,17 @@ export default function TypeGuide({ g, guides, typeId, hidden, qp, onQuizDone, o
     const title = s.key === 'essay' ? s.title + (me.wordCount ? ' · ' + me.wordCount : '') : s.title;
     const next = GUIDE_SECTIONS[i + 1];
     const q = quiz && quiz.key === s.key ? (
-      <GuideQuiz key={quiz.seq} items={quiz.items} sectionTitle={s.title} nextLabel={next ? next.title : ''}
-        onFinish={(c, n) => onQuizDone?.(s.key, c, n)}
+      <GuideQuiz key={quiz.seq} items={quiz.items} saved={quiz.saved} sectionTitle={s.title} nextLabel={next ? next.title : ''}
+        onSave={(v) => saveQuizDraft(typeId, s.key, g, { id: quiz.seq, items: quiz.items, ...v })}
+        onFinish={(c, n) => finishQuiz(s.key, quiz.seq, c, n)}
         onExit={() => setQuiz(null)} onRetry={() => startQuiz(s.key)} onNext={() => goNext(s.key)} />
     ) : null;
+    const draft = !q && !locked && openKey === s.key ? loadQuizDraft(typeId, s.key, g) : null;
     return (
       <div data-gsec={s.key} key={s.key}>
         <Sub icon={s.icon} title={title} locked={locked} passed={passed} best={st.best || 0}
           open={openKey === s.key} onToggle={(o) => { setOpenKey(o ? s.key : (openKey === s.key ? null : openKey)); if (!o && quiz && quiz.key === s.key) setQuiz(null); }}
-          quiz={q} onQuiz={() => startQuiz(s.key)}>
+          quiz={q} draft={draft} onQuiz={() => startQuiz(s.key)} onResume={() => resumeQuiz(s.key, draft)}>
           {content}
         </Sub>
       </div>

@@ -435,7 +435,7 @@ export default function Task2Template() {
   }, [refreshHomeworkSoon]);
 
   // A finished guide quiz: shown at once, then saved; the first pass of a
-  // section gives +5 XP.
+  // section gives +5 XP. Resolves true once the server has it.
   const saveGuideQuiz = useCallback((tId, section, correct, total) => {
     const pass = correct * 100 >= total * 90;
     const pct = Math.round((correct / total) * 100);
@@ -449,9 +449,14 @@ export default function Task2Template() {
       return { ...m, [tId]: { ...row, sections: { ...row.sections, [section]: next } } };
     });
     if (first) setXp(addXP(5));
-    apiFetch(`/task2template/guide-quiz/${tId}`, { method: 'POST', body: JSON.stringify({ section, correct, total }) })
-      .then((d) => { if (d && d.success && d.progress) setGuideQuiz((m) => (m && m !== 'off' ? { ...m, [tId]: d.progress } : m)); })
-      .catch(() => siteToast('Chưa lưu được kết quả quiz — kiểm tra kết nối mạng.', 'warn', 3000));
+    const failed = () => { siteToast('Chưa lưu được kết quả quiz — kiểm tra mạng, rồi tải lại trang và bấm "Làm tiếp" để nộp lại.', 'warn', 5000); return false; };
+    return apiFetch(`/task2template/guide-quiz/${tId}`, { method: 'POST', body: JSON.stringify({ section, correct, total }) })
+      .then((d) => {
+        if (!d || !d.success) return failed();
+        if (d.progress) setGuideQuiz((m) => (m && m !== 'off' ? { ...m, [tId]: d.progress } : m));
+        return true;
+      })
+      .catch(failed);
   }, []);
 
   const page = {

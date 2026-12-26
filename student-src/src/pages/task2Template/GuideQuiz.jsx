@@ -1,20 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { resultImage, spawnConfetti } from '../../utils/shell';
 import { GUIDE_PASS, passedPct } from './guideQuizRules';
 import MemeImg from '../../components/MemeImg';
 
 // One reading-check quiz on a guide section: one question at a time, the
 // answer and the reason right after each pick, then the score. Passing
-// (>= GUIDE_PASS %) opens the next section.
-export default function GuideQuiz({ items, sectionTitle, nextLabel, onFinish, onExit, onRetry, onNext }) {
-  const [i, setI] = useState(0);
-  const [picked, setPicked] = useState(null);
-  const [answers, setAnswers] = useState([]); // [{ ok, picked }]
+// (>= GUIDE_PASS %) opens the next section. `saved` = { answers, i } of a quiz
+// left halfway, back on the question it was left on; onSave keeps each move.
+export default function GuideQuiz({ items, saved, onSave, sectionTitle, nextLabel, onFinish, onExit, onRetry, onNext }) {
+  const [i, setI] = useState(saved ? saved.i : 0);
+  const [picked, setPicked] = useState(saved?.answers[saved.i]?.picked ?? null);
+  const [answers, setAnswers] = useState(saved ? saved.answers : []); // [{ ok, picked }]
   const [done, setDone] = useState(false);
 
   const n = items.length;
   const it = items[i];
   const correct = answers.filter((a) => a.ok).length;
+
+  useEffect(() => {
+    if (answers.length) onSave?.({ answers, i });
+  }, [answers, i]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function choose(opt) {
     if (picked != null) return;
@@ -78,7 +83,7 @@ export default function GuideQuiz({ items, sectionTitle, nextLabel, onFinish, on
       <div className="gq-top">
         <span className="gq-count">Câu {i + 1}/{n}</span>
         <span className="gq-score">✓ {correct}</span>
-        <button className="gq-exit" onClick={onExit} title="Thoát quiz, quay lại đọc"><i className="fas fa-xmark" /> Thoát</button>
+        <button className="gq-exit" onClick={onExit} title="Thoát quiz, quay lại đọc — phần đã làm được lưu lại"><i className="fas fa-xmark" /> Thoát</button>
       </div>
       <div className="gq-bar"><i style={{ width: `${(i / n) * 100}%` }} /></div>
       {it.tag && <div className="gq-tag">{it.tag}</div>}

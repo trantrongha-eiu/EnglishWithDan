@@ -122,6 +122,12 @@ async function open(page, url, state = {}) {
     // the guide's reading quizzes (2026-11-25): passed for every type unless a test says otherwise,
     // so the 5-step path is open
     if (p === '/task2template/guide-quiz') return json({ success: true, quiz: state.guideQuiz || GUIDES.map((g) => ({ typeId: g.typeId, sections: Object.fromEntries(GUIDE_KEYS.map((k) => [k, { best: 100, passedAt: T }])) })) });
+    if (p.startsWith('/task2template/guide-quiz/')) {
+      if (state.quizFails) return json({ success: false }, 500);
+      const b = JSON.parse(req.postData());
+      const pct = Math.round((b.correct / b.total) * 100);
+      return json({ success: true, progress: { typeId: p.split('/').pop(), sections: { [b.section]: { best: pct, passedAt: pct >= 90 ? T : null } } } });
+    }
     if (p === '/task2/type-guides') return json({ success: true, guides: GUIDES });
     if (p === '/assignments/mine') return json({ success: true, assignments: state.homework || [] });
     return json({ success: true });
@@ -564,6 +570,70 @@ test.describe('inside the React app', () => {
     await page.locator('#pth-giveup').click();
     await page.locator('#pth-next').click();
     expect(await runs(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  // 2026-12-27: the guide's reading quizzes too
+  const quizDrafts = (page) => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('tpl_gq:')));
+  const quizSec = (page) => page.locator('[data-gsec="recognise"]');
+  const resumeBtn = (page) => page.locator('.t2-g-quiz-resume');
+  const pick = (page) => page.locator('.gq-opt').first().click();
+
+  test('a guide quiz left halfway carries on where it was; "Làm lại từ đầu" starts it over', async ({ page }) => {
+    test.setTimeout(90 * 1000);
+    const { errors, log } = await open(page, '/app/task2-template', { guideQuiz: [] });
+    const sec = quizSec(page);
+    await sec.locator('.t2-g-quizbox .pth-btn').click();
+    await pick(page);
+    await page.locator('.gq-actions .pth-btn').click();
+    const q2 = await page.locator('.gq-q').innerText() + (await page.locator('.gq-opts').innerText());
+    const score = await page.locator('.gq-score').innerText();
+    await page.locator('.gq-exit').click();
+    await expect(resumeBtn(page)).toContainText('Làm tiếp câu 2/10');
+    await page.reload();
+    await expect(resumeBtn(page)).toContainText('Làm tiếp câu 2/10');
+    await resumeBtn(page).click();
+    await expect(page.locator('.gq-count')).toHaveText('Câu 2/10');
+    expect(await page.locator('.gq-q').innerText() + (await page.locator('.gq-opts').innerText())).toBe(q2);
+    await expect(page.locator('.gq-score')).toHaveText(score);
+    // left right after a pick: back on that question, answer and reason shown, no second try
+    await pick(page);
+    await page.reload();
+    await resumeBtn(page).click();
+    await expect(page.locator('.gq-count')).toHaveText('Câu 2/10');
+    await expect(page.locator('.gq-why')).toBeVisible();
+    await expect(page.locator('.gq-opt').first()).toBeDisabled();
+    await page.locator('.gq-exit').click();
+    await sec.locator('.t2-g-quizbox .pth-btn', { hasText: 'Làm lại từ đầu' }).click();
+    await expect(page.locator('.gq-count')).toHaveText('Câu 1/10');
+    await expect(page.locator('.gq-score')).toHaveText('✓ 0');
+    expect(await quizDrafts(page)).toEqual([]);
+    for (let i = 0; i < 10; i++) { await pick(page); await page.locator('.gq-actions .pth-btn').click(); }
+    await expect(page.locator('.gq-result')).toBeVisible();
+    await expect.poll(() => quizDrafts(page)).toEqual([]);
+    expect(log.filter((l) => l.includes('/guide-quiz/type01'))).toHaveLength(1);
+    await page.locator('.gq-actions .pth-btn').first().click();
+    await expect(resumeBtn(page)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('a guide quiz whose result did not reach the server can be handed in again', async ({ page }) => {
+    test.setTimeout(90 * 1000);
+    const state = { guideQuiz: [], quizFails: true };
+    const { errors, log } = await open(page, '/app/task2-template', state);
+    await quizSec(page).locator('.t2-g-quizbox .pth-btn').click();
+    for (let i = 0; i < 10; i++) { await pick(page); await page.locator('.gq-actions .pth-btn').click(); }
+    const score = await page.locator('.gq-res-score').innerText();
+    await page.waitForTimeout(500);
+    expect(await quizDrafts(page)).toHaveLength(1);
+    state.quizFails = false;
+    await page.reload();
+    await resumeBtn(page).click();
+    await page.locator('.gq-actions .pth-btn', { hasText: 'Xem kết quả' }).click();
+    await expect(page.locator('.gq-res-score')).toHaveText(score);
+    await expect.poll(() => quizDrafts(page)).toEqual([]);
+    const sent = log.filter((l) => l.includes('/guide-quiz/type01'));
+    expect(sent[sent.length - 1]).toBe(sent[0]);
     expect(errors).toEqual([]);
   });
 
