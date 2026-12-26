@@ -274,6 +274,7 @@
 .t1-resume-actions .t1-resume-main{background:#f0645a;color:#fff;border-color:#111827}
 .t1-resume-actions .t1-resume-wrong{background:#fef3c7;border-color:#d97706;color:#92400e}
 [data-theme="dark"] .t1-resume{background:#1e293b;border-color:#334155}
+[data-theme="dark"] .t1-resume h3{color:#f1f5f9}
 [data-theme="dark"] .t1-resume-sub,[data-theme="dark"] .t1-resume-stats{color:#cbd5e1}
 [data-theme="dark"] .t1-resume-bar{background:#0f172a}
 [data-theme="dark"] .t1-resume-actions button{background:#0f172a;color:#f1f5f9;border-color:#475569}

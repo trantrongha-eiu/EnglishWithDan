@@ -530,6 +530,7 @@ async function open(page, url, state = makeState()) {
     }
     if (p === '/task1/test-questions') return json({ success: true, exercises: T1_EXERCISES.slice(1, 5).map(({ translationAnswer, ...e }) => e) });
     if (p === '/task1/check-test') {
+      if (state.failT1Test) return json({ success: false, message: 'Lỗi server' }, 500);
       const { answers } = JSON.parse(req.postData());
       const results = answers.map((a, i) => {
         const e = T1_EXERCISES.find((x) => x._id === a.exerciseId);
@@ -1412,6 +1413,8 @@ async function wpFlow(page, log) {
 async function t1Flow(page, log) {
   const fb = page.locator('#feedback-card');
   const next = page.locator('#next-btn-practice');
+  // A mouse resting on the button's edge makes its hover lift flicker: move it away first
+  const goNext = async () => { await page.mouse.move(0, 0); await next.click(); };
   await t1Start(page);
   await typeWbw(page, 'Thenumberofusersrose');
   await expect(fb).toContainText('Chính xác');
@@ -1420,20 +1423,20 @@ async function t1Flow(page, log) {
   await page.locator('#answer-box').fill('There was a wrong increase');
   await page.locator('#answer-box').press('Enter');
   await expect(fb).toContainText('Dùng danh từ increase.');
-  await next.click();
+  await goNext();
   for (const w of ['China', 'topped', 'the', 'list']) await page.locator('#rearrange-bank .wp-word-chip', { hasText: w }).click();
   await page.locator('#submit-btn').click();
   await expect(page.locator('#result-banner')).toHaveText('✅ Chính xác!');
-  await next.click();
+  await goNext();
   await page.locator('#skip-btn').click(); // the blank comes back at the end
   await page.locator('#mc-options .t1-mc-option').nth(1).click();
   await page.locator('#submit-btn').click();
   await expect(fb).toBeVisible();
-  await next.click();
+  await goNext();
   await page.locator('#answer-box').fill('The number of people increased.');
   await page.locator('#answer-box').press('Enter');
   await expect(fb).toBeVisible();
-  await next.click();
+  await goNext();
   await expect(page.locator('#type-tag')).toHaveText('✏️ Điền chỗ trống');
   // two blanks → two numbered boxes; Enter in the first one moves on, in the last one checks
   await page.locator('#fill-blank-1').fill('from');
@@ -1442,14 +1445,14 @@ async function t1Flow(page, log) {
   await page.locator('#fill-blank-2').fill('to');
   await page.locator('#fill-blank-2').press('Enter');
   await expect(fb).toBeVisible();
-  await next.click();
+  await goNext();
   await expect(page.locator('#done-summary')).toHaveText('Hoàn thành 6 câu — tỉ lệ đúng 83%');
   // only the wrong one again
   await page.locator('#done-retry-wrong-btn').click();
   await expect(page.locator('#ex-counter')).toHaveText('1 / 1');
   await page.locator('#answer-box').fill('There was an increase of 10%');
   await page.locator('#submit-btn').click();
-  await next.click();
+  await goNext();
   await expect(page.locator('#done-summary')).toHaveText('Hoàn thành 1 câu — tỉ lệ đúng 100%');
   // Thi thử: switching mode asks first
   await page.locator('#btn-mode-test').click();
@@ -2727,6 +2730,107 @@ test.describe('inside the React app', () => {
     await expect(opts.nth(2)).toHaveClass(/wrong/);
     await expect(opts.nth(1)).toHaveClass(/correct/);
     await expect(page.locator('#grammar-explanation-text')).toHaveText('Overview');
+  });
+
+  // 2026-12-27: a Thi thử left halfway is carried on, its clock stopped
+  const t1Drafts = (page) => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('t1_test:')));
+  const secs = async (page, sel) => { const m = /(\d\d):(\d\d)/.exec(await page.locator(sel).innerText()); return +m[1] * 60 + +m[2]; };
+  const t1Again = async (page, reload = true) => {
+    if (reload) { await page.reload(); await page.locator('.wp-layout').waitFor(); }
+    if (!(await page.locator('#mode-test').count())) await page.locator('#btn-mode-test').click();
+    await page.locator('#test-resume-btn').click();
+  };
+
+  test('task 1 grammar: a Thi thử left halfway carries on, answer being written and clock included', async ({ page }) => {
+    test.setTimeout(60 * 1000);
+    const { log } = await open(page, '/app/task1-practice');
+    const nextBtn = page.locator('#test-next-btn');
+    await page.locator('#btn-mode-test').click();
+    await page.locator('#test-setup .wp-start-test-btn').click();
+    await page.locator('#test-answer-box').fill('There was an incr'); // first question, not answered yet
+    await t1Again(page);
+    await expect(page.locator('#test-answer-box')).toHaveValue('There was an incr');
+    await page.locator('#test-answer-box').fill('There was an increase of 10%');
+    await nextBtn.click();
+    // reordering: the words put in so far and the bank stay as they were
+    for (const w of ['China', 'topped']) await page.locator('#test-rearrange-bank .wp-word-chip', { hasText: w }).click();
+    const bank = await page.locator('#test-rearrange-bank').innerText();
+    const before = await secs(page, '#test-timer');
+    await page.locator('#test-in-progress .wp-stop-btn').click();
+    await expect(page.locator('#quit-overlay, .wp-quit-box').first()).toContainText('Bài thi được lưu');
+    await page.locator('#quit-leave-btn').click();
+    await expect(page.locator('#test-resume')).toContainText('Đã trả lời 1/4 câu');
+    await page.waitForTimeout(3500);
+    await t1Again(page);
+    expect(before - await secs(page, '#test-timer')).toBeLessThan(3); // stopped while away
+    await expect(page.locator('#test-counter')).toHaveText('2 / 4');
+    await expect(page.locator('#test-rearrange-answer')).toHaveText('Chinatopped');
+    expect(await page.locator('#test-rearrange-bank').innerText()).toBe(bank);
+    for (const w of ['the', 'list']) await page.locator('#test-rearrange-bank .wp-word-chip', { hasText: w }).click();
+    await nextBtn.click();
+    await page.locator('#test-fill-blank-1').fill('from');
+    await t1Again(page);
+    await expect(page.locator('#test-fill-blank-1')).toHaveValue('from');
+    await page.locator('#test-fill-blank-2').fill('to');
+    await nextBtn.click();
+    await page.locator('#test-mc-options .t1-mc-option').nth(1).click();
+    await page.evaluate(() => window.__go('/shop')); // another page of the app
+    await page.locator('.shop-shell').waitFor();
+    await page.evaluate(() => window.__go('/task1-practice'));
+    await t1Again(page, false);
+    await nextBtn.click(); // the option was still picked
+    await expect(page.locator('#test-score-header h2')).toHaveText('75%');
+    const sent = log.filter((l) => l.includes('/task1/check-test'));
+    expect(sent).toHaveLength(1);
+    for (const a of ['There was an increase of 10%', 'China topped the list', 'from, to', '"userAnswer":"1"']) expect(sent[0]).toContain(a);
+    expect(await t1Drafts(page)).toEqual([]);
+    await page.locator('#test-results .wp-restart-btn').click();
+    await expect(page.locator('#test-intro')).toBeVisible();
+  });
+
+  test('task 1 grammar: a Thi thử not graded yet can be handed in again; a new one asks first', async ({ page }) => {
+    const state = makeState();
+    state.failT1Test = true;
+    const { log } = await open(page, '/app/task1-practice', state);
+    const fillOne = async () => { await page.locator('#test-answer-box').fill('There was an increase of 10%'); await page.locator('#test-next-btn').click(); };
+    await page.locator('#btn-mode-test').click();
+    await page.locator('#test-setup .wp-start-test-btn').click();
+    await fillOne();
+    for (const w of ['China', 'topped', 'the', 'list']) await page.locator('#test-rearrange-bank .wp-word-chip', { hasText: w }).click();
+    await page.locator('#test-next-btn').click();
+    await page.locator('#test-fill-blank-1').fill('from');
+    await page.locator('#test-fill-blank-2').fill('to');
+    await page.locator('#test-next-btn').click();
+    await page.locator('#test-mc-options .t1-mc-option').nth(1).click();
+    await page.locator('#test-next-btn').click();
+    await expect(page.locator('#test-score-header')).toContainText('Lỗi chấm bài');
+    state.failT1Test = false;
+    await t1Again(page);
+    await expect(page.locator('#test-score-header h2')).toHaveText('75%');
+    const sent = log.filter((l) => l.includes('/task1/check-test'));
+    expect(sent[sent.length - 1]).toBe(sent[0]);
+    expect(await t1Drafts(page)).toEqual([]);
+    // one left halfway, then "Bắt đầu thi": asks, and keeps it on "Giữ bài cũ"
+    await page.locator('#test-setup .wp-start-test-btn').click();
+    await fillOne();
+    await page.locator('#btn-mode-practice').click();
+    await page.locator('#quit-leave-btn').click();
+    await page.locator('#btn-mode-test').click();
+    await page.locator('#test-setup .wp-start-test-btn').click();
+    await expect(page.locator('#quit-title')).toHaveText('Thi bài mới?');
+    await page.locator('.wp-quit-box button', { hasText: 'Giữ bài cũ' }).click();
+    await expect(page.locator('#test-resume')).toBeVisible();
+    await page.locator('#test-setup .wp-start-test-btn').click();
+    await page.locator('#quit-leave-btn').click();
+    await expect(page.locator('#test-counter')).toHaveText('1 / 4');
+    expect(await t1Drafts(page)).toEqual([]);
+    // "Bỏ bài này, thi bài mới" on the card
+    await fillOne();
+    await page.locator('#test-in-progress .wp-stop-btn').click();
+    await page.locator('#quit-leave-btn').click();
+    await page.locator('#test-resume-drop').click();
+    await expect(page.locator('#test-intro')).toBeVisible();
+    expect(await t1Drafts(page)).toEqual([]);
   });
 
   test('task 1 grammar: leaving Thi thử stops its clock; the guide, menu and tour know the page', async ({ page }) => {

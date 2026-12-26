@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { mascotHtml, scoreMessage, siteToast } from '../../utils/shell';
 import { blankCount, cleanFillLabel, joinBlanks, dataLine, MC_TYPES, SKILL_LABELS, TEXT_TYPES, TYPE_LABELS } from '../../utils/task1Grammar';
 import { testResultImage } from '../../utils/writingPractice';
@@ -11,20 +11,25 @@ function mmss(s) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function Question({ ex, last, onNext }) {
-  const [text, setText] = useState('');
-  const [fill, setFill] = useState('');
+// `init` = what was written here before the test was left; onDraft keeps it
+function Question({ ex, last, init, onDraft, onNext }) {
+  const [text, setText] = useState(init?.text || '');
+  const [fill, setFill] = useState(init?.fill || '');
   const sentence = ex.sentenceWithBlanks || ex.questionEn || '';
   const blanks = blankCount(sentence);
   const multi = ex.type === 'fill_blank' && blanks > 1; // one box per blank
-  const [fills, setFills] = useState(() => Array(Math.max(blanks, 1)).fill(''));
-  const [order, setOrder] = useState('');
-  const [mc, setMc] = useState(-1);
+  const [fills, setFills] = useState(() => (init?.fills?.length === Math.max(blanks, 1) ? init.fills : Array(Math.max(blanks, 1)).fill('')));
+  const [order, setOrder] = useState(init?.order || null); // { text, bank, picked }
+  const [mc, setMc] = useState(init?.mc ?? -1);
+  useEffect(() => {
+    const any = text.trim() || fill.trim() || fills.some((v) => v.trim()) || order?.text || mc >= 0;
+    onDraft(any ? { text, fill, fills, order, mc } : null);
+  }, [text, fill, fills, order, mc]); // eslint-disable-line react-hooks/exhaustive-deps
   const isText = TEXT_TYPES.includes(ex.type);
   const isMc = MC_TYPES.includes(ex.type);
 
   const answer = () => {
-    if (ex.type === 'rearrange') return order.trim();
+    if (ex.type === 'rearrange') return (order?.text || '').trim();
     if (multi) return joinBlanks(fills);
     if (ex.type === 'fill_blank') return fill.trim();
     if (isMc) return mc >= 0 ? String(mc) : '';
@@ -63,7 +68,7 @@ function Question({ ex, last, onNext }) {
         <div id="test-view-rearrange">
           <div className="wp-task-label" id="test-rearrange-instruction">{ex.instruction || 'Sắp xếp các từ:'}</div>
           <div className="wp-question-text" id="test-rearrange-context"><Rich text={ex.questionEn || ex.questionVi || ''} /></div>
-          <Rearrange words={ex.baseWords} prefix="test-" onChange={setOrder} />
+          <Rearrange words={ex.baseWords} prefix="test-" saved={init?.order} onChange={(v, state) => setOrder({ text: v, ...state })} />
         </div>
       )}
       {ex.type === 'fill_blank' && (
@@ -141,8 +146,33 @@ function Results({ result, onRetry }) {
   );
 }
 
+// A test left halfway, instead of the intro
+function ResumeCard({ t }) {
+  const { saved } = t;
+  const total = saved.exercises.length;
+  const done = saved.answers.length;
+  return (
+    <div className="t1-resume" id="test-resume">
+      <div className="t1-resume-icon">📌</div>
+      <h3>{saved.handIn ? 'Bài thi chưa được chấm' : 'Bạn có bài thi đang làm dở'}</h3>
+      <p className="t1-resume-sub">
+        {saved.handIn ? 'Bài đã nộp nhưng chưa nhận được kết quả. Bấm nộp lại để chấm nhé.' : <>Đồng hồ đã tạm dừng, còn <b>{mmss(saved.left)}</b>.</>}
+      </p>
+      <div className="t1-resume-bar"><span style={{ width: `${Math.round((done / total) * 100)}%` }} /></div>
+      <div className="t1-resume-stats">Đã trả lời <b>{done}/{total}</b> câu</div>
+      <div className="t1-resume-actions">
+        <button className="t1-resume-main" id="test-resume-btn" onClick={t.resume}>
+          {saved.handIn ? <><i className="fas fa-check" /> Nộp lại để chấm</> : <><i className="fas fa-play" /> Thi tiếp câu {saved.idx + 1}/{total}</>}
+        </button>
+        <button id="test-resume-drop" onClick={t.discard}><i className="fas fa-redo" /> Bỏ bài này, thi bài mới</button>
+      </div>
+    </div>
+  );
+}
+
 export function TestPanel({ t, onStop, onPractice }) {
   const { phase, run, timeLeft, result } = t;
+  if (phase === 'intro' && t.saved) return <ResumeCard t={t} />;
   if (phase === 'intro' || phase === 'loading') {
     return (
       <div id="test-intro" className="wp-test-intro">
@@ -179,7 +209,7 @@ export function TestPanel({ t, onStop, onPractice }) {
         <span className="wp-ex-counter" id="test-counter">{run.idx + 1} / {total}</span>
         <span className="wp-type-tag" id="test-type-tag">{TYPE_LABELS[ex.type] || ex.type}</span>
       </div>
-      <Question key={run.idx} ex={ex} last={run.idx === total - 1} onNext={t.next} />
+      <Question key={`${run.id}-${run.idx}`} ex={ex} init={run.draft} onDraft={t.onDraft} last={run.idx === total - 1} onNext={t.next} />
     </div>
   );
 }

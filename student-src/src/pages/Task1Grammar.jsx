@@ -277,6 +277,8 @@ function DoneScreen({ summary, onRetryWrong, onRestart, onMore }) {
   );
 }
 
+const TEST_KEPT = 'Bài thi được lưu trên máy này và đồng hồ tạm dừng, quay lại là thi tiếp được.';
+
 export default function Task1Grammar() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -670,13 +672,18 @@ export default function Task1Grammar() {
       writeUrl({ ...current(), mode: m }, true);
     };
     if ((mode === 'practice' && sess.done > 0) || (mode === 'test' && t.started)) {
-      askQuit({ title: 'Đổi chế độ?', sub: 'Tiến độ hiện tại sẽ bị mất.', confirmText: 'Đổi chế độ', continueText: 'Giữ nguyên' }, go);
+      askQuit({ title: 'Đổi chế độ?', sub: mode === 'test' ? TEST_KEPT : 'Tiến độ hiện tại sẽ bị mất.', confirmText: 'Đổi chế độ', continueText: 'Giữ nguyên' }, go);
     } else go();
+  }
+
+  function startTest() {
+    if (t.saved) askQuit({ title: 'Thi bài mới?', sub: 'Bài thi đang làm dở sẽ bị bỏ.', confirmText: 'Thi bài mới', continueText: 'Giữ bài cũ' }, t.start);
+    else t.start();
   }
 
   function stopTest() {
     if (t.run.idx === 0) { t.reset(); return; }
-    askQuit({ title: 'Dừng bài thi?', sub: `Câu ${t.run.idx + 1}/${t.run.exercises.length}. Kết quả sẽ bị mất.`, confirmText: 'Dừng lại', continueText: 'Tiếp tục thi' }, t.reset);
+    askQuit({ title: 'Dừng bài thi?', sub: `Câu ${t.run.idx + 1}/${t.run.exercises.length}. ${TEST_KEPT}`, confirmText: 'Dừng lại', continueText: 'Tiếp tục thi' }, t.reset);
   }
 
   const pctStr = sess.done > 0 ? Math.round((sess.correct / sess.done) * 100) + '%' : '–';
@@ -748,7 +755,7 @@ export default function Task1Grammar() {
                 <div className="wp-sidebar-title"><i className="fas fa-list-ol" /> Số câu</div>
                 <TestCountList count={t.count} onPick={t.setCount} />
               </div>
-              <button className="wp-start-test-btn" disabled={t.starting} onClick={t.start}>{startBtn}</button>
+              <button className="wp-start-test-btn" disabled={t.starting || t.running} onClick={startTest}>{startBtn}</button>
             </div>
           )}
         </aside>
@@ -834,7 +841,7 @@ export default function Task1Grammar() {
               <div className="wp-sheet-filters"><TestLevelList meta={meta} level={t.level} onPick={t.setLevel} /></div>
               <div className="wp-sheet-section-title"><i className="fas fa-list-ol" /> Số câu</div>
               <div className="wp-sheet-filters"><TestCountList count={t.count} onPick={t.setCount} /></div>
-              <button className="wp-start-test-btn" disabled={t.starting} onClick={() => { setSheetOpen(false); t.start(); }}>{startBtn}</button>
+              <button className="wp-start-test-btn" disabled={t.starting || t.running} onClick={() => { setSheetOpen(false); startTest(); }}>{startBtn}</button>
             </div>
           )}
         </div>

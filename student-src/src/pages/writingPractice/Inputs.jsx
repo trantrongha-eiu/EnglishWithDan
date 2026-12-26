@@ -5,14 +5,15 @@ import { shuffle } from '../../utils/writingPractice';
 
 const PLACEHOLDER = <span className="wp-rearrange-placeholder">Bấm vào các từ để sắp xếp...</span>;
 
-// 🔀 Sắp xếp từ: tap the bank's words into order, tap one in the answer to give it back
-export function Rearrange({ words, prefix = '', onChange }) {
-  const [bank] = useState(() => shuffle([...(words || [])]));
-  const [picked, setPicked] = useState([]); // indexes into bank, in answer order
+// 🔀 Sắp xếp từ: tap the bank's words into order, tap one in the answer to give it back.
+// `saved` = the { bank, picked } onChange last gave, to carry on from.
+export function Rearrange({ words, prefix = '', saved, onChange }) {
+  const [bank] = useState(() => saved?.bank || shuffle([...(words || [])]));
+  const [picked, setPicked] = useState(saved?.picked || []); // indexes into bank, in answer order
 
   function update(next) {
     setPicked(next);
-    onChange(next.map((i) => bank[i]).join(' '));
+    onChange(next.map((i) => bank[i]).join(' '), { bank, picked: next });
   }
 
   return (
