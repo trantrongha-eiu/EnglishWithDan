@@ -6,6 +6,7 @@ import {
 } from '../../utils/task2Template';
 import { LuluSays, RoleTag } from './Parts';
 import { Recall } from './Items';
+import { useRunDraft } from './runDraft';
 import MemeImg from '../../components/MemeImg';
 
 // Recall runs, one sentence at a time from its Vietnamese meaning:
@@ -16,9 +17,19 @@ import MemeImg from '../../components/MemeImg';
 // run (that redo copy is practice only — the first try is the mark).
 // `ref.submit()` = the toolbar's "Thoát thi thử" / the bar's "Nộp bài".
 
-export default function RecallRun({ ctx, mode, items: startItems, from = '', start, ref }) {
+export default function RecallRun({ ctx, mode, items: startItems, from = '', start, saved, ref }) {
   const isExam = mode === 'exam';
-  const [r, setR] = useState(() => ({ items: startItems, pos: 0, results: [], pending: {}, finished: false, secs: 0 }));
+  const [r, setR] = useState(() => saved || ({ items: startItems, pos: 0, results: [], pending: {}, finished: false, secs: 0 }));
+  // An answered sentence is kept as passed; the last one is asked again (its
+  // "Xem kết quả" is what hands the run in). The mock test is never kept.
+  useRunDraft(ctx, mode, r, (x) => {
+    if (isExam) return undefined;
+    if (x.finished) return null;
+    const { items, results, pending } = x;
+    const answered = !items[x.pos].redo && results[x.pos] !== undefined;
+    if (answered && x.pos + 1 >= items.length) return undefined;
+    return { items: items.map((s) => ({ key: s.key, redo: !!s.redo })), results, pending, pos: answered ? x.pos + 1 : x.pos, finished: false, secs: 0, from, spent: Date.now() - start };
+  });
   const [left, setLeft] = useState(EXAM_SECONDS);
   const live = useRef(r);
   useEffect(() => { live.current = r; });

@@ -19,6 +19,7 @@ import { guideAllPassed, guidePassedCount } from './task2Template/guideQuizRules
 import { FullDialog, HistoryDialog } from './task2Template/Dialogs';
 import { copyText } from './task2Template/helpers';
 import { LeaveDialog } from './task2Template/Parts';
+import { clearRun, clearRuns, loadRun, RUN_VIEWS } from './task2Template/runDraft';
 import { drillRun, fixItems, reviewItems } from './task2Template/runs';
 import { initVoices, stopSpeak } from './task2Template/tts';
 
@@ -33,7 +34,8 @@ import { initVoices, stopSpeak } from './task2Template/tts';
 
 const BASE = '/task2-template';
 const TOUR_PAGE = 'task2-template.html';
-const LEAVE_SUB = 'Phần đang luyện dở của bước này sẽ không được lưu.';
+const LEAVE_SUB = 'Phần đang làm dở được lưu trên máy này — lần sau vào lại bước này là làm tiếp.';
+const LEAVE_EXAM = 'Bài thi thử đang làm dở sẽ không được lưu.';
 
 const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -125,31 +127,49 @@ function Screen({ page, typeId, level, lv, rows, loading, failed, locked }) {
       }
     },
     onBack: backToPath,
-    onDone: (flag) => setDone(!!flag),
+    onDone(flag) {
+      setDone(!!flag);
+      if (flag) setAct((a) => (a.saved ? { ...a, saved: null } : a)); // the resumed part is over
+    },
     onStep(key) {
       const i = STEP_KEYS.indexOf(key);
       if (i < 0 || !stepUnlocked(row, i)) return;
       if (i === 0 && !guideOk) { siteToast('Qua 6 quiz ở “Hướng dẫn dạng bài này” trước để mở lộ trình nha 🔒', 'info', 3000); ctx.onOpenGuide(); return; }
-      if (key === 'drill') begin('drill', { init: drillRun(ctx, null, act.seq) });
-      else begin(key);
+      startRun(key);
     },
-    onRestart: () => begin(view),
-    onReview: () => begin('review', { items: reviewItems(row, tpl), start: Date.now() }),
+    onRestart: () => startRun(view, true),
+    onReview: () => startRun('review'),
     onFix(keys, from = '') {
-      const items = fixItems(row, tpl, keys);
-      if (!items.length) { siteToast('Chưa có câu yếu nào — luyện bước ③ trước nha!', 'info', 2500); return; }
-      begin('fix', { items, from, start: Date.now() });
+      if (!keys?.length) { startRun('fix'); return; }
+      startRun('fix', true, keys, from);
     },
     onExam() {
-      confirmLeave('Bắt đầu thi thử sẽ bỏ phần đang luyện dở của bước này.', () => {
+      confirmLeave(exam ? LEAVE_EXAM : LEAVE_SUB, () => {
         begin('exam', { items: allSentencesOf(tpl), start: Date.now() });
         siteToast('⏱ Bắt đầu thi thử! Nhớ lại từng câu từ tiếng Việt — không có gợi ý.', 'info', 3000);
       });
     },
   };
 
+  // Opens a step: where it was left on this device, unless `fresh`
+  function startRun(v, fresh = false, keys = null, from = '') {
+    if (!RUN_VIEWS.includes(v)) { begin(v); return; }
+    if (fresh) clearRun(ctx, v);
+    const saved = fresh ? null : loadRun(ctx, v);
+    if (saved) { begin(v, v === 'drill' ? { init: saved, saved } : { saved, from: saved.from, start: saved.start }); return; }
+    if (v === 'drill') { begin(v, { init: drillRun(ctx, null, act.seq) }); return; }
+    if (v === 'review') { begin(v, { items: reviewItems(row, tpl), start: Date.now() }); return; }
+    if (v === 'fix') {
+      const items = fixItems(row, tpl, keys);
+      if (!items.length) { siteToast('Chưa có câu yếu nào — luyện bước ③ trước nha!', 'info', 2500); return; }
+      begin(v, { items, from, start: Date.now() });
+      return;
+    }
+    begin(v);
+  }
+
   function pickType(id) {
-    if (id === typeId) { if (view !== 'overview') confirmLeave(LEAVE_SUB, backToPath); return; }
+    if (id === typeId) { if (view !== 'overview') confirmLeave(exam ? LEAVE_EXAM : LEAVE_SUB, backToPath); return; }
     navigate(BASE + queryFor(id, level));
     scrollTop();
   }
@@ -159,7 +179,7 @@ function Screen({ page, typeId, level, lv, rows, loading, failed, locked }) {
     else ctx.onExam();
   }
   function resetPath() {
-    const ok = () => page.save({ reset: true }, typeId);
+    const ok = () => { clearRuns(ctx); page.save({ reset: true }, typeId); };
     if (window.confirmDialog) window.confirmDialog('Làm lại từ đầu?', 'Xoá tiến độ lộ trình của dạng bài này (cấp độ hiện tại) và làm lại từ đầu?', ok, { confirmLabel: 'Xoá tiến độ', confirmClass: 'btn-danger' });
     else if (window.confirm('Xoá tiến độ lộ trình của dạng bài này (cấp độ hiện tại) và làm lại từ đầu?')) ok();
   }
@@ -181,19 +201,19 @@ function Screen({ page, typeId, level, lv, rows, loading, failed, locked }) {
   else {
     const k = act.seq;
     switch (view) {
-      case 'warmup': content = <Warmup key={k} ctx={ctx} />; break;
+      case 'warmup': content = <Warmup key={k} ctx={ctx} saved={act.saved} />; break;
       case 'read': content = <Read key={k} ctx={ctx} />; break;
       case 'drill': content = <Drill key={k} ctx={ctx} init={act.init} />; break;
-      case 'assemble': content = <Assemble key={k} ctx={ctx} />; break;
+      case 'assemble': content = <Assemble key={k} ctx={ctx} saved={act.saved} />; break;
       case 'apply': content = <Apply key={k} ctx={ctx} />; break;
       case 'review': case 'fix': case 'exam':
-        content = <RecallRun key={k} ref={runRef} ctx={ctx} mode={view} items={act.items} from={act.from} start={act.start} />; break;
+        content = <RecallRun key={k} ref={runRef} ctx={ctx} mode={view} items={act.items} from={act.from} start={act.start} saved={act.saved} />; break;
       default: content = <Overview ctx={ctx} homework={page.homework} onLevel={pickLevel} onReset={resetPath} />;
     }
   }
 
   let leaveBox = null;
-  if (blocker.state === 'blocked') leaveBox = <LeaveDialog sub={LEAVE_SUB} onStay={() => blocker.reset()} onLeave={() => blocker.proceed()} />;
+  if (blocker.state === 'blocked') leaveBox = <LeaveDialog sub={exam ? LEAVE_EXAM : LEAVE_SUB} onStay={() => blocker.reset()} onLeave={() => blocker.proceed()} />;
   else if (leave) leaveBox = <LeaveDialog sub={leave.sub} onStay={() => setLeave(null)} onLeave={() => { const a = leave.action; setLeave(null); a(); }} />;
 
   return (
@@ -286,7 +306,15 @@ function Screen({ page, typeId, level, lv, rows, loading, failed, locked }) {
       {locked && <div id="tpl-guide-area" />}
 
       <main className="tpl-content-outer">
-        <div id="tpl-content-area">{content}</div>
+        <div id="tpl-content-area">
+          {act.saved && !done && view !== 'overview' && (
+            <div className="pth-resumed" role="status">
+              <span><i className="fas fa-bookmark" /> Đang làm tiếp phần dở lần trước</span>
+              <button className="pth-btn" id="pth-resume-restart" onClick={() => startRun(view, true)}><i className="fas fa-rotate-right" /> Làm lại từ đầu</button>
+            </div>
+          )}
+          {content}
+        </div>
       </main>
 
       {leaveBox}

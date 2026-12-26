@@ -4,6 +4,7 @@ import {
 } from '../../utils/task2Template';
 import { ActivityHeader, AskBtn, En, Html, LuluSays, NextStepButton, RoleTag } from './Parts';
 import { lulu } from './helpers';
+import { useRunDraft } from './runDraft';
 
 // ① Khung bài — the paragraph structure, then put each paragraph's lines in order.
 
@@ -26,10 +27,11 @@ function setupPara(paras, pi, firstTry) {
   };
 }
 
-export default function Warmup({ ctx }) {
+export default function Warmup({ ctx, saved }) {
   const { tpl, typeId } = ctx;
   const paras = tpl.paras;
-  const [r, setR] = useState({ part: 'intro', firstTry: [] });
+  const [r, setR] = useState(saved || { part: 'intro', firstTry: [] });
+  useRunDraft(ctx, 'warmup', r, (x) => (x.part === 'order' ? x : null));
 
   if (r.part === 'intro') {
     const hasOpt = allSentencesOf(tpl).some((s) => s.opt);

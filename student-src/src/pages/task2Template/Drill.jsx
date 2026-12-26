@@ -4,6 +4,7 @@ import {
 } from '../../utils/task2Template';
 import { drillRun, makeItem, stageQueue } from './runs';
 import { ActivityHeader, LuluSays, NextStepButton, RoleTag } from './Parts';
+import { useRunDraft } from './runDraft';
 import { Build, Fade, Recall } from './Items';
 
 // ③ Luyện từng đoạn. Stage 1 build (chunks) → 2 fade (band 6+: 30% then 60%
@@ -16,6 +17,13 @@ export default function Drill({ ctx, init }) {
   const { tpl, row, isB7 } = ctx;
   const paras = tpl.paras;
   const [r, setR] = useState(init);
+  // An answered sentence is kept as passed; the round's last one is asked
+  // again (its "Tiếp" is what closes the round).
+  useRunDraft(ctx, 'drill', r, (x) => {
+    if (x.finished) return null;
+    if (!x.answered) return x;
+    return x.pos + 1 < x.queue.length ? { ...x, pos: x.pos + 1, answered: false } : undefined;
+  });
   const rounds = row.drillRounds || [];
   const sentence = (key) => allSentencesOf(tpl).find((s) => s.key === key);
   const masteryOf = (key) => Number((row.mastery || {})[key] || 0);

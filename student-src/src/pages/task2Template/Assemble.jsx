@@ -6,6 +6,7 @@ import {
 } from '../../utils/task2Template';
 import { ActivityHeader, AskBtn, Diff, Html, LuluSays, NextStepButton, RoleTag } from './Parts';
 import { lulu } from './helpers';
+import { useRunDraft } from './runDraft';
 
 // ④ Ghép cả bài — write the template again from memory.
 // Band 6+: one paragraph at a time, cue = role + first two words of each
@@ -55,15 +56,20 @@ function weakKeys(results) {
   return rows.sort((x, y) => x[1] - y[1]).map((x) => x[0]);
 }
 
-export default function Assemble({ ctx }) {
+export default function Assemble({ ctx, saved }) {
   const { tpl, isB7 } = ctx;
   const paras = tpl.paras;
   const n = paras.length;
-  const [r, setR] = useState(() => ({
+  const [r, setR] = useState(() => saved || ({
     p: 0, texts: new Array(n).fill(''), results: new Array(n).fill(null), hints: new Array(n).fill(0),
     shown: Array.from({ length: n }, () => []), start: Date.now(), submitted: false, secs: 0,
   }));
   const [now, setNow] = useState(r.start);
+  useRunDraft(ctx, 'assemble', r, (x) => {
+    if (x.submitted || (x.p === 0 && x.texts.every((t) => !t.trim()) && !x.hints.some(Boolean))) return null;
+    const { start, ...rest } = x;
+    return { ...rest, spent: Date.now() - start };
+  });
 
   // Band 7+ is timed
   useEffect(() => {

@@ -466,6 +466,107 @@ test.describe('inside the React app', () => {
     await ready(page);
   });
 
+  // 2026-12-26: a step left halfway is carried on
+  const runs = (page) => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('tpl_run:')));
+  const again = async (page, i) => { await page.reload(); await ready(page); await stepBtn(page, i).click(); await expect(page.locator('.pth-resumed')).toBeVisible(); };
+
+  test('① carries on after a reload; "Làm lại từ đầu" starts it over; finishing drops the draft', async ({ page }) => {
+    test.setTimeout(90 * 1000);
+    const { errors } = await open(page, '/app/task2-template');
+    await warmupOrder(page);
+    await expect(page.locator('.pth-resumed')).toHaveCount(0);
+    const line = await page.locator('.pth-pool .pth-sent').first().innerText();
+    await page.locator('.pth-pool .pth-sent').first().click();
+    await again(page, 0);
+    await expect(page.locator('.pth-order-slots .pth-sent')).toHaveCount(1);
+    await expect(page.locator('.pth-order-slots .pth-sent')).toContainText(line);
+    await page.locator('#pth-resume-restart').click();
+    await expect(page.locator('.pth-struct')).toBeVisible();
+    await expect(page.locator('.pth-resumed')).toHaveCount(0);
+    expect(await runs(page)).toEqual([]);
+    await page.locator('.pth-actions .pth-btn--primary').click();
+    await finishWarmup(page);
+    await expect(page.locator('.pth-done')).toBeVisible();
+    expect(await runs(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('③ carries on at the next sentence and closes the round once', async ({ page }) => {
+    test.setTimeout(120 * 1000);
+    const { errors, log } = await open(page, '/app/task2-template', { progress: upTo(2, { drillRounds: [1] }) });
+    await ready(page);
+    await stepBtn(page, 2).click();
+    const prompt = page.locator('.pth-vi-prompt');
+    const first = await prompt.innerText();
+    await expect(page.locator('.pth-blank').first()).toBeFocused();
+    await drillMove(page); // answered (wrong), "Tiếp" not pressed
+    await expect(page.locator('#pth-next')).toBeVisible();
+    const left = await page.locator('.pth-drill-meta > span').first().innerText();
+    await page.locator('#pth-next').click();
+    const second = await prompt.innerText();
+    const left2 = await page.locator('.pth-drill-meta > span').first().innerText();
+    expect(left2).not.toBe(left);
+    await again(page, 2);
+    await expect(prompt).toHaveText(second);
+    expect(second).not.toBe(first);
+    await expect(page.locator('.pth-drill-meta > span').first()).toHaveText(left2);
+    await page.locator('.pth-back').click(); // back to the path and in again: still there
+    await stepBtn(page, 2).click();
+    await expect(prompt).toHaveText(second);
+    await drillUntil(page, '.pth-between');
+    const rounds = log.filter((l) => l.includes('"drillRounds":[2]'));
+    expect(rounds).toHaveLength(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('④ keeps the text being written, on both levels', async ({ page }) => {
+    test.setTimeout(90 * 1000);
+    const { errors } = await open(page, '/app/task2-template', { progress: [...upTo(3), row('type01', 'band7', { steps: { warmup: T, read: T, drill: T } })] });
+    await ready(page);
+    await stepBtn(page, 3).click();
+    await page.locator('.pth-asm-in').fill('In recent years');
+    await page.locator('.pth-actions .pth-btn--primary').click(); // paragraph 1 checked
+    await page.locator('.pth-actions .pth-btn--primary').click();
+    await page.locator('.pth-asm-in').fill('On the one hand');
+    await again(page, 3);
+    await expect(page.locator('.pth-asm-in')).toHaveValue('On the one hand');
+    await expect(page.locator('.pth-act-right')).toContainText('Đoạn 2/');
+    await page.goto(BASE + '/app/task2-template?type=type01&level=band7');
+    await ready(page);
+    await stepBtn(page, 3).click();
+    await expect(page.locator('.pth-resumed')).toHaveCount(0); // each level has its own
+    await page.locator('.pth-asm-in').nth(1).fill('My second paragraph');
+    await again(page, 3);
+    await expect(page.locator('.pth-asm-in').nth(1)).toHaveValue('My second paragraph');
+    expect(errors).toEqual([]);
+  });
+
+  test('⚡ Ôn nhanh carries on; Thi thử is never kept', async ({ page }) => {
+    test.setTimeout(90 * 1000);
+    const { errors, log } = await open(page, '/app/task2-template', { progress: worked() });
+    const review = page.locator('.pth-review.is-due .pth-btn');
+    await ready(page);
+    await review.click();
+    await page.locator('#pth-giveup').click(); // sentence 1 answered
+    await page.reload();
+    await ready(page);
+    await review.click();
+    await expect(page.locator('.pth-resumed')).toBeVisible();
+    await expect(page.locator('.pth-act-right')).toContainText('Câu 2/');
+    for (let i = 0; i < 12 && !(await page.locator('.pth-done').count()); i++) {
+      await page.locator('#pth-giveup').click();
+      await page.locator('#pth-next').click();
+    }
+    await expect(page.locator('.pth-done')).toBeVisible();
+    expect(log.filter((l) => l.includes('/task2template/save') && l.includes('"totalItems":6'))).toHaveLength(1);
+    expect(await runs(page)).toEqual([]);
+    await page.locator('#tpl-exam-btn').click();
+    await page.locator('#pth-giveup').click();
+    await page.locator('#pth-next').click();
+    expect(await runs(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
   test('Back mid-step asks first too', async ({ page }) => {
     await open(page, '/app/task2-template?type=type02');
     await ready(page);
