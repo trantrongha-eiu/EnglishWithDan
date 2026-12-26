@@ -41,8 +41,14 @@
                                     //   display). info = { word, sofar }: the
                                     //   word the student got stuck on and the
                                     //   words finished before it.
+       resumeWords: 3,              // optional: the first N words were typed in an
+                                    //   earlier visit — start after them (all of
+                                    //   them = shown finished, onComplete is NOT
+                                    //   called again)
+       onProgress:  () => {...},    // optional: called after each finished word
      });
      WbwDrill.unmount(hostEl);
+     WbwDrill.progress(hostEl) -> number // words finished (0 after a fail)
      WbwDrill.isActive(hostEl) -> bool   // mounted and not yet completed
      WbwDrill.peek(hostEl) -> { next, sofar, word, full } | null  // "Hỏi Lulu"
    ══════════════════════════════════════════════════════════════════════ */
@@ -235,7 +241,8 @@
     this.wordWrong = 0;
     this.failed = false;
     this.tokens = tokenize(this.answer);
-    this.activeIdx = 0;
+    this.onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : null;
+    this.activeIdx = Math.max(0, Math.min(this.tokens.length, Math.floor(Number(opts.resumeWords)) || 0));
     // Per-WORD checking (vs per-letter). Auto-on when the answer has non-ASCII
     // letters, i.e. Vietnamese: Telex/VNI compose one syllable from several
     // keystrokes ("muws" → "mứ"), so matching each keystroke against the
@@ -247,7 +254,7 @@
       : _hasNonAscii(this.answer);
     this.typed = '';
     this.erroring = false;
-    this.done = false;
+    this.done = this.activeIdx >= this.tokens.length;
     this._errorTimer = null;
     this._completeTimer = null;
 
@@ -286,6 +293,7 @@
 
     this._render();
     this._bind();
+    if (this.done) this.$input.disabled = true;
     this._syncBridge(false);
     var self = this;
     // opts.autoFocus === false opts out — needed when a page mounts several
@@ -527,6 +535,7 @@
     this._syncBridge(false);
     var chip = this.$words.querySelector('.wbwd-word[data-i="' + (this.activeIdx - 1) + '"]');
     if (chip) chip.classList.add('just-done');
+    if (this.onProgress) this.onProgress();
     if (this.activeIdx >= this.tokens.length) this._complete();
     else this.focus();
   };
@@ -728,6 +737,10 @@
       if (!next) return null;
       var sofar = tok.target.slice(0, have + 1);
       return { next: next, sofar: sofar, word: d.activeIdx + 1, full: sofar.length >= tok.target.length };
+    },
+    progress: function (host) {
+      var d = host && registry.get(host);
+      return d && !d.failed ? d.activeIdx : 0;
     },
     isMounted: function (host) {
       return !!(host && registry.get(host));

@@ -436,3 +436,35 @@ describe('WbwDrill.peek ("Hỏi Lulu" next letter)', () => {
     expect(window.WbwDrill.peek(host)).toBeNull();
   });
 });
+
+describe('WbwDrill resumeWords (carry on an earlier visit)', () => {
+  test('starts after the words already typed and reports progress', async () => {
+    const onProgress = jest.fn();
+    const { host, input, onComplete } = mount('one two six', { resumeWords: 1, onProgress });
+    expect(window.WbwDrill.progress(host)).toBe(1);
+    expect(host.querySelectorAll('.wbwd-word.is-done')).toHaveLength(1);
+    'two'.split('').forEach((ch) => typeChar(input, ch));
+    expect(onProgress).toHaveBeenCalledTimes(1);
+    expect(window.WbwDrill.progress(host)).toBe(2);
+    'six'.split('').forEach((ch) => typeChar(input, ch));
+    await sleep(500);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  test('every word already typed: shown finished, onComplete not called again', async () => {
+    const bridgeInput = document.createElement('textarea');
+    const { host, input, onComplete } = mount('one two', { resumeWords: 2, bridgeInput });
+    await sleep(500);
+    expect(window.WbwDrill.isActive(host)).toBe(false);
+    expect(input.disabled).toBe(true);
+    expect(bridgeInput.value).toBe('one two');
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  test('no progress is kept from a failed drill', async () => {
+    const { host, input } = mount('cat dog', { maxWordErrors: 1, onFail: jest.fn(), resumeWords: 1 });
+    typeChar(input, 'x');
+    await sleep(300);
+    expect(window.WbwDrill.progress(host)).toBe(0);
+  });
+});

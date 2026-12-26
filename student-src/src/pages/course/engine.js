@@ -102,6 +102,25 @@ function _userTag() {
   try { t = (window.AuthService && window.AuthService.getToken && window.AuthService.getToken()) || ''; } catch (e) { t = ''; }
   return String(t).slice(-16);
 }
+// Whose unsent work this is. The account id, not the token: the token changes
+// at every login, which used to orphan the student's drafts.
+function _draftTag() {
+  var u = null;
+  try { u = window.AuthService && window.AuthService.getUser && window.AuthService.getUser(); } catch (e) { u = null; }
+  return String((u && (u._id || u.id)) || _userTag());
+}
+// Reads `prefix + account + rest`, else the pre-2026-12-26 token-tagged key.
+function _readDraft(prefix, rest) {
+  try {
+    return JSON.parse(localStorage.getItem(prefix + _draftTag() + rest) || localStorage.getItem(prefix + _userTag() + rest) || 'null');
+  } catch (e) { return null; }
+}
+function _dropDraft(prefix, rest) {
+  try {
+    localStorage.removeItem(prefix + _draftTag() + rest);
+    localStorage.removeItem(prefix + _userTag() + rest);
+  } catch (e) { /* private mode */ }
+}
 function _clone(d) { try { return JSON.parse(JSON.stringify(d)); } catch (e) { return d; } }
 
 // ── Student highlighter (toolbar "Bôi màu", key H) ───────────────────────
@@ -1739,7 +1758,7 @@ function restoreHighlights(el) {
         '<span>/ tối thiểu ' + minW + ' từ</span></div>' +
         '<button class="t1-submit" id="t1-rw-submit"><i class="fas fa-paper-plane"></i> Nộp bài viết lại</button>';
     }
-    function rwDraftKey(id) { return 'ce-rw:' + _userTag() + '|' + id; }
+    function rwDraftKey(id) { return 'ce-rw:' + _draftTag() + '|' + id; }
     function bindRewrite(ex) {
       var rw = state._rw;
       if (!rw) return;
@@ -1770,7 +1789,7 @@ function restoreHighlights(el) {
       var minW = +ta.dataset.minw || 150;
       var key = rwDraftKey(it.id);
       try {
-        var saved = JSON.parse(localStorage.getItem(key) || 'null');
+        var saved = _readDraft('ce-rw:', '|' + it.id);
         if (saved && saved.v && Date.now() - (saved.at || 0) < DRAFT_MAX_AGE) { ta.value = saved.v; toast('Đã khôi phục bài viết lại nháp của bạn — viết tiếp nhé.', 'info'); }
       } catch (e) { /* private mode */ }
       var tmr = null;
@@ -1785,7 +1804,7 @@ function restoreHighlights(el) {
         upd();
         clearTimeout(tmr);
         tmr = setTimeout(function () {
-          try { if (ta.value.trim()) localStorage.setItem(key, JSON.stringify({ v: ta.value, at: Date.now() })); else localStorage.removeItem(key); } catch (e) { /* full */ }
+          try { if (ta.value.trim()) localStorage.setItem(key, JSON.stringify({ v: ta.value, at: Date.now() })); else _dropDraft('ce-rw:', '|' + it.id); } catch (e) { /* full */ }
         }, 500);
       });
       upd();
@@ -1801,7 +1820,7 @@ function restoreHighlights(el) {
         try {
           var d = await api('/wt1/attempt/' + encodeURIComponent(it.id) + '/rewrite', { method: 'POST', body: JSON.stringify({ text: ta.value }) });
           state.answered = true; stopTimer();
-          try { localStorage.removeItem(key); } catch (e) { /* private mode */ }
+          _dropDraft('ce-rw:', '|' + it.id);
           var p = d.pending || { count: 0, items: [] };
           state.rwGate = { at: Date.now(), count: p.count || 0, items: p.items || [] };
           if (ex.lastAttempt) ex.lastAttempt.rewrite = 'done';
@@ -1944,6 +1963,7 @@ function restoreHighlights(el) {
       });
       bindAfterBody(ex);
       bindWritingDraft(ex);
+      bindAnswerDrafts(ex);
       bindRewrite(ex);
     }
 
@@ -1952,7 +1972,7 @@ function restoreHighlights(el) {
     // reload, a dropped connection or leaving the lesson no longer throws
     // the text away. Cleared once /wt1/submit-writing has it.
     var DRAFT_MAX_AGE = 30 * 86400000;
-    function writingDraftKey(ex) { return 'ce-draft:' + _userTag() + '|' + cfg.courseCode + '|' + ex.code; }
+    function draftRest(ex) { return '|' + cfg.courseCode + '|' + ex.code; }
     function writingBoxes() {
       var root = document.getElementById('t1-body') || document;
       var slots = root.querySelectorAll('textarea[data-slot]');
@@ -1971,9 +1991,8 @@ function restoreHighlights(el) {
       if (!isWritingEx(ex)) return;
       var boxes = writingBoxes();
       if (!boxes.length) return;
-      var key = writingDraftKey(ex);
-      var saved = null;
-      try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { saved = null; }
+      var key = 'ce-draft:' + _draftTag() + draftRest(ex);
+      var saved = _readDraft('ce-draft:', draftRest(ex));
       if (saved && Array.isArray(saved.v) && saved.v.length === boxes.length && Date.now() - (saved.at || 0) < DRAFT_MAX_AGE &&
           saved.v.some(function (s) { return String(s || '').trim(); })) {
         boxes.forEach(function (b, i) {
@@ -1990,7 +2009,7 @@ function restoreHighlights(el) {
         var v = boxes.map(function (b) { return b.value; });
         try {
           if (v.some(function (s) { return s.trim(); })) localStorage.setItem(key, JSON.stringify({ v: v, at: Date.now() }));
-          else localStorage.removeItem(key);
+          else clearWritingDraft(ex);
         } catch (e) { /* private mode / full: the page still works */ }
       }
       boxes.forEach(function (b) {
@@ -1998,7 +2017,105 @@ function restoreHighlights(el) {
         b.addEventListener('blur', function () { if (timer) { clearTimeout(timer); store(); } });
       });
     }
-    function clearWritingDraft(ex) { try { localStorage.removeItem(writingDraftKey(ex)); } catch (e) { /* private mode */ } }
+    function clearWritingDraft(ex) { _dropDraft('ce-draft:', draftRest(ex)); }
+
+    // Objective exercises (choices, gaps, word forms, drag & drop, ordering,
+    // typing drills) keep their unchecked answers the same way, saved at every
+    // change; cleared once /wt1/check has them. On a passage page each part
+    // has its own draft.
+    function readAnswerDraft(ex) {
+      var d = _readDraft('ce-ans:', draftRest(ex));
+      return d && d.v && typeof d.v === 'object' && Date.now() - (d.at || 0) < DRAFT_MAX_AGE ? d.v : null;
+    }
+    function clearAnswerDraft(ex) { _dropDraft('ce-ans:', draftRest(ex)); }
+    function isDrillEx(ex) { return ex.type === 'sentence_transform' && !ex.freeWrite; }
+    function drillHost(id) { return document.querySelector('[data-wbw-host="' + id + '"]'); }
+    // A typing drill is kept as { w: words finished, f: the failed try } — the
+    // bridge textarea holds the revealed answer after a fail, so not that.
+    function answerSnapshot(ex, body) {
+      var ans = collectAnswers(ex, body);
+      if (isDrillEx(ex)) ex.items.forEach(function (it) {
+        var host = drillHost(it.id);
+        if (!window.WbwDrill || !window.WbwDrill.isMounted(host)) return;
+        ans[it.id] = { w: window.WbwDrill.progress(host) };
+        if (it.id in state._wbwFailed) ans[it.id].f = state._wbwFailed[it.id];
+      });
+      return ans;
+    }
+    function saveAnswers(ex, body, blank) {
+      if (state.answered || (state._pageChecked && state._pageChecked[ex.code])) return;
+      var v = answerSnapshot(ex, body);
+      if (JSON.stringify(v) === blank) { clearAnswerDraft(ex); return; }
+      try { localStorage.setItem('ce-ans:' + _draftTag() + draftRest(ex), JSON.stringify({ v: v, at: Date.now() })); } catch (e) { /* private mode / full */ }
+    }
+    function restoreAnswers(ex, body, v) {
+      var t = ex.type;
+      var all = function (sel) { return Array.prototype.slice.call(body.querySelectorAll(sel)); };
+      // first chip still in the bank that matches → into the zone
+      var place = function (zone, test) {
+        var chip = all('.t1-chip').find(function (c) { return !c.classList.contains('placed') && test(c); });
+        if (zone && chip) { chip.classList.add('placed'); zone.appendChild(chip); }
+      };
+      ex.items.forEach(function (it) {
+        var a = v[it.id], id = String(it.id);
+        if (a == null || a === '') return;
+        if (t === 'mcq') {
+          all('input[type="radio"]').forEach(function (r) { if (r.name === 'mc-' + ex.code + '-' + id && r.value === a) r.checked = true; });
+        } else if (t === 'gap_fill') {
+          if (!Array.isArray(a)) return;
+          all('.t1-gap-inp, .t1-gap-drop').forEach(function (z) {
+            var w = z.dataset.item === id ? a[+z.dataset.k] : '';
+            if (!w) return;
+            if (z.classList.contains('t1-gap-inp')) z.value = w;
+            else place(z, function (c) { return c.dataset.val === w; });
+          });
+        } else if (t === 'categorize') {
+          place(all('.t1-drop').find(function (z) { return z.dataset.cat === a; }), function (c) { return c.dataset.item === id; });
+        } else if (t === 'matching') {
+          place(all('.t1-drop').find(function (z) { return z.dataset.item === id; }), function (c) { return c.dataset.right === a; });
+        } else if (t === 'ordering') {
+          var box = all('.t1-ord').find(function (b) { return b.dataset.item === id; });
+          if (!box || !Array.isArray(a)) return;
+          var rows = Array.prototype.slice.call(box.querySelectorAll('.t1-ord-row'));
+          if (a.slice().sort().join('\n') !== rows.map(function (r) { return r.dataset.tok; }).sort().join('\n')) return; // edited since
+          a.forEach(function (tok) {
+            var k = rows.findIndex(function (r) { return r.dataset.tok === tok; });
+            box.appendChild(rows.splice(k, 1)[0]);
+          });
+        } else if (typeof a === 'string') { // error_correction, word_form, own sentences
+          var el = all('[data-item]').find(function (x) { return x.dataset.item === id; });
+          if (el) el.value = a;
+        }
+      });
+    }
+    function bindAnswerDrafts(ex0) {
+      var parts = Array.prototype.map.call(document.querySelectorAll('.ce-grp-body'), function (b) {
+        return { ex: state.exercises[+b.dataset.i], body: b };
+      });
+      var single = document.getElementById('t1-body');
+      if (!parts.length && single) parts.push({ ex: ex0, body: single });
+      var restored = false;
+      parts.forEach(function (p) {
+        var ex = p.ex, body = p.body;
+        if (!ex || !OBJECTIVE[ex.type] || TYPES[ex.type]) return;
+        // the untouched exercise: going back to it leaves no draft
+        var blank = answerSnapshot(ex, body);
+        if (isDrillEx(ex)) ex.items.forEach(function (it) { if (blank[it.id] && blank[it.id].w != null) blank[it.id] = { w: 0 }; });
+        blank = JSON.stringify(blank);
+        var saved = readAnswerDraft(ex);
+        if (saved) {
+          restoreAnswers(ex, body, saved); // drills resumed at mount (bindAfterBody)
+          if (JSON.stringify(answerSnapshot(ex, body)) !== blank) restored = true;
+        }
+        var save = function () { saveAnswers(ex, body, blank); };
+        body.addEventListener('input', save);
+        body.addEventListener('change', save);
+        body.addEventListener('ce:drill', save);
+        // chips and ordering rows move without an input event
+        if (/^(categorize|matching|ordering|gap_fill)$/.test(ex.type)) new MutationObserver(save).observe(body, { childList: true, subtree: true });
+      });
+      if (restored) toast('Đã khôi phục phần bạn đang làm dở — làm tiếp nhé.', 'info');
+    }
 
     // ordering: press a row anywhere and drag — it tracks the pointer via a
     // live transform (instead of only jumping once the cursor crosses a
@@ -2101,16 +2218,21 @@ function restoreHighlights(el) {
         // student types the sentence again before the exercise submits.
         var wbwTotal = 0, wbwDone = 0, wbwMountFailed = false;
         state._wbwFailed = {};
-        var mountItem = function (it, host, bridge, focus) {
+        // unfinished drills carry on after the words typed in an earlier visit
+        var drillDraft = readAnswerDraft(ex) || {};
+        var changed = function (host) { host.dispatchEvent(new Event('ce:drill', { bubbles: true })); };
+        var mountItem = function (it, host, bridge, focus, words) {
           return window.WbwDrill.mount(host, {
             answer: it.translationAnswer, bridgeInput: bridge, autoFocus: focus,
-            maxWordErrors: 3,
+            maxWordErrors: 3, resumeWords: words || 0,
+            onProgress: function () { changed(host); },
             onComplete: function () {
               wbwDone++;
               if (!wbwMountFailed && wbwDone >= wbwTotal && !state.answered && !state._submitting) submit();
             },
             onFail: function (info) {
               if (!(it.id in state._wbwFailed)) state._wbwFailed[it.id] = (info && info.sofar) || '';
+              changed(host);
               toast('Gõ sai 1 từ 3 lần — câu này tính sai. Xem đáp án rồi gõ lại nhé!', 'info');
               setTimeout(function () {
                 if (state.answered || state._submitting || !document.body.contains(host)) return;
@@ -2119,15 +2241,22 @@ function restoreHighlights(el) {
             }
           });
         };
-        ex.items.forEach(function (it, idx) {
+        var focused = false;
+        ex.items.forEach(function (it) {
           var host = document.querySelector('[data-wbw-host="' + it.id + '"]');
           var bridge = document.querySelector('textarea[data-item="' + it.id + '"]');
-          // Only the first item auto-focuses — every instance's own after-
+          var d = drillDraft[it.id];
+          if (d && typeof d.f === 'string') state._wbwFailed[it.id] = d.f;
+          // Only the first unfinished item auto-focuses — every instance's own after-
           // mount focus() fires on its own timer, so without this the LAST
           // item mounted would steal focus from all the ones before it.
           var ok = !!(host && bridge && it.translationAnswer && window.WbwDrill &&
-            mountItem(it, host, bridge, idx === 0));
-          if (ok) wbwTotal++;
+            mountItem(it, host, bridge, !focused, d && d.w));
+          if (ok) {
+            wbwTotal++;
+            if (window.WbwDrill.isActive(host)) focused = true;
+            else wbwDone++; // finished in an earlier visit
+          }
           else { wbwMountFailed = true; if (bridge) bridge.style.display = ''; }
         });
       }
@@ -2301,6 +2430,7 @@ function restoreHighlights(el) {
       try {
         var r = await api('/wt1/check', { method: 'POST', body: JSON.stringify({ exerciseCode: ex.code, answers: answers }) });
         stopTimer();
+        clearAnswerDraft(ex);
         if (r.score >= 60) { if (window.playOk) window.playOk(); } else if (window.playWrong) window.playWrong();
         showObjectiveFeedback(ex, r);
       } catch (e) {
@@ -2334,6 +2464,7 @@ function restoreHighlights(el) {
             r = await api('/wt1/check', { method: 'POST', body: JSON.stringify({ exerciseCode: ex.code, answers: collectAnswers(ex, body) }) });
           } catch (e) { failed = e; break; }
           checked[ex.code] = r;
+          clearAnswerDraft(ex);
           _recordResult({ code: ex.code, label: ex.title || ('Bài ' + (i + 1)), kind: 'objective', score: r.score, correctCount: r.correctCount, maxScore: r.maxScore });
           var fb = sec.querySelector('.ce-grp-fb');
           var col = r.score >= 80 ? '#16a34a' : r.score >= 60 ? '#f59e0b' : '#dc2626';

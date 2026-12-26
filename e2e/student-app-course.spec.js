@@ -324,6 +324,114 @@ test('a writing exercise keeps its unsent text as a draft: a reload brings it ba
   expect(errors).toEqual([]);
 });
 
+// 2026-12-26: only writing text used to survive leaving an exercise halfway
+test('unchecked answers of every objective type survive a reload, and go once checked', async ({ page }) => {
+  test.setTimeout(180 * 1000);
+  const errors = await wire(page);
+  const drafts = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('ce-ans:')));
+  const open = async (route, dir, code) => {
+    const ex = builtExercise(dir, code);
+    await page.goto(`${BASE}/app/${route}?lesson=${ex.lessonCode}&ex=${ex.code}`);
+    await expect(page.locator('#t1-submit')).toBeVisible();
+    return ex;
+  };
+  const again = async () => { await page.reload(); await expect(page.locator('#t1-submit')).toBeVisible(); };
+
+  // word forms: the inputs; a new login token must not lose them
+  const wf = await open('writing-task1', 'writingTask1', 'T1-L05-E02');
+  const inp = page.locator('#t1-body .t1-input');
+  await inp.nth(0).fill('rose');
+  await inp.nth(1).fill('increased');
+  expect((await drafts())[0]).toContain(String(student._id));
+  await again();
+  await expect(inp.nth(0)).toHaveValue('rose');
+  await expect(inp.nth(1)).toHaveValue('increased');
+  await expect(inp.nth(2)).toHaveValue('');
+  // emptied again → no draft
+  await inp.nth(0).fill(''); await inp.nth(1).fill('');
+  expect(await drafts()).toEqual([]);
+  // checked → no draft, "Làm lại" starts blank
+  await inp.nth(0).fill('rose');
+  await page.locator('#t1-submit').click();
+  await expect(page.locator('#t1-fb .t1-fb-score')).toBeVisible();
+  expect(await drafts()).toEqual([]);
+  await page.locator('#t1-retry').click();
+  await expect(inp.nth(0)).toHaveValue('');
+  expect(wf.items.length).toBeGreaterThan(2);
+
+  // multiple choice
+  const mc = await open('writing-task1', 'writingTask1', 'T1-PLD1-E01');
+  const radio = page.locator(`input[name="mc-${mc.code}-${mc.items[1].id}"]`).nth(1);
+  await radio.check();
+  await again();
+  await expect(radio).toBeChecked();
+  await expect(page.locator('#t1-body input:checked')).toHaveCount(1);
+
+  // groups: tap a chip, then a group
+  await open('writing-task1', 'writingTask1', 'T1-L01-E01');
+  const chip = page.locator('#t1-cat-pool .t1-chip').first();
+  const chipId = await chip.getAttribute('data-item');
+  await chip.click();
+  await page.locator('.t1-bucket .t1-drop').nth(1).click();
+  await again();
+  await expect(page.locator('.t1-bucket .t1-drop').nth(1).locator(`.t1-chip[data-item="${chipId}"]`)).toHaveCount(1);
+  await page.locator('#t1-reset').click();
+  await expect.poll(async () => (await drafts()).filter((k) => k.endsWith('T1-L01-E01'))).toEqual([]);
+
+  // matching (the answer bank is reshuffled at every load)
+  await open('writing-task1', 'writingTask1', 'T1-L03-E03');
+  const right = await page.locator('#t1-right-pool .t1-chip').first().getAttribute('data-right');
+  await page.locator('#t1-right-pool .t1-chip').first().click();
+  await page.locator('.t1-match-row .t1-drop').nth(1).click();
+  await again();
+  await expect(page.locator('.t1-match-row .t1-drop').nth(1).locator('.t1-chip')).toHaveAttribute('data-right', right);
+
+  // word bank gaps
+  await open('speaking-course', 'speakingCourse', 'SPK-P1-L01-E03');
+  const word = await page.locator('#t1-gap-pool .t1-chip').first().getAttribute('data-val');
+  await page.locator('#t1-gap-pool .t1-chip').first().click();
+  await page.locator('.t1-gap-drop').nth(1).click();
+  await again();
+  await expect(page.locator('.t1-gap-drop').nth(1).locator('.t1-chip')).toHaveAttribute('data-val', word);
+
+  // ordering: drag the first row to the end
+  await open('writing-task1', 'writingTask1', 'T1-L05-E04');
+  const box = page.locator('.t1-ord').first();
+  const toks = () => box.locator('.t1-ord-row').evaluateAll((els) => els.map((e) => e.dataset.tok));
+  await box.scrollIntoViewIfNeeded();
+  const a = await box.locator('.t1-ord-row').first().boundingBox();
+  const z = await box.locator('.t1-ord-row').last().boundingBox();
+  await page.mouse.move(a.x + 20, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(z.x + 20, z.y + z.height - 2, { steps: 8 });
+  await page.mouse.up();
+  const order = await toks();
+  expect((await drafts()).some((k) => k.endsWith('T1-L05-E04'))).toBe(true);
+  await again();
+  expect(await toks()).toEqual(order);
+
+  // typing drill: carries on after the words already typed
+  const st = await open('writing-task1', 'writingTask1', 'T1-PLD1-E02');
+  const host = page.locator(`[data-wbw-host="${st.items[0].id}"]`);
+  const firstWord = await page.evaluate((id) => {
+    const h = document.querySelector(`[data-wbw-host="${id}"]`);
+    let s = '';
+    const box2 = h.querySelector('.wbwd-input');
+    for (let i = 0; i < 40; i++) {
+      const p = window.WbwDrill.peek(h);
+      if (!p || p.word !== 1) break;
+      s += p.next; box2.value += p.next; box2.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    return s;
+  }, st.items[0].id);
+  expect(firstWord).toBeTruthy();
+  await expect(host.locator('.wbwd-word.is-done')).toHaveCount(1);
+  await again();
+  await expect(host.locator('.wbwd-word.is-done')).toHaveCount(1);
+  await expect(host.locator('.wbwd-count')).toHaveText(/^1 \//);
+  expect(errors).toEqual([]);
+});
+
 test('Task 2: own sentences are written freely (no typing drill) and graded', async ({ page }) => {
   const errors = await wire(page);
   const ex = builtExercise('writingTask2', 'T2-L12-E10');
