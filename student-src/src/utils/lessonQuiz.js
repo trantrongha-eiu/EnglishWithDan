@@ -116,6 +116,53 @@ export function buildLetterHint(word, reveal) {
     .join('  ');
 }
 
+/* A quiz left halfway: kept on this device, per account + lesson, after every
+   answer; cleared once the result is on the server. Words are stored by their
+   text and looked up again in the lesson. */
+const DRAFT_MAX_AGE = 30 * 86400000;
+function draftKey(lessonId) {
+  let uid = '';
+  try { const u = JSON.parse(localStorage.getItem('user') || '{}'); uid = String(u._id || u.id || ''); } catch { /* none */ }
+  return `lesson_quiz:${uid}:${lessonId}`;
+}
+export function saveQuizDraft(lessonId, q) {
+  const { startTime, wrongWords, queue, ...rest } = q;
+  try {
+    localStorage.setItem(draftKey(lessonId), JSON.stringify({
+      ...rest,
+      queue: queue.map(x => ({ ...x, word: x.word.word })),
+      wrongWords: wrongWords.map(w => w.word),
+      spent: Date.now() - startTime,
+      at: Date.now(),
+    }));
+  } catch { /* full / private mode */ }
+}
+export function clearQuizDraft(lessonId) {
+  try { localStorage.removeItem(draftKey(lessonId)); } catch { /* private mode */ }
+}
+// The quiz state to carry on with, or null: none, too old, or the lesson's
+// words changed since. An answered question is passed, except the last one
+// (its "Next" hands the quiz in).
+export function loadQuizDraft(lesson) {
+  try {
+    const d = JSON.parse(localStorage.getItem(draftKey(lesson._id)) || 'null');
+    if (!d || !Array.isArray(d.queue) || !d.queue[d.index] || Date.now() - d.at > DRAFT_MAX_AGE) return null;
+    const byWord = new Map(lesson.words.map(w => [w.word, w]));
+    const queue = d.queue.map(x => ({ ...x, word: byWord.get(x.word) }));
+    const wrongWords = d.wrongWords.map(w => byWord.get(w));
+    if (queue.some(x => !x.word) || wrongWords.some(w => !w)) return null;
+    if (queue.filter(x => !x._redo).length !== lesson.words.length) return null;
+    const pass = d.answered && d.index + 1 < queue.length;
+    return {
+      queue, wrongWords, correct: d.correct, wrong: d.wrong,
+      index: pass ? d.index + 1 : d.index,
+      answered: pass ? false : d.answered,
+      lastCorrect: pass ? null : d.lastCorrect,
+      startTime: Date.now() - (d.spent || 0),
+    };
+  } catch { return null; }
+}
+
 /* "Lưu tất cả" memory: there is no server field for it, same key as the old page */
 const SAVED_KEY = 'lesson_vocab_saved';
 function readSavedMap() {

@@ -238,6 +238,67 @@ test('essential grammar: graded by the server, kept in the history', async ({ pa
   expect(errors).toEqual([]);
 });
 
+test('vocab lesson quiz: left halfway, carried on after a reload, draft gone once saved', async ({ page }) => {
+  const errors = await wire(page);
+  page.on('dialog', (d) => d.accept());
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const st = document.createElement('style');
+    st.textContent = '#lp-overlay{display:none!important}'; // the goal popup of a new account
+    document.head.appendChild(st);
+  }));
+  const names = ['apple', 'river', 'cloud']; // no example, 2 distractors: typed questions only
+  const lesson = await model('VocabularyLesson').create({
+    title: 'Quiz resume', published: true, createdBy: student._id, words: names.map((word) => ({ word, meaning: 'nghĩa ' + word })),
+  });
+  await page.addInitScript(([id, w]) => localStorage.setItem('lesson_vocab_saved', JSON.stringify({ [id]: w })), [String(lesson._id), names]);
+  const url = `${BASE}/app/dashboard/lesson/${lesson._id}`;
+  const drafts = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('lesson_quiz:')).length);
+  const typeAnswer = () => page.evaluate(() => {
+    const host = [...document.querySelectorAll('.question-card div')].find((d) => window.WbwDrill.isMounted(d));
+    const inp = host.querySelector('.wbwd-input');
+    for (let i = 0; i < 40; i++) {
+      const p = window.WbwDrill.peek(host);
+      if (!p) break;
+      inp.value += p.next; inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  const nextBtn = page.locator('.question-card .btn-next');
+  const at = page.locator('.progress-text');
+  await page.goto(url);
+  await page.locator('#lesson-tabs .tab-btn').nth(1).click();
+  await page.getByRole('button', { name: 'Bắt đầu Quiz' }).click();
+  await expect(at).toHaveText('1/3');
+  await typeAnswer();
+  await expect(nextBtn).toBeVisible(); // answered, "Next" not pressed yet
+  await page.reload();
+  // opens on the Quiz tab with the way back in
+  await expect(page.locator('#lesson-quiz-resume')).toContainText('Làm tiếp câu 2/3');
+  await page.locator('#lesson-quiz-resume').click();
+  await expect(at).toHaveText('2/3');
+  await typeAnswer();
+  await nextBtn.click();
+  await expect(at).toHaveText('3/3');
+  // leaving inside the app keeps it too
+  await page.locator('.unit-header-bar .btn-ghost').click();
+  await page.getByRole('button', { name: 'Thoát', exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/dashboard$/);
+  await page.goto(url);
+  await page.locator('#lesson-quiz-resume').click();
+  await typeAnswer();
+  await expect(nextBtn).toBeVisible();
+  await page.reload(); // the last answer: "Next" is still there to hand it in
+  await page.locator('#lesson-quiz-resume').click();
+  await nextBtn.click();
+  await expect(page.locator('#lesson-tab-results .lesson-results-stat-value').first()).toHaveText('100%');
+  await expect.poll(drafts).toBe(0);
+  const a = await model('VocabularyLessonAttempt').findOne({ lessonId: lesson._id }).lean();
+  expect(a && a.bestScore).toBe(100);
+  expect(a.attemptCount).toBe(1);
+  await page.locator('#lesson-tab-results .btn-next').click();
+  await expect(page.getByRole('button', { name: 'Bắt đầu Quiz' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('writing practice: graded by the server, the session saved and in the history', async ({ page }) => {
   const errors = await wire(page);
   await page.goto(`${BASE}/app/writing-practice?level=beginner&topic=myself&type=all`);

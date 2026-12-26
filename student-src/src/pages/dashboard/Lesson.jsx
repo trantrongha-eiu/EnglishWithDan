@@ -9,9 +9,10 @@ import { speakWord, prefetchAudio, playSound } from '../../utils/vocab';
 import { reportPracticeComplete } from '../../utils/practiceSync';
 import {
   buildQuizQueue, requeueQuestion, letterHint, savedTerms, markTermsSaved, savedCount, quizUnlocked,
+  saveQuizDraft, loadQuizDraft, clearQuizDraft,
 } from '../../utils/lessonQuiz';
 import {
-  bindDict, mascotHtml, openUpgrade, resultImage, scoreMessage, setActivePractice, spawnConfetti, useLeaveWarning,
+  bindDict, mascotHtml, openUpgrade, resultImage, scoreMessage, setActivePractice, spawnConfetti,
 } from '../../utils/shell';
 import MemeImg from '../../components/MemeImg';
 
@@ -311,7 +312,6 @@ function LessonScreen({ lessonId, backTo }) {
   const inProgressRef = useRef(false);
   useEffect(() => { inProgressRef.current = inProgress; setActivePractice(inProgress); }, [inProgress]);
   useEffect(() => () => setActivePractice(false), []);
-  useLeaveWarning(inProgress); // closing the tab, or a site-menu link
 
   const allowed = true; // Vocab Topics are free for every user (2026-12-06)
   useEffect(() => {
@@ -324,7 +324,7 @@ function LessonScreen({ lessonId, backTo }) {
     if (!allowed) return undefined;
     let alive = true;
     apiFetch(`/vocabulary-lessons/${lessonId}`)
-      .then((d) => { if (alive) { setLoaded({ lesson: d.lesson }); prefetchAudio((d.lesson.words || []).map(w => w.word)); } })
+      .then((d) => { if (alive) { setLoaded({ lesson: d.lesson }); if (quizUnlocked(d.lesson) && loadQuizDraft(d.lesson)) setTab('quiz'); prefetchAudio((d.lesson.words || []).map(w => w.word)); } })
       .catch((error) => { if (alive) setLoaded({ error }); });
     return () => { alive = false; };
   }, [allowed, lessonId, reload]);
@@ -342,7 +342,12 @@ function LessonScreen({ lessonId, backTo }) {
     bindDict('lesson-tab-results', 'vocab-lesson-results');
   }, [ready]);
 
-  const commit = useCallback((q) => { quizRef.current = q; setQuiz(q); }, []);
+  // Every step of a running quiz is kept, so it can be carried on later
+  const commit = useCallback((q) => {
+    quizRef.current = q;
+    setQuiz(q);
+    if (q) saveQuizDraft(lessonId, q);
+  }, [lessonId]);
 
   const switchTab = (t) => {
     if (t !== 'quiz' && inProgress) { toast('Hoàn thành Quiz trước khi xem tab khác!', 'error'); return; }
@@ -365,6 +370,13 @@ function LessonScreen({ lessonId, backTo }) {
     if (!quizUnlocked(lesson)) { toast('Lưu từ vựng vào sổ trước để mở Quiz nha!', 'error'); return; }
     setSession(null);
     commit({ queue: buildQuizQueue(words), index: 0, correct: 0, wrong: 0, wrongWords: [], startTime: Date.now(), answered: false, lastCorrect: null });
+  };
+
+  const resume = () => {
+    const d = loadQuizDraft(lesson);
+    if (!d) { start(); return; }
+    setSession(null);
+    commit(d);
   };
 
   const answer = useCallback((correct, failedDrill = false) => {
@@ -394,7 +406,7 @@ function LessonScreen({ lessonId, backTo }) {
       correct: q.correct, wrong: q.wrong, total, timeSpentSec, wrongWords: q.wrongWords,
     };
     const body = JSON.stringify({ correctCount: q.correct, totalCount: total, timeSpent: timeSpentSec, wrongWords: q.wrongWords.map(w => w.word) });
-    const save = () => apiFetch(`/vocabulary-lessons/${lessonId}/attempt`, { method: 'POST', body });
+    const save = () => apiFetch(`/vocabulary-lessons/${lessonId}/attempt`, { method: 'POST', body }).then(() => clearQuizDraft(lessonId));
     try {
       await save();
     } catch {
@@ -449,6 +461,7 @@ function LessonScreen({ lessonId, backTo }) {
   const savedSet = lesson ? savedTerms(lesson._id) : new Set();
   const allSaved = words.length > 0 && words.every(w => savedSet.has(w.word));
   const item = quiz?.queue[quiz.index];
+  const draft = unlocked && !quiz && !saving ? loadQuizDraft(lesson) : null;
   const lockHtml = !unlocked ? mascotHtml({ solo: true, stacked: true, mood: 'think', text: 'Lưu hết từ vựng vào sổ trước rồi mới được làm Quiz nha ní!' }) : null;
 
   return (
@@ -496,7 +509,14 @@ function LessonScreen({ lessonId, backTo }) {
                 <h3><i className="fas fa-check-circle" /> Quiz</h3>
                 <p>{words.length} câu hỏi — trộn ngẫu nhiên: Trắc nghiệm, Điền từ, Nghe, Dịch, Sắp xếp câu</p>
               </div>
-              <button className="btn-next" onClick={start}>Bắt đầu Quiz <i className="fas fa-arrow-right" /></button>
+              {draft ? (
+                <>
+                  <button className="btn-next" id="lesson-quiz-resume" onClick={resume}>Làm tiếp câu {draft.index + 1}/{draft.queue.length} <i className="fas fa-arrow-right" /></button>
+                  <div style={{ textAlign: 'center', marginTop: 10 }}>
+                    <button className="btn btn-ghost btn-sm" id="lesson-quiz-restart" onClick={start}><i className="fas fa-redo" /> Làm lại từ đầu</button>
+                  </div>
+                </>
+              ) : <button className="btn-next" onClick={start}>Bắt đầu Quiz <i className="fas fa-arrow-right" /></button>}
             </div>
           )}
           {item && (
@@ -526,7 +546,7 @@ function LessonScreen({ lessonId, backTo }) {
       </div>
 
       {blocker.state === 'blocked' && (
-        <ConfirmDialog title="Thoát bài quiz?" message="Bạn đang làm dở quiz, tiến độ lần này sẽ không được lưu."
+        <ConfirmDialog title="Thoát bài quiz?" message="Các câu đã trả lời được lưu trên máy này — vào lại bài học là làm tiếp được."
           confirmLabel="Thoát" confirmClass="btn-primary" onClose={() => {}} onCancel={() => blocker.reset()}
           onConfirm={() => { commit(null); blocker.proceed(); }} />
       )}
