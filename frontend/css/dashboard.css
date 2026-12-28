@@ -2511,3 +2511,8 @@ a.welcome-feat-card{display:block;text-decoration:none;color:inherit}
 .push-invite{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(250,204,21,.10),rgba(99,102,241,.07));border-color:rgba(234,179,8,.35)}
 .push-invite-actions{display:flex;gap:8px;flex-shrink:0}
 @media (max-width:640px){.push-invite{flex-wrap:wrap}.push-invite-actions{width:100%;justify-content:flex-end}}
+
+/* Lớp … / Tất cả tabs of the quiz ranking (components/QuizBoard.jsx) */
+.quiz-board-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.quiz-board-tab{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 14px;border-radius:999px;border:2px solid var(--dh-line, var(--border));background:var(--surface);color:var(--text2);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.quiz-board-tab.active{background:#ffd43b;border-color:#1a1a1a;color:#1a1a1a}

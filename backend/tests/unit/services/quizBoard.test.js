@@ -3,7 +3,11 @@ const grammar = require('../../../services/essentialGrammarService');
 const EssentialGrammarAttempt = require('../../../models/EssentialGrammarAttempt');
 const EssentialGrammarAttemptLog = require('../../../models/EssentialGrammarAttemptLog');
 const User = require('../../../models/User');
-const { createStudent, createAdmin } = require('../../factories/userFactory');
+const { createStudent, createTeacher, createAdmin } = require('../../factories/userFactory');
+const ClassGroup = require('../../../models/ClassGroup');
+const ClassEnrollment = require('../../../models/ClassEnrollment');
+const Assignment = require('../../../models/Assignment');
+const { createClassGroup } = require('../../factories/classFactory');
 const { createEssentialGrammarLesson } = require('../../factories/contentFactory');
 
 const run = (user, lesson, correctCount, timeSpent) => grammar.submitAttempt(user._id, lesson._id, { correctCount, totalCount: 10, timeSpent });
@@ -61,5 +65,42 @@ describe('quiz board', () => {
     expect(b.me).toMatchObject({ rank: 2 });
     expect(b.total).toBe(2);
     expect((await board(lesson, admin)).me).toBeNull();
+  });
+});
+
+describe('class boards', () => {
+  const give = (cls, lesson, resourceType = 'grammar') => Assignment.create({
+    classId: cls._id, teacherId: cls.teacherId, title: 'BTVN', resources: [{ kind: 'internal', resourceType, resourceId: lesson._id }],
+  });
+  const join = (cls, u, extra = {}) => ClassEnrollment.create({ classId: cls._id, studentId: u._id, ...extra });
+
+  test('only my classes given this lesson, ranked among their current members', async () => {
+    const [me, mate, left, outsider] = [await createStudent(), await createStudent(), await createStudent(), await createStudent()];
+    const lesson = await createEssentialGrammarLesson();
+    const teacher = await createTeacher();
+    const [given, notGiven, archived, notMine] = [await createClassGroup({ teacher }), await createClassGroup({ teacher }), await createClassGroup({ teacher }), await createClassGroup({ teacher })];
+    for (const c of [given, archived, notMine]) await give(c, lesson);
+    await give(notGiven, lesson, 'vocabulary_lesson'); // same id, other quiz type
+    for (const c of [given, notGiven, archived]) await join(c, me);
+    await join(given, mate);
+    await join(given, left, { removedAt: new Date() });
+    await join(notMine, outsider);
+    await ClassGroup.updateOne({ _id: archived._id }, { $set: { status: 'archived' } });
+
+    // nobody has done it yet: the class tab is there, empty
+    expect((await board(lesson, me)).classes).toMatchObject([{ name: given.name, total: 0, me: null, leaderboard: [] }]);
+
+    await run(outsider, lesson, 10, 5);
+    await run(left, lesson, 10, 6);
+    await run(mate, lesson, 9, 30);
+    await run(me, lesson, 9, 40);
+    const b = await board(lesson, me);
+    expect(b.me.rank).toBe(4);
+    expect(b.classes).toHaveLength(1);
+    expect(String(b.classes[0].classId)).toBe(String(given._id));
+    expect(ids(b.classes[0])).toEqual([String(mate._id), String(me._id)]);
+    expect(b.classes[0].me).toMatchObject({ rank: 2 });
+    expect(b.classes[0].members).toBeUndefined();
+    expect((await board(lesson, await createStudent())).classes).toEqual([]);
   });
 });

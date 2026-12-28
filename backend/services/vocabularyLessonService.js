@@ -282,7 +282,7 @@ async function getQuizStanding(userId, limit = 10) {
 // services/quizBoard.js. { leaderboard, total, me }
 async function getLessonBoard(lessonId, userId = null, limit = 50) {
   return quizBoard.getQuizBoard({
-    Attempt: VocabularyLessonAttempt, Log: VocabularyLessonAttemptLog, lessonId, userId, limit,
+    Attempt: VocabularyLessonAttempt, Log: VocabularyLessonAttemptLog, resourceType: 'vocabulary_lesson', lessonId, userId, limit,
   });
 }
 

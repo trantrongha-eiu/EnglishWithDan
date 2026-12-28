@@ -1,6 +1,9 @@
 'use strict';
 
 const User = require('../models/User');
+const Assignment = require('../models/Assignment');
+const ClassEnrollment = require('../models/ClassEnrollment');
+const ClassGroup = require('../models/ClassGroup');
 const { FLAME_ROLES } = require('../constants/shop');
 
 // "Bảng xếp hạng bài này" of one quiz lesson (Vocabulary Lesson + Essential
@@ -33,10 +36,53 @@ const byRank = (a, b) => b.bestScore - a.bestScore
   || (a.bestTime ?? Number.MAX_SAFE_INTEGER) - (b.bestTime ?? Number.MAX_SAFE_INTEGER)
   || a.attemptCount - b.attemptCount;
 
-// { leaderboard: top `limit`, total, me: the caller's row + rank, or null }
-async function getQuizBoard({ Attempt, Log, lessonId, userId = null, limit = 50 }) {
+// The caller's own active classes that were given this lesson as homework:
+// [{ classId, name, members: Set of student ids }], newest class first.
+async function assignedClasses({ userId, lessonId, resourceType }) {
+  if (!userId || !resourceType) return [];
+  const mine = await ClassEnrollment.distinct('classId', { studentId: userId, removedAt: null });
+  if (!mine.length) return [];
+  const given = await Assignment.distinct('classId', {
+    classId: { $in: mine }, resources: { $elemMatch: { resourceType, resourceId: lessonId } },
+  });
+  if (!given.length) return [];
+  const [classes, roster] = await Promise.all([
+    ClassGroup.find({ _id: { $in: given }, status: 'active' }).select('name').sort({ createdAt: -1 }).lean(),
+    ClassEnrollment.find({ classId: { $in: given }, removedAt: null }).select('classId studentId -_id').lean(),
+  ]);
+  return classes.map(c => ({
+    classId: c._id,
+    name: c.name,
+    members: new Set(roster.filter(e => String(e.classId) === String(c._id)).map(e => String(e.studentId))),
+  }));
+}
+
+// { leaderboard: top `limit`, total, me: the caller's row + rank, or null,
+//   classes: the same board among each class given this lesson
+//            ([{ classId, name, leaderboard, total, me }]) }
+async function getQuizBoard({ Attempt, Log, lessonId, resourceType, userId = null, limit = 50 }) {
+  const [sorted, classes] = await Promise.all([
+    sortedRuns({ Attempt, Log, lessonId }),
+    assignedClasses({ userId, lessonId, resourceType }),
+  ]);
+  const boardOf = (list) => {
+    const board = list.map((r, i) => ({ ...r, rank: i + 1 }));
+    return {
+      leaderboard: board.slice(0, limit),
+      total: board.length,
+      me: (userId && board.find(r => String(r.userId) === String(userId))) || null,
+    };
+  };
+  return {
+    ...boardOf(sorted),
+    classes: classes.map(({ members, ...c }) => ({ ...c, ...boardOf(sorted.filter(r => members.has(String(r.userId)))) })),
+  };
+}
+
+// Everyone's best run of the lesson, best first
+async function sortedRuns({ Attempt, Log, lessonId }) {
   const rows = await Attempt.find({ lessonId }).select('userId bestScore bestTime attemptCount').lean();
-  if (!rows.length) return { leaderboard: [], total: 0, me: null };
+  if (!rows.length) return [];
 
   const old = rows.filter(r => r.bestTime == null);
   const [users, logs] = await Promise.all([
@@ -55,7 +101,7 @@ async function getQuizBoard({ Attempt, Log, lessonId, userId = null, limit = 50 
     if (!(oldTime.get(k) <= l.timeSpent)) oldTime.set(k, l.timeSpent);
   }
 
-  const board = rows.filter(r => userOf.has(String(r.userId))).map((r) => {
+  return rows.filter(r => userOf.has(String(r.userId))).map((r) => {
     const u = userOf.get(String(r.userId));
     return {
       userId: u._id,
@@ -66,13 +112,7 @@ async function getQuizBoard({ Attempt, Log, lessonId, userId = null, limit = 50 
       bestTime: r.bestTime ?? oldTime.get(`${r.userId}|${r.bestScore}`) ?? null,
       attemptCount: r.attemptCount,
     };
-  }).sort(byRank).map((r, i) => ({ ...r, rank: i + 1 }));
-
-  return {
-    leaderboard: board.slice(0, limit),
-    total: board.length,
-    me: (userId && board.find(r => String(r.userId) === String(userId))) || null,
-  };
+  }).sort(byRank);
 }
 
 module.exports = { nextBest, getQuizBoard };

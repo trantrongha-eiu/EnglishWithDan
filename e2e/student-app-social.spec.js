@@ -78,6 +78,14 @@ const QUIZ_BOARD = {
     { userId: 'p3', name: 'Chi', avatar: '', bestScore: 90, bestTime: null, attemptCount: 1, rank: 3 },
   ],
   me: { userId: 'u-me', name: 'An', avatar: '', bestScore: 70, bestTime: 125, attemptCount: 2, rank: 55 },
+  classes: [{
+    classId: 'c1', name: 'IELTS 6.5 tối thứ 2-4-6 khoá tháng 12', total: 2,
+    leaderboard: [
+      { userId: 'p2', name: 'Bình', avatar: '', bestScore: 100, bestTime: 90, attemptCount: 1, rank: 1 },
+      { userId: 'u-me', name: 'An', avatar: '', bestScore: 70, bestTime: 125, attemptCount: 2, rank: 2 },
+    ],
+    me: { userId: 'u-me', name: 'An', avatar: '', bestScore: 70, bestTime: 125, attemptCount: 2, rank: 2 },
+  }],
 };
 
 test.beforeAll(async () => {
@@ -2547,6 +2555,11 @@ test.describe('inside the React app', () => {
         await page.locator('#lesson-tabs .tab-btn', { hasText: 'Results' }).click();
       }
       const board = page.locator(`${scope} .quiz-board`);
+      // my class first, everyone on the other tab
+      await expect(board.locator('.dan-lb-title')).toContainText('bạn hạng 2/2');
+      await expect(board.locator('.dan-lb-row')).toHaveCount(2);
+      if (SHOTS) { await board.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `quiz-class-${scope.slice(1)}.png`) }); }
+      await board.locator('.quiz-board-tab', { hasText: 'Tất cả' }).click();
       await expect(board.locator('.dan-lb-title')).toContainText('bạn hạng 55/60');
       const rows = board.locator('.dan-lb-row');
       await expect(rows).toHaveCount(4);

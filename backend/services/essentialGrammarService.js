@@ -178,7 +178,7 @@ async function getAttemptHistory(userId, lessonId, limit = 20) {
 // "Bảng xếp hạng bài này": best score, then time (services/quizBoard.js)
 async function getLessonBoard(lessonId, userId = null, limit = 50) {
   return quizBoard.getQuizBoard({
-    Attempt: EssentialGrammarAttempt, Log: EssentialGrammarAttemptLog, lessonId, userId, limit,
+    Attempt: EssentialGrammarAttempt, Log: EssentialGrammarAttemptLog, resourceType: 'grammar', lessonId, userId, limit,
   });
 }
 
