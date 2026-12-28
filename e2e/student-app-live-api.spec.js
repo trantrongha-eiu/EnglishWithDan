@@ -223,6 +223,10 @@ test('goal tab in Hồ sơ: saved on the server and shown in the sidebar', async
 
 test('essential grammar: graded by the server, kept in the history', async ({ page }) => {
   const errors = await wire(page);
+  // the unpaid fee's popup opens on every page load
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    document.head.insertAdjacentHTML('beforeend', '<style>#nav-tuition-popup-overlay{display:none!important}</style>');
+  }));
   await page.goto(`${BASE}/app/essential-grammar`);
   await expect(page).toHaveURL(`${BASE}/app/essential-grammar?lesson=present-simple`);
   await expect(page.locator('#eg-history-body')).toContainText('Chưa có lần làm nào');
@@ -231,6 +235,9 @@ test('essential grammar: graded by the server, kept in the history', async ({ pa
   await expect(page.locator('#eg-quiz-result')).toContainText('100%');
   await expect(page.locator('.eg-hist-score')).toHaveText('100%');
   await expect(page.locator('.eg-hist-detail')).toContainText('2/2 câu đúng');
+  // Ranked right away, without a reload
+  await expect(page.locator('#eg-ranking .dan-lb-title')).toContainText('bạn hạng 1/1');
+  await expect(page.locator('#eg-ranking .dan-lb-row.is-me')).toContainText(/100%.*\d:\d\d.*1 lần/);
   // Another device: the tick comes from the server, not this browser
   await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('eg_lesson_scores')).forEach((k) => localStorage.removeItem(k)));
   await page.reload();

@@ -5,6 +5,7 @@ const EssentialGrammarLesson = require('../models/EssentialGrammarLesson');
 const EssentialGrammarAttempt = require('../models/EssentialGrammarAttempt');
 const EssentialGrammarAttemptLog = require('../models/EssentialGrammarAttemptLog');
 const { awardPracticeFlames, drillBonusForAccuracy } = require('./streakBonusService');
+const quizBoard = require('./quizBoard');
 
 const MAX_WRONG_QUESTIONS_LOGGED = 50; // a lesson realistically has far fewer than this many gradeable items
 
@@ -129,14 +130,14 @@ async function submitAttempt(userId, lessonId, { correctCount, totalCount, timeS
   const score = total > 0 ? Math.round((correct / total) * 100) : 0;
   const spent = Math.max(0, Math.round(Number(timeSpent) || 0));
 
-  const existing = await EssentialGrammarAttempt.findOne({ userId, lessonId }).select('bestScore').lean();
-  const bestScore = Math.max(score, existing?.bestScore || 0);
+  const existing = await EssentialGrammarAttempt.findOne({ userId, lessonId }).select('bestScore bestTime').lean();
+  const best = await quizBoard.nextBest(EssentialGrammarAttemptLog, { userId, lessonId, existing, score, spent });
 
   const [attempt] = await Promise.all([
     EssentialGrammarAttempt.findOneAndUpdate(
       { userId, lessonId },
       {
-        $set: { score, completed: true, bestScore, lastAttempt: new Date() },
+        $set: { score, completed: true, ...best, lastAttempt: new Date() },
         $inc: { attemptCount: 1, timeSpent: spent },
       },
       { upsert: true, returnDocument: 'after' }
@@ -172,6 +173,13 @@ async function getAttemptHistory(userId, lessonId, limit = 20) {
     .limit(limit)
     .select('-wrongQuestions -__v -userId -lessonId')
     .lean();
+}
+
+// "Bảng xếp hạng bài này": best score, then time (services/quizBoard.js)
+async function getLessonBoard(lessonId, userId = null, limit = 50) {
+  return quizBoard.getQuizBoard({
+    Attempt: EssentialGrammarAttempt, Log: EssentialGrammarAttemptLog, lessonId, userId, limit,
+  });
 }
 
 // ══════════════════════════════════════════════════════
@@ -327,6 +335,7 @@ module.exports = {
   submitAttempt,
   listMyProgress,
   getAttemptHistory,
+  getLessonBoard,
   listAdminLessons,
   getAdminLesson,
   updateLessonMeta,

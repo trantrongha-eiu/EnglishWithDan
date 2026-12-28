@@ -9,6 +9,7 @@ const parser = require('./vocabularyLessonParser');
 const { reachedDailyWordThreshold, awardPracticeFlames, vocabBonusForAccuracy } = require('./streakBonusService');
 const User = require('../models/User');
 const shopService = require('./shopService');
+const quizBoard = require('./quizBoard');
 const { FLAME_ROLES, isFlameRole } = require('../constants/shop');
 const { toCardThumbnail, isValidCoverUrl } = require('../utils/cardThumbnail');
 
@@ -129,8 +130,8 @@ async function submitAttempt(userId, lessonId, { correctCount, totalCount, timeS
     ? wrongWords.slice(0, MAX_WRONG_WORDS_LOGGED).map(w => String(w).slice(0, 200))
     : [];
 
-  const existing = await VocabularyLessonAttempt.findOne({ userId, lessonId }).select('bestScore').lean();
-  const bestScore = Math.max(score, existing?.bestScore || 0);
+  const existing = await VocabularyLessonAttempt.findOne({ userId, lessonId }).select('bestScore bestTime').lean();
+  const best = await quizBoard.nextBest(VocabularyLessonAttemptLog, { userId, lessonId, existing, score, spent });
 
   // Two independent writes: the aggregate row (Best Score/Attempt Count —
   // read on every Results-tab load) and a new history-log row (only read
@@ -140,7 +141,7 @@ async function submitAttempt(userId, lessonId, { correctCount, totalCount, timeS
     VocabularyLessonAttempt.findOneAndUpdate(
       { userId, lessonId },
       {
-        $set: { score, completed: true, bestScore, lastAttempt: new Date() },
+        $set: { score, completed: true, ...best, lastAttempt: new Date() },
         $inc: { attemptCount: 1, timeSpent: spent },
       },
       { upsert: true, returnDocument: 'after' }
@@ -277,30 +278,12 @@ async function getQuizStanding(userId, limit = 10) {
   };
 }
 
-// Per-lesson "who's best at THIS quiz" board — every student's own best
-// score for the one lesson being viewed (not an average across lessons
-// like getQuizLeaderboard above), ranked highest-first, attempt count as
-// the tiebreaker (fewer attempts to reach the same score ranks higher).
-// Reads VocabularyLessonAttempt directly (one row per userId+lessonId, no
-// aggregation needed) rather than getLessonStudentBreakdown's admin
-// version, which sorts by lastAttempt and includes fields (attemptCount,
-// timeSpent per row) not meant for a peer-facing leaderboard.
-async function getLessonAttemptLeaderboard(lessonId, limit = 50) {
-  const rows = await VocabularyLessonAttempt.find({ lessonId })
-    .populate('userId', 'username firstName lastName avatar role')
-    .sort({ bestScore: -1, attemptCount: 1 })
-    .limit(limit)
-    .lean();
-  return rows
-    .filter(r => r.userId && isFlameRole(r.userId.role)) // dropped user, or an admin test attempt
-    .map(r => ({
-      userId: r.userId._id,
-      name: `${r.userId.firstName || ''} ${r.userId.lastName || ''}`.trim() || r.userId.username,
-      username: r.userId.username,
-      avatar: r.userId.avatar,
-      bestScore: r.bestScore,
-      attemptCount: r.attemptCount,
-    }));
+// Per-lesson "who's best at THIS quiz" board: best score, then time — see
+// services/quizBoard.js. { leaderboard, total, me }
+async function getLessonBoard(lessonId, userId = null, limit = 50) {
+  return quizBoard.getQuizBoard({
+    Attempt: VocabularyLessonAttempt, Log: VocabularyLessonAttemptLog, lessonId, userId, limit,
+  });
 }
 
 // ══════════════════════════════════════════════════════
@@ -645,7 +628,7 @@ module.exports = {
   getAttemptHistory,
   getQuizLeaderboard,
   getQuizStanding,
-  getLessonAttemptLeaderboard,
+  getLessonBoard,
   listAdminLessons,
   getAdminLesson,
   importLesson,

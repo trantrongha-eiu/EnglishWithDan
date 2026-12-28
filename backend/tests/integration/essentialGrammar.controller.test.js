@@ -296,3 +296,28 @@ describe('Admin analytics — teacherOnly gate + not-found handling', () => {
     expect(res.headers['content-disposition']).toMatch(/attachment/);
   });
 });
+
+describe('GET /api/essential-grammar/:id/leaderboard', () => {
+  test('ranks by score then time and returns the caller\'s own place', async () => {
+    const lesson = await createEssentialGrammarLesson();
+    const [slow, fast] = [await createStudent(), await createStudent()];
+    const post = (u, timeSpent) => request(app).post(`/api/essential-grammar/${lesson._id}/attempt`).set('Authorization', `Bearer ${signTokenFor(u)}`)
+      .send({ answers: [{ ref: 'q:0:0', chosen: 1 }, { ref: 'q:0:1', chosen: 0 }], timeSpent });
+    await post(slow, 60);
+    await post(fast, 20);
+
+    const url = `/api/essential-grammar/${lesson._id}/leaderboard`;
+    const res = await request(app).get(url).set('Authorization', `Bearer ${signTokenFor(slow)}`);
+    expect(res.status).toBe(200);
+    expect(res.body.leaderboard.map(r => [r.userId, r.bestTime])).toEqual([[String(fast._id), 20], [String(slow._id), 60]]);
+    expect(res.body.me).toMatchObject({ rank: 2 });
+    expect((await request(app).get(url)).status).toBe(401);
+  });
+
+  test('malformed and unknown lesson ids are 404', async () => {
+    const token = signTokenFor(await createStudent());
+    for (const id of ['khong-co', '000000000000000000000000']) {
+      expect((await request(app).get(`/api/essential-grammar/${id}/leaderboard`).set('Authorization', `Bearer ${token}`)).status).toBe(404);
+    }
+  });
+});

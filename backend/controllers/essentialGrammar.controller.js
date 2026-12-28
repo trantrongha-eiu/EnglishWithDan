@@ -87,6 +87,18 @@ exports.getMyAttemptHistory = async (req, res) => {
   }
 };
 
+exports.getLessonLeaderboard = async (req, res) => {
+  try {
+    const lesson = await essentialGrammarService.getLessonById(req.params.id);
+    if (!lesson) return res.status(404).json({ success: false, message: 'Không tìm thấy bài học' });
+    const board = await essentialGrammarService.getLessonBoard(lesson._id, req.user._id);
+    res.json({ success: true, ...board });
+  } catch (err) {
+    console.error('[EssentialGrammar]', err);
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+};
+
 // ── Admin: CRUD ───────────────────────────────────────────────────
 exports.listAdminLessons = async (req, res) => {
   try {

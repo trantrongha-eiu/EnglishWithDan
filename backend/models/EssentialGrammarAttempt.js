@@ -11,6 +11,7 @@ const EssentialGrammarAttemptSchema = new mongoose.Schema({
   score:        { type: Number, default: 0 },   // % đúng của lần gần nhất
   completed:    { type: Boolean, default: false },
   bestScore:    { type: Number, default: 0 },
+  bestTime:     { type: Number, default: null }, // giây của lần nhanh nhất đạt bestScore (services/quizBoard.js); null = chưa biết
   attemptCount: { type: Number, default: 0 },
   lastAttempt:  { type: Date, default: null },
   timeSpent:    { type: Number, default: 0 },   // giây, cộng dồn mọi lần làm

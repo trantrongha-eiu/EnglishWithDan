@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../../utils/api';
 import { mascotHtml, siteToast } from '../../utils/shell';
+import QuizBoard from '../../components/QuizBoard';
 import { Block, TEACHING_BLOCKS } from './blocks';
 import { Conjugation, Translation, VerbForms } from './Drills';
 
@@ -243,6 +244,19 @@ function History({ lessonId, version }) {
   );
 }
 
+// Reloaded after every saved run, so the new rank shows right away
+function Ranking({ lessonId, version }) {
+  const [board, setBoard] = useState(undefined); // undefined = loading, null = failed
+  useEffect(() => {
+    let alive = true;
+    apiFetch(`/essential-grammar/${lessonId}/leaderboard`)
+      .then((d) => { if (alive) setBoard(d); })
+      .catch(() => { if (alive) setBoard(null); });
+    return () => { alive = false; };
+  }, [lessonId, version]);
+  return <div className="eg-content eg-hist-wrap" id="eg-ranking"><QuizBoard board={board} /></div>;
+}
+
 function NavButton({ lesson, dir, onSelect }) {
   if (!lesson) return <span />;
   const isPrev = dir === 'prev';
@@ -373,6 +387,7 @@ export default function Lesson({ lesson, blocks, prev, next, score, doneCount, l
                 : <><i className="fas fa-flag-checkered" /> <span id="eg-grade-now-label">{showGrade ? `Chấm điểm ngay (đã làm ${picks.length}/${total} câu, ${left} câu bỏ trống sẽ tính sai)` : 'Chấm điểm ngay'}</span></>}
             </button>
           </div>
+          <Ranking lessonId={lesson._id} version={historyVersion} />
           <History lessonId={lesson._id} version={historyVersion} />
         </>
       )}

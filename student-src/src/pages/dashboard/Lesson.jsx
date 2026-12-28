@@ -15,11 +15,11 @@ import {
   bindDict, mascotHtml, openUpgrade, resultImage, scoreMessage, setActivePractice, spawnConfetti,
 } from '../../utils/shell';
 import MemeImg from '../../components/MemeImg';
+import QuizBoard from '../../components/QuizBoard';
 
 // Vocab Topic lesson: Learn / Quiz / Results (port of dashboard-lesson.js).
 //   /dashboard/lesson/:lessonId   ?from=topics → Back returns to the list
 
-const RANK_MEDAL = { 1: '🥇', 2: '🥈', 3: '🥉' };
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 const pad = (n) => String(n).padStart(2, '0');
 function fmtDate(iso) {
@@ -202,13 +202,13 @@ function ResultsTab({ lesson, session, onRetake }) {
     let alive = true;
     const get = (p) => apiFetch(`/vocabulary-lessons/${id}${p}`).catch(() => null);
     Promise.all([get('/attempt'), get('/attempt/history'), get('/leaderboard')]).then(([a, h, l]) => {
-      if (alive) setData({ attempt: a?.attempt || null, history: h?.history || [], leaderboard: l?.leaderboard || [] });
+      if (alive) setData({ attempt: a?.attempt || null, history: h?.history || [], board: l });
     });
     return () => { alive = false; };
   }, [id, session]);
 
   if (!data) return <div className="classroom-empty">Đang tải...</div>;
-  const { attempt, history, leaderboard } = data;
+  const { attempt, history, board } = data;
   if (!attempt && !session) {
     return (
       <div className="practice-container" style={{ textAlign: 'center', padding: '40px 0' }}>
@@ -217,7 +217,6 @@ function ResultsTab({ lesson, session, onRetake }) {
       </div>
     );
   }
-  const me = (() => { try { const u = JSON.parse(localStorage.getItem('user') || '{}'); return String(u.id || u._id || ''); } catch { return ''; } })();
   const msg = session ? scoreMessage(session.score) : null;
   return (
     <div className="practice-container">
@@ -254,28 +253,7 @@ function ResultsTab({ lesson, session, onRetake }) {
           <div className="lesson-results-stat"><div className="lesson-results-stat-value">{attempt.attemptCount}</div><div className="lesson-results-stat-label">Attempt Count</div></div>
         </div>
       )}
-      <div style={{ marginBottom: 20 }}>
-        <div className="dan-lb-title"><i className="fas fa-trophy" /> Bảng xếp hạng bài này</div>
-        <div className="dan-lb-list">
-          {!leaderboard.length && <div className="dan-lb-empty">Chưa có ai làm quiz này — hãy là người đầu tiên!</div>}
-          {leaderboard.map((r, i) => {
-            const rank = i + 1;
-            const medal = RANK_MEDAL[rank];
-            const isMe = String(r.userId) === me;
-            return (
-              <div key={r.userId || i} className={`dan-lb-row${isMe ? ' is-me' : ' dan-lb-clickable'}`}
-                onClick={isMe ? undefined : () => window.openPeerProfile?.(r.userId)}>
-                <span className={`dan-lb-rank${medal ? ` top${rank}` : ''}`}>{medal || rank}</span>
-                {r.avatar
-                  ? <img className="dan-lb-avatar" src={r.avatar} alt="" />
-                  : <span className="dan-lb-avatar-placeholder">{(r.name || '?')[0].toUpperCase()}</span>}
-                <span className="dan-lb-name">{r.name}{isMe ? ' (Bạn)' : ''}</span>
-                <span className="dan-lb-quiz-score">{r.bestScore}% <span className="dan-lb-quiz-time">· {r.attemptCount} lần</span></span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <QuizBoard board={board} />
       {history.length > 0 && (
         <div style={{ marginBottom: 20 }}>
           <div style={{ fontWeight: 700, marginBottom: 10 }}><i className="fas fa-history" /> Lịch sử làm bài</div>

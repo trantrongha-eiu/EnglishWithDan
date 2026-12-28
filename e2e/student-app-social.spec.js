@@ -69,6 +69,17 @@ window.YT = { PlayerState: { PLAYING: 1, PAUSED: 2 }, Player: function (el, o) {
 } };
 if (window.onYouTubeIframeAPIReady) window.onYouTubeIframeAPIReady();`;
 
+// Ranking under a quiz: the caller (u-me) is outside the rows shown
+const QUIZ_BOARD = {
+  success: true, total: 60,
+  leaderboard: [
+    { userId: 'p1', name: 'Nguyễn Thị Minh Khai Tên Rất Dài', avatar: '', bestScore: 100, bestTime: 65, attemptCount: 3, rank: 1 },
+    { userId: 'p2', name: 'Bình', avatar: '', bestScore: 100, bestTime: 90, attemptCount: 1, rank: 2 },
+    { userId: 'p3', name: 'Chi', avatar: '', bestScore: 90, bestTime: null, attemptCount: 1, rank: 3 },
+  ],
+  me: { userId: 'u-me', name: 'An', avatar: '', bestScore: 70, bestTime: 125, attemptCount: 2, rank: 55 },
+};
+
 test.beforeAll(async () => {
   server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -475,6 +486,11 @@ async function open(page, url, state = makeState()) {
     if (m) return state.failBlocks === m[1] ? json({ success: false }, 500) : json({ success: true, lesson: state.grammarLessons.find((l) => l._id === m[1]) });
     m = p.match(/^\/essential-grammar\/(\w+)\/attempt\/history$/);
     if (m) return json({ success: true, history: state.grammarHistory });
+    m = p.match(/^\/(essential-grammar|vocabulary-lessons)\/(\w+)\/leaderboard$/);
+    if (m) return json(QUIZ_BOARD);
+    if (p === '/vocabulary-lessons/vl1') return json({ success: true, lesson: { _id: 'vl1', title: 'Môi trường', words: [{ _id: 'w1', word: 'habitat', meaning: 'môi trường sống' }] } });
+    if (p === '/vocabulary-lessons/vl1/attempt') return json({ success: true, attempt: { bestScore: 90, attemptCount: 2 } });
+    if (p === '/vocabulary-lessons/vl1/attempt/history') return json({ success: true, history: [] });
     m = p.match(/^\/essential-grammar\/(\w+)\/attempt$/);
     if (m) {
       if (state.failAttempt) return json({ success: false, message: 'Lỗi' }, 500);
@@ -2518,6 +2534,32 @@ test.describe('inside the React app', () => {
     await expect(page.locator('.eg-quiz-progress')).toHaveText('Đã trả lời: 0/3 câu (toàn bài)');
     await expect(page.locator('.eg-quiz-option:disabled')).toHaveCount(0);
   });
+
+  for (const [name, url, scope] of [
+    ['grammar', '/app/essential-grammar?lesson=present-simple', '#eg-ranking'],
+    ['vocab topic', '/app/dashboard/lesson/vl1', '#lesson-tab-results'],
+  ]) {
+    test(`${name}: the quiz ranking shows score, time and my place`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 740 });
+      await open(page, url);
+      if (scope === '#lesson-tab-results') {
+        await page.addStyleTag({ content: '#lp-overlay { display: none !important; }' }); // daily-plan popup of the dashboard
+        await page.locator('#lesson-tabs .tab-btn', { hasText: 'Results' }).click();
+      }
+      const board = page.locator(`${scope} .quiz-board`);
+      await expect(board.locator('.dan-lb-title')).toContainText('bạn hạng 55/60');
+      const rows = board.locator('.dan-lb-row');
+      await expect(rows).toHaveCount(4);
+      await expect(rows.nth(0)).toContainText('1:05');
+      await expect(rows.nth(2)).toContainText('--:--');
+      await expect(rows.nth(3)).toHaveClass(/is-me/);
+      await expect(rows.nth(3)).toContainText('70%');
+      await expect(rows.nth(3)).toContainText('2:05');
+      expect(await board.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      await board.scrollIntoViewIfNeeded();
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `quiz-ranking-${scope.slice(1)}.png`) });
+    });
+  }
 
   test('grammar: grading early locks the blanks; a lesson without a quiz can retry too', async ({ page }) => {
     await open(page, '/app/essential-grammar?lesson=present-simple');

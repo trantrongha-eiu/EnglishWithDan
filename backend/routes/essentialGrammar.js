@@ -84,5 +84,6 @@ router.get('/my-progress', auth, essentialGrammarController.getMyProgress);
 router.get('/:id/attempt', auth, premiumOnly, essentialGrammarController.getAttempt);
 router.post('/:id/attempt', auth, premiumOnly, essentialGrammarController.submitAttempt);
 router.get('/:id/attempt/history', auth, premiumOnly, essentialGrammarController.getMyAttemptHistory);
+router.get('/:id/leaderboard', auth, premiumOnly, essentialGrammarController.getLessonLeaderboard);
 
 module.exports = router;
