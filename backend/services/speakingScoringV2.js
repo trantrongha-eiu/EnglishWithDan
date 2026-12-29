@@ -96,6 +96,36 @@ function normForMatch(s) {
     .trim();
 }
 
+// True when mistake `long` already shows the slip in `short`: the shorter
+// quote sits inside the longer one, and the longer correction makes the same
+// fix in the same place, i.e. between the same neighbouring words ("go to
+// Dalat" → "went to Dalat" inside "I go to Dalat" → "I went to Dalat").
+// Anything that fixes something else, or fixes it differently, stays.
+function coversMistake(long, short) {
+  const [lq, lc, sq, sc] = [long.studentQuote, long.correction, short.studentQuote, short.correction].map(normForMatch);
+  if (!sq || !sc) return false;
+  const quote = ` ^ ${lq} $ `;
+  const at = quote.indexOf(` ${sq} `);
+  if (at === -1) return false;
+  const before = quote.slice(0, at).trim().split(' ').pop();
+  const after = quote.slice(at + sq.length + 1).trim().split(' ')[0];
+  return ` ^ ${lc} $ `.includes(` ${before} ${sc} ${after} `);
+}
+
+// One line per slip: an identical quote keeps its first entry; a quote covered
+// by a longer one gives way to it, in the place of whichever came first.
+function mergeMistakes(list) {
+  const out = [];
+  for (const l of list) {
+    if (out.some(x => normForMatch(x.studentQuote) === normForMatch(l.studentQuote) || coversMistake(x, l))) continue;
+    const at = out.findIndex(x => coversMistake(l, x));
+    if (at === -1) { out.push(l); continue; }
+    out[at] = l;
+    for (let i = out.length - 1; i > at; i--) if (coversMistake(l, out[i])) out.splice(i, 1);
+  }
+  return out;
+}
+
 // Only the candidate's own words count as evidence: in the multi-answer
 // session format ("Q1 (Part 1): question\nA1: answer") the examiner lines
 // are removed and the "A1:" labels stripped.
@@ -348,10 +378,8 @@ function normalizeSpeakingV2(raw, { transcript = '', heardAudio = false, applyFl
   const gra = criteria.grammaticalRangeAccuracy;
   // Legacy "mistakes": the real errors, grammar first then vocabulary —
   // also what the practice page highlights inside the transcript.
-  const mistakes = [...gra.limitations, ...lex.limitations]
-    .filter(l => l.studentQuote && l.correction)
-    // the same slip listed under both Grammar and Vocabulary shows once
-    .filter((l, i, all) => all.findIndex(x => normForMatch(x.studentQuote) === normForMatch(l.studentQuote)) === i)
+  // The same slip listed under both Grammar and Vocabulary shows once.
+  const mistakes = mergeMistakes([...gra.limitations, ...lex.limitations].filter(l => l.studentQuote && l.correction))
     .slice(0, 5)
     .map(l => ({ original: l.studentQuote, corrected: l.correction, reason: l.explanation || l.problem }));
   const vocabUpgrades = (lex.features ? lex.features.repetition : [])

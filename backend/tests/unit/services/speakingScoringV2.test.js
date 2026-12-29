@@ -75,6 +75,34 @@ describe('quote verification', () => {
   });
 });
 
+describe('mistakes — one line per slip', () => {
+  const lim = (studentQuote, correction) => ({ studentQuote, correction, problem: 'p', explanation: 'e' });
+  const merged = (grammar, vocab = []) => {
+    const r = raw();
+    r.criteria.grammaticalRangeAccuracy.limitations = grammar;
+    r.criteria.lexicalResource.limitations = vocab;
+    const transcript = 'Last year I go to Dalat with my friend. It is more cooler there. I go to school and he go to school by bus. I like the food.';
+    return normalizeSpeakingV2(r, { transcript, heardAudio: true }).mistakes.map(m => m.original);
+  };
+  test('a shorter quote of the same slip is merged into the longer one, whichever came first', () => {
+    expect(merged([lim('I go to Dalat', 'I went to Dalat')], [lim('go to Dalat', 'went to Dalat')])).toEqual(['I go to Dalat']);
+    expect(merged([lim('go to Dalat', 'went to Dalat'), lim('more cooler', 'cooler')], [lim('I go to Dalat', 'I went to Dalat.')]))
+      .toEqual(['I go to Dalat', 'more cooler']);
+  });
+  test('identical quotes show once', () => {
+    expect(merged([lim('more cooler', 'cooler')], [lim('More cooler', 'much cooler')])).toEqual(['more cooler']);
+  });
+  test('overlapping quotes that fix different things both stay', () => {
+    expect(merged([lim('I go to Dalat with my friend', 'I went to Dalat with my friend'), lim('with my friend', 'with my friends')])).toHaveLength(2);
+    // same words, two different fixes
+    expect(merged([lim('he go to school by bus', 'he goes to school by bus'), lim('go to school', 'to school')])).toHaveLength(2);
+  });
+  test('a quote is only matched on whole words', () => {
+    expect(merged([lim('It is more cooler there', 'It is cooler there'), lim('the', 'a')])).toHaveLength(2);
+    expect(merged([lim('It is more cooler there', 'It is cooler there'), lim('more cooler', 'cooler')])).toHaveLength(1);
+  });
+});
+
 describe('normalizeSpeakingV2', () => {
   test('with audio heard: all 4 criteria assessed, overall = IELTS-rounded mean of 4, not provisional', () => {
     const fb = normalizeSpeakingV2(raw(), { transcript: TRANSCRIPT, heardAudio: true });
