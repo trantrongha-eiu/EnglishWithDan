@@ -237,6 +237,76 @@
      "title": "Từ vựng nơi chốn & thay đổi",
      "blocks": [
       {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a residential area**",
+         "khu dân cư",
+         "I live in a quiet residential area in Thu Duc."
+        ],
+        [
+         "**high-rise buildings / apartment blocks**",
+         "nhà cao tầng / chung cư",
+         "There are far more high-rise buildings than before."
+        ],
+        [
+         "**a shopping mall**",
+         "trung tâm thương mại",
+         "A huge shopping mall opened near my house last year."
+        ],
+        [
+         "**green space**",
+         "không gian xanh",
+         "My area doesn’t have enough green space."
+        ],
+        [
+         "**a tourist destination**",
+         "điểm du lịch",
+         "Hoi An has become a popular tourist destination."
+        ],
+        [
+         "**historic buildings**",
+         "công trình cổ, có giá trị lịch sử",
+         "The old town is full of historic buildings."
+        ],
+        [
+         "**be knocked down / be replaced by**",
+         "bị phá bỏ / được thay bằng",
+         "The old cinema was knocked down and replaced by a car park."
+        ],
+        [
+         "**traffic congestion**",
+         "ùn tắc giao thông",
+         "Traffic congestion is the biggest problem in my city."
+        ],
+        [
+         "**modern facilities**",
+         "cơ sở vật chất hiện đại",
+         "The new apartment block has modern facilities, like a gym and a pool."
+        ],
+        [
+         "**built-up**",
+         "đông nhà cửa, bị đô thị hoá",
+         "My area has become very built-up."
+        ],
+        [
+         "**a sense of community**",
+         "tình làng nghĩa xóm, sự gắn kết",
+         "The old neighbourhood had a strong sense of community."
+        ],
+        [
+         "**the cost of living**",
+         "chi phí sinh hoạt",
+         "The cost of living has risen dramatically."
+        ]
+       ]
+      },
+      {
        "k": "box",
        "tone": "tip",
        "t": "TIPS — Đừng lặp từ “hometown” 5 lần",
@@ -718,10 +788,10 @@
        "lines": [
         "Giáo viên bấm đúng 60 giây. Chọn **toà nhà của bạn** (homework Buổi 1, Task 3). Chỉ viết từ khoá.",
         "INTRO:",
-        "WHERE: → ·",
-        "LOOKS LIKE: → ·",
-        "WHAT PEOPLE DO: → ·",
-        "WHY: → ·",
+        "WHERE: … → … ·",
+        "LOOKS LIKE: … → … ·",
+        "WHAT PEOPLE DO: … → … ·",
+        "WHY: … → … ·",
         "CONCLUSION:"
        ]
       }
@@ -738,8 +808,8 @@
        "lines": [
         "Học viên A nói, học viên B bấm giờ **từng gợi ý** và ghi số giây vào ô. Đổi vai. Mỗi bạn nói 1 lượt với cue card trong sách, 1 lượt với cue card B.",
         "Cue card B: **Describe a modern building you have visited.** — where it is · what it is used for · what is special about it · and explain how you felt when you were there.",
-        "Bảng bấm giờ: INTRO s · Gợi ý 1 s · Gợi ý 2 s · Gợi ý 3 s · Explain s ·",
-        "Tổng s",
+        "Bảng bấm giờ: INTRO … s · Gợi ý 1 … s · Gợi ý 2 … s · Gợi ý 3 … s · Explain … s ·",
+        "Tổng … s",
         "Người nghe tick: ☐ ≥ 1 phút 45 ☐ không gợi ý nào dưới 15 giây ☐ phần explain dài nhất ☐ có ít nhất 1 chi tiết cá nhân ☐ có câu kết"
        ]
       },
@@ -1019,7 +1089,7 @@
       "I think there are a few reasons. From a practical point of view, land in city centres is extremely expensive, so a new office block or shopping mall makes much more money than an old house. On top of that, some old buildings really are unsafe — for example, a few old apartment blocks in Hanoi have serious cracks in the walls. So it’s mainly about money and safety.",
       "→ Hai tầng (kinh tế + an toàn), có ví dụ, có câu chốt. Khoảng 35 giây.",
       "**BAND 7**",
-      "Mostly it comes down to money, to be honest. Land in central districts is so valuable that a hundred-year- old shophouse simply can’t compete with a twenty-storey office tower. There’s also a social side to it: many people associate old buildings with poverty and see glass towers as a sign that the city is modernising. The irony is that once those buildings are gone, tourists — and eventually locals too — start to miss them.",
+      "Mostly it comes down to money, to be honest. Land in central districts is so valuable that a hundred-year-old shophouse simply can’t compete with a twenty-storey office tower. There’s also a social side to it: many people associate old buildings with poverty and see glass towers as a sign that the city is modernising. The irony is that once those buildings are gone, tourists — and eventually locals too — start to miss them.",
       "→ Lý do kinh tế được giải thích sâu, thêm tầng xã hội (cách người ta nhìn nhận), và một nhận xét có chiều sâu ở cuối."
      ]
     },
@@ -1223,6 +1293,82 @@
     },
     {
      "src": "book",
+     "title": "Từ vựng Free time & Sport",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**keep fit**",
+         "giữ dáng, giữ sức khoẻ",
+         "I go swimming twice a week to keep fit."
+        ],
+        [
+         "**work out**",
+         "tập thể dục (gym)",
+         "I work out at a gym near my office."
+        ],
+        [
+         "**take part in**",
+         "tham gia",
+         "I took part in a 5 km fun run last year."
+        ],
+        [
+         "**a team sport / an individual sport**",
+         "môn đồng đội / cá nhân",
+         "I prefer team sports because they’re more social."
+        ],
+        [
+         "**unwind**",
+         "thư giãn sau căng thẳng",
+         "Watching football helps me unwind after work."
+        ],
+        [
+         "**have a lie-in**",
+         "ngủ nướng",
+         "On Sundays I like to have a lie-in until ten."
+        ],
+        [
+         "**a hectic week**",
+         "một tuần bận rộn",
+         "After a hectic week, I just want to stay at home."
+        ],
+        [
+         "**be into (something)**",
+         "rất thích, mê",
+         "I’m really into badminton at the moment."
+        ],
+        [
+         "**cheer for**",
+         "cổ vũ",
+         "I always cheer for the national team."
+        ],
+        [
+         "**catch up with (friends)**",
+         "gặp lại, hàn huyên",
+         "I catch up with my friends at a café on Saturdays."
+        ],
+        [
+         "**competitive**",
+         "hiếu thắng / mang tính thi đấu",
+         "I’m too competitive to enjoy losing at anything."
+        ],
+        [
+         "**a couch potato**",
+         "người lười vận động",
+         "During the rainy season I become a bit of a couch potato."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
      "title": "SPEAKING",
      "blocks": [
       {
@@ -1329,8 +1475,8 @@
        "lines": [
         "**Lên giọng ở vế nhượng bộ, xuống giọng ở vế kết**",
         "Trong câu hai chiều, vế đầu **lên nhẹ ↗** báo hiệu “còn nữa”, vế sau **xuống ↘** báo hiệu kết thúc.",
-        "I do enjoy going to the gym ↗ , but it’s quite boring alone ↘",
-        "On the one hand it’s convenient ↗ ; on the other hand, it’s expensive ↘",
+        "I do enjoy going to the gym ↗, but it’s quite boring alone ↘",
+        "On the one hand it’s convenient ↗; on the other hand, it’s expensive ↘",
         "Nếu cả hai vế đều xuống giọng, người nghe tưởng bạn đã nói xong ở vế đầu — và giám khảo có thể chen vào hỏi câu tiếp."
        ]
       }
@@ -1637,6 +1783,80 @@
         "✘ Dành 50 giây cho BACKGROUND rồi chỉ còn 10 giây cho KEY MOMENT — ngược hoàn toàn.",
         "✘ Kể xong RESOLUTION là dừng, bỏ REFLECTION — mất 20 giây và mất chiều sâu.",
         "✘ Không có câu báo hiệu cao trào → giám khảo không biết đâu là điểm nhấn. Luôn có một câu “The key moment came when…”"
+       ]
+      },
+      {
+       "k": "h",
+       "t": "12 cụm kể chuyện (không hơn)"
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**it all started when…**",
+         "mọi chuyện bắt đầu khi…",
+         "It all started when my friend bought two tickets."
+        ],
+        [
+         "**at the time**",
+         "lúc đó",
+         "At the time, I was in my final year at school."
+        ],
+        [
+         "**the key moment came when…**",
+         "khoảnh khắc quan trọng là khi…",
+         "The key moment came when we scored in the last minute."
+        ],
+        [
+         "**in the end**",
+         "cuối cùng thì",
+         "In the end, we won 2–1."
+        ],
+        [
+         "**looking back**",
+         "nhìn lại",
+         "Looking back, it was the best night of the year."
+        ],
+        [
+         "**the atmosphere was amazing**",
+         "không khí tuyệt vời",
+         "The atmosphere in the stadium was amazing."
+        ],
+        [
+         "**to make matters worse**",
+         "tệ hơn nữa là",
+         "To make matters worse, it started to rain."
+        ],
+        [
+         "**I was on the edge of my seat**",
+         "hồi hộp nín thở",
+         "I was on the edge of my seat for the whole second half."
+        ],
+        [
+         "**the crowd went wild**",
+         "đám đông vỡ oà",
+         "When the goal went in, the crowd went wild."
+        ],
+        [
+         "**I couldn’t believe my eyes**",
+         "không tin vào mắt mình",
+         "I couldn’t believe my eyes when I saw the score."
+        ],
+        [
+         "**before I knew it**",
+         "chưa kịp nhận ra thì",
+         "Before I knew it, the match was over."
+        ],
+        [
+         "**a once-in-a-lifetime experience**",
+         "trải nghiệm một lần trong đời",
+         "Watching the final live was a once-in-a-lifetime experience."
+        ]
        ]
       },
       {
@@ -2155,6 +2375,82 @@
         "✔ **Từ đơn giản nhưng khác là đủ.** “What’s going on” tự nhiên hơn nhiều so với “contemporary events”.",
         "✔ **Kỹ thuật 3 (cụ thể hoá) là dễ nhất và hiệu quả nhất.** Tên app, tên chương trình, con số — giám khảo nghe thấy ngay là bạn đang nói thật.",
         "✔ **Không cần tránh mọi từ của câu hỏi.** Chỉ cần câu ĐẦU TIÊN không lặp; phần sau dùng lại một lần là bình thường."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "Từ vựng News & Media",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**keep up with the news**",
+         "cập nhật tin tức",
+         "I listen to a podcast to keep up with the news."
+        ],
+        [
+         "**the headlines**",
+         "tiêu đề / tin chính",
+         "I only read the headlines on weekdays."
+        ],
+        [
+         "**a news app**",
+         "ứng dụng tin tức",
+         "Most young people get their news from a news app."
+        ],
+        [
+         "**scroll through**",
+         "lướt (màn hình)",
+         "I scroll through Facebook before I go to sleep."
+        ],
+        [
+         "**go viral**",
+         "lan truyền nhanh",
+         "The video went viral in just one day."
+        ],
+        [
+         "**current affairs**",
+         "thời sự",
+         "My dad loves watching current affairs programmes."
+        ],
+        [
+         "**skim**",
+         "đọc lướt lấy ý",
+         "I skim the main stories on my way to work."
+        ],
+        [
+         "**a reliable source**",
+         "nguồn tin đáng tin",
+         "I only share news from a reliable source."
+        ],
+        [
+         "**fake news**",
+         "tin giả",
+         "There’s so much fake news on social media."
+        ],
+        [
+         "**clickbait**",
+         "tiêu đề câu view",
+         "I never click on clickbait headlines."
+        ],
+        [
+         "**be glued to (the screen)**",
+         "dán mắt vào",
+         "My brother is glued to his phone all day."
+        ],
+        [
+         "**an information overload**",
+         "quá tải thông tin",
+         "There’s an information overload these days."
+        ]
        ]
       }
      ]
@@ -3029,6 +3325,82 @@
     },
     {
      "src": "book",
+     "title": "Từ vựng Travel & Transport",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**go sightseeing**",
+         "đi tham quan",
+         "We went sightseeing in Hue all morning."
+        ],
+        [
+         "**a city break**",
+         "chuyến du lịch thành phố ngắn ngày",
+         "I prefer city breaks to beach holidays."
+        ],
+        [
+         "**book in advance**",
+         "đặt trước",
+         "It’s cheaper to book train tickets in advance."
+        ],
+        [
+         "**public transport**",
+         "phương tiện công cộng",
+         "Public transport in my city isn’t very reliable."
+        ],
+        [
+         "**get stuck in traffic**",
+         "bị kẹt xe",
+         "I got stuck in traffic for two hours on the way to the airport."
+        ],
+        [
+         "**off the beaten track**",
+         "nơi ít khách du lịch",
+         "I love places off the beaten track, like Ha Giang."
+        ],
+        [
+         "**travel light**",
+         "đi du lịch gọn nhẹ",
+         "I always travel light — just one backpack."
+        ],
+        [
+         "**a sleeper bus / train**",
+         "xe giường nằm / tàu giường nằm",
+         "We took a sleeper bus from Hanoi to Sapa."
+        ],
+        [
+         "**a must-see**",
+         "nơi nhất định phải đến",
+         "Ha Long Bay is a must-see for most tourists."
+        ],
+        [
+         "**a long-haul flight**",
+         "chuyến bay dài",
+         "I’ve never been on a long-haul flight."
+        ],
+        [
+         "**jet lag**",
+         "mệt do lệch múi giờ",
+         "I had terrible jet lag for three days."
+        ],
+        [
+         "**have itchy feet**",
+         "luôn muốn đi đâu đó",
+         "After a few months at home, I start to get itchy feet."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
      "title": "SPEAKING",
      "blocks": [
       {
@@ -3649,12 +4021,12 @@
         "30 phút — nộp trước buổi sau",
         "**Task 1 — Techniques**",
         "Lấy bài Part 2 dài nhất bạn đã ghi âm ở Buổi 2–6. Nghe lại, viết ra 3 chỗ bạn có thể chèn kỹ thuật kéo dài.",
-        "Chỗ 1: Kỹ thuật:",
-        "Chỗ 2: Kỹ thuật:",
-        "Chỗ 3: Kỹ thuật:",
+        "Chỗ 1: … Kỹ thuật:",
+        "Chỗ 2: … Kỹ thuật:",
+        "Chỗ 3: … Kỹ thuật:",
         "**Task 2 — Speaking (ghi âm)**",
         "Ghi âm cue card A: 60 giây chuẩn bị + **2 phút** nói. Đánh dấu thời điểm bạn dùng từng kỹ thuật: ZOOM IN",
-        "s · COMPARE s · IMAGINE s · IMPACT s",
+        "… s · COMPARE … s · IMAGINE … s · IMPACT … s",
         "Ghi âm 2 câu Part 3, mỗi câu 45 giây: (1) How can we reduce traffic congestion? (2) How can tourist places deal with too many visitors?",
         "**Task 3 — Chuẩn bị Buổi 9**",
         "Viết 3 công việc bạn muốn làm trong tương lai và 1 công việc bạn KHÔNG bao giờ muốn làm.",
@@ -3931,16 +4303,86 @@
      "title": "Từ vựng Work & Career",
      "blocks": [
       {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a full-time / part-time job**",
+         "việc toàn thời gian / bán thời gian",
+         "I have a part-time job at a bookshop."
+        ],
+        [
+         "**a nine-to-five job**",
+         "việc giờ hành chính",
+         "I don’t want a nine-to-five job forever."
+        ],
+        [
+         "**work from home**",
+         "làm việc tại nhà",
+         "I work from home two days a week."
+        ],
+        [
+         "**gain experience**",
+         "tích luỹ kinh nghiệm",
+         "I’m doing an internship to gain experience."
+        ],
+        [
+         "**a high-paying job**",
+         "việc lương cao",
+         "Most of my friends want high-paying jobs."
+        ],
+        [
+         "**career prospects**",
+         "triển vọng nghề nghiệp",
+         "IT has excellent career prospects."
+        ],
+        [
+         "**job satisfaction**",
+         "sự hài lòng trong công việc",
+         "For me, job satisfaction matters more than salary."
+        ],
+        [
+         "**a demanding job**",
+         "việc đòi hỏi cao, áp lực",
+         "Being a doctor is a very demanding job."
+        ],
+        [
+         "**a heavy workload**",
+         "khối lượng công việc lớn",
+         "I have a heavy workload at the end of the month."
+        ],
+        [
+         "**run my own business**",
+         "tự kinh doanh",
+         "I’ve always wanted to run my own business."
+        ],
+        [
+         "**work-life balance**",
+         "cân bằng công việc – cuộc sống",
+         "A good work-life balance is important to me."
+        ],
+        [
+         "**climb the career ladder**",
+         "thăng tiến",
+         "He climbed the career ladder very quickly."
+        ]
+       ]
+      },
+      {
        "k": "box",
        "tone": "task",
        "t": "PRACTICE 2 — Viết khung cho chính bạn",
        "lines": [
         "Viết từ khoá cho 4 bước. Mỗi bước dùng một cấu trúc tương lai **khác nhau**.",
         "**What are your plans for the next five years?**",
-        "1. PLAN: (cấu trúc: )",
+        "1. PLAN: … (cấu trúc: …)",
         "2. WHY:",
-        "3. HOW: (cấu trúc: )",
-        "4. BUT: (cấu trúc: )"
+        "3. HOW: … (cấu trúc: …)",
+        "4. BUT: … (cấu trúc: …)"
        ]
       }
      ]
@@ -4350,15 +4792,75 @@
        ]
       },
       {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**be founded / set up (in…)**",
+         "được thành lập",
+         "The company was set up in 2010."
+        ],
+        [
+         "**start as…**",
+         "khởi đầu là…",
+         "It started as a small cart outside a school."
+        ],
+        [
+         "**expand / open a new branch**",
+         "mở rộng / mở chi nhánh",
+         "They’ve expanded to five branches."
+        ],
+        [
+         "**a reasonable price**",
+         "giá hợp lý",
+         "The food is good and the prices are reasonable."
+        ],
+        [
+         "**a loyal customer**",
+         "khách hàng trung thành",
+         "I’ve been a loyal customer for ten years."
+        ],
+        [
+         "**word of mouth**",
+         "truyền miệng",
+         "Most of their customers came through word of mouth."
+        ],
+        [
+         "**stand out from competitors**",
+         "nổi bật so với đối thủ",
+         "Their service makes them stand out from competitors."
+        ],
+        [
+         "**keep up with trends**",
+         "bắt kịp xu hướng",
+         "They keep up with trends by launching new drinks every month."
+        ],
+        [
+         "**build a strong brand**",
+         "xây dựng thương hiệu mạnh",
+         "They’ve built a strong brand without any TV adverts."
+        ],
+        [
+         "**customer service**",
+         "dịch vụ khách hàng",
+         "Their customer service is excellent."
+        ]
+       ]
+      },
+      {
        "k": "box",
        "tone": "task",
        "t": "PRACTICE 2 — 60 giây ghi chú bằng câu hỏi phụ",
        "lines": [
         "Dùng doanh nghiệp bạn chọn ở homework Buổi 9. Mỗi gợi ý: viết 2 câu hỏi phụ (chỉ từ hỏi) + từ khoá trả lời.",
-        "WHAT — ? ? →",
-        "STORY — ? ? →",
-        "WHY SUCCESSFUL — ? ? →",
-        "ME — ? ? →"
+        "WHAT — … ? … ? →",
+        "STORY — … ? … ? →",
+        "WHY SUCCESSFUL — … ? … ? →",
+        "ME — … ? … ? →"
        ]
       }
      ]
@@ -4501,8 +5003,8 @@
        "lines": [
         "**Ngữ điệu liệt kê ↗ ↗ ↘**",
         "Khi liệt kê lý do hoặc ví dụ, lên giọng ở mỗi mục trừ mục cuối — người nghe biết khi nào danh sách kết thúc.",
-        "The bread is fresh ↗ , the price is reasonable ↗ , and the owners are friendly ↘",
-        "They sell banh mi ↗ , coffee ↗ , and fresh juice ↘",
+        "The bread is fresh ↗, the price is reasonable ↗, and the owners are friendly ↘",
+        "They sell banh mi ↗, coffee ↗, and fresh juice ↘",
         "Nếu mục nào cũng xuống giọng, danh sách nghe như ba câu rời rạc, và giám khảo không biết bạn đã nói xong chưa."
        ]
       }
@@ -4621,7 +5123,7 @@
       "**Cue card: Describe a successful business in your country. — what it is · how it started · why it is successful · and explain whether you would like to work for it.**",
       "**[WHAT]** I’d like to talk about Vinamilk, which is one of the biggest dairy companies in Vietnam. They make fresh milk, yoghurt and other dairy products, and you can find them in almost every shop in the country.",
       "**[STORY]** From what I know, the company was set up in the 1970s, as a state-owned business with just a few factories. Over the years it has expanded enormously — today it has its own dairy farms, and I believe it exports products to quite a lot of countries.",
-      "**[WHY SUCCESSFUL]** I think there are a few reasons for its success. First of all, the products are good quality and the prices are reasonable, so ordinary families can buy them every day. Second, they’ve built a really strong brand — everyone of my age grew up with their adverts and their little yoghurt pots. And they keep up with trends, for example by launching organic milk and plant-based drinks for health- conscious customers.",
+      "**[WHY SUCCESSFUL]** I think there are a few reasons for its success. First of all, the products are good quality and the prices are reasonable, so ordinary families can buy them every day. Second, they’ve built a really strong brand — everyone of my age grew up with their adverts and their little yoghurt pots. And they keep up with trends, for example by launching organic milk and plant-based drinks for health-conscious customers.",
       "**[ME]** Would I like to work there? Actually, yes, I think I would — especially in the marketing department. It must be fascinating to work on a brand that almost everyone in the country recognises. Having said that, big companies can be quite slow and formal, so I might find it a bit frustrating after a while.",
       "**[CONCLUSION]** So overall, it’s a good example of a Vietnamese company that has grown from something small into a household name."
      ]
@@ -4833,7 +5335,7 @@
         [
          "Looking at the stars",
          "Buổi 7 — Travel",
-         "off the beaten track · I’d love to… · a once- in-a-lifetime experience"
+         "off the beaten track · I’d love to… · a once-in-a-lifetime experience"
         ],
         [
          "Parks / picnics",
@@ -4854,6 +5356,82 @@
          "Plants at home",
          "Buổi 9 — Future",
          "I’m thinking of… · I might…"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "Từ vựng Nature & Environment",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**fresh air**",
+         "không khí trong lành",
+         "I go to the park in the morning for some fresh air."
+        ],
+        [
+         "**the scenery**",
+         "phong cảnh",
+         "The scenery in the north is amazing."
+        ],
+        [
+         "**the rainy season**",
+         "mùa mưa",
+         "In the rainy season, it pours every afternoon."
+        ],
+        [
+         "**humid**",
+         "ẩm ướt, oi",
+         "Saigon is hot and humid most of the year."
+        ],
+        [
+         "**single-use plastic**",
+         "nhựa dùng một lần",
+         "I try to avoid single-use plastic bags."
+        ],
+        [
+         "**pouring with rain**",
+         "mưa như trút",
+         "It was pouring with rain all day."
+        ],
+        [
+         "**a heatwave**",
+         "đợt nắng nóng",
+         "During the heatwave, it was 40 degrees."
+        ],
+        [
+         "**wildlife**",
+         "động vật hoang dã",
+         "There isn’t much wildlife in the city."
+        ],
+        [
+         "**the great outdoors**",
+         "thiên nhiên, ngoài trời",
+         "I’m not really a fan of the great outdoors."
+        ],
+        [
+         "**air pollution**",
+         "ô nhiễm không khí",
+         "Air pollution in Hanoi is worse in winter."
+        ],
+        [
+         "**breathtaking**",
+         "đẹp ngoạn mục",
+         "The view from the top was breathtaking."
+        ],
+        [
+         "**a nature lover**",
+         "người yêu thiên nhiên",
+         "My dad is a real nature lover."
         ]
        ]
       }
@@ -5412,23 +5990,83 @@
      "title": "Từ vựng Environment cho Part 3",
      "blocks": [
       {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**climate change**",
+         "biến đổi khí hậu",
+         "Climate change is making summers hotter every year."
+        ],
+        [
+         "**protect the environment**",
+         "bảo vệ môi trường",
+         "Everyone can do something to protect the environment."
+        ],
+        [
+         "**recycle / reuse**",
+         "tái chế / tái sử dụng",
+         "My building has bins to recycle plastic and paper."
+        ],
+        [
+         "**eco-friendly**",
+         "thân thiện với môi trường",
+         "More cafés now use eco-friendly straws."
+        ],
+        [
+         "**renewable energy**",
+         "năng lượng tái tạo",
+         "Vietnam is investing in solar and wind power, which are renewable energy."
+        ],
+        [
+         "**carbon emissions**",
+         "khí thải carbon",
+         "Motorbikes produce a lot of carbon emissions in big cities."
+        ],
+        [
+         "**deforestation**",
+         "nạn phá rừng",
+         "Deforestation makes floods much worse in the central region."
+        ],
+        [
+         "**endangered species**",
+         "loài có nguy cơ tuyệt chủng",
+         "The saola is one of the most endangered species in Vietnam."
+        ],
+        [
+         "**raise awareness (of…)**",
+         "nâng cao nhận thức",
+         "Schools should raise awareness of plastic waste."
+        ],
+        [
+         "**a sustainable lifestyle**",
+         "lối sống bền vững",
+         "A sustainable lifestyle doesn't have to be expensive."
+        ]
+       ]
+      },
+      {
        "k": "box",
        "tone": "task",
        "t": "PRACTICE 3 — Nghe chức năng, chọn khung",
        "lines": [
         "Ghi chức năng (ASSESS · COMPARE · EXPLAIN · PREDICT · SUGGEST · ROLE) và khung bạn sẽ dùng.",
         "1. What will the environment be like in fifty years?",
-        "→ Chức năng: Khung:",
+        "→ Chức năng: … Khung:",
         "2. Why have private businesses not done more to help the environment?",
-        "→ Chức năng: Khung:",
+        "→ Chức năng: … Khung:",
         "3. Is there more environmental damage now than in the past?",
-        "→ Chức năng: Khung:",
+        "→ Chức năng: … Khung:",
         "4. How can we educate children to protect the environment?",
-        "→ Chức năng: Khung:",
+        "→ Chức năng: … Khung:",
         "5. Should the government ban single-use plastic?",
-        "→ Chức năng: Khung:",
+        "→ Chức năng: … Khung:",
         "6. Do you think individuals can really make a difference?",
-        "→ Chức năng: Khung:"
+        "→ Chức năng: … Khung:"
        ]
       },
       {
@@ -5786,8 +6424,7 @@
       {
        "k": "p",
        "lines": [
-        "Từ Quyển 1, bạn đã luôn có lý do. Vấn đề ở Band 5 là lý do quá **chung**: because it’s interesting / because it’s",
-        "good / because I like it. Những lý do này đúng cho mọi câu hỏi, nên chúng không nói được gì. Band 6 dùng **chuỗi nguyên nhân → hệ quả**: lý do cụ thể, rồi nói nó **dẫn đến** điều gì."
+        "Từ Quyển 1, bạn đã luôn có lý do. Vấn đề ở Band 5 là lý do quá **chung**: because it’s interesting / because it’s good / because I like it. Những lý do này đúng cho mọi câu hỏi, nên chúng không nói được gì. Band 6 dùng **chuỗi nguyên nhân → hệ quả**: lý do cụ thể, rồi nói nó **dẫn đến** điều gì."
        ]
       },
       {
@@ -5867,6 +6504,82 @@
         "✔ Thử tự kiểm tra: lý do của bạn có đúng với **mọi** người không? Nếu có → quá chung.",
         "✔ “because it was interesting” → **interesting thế nào?** “because we did experiments with real chemicals, not just theory”.",
         "✔ Tên người, con số, khoảnh khắc cụ thể biến một lý do chung thành lý do Band 6: Mr Tuan · grade 8 · the first experiment that exploded."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "Từ vựng School & Learning",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a strict / supportive teacher**",
+         "giáo viên nghiêm khắc / tận tâm",
+         "My maths teacher was strict but fair."
+        ],
+        [
+         "**a core subject**",
+         "môn chính",
+         "Maths, literature and English are core subjects."
+        ],
+        [
+         "**extra classes**",
+         "học thêm",
+         "I went to extra classes four evenings a week."
+        ],
+        [
+         "**revise for exams**",
+         "ôn thi",
+         "I usually revise for exams in the library."
+        ],
+        [
+         "**learn (something) by heart**",
+         "học thuộc lòng",
+         "We had to learn long poems by heart."
+        ],
+        [
+         "**fall behind**",
+         "bị tụt lại",
+         "I fell behind in physics after I was ill."
+        ],
+        [
+         "**keep up with (the class)**",
+         "theo kịp",
+         "It was hard to keep up with the class."
+        ],
+        [
+         "**cram for an exam**",
+         "học nhồi",
+         "I always crammed for exams the night before."
+        ],
+        [
+         "**hands-on learning**",
+         "học qua thực hành",
+         "I prefer hands-on learning to lectures."
+        ],
+        [
+         "**pressure to get good grades**",
+         "áp lực điểm số",
+         "There’s a lot of pressure to get good grades."
+        ],
+        [
+         "**a turning point**",
+         "bước ngoặt",
+         "Grade 10 was a turning point for me."
+        ],
+        [
+         "**be a quick learner**",
+         "học nhanh",
+         "I’m a quick learner when it comes to languages."
+        ]
        ]
       }
      ]
@@ -6689,6 +7402,82 @@
     },
     {
      "src": "book",
+     "title": "Từ vựng Festivals & Celebrations",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a public holiday**",
+         "ngày nghỉ lễ",
+         "Tet is the longest public holiday of the year."
+        ],
+        [
+         "**get together (with family)**",
+         "quây quần",
+         "Families get together for a big meal on New Year’s Eve."
+        ],
+        [
+         "**lucky money**",
+         "tiền lì xì",
+         "Children receive lucky money in red envelopes."
+        ],
+        [
+         "**exchange gifts**",
+         "tặng quà cho nhau",
+         "We don’t usually exchange gifts at Tet."
+        ],
+        [
+         "**a festive atmosphere**",
+         "không khí lễ hội",
+         "The streets have a really festive atmosphere."
+        ],
+        [
+         "**decorate the house**",
+         "trang trí nhà cửa",
+         "We decorate the house with peach blossoms."
+        ],
+        [
+         "**pay a visit to (relatives)**",
+         "đi thăm (họ hàng)",
+         "On the second day, we pay a visit to my grandparents."
+        ],
+        [
+         "**a family reunion**",
+         "đoàn tụ gia đình",
+         "For most people, Tet is all about a family reunion."
+        ],
+        [
+         "**fireworks display**",
+         "màn bắn pháo hoa",
+         "There’s a fireworks display at midnight."
+        ],
+        [
+         "**lose its meaning**",
+         "mất đi ý nghĩa",
+         "Some people think Valentine’s Day has lost its meaning."
+        ],
+        [
+         "**deeply rooted in tradition**",
+         "ăn sâu vào truyền thống",
+         "Tet is deeply rooted in tradition."
+        ],
+        [
+         "**commercialised**",
+         "bị thương mại hoá",
+         "Christmas has become very commercialised."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
      "title": "LANGUAGE — 6 kỹ thuật nâng band Part 1 của Quyển 2",
      "blocks": [
       {
@@ -6768,8 +7557,8 @@
         "6. Would you like to celebrate a festival in another country?",
         "7. Do you give gifts on birthdays?",
         "8. Do you think young people still care about traditional festivals?",
-        "Người hỏi ghi: kỹ thuật dùng ở mỗi câu: 1 · 2 · 3 · 4 · 5 · 6 ·",
-        "7 · 8"
+        "Người hỏi ghi: kỹ thuật dùng ở mỗi câu: 1 … · 2 … · 3 … · 4 … · 5 … · 6 … ·",
+        "7 … · 8"
        ]
       }
      ]
@@ -6785,7 +7574,7 @@
        "lines": [
         "Mỗi lượt **4–5 phút** + 2 phút chấm. Đổi vai 3 lần. Giám khảo **không** cho thí sinh xem câu hỏi trước. Thí sinh ghi âm bằng điện thoại.",
         "**Kịch bản giám khảo**",
-        "“Good afternoon. My name is . Can you tell me your full name, please?” · “And where are you from?”",
+        "“Good afternoon. My name is …. Can you tell me your full name, please?” · “And where are you from?”",
         "“Now, in this first part, I’d like to ask you some questions about yourself.”",
         "**Topic 1 (chọn 1):** Work/Study · Hometown · Accommodation — hỏi 3–4 câu (Buổi 1, 9)",
         "**Topic 2 (chọn 1):** Free time & Sport · News & Media · Travel — hỏi 3–4 câu (Buổi 3, 5, 7)",
@@ -7215,21 +8004,21 @@
        "lines": [
         "Giáo viên đọc từng đề. Bạn có 10 giây để viết **nhóm** và **khung**.",
         "1. Describe a piece of advice you received that helped you.",
-        "→ Nhóm đề: Khung:",
+        "→ Nhóm đề: … Khung:",
         "2. Describe a website or app you use a lot.",
-        "→ Nhóm đề: Khung:",
+        "→ Nhóm đề: … Khung:",
         "3. Describe a time when you helped someone.",
-        "→ Nhóm đề: Khung:",
+        "→ Nhóm đề: … Khung:",
         "4. Describe a skill you would like to learn in the future.",
-        "→ Nhóm đề: Khung:",
+        "→ Nhóm đề: … Khung:",
         "5. Describe a sports club or team in your area.",
-        "→ Nhóm đề: Khung:",
+        "→ Nhóm đề: … Khung:",
         "6. Describe a quiet place where you like to spend time.",
-        "→ Nhóm đề: Khung:",
+        "→ Nhóm đề: … Khung:",
         "7. Describe a law in your country that you think is useful.",
-        "→ Nhóm đề: Khung:",
+        "→ Nhóm đề: … Khung:",
         "8. Describe a festival or public holiday in your country.",
-        "→ Nhóm đề: Khung:"
+        "→ Nhóm đề: … Khung:"
        ]
       }
      ]
@@ -7365,21 +8154,21 @@
        "lines": [
         "Viết dạng câu hỏi và từ khoá cho bước quan trọng nhất của khung.",
         "1. Why do people celebrate traditional festivals?",
-        "→ Dạng: Từ khoá:",
+        "→ Dạng: … Từ khoá:",
         "2. Do you think festivals have become too commercialised?",
-        "→ Dạng: Từ khoá:",
+        "→ Dạng: … Từ khoá:",
         "3. How have celebrations changed compared with your grandparents’ time?",
-        "→ Dạng: Từ khoá:",
+        "→ Dạng: … Từ khoá:",
         "4. What problems do big festivals cause, and how can they be solved?",
-        "→ Dạng: Từ khoá:",
+        "→ Dạng: … Từ khoá:",
         "5. What are the advantages and disadvantages of having many public holidays?",
-        "→ Dạng: Từ khoá:",
+        "→ Dạng: … Từ khoá:",
         "6. Should the government spend money on preserving traditional festivals?",
-        "→ Dạng: Từ khoá:",
+        "→ Dạng: … Từ khoá:",
         "7. How are festivals in Vietnam different from festivals in Western countries?",
-        "→ Dạng: Từ khoá:",
+        "→ Dạng: … Từ khoá:",
         "8. Will traditional festivals disappear in the future?",
-        "→ Dạng: Từ khoá:"
+        "→ Dạng: … Từ khoá:"
        ]
       },
       {
@@ -7547,7 +8336,7 @@
        "lines": [
         "**Tổng hợp: 6 điểm phát âm của Quyển 2**",
         "Trước mock test, đọc to đoạn sau, áp dụng cả 6 điểm:",
-        "“It **used** to last for weeks ↗ , but **now** it’s just a few days ↘ . When I was a kid, | we’d_always_eat at my grandparents’ house, | and_it was ab-so-LUTE-ly a-MAZ-ing.”",
+        "“It **used** to last for weeks ↗, but **now** it’s just a few days ↘. When I was a kid, | we’d_always_eat at my grandparents’ house, | and_it was ab-so-LUTE-ly a-MAZ-ing.”",
         "① trọng âm từ (Buổi 1) · ② nối âm (Buổi 2) · ③ ngữ điệu ↗ ↘ (Buổi 3) · ④ dạng yếu & rút gọn (Buổi 5, 7) · ⑤ nhấn cao trào (Buổi 4) · ⑥ nhấn đối lập (Buổi 15)"
        ]
       }
@@ -7609,7 +8398,7 @@
        "lines": [
         "Nghe lại ghi âm mock test. So sánh với bài ghi âm đầu tiên của Quyển 2 (homework Buổi 1). Trả lời trung thực.",
         "Band ước tính của tôi hôm nay: _ Đầu Quyển 2:",
-        "Part 2 của tôi bây giờ dài bao nhiêu? Ở Buổi 2:",
+        "Part 2 của tôi bây giờ dài bao nhiêu? … Ở Buổi 2:",
         "Phần tôi tiến bộ nhiều nhất + bằng chứng:",
         "Phần tôi còn yếu nhất + vì sao:",
         "3 lỗi tôi vẫn còn mắc:",

@@ -115,7 +115,7 @@ module.exports = {
       ['patient', 'PAtient', ['paTIENT'], 'Nhấn âm 1: /ˈpeɪʃnt/.'],
       ['generous', 'GEnerous', ['geNErous', 'geneROUS'], 'Nhấn âm 1: /ˈdʒenərəs/.'],
       ['reliable', 'reLIable', ['REliable', 'reliABLE'], 'Nhấn âm 2: /rɪˈlaɪəbl/.'],
-      ['easy-going', 'EAsy-going', ['easy-GOing'], 'Theo sách: nhấn vào EAsy.'],
+      ['talkative', 'TALKative', ['talkaTIVE', 'talKAtive'], 'Nhấn âm 1: /ˈtɔːkətɪv/.'],
       ['helpful', 'HELPful', ['helpFUL'], 'Nhấn âm 1: /ˈhelpfl/.'],
     ]),
     M('p3', 'Say your opinion in the first sentence', 'Choose the best FIRST sentence for each Part 3 question.', [
@@ -369,7 +369,7 @@ module.exports = {
     ]),
     C('pron', '/θ/ or /ð/?', 'Sort the words by the “th” sound.', { th: '/θ/ as in think', dh: '/ð/ as in this' }, [
       ['think', 'th', 'Vô thanh /θ/.'], ['three', 'th', '/θriː/, khác tree.'], ['bathroom', 'th', '/ˈbɑːθruːm/.'], ['earth', 'th', '/ɜːθ/.'],
-      ['the', 'dh', 'Hữu thanh /ðə/.'], ['that', 'dh', '/ðæt/.'], ['with', 'dh', '/wɪð/.'], ['brother', 'dh', '/ˈbrʌðə/.'],
+      ['the', 'dh', 'Hữu thanh /ðə/.'], ['that', 'dh', '/ðæt/.'], ['they', 'dh', '/ðeɪ/.'], ['brother', 'dh', '/ˈbrʌðə/.'],
     ]),
   ],
   14: [
@@ -414,7 +414,7 @@ module.exports = {
     ]),
     E('gram', 'First conditional', 'Each sentence has ONE mistake. Rewrite the whole sentence correctly.', [
       ['If it will rain, I will stay at home.', "If it rains, I'll stay at home.", 'Sau if dùng hiện tại đơn.', ['If it rains, I will stay at home.']],
-      ["If the weather is nice, I going to the beach.", "If the weather is nice, I'll go to the beach.", 'Mệnh đề chính: will + V (hoặc hiện tại đơn cho thói quen).', ['If the weather is nice, I will go to the beach.', 'If the weather is nice, I go to the beach.']],
+      ["If the weather is nice, I going to the beach.", "If the weather is nice, I'll go to the beach.", 'Mệnh đề chính: will + V (hoặc hiện tại đơn cho thói quen).', ['If the weather is nice, I will go to the beach.', 'If the weather is nice, I go to the beach.', "If the weather is nice, I'm going to the beach.", "If the weather is nice, I'm going to go to the beach."]],
       ['When it too hot, I go to a café.', "When it's too hot, I go to a café.", 'Thiếu động từ be: it is too hot.', ['When it is too hot, I go to a café.']],
       ['If I have a day off, I usually to go hiking.', 'If I have a day off, I usually go hiking.', 'usually + V, không “to”.'],
     ]),

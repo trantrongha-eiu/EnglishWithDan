@@ -938,9 +938,9 @@
      "id": "o1",
      "prompt": "Why do people like learning new skills?",
      "tokens": [
-      "I think people learn new skills mainly to feel more confident.",
+      "For example, my aunt learnt to bake last year and now she makes all our birthday cakes.",
       "This is because they can do something they could not do before.",
-      "For example, my aunt learnt to bake last year and now she makes all our birthday cakes."
+      "I think people learn new skills mainly to feel more confident."
      ],
      "answer": [
       "I think people learn new skills mainly to feel more confident.",
@@ -1995,19 +1995,23 @@
     },
     {
      "id": "q4",
-     "prompt": "easy-going",
+     "prompt": "talkative",
      "options": [
       {
        "id": "A",
-       "text": "easy-GOing"
+       "text": "TALKative"
       },
       {
        "id": "B",
-       "text": "EAsy-going"
+       "text": "talKAtive"
+      },
+      {
+       "id": "C",
+       "text": "talkaTIVE"
       }
      ],
-     "answer": "B",
-     "explanation": "Theo sách: nhấn vào EAsy."
+     "answer": "A",
+     "explanation": "Nhấn âm 1: /ˈtɔːkətɪv/."
     },
     {
      "id": "q5",
@@ -2087,18 +2091,18 @@
      "options": [
       {
        "id": "A",
-       "text": "Friends and family are in our life."
+       "text": "Personally, I don't think so. For most people, family comes first."
       },
       {
        "id": "B",
-       "text": "I have many friends and a big family."
+       "text": "Friends and family are in our life."
       },
       {
        "id": "C",
-       "text": "Personally, I don't think so. For most people, family comes first."
+       "text": "I have many friends and a big family."
       }
      ],
-     "answer": "C",
+     "answer": "A",
      "explanation": "Dạng OPINION: ý kiến phải rõ ngay ở câu đầu và nói về “most people”."
     },
     {
@@ -2107,11 +2111,11 @@
      "options": [
       {
        "id": "A",
-       "text": "I use Facebook every day."
+       "text": "The internet is very popular now."
       },
       {
        "id": "B",
-       "text": "The internet is very popular now."
+       "text": "I use Facebook every day."
       },
       {
        "id": "C",
@@ -2127,18 +2131,18 @@
      "options": [
       {
        "id": "A",
-       "text": "Young people are students or workers."
-      },
-      {
-       "id": "B",
        "text": "My family has four people."
       },
       {
-       "id": "C",
+       "id": "B",
        "text": "I'd say they don't spend enough time, especially in big cities."
+      },
+      {
+       "id": "C",
+       "text": "Young people are students or workers."
       }
      ],
-     "answer": "C",
+     "answer": "B",
      "explanation": "I'd say + ý kiến rõ ràng."
     }
    ],
@@ -6731,9 +6735,9 @@
     },
     {
      "id": "c4",
-     "text": "with",
+     "text": "they",
      "category": "dh",
-     "explanation": "/wɪð/."
+     "explanation": "/ðeɪ/."
     },
     {
      "id": "c5",
@@ -7481,18 +7485,18 @@
      "options": [
       {
        "id": "A",
-       "text": "Band 6"
-      },
-      {
-       "id": "B",
        "text": "Band 4"
       },
       {
-       "id": "C",
+       "id": "B",
        "text": "Band 5"
+      },
+      {
+       "id": "C",
+       "text": "Band 6"
       }
      ],
-     "answer": "B",
+     "answer": "A",
      "explanation": "Ngắn, lý do chung chung (cute), lặp like, không có ví dụ."
     },
     {
@@ -7525,14 +7529,14 @@
       },
       {
        "id": "B",
-       "text": "Band 6"
+       "text": "Band 5"
       },
       {
        "id": "C",
-       "text": "Band 5"
+       "text": "Band 6"
       }
      ],
-     "answer": "B",
+     "answer": "C",
      "explanation": "Có chi tiết cá nhân + ý đối lập (That said…) + present perfect đúng."
     }
    ],
@@ -7566,9 +7570,9 @@
      "id": "o2",
      "prompt": "Do you like going to the park?",
      "tokens": [
-      "I like going to the park. It is nice.",
       "Yes, I do, because I can get some fresh air. For example, I walk there every Sunday.",
-      "Yes, I go most Sundays with my dog, because it's the only green place near my house, although it gets crowded after 5 p.m."
+      "Yes, I go most Sundays with my dog, because it's the only green place near my house, although it gets crowded after 5 p.m.",
+      "I like going to the park. It is nice."
      ],
      "answer": [
       "I like going to the park. It is nice.",
@@ -7604,7 +7608,9 @@
      "answer": "If the weather is nice, I'll go to the beach.",
      "accept": [
       "If the weather is nice, I will go to the beach.",
-      "If the weather is nice, I go to the beach."
+      "If the weather is nice, I go to the beach.",
+      "If the weather is nice, I'm going to the beach.",
+      "If the weather is nice, I'm going to go to the beach."
      ],
      "explanation": "Mệnh đề chính: will + V (hoặc hiện tại đơn cho thói quen)."
     },
@@ -8359,12 +8365,18 @@
      "id": "q4",
      "prompt": "My hometown change a lot.",
      "answer": "My hometown has changed a lot.",
+     "accept": [
+      "My hometown changed a lot."
+     ],
      "explanation": "Câu đúng: My hometown has changed a lot. Xem lại phần Grammar focus của Buổi 5."
     },
     {
      "id": "q5",
      "prompt": "I drink many coffee.",
      "answer": "I drink a lot of coffee.",
+     "accept": [
+      "I drink lots of coffee."
+     ],
      "explanation": "Câu đúng: I drink a lot of coffee. Xem lại phần Grammar focus của Buổi 7."
     },
     {
@@ -8377,12 +8389,20 @@
      "id": "q7",
      "prompt": "I am boring at the mall.",
      "answer": "I am bored at the mall.",
+     "accept": [
+      "I get bored at the mall."
+     ],
      "explanation": "Câu đúng: I am bored at the mall. Xem lại phần Grammar focus của Buổi 10."
     },
     {
      "id": "q8",
      "prompt": "I would like learning guitar.",
      "answer": "I would like to learn the guitar.",
+     "accept": [
+      "I would like to learn guitar.",
+      "I'd like to learn guitar.",
+      "I'd like to learn the guitar."
+     ],
      "explanation": "Câu đúng: I would like to learn the guitar. Xem lại phần Grammar focus của Buổi 12."
     },
     {
@@ -8395,6 +8415,9 @@
      "id": "q10",
      "prompt": "Although he is rich, but he is kind.",
      "answer": "Although he is rich, he is kind.",
+     "accept": [
+      "He is rich, but he is kind."
+     ],
      "explanation": "Câu đúng: Although he is rich, he is kind. Xem lại phần Grammar focus của Buổi 14."
     }
    ],

@@ -4995,7 +4995,7 @@
     {
      "id": "s1",
      "prompt": "Describe a successful business in your country.\nYou should say:\n• what the business is\n• how it started\n• why it is successful\nand explain whether you would like to work for it.",
-     "sampleAnswer": "**[WHAT]** I’d like to talk about Vinamilk, which is one of the biggest dairy companies in Vietnam. They make fresh milk, yoghurt and other dairy products, and you can find them in almost every shop in the country.\n\n**[STORY]** From what I know, the company was set up in the 1970s, as a state-owned business with just a few factories. Over the years it has expanded enormously — today it has its own dairy farms, and I believe it exports products to quite a lot of countries.\n\n**[WHY SUCCESSFUL]** I think there are a few reasons for its success. First of all, the products are good quality and the prices are reasonable, so ordinary families can buy them every day. Second, they’ve built a really strong brand — everyone of my age grew up with their adverts and their little yoghurt pots. And they keep up with trends, for example by launching organic milk and plant-based drinks for health- conscious customers.\n\n**[ME]** Would I like to work there? Actually, yes, I think I would — especially in the marketing department. It must be fascinating to work on a brand that almost everyone in the country recognises. Having said that, big companies can be quite slow and formal, so I might find it a bit frustrating after a while.\n\n**[CONCLUSION]** So overall, it’s a good example of a Vietnamese company that has grown from something small into a household name.",
+     "sampleAnswer": "**[WHAT]** I’d like to talk about Vinamilk, which is one of the biggest dairy companies in Vietnam. They make fresh milk, yoghurt and other dairy products, and you can find them in almost every shop in the country.\n\n**[STORY]** From what I know, the company was set up in the 1970s, as a state-owned business with just a few factories. Over the years it has expanded enormously — today it has its own dairy farms, and I believe it exports products to quite a lot of countries.\n\n**[WHY SUCCESSFUL]** I think there are a few reasons for its success. First of all, the products are good quality and the prices are reasonable, so ordinary families can buy them every day. Second, they’ve built a really strong brand — everyone of my age grew up with their adverts and their little yoghurt pots. And they keep up with trends, for example by launching organic milk and plant-based drinks for health-conscious customers.\n\n**[ME]** Would I like to work there? Actually, yes, I think I would — especially in the marketing department. It must be fascinating to work on a brand that almost everyone in the country recognises. Having said that, big companies can be quite slow and formal, so I might find it a bit frustrating after a while.\n\n**[CONCLUSION]** So overall, it’s a good example of a Vietnamese company that has grown from something small into a household name.",
      "sampleSource": "book"
     }
    ],
@@ -8272,12 +8272,20 @@
      "id": "q2",
      "prompt": "In the past, there is many trees.",
      "answer": "In the past, there were a lot of trees.",
+     "accept": [
+      "In the past, there were many trees.",
+      "In the past, there used to be many trees.",
+      "In the past, there used to be a lot of trees."
+     ],
      "explanation": "Câu đúng: In the past, there were a lot of trees. Xem lại phần Grammar focus của Buổi 1."
     },
     {
      "id": "q3",
      "prompt": "Although it is tiring, but I like it.",
      "answer": "Although it is tiring, I like it.",
+     "accept": [
+      "It is tiring, but I like it."
+     ],
      "explanation": "Câu đúng: Although it is tiring, I like it. Xem lại phần Grammar focus của Buổi 3."
     },
     {
@@ -8308,6 +8316,9 @@
      "id": "q8",
      "prompt": "If I can go anywhere, I will go to Japan.",
      "answer": "If I could go anywhere, I’d go to Japan.",
+     "accept": [
+      "If I could go anywhere, I would go to Japan."
+     ],
      "explanation": "Câu đúng: If I could go anywhere, I’d go to Japan. Xem lại phần Grammar focus của Buổi 7."
     },
     {
@@ -8318,9 +8329,12 @@
     },
     {
      "id": "q10",
-     "prompt": "as long as it will be cheap",
-     "answer": "as long as it is cheap",
-     "explanation": "Câu đúng: as long as it is cheap Xem lại phần Grammar focus của Buổi 10."
+     "prompt": "It is a good idea as long as it will be cheap.",
+     "answer": "It is a good idea as long as it is cheap.",
+     "accept": [
+      "It's a good idea as long as it's cheap."
+     ],
+     "explanation": "Câu đúng: It is a good idea as long as it is cheap. Xem lại phần Grammar focus của Buổi 10."
     }
    ],
    "points": 10
@@ -8338,6 +8352,9 @@
      "id": "q1",
      "prompt": "I would be very shy at school.",
      "answer": "I used to be very shy at school.",
+     "accept": [
+      "I was very shy at school."
+     ],
      "explanation": "Câu đúng: I used to be very shy at school. Xem lại phần Grammar focus của Buổi 13."
     },
     {

@@ -29,9 +29,40 @@ const pad = (n) => String(n).padStart(2, '0');
 
 // ── text ─────────────────────────────────────────────────────────────
 const plain = (s) => String(s || '').replace(/\*\*/g, '').trim();
-// drop the printed write-here lines
-const clean = (s) => String(s || '').replace(/[_…]{3,}|\.{5,}/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\*\*\s*\*\*/g, '').trim();
-const empty = (s) => !plain(s) || /^[→▸•✔✘☐\d.\s:]*$/.test(plain(s));
+// Printed write-here lines: dropped at the end of a line, "…" inside a
+// sentence ("My name is ___."). Also joins words the PDF broke at a hyphen
+// ("entry- level"), and closes the gap between ↗ ↘ and a comma.
+const clean = (s) => String(s || '')
+  .replace(/_{3,}(?=[ \t]*[.,)?!]|[ \t]*[^\s_])/g, '…').replace(/[_…]{3,}|\.{5,}/g, '')
+  .replace(/(?<![Ww]h)(?<=\p{L})- (?=(?!and |or )[a-z])/gu, '-').replace(/(?<=^|[\s/(*“])- (?=(?:s|es|ed|ing|ly|tion)(?![\w]))/g, '-').replace(/([↗↘]) (?=[,;.])/g, '$1').replace(/ (?=‿)/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\*\*\s*\*\*/g, '').trim();
+// Final grammar check: other correct ways to fix the sentence
+const FINAL_ACCEPT = {
+  'My hometown change a lot.': ['My hometown changed a lot.'],
+  'I would like learning guitar.': ['I would like to learn guitar.', "I'd like to learn guitar.", "I'd like to learn the guitar."],
+  'I drink many coffee.': ['I drink lots of coffee.'],
+  'I am boring at the mall.': ['I get bored at the mall.'],
+  'Although he is rich, but he is kind.': ['He is rich, but he is kind.'],
+  'In the past, there is many trees.': ['In the past, there were many trees.', 'In the past, there used to be many trees.', 'In the past, there used to be a lot of trees.'],
+  'Although it is tiring, but I like it.': ['It is tiring, but I like it.'],
+  'If I can go anywhere, I will go to Japan.': ['If I could go anywhere, I would go to Japan.'],
+  'I would be very shy at school.': ['I was very shy at school.'],
+  'I am working here since 2022.': ["I've worked here since 2022.", 'I have worked here since 2022.', 'I have been working here since 2022.'],
+  'It is a good idea as long as it will be cheap.': ["It's a good idea as long as it's cheap."],
+};
+const empty = (s) => !plain(s) || /^[→▸•✔✘☐…\d.\s:]*$/.test(plain(s));
+// a paragraph cut by a page break: "… quay lại ý" + "chính. Đổi vai."
+function joinCut(blocks) {
+  const out = [];
+  for (const b of blocks) {
+    const last = out[out.length - 1];
+    if (b.k === 'p' && last && last.k === 'p' && /^\p{Ll}/u.test(b.t) && !/^(and explain|[a-z]\.)/.test(b.t)
+      && /[\p{L}_]$/u.test(last.t.trim()) && !/^•/.test(last.t) && !/→| · .* · /.test(last.t)) last.t = `${last.t.trim()}${/_$/.test(last.t.trim()) ? '' : ' '}${b.t}`;
+    else out.push(b.blocks ? { ...b, blocks: joinCut(b.blocks) } : { ...b });
+  }
+  return out;
+}
+// rows the student was meant to fill in by hand on paper
+const filled = (rows) => rows.filter((r, i) => !i || r.some((c) => clean(c)));
 const uniq = (a) => [...new Set(a)];
 
 // "**BAND 6:** text" → heading line + text, the format the page groups by
@@ -50,6 +81,8 @@ const flat = (blocks) => blocks.flatMap((b) => (b.k === 'table'
 
 const TONE = { gold: 'tip', green: 'task', blue: 'task', navy: 'note', red: 'warn', purple: 'note' };
 
+const vocabTable = (words) => ({ k: 'table', rows: [['Cụm từ', 'Nghĩa', 'Ví dụ'], ...words.map(([w, m, ex]) => [`**${w}**`, m, ex || ''])] });
+
 // ── book → theory blocks ─────────────────────────────────────────────
 function toBlocks(items) {
   const out = [];
@@ -60,7 +93,8 @@ function toBlocks(items) {
   for (const b of items) {
     if (/^h/.test(b.k)) out.push({ k: 'h', t: plain(b.t) });
     else if (b.k === 'p') { const t = clean(b.t); if (!empty(t)) pushP(t); }
-    else if (b.k === 'table') out.push({ k: 'table', rows: b.rows.map((r) => r.map((c) => clean(c))) });
+    else if (b.k === 'table') { const rows = filled(b.rows); if (rows.length > 1 || b.rows.length < 2) out.push({ k: 'table', rows: rows.map((r) => r.map((c) => clean(c))) }); }
+    else if (b.k === 'vocab') { if (b.words.length) out.push(vocabTable(b.words)); }
     else if (b.k === 'box') out.push(...boxBlocks(b, plain(b.title), TONE[b.tone] || 'note'));
   }
   // a sub-heading left with nothing under it
@@ -75,7 +109,12 @@ function boxBlocks(box, title, tone) {
     lines = [];
   };
   for (const b of box.blocks) {
-    if (b.k === 'table') { flush(); out.push({ k: 'table', rows: b.rows.map((r) => r.map((c) => clean(c))) }); } else {
+    if (b.k === 'table') {
+      const rows = filled(b.rows);
+      if (rows.length < 2 && b.rows.length > 1) continue;
+      flush();
+      out.push({ k: 'table', rows: rows.map((r) => r.map((c) => clean(c))) });
+    } else {
       const t = clean(b.t);
       if (!empty(t)) lines.push(t);
     }
@@ -185,7 +224,7 @@ function teacherAnswers(n) {
 // ── one book ─────────────────────────────────────────────────────────
 function build(n) {
   const B = BOOKS[n];
-  const src = JSON.parse(fs.readFileSync(path.join(EXTRACT, `book${n}.json`), 'utf8'));
+  const src = joinCut(JSON.parse(fs.readFileSync(path.join(EXTRACT, `book${n}.json`), 'utf8')));
   const practice = require(`./practice${n}`);
   const extraVocab = n === 3 ? require('./vocab3') : {};
   const teacher = teacherAnswers(n);
@@ -256,7 +295,7 @@ function build(n) {
     let card = null;
     let skipBroken = false;
     let inSamples = false;
-    for (const b of blocks) {
+    for (let b of blocks) {
       if (b.k === 'h1' || b === goal) continue;
       if (b.k === 'p' && !card && /^(PART|Part|FULL TEST)\b/.test(plain(b.t))) continue;
       if (b.k === 'h2') {
@@ -266,7 +305,7 @@ function build(n) {
         card = { title: plain(b.t).replace(/^[A-Z]\d?\.\s*/, '').replace(/\s*—\s*\d+ items.*$/, ''), items: [] };
         theory.push(card);
         // 2.12: the environment table came out as loose text
-        if (n === 2 && no === 12 && /10 items/.test(b.t)) skipBroken = true;
+        if (n === 2 && no === 12 && /10 items/.test(b.t)) { skipBroken = true; card.items.push({ k: 'vocab', words: [] }); }
         continue;
       }
       if (b.k === 'box') {
@@ -303,14 +342,19 @@ function build(n) {
       }
       if (skipBroken) continue;
       const v = vocabOf(b);
-      if (v) { words.push(...v); if (card && card.items.length && /^h/.test(card.items[card.items.length - 1].k)) card.items.pop(); continue; }
+      if (v) { words.push(...v); b = { k: 'vocab', words: v }; }
       if (!card) { if (inSamples || samples.length) continue; card = { title: 'Bắt đầu buổi học', items: [] }; theory.push(card); }
       card.items.push(b);
     }
     const fix = (VOCAB_FIX[n] || {})[no];
-    if (fix) words = fix;
+    const lists = theory.flatMap((c) => c.items).filter((b) => b.k === 'vocab');
+    if (fix) { words = fix; lists.forEach((b, i) => { b.words = i ? [] : fix; }); }
+    const inBook = words.length;
     if (extraVocab[no]) words = [...words, ...extraVocab[no].filter(([w]) => !words.some((x) => { const k = (y) => y.toLowerCase().replace(/\([^)]*\)|\b(a|an|the|sb|somebody|someone)\b|…|\.\.\./g, ' ').replace(/\s+/g, ' ').trim(); return k(x[0]).includes(k(w)) || k(w).includes(k(x[0])); }))];
     words = words.filter((w) => w[0] && w[1]);
+    // words picked from the lesson's texts (Quyển 3): their own card
+    const extra = lists.some((b) => b.words.length) ? words.slice(inBook) : words;
+    if (extra.length) theory.push({ title: 'Từ vựng cần nhớ của buổi', items: [{ k: 'vocab', words: extra }] });
     report.vocab.push(`${pad(no)}:${words.length}`);
 
     const theoryCards = theory.map((c) => ({ src: 'book', title: c.title, ...(c.sub ? { titleEn: c.sub } : {}), blocks: toBlocks(c.items) })).filter((c) => c.blocks.length);
@@ -402,7 +446,9 @@ function build(n) {
     for (const row of b.rows.slice(1)) {
       const [wrong, right, les] = [row[w], row[r], row[l]].map((c) => plain(c));
       if (/[·/(…]/.test(wrong) || /[·/(…]/.test(right) || right.split(' ').length < 4) continue;
-      fixes.push([wrong, right, `Câu đúng: ${right} Xem lại phần Grammar focus của Buổi ${les}.`]);
+      const fragment = /^\p{Ll}/u.test(right); // "as long as it is cheap" → a full sentence
+      const [w2, r2] = fragment ? [wrong, right].map((x) => `It is a good idea ${x}.`) : [wrong, right];
+      fixes.push([w2, r2, `Câu đúng: ${r2} Xem lại phần Grammar focus của Buổi ${les}.`, FINAL_ACCEPT[w2]]);
     }
   }
   const apEx = [];

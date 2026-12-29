@@ -178,7 +178,7 @@ module.exports = {
       ['I ____ (study) for my final exams when my father ____ (call) with the news.', ['was studying', 'called'], 'Bối cảnh → was studying; biến cố → called.'],
       ['By the time I ____ (make) up my mind, the deadline ____ (already / pass).', ['made', 'had already passed'], 'By the time + past simple, had + V3.'],
       ["When I was a kid, I ____ (spend) every summer at my grandparents' house.", ['would spend|used to spend|spent'], 'Thói quen cũ → would / used to.'],
-      ['I ____ (never / live) alone before, so the first month ____ (be) really hard.', ['had never lived', 'was'], 'Trước thời điểm đó → had never lived.'],
+      ['I ____ (never / live) alone before, so the first month ____ (be) really hard.', ["had never lived|'d never lived", 'was'], 'Trước thời điểm đó → had never lived.'],
       ['While we ____ (wait) for the results, nobody ____ (say) a word.', ['were waiting', 'said'], 'While + past continuous.'],
     ]),
     X('gram', 'Conditionals for reflection', 'Match the two halves.', [

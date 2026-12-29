@@ -223,6 +223,80 @@
        ]
       },
       {
+       "k": "h",
+       "t": "B2. Từ vựng 4 chủ đề cố định — 12 items (không hơn)"
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a first-year / second-year student**",
+         "sinh viên năm nhất / năm hai",
+         "I’m a second-year student at Van Lang University."
+        ],
+        [
+         "**major in [subject]**",
+         "chuyên ngành",
+         "I’m majoring in English."
+        ],
+        [
+         "**a part-time job**",
+         "việc làm thêm",
+         "I have a part-time job at a coffee shop."
+        ],
+        [
+         "**be born and raised in…**",
+         "sinh ra và lớn lên ở…",
+         "I was born and raised in Can Tho."
+        ],
+        [
+         "**quiet and peaceful**",
+         "yên tĩnh, thanh bình",
+         "My hometown is quiet and peaceful."
+        ],
+        [
+         "**busy and crowded**",
+         "đông đúc, nhộn nhịp",
+         "Saigon is busy and crowded all day."
+        ],
+        [
+         "**live in an apartment / a house**",
+         "sống trong căn hộ / nhà",
+         "I live in an apartment on the 12th floor."
+        ],
+        [
+         "**share a room with…**",
+         "ở chung phòng với…",
+         "I share a room with my sister."
+        ],
+        [
+         "**neighbourhood**",
+         "khu phố",
+         "My neighbourhood is very friendly."
+        ],
+        [
+         "**within walking distance**",
+         "đi bộ tới được",
+         "The market is within walking distance."
+        ],
+        [
+         "**convenient**",
+         "tiện lợi",
+         "It’s convenient because there are many shops."
+        ],
+        [
+         "**has changed a lot**",
+         "đã thay đổi nhiều",
+         "My hometown has changed a lot in recent years."
+        ]
+       ]
+      },
+      {
        "k": "box",
        "tone": "tip",
        "t": "TIPS — Dùng cặp tính từ cùng nghĩa",
@@ -320,9 +394,9 @@
        "lines": [
         "Một bạn làm **giám khảo** (đọc kịch bản), một bạn **thí sinh**, một bạn **bấm giờ**. Mỗi lượt 3 phút, đổi vai 3 lần.",
         "**Kịch bản giám khảo**",
-        "“Good morning. My name is . Can you tell me your full name, please?”",
+        "“Good morning. My name is …. Can you tell me your full name, please?”",
         "“Thank you. Now, in this first part, I’d like to ask you some questions about yourself.”",
-        "“Let’s talk about where you live. ” (chọn 3 câu bất kỳ trong Task 1, hỏi không theo thứ tự)",
+        "“Let’s talk about where you live. …” (chọn 3 câu bất kỳ trong Task 1, hỏi không theo thứ tự)",
         "**Luật:** thí sinh không được nhìn sách. Người bấm giờ ghi lại câu nào **dưới 10 giây**:"
        ]
       },
@@ -465,7 +539,7 @@
        "t": "PRACTICE 2 — Điền khung cho chính bạn",
        "lines": [
         "Gợi ý một bài đạt yêu cầu (mỗi dòng ≤ 6 từ):",
-        "Work/Study — WHERE: English · Van Lang Uni · HOW LONG: 2nd year · WHAT: morning classes · café part- time",
+        "Work/Study — WHERE: English · Van Lang Uni · HOW LONG: 2nd year · WHAT: morning classes · café part-time",
         "Hometown — Ben Tre · Mekong Delta · quiet and peaceful · love it: coconut trees, fresh air",
         "Home — apartment 9th floor · parents + sister · balcony: plants, read",
         "Area — convenient, market within walking distance · noisy, karaoke · woke up 6 a.m."
@@ -1225,6 +1299,76 @@
        ]
       },
       {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a small / big family**",
+         "gia đình nhỏ / đông người",
+         "I come from a fairly small family."
+        ],
+        [
+         "**a close family**",
+         "gia đình gắn bó",
+         "We’re a close family — we eat dinner together every night."
+        ],
+        [
+         "**the youngest / oldest child**",
+         "con út / con cả",
+         "I’m the youngest child, so everyone takes care of me."
+        ],
+        [
+         "**spend time with**",
+         "dành thời gian với",
+         "I spend a lot of time with my cousins at weekends."
+        ],
+        [
+         "**get on well with**",
+         "hợp, thân với",
+         "I get on well with my sister."
+        ],
+        [
+         "**look like**",
+         "trông giống (ngoại hình)",
+         "People say I look like my father."
+        ],
+        [
+         "**take after**",
+         "giống (tính cách)",
+         "I take after my mother — we’re both very patient."
+        ],
+        [
+         "**have a lot in common**",
+         "có nhiều điểm chung",
+         "My best friend and I have a lot in common."
+        ],
+        [
+         "**hang out with**",
+         "đi chơi với",
+         "I usually hang out with my friends on Saturday night."
+        ],
+        [
+         "**keep in touch**",
+         "giữ liên lạc",
+         "We keep in touch on Zalo."
+        ],
+        [
+         "**rely on**",
+         "tin cậy, dựa vào",
+         "I can always rely on my older brother."
+        ],
+        [
+         "**a family gathering**",
+         "buổi họp mặt gia đình",
+         "We have a big family gathering every Tet."
+        ]
+       ]
+      },
+      {
        "k": "h",
        "t": "B2. Bốn loại câu hỏi Part 1 — mở đầu thế nào?"
       },
@@ -1369,7 +1513,7 @@
        "k": "p",
        "lines": [
         "**Đuôi -s ngôi thứ ba — lỗi số 1 khi nói về gia đình**",
-        "Khi chủ ngữ là **my father / my mother / my sister / he / she / it**, động từ ở present simple phải thêm **-s / - es**.",
+        "Khi chủ ngữ là **my father / my mother / my sister / he / she / it**, động từ ở present simple phải thêm **-s / -es**.",
         "✔ My father **works** in a factory. ✘ My father work in a factory.",
         "✔ My sister **looks** like my mother. ✘ My sister look like my mother.",
         "✔ My grandmother **watches** TV every evening. ✘ My grandmother watch…",
@@ -1709,6 +1853,80 @@
      "src": "book",
      "title": "LANGUAGE — Describing People",
      "blocks": [
+      {
+       "k": "h",
+       "t": "B1. Tính từ tính cách — 12 items"
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**friendly**",
+         "thân thiện",
+         "She’s friendly with everyone, even strangers."
+        ],
+        [
+         "**funny**",
+         "hài hước",
+         "He’s really funny — he always tells jokes."
+        ],
+        [
+         "**kind / helpful**",
+         "tốt bụng / hay giúp đỡ",
+         "My neighbour is very helpful."
+        ],
+        [
+         "**patient**",
+         "kiên nhẫn",
+         "My grandma is so patient with small children."
+        ],
+        [
+         "**easy-going**",
+         "dễ tính, thoải mái",
+         "He’s easy-going, so we never argue."
+        ],
+        [
+         "**hard-working**",
+         "chăm chỉ",
+         "My mum is the most hard-working person I know."
+        ],
+        [
+         "**reliable**",
+         "đáng tin cậy",
+         "She’s reliable — if she promises, she does it."
+        ],
+        [
+         "**generous**",
+         "hào phóng",
+         "He’s generous; he always pays for coffee."
+        ],
+        [
+         "**a good listener**",
+         "người biết lắng nghe",
+         "She’s a good listener, so I tell her everything."
+        ],
+        [
+         "**I’ve known him / her since…**",
+         "tôi quen … từ khi…",
+         "I’ve known her since primary school."
+        ],
+        [
+         "**we have a lot in common**",
+         "có nhiều điểm chung",
+         "We have a lot in common — we both love football."
+        ],
+        [
+         "**cheer someone up**",
+         "làm ai vui lên",
+         "He always cheers me up when I’m sad."
+        ]
+       ]
+      },
       {
        "k": "box",
        "tone": "warn",
@@ -2134,7 +2352,7 @@
         [
          "1. LOCATION",
          "in the north / south / centre of… · on the coast · inland · near the border",
-         "Quy Nhon is on the coast in the south- central part of Vietnam."
+         "Quy Nhon is on the coast in the south-central part of Vietnam."
         ],
         [
          "2. CLIMATE",
@@ -2264,6 +2482,56 @@
          "What did people use to do there?",
          "used to + V",
          "People **used to** work in the rice fields."
+        ]
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**has changed a lot**",
+         "đã thay đổi nhiều",
+         "My hometown has changed a lot in the last ten years."
+        ],
+        [
+         "**There used to be…**",
+         "trước đây từng có…",
+         "There used to be a cinema here."
+        ],
+        [
+         "**They have built…**",
+         "họ đã xây…",
+         "They have built two new shopping malls."
+        ],
+        [
+         "**It’s much busier now**",
+         "bây giờ đông hơn nhiều",
+         "It’s much busier now than before."
+        ],
+        [
+         "**in recent years**",
+         "trong những năm gần đây",
+         "In recent years, many young people have moved away."
+        ],
+        [
+         "**when I was a child**",
+         "khi tôi còn nhỏ",
+         "When I was a child, there were no traffic lights."
+        ],
+        [
+         "**places of interest**",
+         "địa điểm tham quan",
+         "There aren’t many places of interest."
+        ],
+        [
+         "**It still feels like home**",
+         "vẫn có cảm giác như nhà",
+         "It has changed, but it still feels like home."
         ]
        ]
       }
@@ -2700,6 +2968,56 @@
          "4. Feeling",
          "Cảm nghĩ của bạn",
          "What I like most is the atmosphere — it’s always lively."
+        ]
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**It’s located in / near…**",
+         "nằm ở / gần…",
+         "It’s located near the river."
+        ],
+        [
+         "**It’s famous for…**",
+         "nổi tiếng vì…",
+         "It’s famous for its street food."
+        ],
+        [
+         "**a great atmosphere**",
+         "không khí rất tuyệt",
+         "The café has a great atmosphere."
+        ],
+        [
+         "**crowded with tourists**",
+         "đông khách du lịch",
+         "It’s always crowded with tourists at weekends."
+        ],
+        [
+         "**It was built in…**",
+         "được xây năm…",
+         "It was built in 1914 by the French."
+        ],
+        [
+         "**surrounded by…**",
+         "được bao quanh bởi…",
+         "The park is surrounded by tall trees."
+        ],
+        [
+         "**a place to relax / hang out**",
+         "nơi để thư giãn / tụ tập",
+         "It’s a great place to hang out with friends."
+        ],
+        [
+         "**it’s worth visiting**",
+         "đáng để ghé thăm",
+         "It’s definitely worth visiting at night."
         ]
        ]
       }
@@ -3205,6 +3523,80 @@
        ]
       },
       {
+       "k": "h",
+       "t": "B2. Mô tả món ăn — 12 items"
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**spicy / sweet / salty / sour**",
+         "cay / ngọt / mặn / chua",
+         "Bún bò Huế is quite spicy."
+        ],
+        [
+         "**delicious / tasty**",
+         "ngon",
+         "Street food here is cheap and tasty."
+        ],
+        [
+         "**healthy / unhealthy**",
+         "tốt / không tốt cho sức khoẻ",
+         "Fried chicken is tasty but unhealthy."
+        ],
+        [
+         "**filling**",
+         "ăn no lâu",
+         "Cơm tấm is very filling."
+        ],
+        [
+         "**fresh ingredients**",
+         "nguyên liệu tươi",
+         "Vietnamese food uses a lot of fresh ingredients."
+        ],
+        [
+         "**home-cooked meals**",
+         "cơm nhà nấu",
+         "Nothing is better than home-cooked meals."
+        ],
+        [
+         "**eat out**",
+         "ăn ở ngoài",
+         "We eat out about twice a week."
+        ],
+        [
+         "**fast food / junk food**",
+         "đồ ăn nhanh / đồ ăn vặt",
+         "I try not to eat too much junk food."
+        ],
+        [
+         "**grilled / fried / boiled**",
+         "nướng / chiên / luộc",
+         "I prefer grilled fish to fried fish."
+        ],
+        [
+         "**a balanced diet**",
+         "chế độ ăn cân bằng",
+         "It’s hard to have a balanced diet when you’re busy."
+        ],
+        [
+         "**it takes ages to cook**",
+         "nấu rất lâu",
+         "Phở takes ages to cook — the soup needs eight hours."
+        ],
+        [
+         "**convenient**",
+         "tiện lợi",
+         "Fast food is popular because it’s convenient."
+        ]
+       ]
+      },
+      {
        "k": "box",
        "tone": "task",
        "t": "PRACTICE 2 — Món của bạn",
@@ -3593,6 +3985,66 @@
      "title": "LANGUAGE — Describing a Dish",
      "blocks": [
       {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**It’s made with / from…**",
+         "được làm từ…",
+         "It’s made from rice flour."
+        ],
+        [
+         "**It’s served with…**",
+         "được ăn kèm với…",
+         "It’s served with fresh herbs and fish sauce."
+        ],
+        [
+         "**It’s cooked for…**",
+         "được nấu trong…",
+         "The soup is cooked for about eight hours."
+        ],
+        [
+         "**a traditional dish**",
+         "món truyền thống",
+         "Bánh chưng is a traditional dish at Tet."
+        ],
+        [
+         "**street food**",
+         "đồ ăn đường phố",
+         "Bánh mì is the most famous street food in Vietnam."
+        ],
+        [
+         "**crispy / soft / juicy**",
+         "giòn / mềm / mọng nước",
+         "The pancake is crispy outside and soft inside."
+        ],
+        [
+         "**a special occasion**",
+         "dịp đặc biệt",
+         "We only cook it on special occasions."
+        ],
+        [
+         "**It reminds me of…**",
+         "nó làm tôi nhớ đến…",
+         "It reminds me of my grandmother’s kitchen."
+        ],
+        [
+         "**You can find it everywhere**",
+         "ở đâu cũng có",
+         "You can find it everywhere, from markets to five-star hotels."
+        ],
+        [
+         "**I would highly recommend it**",
+         "rất muốn giới thiệu",
+         "I’d highly recommend it to any visitor."
+        ]
+       ]
+      },
+      {
        "k": "h",
        "t": "Từ chỉ trình tự — khi mô tả cách nấu"
       },
@@ -3727,8 +4179,8 @@
        "lines": [
         "**Nối âm phụ âm → nguyên âm**",
         "Câu nghe mượt khi từ kết thúc bằng phụ âm nối vào từ bắt đầu bằng nguyên âm:",
-        "made‿of → “may-dov” · served‿in ‿a bowl → “ser-vdi-na bowl” · pour‿it ‿into → “po-ri-tinto”",
-        "Drill: đọc chậm 2 lần, rồi đọc tốc độ bình thường 3 lần: It’s made‿of rice, and‿it’s served‿in ‿a big bowl."
+        "made‿of → “may-dov” · served‿in‿a bowl → “ser-vdi-na bowl” · pour‿it‿into → “po-ri-tinto”",
+        "Drill: đọc chậm 2 lần, rồi đọc tốc độ bình thường 3 lần: It’s made‿of rice, and‿it’s served‿in‿a big bowl."
        ]
       }
      ]
@@ -4030,6 +4482,82 @@
         "✔ Chỉ dùng khi bạn **thật sự** chọn khác nhau trong từng tình huống — và **phải nói ngay** nó phụ thuộc vào cái gì:",
         "✔ “It depends **on what I’m buying**. For food, I go to the market, but for electronics, I always buy online.”",
         "✘ “It depends.” — rồi dừng. Đây là câu trả lời Band 4."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "LANGUAGE — Shopping & Money",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**go shopping**",
+         "đi mua sắm",
+         "I go shopping about twice a month."
+        ],
+        [
+         "**shop online**",
+         "mua hàng trên mạng",
+         "I shop online on Shopee and Lazada."
+        ],
+        [
+         "**a reasonable price**",
+         "giá hợp lý",
+         "The clothes there have reasonable prices."
+        ],
+        [
+         "**expensive / cheap**",
+         "đắt / rẻ",
+         "Shopping malls are too expensive for students."
+        ],
+        [
+         "**try on**",
+         "mặc thử",
+         "I always try on clothes before I buy them."
+        ],
+        [
+         "**on sale**",
+         "đang giảm giá",
+         "I bought these shoes when they were on sale."
+        ],
+        [
+         "**can’t afford**",
+         "không đủ tiền mua",
+         "I can’t afford designer clothes."
+        ],
+        [
+         "**good value for money**",
+         "đáng đồng tiền",
+         "Local markets are good value for money."
+        ],
+        [
+         "**a wide selection of…**",
+         "nhiều lựa chọn",
+         "The mall has a wide selection of shops."
+        ],
+        [
+         "**convenient**",
+         "tiện lợi",
+         "Online shopping is really convenient."
+        ],
+        [
+         "**window shopping**",
+         "đi ngắm chứ không mua",
+         "Sometimes I just go window shopping with friends."
+        ],
+        [
+         "**impulse buying**",
+         "mua theo cảm hứng",
+         "Flash sales make me do a lot of impulse buying."
+        ]
        ]
       }
      ]
@@ -4403,12 +4931,12 @@
        "t": "PRACTICE 1 — Mindmap 5 nhánh",
        "lines": [
         "Viết tên nơi bạn chọn (homework Buổi 9). Mỗi nhánh viết 2–3 từ khoá. **40 giây.**",
-        "**Tên nơi bạn chọn: **",
-        "**WHAT? **",
-        "**WHERE? **",
-        "**WHEN? **",
-        "**HOW MUCH? **",
-        "**WHY? **",
+        "**Tên nơi bạn chọn: …**",
+        "**WHAT? …**",
+        "**WHERE? …**",
+        "**WHEN? …**",
+        "**HOW MUCH? …**",
+        "**WHY? …**",
         "Bây giờ **đổi sách** với bạn bên cạnh. Bạn đó nói 60 giây dùng mindmap của bạn."
        ]
       }
@@ -4848,6 +5376,80 @@
          "go swimming · go jogging · go cycling · go camping · go hiking"
         ]
        ]
+      },
+      {
+       "k": "h",
+       "t": "B2. Tính từ mô tả hoạt động — 12 items"
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**relaxing**",
+         "thư giãn",
+         "Reading before bed is really relaxing."
+        ],
+        [
+         "**enjoyable / fun**",
+         "vui, thú vị",
+         "Playing football with friends is great fun."
+        ],
+        [
+         "**healthy**",
+         "tốt cho sức khoẻ",
+         "Swimming is a healthy hobby."
+        ],
+        [
+         "**tiring**",
+         "mệt",
+         "Running in the afternoon heat is very tiring."
+        ],
+        [
+         "**free time / spare time**",
+         "thời gian rảnh",
+         "In my spare time I like drawing."
+        ],
+        [
+         "**peaceful**",
+         "bình yên",
+         "Fishing with my grandpa is very peaceful."
+        ],
+        [
+         "**exhausting**",
+         "kiệt sức",
+         "Football in the rainy season is exhausting."
+        ],
+        [
+         "**stressful**",
+         "căng thẳng",
+         "Online games can be quite stressful."
+        ],
+        [
+         "**keep fit**",
+         "giữ dáng, khoẻ",
+         "I go jogging to keep fit."
+        ],
+        [
+         "**I tend to…**",
+         "tôi thường có xu hướng…",
+         "I tend to stay at home on rainy days."
+        ],
+        [
+         "**take my mind off…**",
+         "giúp quên đi…",
+         "Football takes my mind off my exams."
+        ],
+        [
+         "**a couch potato**",
+         "người lười vận động",
+         "At weekends I’m a bit of a couch potato."
+        ]
+       ]
       }
      ]
     },
@@ -5239,6 +5841,72 @@
     },
     {
      "src": "book",
+     "title": "LANGUAGE — Nói về mong muốn & kế hoạch",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**I’d really like to + V**",
+         "tôi rất muốn…",
+         "I’d really like to learn the guitar."
+        ],
+        [
+         "**I’ve always wanted to + V**",
+         "tôi luôn muốn…",
+         "I’ve always wanted to try rock climbing."
+        ],
+        [
+         "**take up [a hobby]**",
+         "bắt đầu (một sở thích)",
+         "I want to take up swimming this summer."
+        ],
+        [
+         "**I haven’t started yet because…**",
+         "tôi chưa bắt đầu vì…",
+         "I haven’t started yet because lessons are expensive."
+        ],
+        [
+         "**I’m going to + V**",
+         "tôi sẽ (đã có kế hoạch)",
+         "I’m going to join a club in September."
+        ],
+        [
+         "**give myself a challenge**",
+         "thử thách bản thân",
+         "I want to give myself a challenge."
+        ],
+        [
+         "**a beginner’s class**",
+         "lớp cho người mới",
+         "I’ll sign up for a beginner’s class."
+        ],
+        [
+         "**need some help with…**",
+         "cần giúp về…",
+         "I’ll need some help with the basic chords."
+        ],
+        [
+         "**It’s been on my list for…**",
+         "nằm trong danh sách của tôi từ…",
+         "It’s been on my list for years."
+        ],
+        [
+         "**I’m a bit worried that…**",
+         "tôi hơi lo rằng…",
+         "I’m a bit worried that I’ll be too slow."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
      "title": "SPEAKING — Part 2 + câu hỏi phụ",
      "blocks": [
       {
@@ -5416,7 +6084,7 @@
         "**Task 1 — Từ nối**",
         "Viết ghi chú cho cue card: “Describe a sport you enjoy watching or playing.” Bên cạnh mỗi từ khoá, ghi từ nối bạn sẽ dùng.",
         "**Task 2 — Speaking (ghi âm)**",
-        "Ghi âm cue card trên: 60 giây chuẩn bị + 2 phút nói. Đếm số từ nối khác nhau: / 8",
+        "Ghi âm cue card trên: 60 giây chuẩn bị + 2 phút nói. Đếm số từ nối khác nhau: … / 8",
         "Ghi âm 2 câu Part 3 dạng FUTURE, mỗi câu 30 giây.",
         "**Task 3 — Chuẩn bị Buổi 13**",
         "Nhớ lại **một bộ phim / chương trình TV** bạn đã xem gần đây. Ghi 5 từ khoá: tên · thể loại · xem khi nào, với ai · nội dung chính · cảm nghĩ.",
@@ -5694,6 +6362,82 @@
         "2. When / Where:",
         "3. What happened:",
         "4. Feeling:"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "LANGUAGE — TV, Films & the Internet",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a TV series / a TV show**",
+         "phim bộ / chương trình TV",
+         "I’m watching a Korean TV series at the moment."
+        ],
+        [
+         "**a comedy / a horror film / an action film**",
+         "phim hài / kinh dị / hành động",
+         "I prefer comedies to horror films."
+        ],
+        [
+         "**a fan of…**",
+         "người hâm mộ…",
+         "I’m a big fan of Marvel films."
+        ],
+        [
+         "**famous for…**",
+         "nổi tiếng vì…",
+         "She’s famous for her beautiful voice."
+        ],
+        [
+         "**social media**",
+         "mạng xã hội",
+         "I use social media for about three hours a day."
+        ],
+        [
+         "**binge-watch**",
+         "xem liền một mạch",
+         "I binge-watched the whole series in two days."
+        ],
+        [
+         "**scroll through**",
+         "lướt (điện thoại)",
+         "I scroll through TikTok before I sleep."
+        ],
+        [
+         "**popular with…**",
+         "được … yêu thích",
+         "This show is very popular with teenagers."
+        ],
+        [
+         "**talented**",
+         "tài năng",
+         "He’s a really talented actor."
+        ],
+        [
+         "**a waste of time**",
+         "phí thời gian",
+         "Some reality shows are a waste of time."
+        ],
+        [
+         "**keep up with the news**",
+         "cập nhật tin tức",
+         "I keep up with the news on my phone."
+        ],
+        [
+         "**go viral**",
+         "lan truyền rất nhanh",
+         "Her video went viral overnight."
+        ]
        ]
       }
      ]
@@ -6056,6 +6800,72 @@
     },
     {
      "src": "book",
+     "title": "LANGUAGE — Describing a Famous Person",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**He / She is famous for…**",
+         "nổi tiếng vì…",
+         "She’s famous for her powerful voice."
+        ],
+        [
+         "**I first heard of him when…**",
+         "tôi biết đến anh ấy khi…",
+         "I first heard of him when I was in high school."
+        ],
+        [
+         "**a role model**",
+         "tấm gương",
+         "He’s a great role model for young people."
+        ],
+        [
+         "**hard-working / talented**",
+         "chăm chỉ / tài năng",
+         "She’s talented, but she’s also very hard-working."
+        ],
+        [
+         "**became famous after…**",
+         "nổi tiếng sau khi…",
+         "He became famous after his first song went viral."
+        ],
+        [
+         "**down-to-earth**",
+         "giản dị, gần gũi",
+         "Although she’s a star, she’s very down-to-earth."
+        ],
+        [
+         "**give money to charity**",
+         "làm từ thiện",
+         "He gives a lot of money to charity."
+        ],
+        [
+         "**inspire someone to…**",
+         "truyền cảm hứng để…",
+         "She inspired me to start learning English."
+        ],
+        [
+         "**I really look up to…**",
+         "tôi rất ngưỡng mộ…",
+         "I really look up to her."
+        ],
+        [
+         "**from a poor background**",
+         "xuất thân nghèo khó",
+         "He came from a poor background."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
      "title": "SPEAKING — Part 2",
      "blocks": [
       {
@@ -6066,7 +6876,7 @@
         "60 giây chuẩn bị → nói 90 giây – 2 phút. Người nghe đếm **số câu ghép**.",
         "**Lượt 1:** Describe a famous person you admire.",
         "**Lượt 2:** Describe a person you follow on social media. — who they are · what they post · how you found them · and explain why you like following them.",
-        "Câu ghép nghe được: who which when although"
+        "Câu ghép nghe được: who … which … when … although"
        ]
       }
      ]
@@ -6499,6 +7309,82 @@
     },
     {
      "src": "book",
+     "title": "LANGUAGE — The Natural World",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**hot and humid**",
+         "nóng ẩm",
+         "Saigon is hot and humid all year."
+        ],
+        [
+         "**the rainy / dry season**",
+         "mùa mưa / mùa khô",
+         "The rainy season lasts from May to November."
+        ],
+        [
+         "**cool and fresh**",
+         "mát mẻ, trong lành",
+         "Da Lat is cool and fresh in the morning."
+        ],
+        [
+         "**fresh air**",
+         "không khí trong lành",
+         "I go to the park for some fresh air."
+        ],
+        [
+         "**a pet**",
+         "thú cưng",
+         "I’ve had a pet cat for three years."
+        ],
+        [
+         "**look after**",
+         "chăm sóc",
+         "I look after my dog when my parents are away."
+        ],
+        [
+         "**the countryside**",
+         "vùng nông thôn",
+         "My grandparents live in the countryside."
+        ],
+        [
+         "**wildlife**",
+         "động vật hoang dã",
+         "There isn’t much wildlife in big cities."
+        ],
+        [
+         "**flood**",
+         "ngập lụt",
+         "My street floods every time it rains heavily."
+        ],
+        [
+         "**spend time outdoors**",
+         "ở ngoài trời",
+         "I try to spend time outdoors at weekends."
+        ],
+        [
+         "**get away from the city**",
+         "thoát khỏi thành phố",
+         "I go camping to get away from the city."
+        ],
+        [
+         "**close to nature**",
+         "gần gũi thiên nhiên",
+         "I feel relaxed when I’m close to nature."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
      "title": "SPEAKING",
      "blocks": [
       {
@@ -6529,7 +7415,7 @@
        "lines": [
         "Mỗi lượt **4–5 phút**. Đổi vai 3 lần. Giám khảo **không** cho thí sinh xem câu hỏi trước.",
         "**Kịch bản giám khảo**",
-        "“Good afternoon. My name is . Can you tell me your full name, please? … Thank you.”",
+        "“Good afternoon. My name is …. Can you tell me your full name, please? … Thank you.”",
         "“Now, in this first part, I’d like to ask you some questions about yourself.”",
         "**Topic 1 (chọn 1):** Work/Study · Hometown · Home · The area where you live — hỏi 3–4 câu (Buổi 1, 5).",
         "**Topic 2 (chọn 1):** Family · Food · Shopping · Free time — hỏi 3–4 câu (Buổi 3, 7, 9, 11).",
@@ -6891,6 +7777,66 @@
          "FEEL",
          "Người ta / bạn cảm thấy thế nào về nó?",
          "People in my country see it as a symbol of strength."
+        ]
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**huge / tiny**",
+         "khổng lồ / tí hon",
+         "Elephants are huge, but they move very quietly."
+        ],
+        [
+         "**a long tail / sharp teeth**",
+         "đuôi dài / răng sắc",
+         "Monkeys use their long tails to climb."
+        ],
+        [
+         "**fur / feathers**",
+         "lông thú / lông vũ",
+         "The bird has bright blue feathers."
+        ],
+        [
+         "**a forest / the ocean**",
+         "rừng / đại dương",
+         "Turtles spend most of their lives in the ocean."
+        ],
+        [
+         "**feed on…**",
+         "ăn (thức ăn chính là) …",
+         "It feeds on bamboo and leaves."
+        ],
+        [
+         "**endangered**",
+         "có nguy cơ tuyệt chủng",
+         "Sea turtles are endangered in Vietnam."
+        ],
+        [
+         "**habitat**",
+         "môi trường sống",
+         "Their habitat is getting smaller every year."
+        ],
+        [
+         "**protect**",
+         "bảo vệ",
+         "We need to protect wild animals from hunters."
+        ],
+        [
+         "**a symbol of…**",
+         "biểu tượng của…",
+         "The elephant is a symbol of strength."
+        ],
+        [
+         "**in the wild**",
+         "trong tự nhiên (hoang dã)",
+         "There are only about a hundred left in the wild."
         ]
        ]
       },

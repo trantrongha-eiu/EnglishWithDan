@@ -430,6 +430,72 @@
      ]
     },
     {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**hectic**",
+         "bận rộn, tất bật",
+         "My mornings are pretty hectic, to be honest."
+        ],
+        [
+         "**run late**",
+         "bị trễ giờ",
+         "By the time I'm up, I'm already running late."
+        ],
+        [
+         "**do overtime**",
+         "làm thêm giờ",
+         "I had to do overtime three nights last week."
+        ],
+        [
+         "**a steep learning curve**",
+         "giai đoạn phải học rất nhiều, rất nhanh",
+         "My first month at work was a steep learning curve."
+        ],
+        [
+         "**get on well with**",
+         "hoà hợp với (ai)",
+         "I get on well with most of my colleagues."
+        ],
+        [
+         "**juggle work and study**",
+         "xoay xở vừa làm vừa học",
+         "It's not easy to juggle work and study."
+        ],
+        [
+         "**a nine-to-five job**",
+         "công việc giờ hành chính",
+         "I can't imagine myself in a nine-to-five job."
+        ],
+        [
+         "**be snowed under**",
+         "ngập đầu trong công việc",
+         "We are always snowed under in December."
+        ],
+        [
+         "**meet a deadline**",
+         "kịp hạn chót",
+         "I stayed up all night to meet a deadline."
+        ],
+        [
+         "**career prospects**",
+         "triển vọng nghề nghiệp",
+         "I chose IT mainly because of the career prospects."
+        ]
+       ]
+      }
+     ]
+    },
+    {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
      "blocks": [
@@ -896,6 +962,72 @@
      ]
     },
     {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**order online**",
+         "đặt hàng qua mạng",
+         "I order online at least twice a week."
+        ],
+        [
+         "**be glued to my phone**",
+         "dán mắt vào điện thoại",
+         "I'm glued to my phone from the moment I wake up."
+        ],
+        [
+         "**screen time**",
+         "thời gian nhìn màn hình",
+         "I'm trying to cut down on my screen time."
+        ],
+        [
+         "**buy on impulse**",
+         "mua tuỳ hứng, không tính trước",
+         "I tend to buy on impulse when there is a sale."
+        ],
+        [
+         "**be burned by**",
+         "từng bị một phen “đau” vì",
+         "I've been burned by cheap headphones before."
+        ],
+        [
+         "**value for money**",
+         "sự đáng đồng tiền",
+         "Second-hand books are great value for money."
+        ],
+        [
+         "**a must-have**",
+         "món đồ không thể thiếu",
+         "A power bank is a must-have for me."
+        ],
+        [
+         "**go with the flow**",
+         "tới đâu hay tới đó",
+         "At weekends I just go with the flow."
+        ],
+        [
+         "**second-hand**",
+         "đồ cũ, đã qua sử dụng",
+         "I'd happily buy a second-hand phone."
+        ],
+        [
+         "**worth the risk**",
+         "đáng để mạo hiểm",
+         "It's cheap, but I'm not sure it's worth the risk."
+        ]
+       ]
+      }
+     ]
+    },
+    {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
      "blocks": [
@@ -1324,6 +1456,72 @@
      ]
     },
     {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**get lost in a story**",
+         "đắm chìm vào câu chuyện",
+         "I love getting lost in a story before bed."
+        ],
+        [
+         "**a page-turner**",
+         "cuốn sách hấp dẫn, đọc không dứt",
+         "That crime novel was a real page-turner."
+        ],
+        [
+         "**wind down**",
+         "thư giãn, xả hơi",
+         "I listen to jazz to wind down after work."
+        ],
+        [
+         "**be into**",
+         "thích, mê",
+         "I've been into Vietnamese rap for years."
+        ],
+        [
+         "**binge-watch**",
+         "xem liền một mạch nhiều tập",
+         "I binge-watched the whole series in a weekend."
+        ],
+        [
+         "**a box-office hit**",
+         "phim ăn khách",
+         "It was a box-office hit, but I found it boring."
+        ],
+        [
+         "**catchy**",
+         "bắt tai, dễ nhớ",
+         "The song is so catchy that I sing it all day."
+        ],
+        [
+         "**in short bursts**",
+         "từng quãng ngắn",
+         "These days I only read in short bursts."
+        ],
+        [
+         "**hold my attention**",
+         "giữ được sự chú ý của tôi",
+         "Few films hold my attention for two hours."
+        ],
+        [
+         "**a guilty pleasure**",
+         "thú vui hơi ngại thừa nhận",
+         "Reality TV is my guilty pleasure."
+        ]
+       ]
+      }
+     ]
+    },
+    {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
      "blocks": [
@@ -1401,7 +1599,7 @@
      "question": "Do you think people will still read printed books in the future?",
      "lines": [
       "**BAND 6**",
-      "I think yes. Firstly, many people like the smell of books. Secondly, reading on screen is bad for eyes. However, e- books are cheaper. In conclusion, printed books will not disappear.",
+      "I think yes. Firstly, many people like the smell of books. Secondly, reading on screen is bad for eyes. However, e-books are cheaper. In conclusion, printed books will not disappear.",
       "**BAND 7**",
       "I think they will, although probably for a smaller group of people. The thing is, a lot of readers still enjoy the physical experience — the smell, the weight of the book, seeing it on the shelf. Plus, there’s growing evidence that we remember more when we read on paper. That said, for everyday reading like news or textbooks, I can see screens taking over almost completely, simply because they’re cheaper and more convenient.",
       "**BAND 8**",
@@ -1635,21 +1833,6 @@
          "get the hang of sth",
          "“It took me a while to get the hang of it.” (6 Min English)",
          "I got the hang of video editing after a month of tutorials."
-        ],
-        [
-         "",
-         "",
-         ""
-        ],
-        [
-         "",
-         "",
-         ""
-        ],
-        [
-         "",
-         "",
-         ""
         ]
        ]
       }
@@ -1845,6 +2028,72 @@
        "k": "p",
        "lines": [
         "✔ It took me three months **to learn** it. ✘ It took me three months **for learning** it."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**get the hang of**",
+         "quen tay, nắm được cách làm",
+         "It took me months to get the hang of editing."
+        ],
+        [
+         "**from scratch**",
+         "từ con số không",
+         "I learned to cook from scratch during Covid."
+        ],
+        [
+         "**pick up (a skill)**",
+         "học lỏm, học được (kỹ năng)",
+         "I picked up some Korean from TV dramas."
+        ],
+        [
+         "**teach myself**",
+         "tự học",
+         "I taught myself to play the guitar on YouTube."
+        ],
+        [
+         "**trial and error**",
+         "thử và sai",
+         "I learned it mostly through trial and error."
+        ],
+        [
+         "**give it another go**",
+         "thử lại lần nữa",
+         "I failed twice, but I'm giving it another go."
+        ],
+        [
+         "**a creative outlet**",
+         "nơi thoả sức sáng tạo",
+         "Making videos is my creative outlet."
+        ],
+        [
+         "**hit a plateau**",
+         "chững lại, không tiến bộ thêm",
+         "After six months my English hit a plateau."
+        ],
+        [
+         "**go-to person**",
+         "người ai cũng tìm đến khi cần",
+         "I'm the go-to person for computer problems."
+        ],
+        [
+         "**broaden my skill set**",
+         "mở rộng bộ kỹ năng",
+         "I took the course to broaden my skill set."
+        ]
        ]
       }
      ]
@@ -2225,6 +2474,56 @@
        "lines": [
         "**Cụm từ cho đề PEOPLE** ★★★"
        ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**someone I look up to**",
+         "người tôi ngưỡng mộ",
+         "My grandfather is someone I’ve always looked up to."
+        ],
+        [
+         "**rub off on sb**",
+         "(tính cách) lây sang ai",
+         "Her optimism has really rubbed off on me."
+        ],
+        [
+         "**broaden my horizons**",
+         "mở rộng tầm nhìn",
+         "Working abroad broadened my horizons."
+        ],
+        [
+         "**see things from a different perspective**",
+         "nhìn từ góc khác",
+         "He taught me to see things from a different perspective."
+        ],
+        [
+         "**be down-to-earth**",
+         "giản dị, thực tế",
+         "Despite being rich, she’s incredibly down-to-earth."
+        ],
+        [
+         "**have a lasting impact on**",
+         "có ảnh hưởng lâu dài",
+         "That conversation had a lasting impact on me."
+        ],
+        [
+         "**put sb at ease**",
+         "làm ai thấy thoải mái",
+         "He has a way of putting people at ease."
+        ],
+        [
+         "**go out of one’s way to**",
+         "cố gắng hết sức để giúp",
+         "She went out of her way to help me find a job."
+        ]
+       ]
       }
      ]
     },
@@ -2343,6 +2642,37 @@
         "✔ My uncle, **who** runs a small garage, taught me to fix my bike. (có dấu phẩy = thông tin thêm)",
         "✔ Câu nói trực tiếp trong Part 2: She looked at me and said, “You’re better than you think.” — đổi giọng nhẹ khi trích lời nhân vật.",
         "✔ Nói gián tiếp: She told me (that) I was better than I thought. (lùi thì)"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**go out of one's way**",
+         "cất công, hết lòng (giúp ai)",
+         "He always goes out of his way to help new students."
+        ],
+        [
+         "**a role model**",
+         "hình mẫu để noi theo",
+         "My sister has always been a role model for me."
+        ],
+        [
+         "**blow things out of proportion**",
+         "làm quá mọi chuyện",
+         "I used to blow things out of proportion."
+        ]
        ]
       }
      ]
@@ -2611,7 +2941,7 @@
         ],
         [
          "old",
-         "worn out · battered · vintage · faded · well- used",
+         "worn out · battered · vintage · faded · well-used",
          "run-down · historic · weathered"
         ],
         [
@@ -2677,7 +3007,7 @@
         "**Cue card A:** Describe something you own that you would find hard to live without.",
         "**Cue card B:** Describe a place in your city that has changed a lot. (where it is · what it used to be like · what it is like now · how you feel about the change)",
         "Ghi chú ZOOM của tôi:",
-        "Số tính từ “an toàn” tôi đã dùng: Từ chính xác hay nhất của bạn tôi:"
+        "Số tính từ “an toàn” tôi đã dùng: … Từ chính xác hay nhất của bạn tôi:"
        ]
       },
       {
@@ -2809,6 +3139,72 @@
         "✔ **nowhere near as + adj + as**: Markets are nowhere near as hygienic as supermarkets.",
         "✔ **the + so sánh hơn, the + so sánh hơn**: The cheaper it is, the faster it sells.",
         "✘ more cheaper · ✘ much more better · ✘ very cheaper → ✔ much cheaper"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**sentimental value**",
+         "giá trị tinh thần",
+         "The watch isn't expensive, but it has sentimental value."
+        ],
+        [
+         "**battered**",
+         "cũ sờn, móp méo",
+         "I still carry a battered old notebook."
+        ],
+        [
+         "**a far cry from**",
+         "khác xa so với",
+         "The area is a far cry from what it used to be."
+        ],
+        [
+         "**change beyond recognition**",
+         "thay đổi đến không nhận ra",
+         "My street has changed beyond recognition."
+        ],
+        [
+         "**tucked away**",
+         "nằm khuất, ẩn mình",
+         "It's a little café tucked away down an alley."
+        ],
+        [
+         "**cost a fortune**",
+         "tốn cả gia tài",
+         "The bag cost a fortune, but I use it every day."
+        ],
+        [
+         "**a bit of a splurge**",
+         "một lần vung tiền",
+         "The headphones were a bit of a splurge."
+        ],
+        [
+         "**materialistic**",
+         "thực dụng, coi trọng vật chất",
+         "People seem more materialistic than before."
+        ],
+        [
+         "**nowhere near as … as**",
+         "kém xa so với",
+         "Markets are nowhere near as clean as supermarkets."
+        ],
+        [
+         "**by far the …**",
+         "hơn hẳn, vượt xa",
+         "It's by far the best present I've ever had."
+        ]
        ]
       }
      ]
@@ -3288,6 +3684,72 @@
      ]
     },
     {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**at a crossroads**",
+         "ở ngã rẽ cuộc đời",
+         "After graduation I felt I was at a crossroads."
+        ],
+        [
+         "**weigh up the pros and cons**",
+         "cân nhắc lợi hại",
+         "I spent a week weighing up the pros and cons."
+        ],
+        [
+         "**a turning point**",
+         "bước ngoặt",
+         "That conversation was a turning point for me."
+        ],
+        [
+         "**in hindsight**",
+         "nhìn lại thì",
+         "In hindsight, it was the right decision."
+        ],
+        [
+         "**it dawned on me**",
+         "tôi chợt nhận ra",
+         "It dawned on me that I was unhappy."
+        ],
+        [
+         "**out of the blue**",
+         "bất ngờ, không báo trước",
+         "Out of the blue, she offered me a job."
+        ],
+        [
+         "**the root of the problem**",
+         "gốc rễ của vấn đề",
+         "Money is not the root of the problem."
+        ],
+        [
+         "**a vicious circle**",
+         "vòng luẩn quẩn",
+         "It's a vicious circle of stress and bad sleep."
+        ],
+        [
+         "**a knock-on effect**",
+         "hiệu ứng dây chuyền",
+         "Losing one job had a knock-on effect on the whole family."
+        ],
+        [
+         "**play it safe**",
+         "chọn phương án an toàn",
+         "My parents always told me to play it safe."
+        ]
+       ]
+      }
+     ]
+    },
+    {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
      "blocks": [
@@ -3741,6 +4203,47 @@
      ]
     },
     {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**rote learning**",
+         "học vẹt",
+         "There is still too much rote learning in schools."
+        ],
+        [
+         "**hands-on**",
+         "thực hành trực tiếp",
+         "Students remember more from hands-on activities."
+        ],
+        [
+         "**fall through the cracks**",
+         "bị bỏ sót, không ai để ý",
+         "Weaker students often fall through the cracks."
+        ],
+        [
+         "**keep up with**",
+         "theo kịp",
+         "It's hard to keep up with the rest of the class."
+        ],
+        [
+         "**in the long run**",
+         "về lâu dài",
+         "It saves money in the long run."
+        ]
+       ]
+      }
+     ]
+    },
+    {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
      "blocks": [
@@ -4127,6 +4630,47 @@
      ]
     },
     {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a double-edged sword**",
+         "con dao hai lưỡi",
+         "Technology is a bit of a double-edged sword."
+        ],
+        [
+         "**the benefits outweigh the drawbacks**",
+         "lợi nhiều hơn hại",
+         "For most people, the benefits outweigh the drawbacks."
+        ],
+        [
+         "**a step in the right direction**",
+         "một bước đi đúng hướng",
+         "The new rule is a step in the right direction."
+        ],
+        [
+         "**there's no easy fix**",
+         "không có cách giải quyết dễ dàng",
+         "To be honest, there's no easy fix."
+        ],
+        [
+         "**tackle the root cause**",
+         "xử lý tận gốc nguyên nhân",
+         "We need to tackle the root cause, not the symptoms."
+        ]
+       ]
+      }
+     ]
+    },
+    {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
      "blocks": [
@@ -4213,8 +4757,8 @@
      "title": "Part 3 · Technology & AI",
      "question": "",
      "lines": [
-      "**What are the advantages and disadvantages of using AI in the workplace?** The biggest advantage is that it takes over the boring, repetitive parts of many jobs — summarising reports, answering basic customer questions, sorting data. That frees people up to do the more creative or human side of the work. A friend of mine in marketing says she saves about ten hours a week. The main drawback, though, is the effect on entry- level jobs. Those repetitive tasks are exactly how young people used to learn the job, so if AI does them all, it’s not clear how beginners will gain experience. So in the short term it’s a huge productivity boost, but in the long run companies will need to rethink how they train people.",
-      "**How can we protect people’s privacy online?** There’s no single solution. Governments need strong laws that limit what data companies can collect and that punish leaks with serious fines — otherwise companies have no real incentive to be careful. But individuals also have a role. Most people accept every cookie and use the same password everywhere, which makes them easy targets. Realistically, though, ordinary users can’t read fifty- page privacy policies, so I think most of the burden should be on the companies and the law, not on us.",
+      "**What are the advantages and disadvantages of using AI in the workplace?** The biggest advantage is that it takes over the boring, repetitive parts of many jobs — summarising reports, answering basic customer questions, sorting data. That frees people up to do the more creative or human side of the work. A friend of mine in marketing says she saves about ten hours a week. The main drawback, though, is the effect on entry-level jobs. Those repetitive tasks are exactly how young people used to learn the job, so if AI does them all, it’s not clear how beginners will gain experience. So in the short term it’s a huge productivity boost, but in the long run companies will need to rethink how they train people.",
+      "**How can we protect people’s privacy online?** There’s no single solution. Governments need strong laws that limit what data companies can collect and that punish leaks with serious fines — otherwise companies have no real incentive to be careful. But individuals also have a role. Most people accept every cookie and use the same password everywhere, which makes them easy targets. Realistically, though, ordinary users can’t read fifty-page privacy policies, so I think most of the burden should be on the companies and the law, not on us.",
       "**What can be done to help older people adapt to new technology?** I think the most effective thing is patient, one-to-one help — ideally from family members. Grandparents often feel embarrassed to ask strangers. Banks and hospitals could also keep a simple, non-digital option, at least for a few years, so no one is excluded. And designers should test apps with older users, not just with twenty-five-year-olds in Silicon Valley. It won’t happen overnight, but those steps would make a real difference."
      ]
     }
@@ -4572,6 +5116,72 @@
        "lines": [
         "✘ People will using… → ✔ People will use… / will be using…",
         "✘ By 2050 the sea level will rise a lot. (nếu nói về kết quả đến mốc) → ✔ will have risen"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**in all likelihood**",
+         "rất có khả năng",
+         "In all likelihood, summers will get hotter."
+        ],
+        [
+         "**there's a good chance**",
+         "nhiều khả năng là",
+         "There's a good chance petrol cars will disappear."
+        ],
+        [
+         "**I can't see … happening**",
+         "tôi không nghĩ … sẽ xảy ra",
+         "I can't see a total ban on cars happening soon."
+        ],
+        [
+         "**be bound to**",
+         "chắc chắn sẽ",
+         "Things are bound to change as the population grows."
+        ],
+        [
+         "**make the green option the easy choice**",
+         "khiến lựa chọn xanh trở thành lựa chọn dễ",
+         "Cities should make the green option the easy choice."
+        ],
+        [
+         "**carbon footprint**",
+         "lượng khí thải carbon",
+         "Flying less would cut my carbon footprint."
+        ],
+        [
+         "**single-use**",
+         "dùng một lần",
+         "Many cafés have stopped giving out single-use cups."
+        ],
+        [
+         "**cut emissions**",
+         "cắt giảm khí thải",
+         "Factories have to cut emissions first."
+        ],
+        [
+         "**ghost town**",
+         "thị trấn ma, nơi vắng tanh",
+         "The centre would become a ghost town without shops."
+        ],
+        [
+         "**pay the price**",
+         "trả giá, gánh hậu quả",
+         "Future generations will pay the price."
+        ]
        ]
       }
      ]
@@ -5104,7 +5714,7 @@
      "title": "MODEL — Đề trừu tượng: Describe a rule that you think is important (mở bài + bắc cầu)",
      "question": "Đề trừu tượng: Describe a rule that you think is important (mở bài + bắc cầu)",
      "lines": [
-      "“Rules aren’t something I’d normally think about much, but one that I really believe in is the no-phones-at- dinner rule my family introduced about three years ago. It all started when my mother noticed that the four of us were sitting at the same table every evening without saying a word, each staring at a screen…”",
+      "“Rules aren’t something I’d normally think about much, but one that I really believe in is the no-phones-at-dinner rule my family introduced about three years ago. It all started when my mother noticed that the four of us were sitting at the same table every evening without saying a word, each staring at a screen…”",
       "→ Biến đề trừu tượng (a rule) thành một tình huống cụ thể trong gia đình → có chuyện để kể."
      ]
     },
@@ -5126,7 +5736,7 @@
       "**BAND 7**",
       "Yes, I think there are situations where it’s not only acceptable but the right thing to do. If you’re rushing someone to hospital, nobody would seriously blame you for running a red light. The key question, I think, is whether breaking the rule prevents a bigger harm. Mind you, the danger is that everyone thinks their own situation is the exception, so in everyday life I’d say we should follow rules even when they seem pointless.",
       "**BAND 8**",
-      "I’d say rules exist to serve a purpose, so when following one clearly defeats that purpose, breaking it can be justified. Historically, a lot of progress came from people refusing to obey unjust laws. That said, there’s an enormous difference between principled disobedience and simply finding a rule inconvenient — and most rule- breaking, if we’re honest, is the second kind."
+      "I’d say rules exist to serve a purpose, so when following one clearly defeats that purpose, breaking it can be justified. Historically, a lot of progress came from people refusing to obey unjust laws. That said, there’s an enormous difference between principled disobedience and simply finding a rule inconvenient — and most rule-breaking, if we’re honest, is the second kind."
      ]
     },
     {
@@ -5361,8 +5971,7 @@
        "tone": "task",
        "t": "SPEAKING TASK 1 — Câu hỏi bất ngờ (theo cặp, 12 phút)",
        "lines": [
-        "A đọc câu hỏi **một lần duy nhất**, nói nhanh hơn bình thường. B phải: (1) mua thời gian hoặc làm rõ, (2) trả lời 60 giây. A tick: ☐ không im lặng quá 3 giây ☐ câu mua thời gian chỉ 1 câu ☐ có ví dụ cụ thể ☐ có quay lại ý",
-        "chính. Đổi vai.",
+        "A đọc câu hỏi **một lần duy nhất**, nói nhanh hơn bình thường. B phải: (1) mua thời gian hoặc làm rõ, (2) trả lời 60 giây. A tick: ☐ không im lặng quá 3 giây ☐ câu mua thời gian chỉ 1 câu ☐ có ví dụ cụ thể ☐ có quay lại ý chính. Đổi vai.",
         "1. What is the value of art in society?",
         "2. Should the government spend money on the arts when there are more urgent problems?",
         "3. How has social media changed the way people experience culture?",
@@ -5457,6 +6066,37 @@
         "✔ Do you mean **whether** the government **should** pay? ✘ Do you mean should the government pay?",
         "✔ I’m not sure **what you mean** by “mainstream”.",
         "✔ If I understand correctly, you’re asking **whether art can change society**."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a living museum**",
+         "bảo tàng sống",
+         "Hoi An is like a living museum."
+        ],
+        [
+         "**homogenise**",
+         "làm cho giống nhau hết",
+         "Social media tends to homogenise our tastes."
+        ],
+        [
+         "**deeply rooted in**",
+         "ăn sâu, bắt rễ trong",
+         "The festival is deeply rooted in local history."
+        ]
        ]
       }
      ]
@@ -5706,6 +6346,116 @@
        ]
       },
       {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**a sedentary lifestyle**",
+         "lối sống ít vận động",
+         "Office workers often have a sedentary lifestyle."
+        ],
+        [
+         "**a balanced diet**",
+         "chế độ ăn cân bằng",
+         "It’s hard to keep a balanced diet when you eat out."
+        ],
+        [
+         "**processed food**",
+         "thực phẩm chế biến sẵn",
+         "I try to avoid processed food."
+        ],
+        [
+         "**cut down on sugar / screen time**",
+         "cắt giảm",
+         "I’ve cut down on bubble tea."
+        ],
+        [
+         "**take up a sport / yoga**",
+         "bắt đầu tập",
+         "I took up badminton last year."
+        ],
+        [
+         "**work out / keep fit**",
+         "tập luyện / giữ dáng",
+         "I work out three times a week."
+        ],
+        [
+         "**get into the habit of**",
+         "tạo thói quen",
+         "I got into the habit of walking after dinner."
+        ],
+        [
+         "**take a toll on**",
+         "gây tổn hại dần",
+         "Night shifts took a toll on his health."
+        ],
+        [
+         "**burn out**",
+         "kiệt sức (vì công việc)",
+         "Many young doctors burn out within a few years."
+        ],
+        [
+         "**be run down**",
+         "mệt, sức đề kháng yếu",
+         "I always get ill when I’m run down."
+        ],
+        [
+         "**mental wellbeing**",
+         "sức khoẻ tinh thần",
+         "Exercise is great for mental wellbeing."
+        ],
+        [
+         "**a wake-up call**",
+         "lời cảnh tỉnh",
+         "Fainting at work was a real wake-up call."
+        ],
+        [
+         "**strike a balance**",
+         "cân bằng",
+         "It’s hard to strike a balance between work and rest."
+        ],
+        [
+         "**in moderation**",
+         "ở mức vừa phải",
+         "Coffee is fine in moderation."
+        ],
+        [
+         "**health-conscious**",
+         "quan tâm sức khoẻ",
+         "Young people are more health-conscious now."
+        ],
+        [
+         "**junk food**",
+         "đồ ăn vặt không lành mạnh",
+         "Junk food is cheap and convenient."
+        ],
+        [
+         "**preventive healthcare**",
+         "y tế dự phòng",
+         "We should invest more in preventive healthcare."
+        ],
+        [
+         "**unwind / recharge**",
+         "thư giãn / nạp lại năng lượng",
+         "I need a weekend to recharge."
+        ],
+        [
+         "**a quick fix**",
+         "giải pháp nhanh (tạm thời)",
+         "Diet pills are just a quick fix."
+        ],
+        [
+         "**easier said than done**",
+         "nói dễ hơn làm",
+         "Sleeping eight hours is easier said than done."
+        ]
+       ]
+      },
+      {
        "k": "box",
        "tone": "tip",
        "t": "Idiom: dùng thế nào để KHÔNG bị trừ điểm",
@@ -5763,31 +6513,6 @@
         "**Part 2 (1 + 2 phút):** Describe a healthy habit you have or would like to have. You should say: what it is · when you started it (or would start it) · how it affects you · and explain why you think it is healthy.",
         "**Part 3 (3 phút):** Are people today less healthy than in the past? · What can the government do to encourage people to exercise? · Why is stress so common nowadays?",
         "Bảng ghi của Observer:"
-       ]
-      },
-      {
-       "k": "table",
-       "rows": [
-        [
-         "**Cụm** ★★★ **/ idiom C đã dùng**",
-         "✔ **/** ✘",
-         "**Gợi ý sửa**"
-        ],
-        [
-         "",
-         "",
-         ""
-        ],
-        [
-         "",
-         "",
-         ""
-        ],
-        [
-         "",
-         "",
-         ""
-        ]
        ]
       }
      ]
@@ -6332,6 +7057,47 @@
      ]
     },
     {
+     "src": "book",
+     "title": "Từ vựng cần nhớ của buổi",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "Cụm từ",
+         "Nghĩa",
+         "Ví dụ"
+        ],
+        [
+         "**off the beaten track**",
+         "xa nơi đông khách du lịch",
+         "I prefer places off the beaten track."
+        ],
+        [
+         "**a living museum**",
+         "bảo tàng sống",
+         "The old quarter feels like a living museum."
+        ],
+        [
+         "**homogenise**",
+         "làm cho giống nhau hết",
+         "Mass tourism can homogenise cities."
+        ],
+        [
+         "**deeply rooted in**",
+         "ăn sâu, bắt rễ trong",
+         "Their way of life is deeply rooted in fishing."
+        ],
+        [
+         "**easier said than done**",
+         "nói thì dễ, làm mới khó",
+         "Travelling light is easier said than done."
+        ]
+       ]
+      }
+     ]
+    },
+    {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
      "blocks": [
@@ -6359,7 +7125,7 @@
         "**Task 1 — 6 câu về bản thân**",
         "Viết 6 câu về trải nghiệm du lịch của bạn, mỗi câu một cấu trúc:",
         "**Task 2 — Ghi âm + AI accuracy check**",
-        "Ghi âm cue card A (2 phút), lấy transcript, dùng prompt “Accuracy check”. Tỷ lệ câu không lỗi của tôi: %. Lỗi lặp lại:",
+        "Ghi âm cue card A (2 phút), lấy transcript, dùng prompt “Accuracy check”. Tỷ lệ câu không lỗi của tôi: … %. Lỗi lặp lại:",
         "**Task 3 — Chuẩn bị Mock test**",
         "Ôn lại story bank (Buổi 5) và bảng khung (Phụ lục 1). Ghi 3 điều bạn lo nhất cho buổi thi thử:"
        ]
@@ -6701,7 +7467,7 @@
       {
        "k": "p",
        "lines": [
-        "Thời lượng Part 2: · Số lần im lặng > 3 giây: · Câu Part 3 dài nhất: giây",
+        "Thời lượng Part 2: … · Số lần im lặng > 3 giây: … · Câu Part 3 dài nhất: … giây",
         "✔ **Không chấm band cho bạn mình.** Học viên chấm band thường không chính xác và gây tranh cãi. Hãy ghi **ví dụ cụ thể** — đó mới là thứ giúp bạn mình tiến bộ."
        ]
       }
@@ -6891,7 +7657,7 @@
         "**Part 1 — Plans:** Do you usually make plans for the weekend? · Do you prefer to plan things or be spontaneous? · What are your plans for next year?",
         "**Part 1 — Change:** Do you like change? · What’s the biggest change in your life recently? · Has your city changed a lot in recent years?",
         "**Part 2:** Describe a change you would like to make in your life. You should say: what the change is · why you want to make it · how you would make it · and explain how it would affect your life. → Have you tried to make this change before?",
-        "**Part 3 — The future:** Do young people today feel optimistic about the future? · Is it important to have long- term goals? · What changes will we see in family life in the future? · Why are some people afraid of change? · Will people be happier in the future than they are now?"
+        "**Part 3 — The future:** Do young people today feel optimistic about the future? · Is it important to have long-term goals? · What changes will we see in family life in the future? · Why are some people afraid of change? · Will people be happier in the future than they are now?"
        ]
       }
      ]
@@ -7280,11 +8046,11 @@
         ],
         [
          "Technology & Shopping (B2)",
-         "☐ order online ☐ be glued to my phone ☐ screen time ☐ buy on impulse ☐ be burned by (a bad purchase) ☐ value for money ☐ a must-have ☐ go with the flow ☐ second- hand ☐ worth the risk"
+         "☐ order online ☐ be glued to my phone ☐ screen time ☐ buy on impulse ☐ be burned by (a bad purchase) ☐ value for money ☐ a must-have ☐ go with the flow ☐ second-hand ☐ worth the risk"
         ],
         [
          "Reading, Music, Films (B3)",
-         "☐ get lost in a story ☐ a page-turner ☐ wind down ☐ be into ☐ binge-watch ☐ a box- office hit ☐ catchy ☐ in short bursts ☐ hold my attention ☐ a guilty pleasure"
+         "☐ get lost in a story ☐ a page-turner ☐ wind down ☐ be into ☐ binge-watch ☐ a box-office hit ☐ catchy ☐ in short bursts ☐ hold my attention ☐ a guilty pleasure"
         ],
         [
          "Learning & Skills (B4)",
@@ -7300,7 +8066,7 @@
         ],
         [
          "Decisions & Careers (B7)",
-         "☐ at a crossroads ☐ weigh up the pros and cons ☐ a turning point ☐ in hindsight ☐ it dawned on me ☐ out of the blue ☐ the root of the problem ☐ a vicious circle ☐ a knock- on effect ☐ play it safe"
+         "☐ at a crossroads ☐ weigh up the pros and cons ☐ a turning point ☐ in hindsight ☐ it dawned on me ☐ out of the blue ☐ the root of the problem ☐ a vicious circle ☐ a knock-on effect ☐ play it safe"
         ],
         [
          "Education & Technology (B8, B9)",

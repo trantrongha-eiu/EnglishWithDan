@@ -2940,11 +2940,11 @@
       },
       {
        "id": "B",
-       "text": "My phone is very old but very good."
+       "text": "My phone is old, nice and good."
       },
       {
        "id": "C",
-       "text": "My phone is old, nice and good."
+       "text": "My phone is very old but very good."
       }
      ],
      "answer": "A",
@@ -2956,18 +2956,18 @@
      "options": [
       {
        "id": "A",
-       "text": "It's a tiny place tucked away down an alley, with just four tables and the smell of roasted beans."
+       "text": "The café is really small and really nice."
       },
       {
        "id": "B",
-       "text": "It is a beautiful small nice café."
+       "text": "It's a tiny place tucked away down an alley, with just four tables and the smell of roasted beans."
       },
       {
        "id": "C",
-       "text": "The café is really small and really nice."
+       "text": "It is a beautiful small nice café."
       }
      ],
-     "answer": "A",
+     "answer": "B",
      "explanation": "tucked away + con số + mùi."
     },
     {
@@ -2976,18 +2976,18 @@
      "options": [
       {
        "id": "A",
-       "text": "It's a hundred-year-old wooden house, and the floor creaks every time you walk in."
+       "text": "My grandmother's house is ancient and very beautiful."
       },
       {
        "id": "B",
-       "text": "The house is old, so it is beautiful."
+       "text": "It's a hundred-year-old wooden house, and the floor creaks every time you walk in."
       },
       {
        "id": "C",
-       "text": "My grandmother's house is ancient and very beautiful."
+       "text": "The house is old, so it is beautiful."
       }
      ],
-     "answer": "A",
+     "answer": "B",
      "explanation": "Con số + âm thanh."
     },
     {
@@ -2996,18 +2996,18 @@
      "options": [
       {
        "id": "A",
-       "text": "The bag cost a fortune, but I still run my hand over the leather every time I pick it up."
+       "text": "The bag was not cheap but it is good."
       },
       {
        "id": "B",
-       "text": "The bag was very expensive, but I like it a lot."
+       "text": "The bag cost a fortune, but I still run my hand over the leather every time I pick it up."
       },
       {
        "id": "C",
-       "text": "The bag was not cheap but it is good."
+       "text": "The bag was very expensive, but I like it a lot."
       }
      ],
-     "answer": "A",
+     "answer": "B",
      "explanation": "cost a fortune + cảm giác chạm."
     }
    ],
@@ -3563,7 +3563,8 @@
      "blanks": [
       {
        "accept": [
-        "had never lived"
+        "had never lived",
+        "'d never lived"
        ]
       },
       {
@@ -4796,13 +4797,13 @@
     {
      "id": "s1",
      "prompt": "What are the advantages and disadvantages of using AI in the workplace?",
-     "sampleAnswer": "The biggest advantage is that it takes over the boring, repetitive parts of many jobs — summarising reports, answering basic customer questions, sorting data. That frees people up to do the more creative or human side of the work. A friend of mine in marketing says she saves about ten hours a week. The main drawback, though, is the effect on entry- level jobs. Those repetitive tasks are exactly how young people used to learn the job, so if AI does them all, it’s not clear how beginners will gain experience. So in the short term it’s a huge productivity boost, but in the long run companies will need to rethink how they train people.",
+     "sampleAnswer": "The biggest advantage is that it takes over the boring, repetitive parts of many jobs — summarising reports, answering basic customer questions, sorting data. That frees people up to do the more creative or human side of the work. A friend of mine in marketing says she saves about ten hours a week. The main drawback, though, is the effect on entry-level jobs. Those repetitive tasks are exactly how young people used to learn the job, so if AI does them all, it’s not clear how beginners will gain experience. So in the short term it’s a huge productivity boost, but in the long run companies will need to rethink how they train people.",
      "sampleSource": "book"
     },
     {
      "id": "s2",
      "prompt": "How can we protect people’s privacy online?",
-     "sampleAnswer": "There’s no single solution. Governments need strong laws that limit what data companies can collect and that punish leaks with serious fines — otherwise companies have no real incentive to be careful. But individuals also have a role. Most people accept every cookie and use the same password everywhere, which makes them easy targets. Realistically, though, ordinary users can’t read fifty- page privacy policies, so I think most of the burden should be on the companies and the law, not on us.",
+     "sampleAnswer": "There’s no single solution. Governments need strong laws that limit what data companies can collect and that punish leaks with serious fines — otherwise companies have no real incentive to be careful. But individuals also have a role. Most people accept every cookie and use the same password everywhere, which makes them easy targets. Realistically, though, ordinary users can’t read fifty-page privacy policies, so I think most of the burden should be on the companies and the law, not on us.",
      "sampleSource": "book"
     },
     {
@@ -5055,14 +5056,14 @@
       },
       {
        "id": "B",
-       "text": "Working from home is the future."
+       "text": "More office workers will probably work from home, since the technology is already there."
       },
       {
        "id": "C",
-       "text": "More office workers will probably work from home, since the technology is already there."
+       "text": "Working from home is the future."
       }
      ],
-     "answer": "C",
+     "answer": "B",
      "explanation": "Giới hạn nhóm + probably + căn cứ."
     },
     {
@@ -5091,18 +5092,18 @@
      "options": [
       {
        "id": "A",
-       "text": "Technology solves everything."
+       "text": "Technology may well help to some extent, but I can't see it solving the problem on its own."
       },
       {
        "id": "B",
-       "text": "Climate change will be solved."
+       "text": "Technology solves everything."
       },
       {
        "id": "C",
-       "text": "Technology may well help to some extent, but I can't see it solving the problem on its own."
+       "text": "Climate change will be solved."
       }
      ],
-     "answer": "C",
+     "answer": "A",
      "explanation": "to some extent + I can't see it…"
     }
    ],
@@ -5357,9 +5358,9 @@
      "id": "o1",
      "prompt": "Describe a rule that you think is important.",
      "tokens": [
+      "She just smiled and said, “I'll wait until you're all finished.”",
       "The rule I'd like to talk about is quite a small one: no phones at the dinner table.",
       "It reminds me of a dinner two years ago when nobody noticed my grandmother had stopped talking.",
-      "She just smiled and said, “I'll wait until you're all finished.”",
       "So that's why, for me, it's a rule worth keeping."
      ],
      "answer": [
@@ -6038,7 +6039,7 @@
      "không im lặng quá 3 giây",
      "câu mua thời gian chỉ 1 câu",
      "có ví dụ cụ thể",
-     "có quay lại ý"
+     "có quay lại ý chính. Đổi vai"
     ],
     "commonErrors": [
      "Im lặng 5–6 giây → Fluency tụt mạnh.",
@@ -7628,6 +7629,11 @@
      "id": "q1",
      "prompt": "I am working here since 2022.",
      "answer": "I’ve been working here since 2022.",
+     "accept": [
+      "I've worked here since 2022.",
+      "I have worked here since 2022.",
+      "I have been working here since 2022."
+     ],
      "explanation": "Câu đúng: I’ve been working here since 2022. Xem lại phần Grammar focus của Buổi 1."
     },
     {
@@ -7650,9 +7656,12 @@
     },
     {
      "id": "q5",
-     "prompt": "as long as it will be cheap",
-     "answer": "as long as it is cheap",
-     "explanation": "Câu đúng: as long as it is cheap Xem lại phần Grammar focus của Buổi 9."
+     "prompt": "It is a good idea as long as it will be cheap.",
+     "answer": "It is a good idea as long as it is cheap.",
+     "accept": [
+      "It's a good idea as long as it's cheap."
+     ],
+     "explanation": "Câu đúng: It is a good idea as long as it is cheap. Xem lại phần Grammar focus của Buổi 9."
     },
     {
      "id": "q6",

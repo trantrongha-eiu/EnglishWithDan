@@ -15,14 +15,26 @@ function shuffled(arr, seed) {
   }
   return a;
 }
+// never hands the pieces over already in the right order
+function mixed(answer, seed) {
+  let t = shuffled(answer, seed);
+  for (let k = 1; t.join('|') === answer.join('|') && k < 20; k++) t = shuffled(answer, `${seed}#${k}`);
+  return t;
+}
 const base = (stage, type, title, instruction, items, more) => ({ stage, type, title, instruction, autoGrade: true, items, ...more });
 
 // multiple choice: [prompt, correct, [wrong…], explanation]
-const M = (stage, title, instruction, rows) => base(stage, 'mcq', title, instruction, rows.map(([prompt, right, wrong, explanation], i) => {
-  const opts = shuffled([right, ...wrong], prompt + i);
+const mcqItems = (rows, salt = '') => rows.map(([prompt, right, wrong, explanation], i) => {
+  const opts = shuffled([right, ...wrong], prompt + i + salt);
   const options = opts.map((text, k) => ({ id: 'ABCDEF'[k], text }));
   return { id: `q${i + 1}`, prompt, options, answer: options[opts.indexOf(right)].id, explanation };
-}));
+});
+const M = (stage, title, instruction, rows) => {
+  let items = mcqItems(rows);
+  // not "A" all the way down
+  for (let k = 1; items.length > 2 && new Set(items.map((x) => x.answer)).size === 1; k++) items = mcqItems(rows, `#${k}`);
+  return base(stage, 'mcq', title, instruction, items);
+};
 const gaps = (rows) => rows.map(([prompt, blanks, explanation], i) => ({
   id: `g${i + 1}`, prompt, blanks: blanks.map((b) => ({ accept: b.split('|') })), explanation,
 }));
@@ -49,6 +61,6 @@ const X = (stage, title, instruction, rows) => base(stage, 'matching', title, in
   rows.map(([left, right, explanation], i) => ({ id: `m${i + 1}`, left, right, explanation })));
 // put in order: [prompt, [pieces in the right order], explanation]
 const O = (stage, title, instruction, rows) => base(stage, 'ordering', title, instruction,
-  rows.map(([prompt, answer, explanation], i) => ({ id: `o${i + 1}`, prompt, tokens: shuffled(answer, prompt), answer, explanation })));
+  rows.map(([prompt, answer, explanation], i) => ({ id: `o${i + 1}`, prompt, tokens: mixed(answer, prompt), answer, explanation })));
 
 module.exports = { M, G, T, E, C, X, O, shuffled };
