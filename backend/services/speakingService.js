@@ -490,10 +490,14 @@ async function _gradeOnce(questionText, transcript, partNum, audio, durationSec,
       console.warn('[Speaking] Gemini Flash-Lite fallback failed:', liteErr.message);
     }
     const fbTranscript = await _fallbackTranscript(transcript, audio);
-    return _finalizeGrade(
+    const graded = _finalizeGrade(
       await _gradeSpeakingFallback(questionText, fbTranscript, partNum, audio, primaryErr, durationSec),
       { ...ctx, transcript: fbTranscript }
     );
+    // Whisper's transcript goes back to the student like Gemini's own does —
+    // without it the answer showed (and was saved) as "no transcript".
+    if (fbTranscript !== transcript && !graded.transcript) graded.transcript = fbTranscript;
+    return graded;
   }
 }
 

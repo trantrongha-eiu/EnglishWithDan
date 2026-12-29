@@ -84,6 +84,22 @@ describe('GET /api/admin/recent-attempts — WT1-stack courses (Task 1 / Task 2 
     expect(bySkill('wt1-course')).toHaveLength(0);
   });
 
+  // The 3 Speaking books use SP1-/SP2-/SP3- lesson codes (the retired course was SPK-).
+  test.each(['SP1-L03', 'SP2-L03', 'SP3-L03'])('%s counts as the Speaking course, in the list and in the skill filter', async (lessonCode) => {
+    const teacher = await createTeacher();
+    const student = await createStudent();
+    await WT1Submission.create({
+      userId: student._id, exerciseCode: `${lessonCode}-S1`, lessonCode, responses: ['My answer.'],
+      aiFeedback: { model: 'gemini', scores: { fluency: 5, vocabulary: 5, grammar: 5, pronunciation: 5 }, bandEstimate: 5, feedbackVi: '' },
+      status: 'graded',
+    });
+    for (const url of ['/api/admin/recent-attempts', '/api/admin/recent-attempts?skill=wt1-speaking']) {
+      const res = await request(app).get(url).set('Authorization', `Bearer ${signTokenFor(teacher)}`);
+      expect(res.status).toBe(200);
+      expect(res.body.attempts.filter(a => a.skill === 'wt1-speaking')).toHaveLength(1);
+    }
+  });
+
   test('an unrecognised lessonCode prefix falls back to the generic "wt1-course" skill', async () => {
     const teacher = await createTeacher();
     const student = await createStudent();

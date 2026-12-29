@@ -281,11 +281,11 @@ exports.submitSpeaking = async (req, res) => {
       // answer — a no-genuine-answer take returned above is never stored.
       const itemAudioUrl = await speakingRecording.upload(req.file, `wt1_${req.user._id}_${ex.code}_${itemIndex}`);
       const itemPayload = {
-        itemIndex, prompt: questionText, transcript: finalText, audioUrl: itemAudioUrl,
+        itemIndex, prompt: questionText, transcript: finalText, audioUrl: itemAudioUrl, duration: durationSec,
         feedback: {
           scores: {
             fluency: feedback.fluency || 0, vocabulary: feedback.vocabulary || 0,
-            grammar: feedback.grammar || 0, pronunciation: feedback.pronunciation || 0,
+            grammar: feedback.grammar || 0, pronunciation: feedback.pronunciation || null, // null = not heard
           },
           bandEstimate: feedback.overallBand || 0,
           feedbackVi: feedback.overallFeedback || '',
@@ -304,7 +304,7 @@ exports.submitSpeaking = async (req, res) => {
             topic: ex.title || '', part,
             questionText: items.map((it) => it.prompt).filter(Boolean).join(' | '),
             transcript: (aggregate.transcripts || []).filter(Boolean).join('\n\n') || finalText,
-            duration: durationSec, feedback: aggregate, source: 'course', audioClips: aggregate.audioClips || [],
+            duration: aggregate.duration || durationSec, feedback: aggregate, source: 'course', audioClips: aggregate.audioClips || [],
           });
         } catch (mirrorErr) {
           console.warn('[WT1] speaking attempt mirror failed:', mirrorErr.message);
@@ -355,7 +355,7 @@ exports.submitSpeaking = async (req, res) => {
         model: 'gemini',
         scores: {
           fluency: feedback.fluency || 0, vocabulary: feedback.vocabulary || 0,
-          grammar: feedback.grammar || 0, pronunciation: feedback.pronunciation || 0,
+          grammar: feedback.grammar || 0, pronunciation: feedback.pronunciation || null, // null = not heard
         },
         bandEstimate: feedback.overallBand || 0,
         feedbackVi: feedback.overallFeedback || '',

@@ -623,6 +623,7 @@ describe('speakingService.gradeSpeaking — speaking-v2 analysis', () => {
       groqService.checkSpeakingGroq.mockResolvedValue(graded);
       const fb = await speakingService.gradeSpeaking('Q', '', 1, webm);
       expect(groqService.transcribeSpeechGroq).toHaveBeenCalledWith(webm);
+      expect(fb.transcript).toBe(WHISPER); // shown to and saved for the student
       expect(groqService.checkSpeakingGroq).toHaveBeenCalledWith('Q', WHISPER, 1, webm, 0);
       expect(fb.noGenuineAnswer).toBe(false);
       expect(fb.pronunciation).toBeNull(); // Groq never heard the recording

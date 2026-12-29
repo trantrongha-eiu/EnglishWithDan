@@ -40,7 +40,7 @@ export function speakingCourse(makeOverride) {
         if (scTa) window.PasteGuard.attach(scTa, { hint: 'hãy nói hoặc gõ trực tiếp câu trả lời của bạn' });
       }
 
-      if (!this.supported()) this.showNote('Trình duyệt này không tự nhận diện giọng nói (Chrome trên máy tính thường có). Bạn vẫn ghi âm được để nghe lại — hãy mở mục "Bản ghi lời nói" bên dưới và tự gõ nội dung trước khi nộp.', true);
+      if (!this.supported()) this.showNote('Trình duyệt này không tự nhận diện giọng nói (Chrome trên máy tính thường có). Bạn cứ ghi âm rồi nộp — AI sẽ nghe và chép lại lời nói. Muốn chắc hơn, bạn có thể tự gõ vào mục "Bản ghi lời nói".', true);
 
       mic.addEventListener('click', function () { self.recording ? self.stop() : self.start(); });
       // "Bỏ qua, ghi âm ngay" and the end of the countdown both say the mic
@@ -596,7 +596,7 @@ export function speakingCourse(makeOverride) {
         scfBar('Fluency', f.fluency) + scfBar('Vocabulary', f.vocabulary) + scfBar('Grammar', f.grammar) + scfBar('Pronunciation', f.pronunciation) +
       '</div>' +
       '<div style="font-size:11.5px;color:var(--text3,#9ca3af);margin:4px 0 2px">' +
-        (f.pronunciationFromAudio ? '🔊 Pronunciation chấm trực tiếp từ bản ghi âm của bạn.' : 'ℹ️ Pronunciation ước lượng từ transcript (không có bản ghi âm để nghe).') +
+        (f.pronunciationFromAudio ? '🔊 Pronunciation chấm trực tiếp từ bản ghi âm của bạn.' : f.pronunciation ? 'ℹ️ Pronunciation ước lượng từ transcript (không có bản ghi âm để nghe).' : 'ℹ️ Lần này AI chưa nghe được bản ghi âm nên chưa chấm Pronunciation — band tính từ 3 tiêu chí còn lại.') +
       '</div>' +
       (f.overallFeedback ? '<div class="scf-sec"><div class="h">' + feedbackTitle + '</div>' + esc(f.overallFeedback) + '</div>' : '') +
       (scfSec('Điểm mạnh', f.strengths, '✅')) +

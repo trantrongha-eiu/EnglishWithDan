@@ -9,6 +9,7 @@
 .sc-qs { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
 .sc-q { display:flex; gap:10px; align-items:flex-start; font-size:14px; line-height:1.6; background:var(--surface2,#f8fafc);
   border:1px solid var(--border,#e5e7eb); border-radius:10px; padding:10px 12px; transition:border-color .12s,background .12s; }
+.sc-q > span:last-child { white-space:pre-line; } /* cue-card bullets on their own lines */
 .sc-q.cur { border-color:#f43f5e; background:#fff1f2; }
 [data-theme="dark"] .sc-q.cur { background:#3f1424; }
 .sc-qn { flex-shrink:0; width:22px; height:22px; border-radius:50%; background:#ffe4e6; color:#e11d48; font-weight:800;

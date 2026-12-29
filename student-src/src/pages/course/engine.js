@@ -3620,7 +3620,7 @@ var installPassageTools;
   }
 
   function scoreBars(scores) {
-    var keys = Object.keys(scores || {}).filter(function (k) { return scores[k] != null; });
+    var keys = Object.keys(scores || {}).filter(function (k) { return scores[k] != null && !(k === 'pronunciation' && !scores[k]); }); // 0 = not assessed (old rows)
     if (!keys.length) return '';
     return '<div class="wh-bars">' + keys.map(function (k) {
       return '<div class="wh-bar"><span>' + esc(SCORE_LABELS[k] || k) + '</span><b>' + num(scores[k]) + '</b></div>';
@@ -3701,7 +3701,7 @@ var installPassageTools;
             '</details>' : '') + '</div>';
       }).join('');
     } else {
-      if ((r.prompts || []).length) h += '<div class="wh-sec"><div class="wh-h">Câu hỏi</div>' + r.prompts.map(function (p) { return '<div class="wh-li">• ' + esc(p) + '</div>'; }).join('') + '</div>';
+      if ((r.prompts || []).length) h += '<div class="wh-sec"><div class="wh-h">Câu hỏi</div>' + r.prompts.map(function (p) { return '<div class="wh-li" style="white-space:pre-line">• ' + esc(p) + '</div>'; }).join('') + '</div>';
       var resp = (r.responses || []).filter(function (x) { return String(x || '').trim(); });
       h += '<div class="wh-sec"><div class="wh-h">' + (isSpk ? 'Lời thoại của bạn' : 'Bài viết của bạn') + '</div>' + (isSpk ? audioEl(r.audioUrl) : '') +
         (resp.length ? resp.map(function (t, i) {

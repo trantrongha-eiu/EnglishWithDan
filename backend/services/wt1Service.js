@@ -596,11 +596,18 @@ async function recordSpeakingItem(userId, exercise, itemIndex, itemPayload, tota
   const scores = {};
   const half = (x) => Math.round(x * 2) / 2;
   const raw = {};
-  for (const k of KEYS) raw[k] = results.reduce((s, r) => s + (Number(r.feedback?.scores?.[k]) || 0), 0) / results.length;
-  const bandEstimate = half((raw.fluency + raw.vocabulary + raw.grammar + raw.pronunciation) / 4);
+  // Pronunciation not assessed on a question (graded by an engine that can't
+  // hear the recording) is null, or 0 on rows saved before 2026-12-29: leave
+  // it out — counted as 0 it pulled the whole exercise's band down.
+  for (const k of KEYS) {
+    const bands = results.map((r) => Number(r.feedback?.scores?.[k]) || 0).filter((b) => b > 0 || k !== 'pronunciation');
+    raw[k] = bands.length ? bands.reduce((s, b) => s + b, 0) / bands.length : null;
+  }
+  const assessed = KEYS.filter((k) => raw[k] != null);
+  const bandEstimate = half(assessed.reduce((s, k) => s + raw[k], 0) / assessed.length);
   // Criterion averages to the nearest half band, like the overall — a raw
   // mean of 3 questions showed as "Fluency 6.333333333333333".
-  for (const k of KEYS) scores[k] = half(raw[k]);
+  for (const k of KEYS) scores[k] = raw[k] == null ? null : half(raw[k]);
   const corrections = results.flatMap((r) => r.feedback?.corrections || []);
   const feedbackVi = results
     .map((r, i) => (r.feedback?.feedbackVi ? `Câu ${i + 1}: ${r.feedback.feedbackVi}` : ''))
@@ -618,7 +625,9 @@ async function recordSpeakingItem(userId, exercise, itemIndex, itemPayload, tota
 
   return {
     fluency: scores.fluency, vocabulary: scores.vocabulary, grammar: scores.grammar, pronunciation: scores.pronunciation,
+    pronunciationFromAudio: scores.pronunciation != null,
     overallBand: bandEstimate, overallFeedback: feedbackVi, strengths, improvements,
+    duration: results.reduce((s, r) => s + (r.duration || 0), 0),
     mistakes: corrections.map((c) => ({ original: c.original, corrected: c.corrected, reason: c.note })),
     // Every question's transcript, in order — the Speaking-history mirror
     // keeps the whole answer, not just the last question's.

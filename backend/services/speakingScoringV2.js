@@ -350,6 +350,8 @@ function normalizeSpeakingV2(raw, { transcript = '', heardAudio = false, applyFl
   // also what the practice page highlights inside the transcript.
   const mistakes = [...gra.limitations, ...lex.limitations]
     .filter(l => l.studentQuote && l.correction)
+    // the same slip listed under both Grammar and Vocabulary shows once
+    .filter((l, i, all) => all.findIndex(x => normForMatch(x.studentQuote) === normForMatch(l.studentQuote)) === i)
     .slice(0, 5)
     .map(l => ({ original: l.studentQuote, corrected: l.correction, reason: l.explanation || l.problem }));
   const vocabUpgrades = (lex.features ? lex.features.repetition : [])

@@ -270,7 +270,7 @@ router.get('/history', auth, teacherOnly, async (req, res) => {
 // instead of all 16 then discarding rows client-side, and ?noTotal=1 skips
 // the 16 countDocuments() — the Dashboard's 10-row widget polls this every
 // minute and never shows the total.
-const WT1_SKILL_PREFIX = { 'wt1-t1': /^T1-/, 'wt1-t2': /^T2-/, 'wt1-speaking': /^SPK-/, 'wt1-noun-phrase': /^NP-/ };
+const WT1_SKILL_PREFIX = { 'wt1-t1': /^T1-/, 'wt1-t2': /^T2-/, 'wt1-speaking': /^(SPK|SP[1-3])-/, 'wt1-noun-phrase': /^NP-/ };
 router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
   try {
     const LIMIT = Math.min(parseInt(req.query.limit) || 80, 2000);
@@ -469,11 +469,11 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
     // The WT1-stack shares one collection across 4 different courses (Task 1,
     // Task 2, Speaking, Noun Phrase) — lessonCode's prefix is the only thing
     // that tells them apart (WT1Lesson.code / WT1Module.code follow this same
-    // T1-/T2-/SPK-/NP- convention; see WT1Module seed data). Without this,
+    // T1-/T2-/SPK-/SP1–3-/NP- convention; see WT1Module seed data). Without this,
     // every course showed the same generic "Khoá học (T1/T2)" badge, so a
     // Speaking-course row looked like it belonged to Task 1/2 (BUG report:
     // dashboard mislabelled Speaking submissions as "Khoá học (T1/T2)").
-    const WT1_PREFIX_SKILL = [['SPK-', 'wt1-speaking'], ['NP-', 'wt1-noun-phrase'], ['T2-', 'wt1-t2'], ['T1-', 'wt1-t1']];
+    const WT1_PREFIX_SKILL = [['SPK-', 'wt1-speaking'], ['SP1-', 'wt1-speaking'], ['SP2-', 'wt1-speaking'], ['SP3-', 'wt1-speaking'], ['NP-', 'wt1-noun-phrase'], ['T2-', 'wt1-t2'], ['T1-', 'wt1-t1']];
     const wt1SkillFromLessonCode = (code) => {
       const found = WT1_PREFIX_SKILL.find(([prefix]) => String(code || '').startsWith(prefix));
       return found ? found[1] : 'wt1-course';

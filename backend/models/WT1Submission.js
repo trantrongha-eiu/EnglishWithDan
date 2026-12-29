@@ -61,6 +61,7 @@ const WT1SubmissionSchema = new Schema(
       // This item's recording on R2 (speaking-recordings/, purged after 90
       // days by cron/speakingRecordingCleanup.js) — '' when none was saved.
       audioUrl: String,
+      duration: Number, // seconds spoken
       feedback: {
         scores: Schema.Types.Mixed, // { fluency, vocabulary, grammar, pronunciation }
         bandEstimate: Number,

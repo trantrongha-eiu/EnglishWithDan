@@ -216,7 +216,7 @@ describe('speaking course — multi-question summary', () => {
     const mirror = speakingService.saveAttempt.mock.calls.at(-1)[1];
     expect(mirror.transcript).toContain('First answer');
     expect(mirror.transcript).toContain('Third answer');
-    expect(mirror.duration).toBe(1800);
+    expect(mirror.duration).toBe(1840); // all questions together, each clamped to 1800
   });
 });
 

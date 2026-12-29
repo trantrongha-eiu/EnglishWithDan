@@ -187,6 +187,32 @@ describe('submit-speaking — per-item grading (multi-item exercises)', () => {
     expect(speakingService.saveAttempt).toHaveBeenCalledTimes(1);
   });
 
+  test('a question whose Pronunciation was not heard is left out of the average, not counted as 0', async () => {
+    const u = await createPremiumStudent();
+    const base = await speakingService.gradeSpeaking();
+    speakingService.gradeSpeaking.mockResolvedValueOnce({ ...base, pronunciation: null, pronunciationFromAudio: false });
+    let last;
+    for (let i = 0; i < 3; i++) {
+      last = await request(app).post('/api/wt1/submit-speaking').set(bearer(u))
+        .send({ exerciseCode: 'SPKT-L1-E4', itemIndex: i, transcript: ANSWER, duration: 20 });
+    }
+    expect(last.body.aggregate).toMatchObject({ pronunciation: 7, overallBand: 6.5, duration: 60, pronunciationFromAudio: true });
+    const sub = await WT1Submission.findOne({ userId: u._id, exerciseCode: 'SPKT-L1-E4' }).lean();
+    expect(sub.itemResults[0].feedback.scores.pronunciation).toBeNull();
+  });
+
+  test('no question heard: Pronunciation stays empty and the band comes from the other three', async () => {
+    const u = await createPremiumStudent();
+    const base = await speakingService.gradeSpeaking();
+    let last;
+    for (let i = 0; i < 3; i++) {
+      speakingService.gradeSpeaking.mockResolvedValueOnce({ ...base, pronunciation: null, pronunciationFromAudio: false });
+      last = await request(app).post('/api/wt1/submit-speaking').set(bearer(u))
+        .send({ exerciseCode: 'SPKT-L1-E4', itemIndex: i, transcript: ANSWER, duration: 20 });
+    }
+    expect(last.body.aggregate).toMatchObject({ pronunciation: null, overallBand: 6.5, pronunciationFromAudio: false });
+  });
+
   test('an invalid itemIndex is rejected before calling Gemini', async () => {
     const u = await createPremiumStudent();
     const res = await request(app).post('/api/wt1/submit-speaking').set(bearer(u))
