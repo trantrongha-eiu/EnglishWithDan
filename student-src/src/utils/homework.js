@@ -104,7 +104,10 @@ function resourcePath(r) {
     case 'writing_exam': return `app/writing?examId=${id}${examQs(r)}`;
     case 'task1_lesson': return code ? `app/writing-task1?lesson=${enc(code)}` : null;
     case 'task2_course_lesson': return code ? `app/writing-task2-course?lesson=${enc(code)}` : null;
-    case 'speaking_course_lesson': return code ? `app/speaking-course?lesson=${enc(code)}` : null;
+    case 'speaking_course_lesson': {
+      const bk = /^SP([123])-/.exec(code || '');
+      return bk ? `app/speaking-${bk[1]}?lesson=${enc(code)}` : 'app/speaking-1';
+    }
     case 'mindset_course_lesson': {
       const lv = /^M(\d)-/.exec(code || '');
       return lv ? `app/mindset-${lv[1]}?lesson=${enc(code)}` : null;

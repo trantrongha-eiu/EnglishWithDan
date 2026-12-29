@@ -79,8 +79,9 @@ const RESOURCE_CATS = [
 ];
 const RES_LABEL = Object.fromEntries(RESOURCE_CATS.map((r) => [r.type, r.label]));
 // Types whose picker filters on the catalog row's meta (+ "Chọn tất cả"):
-// Essential Grammar by lesson group, Mindset by "Mindset N · Unit M".
-const GROUP_FILTER_TYPES = new Set(['grammar', 'mindset_course_lesson', 'mindset_exam_speaking']);
+// Essential Grammar by lesson group, Mindset by "Mindset N · Unit M",
+// Speaking by "Speaking Quyển N · Giai đoạn M".
+const GROUP_FILTER_TYPES = new Set(['grammar', 'speaking_course_lesson', 'mindset_course_lesson', 'mindset_exam_speaking']);
 // The type dropdown, grouped by skill — each group has its own colour (and
 // emoji) so a long list is quick to scan. Every RESOURCE_CATS type is in
 // exactly one group — `types` are offered in the picker, `legacy` ones only
@@ -2194,7 +2195,7 @@ export function AssignmentEditor({ cls, assignment, allAssignments, preset = nul
               {GROUP_FILTER_TYPES.has(cat) && (
                 <select className="form-input" style={{ width: 200 }} value={grammarGroup} onChange={(e) => setGrammarGroup(e.target.value)}
                   title={cat === 'grammar' ? 'Lọc theo nhóm bài ngữ pháp' : 'Lọc theo quyển và unit'}>
-                  <option value="">{cat === 'grammar' ? 'Tất cả nhóm' : 'Tất cả quyển & unit'}</option>
+                  <option value="">{cat === 'grammar' ? 'Tất cả nhóm' : cat === 'speaking_course_lesson' ? 'Tất cả quyển & giai đoạn' : 'Tất cả quyển & unit'}</option>
                   {[...new Set(catalog.map((i) => i.meta).filter(Boolean))].map((g) => <option key={g} value={g}>{g}</option>)}
                 </select>
               )}
@@ -2266,7 +2267,7 @@ export function AssignmentEditor({ cls, assignment, allAssignments, preset = nul
             {GROUP_FILTER_TYPES.has(cat) && visibleCatalog.length > 0 && (
               <div style={{ marginBottom: 8 }}>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={pickAllListed}>
-                  ✓ Chọn tất cả {visibleCatalog.length} {cat === 'grammar' ? 'bài' : 'buổi'}{grammarGroup ? (cat === 'grammar' ? ` nhóm "${grammarGroup}"` : ` · ${grammarGroup}`) : (cat === 'grammar' ? ' ngữ pháp' : ' Mindset')}{assignedFilter === 'new' ? ' (chưa giao)' : assignedFilter === 'done' ? ' (đã giao)' : ''}
+                  ✓ Chọn tất cả {visibleCatalog.length} {cat === 'grammar' ? 'bài' : 'buổi'}{grammarGroup ? (cat === 'grammar' ? ` nhóm "${grammarGroup}"` : ` · ${grammarGroup}`) : (cat === 'grammar' ? ' ngữ pháp' : cat === 'speaking_course_lesson' ? ' Speaking' : ' Mindset')}{assignedFilter === 'new' ? ' (chưa giao)' : assignedFilter === 'done' ? ' (đã giao)' : ''}
                 </button>
               </div>
             )}

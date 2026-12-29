@@ -7,7 +7,8 @@
 // instead of skipping it.
 const { loadEsm } = require('./helpers/esm');
 
-const { mindsetOverride } = loadEsm('student-src/src/pages/course/mindset.js', { hReplace() {}, goHref() {} });
+const { vocabSaver } = loadEsm('student-src/src/pages/course/vocabSave.js');
+const { mindsetOverride } = loadEsm('student-src/src/pages/course/mindset.js', { hReplace() {}, goHref() {}, vocabSaver });
 
 function loadCfg() {
   return mindsetOverride('1')({});

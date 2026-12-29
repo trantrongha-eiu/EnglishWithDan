@@ -688,7 +688,7 @@ describe('completion tracking', () => {
 
     const t1 = await createWT1Lesson({ code: 'T1-A', title: 'T1 Buổi 1', moduleCode: 'MOD-T1', courseCode: 'IELTS-W-T1' });
     const t2 = await createWT1Lesson({ code: 'T2-A', title: 'T2 Buổi 1', moduleCode: 'MOD-T2', courseCode: 'IELTS-W-T2' });
-    const spk = await createWT1Lesson({ code: 'SPK-A', title: 'SPK Buổi 1', moduleCode: 'MOD-SPK', courseCode: 'IELTS-SPEAKING' });
+    const spk = await createWT1Lesson({ code: 'SPK-A', title: 'SPK Buổi 1', moduleCode: 'MOD-SPK', courseCode: 'SPEAKING-1' });
 
     const ids = (r) => r.body.items.map((i) => i._id);
     const cat1 = await request(app).get('/api/classes/resources/catalog?type=task1_lesson').set(authH(t));
@@ -708,7 +708,7 @@ describe('completion tracking', () => {
     });
     const asgId = created.body.assignment._id;
     expect((await Assignment.findById(asgId).lean()).resources[0].resourceCode).toBe('SPK-A');
-    await WT1Progress.create({ userId: s._id, courseCode: 'IELTS-SPEAKING', lessonCode: 'SPK-A', completedAt: new Date() });
+    await WT1Progress.create({ userId: s._id, courseCode: 'SPEAKING-1', lessonCode: 'SPK-A', completedAt: new Date() });
     const mine = await request(app).get('/api/assignments/mine').set(authH(s));
     expect(mine.body.assignments.find((a) => a._id === String(asgId)).status).toBe('completed');
   });

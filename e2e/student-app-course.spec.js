@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * The course pages moved to the React app: /app/writing-task1,
- * /app/writing-task2-course, /app/speaking-course, /app/mindset-0|1|2
+ * /app/writing-task2-course, /app/speaking-1|2|3, /app/mindset-0|1|2
  * (pages/Course.jsx + pages/course/engine.js). Runs them against the REAL
  * backend (in-memory MongoDB seeded by the real seed scripts). The old static
  * pages and their ?legacy=1 fallback were retired on 2026-12-04.
@@ -66,7 +66,8 @@ test.beforeAll(async () => {
   });
   await run('scripts/seedCourse.js', 't1');
   await run('scripts/seedCourse.js', 't2');
-  await run('scripts/seedCourse.js', 'speaking');
+  await run('scripts/seedCourse.js', 'speaking1');
+  await run('scripts/seedCourse.js', 'speaking2');
   await run('scripts/seedMindsetMedia.js', 'mindset0');
   await run('scripts/seedCourse.js', 'mindset0');
 
@@ -179,7 +180,7 @@ const lessonSnapshot = (page) => page.evaluate(() => {
 const COURSES = [
   ['writing-task1', 'IELTS-W-T1'],
   ['writing-task2-course', 'IELTS-W-T2'],
-  ['speaking-course', 'IELTS-SPEAKING'],
+  ['speaking-1', 'SPEAKING-1'],
   ['mindset-0', 'MINDSET-0'],
 ];
 
@@ -188,7 +189,8 @@ test('old links land on the app routes', async ({ page }) => {
   for (const [from, to] of [
     ['/writing-task1.html', '/app/writing-task1'],
     ['/writing-task2-course.html?lesson=T2-L01', '/app/writing-task2-course?lesson=T2-L01'],
-    ['/speaking-course.html?lesson=SPK-P1-L01&ex=SPK-P1-L01-E01', '/app/speaking-course?lesson=SPK-P1-L01&ex=SPK-P1-L01-E01'],
+    ['/speaking-course.html?lesson=SPK-P1-L01&ex=SPK-P1-L01-E01', '/app/speaking-1'], // the retired one-piece course
+    ['/app/speaking-course?lesson=SP2-L01', '/app/speaking-2?lesson=SP2-L01'],
     ['/mindset-0.html', '/app/mindset-0'],
     ['/writing-task1.html?legacy=1', '/app/writing-task1'], // the retired fallback lands in the app too
   ]) {
@@ -277,8 +279,8 @@ test('Back/Forward walk the engine screens; another page and back reopens the co
   await expect(page.locator('#app .cx-lhead')).toBeVisible();
 
   // The menu's other course: a fresh page of that course
-  await go(page, '/speaking-course');
-  await expect(page.locator('#app')).toHaveAttribute('data-course', 'IELTS-SPEAKING');
+  await go(page, '/speaking-1');
+  await expect(page.locator('#app')).toHaveAttribute('data-course', 'SPEAKING-1');
   await expect(page.locator('#ce-side .ce-sl').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -387,7 +389,7 @@ test('unchecked answers of every objective type survive a reload, and go once ch
   await expect(page.locator('.t1-match-row .t1-drop').nth(1).locator('.t1-chip')).toHaveAttribute('data-right', right);
 
   // word bank gaps
-  await open('speaking-course', 'speakingCourse', 'SPK-P1-L01-E03');
+  await open('speaking-1', 'speaking1', 'SP1-L01-V2');
   const word = await page.locator('#t1-gap-pool .t1-chip').first().getAttribute('data-val');
   await page.locator('#t1-gap-pool .t1-chip').first().click();
   await page.locator('.t1-gap-drop').nth(1).click();
@@ -478,9 +480,36 @@ test('a lesson refused for the daily vocab session shows the lock card, not "L�
   expect(errors).toEqual([]);
 });
 
+test('Speaking book: switcher, staged steps, suggested answers and homework after the steps', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(`${BASE}/app/speaking-1`);
+  await expect(page.locator('.sk-book')).toHaveCount(3);
+  await expect(page.locator('.sk-book.is-on')).toContainText('Quyển 1');
+  await shot(page, 'speaking-book-overview');
+  await page.locator('.sk-book').nth(1).click();
+  await expect(page).toHaveURL(`${BASE}/app/speaking-2`);
+  await expect(page.locator('#app')).toHaveAttribute('data-course', 'SPEAKING-2');
+
+  await page.goto(`${BASE}/app/speaking-1?lesson=SP1-L03`);
+  await expect(page.locator('#app .ms-step')).toHaveCount(7);
+  await expect(page.locator('.sk-stage').first()).toContainText('Từ vựng');
+  await expect(page.locator('.sk-stage').last()).toContainText('Nói');
+  // the exit ticket / homework cards are not mixed into the theory on top
+  const theory = page.locator('#app .t1-theory');
+  await expect(theory).toHaveCount(2);
+  await expect(theory.first()).not.toContainText('Homework');
+  await expect(theory.last()).toContainText('Homework');
+  const y = async (sel, last) => (last ? page.locator(sel).last() : page.locator(sel).first()).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  expect(await y('.bk-card.upgrade')).toBeLessThan(await y('.t1-ex-list'));
+  expect(await y('.bk-card.sample')).toBeGreaterThan(await y('.ms-step', true));
+  await expect(page.locator('.ms-vocab .ms-vocab-save')).toBeVisible();
+  await shot(page, 'speaking-book-lesson');
+  expect(errors).toEqual([]);
+});
+
 test('Speaking: the speaking exercise shows the recorder; leaving tears it down', async ({ page }) => {
   const errors = await wire(page);
-  await page.goto(`${BASE}/app/speaking-course?lesson=SPK-P1-L01&ex=SPK-P1-L01-E05`);
+  await page.goto(`${BASE}/app/speaking-1?lesson=SP1-L01&ex=SP1-L01-S1`);
   await expect(page.locator('#sc-mic')).toBeVisible();
   await expect(page.locator('#t1-submit')).toContainText('AI chấm');
   await shot(page, 'speaking-recorder');
@@ -565,10 +594,12 @@ test('lessons load ahead: hover prefetches, a lesson seen before shows at once',
 test('word bank: tap a word then a blank; the bank stays below the menu bar', async ({ page }) => {
   const errors = await wire(page);
   await page.setViewportSize({ width: 1280, height: 600 });
-  const ex = builtExercise('speakingCourse', 'SPK-P1-L01-E03');
-  await page.goto(`${BASE}/app/speaking-course?lesson=${ex.lessonCode}&ex=${ex.code}`);
+  const ex = builtExercise('speaking1', 'SP1-L01-V2');
+  await page.goto(`${BASE}/app/speaking-1?lesson=${ex.lessonCode}&ex=${ex.code}`);
   const pool = page.locator('#t1-gap-pool');
   await expect(pool.locator('.t1-chip').first()).toBeVisible();
+  // the blank sits inside the sentence, not on a line of its own
+  expect(await page.locator('.t1-gap-drop').first().evaluate((el) => getComputedStyle(el).display)).toBe('inline-flex');
   // tap-to-place, every blank
   for (const it of ex.items) {
     const word = it.blanks[0].accept[0];

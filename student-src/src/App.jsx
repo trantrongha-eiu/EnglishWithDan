@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider, useSearchParams } from 'react-router-dom';
+import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider, useLocation, useSearchParams } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthProvider';
 import { ToastProvider } from './contexts/ToastProvider';
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -91,7 +91,7 @@ const SPEAKING_CSS = ['speaking', 'pdf-viewer', 'mobile', 'speaking-extra', 'spe
 const COURSE_CSS = {
   'writing-task1': ['writing-task1', 'course-theory', 'playful', 'pf-pages', 'course-ui'],
   'writing-task2-course': ['writing-task2-course', 'course-theory', 'playful', 'pf-pages', 'course-ui'],
-  'speaking-course': ['speaking-course', 'course-theory', 'speaking-response', 'playful', 'pf-pages', 'course-ui'],
+  // Speaking books and Mindset: one look (mindset-course.css)
   mindset: ['writing-task2-course', 'course-theory', 'speaking-response', 'mindset-course', 'playful', 'pf-pages', 'course-ui'],
 };
 
@@ -103,6 +103,14 @@ function ProfileRoute() {
   // Hồ sơ → Mục tiêu became 🗺️ Lộ trình của tôi (2026-12-08)
   if (params.get('tab') === 'goal') return <Navigate to="/lo-trinh" replace />;
   return <PageCss names={PROFILE_CSS}><Profile /></PageCss>;
+}
+
+// The one Speaking course became three, one per book (2026-12-29). A lesson
+// code names its book (SP2-L05); old links and old codes open Quyển 1.
+function OldSpeakingCourse() {
+  const { search } = useLocation();
+  const m = /[?&]lesson=SP([123])-/.exec(search);
+  return <Navigate to={m ? `/speaking-${m[1]}${search}` : '/speaking-1'} replace />;
 }
 
 // Test đầu vào is its own page (entrance-test.html in this build, shown as
@@ -160,9 +168,10 @@ const router = createBrowserRouter(createRoutesFromElements(
           server's start route applies the daily-vocab lock to NEW sittings */}
       <Route path="mindset-exam" element={<PageCss names={MINDSET_EXAM_CSS}><MindsetExam /></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
-      {['writing-task1', 'writing-task2-course', 'speaking-course', 'mindset-0', 'mindset-1', 'mindset-2'].map((k) => (
-        <Route key={k} path={k} element={<PageCss names={COURSE_CSS[k.startsWith('mindset-') ? 'mindset' : k]}><VocabGate what="khóa học"><Course kind={k} /></VocabGate></PageCss>} />
+      {['writing-task1', 'writing-task2-course', 'speaking-1', 'speaking-2', 'speaking-3', 'mindset-0', 'mindset-1', 'mindset-2'].map((k) => (
+        <Route key={k} path={k} element={<PageCss names={COURSE_CSS[/^(mindset|speaking)-/.test(k) ? 'mindset' : k]}><VocabGate what="khóa học"><Course kind={k} /></VocabGate></PageCss>} />
       ))}
+      <Route path="speaking-course" element={<OldSpeakingCourse />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route path="entrance-test" element={<ToEntranceTest />} />

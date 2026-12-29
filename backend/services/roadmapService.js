@@ -181,7 +181,7 @@ function buildBlocks({ studyDays, sessionMinutes, weeklyMinutes, weights, tracks
 // One row per practice record that counts as "studied <category>". Dates:
 // the moment a run was submitted where the model keeps one, else creation.
 const COURSE_CATEGORY = [
-  [/^IELTS-W-T[12]$/, 'writing'], [/^IELTS-SPEAKING$/, 'speaking'], [/^MINDSET-/, 'reading'],
+  [/^IELTS-W-T[12]$/, 'writing'], [/^SPEAKING-/, 'speaking'], [/^MINDSET-/, 'reading'],
 ];
 const SOURCES = [
   { model: 'ReadingPracticeAttempt', date: 'submittedAt', cats: ['reading'] },

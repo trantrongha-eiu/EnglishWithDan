@@ -19,6 +19,7 @@
 //    heroStatsExtra   extra <span>s after the module/lesson/exercise counts
 //    moduleClass(m, mi)  default 'acc1'…'acc5'
 //    moduleProgress   false hides the "x/y buổi hoàn thành" line
+//    overviewExtra(d) html under the overview banner (d null = paywall)
 //    lessonExtra(l)   html appended under a lesson's key-language block
 //    lessonFooter(l)  html appended under the lesson's exercise list
 //    lessonList(l, cards, exercises)  html of the exercise list itself
@@ -247,8 +248,10 @@ function restoreHighlights(el) {
       return '';
     }).join('');
   }
-  function renderTheory(list) {
+  // opts: { head: panel heading html, closed: true = no card open at first }
+  function renderTheory(list, opts) {
     if (!list || !list.length) return '';
+    opts = opts || {};
     // **bold**, then *italic* (the books' few single-star examples)
     function fmt(s) { return escT(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<i>$2</i>'); }
     function sec(icon, label, body) { return body ? '<div class="t1-th-sec"><div class="t1-th-lbl">' + icon + ' ' + label + '</div>' + body + '</div>' : ''; }
@@ -268,11 +271,11 @@ function restoreHighlights(el) {
       var body = (t.blocks && t.blocks.length)
         ? '<div class="bk">' + renderBlocks(fmt, t.blocks) + '</div>'
         : sec('🧮', 'Công thức', formula) + sec('📖', 'Nghĩa & cách dùng từng từ', words) + sec('🎯', 'Dùng trong bài viết', ul(t.usage)) + sec('✍️', 'Ví dụ', ex) + sec('⚠️', 'Lưu ý khi dùng', notes);
-      return '<details class="t1-th"' + (i === 0 ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span>' + escT(t.title || '') +
+      return '<details class="t1-th"' + (i === 0 && !opts.closed ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span>' + escT(t.title || '') +
         (t.titleEn ? ' <span class="en">' + escT(t.titleEn) + '</span>' : '') + '</summary><div class="t1-th-body">' + body + '</div></details>';
     }).join('');
     var fromBook = list.some(function (t) { return t.src === 'book'; });
-    return '<div class="t1-theory"><div class="t1-theory-t">📘 Lý thuyết' + (fromBook ? ' <span class="t1-theory-src">theo giáo trình — bấm từng mục để mở</span>' : '') + '</div>' + cards + '</div>';
+    return '<div class="t1-theory"><div class="t1-theory-t">' + (opts.head || '📘 Lý thuyết' + (fromBook ? ' <span class="t1-theory-src">theo giáo trình — bấm từng mục để mở</span>' : '')) + '</div>' + cards + '</div>';
   }
 
   function start(cfg) {
@@ -538,11 +541,16 @@ function restoreHighlights(el) {
     })();
     var sideActiveShown = null; // lesson code whose module was last auto-opened
     var sideScrolledFor = null; // … and the one last scrolled into view
+    // "Buổi 5 — …" keeps its book number; other lessons count within the unit
+    function lessonNo(l, m) {
+      var b = /^Buổi (\d+)\b/.exec(l.title || '');
+      return b ? b[1] : String(m.lessons.indexOf(l) + 1);
+    }
     function lessonIcon(l, m) {
       if (l.done && l.belowPass) return '<i class="fas fa-rotate-left" title="Chưa đạt 70%"></i>';
       if (l.done) return '<i class="fas fa-check"></i>';
       if (!l.unlocked) return l.needsTestCode ? '🎫' : '<i class="fas fa-lock"></i>';
-      return String(m.lessons.indexOf(l) + 1);
+      return lessonNo(l, m);
     }
     // The open lesson's steps: its exercises, or the course's own order
     // (cfg.lessonSteps — Mindset slots its Reading/Listening tests in).
@@ -827,7 +835,7 @@ function restoreHighlights(el) {
     }
     function renderPaywall() {
       app.innerHTML =
-        '<div class="t1-head"><h2 class="t1-h2">' + cfg.title + '</h2></div>' +
+        '<div class="t1-head"><h2 class="t1-h2">' + cfg.title + '</h2></div>' + (cfg.overviewExtra ? cfg.overviewExtra(null) : '') +
         '<div class="t1-premium"><div style="font-size:22px">⭐</div>' +
         '<div class="t"><b>' + cfg.paywallTitle + '</b>' +
         '<span>' + cfg.paywallBlurb + '</span></div>' +
@@ -901,7 +909,7 @@ function restoreHighlights(el) {
           var passed = l.done && !l.belowPass;
           var icCls = passed ? 'done' : (l.doneCount > 0 ? 'prog' : '');
           var lockIcon = l.needsTestCode ? '🎫' : '🔒';
-          var icTxt = passed ? '✓' : l.done ? '!' : (l.unlocked ? (l.doneCount > 0 ? '▶' : (m.lessons.indexOf(l) + 1)) : lockIcon);
+          var icTxt = passed ? '✓' : l.done ? '!' : (l.unlocked ? (l.doneCount > 0 ? '▶' : lessonNo(l, m)) : lockIcon);
           var pct = l.exerciseCount ? Math.round((l.doneCount / l.exerciseCount) * 100) : 0;
           // data-locked/data-needs-code drive bindOverview()'s click guard — a
           // locked lesson card used to still open on click despite showing 🔒,
@@ -953,13 +961,14 @@ function restoreHighlights(el) {
           '</div>' +
           (nx ? '<button class="cx-cta" id="cx-continue" data-code="' + esc(nx.lesson.code) + '"><i class="fas fa-play"></i> ' + (nx.lesson.doneCount || doneEx ? 'Học tiếp' : 'Bắt đầu học') + '</button>' : '') +
         '</div>' : '';
+      var extra = cfg.overviewExtra ? cfg.overviewExtra(d) : '';
       // .pf-hero = the coloured Reading/Listening-style banner (css/playful.css).
       return '<div class="' + (cfg.heroClass || 't1-hero') + ' pf-hero ' + (cfg.heroColor || 'pf-hero-sky') + '"><div class="pf-hero-body">' +
         '<h2>' + (cfg.heroTitle || cfg.title) + '</h2>' +
         '<p class="pf-hero-sub">' + esc((d.course && d.course.description) || cfg.heroFallback) + '</p>' +
         (nLes ? '<div class="stats"><span>' + nMod + ' module</span><span>' + nLes + ' buổi</span><span>' + nEx + ' bài</span>' + (cfg.heroStatsExtra || '') + '</div>' : '') +
         '<button class="t1-btn pf-hbtn is-solid" id="t1-course-hist" style="margin-top:12px"><i class="fas fa-history"></i> Lịch sử luyện tập</button>' +
-        '</div></div>' +
+        '</div></div>' + extra +
         (!isPremium() ? '<div class="t1-premium"><div style="font-size:22px">⭐</div><div class="t"><b>Nâng cấp Premium để luyện tập không giới hạn</b><span>' + cfg.premiumBlurb + '</span></div><button onclick="if(window.openUpgradeModal)window.openUpgradeModal()">Upgrade Premium</button></div>' : '') +
         progressCard +
         // wide screens: the outline is the sidebar → one card per unit here;
@@ -1191,7 +1200,8 @@ function restoreHighlights(el) {
         '</div>' +
         belowPassBox(l.passStatus) +
         ((l.objectives && l.objectives.length) ? '<div class="t1-objs"><div class="t1-objs-t">🎯 Mục tiêu buổi học</div><ul>' + l.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>' : '') +
-        renderTheory(l.theory) +
+        // src 'homework' cards belong after the exercises (cfg.lessonFooter)
+        renderTheory((l.theory || []).filter(function (t) { return t.src !== 'homework'; })) +
         ((l.keyLanguage && l.keyLanguage.length) ? '<details class="t1-key"><summary>🧩 Ngữ pháp / Cấu trúc cần nhớ</summary><ul>' + l.keyLanguage.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></details>' : '') +
         (cfg.lessonExtra ? cfg.lessonExtra(l) : '') +
         (n && !cfg.lessonList ? '<div class="cx-sec-h" id="cx-ex-h"><span>📝 Bài tập</span><span class="cx-sec-c">' + doneN + '/' + n + ' đã làm</span></div>' : '') +
@@ -2791,7 +2801,7 @@ function restoreHighlights(el) {
 
 // One visit of a course page (pages/Course.jsx): E, with E.stop()
 export function start(cfg) { return _engine.start(cfg); }
-export function renderTheory(list) { return _engine.renderTheory(list); }
+export function renderTheory(list, opts) { return _engine.renderTheory(list, opts); }
 
 // ════════════════════════════════════════════════════════════════════════
 //  Passage highlight + translate helpers (used by ce-pass-toolbar buttons)

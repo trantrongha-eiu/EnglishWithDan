@@ -20,7 +20,7 @@ const { isFlameRole } = require('../constants/shop');
 const speakingHeld = require('../utils/speakingHeld');
 
 // Daniel's Speaking textbook's 7 Part 2 cue-card groups — same taxonomy
-// speaking-course.html's Part 2 module (SPK-P2-M2, "Buổi 4-11") already
+// the first Speaking course's Part 2 module (retired 2026-12-29) already
 // teaches. Order here drives display order everywhere groups are listed.
 const SPEAKING_GROUPS = [
   { code: 'people', label: 'Nhóm 1: People (Người)' },

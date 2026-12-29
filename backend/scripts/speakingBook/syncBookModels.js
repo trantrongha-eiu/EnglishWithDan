@@ -10,7 +10,7 @@
 // DB. Re-run after every new edition of the book.
 //
 // bookModels[] = { kind: 'model' | 'upgrade', title, question, lines[] }.
-// lines keep the book's **bold** marks; frontend/js/speaking-course.js
+// lines keep the book's **bold** marks; student-src/src/pages/course/speaking.js
 // (renderBookLines) turns "**BAND 6**", "→ note", "▸ diff", "**FIXED ▸ **text"
 // and Vietnamese analysis lines into their own styles.
 'use strict';

@@ -74,7 +74,9 @@ export const NAV_GROUPS = [
   { id: 'courses', label: 'Khóa học', items: [
     { to: '/wt1-course', icon: '📘', label: 'Task 1 Writing', student: 'app/writing-task1' },
     { to: '/wt1-course?course=IELTS-W-T2', icon: '📗', label: 'Task 2 Writing', student: 'app/writing-task2-course' },
-    { to: '/wt1-course?course=IELTS-SPEAKING', icon: '🗣️', label: 'Khóa học Speaking', student: 'app/speaking-course' },
+    { to: '/wt1-course?course=SPEAKING-1', icon: '🗣️', label: 'Speaking Quyển 1', student: 'app/speaking-1' },
+    { to: '/wt1-course?course=SPEAKING-2', icon: '💬', label: 'Speaking Quyển 2', student: 'app/speaking-2' },
+    { to: '/wt1-course?course=SPEAKING-3', icon: '🎙️', label: 'Speaking Quyển 3', student: 'app/speaking-3' },
     { to: '/wt1-course?course=MINDSET-0', icon: '🌱', label: 'Mindset Foundation', student: 'app/mindset-0' },
     { to: '/wt1-course?course=MINDSET-1', icon: '🍃', label: 'Mindset Level 1', student: 'app/mindset-1' },
     { to: '/wt1-course?course=MINDSET-2', icon: '🌿', label: 'Mindset Level 2', student: 'app/mindset-2' },

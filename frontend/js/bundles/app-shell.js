@@ -1516,8 +1516,10 @@
         { href: 'app/speaking?tab=materials',       icon: 'fa-book-open',  label: 'Tài liệu' },
         { href: 'app/speaking?tab=speaking-tips',   icon: 'fa-lightbulb',  label: 'Speaking Tips' },
         { href: 'app/speaking?tab=history',         icon: 'fa-history',    label: 'Lịch sử làm bài' },
-        { divider: true, label: 'Khóa học' },
-        { href: 'app/speaking-course',              icon: 'fa-graduation-cap', label: 'Khóa học Speaking' },
+        { divider: true, label: 'Khóa học Speaking' },
+        { href: 'app/speaking-1',                   icon: 'fa-seedling',       label: 'Quyển 1 · Band 4 → 5' },
+        { href: 'app/speaking-2',                   icon: 'fa-leaf',           label: 'Quyển 2 · Band 5 → 6' },
+        { href: 'app/speaking-3',                   icon: 'fa-graduation-cap', label: 'Quyển 3 · Band 6 → 7+' },
         { divider: true, label: 'Luyện tập' },
         { href: 'app/speaking-part2',               icon: 'fa-book-reader', label: 'Part 2 · 7 câu chuyện gốc' },
         { href: 'app/shadowing',                    icon: 'fa-comment-dots', label: 'Shadowing (Video)' },
@@ -2113,7 +2115,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=7e8b0efdac';
+      s.src = '/js/shared/page-help.js?v=5d16a67446';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -3242,7 +3244,7 @@
   function pageKey() {
     if (/^\/app\/(dictation|shadowing|reading-listening-strategy|listening)(\/|$)/.test(location.pathname)) return 'listening';
     if (/^\/app\/reading(\/|$)/.test(location.pathname)) return 'reading';
-    if (/^\/app\/(speaking-part2|speaking-course|speaking)(\/|$)/.test(location.pathname)) return 'speaking';
+    if (/^\/app\/(speaking-part2|speaking-[123]|speaking)(\/|$)/.test(location.pathname)) return 'speaking';
     if (/^\/app\/(essential-grammar|writing-practice|task1-practice|task2-foundations|task2-template|task2-practice|writing-task1|writing-task2-course|writing)(\/|$)/.test(location.pathname)) return 'writing';
     if (/^\/app(\/|$)/.test(location.pathname)) return /^\/app\/(classroom|leaderboard|shop|inbox|profile|tuition|review-history|mindset-(?:[012]|exam)|mock-test)(\/|$)/.test(location.pathname) ? '_' : 'dashboard';
     var pg = (location.pathname.split('/').pop() || '').replace('.html', '');
@@ -5983,7 +5985,7 @@
   // admin "Trang đã mở" list and usage counts stay comparable.
   function currentPage() {
     if (!/^\/app(\/|$)/.test(location.pathname)) return location.pathname;
-    var m = location.pathname.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-(?:[012]|exam)|mock-test)(?=\/|$)/);
+    var m = location.pathname.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-[123]|mindset-(?:[012]|exam)|mock-test)(?=\/|$)/);
     if (!m) return '/app/'; // the vocab home, whatever is open inside it
     return m[1] === 'leaderboard' ? '/vocab-leaderboard.html' : '/' + m[1] + '.html';
   }

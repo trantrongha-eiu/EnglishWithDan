@@ -43,7 +43,7 @@ const TRACKS = {
   ],
   speaking: [
     { key: 'practice',  label: 'Speaking forecast', href: '/app/speaking' },
-    { key: 'course',    label: 'Khóa học Speaking', href: '/app/speaking-course' },
+    { key: 'course',    label: 'Khóa học Speaking', href: '/app/speaking-1' },
     { key: 'part2',     label: 'Part 2 · 7 câu chuyện gốc', href: '/app/speaking-part2' },
     { key: 'shadowing', label: 'Shadowing (Video)', href: '/app/shadowing' },
   ],

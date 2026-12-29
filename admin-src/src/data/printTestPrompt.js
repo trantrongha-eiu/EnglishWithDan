@@ -6,7 +6,8 @@
 // Nothing is saved or sent anywhere by the site.
 
 export const COURSE_TITLE = {
-  'IELTS-W-T1': 'Task 1 Writing', 'IELTS-W-T2': 'Task 2 Writing', 'IELTS-SPEAKING': 'Khóa học Speaking',
+  'IELTS-W-T1': 'Task 1 Writing', 'IELTS-W-T2': 'Task 2 Writing', 
+  'SPEAKING-1': 'Speaking Quyển 1', 'SPEAKING-2': 'Speaking Quyển 2', 'SPEAKING-3': 'Speaking Quyển 3',
   'MINDSET-0': 'Mindset Foundation', 'MINDSET-1': 'Mindset Level 1', 'MINDSET-2': 'Mindset Level 2',
 };
 

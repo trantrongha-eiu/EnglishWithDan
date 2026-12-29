@@ -22,7 +22,10 @@ export function studentPathFor(r) {
     case 'task2_practice':         return `/app/writing?taskType=2&taskId=${id}`;
     case 'task1_lesson':           return code ? `/app/writing-task1?lesson=${code}` : '/app/writing-task1';
     case 'task2_course_lesson':    return code ? `/app/writing-task2-course?lesson=${code}` : '/app/writing-task2-course';
-    case 'speaking_course_lesson': return code ? `/app/speaking-course?lesson=${code}` : '/app/speaking-course';
+    case 'speaking_course_lesson': {
+      const bk = /^SP([123])-/.exec(code || '');
+      return bk ? `/app/speaking-${bk[1]}?lesson=${code}` : '/app/speaking-1';
+    }
     case 'mindset_course_lesson': {
       const lv = /^M(\d)-/.exec(code || '');
       return lv ? `/app/mindset-${lv[1]}?lesson=${code}` : '/app/mindset-0';

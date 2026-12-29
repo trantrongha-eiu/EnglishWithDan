@@ -23,10 +23,10 @@ const coursePractice = require('./coursePracticeService');
 const COURSE_CODE = 'IELTS-W-T1';
 // The WT1 stack is course-agnostic — the same models / routes / grading /
 // page shell serve every course built on it (Task 1 Writing, Task 2 Writing,
-// and the Speaking course, which adds the speaking_response exercise type —
+// and the 3 Speaking courses, which add the speaking_response exercise type —
 // see wt1.controller.submitSpeaking). Add a code here to spin up a new one.
 // Anything not in this set falls back to Task 1.
-const COURSES = new Set(['IELTS-W-T1', 'IELTS-W-T2', 'IELTS-SPEAKING', 'MINDSET-0', 'MINDSET-1', 'MINDSET-2']);
+const COURSES = new Set(['IELTS-W-T1', 'IELTS-W-T2', 'SPEAKING-1', 'SPEAKING-2', 'SPEAKING-3', 'MINDSET-0', 'MINDSET-1', 'MINDSET-2']);
 function resolveCourse(code) { return COURSES.has(code) ? code : COURSE_CODE; }
 
 // Mindset lesson's Reading/Listening tests: 'reading' | 'listening' | 'mixed' | null
@@ -140,7 +140,7 @@ function sanitizeExercise(ex, courseCode) {
   }
   // One chip per blank across the whole exercise (not deduped — two blanks
   // that both want "and" need two chips or the drag-drop is unsolvable).
-  if (ex.type === 'gap_fill' && courseCode === 'IELTS-SPEAKING') {
+  if (ex.type === 'gap_fill' && /^SPEAKING-/.test(courseCode || '') && !ex.exactMatch) {
     out.gapBank = shuffle((ex.items || []).flatMap((it) => (it.blanks || []).map((b) => (b.accept || [])[0] || '')).filter(Boolean));
   }
   return out;

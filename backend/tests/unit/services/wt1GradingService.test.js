@@ -50,7 +50,7 @@ describe('sentence_writing local grader', () => {
 describe('course seeds: answer keys', () => {
   const { sanitizeExercise } = require('../../../services/wt1Service');
   const DATA = path.join(__dirname, '../../../scripts/data');
-  for (const [dir, cc] of [['writingTask1', 'IELTS-W-T1'], ['writingTask2', 'IELTS-W-T2'], ['speakingCourse', 'IELTS-SPEAKING']]) {
+  for (const [dir, cc] of [['writingTask1', 'IELTS-W-T1'], ['writingTask2', 'IELTS-W-T2'], ['speaking1', 'SPEAKING-1'], ['speaking2', 'SPEAKING-2'], ['speaking3', 'SPEAKING-3']]) {
     test(dir, () => {
       const bad = [];
       for (const f of fs.readdirSync(path.join(DATA, dir)).filter((x) => /^exercises-.*\.json$/.test(x))) {

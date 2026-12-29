@@ -426,6 +426,17 @@ function mindsetLessonRow(d) {
   return { _id: d._id, label: `${unit} · Buổi ${m[3]} — ${d.title}`, meta: unit };
 }
 
+// IELTS Speaking — one course per Student's Book, all in one homework type
+// (speaking_course_lesson). Lesson codes: SP<book>-L<nn>.
+const SPEAKING_COURSES = ['SPEAKING-1', 'SPEAKING-2', 'SPEAKING-3'];
+function speakingLessonRow(d) {
+  const m = /^SP(\d)-L\d+/.exec(d.code || '');
+  if (!m) return { _id: d._id, label: d.title, meta: d.moduleCode || '' };
+  const p = /-P(\d)$/.exec(d.moduleCode || '');
+  const book = `Speaking Quyển ${m[1]}`;
+  return { _id: d._id, label: `${book} · ${d.title}`, meta: p ? `${book} · ${p[1] === '4' ? 'Phụ lục' : `Giai đoạn ${p[1]}`}` : book };
+}
+
 // 🎤 Speaking part of a Mindset midterm / final test (mindset_exam_speaking):
 // one picker row per exam lesson that has a Speaking part.
 function mindsetExamSpeakingRow(d, cfg) {
@@ -751,7 +762,7 @@ const REGISTRY = {
     attempt: { model: WT1Progress, custom: true },
   },
   // The WT2 and Speaking "khóa học" pages (writing-task2-course.html /
-  // speaking-course.html) are the SAME multi-tier stack as task1_lesson —
+  // /app/speaking-1|2|3) are the SAME multi-tier stack as task1_lesson —
   // their lessons live in WT1Lesson, progress in WT1Progress (by lessonCode,
   // course-agnostic) — just a different courseScope and a different
   // student-facing page for the deep link. checkCompleted's `custom` branch
@@ -766,10 +777,17 @@ const REGISTRY = {
   },
   speaking_course_lesson: {
     label: 'Khóa học Speaking (Buổi học)',
-    catalog: { select: 'title isTest moduleCode code', model: WT1Lesson, filter: { published: true }, courseScope: 'IELTS-SPEAKING',
+    catalog: { select: 'title isTest moduleCode code', model: WT1Lesson, filter: { published: true }, courseScope: SPEAKING_COURSES,
       sort: { moduleCode: 1, order: 1 },
-      shape: (d) => ({ _id: d._id, label: d.title, meta: d.isTest ? 'Test' : (d.moduleCode || '') }),
-      deepLinkKey: (d) => d.code },
+      shape: speakingLessonRow,
+      deepLinkKey: (d) => d.code,
+      // searched by the built label too ("quyển 2 buổi 5"), like Mindset
+      list: async ({ words }) => {
+        const docs = await WT1Lesson.find({ published: true, moduleCode: { $in: await wt1ModuleCodesForCourse(SPEAKING_COURSES) } })
+          .select('_id code title moduleCode order').sort({ moduleCode: 1, order: 1 }).lean();
+        return docs.map((d) => ({ ...speakingLessonRow(d), resourceCode: d.code }))
+          .filter((row) => words.every((re) => re.test(`${row.label} ${row.meta}`)));
+      } },
     attempt: { model: WT1Progress, custom: true },
   },
   // Mindset for IELTS (mindset-<level>.html) — every level in one type; the

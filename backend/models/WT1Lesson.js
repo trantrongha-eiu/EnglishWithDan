@@ -46,12 +46,12 @@ const WT1LessonSchema = new Schema(
         caption: String,
       }],
     }],
-    // Speaking course: the Student's Book's MODEL ANSWER and UPGRADE
-    // (Band 5 → 6 → 7) boxes for this lesson, word for word — written by
-    // scripts/speakingBook/syncBookModels.js. `lines` keep the book's **bold**.
+    // Speaking courses: the Student's Book's MODEL ANSWER, UPGRADE
+    // (Band 5 → 6 → 7) and SAMPLE boxes for this lesson, word for word —
+    // written by scripts/speakingBooks/build.js. `lines` keep the book's **bold**.
     bookModels: [{
       _id: false,
-      kind: { type: String, enum: ['model', 'upgrade'] },
+      kind: { type: String, enum: ['model', 'upgrade', 'sample'] },
       title: String,
       question: String,
       lines: [String],

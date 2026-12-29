@@ -1,5 +1,5 @@
 /* speaking_response recorder + speaking feedback + book model answers.
-   Shared by speaking-course.html and the Mindset course pages (mindset-*.html),
+   Shared by the Speaking books (/app/speaking-1|2|3) and the Mindset course pages (mindset-*.html),
    which reuse js/speaking-course.js's speaking_response type. Moved out of
    speaking-course.css unchanged. */
 /* ── speaking_response ──────────────────────────────────────────── */
@@ -196,3 +196,8 @@
   .bk-wrap { margin-left: 14px; margin-right: 14px; }
   .bk-en { font-size: 13px; }
 }
+
+/* word-bank gaps (gap_fill drag-drop) sit inline inside the sentence, not as
+   a full-width block like the other .t1-drop zones */
+.t1-gap-drop { display: inline-flex; min-width: 84px; min-height: 1px; vertical-align: middle; margin: 0 3px; padding: 3px 6px; }
+.t1-gap-drop .t1-chip { cursor: grab; padding: 4px 10px; }

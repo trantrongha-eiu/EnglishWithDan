@@ -184,8 +184,8 @@ describe('shadowing sessions', () => {
 // ── Speaking course (multi-question exercise) ───────────────────────────
 describe('speaking course — multi-question summary', () => {
   beforeEach(async () => {
-    await WT1Course.findOneAndUpdate({ code: 'IELTS-SPEAKING' }, { code: 'IELTS-SPEAKING', title: 'Speaking', skill: 'speaking' }, { upsert: true });
-    await WT1Module.findOneAndUpdate({ code: 'SPKD-M1' }, { code: 'SPKD-M1', courseCode: 'IELTS-SPEAKING', order: 1, title: 'P1' }, { upsert: true });
+    await WT1Course.findOneAndUpdate({ code: 'SPEAKING-1' }, { code: 'SPEAKING-1', title: 'Speaking', skill: 'speaking' }, { upsert: true });
+    await WT1Module.findOneAndUpdate({ code: 'SPKD-M1' }, { code: 'SPKD-M1', courseCode: 'SPEAKING-1', order: 1, title: 'P1' }, { upsert: true });
     await WT1Lesson.findOneAndUpdate({ code: 'SPKD-L1' }, { code: 'SPKD-L1', moduleCode: 'SPKD-M1', order: 1, title: 'Buổi 1', published: true }, { upsert: true });
     await WT1Exercise.deleteMany({ lessonCode: 'SPKD-L1' });
     await WT1Exercise.create({

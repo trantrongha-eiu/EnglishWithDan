@@ -13,7 +13,9 @@ import { COURSE_TITLE } from '../data/printTestPrompt';
 const SEED_NOTE = {
   'IELTS-W-T1': 'Nội dung gốc nằm ở backend/scripts/data/writingTask1/ — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js t1` sẽ ghi đè.',
   'IELTS-W-T2': 'Nội dung gốc nằm ở backend/scripts/data/writingTask2/ — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js t2` sẽ ghi đè.',
-  'IELTS-SPEAKING': 'Nội dung gốc nằm ở backend/scripts/data/speakingCourse/ — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js speaking` sẽ ghi đè.',
+  'SPEAKING-1': 'Nội dung gốc nằm ở backend/scripts/speakingBooks/ (build ra data/speaking1/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js speaking1` sẽ ghi đè.',
+  'SPEAKING-2': 'Nội dung gốc nằm ở backend/scripts/speakingBooks/ (build ra data/speaking2/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js speaking2` sẽ ghi đè.',
+  'SPEAKING-3': 'Nội dung gốc nằm ở backend/scripts/speakingBooks/ (build ra data/speaking3/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js speaking3` sẽ ghi đè.',
   'MINDSET-0': 'Nội dung gốc nằm ở backend/scripts/data/mindset0/ — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js mindset0` sẽ ghi đè.',
   'MINDSET-1': 'Nội dung gốc nằm ở backend/scripts/mindset/m1/ (build ra data/mindset1/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js mindset1` sẽ ghi đè.',
   'MINDSET-2': 'Nội dung gốc nằm ở backend/scripts/mindset/m2/ (build ra data/mindset2/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js mindset2` sẽ ghi đè.',
@@ -391,10 +393,12 @@ export default function WritingTask1Course() {
       <div className="section-header">
         <h2 className="section-title">{COURSE_TITLE[course]}</h2>
       </div>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
         <button className={`btn btn-sm ${course === 'IELTS-W-T1' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('IELTS-W-T1')}>Task 1 Writing</button>
         <button className={`btn btn-sm ${course === 'IELTS-W-T2' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('IELTS-W-T2')}>Task 2 Writing</button>
-        <button className={`btn btn-sm ${course === 'IELTS-SPEAKING' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('IELTS-SPEAKING')}>Speaking</button>
+        <button className={`btn btn-sm ${course === 'SPEAKING-1' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('SPEAKING-1')}>Speaking 1</button>
+        <button className={`btn btn-sm ${course === 'SPEAKING-2' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('SPEAKING-2')}>Speaking 2</button>
+        <button className={`btn btn-sm ${course === 'SPEAKING-3' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('SPEAKING-3')}>Speaking 3</button>
         <button className={`btn btn-sm ${course === 'MINDSET-0' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('MINDSET-0')}>Mindset 0</button>
         <button className={`btn btn-sm ${course === 'MINDSET-1' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('MINDSET-1')}>Mindset 1</button>
         <button className={`btn btn-sm ${course === 'MINDSET-2' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('MINDSET-2')}>Mindset 2</button>

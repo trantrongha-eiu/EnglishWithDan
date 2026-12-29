@@ -113,8 +113,10 @@
         { href: 'app/speaking?tab=materials',       icon: 'fa-book-open',  label: 'Tài liệu' },
         { href: 'app/speaking?tab=speaking-tips',   icon: 'fa-lightbulb',  label: 'Speaking Tips' },
         { href: 'app/speaking?tab=history',         icon: 'fa-history',    label: 'Lịch sử làm bài' },
-        { divider: true, label: 'Khóa học' },
-        { href: 'app/speaking-course',              icon: 'fa-graduation-cap', label: 'Khóa học Speaking' },
+        { divider: true, label: 'Khóa học Speaking' },
+        { href: 'app/speaking-1',                   icon: 'fa-seedling',       label: 'Quyển 1 · Band 4 → 5' },
+        { href: 'app/speaking-2',                   icon: 'fa-leaf',           label: 'Quyển 2 · Band 5 → 6' },
+        { href: 'app/speaking-3',                   icon: 'fa-graduation-cap', label: 'Quyển 3 · Band 6 → 7+' },
         { divider: true, label: 'Luyện tập' },
         { href: 'app/speaking-part2',               icon: 'fa-book-reader', label: 'Part 2 · 7 câu chuyện gốc' },
         { href: 'app/shadowing',                    icon: 'fa-comment-dots', label: 'Shadowing (Video)' },
@@ -710,7 +712,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=7e8b0efdac';
+      s.src = '/js/shared/page-help.js?v=5d16a67446';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);

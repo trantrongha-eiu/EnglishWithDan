@@ -72,7 +72,8 @@ const SCORE_LABELS = {
 // Student-facing course page, for the "xem lại ở đâu" line of the message.
 const COURSE_PAGES = {
   'IELTS-W-T1': '/app/writing-task1', 'IELTS-W-T2': '/app/writing-task2-course',
-  'IELTS-SPEAKING': '/app/speaking-course', 'MINDSET-0': '/app/mindset-0', 'MINDSET-1': '/app/mindset-1', 'MINDSET-2': '/app/mindset-2',
+  'SPEAKING-1': '/app/speaking-1', 'SPEAKING-2': '/app/speaking-2', 'SPEAKING-3': '/app/speaking-3',
+  'MINDSET-0': '/app/mindset-0', 'MINDSET-1': '/app/mindset-1', 'MINDSET-2': '/app/mindset-2',
 };
 
 const NOTE_MAX = 4000;

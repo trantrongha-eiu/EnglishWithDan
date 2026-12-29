@@ -132,7 +132,7 @@ describe('GET /wt1/history (course-wide)', () => {
     await passLesson02(other);
     const res = await request(app).get('/api/wt1/history?course=IELTS-W-T1').set(bearer(u));
     expect(res.body.rows).toEqual([]);
-    const spk = await request(app).get('/api/wt1/history?course=IELTS-SPEAKING').set(bearer(other));
+    const spk = await request(app).get('/api/wt1/history?course=SPEAKING-1').set(bearer(other));
     expect(spk.body.rows).toEqual([]);
   });
 });

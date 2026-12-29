@@ -7,13 +7,13 @@ describe('navConfig', () => {
   it('tells the /wt1-course entries apart by ?course=', () => {
     const t1 = item('/wt1-course');
     const t2 = item('/wt1-course?course=IELTS-W-T2');
-    const spk = item('/wt1-course?course=IELTS-SPEAKING');
+    const spk = item('/wt1-course?course=SPEAKING-2');
     const m0 = item('/wt1-course?course=MINDSET-0');
     expect(isItemActive(t1, '/wt1-course', '')).toBe(true);
     expect(isItemActive(t2, '/wt1-course', '')).toBe(false);
     expect(isItemActive(t1, '/wt1-course', '?course=IELTS-W-T2')).toBe(false);
     expect(isItemActive(t2, '/wt1-course', '?course=IELTS-W-T2')).toBe(true);
-    expect(isItemActive(spk, '/wt1-course', '?course=IELTS-SPEAKING')).toBe(true);
+    expect(isItemActive(spk, '/wt1-course', '?course=SPEAKING-2')).toBe(true);
     expect(isItemActive(m0, '/wt1-course', '?course=MINDSET-0')).toBe(true);
     expect(isItemActive(t1, '/wt1-course', '?course=MINDSET-0')).toBe(false);
   });
@@ -41,7 +41,7 @@ describe('navConfig', () => {
 
   it('derives page title + group, including non-sidebar routes', () => {
     expect(routeTitle('/users')).toEqual({ title: 'Người dùng', group: 'Học sinh & Lớp' });
-    expect(routeTitle('/wt1-course', '?course=IELTS-SPEAKING').title).toBe('Khóa học Speaking');
+    expect(routeTitle('/wt1-course', '?course=SPEAKING-2').title).toBe('Speaking Quyển 2');
     expect(routeTitle('/task1-exercises')).toEqual({ title: 'Task 1 Grammar', group: 'Ngữ pháp & Viết câu' });
     expect(routeTitle('/students/abc').title).toBe('Chi tiết học sinh');
     expect(routeTitle('/listening-sections/x')).toEqual({ title: 'Chỉnh sửa bài lẻ Listening', group: 'Listening' });

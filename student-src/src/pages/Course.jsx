@@ -1,6 +1,5 @@
 // Khóa học — /app/writing-task1, /app/writing-task2-course,
-// /app/speaking-course, /app/mindset-0|1|2 (were the .html pages of the same
-// names; ?legacy=1 keeps them). Same URLs as before: ?lesson=<code>[&ex=<code>]
+// /app/speaking-1|2|3 (one per book), /app/mindset-0|1|2. Same URLs as before: ?lesson=<code>[&ex=<code>]
 // (Mindset also &after=<test id> on the way back from a Reading/Listening
 // test). Every screen runs on course/engine.js — js/shared/course-engine.js
 // ported as a module, DOM-driven as before — inside #app.
@@ -9,6 +8,7 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 import { loadScripts } from '../utils/legacyScripts';
 import { start } from './course/engine';
 import { speakingCourse } from './course/speaking';
+import { speakingBookOverride } from './course/speakingBook';
 import { mindsetOverride } from './course/mindset';
 
 // The old pages' script tags the app doesn't load already
@@ -61,7 +61,9 @@ const COURSES = {
         '</div></div>';
     },
   }),
-  'speaking-course': () => speakingCourse(),
+  'speaking-1': () => speakingCourse(speakingBookOverride('1')),
+  'speaking-2': () => speakingCourse(speakingBookOverride('2')),
+  'speaking-3': () => speakingCourse(speakingBookOverride('3')),
   'mindset-0': () => speakingCourse(mindsetOverride('0')),
   'mindset-1': () => speakingCourse(mindsetOverride('1')),
   'mindset-2': () => speakingCourse(mindsetOverride('2')),
@@ -111,8 +113,6 @@ function CoursePage({ kind }) {
     return () => { E.stop(); document.body.classList.remove('ce-app'); };
   }, [kind]);
 
-  // speaking-course.html had its own modal look, the others the history modal's
-  const histLook = kind !== 'speaking-course';
   return (
     <>
       {/* .ce-wrap = the old page's 8px body margin (no reset there) */}
@@ -120,11 +120,11 @@ function CoursePage({ kind }) {
       {/* Test-lesson unlock: a locked "Kiểm tra" lesson (isTest) needs a code
           an admin/teacher issues (ReviewBypassCode kind:'wt1-test-unlock') —
           see wt1Service.assertLessonUnlocked. */}
-      <div id="t1-code-modal" className={(histLook ? 't1-hist-modal' : 't1-code-modal') + ' hidden'}>
-        <div className={histLook ? 't1-hist-box' : 't1-code-box'} style={histLook ? { maxWidth: 360 } : undefined}>
-          <div className={histLook ? 't1-hist-header' : 't1-code-header'}>
+      <div id="t1-code-modal" className="t1-hist-modal hidden">
+        <div className="t1-hist-box" style={{ maxWidth: 360 }}>
+          <div className="t1-hist-header">
             <h3><i className="fas fa-lock" /> <span id="t1-code-title">Mã mở khoá bài kiểm tra</span></h3>
-            <button type="button" className={histLook ? 't1-hist-close' : 't1-code-close'} id="t1-code-close-btn"><i className="fas fa-times" /></button>
+            <button type="button" className="t1-hist-close" id="t1-code-close-btn"><i className="fas fa-times" /></button>
           </div>
           <div style={{ padding: 16 }}>
             <p id="t1-code-desc" style={{ fontSize: 13, color: 'var(--text2,#4b5563)', margin: '0 0 12px' }}>Bài kiểm tra này cần mã do giáo viên cấp để mở khoá.</p>

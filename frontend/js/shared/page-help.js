@@ -44,7 +44,8 @@
   ];
   function pageKey() {
     var path = location.pathname.replace(/\/+$/, '');
-    var route = (path.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-course|mindset-(?:[012]|exam)|mock-test)(?=\/|$)/) || [])[1];
+    var route = (path.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-[123]|mindset-(?:[012]|exam)|mock-test)(?=\/|$)/) || [])[1];
+    if (/^speaking-[123]$/.test(route || '')) return 'speaking-course.html'; // one guide for the 3 books
     if (route) return route === 'leaderboard' ? 'vocab-leaderboard.html' : route + '.html';
     if (/^\/app(\/|$)/.test(path)) return 'dashboard.html';
     var last = path.split('/').pop() || '';
@@ -315,13 +316,13 @@
 
     'speaking-course.html': {
       title: 'Khóa học Speaking',
-      intro: 'Khóa học Speaking theo lộ trình module: học lý thuyết, ghi âm trả lời và nhận band điểm từ AI.',
+      intro: '3 khóa theo 3 quyển sách: Quyển 1 (Band 4 → 5), Quyển 2 (Band 5 → 6), Quyển 3 (Band 6 → 7+). Mỗi quyển 16 buổi, có bài nói được AI chấm.',
       sections: [
         { icon: '🗺️', title: 'Cách học', items: [
-          'Học theo thứ tự <b>Module → Buổi học → Bài tập</b>; buổi sau mở khoá khi buổi trước đạt yêu cầu (hoặc có mã của giáo viên).',
+          'Chọn quyển hợp với band hiện tại (đổi quyển ngay dưới tiêu đề khóa học), rồi học lần lượt từng buổi.',
+          'Trong một buổi: đọc <b>Lý thuyết</b> → làm các bước từ trên xuống (từ vựng, ngôn ngữ, ngữ pháp, phát âm, nói) → mở <b>Câu trả lời gợi ý</b> sau khi đã tự nói → <b>lưu từ vào sổ</b>.',
           'Bài nói: có đếm ngược chuẩn bị, rồi bấm micro để ghi âm. Thanh độ dài gợi ý thời lượng nên nói (Part 1: 15–25 giây, Part 2: 1 phút 30 – 2 phút, Part 3: 45–90 giây).',
           'Nếu trình duyệt không tự chép lời, hãy gõ lại câu trả lời vào ô transcript trước khi nộp.',
-          '<b>Bài kiểm tra</b> cần <b>mã mở khoá</b> từ giáo viên.',
         ] },
       ],
     },

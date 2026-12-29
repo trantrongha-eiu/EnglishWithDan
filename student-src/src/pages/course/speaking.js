@@ -1,12 +1,8 @@
-// /app/speaking-course — IELTS Speaking (Khóa học)
-// ══════════════════════════════════════════════════════════════════════
-//  IELTS Speaking (Khóa học) — reuses the WT1 course stack, courseCode
-//  IELTS-SPEAKING. The runner is pages/course/engine.js; this file adds the
-//  speaking_response type (record → AI bands).
-//  Port of frontend/js/speaking-course.js (speaking-course.html?legacy=1
-//  keeps that one): speakingCourse(makeOverride) builds a fresh config per
-//  visit, and E.stop() runs its teardown (mic, speech, listener).
-// ══════════════════════════════════════════════════════════════════════
+// The speaking_response exercise (record → AI bands), book model answers and
+// 🔊 for courses on the WT1 stack: /app/speaking-1|2|3 (speakingBook.js) and
+// /app/mindset-0|1|2 (mindset.js). The runner is ./engine.js.
+// speakingCourse(makeOverride) builds a fresh config per visit, and E.stop()
+// runs its teardown (mic, speech, listener).
 /* eslint-disable no-unused-vars */
 export function speakingCourse(makeOverride) {
   var E; // course-engine API — set by setup() before anything renders
@@ -403,22 +399,25 @@ export function speakingCourse(makeOverride) {
   }
 
   // Lesson page: the book's MODEL ANSWER / UPGRADE boxes for this lesson.
-  function renderBookModels(l) {
-    var list = (l && l.bookModels) || [];
+  // opts: { kinds: ['model', …], head, sub } — which cards, under which heading
+  function renderBookModels(l, opts) {
+    opts = opts || {};
+    var list = ((l && l.bookModels) || []).filter(function (m) { return !opts.kinds || opts.kinds.indexOf(m.kind) >= 0; });
     if (!list.length) return '';
     var cards = list.map(function (m) {
       var cut = m.title.indexOf(' — ');
-      var chip = m.kind === 'upgrade' ? 'NÂNG BAND' : (cut > 0 ? m.title.slice(0, cut) : 'BÀI MẪU');
-      var name = m.kind === 'upgrade' ? m.title.replace(/^UPGRADE:\s*/i, '').replace(/BAND/g, 'Band') : (cut > 0 ? m.title.slice(cut + 3) : m.title);
-      var listen = m.kind === 'model' ? ttsBtn(speakable(m.lines), 'Nghe cả bài') : '';
+      var chip = m.kind === 'upgrade' ? 'NÂNG BAND' : m.kind === 'sample' ? 'GỢI Ý' : (cut > 0 ? m.title.slice(0, cut) : 'BÀI MẪU');
+      var name = m.kind === 'upgrade' ? m.title.replace(/^UPGRADE:\s*/i, '').replace(/BAND/g, 'Band')
+        : m.kind === 'model' && cut > 0 ? m.title.slice(cut + 3) : m.title;
+      var listen = m.kind === 'upgrade' ? '' : ttsBtn(speakable(m.lines), 'Nghe cả bài');
       return '<details class="bk-card ' + m.kind + '">' +
         '<summary><span class="bk-kind">' + esc(chip) + '</span><span class="bk-name">' + esc(name) + '</span>' +
           (m.question ? '<span class="bk-q">' + esc(m.question) + '</span>' : '') + '</summary>' +
         '<div class="bk-body">' + (listen ? '<div class="bk-tools">' + listen + '</div>' : '') + renderLines(m.lines) + '</div>' +
       '</details>';
     }).join('');
-    return '<div class="bk-wrap"><div class="bk-wrap-h">📗 Bài mẫu trong sách</div>' +
-      '<div class="bk-wrap-s">Nguyên văn Student\'s Book — đọc trước khi làm bài Nói. Mọi bài mẫu chỉ là MẪU: thay bằng chuyện thật của em.</div>' +
+    return '<div class="bk-wrap"><div class="bk-wrap-h">' + (opts.head || '📗 Bài mẫu trong sách') + '</div>' +
+      '<div class="bk-wrap-s">' + (opts.sub || 'Đọc trước khi làm bài Nói. Mọi bài mẫu chỉ là MẪU: thay bằng chuyện thật của em.') + '</div>' +
       cards + '</div>';
   }
 
@@ -648,49 +647,7 @@ export function speakingCourse(makeOverride) {
     });
   }
 
-  // The Speaking page's stylesheet predates the newer writing feedback
-  // (wf-ring / wf-bars), so an AI-graded writing exercise here keeps the
-  // compact band tiles.
-  function band(l, n) { return '<div class="t1-band"><div class="n">' + (n != null ? n : '–') + '</div><div class="l">' + l + '</div></div>'; }
-  function aiWritingBody(d) {
-    var s = d.scores || {};
-    return (d.bandEstimate != null ? '<div class="t1-fb-score">Band ' + d.bandEstimate + '</div>' : '') +
-      '<div class="t1-bands">' +
-        band('Task', s.taskAchievement) + band('Coherence', s.coherence) + band('Lexical', s.lexical) + band('Grammar', s.grammar) +
-      '</div>' +
-      (d.feedbackVi ? '<div style="font-size:13.5px;line-height:1.7">' + esc(d.feedbackVi) + '</div>' : '') +
-      ((d.corrections || []).length ? '<div style="margin-top:8px;font-size:12.5px"><b>Sửa lỗi:</b>' + d.corrections.map(function (c) {
-        return '<div style="margin-top:4px">✎ <s style="color:#dc2626">' + esc(c.original) + '</s> → <span class="t1-model">' + esc(c.corrected) + '</span>' + (c.note ? ' <span style="color:#6b7280">(' + esc(c.note) + ')</span>' : '') + '</div>';
-      }).join('') + '</div>' : '');
-  }
-
   var CONFIG = {
-    courseCode: 'IELTS-SPEAKING',
-    overviewPath: '/wt1/overview?course=IELTS-SPEAKING',
-    pagePath: '/app/speaking-course',
-    cleanPath: /^\/app\/speaking-course\/([^/?#]+)$/,
-    dictionaryKey: 'speaking-course',
-    title: '🎤 IELTS Speaking — Khóa học',
-    heroTitle: 'IELTS Speaking <span class="pf-tag">Khóa học</span>',
-    heroColor: 'pf-hero-orange',
-    paywallTitle: 'Khoá học Speaking chỉ dành cho Premium',
-    paywallBlurb: 'Trọn bộ 3 phần · 45 buổi: PHẦN I Part 1 Foundation (14 buổi), PHẦN II Part 2 Long Turn (15 buổi), PHẦN III Part 3 Discussion (16 buổi). Mỗi buổi có bài tập chấm tự động và một bài NÓI được AI chấm theo 4 tiêu chí.',
-    premiumBlurb: 'Trọn bộ 45 buổi Part 1 · Part 2 · Part 3, mỗi buổi có bài NÓI được AI chấm',
-    heroFallback: 'Khoá học Speaking theo sách Daniel Ha — trọn bộ 3 phần, 45 buổi.',
-    heroClass: 'sc-hero',
-    heroStatsExtra: '<span>Part 1 · 2 · 3</span>',
-    // Part colour (p1/p2/p3) from the module code, e.g. SPK-P2-M1.
-    moduleClass: function (m) { return 'p' + ((String(m.code).match(/SPK-P(\d)/) || [])[1] || '1'); },
-    moduleProgress: false,
-    ui: {
-      cueColor: '#f43f5e',
-      imageAlt: 'hình minh hoạ',
-      zoom: false,
-      essayMeter: false,
-      plainTimer: true,
-      plainScore: true,
-      aiWritingBody: aiWritingBody,
-    },
     // speaking_response is neither objective nor a writing type — it has its
     // own submit path (/wt1/submit-speaking) and feedback renderer.
     types: {
@@ -709,7 +666,8 @@ export function speakingCourse(makeOverride) {
         submit: submitSpeaking,
       },
     },
-    lessonExtra: renderBookModels,
+    // for the overrides that show a book's model answers (speakingBook.js)
+    renderBookModels: renderBookModels,
     setup: function (engine) {
       E = engine;
       document.addEventListener('click', onTtsClick);
@@ -721,10 +679,8 @@ export function speakingCourse(makeOverride) {
     teardown: function () { document.removeEventListener('click', onTtsClick); SpeakingRec.teardown(); stopTts(); },
   };
 
-  // Another course page that wants this page's speaking_response exercise
-  // (recorder → AI bands) passes makeOverride(base) → { …fields to replace… }
-  // — the Mindset pages (course/mindset.js) do. `base` is CONFIG, so an
-  // override can keep its types / setup / onBeforeRender and chain its own.
-  var override = makeOverride ? makeOverride(CONFIG) : null;
-  return override ? Object.assign({}, CONFIG, override) : CONFIG;
+  // makeOverride(base) → the course's identity + layout on top of this base:
+  // the Speaking books (speakingBook.js) and Mindset (mindset.js). `base` is
+  // CONFIG, so an override can chain its setup / onBeforeRender / teardown.
+  return Object.assign({}, CONFIG, makeOverride(CONFIG));
 }

@@ -1,4 +1,4 @@
-// Integration tests for the Speaking course (courseCode IELTS-SPEAKING)
+// Integration tests for the Speaking course (courseCode SPEAKING-1)
 // built on the WT1 stack: the new speaking_response exercise type + its
 // POST /api/wt1/submit-speaking path. gradeSpeaking (Gemini) and the
 // SpeakingAttempt mirror are stubbed so the tests stay offline.
@@ -31,8 +31,8 @@ const WT1Progress = require('../../models/WT1Progress');
 const bearer = (u) => ({ Authorization: `Bearer ${signTokenFor(u)}` });
 
 async function seedSpeakingCourse() {
-  await WT1Course.findOneAndUpdate({ code: 'IELTS-SPEAKING' }, { code: 'IELTS-SPEAKING', title: 'Speaking', skill: 'speaking' }, { upsert: true });
-  await WT1Module.findOneAndUpdate({ code: 'SPKT-M1' }, { code: 'SPKT-M1', courseCode: 'IELTS-SPEAKING', order: 1, title: 'Phase 1' }, { upsert: true });
+  await WT1Course.findOneAndUpdate({ code: 'SPEAKING-1' }, { code: 'SPEAKING-1', title: 'Speaking', skill: 'speaking' }, { upsert: true });
+  await WT1Module.findOneAndUpdate({ code: 'SPKT-M1' }, { code: 'SPKT-M1', courseCode: 'SPEAKING-1', order: 1, title: 'Phase 1' }, { upsert: true });
   await WT1Lesson.findOneAndUpdate({ code: 'SPKT-L1' },
     { code: 'SPKT-L1', moduleCode: 'SPKT-M1', order: 1, title: 'Buổi 1', published: true,
       gate: { minObjectiveScorePercent: 50, minWritingSubmissions: 1 } }, { upsert: true });
@@ -68,9 +68,9 @@ beforeEach(async () => {
 });
 
 describe('Speaking course on the WT1 stack', () => {
-  test('overview?course=IELTS-SPEAKING returns only the speaking course modules', async () => {
+  test('overview?course=SPEAKING-1 returns only the speaking course modules', async () => {
     const u = await createPremiumStudent();
-    const res = await request(app).get('/api/wt1/overview?course=IELTS-SPEAKING').set(bearer(u));
+    const res = await request(app).get('/api/wt1/overview?course=SPEAKING-1').set(bearer(u));
     expect(res.status).toBe(200);
     expect(res.body.modules.map((m) => m.code)).toEqual(['SPKT-M1']);
   });

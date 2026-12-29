@@ -334,7 +334,7 @@
 :root .f2-acc[open] > summary { border-bottom: 2px dashed var(--pf-line); background: #fff9ef; }
 [data-theme="dark"] .f2-acc[open] > summary { background: transparent; }
 
-/* ══ Course pages (speaking-course / writing-task1 / writing-task2-course) */
+/* ══ Course pages (writing-task1 / writing-task2-course) */
 :root .t1-hero.pf-hero,
 :root .sc-hero.pf-hero { margin: 22px 20px 18px; padding: 22px 196px 22px 26px; border: 3px solid var(--pf-ink); background-color: var(--hero); }
 :root .t1-hero.pf-hero h2,

@@ -236,13 +236,13 @@ test('student course Lịch sử shows the teacher marks', async ({ page }) => {
     teacher: { band: 6, note: 'Cố lên nhé!', highlights: MARKS, reviewerName: 'Cô Hà', reviewedAt: createdAt },
   };
   const { errors } = await mockApi(page, STUDENT, (p) => {
-    if (p.startsWith('/wt1/overview')) return { success: true, course: { code: 'IELTS-SPEAKING' }, modules: [], progress: {} };
+    if (p.startsWith('/wt1/overview')) return { success: true, course: { code: 'SPEAKING-1' }, modules: [], progress: {} };
     if (p.startsWith('/wt1/attempt/')) return { success: true, review };
     if (p.startsWith('/wt1/history')) return { success: true, rows: [{ id: 'w1', exerciseTitle: 'Part 1 — Reading', lessonTitle: 'Buổi 1', attempt: 1, createdAt, band: 6, teacherReviewed: true, teacherBand: 6 }], hasMore: false };
     return null;
   });
   // the app's course page: "Lịch sử luyện tập" on the course overview
-  await page.goto(`${BASE}/app/speaking-course`);
+  await page.goto(`${BASE}/app/speaking-1`);
   // (a site notice popup may cover the page: click through the DOM)
   await page.locator('#t1-course-hist').evaluate((b) => b.click());
   await page.locator('.wh-row').first().evaluate((r) => r.click());

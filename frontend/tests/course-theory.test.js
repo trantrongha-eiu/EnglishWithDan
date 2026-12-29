@@ -92,11 +92,13 @@ describe('course data (Task 1, Task 2, Speaking) has the book theory', () => {
   const courses = {
     writingTask1: /^T1-L\d\d[A-Z]?$/,
     writingTask2: /^T2-L(0[1-9]|1[0-8])$/,
-    speakingCourse: /^SPK-P\d-L\d\d$/,
+    speaking1: /^SP1-L\d\d$/,
+    speaking2: /^SP2-L\d\d$/,
+    speaking3: /^SP3-L\d\d$/,
   };
   for (const [dir, re] of Object.entries(courses)) {
     test(`${dir}: every taught lesson has theory cards that render`, () => {
-      const lessons = lessonsOf(dir).filter((l) => re.test(l.code) && !(dir !== 'speakingCourse' && l.isTest));
+      const lessons = lessonsOf(dir).filter((l) => re.test(l.code) && !l.isTest);
       expect(lessons.length).toBeGreaterThan(10);
       for (const l of lessons) {
         const cards = l.theory || [];
