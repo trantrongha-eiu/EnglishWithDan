@@ -58,6 +58,8 @@
    "title": "Buổi 1 — Band 6 → Band 7: điều gì thực sự thay đổi?",
    "titleEn": "From Band 6 to Band 7: what really changes",
    "durationMinutes": 90,
+   "page": 6,
+   "pageEnd": 14,
    "objectives": [
     "Giải thích được 4 tiêu chí chấm và điểm khác nhau giữa Band 6 và Band 7 ở mỗi tiêu chí",
     "Tự chấm được 1 bài nói của bạn theo 4 tiêu chí (chẩn đoán đầu vào)",
@@ -77,7 +79,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 6,
+     "pageEnd": 6,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · Work · Study · Daily life · Chẩn đoán đầu vào**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -102,6 +112,8 @@
     {
      "src": "book",
      "title": "INPUT — Giám khảo chấm Band 7 bằng cách nào?",
+     "page": 6,
+     "pageEnd": 8,
      "blocks": [
       {
        "k": "p",
@@ -216,6 +228,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — “Giấu khung”: từ O.R.E.+ đến câu trả lời hội thoại",
+     "page": 8,
+     "pageEnd": 10,
      "blocks": [
       {
        "k": "p",
@@ -326,6 +340,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 10,
+     "pageEnd": 11,
      "blocks": [
       {
        "k": "box",
@@ -369,6 +385,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Thought groups: ngắt câu thành cụm ý",
+     "page": 11,
+     "pageEnd": 11,
      "blocks": [
       {
        "k": "p",
@@ -388,6 +406,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Thì cho Work / Study",
+     "page": 11,
+     "pageEnd": 12,
      "blocks": [
       {
        "k": "table",
@@ -439,7 +459,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**hectic**",
@@ -498,6 +518,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 12,
+     "pageEnd": 12,
      "blocks": [
       {
        "k": "box",
@@ -515,6 +537,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 12,
+     "pageEnd": 13,
      "blocks": [
       {
        "k": "box",
@@ -540,6 +564,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "Prompt “giám khảo Part 1”",
+     "page": 12,
+     "pageEnd": 12,
      "blocks": [
       {
        "k": "box",
@@ -592,7 +618,9 @@
       "**BAND 7**",
       "Pretty hectic, to be honest. My alarm goes off at six, but I usually hit snooze at least twice, so by the time I’m actually up, I’m already running late. I grab a bánh mì on the way and eat it at a red light, which isn’t ideal. Mind you, on Sundays it’s the complete opposite — I don’t get up before nine.",
       "→ Câu mở có thái độ (Pretty hectic, to be honest), chi tiết thật (hit snooze, eat at a red light), một ý đối lập ở cuối (Mind you…). Không có từ nào “lộ khung”."
-     ]
+     ],
+     "page": 8,
+     "pageEnd": 8
     },
     {
      "kind": "upgrade",
@@ -608,12 +636,16 @@
       "**BAND 8**",
       "Bit of both, really. I’m in my final year of business at Ton Duc Thang, but for the past year I’ve been helping my aunt run her online clothing shop, so most of my evenings are spent answering customers on Facebook rather than revising. It’s exhausting at times, but it’s given me a much clearer idea of what I want to do after graduation.",
       "→ Câu mở ngoài dự đoán (Bit of both), chi tiết sống động, đánh giá cân bằng ở cuối, nhịp nói tự nhiên."
-     ]
+     ],
+     "page": 12,
+     "pageEnd": 12
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 · Part 1 (Work / Study / Daily life)",
      "question": "",
+     "page": 14,
+     "pageEnd": 14,
      "lines": [
       "**Q2. Why did you choose that subject?** Honestly, it wasn’t entirely my choice. My parents run a small hardware store, so they pushed me towards accounting. Mind you, I don’t regret it — I’ve discovered I actually enjoy working with numbers, and it means I can help them with the business.",
       "**Q3. What’s the most difficult part of your studies?** Definitely group projects. The work itself is fine, but getting five people to agree on anything is a nightmare. Last semester I ended up doing almost half of the presentation myself, which taught me a lot about leadership — mostly the hard way.",
@@ -695,6 +727,8 @@
    "title": "Buổi 2 — Part 1 — 6 dạng câu hỏi & “It depends on…” nâng cao",
    "titleEn": "Six kinds of Part 1 question · It depends on…",
    "durationMinutes": 90,
+   "page": 15,
+   "pageEnd": 22,
    "objectives": [
     "Nhận ra 6 dạng câu hỏi Part 1 trong 2 giây và chọn đúng “đường đi” cho câu trả lời",
     "Dùng “It depends on…” với điều kiện cụ thể, đưa 2 kịch bản và chốt lập trường",
@@ -713,7 +747,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 15,
+     "pageEnd": 15,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · Technology · Shopping · Weekends**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -738,6 +780,8 @@
     {
      "src": "book",
      "title": "INPUT — 6 dạng câu hỏi Part 1 và “đường đi” của từng dạng",
+     "page": 15,
+     "pageEnd": 16,
      "blocks": [
       {
        "k": "p",
@@ -800,6 +844,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — “It depends on…”: từ câu né tránh thành câu ăn điểm",
+     "page": 16,
+     "pageEnd": 17,
      "blocks": [
       {
        "k": "p",
@@ -887,6 +933,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 18,
+     "pageEnd": 19,
      "blocks": [
       {
        "k": "box",
@@ -927,6 +975,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Ngữ điệu câu lựa chọn & “It de↗pends…”",
+     "page": 19,
+     "pageEnd": 19,
      "blocks": [
       {
        "k": "p",
@@ -948,6 +998,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "depend on · whether · if",
+     "page": 19,
+     "pageEnd": 19,
      "blocks": [
       {
        "k": "p",
@@ -971,7 +1023,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**order online**",
@@ -1030,6 +1082,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 20,
+     "pageEnd": 20,
      "blocks": [
       {
        "k": "box",
@@ -1047,6 +1101,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 20,
+     "pageEnd": 21,
      "blocks": [
       {
        "k": "box",
@@ -1072,6 +1128,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "Prompt “It depends drill”",
+     "page": 20,
+     "pageEnd": 20,
      "blocks": [
       {
        "k": "box",
@@ -1097,7 +1155,9 @@
       "It really depends on **what** I’m buying (ĐIỀU KIỆN). For everyday stuff like shampoo or phone chargers, I just order on Shopee — it’s cheaper and it turns up the next day (A). But when it comes to clothes or shoes, I’d much rather go to a store, because I’ve been burned too many times by things that looked great in the photos and didn’t fit at all (B). So on balance, I’d say I do most of my shopping online, but not the important stuff",
       "(CHỐT).",
       "→ Điều kiện rõ (what), hai kịch bản đối lập có chi tiết thật, chốt có sắc thái."
-     ]
+     ],
+     "page": 16,
+     "pageEnd": 17
     },
     {
      "kind": "upgrade",
@@ -1111,12 +1171,16 @@
       "**BAND 8**",
       "Funnily enough, the less I plan, the better my weekends seem to turn out. My weekdays are scheduled down to the minute, so I treat Saturdays as a kind of planning-free zone. The only exception is when my parents come up from Can Tho — then it turns into a military operation.",
       "→ Band 8 không cần nói “It depends” — ý “tùy” được thể hiện qua cấu trúc the less…, the better… và một ngoại lệ (The only exception is…)."
-     ]
+     ],
+     "page": 20,
+     "pageEnd": 20
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 & 2 · Part 1",
      "question": "",
+     "page": 22,
+     "pageEnd": 22,
      "lines": [
       "**Do you prefer using a laptop or a phone?** For most things, my phone, to be honest — messaging, banking, even reading. But anything that involves real work, like writing reports or editing slides, I can’t do on a tiny screen, so the laptop comes out. If I had to give up one, though, I’d probably keep the phone.",
       "**How much time do you spend on your phone every day?** Embarrassingly, about six hours, according to my screen-time report. Admittedly, a lot of that is work-related, since our team uses Zalo for everything, but I know at least two hours are just me scrolling TikTok before bed.",
@@ -1199,6 +1263,8 @@
    "title": "Buổi 3 — Từ nối & discourse markers — “keo dính” của người nói Band 7",
    "titleEn": "Discourse markers: the glue of a Band 7 speaker",
    "durationMinutes": 90,
+   "page": 23,
+   "pageEnd": 29,
    "objectives": [
     "Phân biệt từ nối văn viết (Firstly, Moreover, In conclusion) với discourse markers văn nói",
     "Dùng tự nhiên 7 nhóm discourse markers: mua thời gian · thêm ý · đối lập/nhượng bộ · ví dụ · nguyên nhân–kết quả · làm mềm · chốt",
@@ -1221,7 +1287,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 23,
+     "pageEnd": 23,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 + PART 3 · Reading · Music · Films**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -1246,6 +1320,8 @@
     {
      "src": "book",
      "title": "INPUT — Vì sao “Firstly, Secondly” kéo bạn xuống Band 6?",
+     "page": 23,
+     "pageEnd": 23,
      "blocks": [
       {
        "k": "p",
@@ -1298,6 +1374,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — 7 nhóm discourse markers khẩu ngữ",
+     "page": 24,
+     "pageEnd": 24,
      "blocks": [
       {
        "k": "table",
@@ -1359,6 +1437,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 26,
+     "pageEnd": 27,
      "blocks": [
       {
        "k": "box",
@@ -1388,7 +1468,7 @@
        "tone": "task",
        "t": "SPEAKING TASK 3 — Cấm Firstly (cả lớp, 6 phút)",
        "lines": [
-        "Giáo viên chỉ định học viên trả lời câu Part 3. Cả lớp lắng nghe: ai dùng Firstly / Secondly / Moreover / In conclusion → phải nói lại từ đầu. ai dùng được Mind you hoặc That said đúng chỗ → +1 điểm cho nhóm."
+        "Giáo viên chỉ định học viên trả lời câu Part 3. Cả lớp lắng nghe: ai dùng Firstly / Secondly / Moreover / In conclusion → phải nói lại từ đầu. Ai dùng được Mind you hoặc That said đúng chỗ → +1 điểm cho nhóm."
        ]
       }
      ]
@@ -1397,6 +1477,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Weak forms: đọc nhẹ từ chức năng",
+     "page": 27,
+     "pageEnd": 27,
      "blocks": [
       {
        "k": "p",
@@ -1465,7 +1547,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**get lost in a story**",
@@ -1524,6 +1606,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 28,
+     "pageEnd": 28,
      "blocks": [
       {
        "k": "box",
@@ -1541,6 +1625,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 28,
+     "pageEnd": 28,
      "blocks": [
       {
        "k": "box",
@@ -1560,6 +1646,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "Prompt “marker coach”",
+     "page": 28,
+     "pageEnd": 28,
      "blocks": [
       {
        "k": "box",
@@ -1583,7 +1671,9 @@
       "**BAND 7**",
       "Not as much as I used to, **to be honest**. **The thing is**, by the time I get home from work I’m too tired to focus on a novel, **so** I mostly read short articles on my phone. **Mind you**, I always take a book with me when I travel — **I mean**, a long bus ride is the perfect excuse.",
       "→ 5 marker thuộc 4 nhóm khác nhau, đặt ở nhiều vị trí, không có từ nào kiểu văn viết."
-     ]
+     ],
+     "page": 24,
+     "pageEnd": 24
     },
     {
      "kind": "model",
@@ -1591,7 +1681,9 @@
      "question": "Why do some people prefer films to books? (Part 3, ≈ 50 giây)",
      "lines": [
       "**Hmm, that’s an interesting one.** I’d say it’s **mainly because** films demand much less effort. You just sit back and the story is handed to you in two hours, **whereas** a novel might take weeks. **On top of that**, films are a social experience — you can watch them with friends and talk about them afterwards, **which** isn’t really the case with books. **That said**, I think a lot of people who say they prefer films simply haven’t found the right book yet. **Take my brother, for example** — he hadn’t read anything since school, then someone lent him a thriller and he finished it in two days. **So at the end of the day**, it’s often more about habit than real preference."
-     ]
+     ],
+     "page": 24,
+     "pageEnd": 24
     },
     {
      "kind": "upgrade",
@@ -1605,12 +1697,16 @@
       "**BAND 8**",
       "I suspect printed books will end up a bit like vinyl records — no longer the mainstream format, but something people actively choose because it feels more special. You can already see it happening: sales of beautifully designed hardbacks are holding up, while cheap paperbacks are losing out to e-readers. So rather than disappearing, I think print will move upmarket.",
       "→ Band 8 dùng so sánh (like vinyl records), xu hướng có bằng chứng (holding up / losing out) và một kết luận có góc nhìn riêng (move upmarket)."
-     ]
+     ],
+     "page": 27,
+     "pageEnd": 27
     },
     {
      "kind": "sample",
      "title": "Part 1 & Part 3",
      "question": "",
+     "page": 29,
+     "pageEnd": 29,
      "lines": [
       "**Do you read more on paper or on screen?** On screen, without a doubt — I mean, it’s always in my pocket. Mind you, when it comes to novels I still prefer paper. I find I just can’t get lost in a story when notifications keep popping up every two minutes.",
       "**Have your tastes in music changed since you were a teenager?** Massively. At fifteen I was obsessed with K-pop — I knew every dance move, which is quite embarrassing to admit now. These days I’m more into acoustic stuff and Vietnamese indie bands, probably because I listen to music mainly to wind down after work.",
@@ -1691,6 +1787,8 @@
    "title": "Buổi 4 — Nạp input & hệ thống tự luyện: AI · partner online · shadowing",
    "titleEn": "Input and self-study: AI, partners, shadowing",
    "durationMinutes": 90,
+   "page": 30,
+   "pageEnd": 37,
    "objectives": [
     "Giải thích vì sao “học từ vựng theo list” không giúp nói tốt hơn, và vòng NẠP → XỬ LÝ → DÙNG khác gì",
     "Chọn được nguồn input phù hợp Band 6–7 và nạp đúng cách (noticing + sổ collocation)",
@@ -1710,7 +1808,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 30,
+     "pageEnd": 30,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 + PART 2 · Learning · Skills · Self-improvement**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -1735,6 +1841,8 @@
     {
      "src": "book",
      "title": "INPUT — Vì sao bạn “biết” từ nhưng không “nói” được?",
+     "page": 30,
+     "pageEnd": 31,
      "blocks": [
       {
        "k": "p",
@@ -1841,6 +1949,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — 3 kỹ thuật tự luyện có hiệu quả nhất",
+     "page": 31,
+     "pageEnd": 33,
      "blocks": [
       {
        "k": "p",
@@ -1941,6 +2051,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 33,
+     "pageEnd": 34,
      "blocks": [
       {
        "k": "box",
@@ -1974,6 +2086,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Shadowing nhịp điệu: từ “đều đều” đến “có nhạc”",
+     "page": 34,
+     "pageEnd": 34,
      "blocks": [
       {
        "k": "p",
@@ -1994,6 +2108,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Nói về quá trình học",
+     "page": 34,
+     "pageEnd": 34,
      "blocks": [
       {
        "k": "table",
@@ -2042,7 +2158,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**get the hang of**",
@@ -2101,6 +2217,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 35,
+     "pageEnd": 35,
      "blocks": [
       {
        "k": "box",
@@ -2118,6 +2236,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 35,
+     "pageEnd": 36,
      "blocks": [
       {
        "k": "box",
@@ -2139,6 +2259,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "4 vai trò AI có thể làm cho bạn",
+     "page": 32,
+     "pageEnd": 32,
      "blocks": [
       {
        "k": "table",
@@ -2205,12 +2327,16 @@
       "It’s turned out to be far more useful than I expected. At first I only made silly clips of my cat, but last year my manager found out I could edit and asked me to make a short promotional video for our team. It went down really well, so now I’m the unofficial video person in the office — which is a bit stressful, but it’s definitely helped my career.",
       "**BAND 8**",
       "Honestly, it’s changed the way people at work see me. I went from being “the new girl in accounting” to the person everyone comes to when they need a presentation that doesn’t look like it was made in 2005. And on a personal level, it’s given me a creative outlet that I didn’t realise I needed."
-     ]
+     ],
+     "page": 34,
+     "pageEnd": 34
     },
     {
      "kind": "sample",
      "title": "Part 2 · Describe a skill you learned online (≈ 2 phút)",
      "question": "",
+     "page": 37,
+     "pageEnd": 37,
      "lines": [
       "I’d like to talk about video editing, which I taught myself almost entirely through YouTube tutorials during the Covid lockdowns.",
       "Back then I was stuck at home with a lot of free time, and I’d always been a bit jealous of friends who could make those smooth travel videos. So I downloaded a free app called CapCut and started following a channel run by a guy in Korea who explains everything step by step. Every evening I’d watch one fifteen-minute tutorial and then try to copy it using clips from my phone.",
@@ -2223,6 +2349,8 @@
      "kind": "sample",
      "title": "Speaking Task 3 · Part 1",
      "question": "",
+     "page": 37,
+     "pageEnd": 37,
      "lines": [
       "**Do you prefer learning from videos or from a teacher?** It depends on what I’m learning. For practical stuff like cooking or editing, videos are perfect, because I can pause and rewind as often as I like. But for something like a language, I need a real teacher to push me — otherwise I just keep doing the easy exercises.",
       "**Have you ever given up on learning something?** Yes — the guitar, twice. Both times I got stuck at the stage where your fingers hurt and everything sounds terrible. I’d like to give it another go one day, but I think I need lessons rather than YouTube this time."
@@ -2301,6 +2429,8 @@
    "title": "Buổi 5 — Part 2 Band 7: 1 phút chuẩn bị & story bank · PEOPLE",
    "titleEn": "People: one minute of prep and a story bank",
    "durationMinutes": 90,
+   "page": 38,
+   "pageEnd": 45,
    "objectives": [
     "Dùng 1 phút chuẩn bị theo sơ đồ 4 ô thay vì viết câu",
     "Xây story bank 6 câu chuyện, mỗi câu chuyện dùng được cho ít nhất 4 cue card",
@@ -2322,7 +2452,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 38,
+     "pageEnd": 38,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · People who influence us · Family & Society**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -2347,6 +2485,8 @@
     {
      "src": "book",
      "title": "INPUT — Part 2 Band 6 và Band 7 khác nhau ở đâu?",
+     "page": 38,
+     "pageEnd": 39,
      "blocks": [
       {
        "k": "p",
@@ -2414,6 +2554,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Story bank: 6 câu chuyện cho 40+ cue card",
+     "page": 39,
+     "pageEnd": 41,
      "blocks": [
       {
        "k": "p",
@@ -2481,7 +2623,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**someone I look up to**",
@@ -2530,6 +2672,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 41,
+     "pageEnd": 41,
      "blocks": [
       {
        "k": "box",
@@ -2556,6 +2700,8 @@
     {
      "src": "book",
      "title": "PART 3 — OPINION có sắc thái: Family & Society",
+     "page": 42,
+     "pageEnd": 42,
      "blocks": [
       {
        "k": "p",
@@ -2604,7 +2750,7 @@
         "A hỏi 3 câu, B trả lời 45–60 giây, **bắt buộc** dùng một cụm mức độ + một giới hạn phạm vi. Đổi vai, đổi cặp.",
         "1. Do you think parents are the most important role models for children?",
         "2. Are celebrities good role models for young people?",
-        "3. Do people today admire different kinds of people from in the past?",
+        "3. Do people today admire different kinds of people than in the past?",
         "4. Is it important for children to have role models outside their family?",
         "5. Should famous people be expected to behave well in public?",
         "6. Do you think older people are respected enough in modern society?",
@@ -2617,6 +2763,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Nhấn mạnh từ cảm xúc (emphatic stress)",
+     "page": 42,
+     "pageEnd": 43,
      "blocks": [
       {
        "k": "p",
@@ -2634,6 +2782,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Mệnh đề quan hệ & câu nói trực tiếp",
+     "page": 43,
+     "pageEnd": 43,
      "blocks": [
       {
        "k": "p",
@@ -2656,7 +2806,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**go out of one's way**",
@@ -2680,6 +2830,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 43,
+     "pageEnd": 43,
      "blocks": [
       {
        "k": "box",
@@ -2697,6 +2849,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 44,
+     "pageEnd": 44,
      "blocks": [
       {
        "k": "box",
@@ -2716,6 +2870,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "Kiểm tra story bank",
+     "page": 43,
+     "pageEnd": 43,
      "blocks": [
       {
        "k": "box",
@@ -2759,7 +2915,9 @@
       "Since then, I’ve become much more willing to take risks — I speak up in meetings, I try things I’m not good at. And I think that attitude has rubbed off on the people around me too.",
       "Looking back, what she taught me wasn’t really about literature at all. It was that being wrong is part of thinking, not the opposite of it.",
       "→ Gợi ý “what they did” được trả lời bằng MỘT khoảnh khắc cụ thể (≈ 45 giây). Có câu nói trực tiếp của nhân vật — kỹ thuật rất hiệu quả. Kết bằng REFLECTION."
-     ]
+     ],
+     "page": 39,
+     "pageEnd": 39
     },
     {
      "kind": "model",
@@ -2768,7 +2926,9 @@
      "lines": [
       "**Up to a point, yes.** In the early years, parents are obviously the biggest influence — children copy everything, from the way their parents speak to how they handle stress. **That said, I’m not entirely convinced** they stay the most important. Once kids hit their teens, friends and, these days, online influencers often matter much more. My cousin, for instance, ignores almost everything her parents say but will happily change her whole diet because a YouTuber recommended it. **So I’d say** parents are the most important role models **until about twelve** — after that, they’re competing with a lot of other voices.",
       "→ Mức độ (Up to a point), nghi ngờ (not entirely convinced), giới hạn phạm vi (until about twelve). 50 giây."
-     ]
+     ],
+     "page": 42,
+     "pageEnd": 42
     },
     {
      "kind": "upgrade",
@@ -2781,15 +2941,19 @@
       "The biggest change is that I’m no longer afraid of being wrong. I speak up in meetings now, even when I’m not completely sure, because I’ve realised that a half-formed idea can lead somewhere interesting. I honestly don’t think I’d have the job I have now without that attitude.",
       "**BAND 8**",
       "In a way, she gave me permission to think out loud. I used to treat every answer as a test I could fail; now I treat it as the start of a conversation. It sounds like a small shift, but it’s affected almost everything — from how I study to how I deal with my own team."
-     ]
+     ],
+     "page": 43,
+     "pageEnd": 43
     },
     {
      "kind": "sample",
      "title": "Part 3 · Role models (Speaking Task 3)",
      "question": "",
+     "page": 45,
+     "pageEnd": 45,
      "lines": [
       "**Are celebrities good role models for young people?** Some are, but I don’t think we can make a general rule. There are footballers who spend their free time funding schools, and that’s genuinely inspiring. On the other hand, a lot of influencers are famous simply for being famous, and what they model is basically spending money. I think the real problem is that young people don’t always distinguish between the two. So rather than asking whether celebrities are good role models, I’d say schools should teach kids how to choose their role models critically.",
-      "**Do people today admire different kinds of people from in the past?** To a large extent, yes. My grandparents’ generation admired war heroes, doctors, teachers — people who sacrificed something for the community. Nowadays, if you ask teenagers, they’re more likely to mention entrepreneurs or YouTubers — people who’ve become successful on their own terms. That said, I don’t think the underlying values have changed that much: people still admire hard work and courage; it just looks different in a digital world.",
+      "**Do people today admire different kinds of people than in the past?** To a large extent, yes. My grandparents’ generation admired war heroes, doctors, teachers — people who sacrificed something for the community. Nowadays, if you ask teenagers, they’re more likely to mention entrepreneurs or YouTubers — people who’ve become successful on their own terms. That said, I don’t think the underlying values have changed that much: people still admire hard work and courage; it just looks different in a digital world.",
       "**Should famous people be expected to behave well in public?** Up to a point. If you’re earning millions partly because young people look up to you, I think you do have some responsibility. But I’m not entirely convinced it’s fair to expect them to be perfect — they’re human, and the media often blows small mistakes completely out of proportion. So I’d say they should avoid anything harmful, but we shouldn’t demand that they be saints.",
       "**Do you think older people are respected enough in modern society?** In Vietnam, mostly yes — at least within the family. Grandparents are still consulted on big decisions, and it’s normal for three generations to live together. Mind you, outside the family it’s a different story. Workplaces, for example, often push older employees out in favour of younger, cheaper staff, and a lot of technology is designed without older users in mind at all. So it’s respect at home, but not always in society as a whole."
      ]
@@ -2872,6 +3036,8 @@
    "title": "Buổi 6 — Miêu tả chính xác & giàu giác quan · PLACES & OBJECTS",
    "titleEn": "Places & Objects: precise, sensory description",
    "durationMinutes": 90,
+   "page": 46,
+   "pageEnd": 52,
    "objectives": [
     "Thay tính từ “an toàn” (beautiful, nice, good) bằng tính từ chính xác và chi tiết giác quan",
     "Dùng kỹ thuật ZOOM: toàn cảnh → một chi tiết nhỏ → cảm giác",
@@ -2894,7 +3060,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 46,
+     "pageEnd": 46,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Possessions · Shopping · Consumerism & Advertising**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -2919,6 +3093,8 @@
     {
      "src": "book",
      "title": "INPUT — Từ “beautiful” đến “what struck me was…”",
+     "page": 46,
+     "pageEnd": 46,
      "blocks": [
       {
        "k": "p",
@@ -2966,6 +3142,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Kỹ thuật ZOOM: 3 lớp miêu tả",
+     "page": 46,
+     "pageEnd": 46,
      "blocks": [
       {
        "k": "table",
@@ -2997,6 +3175,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 48,
+     "pageEnd": 48,
      "blocks": [
       {
        "k": "box",
@@ -3023,6 +3203,8 @@
     {
      "src": "book",
      "title": "PART 3 — COMPARE ở Band 7: Shopping & Advertising",
+     "page": 48,
+     "pageEnd": 49,
      "blocks": [
       {
        "k": "p",
@@ -3112,6 +3294,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Nhấn đối lập (contrastive stress)",
+     "page": 49,
+     "pageEnd": 50,
      "blocks": [
       {
        "k": "p",
@@ -3130,6 +3314,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "So sánh có mức độ",
+     "page": 50,
+     "pageEnd": 50,
      "blocks": [
       {
        "k": "p",
@@ -3153,7 +3339,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**sentimental value**",
@@ -3212,6 +3398,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 50,
+     "pageEnd": 51,
      "blocks": [
       {
        "k": "box",
@@ -3229,6 +3417,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 51,
+     "pageEnd": 51,
      "blocks": [
       {
        "k": "box",
@@ -3248,6 +3438,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "“Adjective upgrade”",
+     "page": 50,
+     "pageEnd": 50,
      "blocks": [
       {
        "k": "box",
@@ -3271,7 +3463,9 @@
       "Why couldn’t I live without it? Partly because it’s become a habit — if I skip a day, I genuinely feel something’s missing. But mainly it’s because of its **sentimental value**. Last month I flicked back to my first year at university and found a page where I’d written, “I don’t think I’ll ever make friends here.” Two pages later, I’d stuck in a cinema ticket from a night out with the people who are now my closest friends. **It was a strange feeling** — like having a conversation with my younger self.",
       "So if my house caught fire, I’d probably grab my phone and that notebook — and I’m honestly not sure which one I’d grab first.",
       "→ ZOOM rõ (faded green → tiny handwriting, ticket stubs), giá trị cảm xúc có khoảnh khắc cụ thể, kết bằng câu giả định hài hước."
-     ]
+     ],
+     "page": 47,
+     "pageEnd": 47
     },
     {
      "kind": "model",
@@ -3279,7 +3473,9 @@
      "question": "How is shopping today different from shopping in the past?",
      "lines": [
       "**The key difference, I think, is** the sheer amount of choice. When my parents were young, you bought whatever the local market had — maybe two kinds of soap. Today, you can scroll through literally thousands of options on Shopee, and prices are **considerably** lower because sellers are competing nationwide. **That said, in one way they’re surprisingly similar**: people still rely on recommendations from people they trust. Back then it was the neighbour; now it’s a reviewer on TikTok. **So in the end**, the technology has changed completely, **but** the psychology of shopping really hasn’t."
-     ]
+     ],
+     "page": 49,
+     "pageEnd": 49
     },
     {
      "kind": "upgrade",
@@ -3292,14 +3488,18 @@
       "In some ways, yes, but I think it’s partly an illusion. People today certainly buy far more, mainly because things are so much cheaper and advertising follows us everywhere. But I’m not convinced earlier generations cared less about possessions — they simply had nowhere near as much money. My grandmother still talks about her first sewing machine as if it were a family member.",
       "**BAND 8**",
       "I’d argue the desire to own things hasn’t really changed — what’s changed is the speed. My grandparents saved for years for one meaningful item; we buy a dozen meaningless ones in an afternoon and forget them by the weekend. So if anything, we might be less attached to objects than they were, even though we own far more of them."
-     ]
+     ],
+     "page": 50,
+     "pageEnd": 50
     },
     {
      "kind": "sample",
      "title": "Part 2 · Cue card B · A place that has changed",
      "question": "",
+     "page": 52,
+     "pageEnd": 52,
      "lines": [
-      "I’d like to talk about Bui Vien area — well, specifically the little alley behind my old university dormitory in District 1, which has changed almost beyond recognition.",
+      "I’d like to talk about the Bui Vien area — specifically, the little alley behind my old university dormitory in District 1, which has changed almost beyond recognition.",
       "When I first moved there about eight years ago, it was a quiet, slightly run-down alley with a few family-run noodle stalls and a tiny shop that sold everything from batteries to instant coffee. What I remember most is the smell in the mornings — charcoal smoke and broth from the phở stall right outside my window.",
       "These days it’s a far cry from that. Most of the old houses have been turned into hostels and cocktail bars with neon signs, and at night it’s absolutely packed with tourists. The noodle stall is gone, replaced by a chain coffee shop that looks exactly like the ones in every other city.",
       "How do I feel about it? Mixed, honestly. On the one hand, the families who lived there have earned much more money — the woman who ran the shop now owns two guesthouses. On the other hand, the alley has lost the thing that made it special. When I walked through it last month, I didn’t recognise a single face, which was strangely sad.",
@@ -3310,6 +3510,8 @@
      "kind": "sample",
      "title": "Part 3 COMPARE",
      "question": "",
+     "page": 52,
+     "pageEnd": 52,
      "lines": [
       "**Do young people and older people shop in different ways?** Very differently, yes. Young people tend to shop on impulse, usually on their phones late at night, whereas my parents’ generation plans everything — they make a list and they compare prices in three shops before buying. That said, both groups are surprisingly loyal once they find a seller they trust. So the channel is different, but the need for trust is the same.",
       "**Is advertising more effective on social media or on TV?** For young people, social media is by far the more effective, because it doesn’t look like advertising — it’s an influencer casually using a product. TV ads, by contrast, are obvious, and most people just skip them. Mind you, for older audiences TV is still considerably more powerful. So it really depends on who the target is."
@@ -3388,6 +3590,8 @@
    "title": "Buổi 7 — Kể chuyện Band 7: thì tường thuật & REFLECTION · EVENTS",
    "titleEn": "Events: narrative tenses and reflection",
    "durationMinutes": 90,
+   "page": 53,
+   "pageEnd": 59,
    "objectives": [
     "Phối hợp 4 thì tường thuật trong một câu chuyện: past simple · past continuous · past perfect · would/used to",
     "Kể một quyết định khó theo khung SET → DILEMMA → TURNING POINT → OUTCOME → REFLECTION",
@@ -3409,7 +3613,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 53,
+     "pageEnd": 53,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Decisions · Young people · Careers**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -3434,6 +3646,8 @@
     {
      "src": "book",
      "title": "INPUT — 4 thì tạo ra một câu chuyện có chiều sâu",
+     "page": 53,
+     "pageEnd": 54,
      "blocks": [
       {
        "k": "table",
@@ -3512,6 +3726,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — REFLECTION: phần làm nên Band 7",
+     "page": 54,
+     "pageEnd": 55,
      "blocks": [
       {
        "k": "p",
@@ -3561,6 +3777,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 55,
+     "pageEnd": 55,
      "blocks": [
       {
        "k": "box",
@@ -3579,6 +3797,8 @@
     {
      "src": "book",
      "title": "PART 3 — WHY ở Band 7: nguyên nhân gốc & chuỗi hệ quả",
+     "page": 56,
+     "pageEnd": 56,
      "blocks": [
       {
        "k": "p",
@@ -3631,6 +3851,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Ngữ điệu kể chuyện",
+     "page": 57,
+     "pageEnd": 57,
      "blocks": [
       {
        "k": "p",
@@ -3652,6 +3874,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Câu điều kiện loại 3 & hỗn hợp cho REFLECTION",
+     "page": 57,
+     "pageEnd": 57,
      "blocks": [
       {
        "k": "table",
@@ -3693,7 +3917,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**at a crossroads**",
@@ -3752,6 +3976,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 58,
+     "pageEnd": 58,
      "blocks": [
       {
        "k": "box",
@@ -3769,6 +3995,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 58,
+     "pageEnd": 58,
      "blocks": [
       {
        "k": "box",
@@ -3788,6 +4016,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "“Why ladder”",
+     "page": 57,
+     "pageEnd": 57,
      "blocks": [
       {
        "k": "box",
@@ -3827,7 +4057,9 @@
       "**[TURNING POINT]** The moment it became clear was actually a conversation with my grandfather. I was expecting him to tell me to take the safe option. Instead, he was quiet for a while, and then he said, “When I was your age, I chose safety every time. I don’t regret it — but I do wonder.” **It suddenly dawned on me** that I didn’t want to be wondering at seventy.",
       "**[OUTCOME]** So I took the start-up job. The first six months were tough — I was earning very little and living in a tiny rented room — but I learned more in that year than in four years at university.",
       "**[REFLECTION] In hindsight**, it wasn’t really a decision about jobs; it was about what kind of risks I was willing to take. **If I had stayed** at the bank, I’d probably be richer now — but I don’t think I’d be as confident."
-     ]
+     ],
+     "page": 54,
+     "pageEnd": 54
     },
     {
      "kind": "model",
@@ -3836,7 +4068,9 @@
      "lines": [
       "**On the surface, it’s about money** — switching jobs is usually the fastest way to get a pay rise. **But if you dig a little deeper**, I think **the root of the problem is** that companies no longer offer long-term security. My father worked for the same state company for thirty years because he knew he’d have a job and a pension. Young people today know that a company might let them go at any time, so they feel no loyalty in return, **which in turn** makes employers less willing to invest in training them. **The result is a kind of vicious circle**: no security, no loyalty, no investment. **So I wouldn’t blame** young people — it’s a rational response to how the job market works now.",
       "→ Bề mặt → gốc → chuỗi hệ quả → vòng luẩn quẩn → nhận định. ≈ 60 giây."
-     ]
+     ],
+     "page": 56,
+     "pageEnd": 56
     },
     {
      "kind": "upgrade",
@@ -3849,12 +4083,16 @@
       "I think it’s mainly the sheer number of options. My parents basically chose between a handful of careers, whereas today there are jobs that didn’t even exist five years ago. On top of that, there’s often a clash between what young people want and what their parents expect, which makes the decision feel like a test of loyalty rather than a practical choice. So it’s both too much choice and too much pressure.",
       "**BAND 8**",
       "Paradoxically, I think it’s because we tell them the decision matters too much. Teenagers are made to feel that choosing a university major will determine the rest of their lives, when in reality most people change direction several times. That fear of making the “wrong” choice leads to paralysis. If schools presented career choices as experiments rather than life sentences, I suspect a lot of that anxiety would disappear."
-     ]
+     ],
+     "page": 57,
+     "pageEnd": 57
     },
     {
      "kind": "sample",
      "title": "Part 2 · Cue card B · Something that didn’t go as planned",
      "question": "",
+     "page": 59,
+     "pageEnd": 59,
      "lines": [
       "I’d like to tell you about my sister’s wedding last year, which didn’t go anything like we’d planned — though in the end it turned out to be one of the best days of my life.",
       "We’d been preparing for months. The plan was an outdoor ceremony in my grandparents’ garden in Hoi An, with lanterns hanging from the trees and about a hundred and fifty guests. I was in charge of the music and the decorations, so I’d spent the whole week before putting up lights.",
@@ -3867,6 +4105,8 @@
      "kind": "sample",
      "title": "Part 3 WHY",
      "question": "",
+     "page": 59,
+     "pageEnd": 59,
      "lines": [
       "**Why are more young people choosing to start their own businesses?** On the surface, it’s because it has become much easier — you can open an online shop in an afternoon. But I think the deeper reason is a change in what young people value. Our parents’ generation valued stability above everything; many young people today value independence and meaning more. And seeing a few success stories on social media creates the impression that anyone can do it, which in turn encourages even more people to try — although of course we rarely hear about the ones who fail.",
       "**Why do parents often want their children to choose “safe” careers?** Mainly out of love, mixed with fear. Many Vietnamese parents grew up during very hard economic times, so for them, a stable job as a teacher or a civil servant meant never going hungry again. That experience shapes how they see risk. So when their child says, “I want to be a designer,” what they actually hear is, “I might be poor.” I don’t think it’s about control; it’s about a memory of insecurity."
@@ -3945,6 +4185,8 @@
    "title": "Buổi 8 — Kéo dài Part 3: khung 4D+ & 8 kỹ thuật mở rộng",
    "titleEn": "Extending Part 3: the 4D+ frame",
    "durationMinutes": 90,
+   "page": 60,
+   "pageEnd": 67,
    "objectives": [
     "Trả lời Part 3 theo khung 4D+: DIRECT → DEVELOP → DEMONSTRATE → DIVERSIFY → (DECIDE)",
     "Dùng thành thạo ít nhất 5/8 kỹ thuật kéo dài: đổi nhóm người · đổi thời gian · đổi cấp độ · giả định · nhượng bộ–phản bác · ví dụ cụ thể · chuỗi hệ quả · làm rõ khái niệm",
@@ -3965,7 +4207,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 60,
+     "pageEnd": 60,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 3 · Education · Schools · Learning**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -3990,6 +4240,8 @@
     {
      "src": "book",
      "title": "INPUT — Part 3 dài bao nhiêu là đủ?",
+     "page": 60,
+     "pageEnd": 60,
      "blocks": [
       {
        "k": "p",
@@ -4032,6 +4284,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Khung 4D+",
+     "page": 60,
+     "pageEnd": 61,
      "blocks": [
       {
        "k": "table",
@@ -4129,6 +4383,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 63,
+     "pageEnd": 64,
      "blocks": [
       {
        "k": "box",
@@ -4171,6 +4427,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Reset cao độ khi chuyển ý",
+     "page": 64,
+     "pageEnd": 64,
      "blocks": [
       {
        "k": "p",
@@ -4189,6 +4447,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Cấu trúc giúp kéo dài tự nhiên",
+     "page": 64,
+     "pageEnd": 64,
      "blocks": [
       {
        "k": "p",
@@ -4212,7 +4472,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**rote learning**",
@@ -4246,6 +4506,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 65,
+     "pageEnd": 65,
      "blocks": [
       {
        "k": "box",
@@ -4263,6 +4525,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 65,
+     "pageEnd": 66,
      "blocks": [
       {
        "k": "box",
@@ -4282,6 +4546,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "“Extension coach”",
+     "page": 65,
+     "pageEnd": 65,
      "blocks": [
       {
        "k": "box",
@@ -4304,7 +4570,9 @@
       "**[DEMONSTRATE] Take my own case:** when I moved to Saigon for university, I lived on instant noodles for the first two months and ran out of money every month by the twentieth.",
       "**[DIVERSIFY — đổi thời gian + nhượng bộ] Twenty years ago,** this wasn’t such a big problem, because children picked up these skills at home — from their grandmothers, mostly. But now that both parents usually work long hours, that informal learning just doesn’t happen. **Admittedly**, the timetable is already very full, but I’d argue an hour a week on cooking or personal finance would be far more useful than some of the content students forget the day after the exam.",
       "**[DECIDE] So overall,** I think it’s less a question of whether, and more a question of what we’re willing to drop to make room for it."
-     ]
+     ],
+     "page": 61,
+     "pageEnd": 61
     },
     {
      "kind": "upgrade",
@@ -4320,12 +4588,16 @@
       "→ DIRECT · DEVELOP · DEMONSTRATE (mẹ) · DIVERSIFY: đổi thời gian + nhượng bộ · DECIDE có sắc thái.",
       "**BAND 8**",
       "It depends what we mean by “harder”. Technically, it’s probably easier — there are endless resources, and nobody’s marking a hundred essays by candlelight. But emotionally, I think it’s considerably more demanding. Teachers now have to be part entertainer, part counsellor and part customer-service agent for parents, on top of actually teaching. And the status of the profession has dropped, so they’re asked to do more while being respected less. That combination, I suspect, is why so many young teachers are leaving."
-     ]
+     ],
+     "page": 64,
+     "pageEnd": 65
     },
     {
      "kind": "sample",
      "title": "Part 3 · Education (Speaking Task 1)",
      "question": "",
+     "page": 67,
+     "pageEnd": 67,
      "lines": [
       "**Are exams the best way to assess students?** Not really, although I understand why we rely on them. The main advantage is that they’re fair, at least on paper — everyone gets the same questions under the same conditions, which makes cheating harder. The problem is that they mainly test memory and how well you cope with pressure. My best friend at school was brilliant at practical projects but used to freeze in exams, so her grades never reflected what she could actually do. If we look at it from the employer’s side, nobody at work ever asks you to recall facts for ninety minutes without notes. So I think exams should be one part of the picture — maybe half — with the rest coming from projects and presentations.",
       "**Should children start learning a foreign language at primary school?** Yes, I’d say the earlier the better, but only if it’s done well. Young children pick up pronunciation and rhythm almost effortlessly — that’s why kids who grow up abroad often have no accent. Having said that, starting early doesn’t help much if the teaching is just copying vocabulary lists. Here in Vietnam, plenty of people started English in Grade 3 and still can’t hold a basic conversation at twenty. So the real issue isn’t the starting age; it’s whether children actually get to use the language.",
@@ -4380,6 +4652,8 @@
    "title": "Buổi 9 — Part 3 đánh giá: ADV/DISADV & PROBLEM/SOLUTION Band 7",
    "titleEn": "Evaluating: Adv / Disadv and Problem / Solution",
    "durationMinutes": 90,
+   "page": 68,
+   "pageEnd": 74,
    "objectives": [
     "Trả lời ADV/DISADV bằng cách cân và xếp hạng, không liệt kê ngang hàng",
     "Chỉ ra ai được lợi, ai chịu thiệt — và trong điều kiện nào",
@@ -4401,7 +4675,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 68,
+     "pageEnd": 68,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 3 · Technology · Artificial Intelligence · The digital world**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -4426,6 +4708,8 @@
     {
      "src": "book",
      "title": "INPUT — Từ “liệt kê” đến “đánh giá”",
+     "page": 68,
+     "pageEnd": 69,
      "blocks": [
       {
        "k": "p",
@@ -4502,6 +4786,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — PROBLEM/SOLUTION Band 7: giải pháp phải “chạy được”",
+     "page": 69,
+     "pageEnd": 69,
      "blocks": [
       {
        "k": "p",
@@ -4544,6 +4830,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 71,
+     "pageEnd": 71,
      "blocks": [
       {
        "k": "box",
@@ -4576,6 +4864,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Nhấn từ đánh giá",
+     "page": 71,
+     "pageEnd": 71,
      "blocks": [
       {
        "k": "p",
@@ -4594,6 +4884,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Điều kiện cho đánh giá",
+     "page": 72,
+     "pageEnd": 72,
      "blocks": [
       {
        "k": "table",
@@ -4639,7 +4931,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**a double-edged sword**",
@@ -4673,6 +4965,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 72,
+     "pageEnd": 72,
      "blocks": [
       {
        "k": "box",
@@ -4690,6 +4984,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 73,
+     "pageEnd": 73,
      "blocks": [
       {
        "k": "box",
@@ -4709,6 +5005,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "“Devil’s advocate”",
+     "page": 72,
+     "pageEnd": 72,
      "blocks": [
       {
        "k": "box",
@@ -4716,6 +5014,41 @@
        "lines": [
         "“I will give my opinion on an IELTS Part 3 question about technology. Act as a polite devil’s advocate: give me the strongest counter-argument in 2 sentences. I will respond. Do this 3 times, then tell me which of my responses sounded most convincing and why.”",
         "✔ Kỹ thuật này luyện phần **I — Include the other side**, thứ Band 6 hay bỏ qua."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Bài luyện trong sách — tự làm vào vở",
+     "page": 70,
+     "pageEnd": 71,
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "PRACTICE 2 — Hoàn thiện giải pháp",
+       "lines": [
+        "Mỗi giải pháp dưới đây mới có WHAT. Viết thêm WHO · HOW · LIMIT.",
+        "1. Problem: fake news spreads quickly online. → WHAT: teach media literacy.",
+        "2. Problem: older people struggle with digital services. → WHAT: free training at community centres.",
+        "3. Problem: AI may replace many office jobs. → WHAT: retraining programmes."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Đáp án gợi ý cho bài tự viết",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "PRACTICE 2 — Hoàn thiện giải pháp",
+       "lines": [
+        "1. **Fake news** · WHO: schools + platforms · HOW: students learn to check sources from age 12; platforms label unverified posts → people pause before sharing · LIMIT: older people never had this education; labels can be ignored.",
+        "2. **Older people & digital services** · WHO: local authorities + volunteers (students) · HOW: weekly free sessions, one-to-one, using their own phones → less embarrassment · LIMIT: needs funding and patience; some will never feel confident, so a paper option must stay.",
+        "3. **AI replacing office jobs** · WHO: government + employers · HOW: companies that automate pay into a retraining fund; short, practical courses linked to real vacancies · LIMIT: older workers may not want to retrain; no guarantee new jobs appear in the same city."
        ]
       }
      ]
@@ -4729,7 +5062,9 @@
      "lines": [
       "**[W]** On balance, I think they do more good than harm, **but only if** they’re used properly. **[E]** The biggest advantage, by far, is personalised feedback. A teacher with forty students simply can’t correct every sentence, whereas an AI can explain a mistake instantly, at midnight, as many times as you need. I use it myself to check my writing, and it’s like having a patient tutor in my pocket. **[I]** That said, the main risk is that students stop thinking for themselves. If you ask the AI to write the essay, you get the grade but none of the learning. **[G]** And it’s weaker students who are most tempted to do that — the very people who need the practice most. **[H]** So I’d say it’s a double-edged sword: great as a tutor, harmful as a shortcut, and schools need to teach the difference.",
       "→ Có xếp hạng (biggest by far / main risk), nhóm người chịu thiệt (weaker students), điều kiện (only if…), chốt bằng hình ảnh (tutor vs shortcut)."
-     ]
+     ],
+     "page": 69,
+     "pageEnd": 69
     },
     {
      "kind": "model",
@@ -4737,7 +5072,9 @@
      "question": "How can we reduce the amount of time children spend on screens?",
      "lines": [
       "**There’s no easy fix**, but I think the responsibility is shared. **At home**, parents could set simple rules — no phones at dinner or in the bedroom — **which works because** it changes the environment rather than relying on children’s willpower. **Schools** could also help by offering more clubs and sports after class, **so** kids have something genuinely fun to do instead. **And honestly**, the companies themselves should be pushed to change their designs — things like endless scrolling and autoplay are deliberately addictive. **Realistically, though**, none of this works if parents are glued to their own phones. Children copy what they see, **not** what they’re told."
-     ]
+     ],
+     "page": 69,
+     "pageEnd": 69
     },
     {
      "kind": "upgrade",
@@ -4750,12 +5087,16 @@
       "For most adults, I’d say yes, fairly clearly. The biggest benefit is access — a farmer in a remote village can check crop prices, see a doctor online or send money home, which would have been unthinkable twenty years ago. The drawbacks are real, especially addiction and sleep problems, but they’re largely manageable if people set some limits. Children are a different story, though; I’m not convinced the benefits outweigh the risks for them.",
       "**BAND 8**",
       "It depends enormously on who’s holding the phone. For a small business owner, it’s probably the most useful tool ever invented. For a twelve-year-old with no limits, it can be closer to a slot machine. So rather than asking whether smartphones are good or bad, I think the more useful question is at what age, and with what rules, the balance tips in their favour."
-     ]
+     ],
+     "page": 72,
+     "pageEnd": 72
     },
     {
      "kind": "sample",
      "title": "Part 3 · Technology & AI",
      "question": "",
+     "page": 74,
+     "pageEnd": 74,
      "lines": [
       "**What are the advantages and disadvantages of using AI in the workplace?** The biggest advantage is that it takes over the boring, repetitive parts of many jobs — summarising reports, answering basic customer questions, sorting data. That frees people up to do the more creative or human side of the work. A friend of mine in marketing says she saves about ten hours a week. The main drawback, though, is the effect on entry-level jobs. Those repetitive tasks are exactly how young people used to learn the job, so if AI does them all, it’s not clear how beginners will gain experience. So in the short term it’s a huge productivity boost, but in the long run companies will need to rethink how they train people.",
       "**How can we protect people’s privacy online?** There’s no single solution. Governments need strong laws that limit what data companies can collect and that punish leaks with serious fines — otherwise companies have no real incentive to be careful. But individuals also have a role. Most people accept every cookie and use the same password everywhere, which makes them easy targets. Realistically, though, ordinary users can’t read fifty-page privacy policies, so I think most of the burden should be on the companies and the law, not on us.",
@@ -4810,6 +5151,8 @@
    "title": "Buổi 10 — Part 3 dự đoán & giả định: hedging và “It depends” trong Part 3",
    "titleEn": "Predicting and imagining: hedging",
    "durationMinutes": 90,
+   "page": 75,
+   "pageEnd": 81,
    "objectives": [
     "Dự đoán tương lai với mức độ chắc chắn phù hợp (certainly → probably → might → doubt)",
     "Dùng hedging để lập luận thận trọng, không “tuyệt đối hoá”",
@@ -4831,7 +5174,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 75,
+     "pageEnd": 75,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 3 · Environment · Climate · Cities of the future**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -4856,6 +5207,8 @@
     {
      "src": "book",
      "title": "INPUT — Thang chắc chắn: nói về tương lai như người có hiểu biết",
+     "page": 75,
+     "pageEnd": 76,
      "blocks": [
       {
        "k": "p",
@@ -4949,6 +5302,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Giả định & “It depends” trong Part 3",
+     "page": 76,
+     "pageEnd": 76,
      "blocks": [
       {
        "k": "p",
@@ -4991,6 +5346,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 78,
+     "pageEnd": 78,
      "blocks": [
       {
        "k": "box",
@@ -5030,6 +5387,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Weak forms & rút gọn của will / would / have",
+     "page": 78,
+     "pageEnd": 79,
      "blocks": [
       {
        "k": "p",
@@ -5081,6 +5440,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Thì tương lai cho dự đoán",
+     "page": 79,
+     "pageEnd": 79,
      "blocks": [
       {
        "k": "table",
@@ -5130,7 +5491,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**in all likelihood**",
@@ -5189,6 +5550,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 80,
+     "pageEnd": 80,
      "blocks": [
       {
        "k": "box",
@@ -5206,6 +5569,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 80,
+     "pageEnd": 80,
      "blocks": [
       {
        "k": "box",
@@ -5225,6 +5590,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "“Prediction challenge”",
+     "page": 80,
+     "pageEnd": 80,
      "blocks": [
       {
        "k": "box",
@@ -5243,7 +5610,9 @@
      "question": "Do you think cities will become greener in the future?",
      "lines": [
       "**[T]** To some extent, yes — **we’re already seeing** it happen. Hanoi and Saigon have started planting more trees along major roads, and electric motorbikes are becoming a common sight. **[R]** That’s **mainly because** the pollution has become impossible to ignore; on bad days you can barely see across the street. **[E] So it’s highly likely that** the centres of big cities will become noticeably greener over the next twenty years. **[N] I doubt** the same will happen in the suburbs, **though**, where land is cheaper and developers tend to fill every space with housing. **[D] The big question is whether** governments will be willing to take space away from cars — **and I can’t see that happening any time soon** in a country where so many people depend on motorbikes."
-     ]
+     ],
+     "page": 76,
+     "pageEnd": 76
     },
     {
      "kind": "upgrade",
@@ -5256,12 +5625,16 @@
       "Some will, but I doubt it’ll be the majority — at least not voluntarily. We’re already seeing younger people cut down on plastic and eat less meat, mainly because they’ve grown up hearing about climate change. But most people tend to change only when it’s cheaper or more convenient. So I’d imagine real change will come from making green options the easy choice, rather than from asking people to sacrifice things.",
       "**BAND 8**",
       "History suggests people rarely change their lifestyles out of principle, but they change very quickly when the incentives shift. Nobody gave up film cameras to save chemicals; they switched because digital was better. So I’m fairly pessimistic about willpower, but cautiously optimistic about technology and pricing doing the work for us."
-     ]
+     ],
+     "page": 79,
+     "pageEnd": 79
     },
     {
      "kind": "sample",
      "title": "Part 3 · Environment & Cities",
      "question": "",
+     "page": 81,
+     "pageEnd": 81,
      "lines": [
       "**What would happen if all cars were banned from city centres?** The immediate effect would almost certainly be chaos — buses would be packed and shop owners would complain that customers couldn’t reach them. After a few months, though, I’d imagine people would adapt; they always do. Cities like Amsterdam and Copenhagen are proof that you can have a lively centre without much traffic. In the long run, there’d be cleaner air, fewer accidents and much more space for parks and cafés. The big risk is that it might push traffic jams into the surrounding areas, so it would only work alongside much better public transport.",
       "**Is it fair to ask developing countries to cut pollution as much as rich countries?** Not entirely, no. It depends partly on history — countries like the UK and the US industrialised for two hundred years without any limits, so it seems a bit hypocritical to now tell Vietnam or Bangladesh they can’t do the same. That said, climate change will hit poorer countries hardest, so they also have a strong interest in cutting emissions. I think the fairest approach is that everyone cuts, but rich countries cut faster and help pay for clean technology elsewhere.",
@@ -5341,6 +5714,8 @@
    "title": "Buổi 11 — Part 2 đề khó & đề lạ: kỹ thuật “bắc cầu”",
    "titleEn": "Hard cue cards: building a bridge",
    "durationMinutes": 90,
+   "page": 82,
+   "pageEnd": 89,
    "objectives": [
     "Nhận diện 5 loại đề Part 2 “khó” và chọn chiến lược trong 10 giây",
     "Dùng kỹ thuật bắc cầu để đưa câu chuyện trong story bank vào đề lạ một cách tự nhiên",
@@ -5360,7 +5735,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 82,
+     "pageEnd": 82,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Rules · Advice · Changing your mind · Society**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -5385,6 +5768,8 @@
     {
      "src": "book",
      "title": "INPUT — 5 loại đề Part 2 “khó”",
+     "page": 82,
+     "pageEnd": 83,
      "blocks": [
       {
        "k": "table",
@@ -5459,6 +5844,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Đề “chưa từng trải qua”: 3 lựa chọn trung thực",
+     "page": 84,
+     "pageEnd": 84,
      "blocks": [
       {
        "k": "table",
@@ -5492,6 +5879,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 84,
+     "pageEnd": 85,
      "blocks": [
       {
        "k": "box",
@@ -5516,6 +5905,8 @@
     {
      "src": "book",
      "title": "PART 3 — Câu hỏi Should…? / Is it right…? / Is it fair…?",
+     "page": 85,
+     "pageEnd": 86,
      "blocks": [
       {
        "k": "p",
@@ -5573,6 +5964,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Trọng âm thay đổi trong họ từ",
+     "page": 86,
+     "pageEnd": 86,
      "blocks": [
       {
        "k": "p",
@@ -5633,6 +6026,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Ngôn ngữ cho Should / rules",
+     "page": 86,
+     "pageEnd": 86,
      "blocks": [
       {
        "k": "p",
@@ -5649,6 +6044,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 87,
+     "pageEnd": 87,
      "blocks": [
       {
        "k": "box",
@@ -5666,6 +6063,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 87,
+     "pageEnd": 88,
      "blocks": [
       {
        "k": "box",
@@ -5685,6 +6084,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "“Random cue card”",
+     "page": 87,
+     "pageEnd": 87,
      "blocks": [
       {
        "k": "box",
@@ -5707,7 +6108,9 @@
       "**The real turning point** came last year, when my father was in hospital. I didn’t want to burden my friends here with it, but I mentioned it to Ana, and she sent me a message every single day for a month, just to check how I was doing. **It dawned on me** that she was being a better friend than some people I’d known since primary school.",
       "**[NOW] These days**, I see friendship quite differently. **I’d say** it’s not about where you meet someone, but whether they show up when it matters. **So that’s how I came to change my mind** — and next summer, we’re actually planning to meet in person for the first time.",
       "→ Khung USED TO THINK → WHAT HAPPENED → NOW. Câu cuối quay lại đúng từ khoá “change my mind”."
-     ]
+     ],
+     "page": 83,
+     "pageEnd": 83
     },
     {
      "kind": "model",
@@ -5716,7 +6119,9 @@
      "lines": [
       "“Rules aren’t something I’d normally think about much, but one that I really believe in is the no-phones-at-dinner rule my family introduced about three years ago. It all started when my mother noticed that the four of us were sitting at the same table every evening without saying a word, each staring at a screen…”",
       "→ Biến đề trừu tượng (a rule) thành một tình huống cụ thể trong gia đình → có chuyện để kể."
-     ]
+     ],
+     "page": 83,
+     "pageEnd": 83
     },
     {
      "kind": "model",
@@ -5724,7 +6129,9 @@
      "question": "Should the government control what people eat, for example by taxing sugary drinks?",
      "lines": [
       "**In principle, I’m not keen on** the government telling adults what to eat — it feels like a step too far. **In practice, though**, I think a sugar tax is reasonable, and **it comes down to** who pays the cost. If people get diabetes, the public health system pays for their treatment, so the government does have a legitimate interest. **And** a tax doesn’t ban anything; it just nudges people. Mexico, for instance, introduced one and sales dropped noticeably. **Where I’d draw the line** is at outright bans — **that’s** where personal freedom should win. **So** taxes yes, bans no."
-     ]
+     ],
+     "page": 85,
+     "pageEnd": 85
     },
     {
      "kind": "upgrade",
@@ -5737,12 +6144,16 @@
       "Yes, I think there are situations where it’s not only acceptable but the right thing to do. If you’re rushing someone to hospital, nobody would seriously blame you for running a red light. The key question, I think, is whether breaking the rule prevents a bigger harm. Mind you, the danger is that everyone thinks their own situation is the exception, so in everyday life I’d say we should follow rules even when they seem pointless.",
       "**BAND 8**",
       "I’d say rules exist to serve a purpose, so when following one clearly defeats that purpose, breaking it can be justified. Historically, a lot of progress came from people refusing to obey unjust laws. That said, there’s an enormous difference between principled disobedience and simply finding a rule inconvenient — and most rule-breaking, if we’re honest, is the second kind."
-     ]
+     ],
+     "page": 86,
+     "pageEnd": 87
     },
     {
      "kind": "sample",
      "title": "Part 2 · Describe a goal you haven’t achieved yet",
      "question": "",
+     "page": 89,
+     "pageEnd": 89,
      "lines": [
       "One goal I’ve had for years but still haven’t achieved is running a full marathon — 42 kilometres.",
       "It all started about four years ago, when I watched my cousin finish the Da Nang marathon. I was standing near the finish line, and I remember seeing an elderly man, probably in his seventies, crossing the line in tears. I thought, if he can do it, so can I.",
@@ -5755,6 +6166,8 @@
      "kind": "sample",
      "title": "Part 3 · Should questions",
      "question": "",
+     "page": 89,
+     "pageEnd": 89,
      "lines": [
       "**Should parents set strict rules for teenagers?** Some rules, yes, but I think strictness tends to backfire. In principle, parents have every right to set limits, especially about safety — things like coming home at night or not riding a motorbike without a licence. In practice, though, very strict rules often just teach teenagers to lie. I had friends at school who weren’t allowed to go anywhere, and they simply got very good at inventing study sessions. So I’d say it comes down to explaining the reasons behind the rules: teenagers follow rules they understand much more than rules they’re afraid of.",
       "**Should schools have a strict dress code?** I’m in two minds about it. On the one hand, uniforms reduce pressure — nobody gets teased for wearing cheap clothes, and getting ready in the morning is much quicker. On the other hand, a very strict code, like rules about hair length, seems pointless and can stop teenagers from expressing who they are. So I’d be in favour of a simple uniform, but not of rules that go much beyond that."
@@ -5777,6 +6190,8 @@
    "title": "Buổi 12 — Part 3 câu hỏi khó & trừu tượng: mua thời gian, làm rõ, đổi góc",
    "titleEn": "Abstract Part 3 questions: buy time, clarify, refocus",
    "durationMinutes": 90,
+   "page": 90,
+   "pageEnd": 96,
    "objectives": [
     "Mua 3–5 giây suy nghĩ một cách tự nhiên (không im lặng, không “ờ… ờ…”)",
     "Xin giải thích lại câu hỏi đúng cách khi không hiểu một từ (được phép trong Part 3)",
@@ -5798,7 +6213,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 90,
+     "pageEnd": 90,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 3 · Arts · Culture · Media · Creativity**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -5823,6 +6246,8 @@
     {
      "src": "book",
      "title": "INPUT — Vì sao Part 3 cuối bài khó hơn?",
+     "page": 90,
+     "pageEnd": 90,
      "blocks": [
       {
        "k": "p",
@@ -5860,6 +6285,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — 4 công cụ xử lý câu hỏi khó",
+     "page": 90,
+     "pageEnd": 91,
      "blocks": [
       {
        "k": "p",
@@ -5965,6 +6392,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 92,
+     "pageEnd": 93,
      "blocks": [
       {
        "k": "box",
@@ -6003,6 +6432,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Ngữ điệu thái độ",
+     "page": 93,
+     "pageEnd": 93,
      "blocks": [
       {
        "k": "p",
@@ -6058,6 +6489,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Câu hỏi gián tiếp khi làm rõ",
+     "page": 93,
+     "pageEnd": 94,
      "blocks": [
       {
        "k": "p",
@@ -6080,7 +6513,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**a living museum**",
@@ -6104,6 +6537,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 94,
+     "pageEnd": 94,
      "blocks": [
       {
        "k": "box",
@@ -6121,6 +6556,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 94,
+     "pageEnd": 95,
      "blocks": [
       {
        "k": "box",
@@ -6140,6 +6577,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "“Curveball questions”",
+     "page": 94,
+     "pageEnd": 94,
      "blocks": [
       {
        "k": "box",
@@ -6147,6 +6586,45 @@
        "lines": [
         "“Ask me 5 difficult, abstract IELTS Part 3 questions about art, culture or media. Ask them quickly, like a real examiner. Do not repeat or explain unless I ask you to clarify. After each answer, tell me how many seconds of silence or filler I probably used at the start, based on my transcript.”",
         "✔ Luyện với chế độ giọng nói, **không** đọc câu hỏi trên màn hình — y như phòng thi."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Bài luyện trong sách — tự làm vào vở",
+     "page": 91,
+     "pageEnd": 92,
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "PRACTICE 1 — Chọn công cụ",
+       "lines": [
+        "Với mỗi câu hỏi, viết câu đầu tiên bạn sẽ nói (mua thời gian / làm rõ / hạ cánh an toàn) và ví dụ cụ thể bạn sẽ dùng.",
+        "1. Is censorship of films ever justified?",
+        "2. How has the internet changed the way artists make money?",
+        "3. Do you think art can change society?",
+        "4. Should museums be free?",
+        "5. Is there a difference between art and entertainment?"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Đáp án gợi ý cho bài tự viết",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "PRACTICE 1 — Chọn công cụ",
+       "lines": [
+        "1. **Censorship of films:** “That’s a big question. I suppose it depends what kind of censorship we mean…” · ví dụ: age ratings vs banning a film completely.",
+        "2. **Internet & artists’ income:** “Off the top of my head, I’d say it’s helped and hurt at the same time…” · ví dụ: an indie band selling merch on TikTok vs tiny Spotify royalties.",
+        "3. **Art change society:** “I’ve never really thought about that, but…” · ví dụ: the ceramic mosaic road along the Red River dyke in Hanoi.",
+        "4. **Museums free:** “My gut feeling is yes…” · ví dụ: free museums in London vs ticket prices that keep students away.",
+        "5. **Art vs entertainment:** “Sorry, do you mean whether they’re different things, or whether one is more valuable?” (làm rõ) · ví dụ: a Marvel film vs a painting in a gallery."
        ]
       }
      ]
@@ -6160,7 +6638,9 @@
      "lines": [
       "**Hmm, that’s a big question. I suppose it boils down to** the fact that stories help us make sense of things. **Take** the folk tales my grandmother used to tell me — like Tấm Cám. On the surface, they’re just entertainment, but they actually taught me what was considered right and wrong, long before anyone explained it directly. **And I’d imagine** that’s been true in every culture for thousands of years — stories are how we pass on values without lecturing. **Then again**, these days stories are also used to sell us things — almost every advert is a little story. **So** I think we need stories because our brains understand narratives much more easily than facts — which is exactly why they can be used both to teach and to manipulate.",
       "→ Mua thời gian 1 câu → nguyên tắc chung → ví dụ cụ thể → mở rộng → nhượng bộ (Then again) → quay lại trừu tượng."
-     ]
+     ],
+     "page": 91,
+     "pageEnd": 91
     },
     {
      "kind": "upgrade",
@@ -6174,12 +6654,16 @@
       "**BAND 8**",
       "I’d question the assumption that the arts aren’t urgent. A country that only funds what’s urgent ends up with hospitals but no identity. That said, I’d want the money to go to things people actually engage with — community theatres and music lessons in schools — rather than prestige projects that only a small elite ever attends.",
       "→ Band 8 phản biện chính giả định của câu hỏi (“I’d question the assumption…”) — kỹ thuật rất mạnh nhưng chỉ nên dùng khi bạn thật sự có lý lẽ."
-     ]
+     ],
+     "page": 94,
+     "pageEnd": 94
     },
     {
      "kind": "sample",
      "title": "Part 3 · Arts & Culture",
      "question": "",
+     "page": 96,
+     "pageEnd": 96,
      "lines": [
       "**What is the value of art in society?** That’s a big question. I suppose its main value is that it makes us feel something we wouldn’t otherwise notice. Take the mosaic wall along the Red River in Hanoi — it’s just a long concrete flood wall, but because it was covered in art, people now walk along it and take photos instead of ignoring it. On a bigger scale, art also gives a country an identity; you can recognise Vietnamese lacquer painting immediately. So I’d say art turns ordinary places and experiences into something people care about.",
       "**Is traditional art still relevant to young people?** More than you might think, actually. On the surface, most teenagers are into K-pop and TikTok, not traditional opera. But in the last few years there’s been a real revival — young designers are using patterns from áo dài in streetwear, and some rappers are sampling folk melodies. I think traditional art stays relevant when young people are allowed to reinvent it, rather than just being told to respect it in a museum.",
@@ -6224,6 +6708,8 @@
    "title": "Buổi 13 — Lexical Resource Band 7: collocation, từ ít phổ biến, idiom đúng chỗ",
    "titleEn": "Lexical Resource: collocations and idioms",
    "durationMinutes": 90,
+   "page": 97,
+   "pageEnd": 104,
    "objectives": [
     "Phân biệt 3 tầng từ vựng: thông dụng · chính xác (★★★) · thành ngữ — và biết khi nào dùng tầng nào",
     "Dùng đúng 20 collocation chủ đề Health & Lifestyle",
@@ -6247,7 +6733,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 97,
+     "pageEnd": 97,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · 2 · 3 · Health · Fitness · Lifestyle · Stress**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -6272,6 +6766,8 @@
     {
      "src": "book",
      "title": "INPUT — 3 tầng từ vựng",
+     "page": 97,
+     "pageEnd": 98,
      "blocks": [
       {
        "k": "p",
@@ -6351,7 +6847,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**a sedentary lifestyle**",
@@ -6471,6 +6967,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Paraphrase ở cả 3 Part",
+     "page": 99,
+     "pageEnd": 99,
      "blocks": [
       {
        "k": "table",
@@ -6502,6 +7000,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Bài thi mini 3 Part",
+     "page": 100,
+     "pageEnd": 101,
      "blocks": [
       {
        "k": "box",
@@ -6521,6 +7021,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Connected speech nâng cao",
+     "page": 101,
+     "pageEnd": 101,
      "blocks": [
       {
        "k": "p",
@@ -6576,6 +7078,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Collocation hay sai của học sinh Việt",
+     "page": 101,
+     "pageEnd": 101,
      "blocks": [
       {
        "k": "table",
@@ -6623,6 +7127,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 102,
+     "pageEnd": 102,
      "blocks": [
       {
        "k": "box",
@@ -6640,6 +7146,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 102,
+     "pageEnd": 103,
      "blocks": [
       {
        "k": "box",
@@ -6659,6 +7167,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "“Collocation quiz” & “Vocabulary upgrade”",
+     "page": 102,
+     "pageEnd": 102,
      "blocks": [
       {
        "k": "box",
@@ -6667,6 +7177,41 @@
         "Prompt 1: “Quiz me on these collocations: [paste 10 from your notebook]. Describe a situation in one sentence; I must reply with a sentence using the right collocation. Correct me if the collocation is wrong.”",
         "Prompt 2: “Here is the transcript of my answer. Find 3 places where I used basic vocabulary and suggest a more precise collocation that a Band 7 speaker would naturally use. Do not suggest rare or literary words.”",
         "✔ Câu cuối của Prompt 2 rất quan trọng — nếu không, AI sẽ gợi ý từ quá “văn chương”."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Bài luyện trong sách — tự làm vào vở",
+     "page": 100,
+     "pageEnd": 100,
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "PRACTICE 2 — Paraphrase câu hỏi",
+       "lines": [
+        "Viết 2 cách mở câu trả lời **không lặp lại** từ khoá của câu hỏi.",
+        "1. Do you think people today are less healthy than in the past?",
+        "2. What can the government do to encourage people to exercise?",
+        "3. Why is stress so common nowadays?"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Đáp án gợi ý cho bài tự viết",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "PRACTICE 2 — Paraphrase câu hỏi",
+       "lines": [
+        "1. “In some ways, we’re in worse shape than our grandparents were…” / “Physically, I’d say we’re not as fit as previous generations, but…”",
+        "2. “I think the most effective thing the authorities could do is make staying active cheaper…” / “Rather than campaigns, I’d focus on making exercise the easy option…”",
+        "3. “I’d say the main reason so many people feel under pressure these days is…” / “Burnout seems almost normal now, and I think that’s mainly because…”"
        ]
       }
      ]
@@ -6684,12 +7229,16 @@
       "I think it’s mainly because the line between work and rest has almost disappeared. Twenty years ago, when you left the office, you were done. Now your boss can message you at eleven at night, so a lot of people never really switch off, and over time that takes a toll on their mental wellbeing. Add to that the cost of living in big cities, and it’s easy to see why so many young people are burning out before they’re thirty.",
       "**BAND 8**",
       "Part of it is that we’re constantly comparing ourselves. Our grandparents compared themselves with the neighbours; we compare ourselves with the highlights of thousands of strangers’ lives every evening on Instagram. Combine that with being permanently reachable at work, and you end up with people who are never off-duty and never quite good enough — which is pretty much a recipe for chronic stress."
-     ]
+     ],
+     "page": 102,
+     "pageEnd": 102
     },
     {
      "kind": "sample",
      "title": "Part 2 · Describe a healthy habit you have",
      "question": "",
+     "page": 104,
+     "pageEnd": 104,
      "lines": [
       "The healthy habit I’d like to talk about is walking for thirty minutes after dinner, which I got into the habit of about a year and a half ago.",
       "It actually started as a wake-up call. At my annual health check, the doctor told me my blood sugar was a bit high for someone in their twenties — mainly, she said, because of my sedentary lifestyle. I was sitting at a desk for about ten hours a day and then going home to sit on the sofa. That really shocked me.",
@@ -6702,6 +7251,8 @@
      "kind": "sample",
      "title": "Part 3 · Health",
      "question": "",
+     "page": 104,
+     "pageEnd": 104,
      "lines": [
       "**Are people today less healthy than in the past?** In some ways, yes, and in others, definitely not. We live much longer, mainly thanks to better healthcare and vaccines. But our lifestyles have become far more sedentary — our grandparents walked or cycled everywhere and did physical work, whereas many of us barely move all day. And processed food is everywhere and incredibly cheap. So I’d say we’re healthier on paper, but not necessarily fitter.",
       "**What can the government do to encourage people to exercise?** I think the most effective thing is to make exercise the easy option rather than trying to persuade people. That means safe cycle lanes, free outdoor gyms in parks and keeping school sports fields open in the evening. Hanoi’s outdoor exercise machines by the lakes are a good example — they’re always busy, especially with older people. Advertising campaigns, on the other hand, tend to be a bit of a quick fix; people see them and forget them."
@@ -6830,6 +7381,8 @@
    "title": "Buổi 14 — Grammatical Range Band 7: câu phức “ăn điểm” & tự sửa lỗi",
    "titleEn": "Grammatical Range: complex sentences",
    "durationMinutes": 90,
+   "page": 105,
+   "pageEnd": 112,
    "objectives": [
     "Dùng tự nhiên 6 cấu trúc câu phức thường gặp ở Band 7",
     "Tránh lỗi cơ bản khi cố dùng câu phức (Band 7 cần nhiều câu không lỗi, không chỉ câu dài)",
@@ -6851,7 +7404,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 105,
+     "pageEnd": 105,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · 2 · 3 · Travel · Tourism · Globalisation**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -6876,6 +7437,8 @@
     {
      "src": "book",
      "title": "INPUT — Range và Accuracy: hai mặt của một đồng xu",
+     "page": 105,
+     "pageEnd": 105,
      "blocks": [
       {
        "k": "p",
@@ -6889,6 +7452,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — 6 cấu trúc “ăn điểm”",
+     "page": 105,
+     "pageEnd": 107,
      "blocks": [
       {
        "k": "table",
@@ -6969,6 +7534,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 108,
+     "pageEnd": 109,
      "blocks": [
       {
        "k": "box",
@@ -7002,6 +7569,8 @@
      "src": "book",
      "title": "Pronunciation focus",
      "titleEn": "Nhấn trọng tâm trong câu cleft",
+     "page": 109,
+     "pageEnd": 109,
      "blocks": [
       {
        "k": "p",
@@ -7020,6 +7589,8 @@
      "src": "book",
      "title": "Grammar focus",
      "titleEn": "Bảng kiểm tra lỗi khi dùng cấu trúc phức",
+     "page": 109,
+     "pageEnd": 109,
      "blocks": [
       {
        "k": "table",
@@ -7066,7 +7637,7 @@
         [
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
          "**off the beaten track**",
@@ -7100,6 +7671,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 110,
+     "pageEnd": 110,
      "blocks": [
       {
        "k": "box",
@@ -7117,6 +7690,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 110,
+     "pageEnd": 111,
      "blocks": [
       {
        "k": "box",
@@ -7136,6 +7711,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "“Accuracy check”",
+     "page": 110,
+     "pageEnd": 110,
      "blocks": [
       {
        "k": "box",
@@ -7156,7 +7733,9 @@
      "lines": [
       "With others, definitely. **What I enjoy most about travelling** isn’t really the places themselves — **it’s** the memories you share afterwards. I went to Da Lat on my own once, **which** was fine, but I remember feeling a bit lonely at dinner every night. **I should have** taken a friend, to be honest.",
       "→ 3 cấu trúc (cleft What, non-defining which, should have) trong 25 giây — tự nhiên, không lỗi."
-     ]
+     ],
+     "page": 106,
+     "pageEnd": 106
     },
     {
      "kind": "model",
@@ -7165,7 +7744,9 @@
      "lines": [
       "Quite dramatically, especially in places like Hoi An and Sa Pa. **What’s happened in many towns is that** the economy now depends almost entirely on visitors. **It is often said that** tourism brings prosperity, and in a sense that’s true — many families **who used to** farm now run homestays and earn far more. But **it’s the younger generation that** has changed the most. A lot of children in Sa Pa sell souvenirs instead of going to school, **which** is worrying. **If** the government **had planned** tourism more carefully twenty years ago, these towns **would be** in a much healthier position **now**. So the money has been real, but so has the cost.",
       "→ 5 cấu trúc khác nhau, mỗi cấu trúc dùng đúng một lần, phần còn lại là câu đơn chắc chắn."
-     ]
+     ],
+     "page": 106,
+     "pageEnd": 106
     },
     {
      "kind": "upgrade",
@@ -7178,12 +7759,16 @@
       "On the surface, definitely. What strikes me when I travel is that city centres look almost identical — the same coffee chains, the same fashion brands. But it’s the deeper things, like family values and festivals, that seem much harder to change. Tet, for example, is still celebrated in exactly the same way my grandparents celebrated it. So I’d say globalisation has made our shopping streets similar, but not really our values.",
       "**BAND 8**",
       "It’s homogenising the surface while, oddly, making people more protective of what lies underneath. If global brands hadn’t become so dominant, I doubt we’d be seeing such a strong revival of interest in traditional crafts and local food among young Vietnamese. So in a sense, globalisation may be what’s keeping some traditions alive — as a reaction against it."
-     ]
+     ],
+     "page": 109,
+     "pageEnd": 110
     },
     {
      "kind": "sample",
      "title": "Part 2 · A trip that didn’t go as planned",
      "question": "",
+     "page": 112,
+     "pageEnd": 112,
      "lines": [
       "I’d like to talk about a trip to Ha Giang that I took with three friends two years ago, which turned out very differently from what we’d planned.",
       "The plan was simple: rent motorbikes in Ha Giang city and do the famous loop through Dong Van and Meo Vac in four days. We’d watched countless YouTube videos and thought we were completely prepared.",
@@ -7196,6 +7781,8 @@
      "kind": "sample",
      "title": "Part 3 · Tourism",
      "question": "",
+     "page": 112,
+     "pageEnd": 112,
      "lines": [
       "**Is international travel becoming too easy and too cheap?** In some ways, yes. What budget airlines have done is make a weekend in Bangkok cheaper than a train ticket to the north of Vietnam, which is amazing for ordinary people. But it’s the environment that pays the price — flights are among the biggest sources of carbon emissions per person. So I’d say it’s become too cheap in the sense that the price doesn’t reflect the real cost to the planet.",
       "**Will people travel more or less in the future?** I’d imagine more, at least in Asia. As incomes rise, millions of people who have never left their country will want to travel, and that’s completely understandable. It’s possible that carbon taxes might make flying more expensive, but I can’t see that stopping the overall trend — if anything, it might just push more people towards trains and closer destinations."
@@ -7249,6 +7836,8 @@
    "title": "Buổi 15 — Chiến lược phòng thi & MOCK TEST 1",
    "titleEn": "Exam-room strategy · Mock test 1",
    "durationMinutes": 90,
+   "page": 113,
+   "pageEnd": 120,
    "objectives": [
     "Nắm rõ quy trình phòng thi và những gì giám khảo được / không được làm",
     "Xử lý 8 tình huống sự cố thường gặp (không hiểu câu hỏi, bị ngắt lời, hết ý, nói lạc đề…)",
@@ -7261,7 +7850,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 113,
+     "pageEnd": 113,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**FULL TEST · Part 1 · 2 · 3 · Work · Money · Success**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -7275,6 +7872,8 @@
     {
      "src": "book",
      "title": "INPUT — Phòng thi: những điều bạn cần biết",
+     "page": 113,
+     "pageEnd": 115,
      "blocks": [
       {
        "k": "table",
@@ -7387,6 +7986,8 @@
     {
      "src": "book",
      "title": "MOCK TEST 1 — Nhóm 3: Giám khảo · Thí sinh · Quan sát",
+     "page": 115,
+     "pageEnd": 117,
      "blocks": [
       {
        "k": "p",
@@ -7476,6 +8077,8 @@
     {
      "src": "book",
      "title": "FEEDBACK & KẾ HOẠCH",
+     "page": 117,
+     "pageEnd": 118,
      "blocks": [
       {
        "k": "box",
@@ -7495,6 +8098,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 118,
+     "pageEnd": 119,
      "blocks": [
       {
        "k": "box",
@@ -7514,6 +8119,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "Mock test toàn phần",
+     "page": 118,
+     "pageEnd": 118,
      "blocks": [
       {
        "k": "box",
@@ -7527,6 +8134,8 @@
     {
      "src": "homework",
      "title": "Sau khi thi — tự đánh giá (điền ngay sau lượt của bạn)",
+     "page": 117,
+     "pageEnd": 118,
      "blocks": [
       {
        "k": "box",
@@ -7560,6 +8169,8 @@
      "kind": "sample",
      "title": "Bộ đề A · Part 2 · An achievement you were proud of",
      "question": "",
+     "page": 120,
+     "pageEnd": 120,
      "lines": [
       "The achievement I’m proudest of is passing the entrance exam for a specialised high school when I was fifteen — mainly because almost nobody expected me to.",
       "At the time, I was a pretty average student in a small town in Nghe An. Most students from my secondary school didn’t even try for that school, because it took only about the top two percent of the province. My maths teacher actually told my parents, quite kindly, that I should aim for somewhere more realistic.",
@@ -7572,6 +8183,8 @@
      "kind": "sample",
      "title": "Bộ đề A · Part 3",
      "question": "",
+     "page": 120,
+     "pageEnd": 120,
      "lines": [
       "**Is it more important to be successful at work or to be happy?** I’d say happiness, but I don’t think they’re really opposites. For most people, a reasonable level of success at work is part of what makes them happy — it gives them security and a sense of purpose. The problem is when success is defined only by salary or job title. I know people who earn a lot but are completely miserable because they never see their families. So ideally success should serve happiness, not replace it.",
       "**Do you think money is the best measure of success?** Not the best, no, though I understand why people use it — it’s easy to measure and compare. But it ignores a lot. A teacher who changes hundreds of students’ lives might earn a fraction of what a property developer earns. I think a better measure would be something like: are you doing work you’re proud of, and are the people around you better off because of you? That’s much harder to measure, of course, which is exactly why money wins by default."
@@ -7594,6 +8207,8 @@
    "title": "Buổi 16 — MOCK TEST 2 · Phân tích lỗi & kế hoạch tự luyện 30 ngày",
    "titleEn": "Mock test 2 · A 30-day plan",
    "durationMinutes": 90,
+   "page": 121,
+   "pageEnd": 126,
    "objectives": [
     "Hoàn thành Mock test 2 và so sánh với Mock test 1 theo 4 tiêu chí",
     "Lập hồ sơ lỗi cá nhân: 3 lỗi ngữ pháp, 3 lỗi từ vựng, 2 lỗi phát âm lặp lại nhiều nhất",
@@ -7605,6 +8220,8 @@
     {
      "src": "book",
      "title": "Bắt đầu buổi học",
+     "page": 121,
+     "pageEnd": 121,
      "blocks": [
       {
        "k": "box",
@@ -7620,6 +8237,8 @@
     {
      "src": "book",
      "title": "MOCK TEST 2 — Nhóm 3 (đổi nhóm so với Buổi 15)",
+     "page": 121,
+     "pageEnd": 122,
      "blocks": [
       {
        "k": "p",
@@ -7665,6 +8284,8 @@
     {
      "src": "book",
      "title": "SO SÁNH MOCK 1 & MOCK 2",
+     "page": 122,
+     "pageEnd": 122,
      "blocks": [
       {
        "k": "table",
@@ -7706,6 +8327,8 @@
     {
      "src": "book",
      "title": "KẾ HOẠCH TỰ LUYỆN 30 NGÀY",
+     "page": 124,
+     "pageEnd": 125,
      "blocks": [
       {
        "k": "p",
@@ -7759,6 +8382,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 125,
+     "pageEnd": 125,
      "blocks": [
       {
        "k": "box",
@@ -7776,6 +8401,8 @@
      "src": "homework",
      "title": "Luyện thêm với AI",
      "titleEn": "Prompt “Lỗi cá nhân”",
+     "page": 125,
+     "pageEnd": 125,
      "blocks": [
       {
        "k": "box",
@@ -7789,6 +8416,8 @@
     {
      "src": "homework",
      "title": "Hồ sơ lỗi cá nhân — dựa trên 2 bản ghi âm mock test + phiếu quan sát",
+     "page": 123,
+     "pageEnd": 123,
      "blocks": [
       {
        "k": "box",
@@ -7806,6 +8435,8 @@
     {
      "src": "homework",
      "title": "Kế hoạch của tôi",
+     "page": 124,
+     "pageEnd": 124,
      "blocks": [
       {
        "k": "box",
@@ -7826,6 +8457,8 @@
      "kind": "sample",
      "title": "Bộ đề D · Part 3 · Community",
      "question": "",
+     "page": 126,
+     "pageEnd": 126,
      "lines": [
       "**Why do people in cities often not know their neighbours?** I think it’s mainly to do with how we live now. In apartment blocks, you can go months without meeting the person next door — you take the lift, you close your door, and that’s it. On top of that, people move much more often for work, so there’s little reason to invest in relationships with neighbours you might only live near for a year. My grandparents’ village was the complete opposite: everyone had lived there for generations, so they knew each other’s business — sometimes a bit too well.",
       "**Should volunteering be compulsory for students?** I’m in two minds. In principle, forcing people to volunteer is a contradiction — the whole point is that it’s voluntary. But in practice, a lot of students would never try it unless they had to, and many discover they actually enjoy it. My school required twenty hours of community work, and I ended up continuing at an animal shelter for three years. So I’d support a small compulsory amount, as long as students can choose what kind of work they do.",
@@ -7836,6 +8469,8 @@
      "kind": "sample",
      "title": "Bộ đề E · Part 2 · A discovery or invention that changed your life",
      "question": "",
+     "page": 126,
+     "pageEnd": 126,
      "lines": [
       "I’d like to talk about something quite ordinary but life-changing for me: online maps, particularly Google Maps.",
       "I first started using it properly about eight years ago, when I moved from my small hometown to Saigon for university. Before that, I’d honestly never needed a map — I knew every street in my town. But Saigon was a completely different story. On my first day, I tried to find my faculty building without a map and ended up forty minutes late, completely soaked in sweat.",
@@ -7861,6 +8496,8 @@
    "title": "Phụ lục — Khung trả lời, cụm từ must-use & bảng lỗi",
    "titleEn": "Reference pages",
    "durationMinutes": 30,
+   "page": 127,
+   "pageEnd": 134,
    "objectives": [
     "Tra nhanh mọi khung trả lời đã học trong 16 buổi",
     "Tự kiểm tra các cụm must-use và những lỗi ngữ pháp hay lặp lại",
@@ -7871,6 +8508,8 @@
     {
      "src": "book",
      "title": "Bảng khung & chiến lược Quyển 3",
+     "page": 127,
+     "pageEnd": 127,
      "blocks": [
       {
        "k": "p",
@@ -8026,6 +8665,8 @@
     {
      "src": "book",
      "title": "100 cụm ★★★ MUST-USE của Quyển 3",
+     "page": 128,
+     "pageEnd": 128,
      "blocks": [
       {
        "k": "p",
@@ -8087,6 +8728,8 @@
     {
      "src": "book",
      "title": "Kho discourse markers khẩu ngữ",
+     "page": 129,
+     "pageEnd": 129,
      "blocks": [
       {
        "k": "table",
@@ -8138,6 +8781,8 @@
     {
      "src": "book",
      "title": "Bộ prompt luyện nói với AI",
+     "page": 130,
+     "pageEnd": 130,
      "blocks": [
       {
        "k": "p",
@@ -8218,6 +8863,8 @@
     {
      "src": "book",
      "title": "Luyện với partner online: quy trình & phiếu chấm chéo",
+     "page": 131,
+     "pageEnd": 132,
      "blocks": [
       {
        "k": "p",
@@ -8306,6 +8953,8 @@
     {
      "src": "book",
      "title": "Bảng lỗi Band 6 hay gặp (ngữ pháp · từ vựng · phát âm)",
+     "page": 133,
+     "pageEnd": 133,
      "blocks": [
       {
        "k": "p",
@@ -8490,6 +9139,8 @@
     {
      "src": "book",
      "title": "Checklist đầu ra Quyển 3",
+     "page": 134,
+     "pageEnd": 134,
      "blocks": [
       {
        "k": "p",

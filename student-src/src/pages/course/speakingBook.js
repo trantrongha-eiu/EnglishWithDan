@@ -1,7 +1,8 @@
 // /app/speaking-1|2|3 — IELTS Speaking, one course per printed book
 // (Student's Book Quyển 1 · 2 · 3). speakingBookOverride(n) → the makeOverride
 // for speakingCourse(): recorder + AI bands come from ./speaking.js, the lesson
-// layout (panels, numbered steps, "Lưu từ vào sổ") is the Mindset one.
+// layout (panels, numbered steps, "Lưu từ vào sổ") is the Mindset one. Each
+// course wears its book's cover, colour and printed page numbers.
 //
 // A lesson, top to bottom:
 //   objectives · 📘 theory cards · book model answers ("Nâng band")
@@ -12,9 +13,11 @@ import { renderTheory } from './engine';
 import { vocabSaver } from './vocabSave';
 
 const BOOKS = {
-  1: { band: '4 → 5', color: 'pf-hero-orange', goal: 'Trả lời đủ ý, nói đủ 4 phần' },
-  2: { band: '5 → 6', color: 'pf-hero-blue', goal: 'Nói sâu hơn, dài hơn' },
-  3: { band: '6 → 7+', color: 'pf-hero-purple', goal: 'Nói tự nhiên, giấu khung' },
+  // times = seconds per answer the book asks for in Part 1 · 2 · 3 (TIMES in
+  // backend/scripts/speakingBooks/build.js), shown on the recorder's length bar
+  1: { band: '4 → 5', color: 'pf-hero-sky', goal: 'Trả lời đủ ý, nói đủ 4 phần', times: { 1: [15, 25], 2: [75, 90], 3: [25, 35] } },
+  2: { band: '5 → 6', color: 'pf-hero-pink', goal: 'Nói sâu hơn, dài hơn', times: { 1: [20, 30], 2: [100, 120], 3: [35, 50] } },
+  3: { band: '6 → 7+', color: 'pf-hero-purple', goal: 'Nói tự nhiên, giấu khung', times: { 1: [20, 30], 2: [100, 120], 3: [45, 75] } },
 };
 const STAGES = {
   V: { icon: 'fa-spell-check', name: 'Từ vựng' },
@@ -29,12 +32,15 @@ const stageOf = (ex) => {
   return m && STAGES[m[1]] ? m[1] : 'N';
 };
 
+// The printed book's own cover (rendered from page 1 of the PDF)
+const coverOf = (k) => ({ src: '/img/books/speaking-' + k + '.webp', thumb: '/img/books/speaking-' + k + '-sm.webp', alt: "Bìa sách IELTS Speaking Student's Book " + k });
+
 function bookSwitcher(current) {
-  return '<nav class="sk-books" aria-label="Chọn quyển">' + Object.keys(BOOKS).map((k) => {
+  return '<nav class="sk-books sb-books" aria-label="Chọn quyển">' + Object.keys(BOOKS).map((k) => {
     const b = BOOKS[k];
     const on = k === current;
     return '<a class="sk-book sk-b' + k + (on ? ' is-on' : '') + '" href="/app/speaking-' + k + '"' + (on ? ' aria-current="page"' : '') + '>' +
-      '<span class="sk-book-n">' + k + '</span><span class="sk-book-b"><b>Quyển ' + k + ' · Band ' + b.band + '</b><span>' + b.goal + '</span></span></a>';
+      '<img class="wb-cover" src="' + coverOf(k).thumb + '" alt="" width="160" height="226" decoding="async"><span class="sk-book-b"><b>Quyển ' + k + ' · Band ' + b.band + '</b><span>' + b.goal + '</span></span></a>';
   }).join('') + '</nav>';
 }
 
@@ -72,6 +78,8 @@ export function speakingBookOverride(n) {
     heroTitle: 'IELTS Speaking <span class="pf-tag">Quyển ' + N + '</span>',
     heroColor: book.color,
     heroClass: 't1-hero',
+    cover: coverOf(N),
+    speakTimes: book.times,
     heroStatsExtra: '<span>Band ' + book.band + '</span>',
     paywallTitle: 'Khoá Speaking Quyển ' + N + ' chỉ dành cho Premium',
     paywallBlurb: '16 buổi theo Student\'s Book Quyển ' + N + ' (Band ' + book.band + '): từ vựng, ngữ pháp, phát âm, Part 1 · 2 · 3 và bài nói được AI chấm theo 4 tiêu chí.',

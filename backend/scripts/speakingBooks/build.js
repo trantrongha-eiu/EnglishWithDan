@@ -39,8 +39,7 @@ const clean = (s) => String(s || '')
 // and at boxes that are exercises here ("Practice 2"): say where that is on
 // the lesson page. `kept` = the ### B1 / B2 headings this lesson still has.
 const forWeb = (s, kept) => s
-  .replace(/dùng một cụm ★ hoặc ★★ trong bảng B2/g, 'dùng một cụm trong bảng từ vựng của buổi')
-  .replace(/dùng một cụm ★ trong bảng B2/g, 'dùng một cụm trong bảng B2')
+  .replace(/(dùng một cụm ★(?: hoặc ★★)?) trong bảng B2/g, '$1 trong bảng từ vựng của buổi')
   .replace(/trong bảng B(?!\d)/g, 'trong bảng từ vựng của buổi')
   .replace(/cụm B2(?!\d)/g, (m) => (kept.has('B2') ? m : 'cụm từ vựng của buổi'))
   .replace(/6 câu( Part 3)? ở Practice 2/g, '6 câu$1 ở bài tập “Six types of Part 3 question”')
@@ -101,21 +100,29 @@ function pagesOf(...blocks) {
 // GRAMMAR / PRONUNCIATION FOCUS box for those stages, else no page at all.
 const wordsOf = (s) => plain(s).toLowerCase().replace(/[’']/g, '').match(/[\p{L}\p{N}]+/gu) || [];
 const triples = (s) => { const w = wordsOf(s); return w.slice(2).map((_, i) => w.slice(i, i + 3).join(' ')); };
+// Lines of a PRACTICE / MINI-DRILL box that none of the lesson's exercises ask
+// (English only: the Vietnamese how-to lines are for paper).
+const VI = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+function notAsked(box, list) {
+  const have = new Set(list.flatMap((x) => JSON.stringify(x.items).split(/_{3,}|","|\\n/)).flatMap(triples));
+  return flat(box.blocks).flatMap((l) => plain(l).split(/(?<=[.?!”])\s+(?=\d+\.\s)|_{3,}|…/)).filter((l) => !VI.test(l))
+    .filter((l) => { const t = triples(l.replace(/^\d+\.\s*/, '')); return t.length && !t.some((x) => have.has(x)); });
+}
 const boxText = (b) => (b.k === 'table' ? b.rows.flat().join('\n') : b.k === 'box' ? [b.title, ...b.blocks.map(boxText)].join('\n') : b.t || '');
 function exercisePages(ex, blocks) {
   const texts = ex.items.map((it) => [it.prompt, it.text, it.left, typeof it.answer === 'string' && it.answer.length > 1 ? it.answer : '', ...(Array.isArray(it.answer) ? it.answer : []),
     ...(it.options || []).filter((o) => o.id === it.answer).map((o) => o.text)].filter(Boolean).flatMap((t) => t.split(/_{3,}|\n/)).flatMap(triples));
+  const focus = { gram: /^GRAMMAR FOCUS/, pron: /^PRONUNCIATION FOCUS/ }[ex.stage];
   let best = null;
   for (const b of blocks) {
     if (!b.page || (b.k !== 'box' && b.k !== 'table')) continue;
     const have = new Set(boxText(b).split('\n').flatMap(triples));
     const hits = texts.filter((t) => t.some((x) => have.has(x))).length;
     const t = plain(b.title || '');
-    const w = /^(PRACTICE|MINI-DRILL)/.test(t) ? 1.5 : /^(SPEAKING TASK|CUE CARD|MOCK)/.test(t) ? 1.3 : /^(SAMPLE|HOMEWORK|MỤC TIÊU)/.test(t) ? 0.6 : 1;
+    const w = focus && focus.test(t) ? 2 : /^(PRACTICE|MINI-DRILL)/.test(t) ? 1.5 : /^(SPEAKING TASK|CUE CARD|MOCK)/.test(t) ? 1.3 : /^(SAMPLE|HOMEWORK|MỤC TIÊU)/.test(t) ? 0.6 : 1;
     if (hits && (!best || hits * w > best.score)) best = { b, hits, score: hits * w };
   }
   if (best && best.hits >= Math.min(2, Math.ceil(ex.items.length / 3))) return pagesOf(best.b);
-  const focus = { gram: /^GRAMMAR FOCUS/, pron: /^PRONUNCIATION FOCUS/ }[ex.stage];
   return focus ? pagesOf(blocks.find((b) => b.k === 'box' && focus.test(plain(b.title)))) : {};
 }
 
@@ -135,7 +142,11 @@ const flat = (blocks) => blocks.flatMap((b) => (b.k === 'table'
 
 const TONE = { gold: 'tip', green: 'task', blue: 'task', navy: 'note', red: 'warn', purple: 'note' };
 
-const vocabTable = (words) => ({ k: 'table', rows: [['Cụm từ', 'Nghĩa', 'Ví dụ'], ...words.map(([w, m, ex]) => [`**${w}**`, m, ex || ''])] });
+// the level column (★ must-use · ★★ · ★★★) when the book prints one
+const vocabTable = (words) => {
+  const lv = words.some((w) => w[3]);
+  return { k: 'table', rows: [[...(lv ? ['Cấp'] : []), 'Cụm từ', 'Nghĩa', 'Câu mẫu'], ...words.map(([w, m, ex, l]) => [...(lv ? [l || ''] : []), `**${w}**`, m, ex || ''])] };
+};
 
 // ── book → theory blocks ─────────────────────────────────────────────
 function toBlocks(items) {
@@ -177,7 +188,7 @@ function boxBlocks(box, title, tone) {
   return out.filter((b) => b.k !== 'box' || b.t || b.lines.length);
 }
 
-// ── vocabulary table → [[word, meaning, example]] ────────────────────
+// ── vocabulary table → [[word, meaning, example, level]] ────────────────────
 function vocabOf(t) {
   if (t.k !== 'table') return null;
   const head = t.rows[0].map(plain);
@@ -185,7 +196,8 @@ function vocabOf(t) {
   const m = head.findIndex((c) => /^Nghĩa/i.test(c));
   const e = head.findIndex((c) => /^(Câu mẫu|Ví dụ)/i.test(c));
   if (w < 0 || m < 0 || e < 0) return null;
-  return t.rows.slice(1).map((r) => [w, m, e].map((i) => plain(clean(r[i])).replace(/\n/g, ' ').replace(/(\w)- (?=\w)/g, '$1-')));
+  const lv = head.findIndex((c) => /^Cấp/i.test(c));
+  return t.rows.slice(1).map((r) => [...[w, m, e].map((i) => plain(clean(r[i])).replace(/\n/g, ' ').replace(/(\w)- (?=\w)/g, '$1-')), ...(lv < 0 ? [] : [plain(r[lv]).replace(/\s+/g, '')])]);
 }
 
 // ── samples → { question: answer } ───────────────────────────────────
@@ -284,7 +296,7 @@ function build(n) {
   const teacher = teacherAnswers(n);
   const T = TIMES[n];
   const P = `SP${n}`;
-  const report = { dropped: [], kept: [], suggested: [], noSample: [], vocab: [], noPage: [] };
+  const report = { dropped: [], kept: [], suggested: [], noSample: [], vocab: [], noPage: [], rest: [] };
 
   // split into lessons + appendix
   const raw = {};
@@ -345,13 +357,15 @@ function build(n) {
     const samples = [];
     const boxes = [];
     const own1 = [];
+    const left = [];
     let words = [];
+    let topic = ''; // "PART 1 · Food, Drink & Cooking"
     let card = null;
     let skipBroken = false;
     let inSamples = false;
     for (let b of blocks) {
-      if (b.k === 'h1' || b === goal) continue;
-      if (b.k === 'p' && !card && /^(PART|Part|FULL TEST)\b/.test(plain(b.t))) continue;
+      if (b.k === 'h1' || b === goal || b === blocks[0]) continue; // blocks[0] = "BUỔI 05"
+      if (b.k === 'p' && !card && /^(PART|Part|FULL TEST)\b/.test(plain(b.t))) { topic = topic || `**${plain(clean(b.t))}**`; continue; }
       if (b.k === 'h2') {
         skipBroken = false;
         if (/^SAMPLE ANSWERS/.test(b.t)) { card = null; inSamples = true; continue; }
@@ -389,8 +403,8 @@ function build(n) {
           // write-your-own tasks stay as reading; the rest are exercises now
           const own = /60 giây|10 giây|chính bạn|của (tôi|bạn)|mini-story|Mindmap|khung|Vẽ|quê bạn|Món của|làm thật|4 kỹ thuật/i.test(t);
           (own ? report.kept : report.dropped).push(`${n}.${pad(no)} ${t}`);
-          if (!own) continue;
           const key = `${no}.${(/PRACTICE (\d)/.exec(t) || [])[1]}`;
+          if (!own) { left.push([b, t, key]); continue; }
           if (teacher[key] && teacher[key].length) { own1.push([t, teacher[key]]); report.suggested.push(key); }
         }
       }
@@ -415,6 +429,7 @@ function build(n) {
     if (sec.errors.length || sec.output.length) {
       theoryCards.unshift({
         src: 'book', title: 'Đích đến & lỗi cần tránh', ...pagesOf(goal), blocks: [
+          ...(topic ? [{ k: 'p', lines: [topic] }] : []),
           ...(sec.output.length ? [{ k: 'box', tone: 'goal', t: 'Cuối buổi bạn nói được', lines: sec.output }] : []),
           ...(sec.errors.length ? [{ k: 'box', tone: 'warn', t: 'Lỗi thường gặp cần tránh', lines: sec.errors }] : []),
         ],
@@ -429,6 +444,17 @@ function build(n) {
       if (blocksOut.length) theoryCards.push({ src: 'homework', title: named ? named[1] : t[0] + t.slice(1).toLowerCase(), ...(/—\s*(.*)$/.test(t) && named && rank(b) === 2 ? { titleEn: /—\s*(.*)$/.exec(t)[1] } : {}), ...pagesOf(b), blocks: blocksOut });
     }
 
+    // PRACTICE / MINI-DRILL boxes the exercises only partly cover: in full, with
+    // the suggested answers, for the student to do in a notebook
+    const asked = [...practice[no]];
+    const rest = left.filter(([b]) => notAsked(b, asked).length >= 2);
+    if (rest.length) {
+      theoryCards.push({ src: 'homework', title: 'Bài luyện trong sách — tự làm vào vở', ...pagesOf(rest.map(([b]) => b)), blocks: rest.flatMap(([b, t]) => boxBlocks(b, t.replace(/ \(cả lớp[^)]*\)$/, ''), 'task'))
+        // "1. … 2. … 3. …" on one printed line → a line each
+        .map((x) => (x.lines ? { ...x, lines: x.lines.flatMap((l) => (/^\d\. /.test(l) ? l.split(/\s+(?=\d\. \p{Lu})/u) : [l])) } : x)) });
+      for (const [, t, key] of rest) if (teacher[key] && teacher[key].length) own1.push([t, teacher[key]]);
+    }
+    report.rest.push(...rest.map(([b, t, key]) => `${n}.${pad(no)} ${t} — ${notAsked(b, asked).length}${teacher[key] ? ' (có gợi ý)' : ''}`));
     if (own1.length) theoryCards.push({ src: 'homework', title: 'Đáp án gợi ý cho bài tự viết', blocks: own1.map(([t, lines]) => ({ k: 'box', tone: 'note', t, lines })) });
 
     // ── exercises ──

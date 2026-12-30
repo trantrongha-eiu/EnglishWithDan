@@ -12,7 +12,7 @@ const BOOKS = {
     phases: [
       ['Giai đoạn 1 · Nền tảng', 'PHASE 1 — BUỔI 1–4', [1, 4], ['Part 1: O.R.E. và 4 chủ đề cố định', 'Part 2: khung 4 phần + 60 giây ghi chú', 'Part 3: khung A.R.E.']],
       ['Giai đoạn 2 · Chủ đề quen thuộc', 'PHASE 2 — BUỔI 5–12', [5, 12], ['Quê hương, ăn uống, mua sắm, thời gian rảnh', 'Part 3: COMPARE, ADV/DISADV, WHY, FUTURE']],
-      ['Giai đoạn 3 · Mở rộng & đánh giá', 'PHASE 3 — BUỔI 13–16', [13, 16], ['Mini-story, câu ghép, nâng band 4 → 5 → 6', 'Mock test Part 1 và Full mock test']],
+      ['Giai đoạn 3 · Mở rộng & đánh giá', 'PHASE 3 — BUỔI 13–16', [13, 16], ['Mini-story, câu phức, nâng band 4 → 5 → 6', 'Mock test Part 1 và Full mock test']],
     ],
     en: ['Part 1: the O.R.E. formula', 'Part 2: the four-part talk', 'Family & Friends: fillers and linkers', 'People: keyword notes · Opinion', 'Hometown & Buildings: then and now', 'Places: openings and endings · Compare', 'Food & Drink: reasons and real examples', 'Food: four prompts · Advantages / Disadvantages', 'Shopping & Clothes: prefer / would rather', 'Shopping: Wh- questions · Why', 'Free Time & Sport: habits and frequency', 'Activities: linking words · Future', 'TV, Films & the Internet: mini-stories', 'Fame: complex sentences · Suggestion', 'Weather, Nature & Animals · Part 1 mock test', 'Animals: Part 3 review · Full mock test'],
   },
@@ -101,16 +101,16 @@ const MOCKS = {
 const VOCAB_FIX = {
   2: {
     12: [
-      ['climate change', 'biến đổi khí hậu', 'Climate change is making summers hotter every year.'],
-      ['protect the environment', 'bảo vệ môi trường', 'Everyone can do something to protect the environment.'],
-      ['recycle / reuse', 'tái chế / tái sử dụng', 'My building has bins to recycle plastic and paper.'],
-      ['eco-friendly', 'thân thiện với môi trường', 'More cafés now use eco-friendly straws.'],
-      ['renewable energy', 'năng lượng tái tạo', 'Vietnam is investing in solar and wind power, which are renewable energy.'],
-      ['carbon emissions', 'khí thải carbon', 'Motorbikes produce a lot of carbon emissions in big cities.'],
-      ['deforestation', 'nạn phá rừng', 'Deforestation makes floods much worse in the central region.'],
-      ['endangered species', 'loài có nguy cơ tuyệt chủng', 'The saola is one of the most endangered species in Vietnam.'],
-      ['raise awareness (of…)', 'nâng cao nhận thức', 'Schools should raise awareness of plastic waste.'],
-      ['a sustainable lifestyle', 'lối sống bền vững', "A sustainable lifestyle doesn't have to be expensive."],
+      ['climate change', 'biến đổi khí hậu', 'Climate change is making summers hotter every year.', '★'],
+      ['protect the environment', 'bảo vệ môi trường', 'Everyone can do something to protect the environment.', '★'],
+      ['recycle / reuse', 'tái chế / tái sử dụng', 'My building has bins to recycle plastic and paper.', '★'],
+      ['eco-friendly', 'thân thiện với môi trường', 'More cafés now use eco-friendly straws.', '★★'],
+      ['renewable energy', 'năng lượng tái tạo', 'Vietnam is investing in solar and wind power, which are renewable energy.', '★★'],
+      ['carbon emissions', 'khí thải carbon', 'Motorbikes produce a lot of carbon emissions in big cities.', '★★'],
+      ['deforestation', 'nạn phá rừng', 'Deforestation makes floods much worse in the central region.', '★★'],
+      ['endangered species', 'loài có nguy cơ tuyệt chủng', 'The saola is one of the most endangered species in Vietnam.', '★★'],
+      ['raise awareness (of…)', 'nâng cao nhận thức', 'Schools should raise awareness of plastic waste.', '★★★'],
+      ['a sustainable lifestyle', 'lối sống bền vững', "A sustainable lifestyle doesn't have to be expensive.", '★★★'],
     ],
   },
 };

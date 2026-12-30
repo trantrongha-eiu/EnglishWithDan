@@ -402,12 +402,17 @@
 }
 
 /* ══ Speaking books (/app/speaking-1|2|3): one accent per book ═════════ */
-#app:is([data-course="SPEAKING-1"], [data-course="WRITING-1"]) { --ms-acc: #d9622b; --ms-acc-d: #a84312; --ms-acc-s: #fff1e8; --ms-acc-l: #f9cfb6; --ms-acc-sh: rgba(217, 98, 43, .3); }
-#app:is([data-course="SPEAKING-2"], [data-course="WRITING-3"]) { --ms-acc: #4d63d8; --ms-acc-d: #3447b0; --ms-acc-s: #eef1ff; --ms-acc-l: #c9d2fb; --ms-acc-sh: rgba(77, 99, 216, .3); }
+/* the colours of the printed covers: blue · pink · purple */
+#app[data-course="SPEAKING-1"] { --ms-acc: #1d76b8; --ms-acc-d: #135588; --ms-acc-s: #ebf6fe; --ms-acc-l: #b5dcf6; --ms-acc-sh: rgba(29, 118, 184, .3); }
+#app[data-course="SPEAKING-2"] { --ms-acc: #cc3366; --ms-acc-d: #a02450; --ms-acc-s: #fff0f5; --ms-acc-l: #f8c3d5; --ms-acc-sh: rgba(204, 51, 102, .3); }
+#app[data-course="WRITING-1"] { --ms-acc: #d9622b; --ms-acc-d: #a84312; --ms-acc-s: #fff1e8; --ms-acc-l: #f9cfb6; --ms-acc-sh: rgba(217, 98, 43, .3); }
+#app[data-course="WRITING-3"] { --ms-acc: #4d63d8; --ms-acc-d: #3447b0; --ms-acc-s: #eef1ff; --ms-acc-l: #c9d2fb; --ms-acc-sh: rgba(77, 99, 216, .3); }
 #app[data-course="WRITING-2"] { --ms-acc: #14806f; --ms-acc-d: #0d6054; --ms-acc-s: #e6f6f3; --ms-acc-l: #a9ddd3; --ms-acc-sh: rgba(20, 128, 111, .3); }
 #app[data-course="SPEAKING-3"] { --ms-acc: #6b45c4; --ms-acc-d: #52309f; --ms-acc-s: #f3eefd; --ms-acc-l: #d8c9f5; --ms-acc-sh: rgba(107, 69, 196, .3); }
-[data-theme="dark"] #app:is([data-course="SPEAKING-1"], [data-course="WRITING-1"]) { --ms-acc-d: #ffb48a; --ms-acc-s: rgba(217, 98, 43, .16); --ms-acc-l: rgba(217, 98, 43, .4); }
-[data-theme="dark"] #app:is([data-course="SPEAKING-2"], [data-course="WRITING-3"]) { --ms-acc-d: #aebcff; --ms-acc-s: rgba(77, 99, 216, .18); --ms-acc-l: rgba(77, 99, 216, .45); }
+[data-theme="dark"] #app[data-course="SPEAKING-1"] { --ms-acc-d: #8fcdf7; --ms-acc-s: rgba(47, 134, 201, .18); --ms-acc-l: rgba(47, 134, 201, .45); }
+[data-theme="dark"] #app[data-course="SPEAKING-2"] { --ms-acc-d: #ffa3c0; --ms-acc-s: rgba(212, 74, 122, .18); --ms-acc-l: rgba(212, 74, 122, .45); }
+[data-theme="dark"] #app[data-course="WRITING-1"] { --ms-acc-d: #ffb48a; --ms-acc-s: rgba(217, 98, 43, .16); --ms-acc-l: rgba(217, 98, 43, .4); }
+[data-theme="dark"] #app[data-course="WRITING-3"] { --ms-acc-d: #aebcff; --ms-acc-s: rgba(77, 99, 216, .18); --ms-acc-l: rgba(77, 99, 216, .45); }
 [data-theme="dark"] #app[data-course="WRITING-2"] { --ms-acc-d: #7fdccb; --ms-acc-s: rgba(20, 128, 111, .2); --ms-acc-l: rgba(42, 157, 143, .5); }
 [data-theme="dark"] #app[data-course="SPEAKING-3"] { --ms-acc-d: #cdb6ff; --ms-acc-s: rgba(107, 69, 196, .2); --ms-acc-l: rgba(107, 69, 196, .5); }
 [data-theme="dark"] #app:is([data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h { color: var(--ms-acc-d); }
@@ -416,12 +421,9 @@
 .sk-books { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 20px 16px; }
 .sk-book { --b: #d9622b; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border: 1.5px solid var(--ms-line, #e4e8ee); border-radius: 16px;
   background: var(--surface, #fff); color: var(--text, #1f2937); text-decoration: none; transition: transform .12s, border-color .12s; }
-.sk-book.sk-b2 { --b: #4d63d8; }
-.sk-book.sk-b3 { --b: #6b45c4; }
 .sk-book:hover { transform: translateY(-2px); border-color: var(--b); }
 .sk-book:focus-visible { outline: 3px solid var(--b); outline-offset: 2px; }
 .sk-book.is-on { border-color: var(--b); box-shadow: inset 0 0 0 1px var(--b); }
-.sk-book-n { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--b); color: #fff; font: 900 17px/1 var(--pf-head, inherit); }
 .sk-book-b { min-width: 0; display: flex; flex-direction: column; font-size: 12.5px; line-height: 1.4; color: var(--text2, #4b5563); }
 .sk-book-b b { font-size: 14px; color: var(--text, #1f2937); }
 
@@ -470,6 +472,12 @@
 /* the printed book's cover: overview banner · book switcher · lesson head */
 #app .pf-hero.has-cover { padding-right: 26px; flex-wrap: nowrap; }
 .cx-hero-cover { flex: 0 0 auto; width: 150px; height: auto; border: 3px solid var(--pf-ink, #1f2937); border-radius: 12px; background: #fff; box-shadow: 5px 6px 0 rgba(0, 0, 0, .28); transform: rotate(2.5deg); }
+/* the book's own task boxes: read like the page, not like a footnote */
+#app[data-course^="SPEAKING"] .bk-task { background: var(--ms-acc-s); border-left-color: var(--ms-acc); font-style: normal; }
+#app[data-course^="SPEAKING"] .bk-task .bk-box-t { color: var(--ms-acc-d); }
+.sb-books .sk-book { --b: #1d76b8; }
+.sb-books .sk-b2 { --b: #cc3366; }
+.sb-books .sk-b3 { --b: #6b45c4; }
 .wb-books .sk-book { --b: #d9622b; }
 .wb-books .sk-b2 { --b: #14806f; }
 .wb-books .sk-b3 { --b: #4d63d8; }

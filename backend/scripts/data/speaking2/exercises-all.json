@@ -58,6 +58,8 @@
      "explanation": "**traffic congestion** = ùn tắc giao thông. Ví dụ: Traffic congestion is the biggest problem in my city."
     }
    ],
+   "page": 8,
+   "pageEnd": 8,
    "points": 8
   },
   {
@@ -166,6 +168,8 @@
      "explanation": "**traffic congestion** = ùn tắc giao thông."
     }
    ],
+   "page": 8,
+   "pageEnd": 8,
    "points": 8
   },
   {
@@ -232,6 +236,8 @@
      "label": "Would"
     }
    ],
+   "page": 9,
+   "pageEnd": 9,
    "points": 6
   },
   {
@@ -324,6 +330,8 @@
      "explanation": "Hệ quả xã hội của việc ở chung cư."
     }
    ],
+   "page": 9,
+   "pageEnd": 9,
    "points": 4
   },
   {
@@ -431,6 +439,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 7,
+   "pageEnd": 7,
    "points": 6
   },
   {
@@ -471,6 +481,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 10,
+   "pageEnd": 10,
    "points": 4
   },
   {
@@ -603,6 +615,8 @@
      "explanation": "Đuôi -tial → nhấn âm ngay trước."
     }
    ],
+   "page": 11,
+   "pageEnd": 11,
    "points": 6
   },
   {
@@ -670,6 +684,8 @@
      "“In the past, there is many trees.” → ✔ there were a lot of trees."
     ]
    },
+   "page": 9,
+   "pageEnd": 9,
    "points": 10
   },
   {
@@ -706,6 +722,8 @@
      "explanation": "Chi tiết cá nhân + cảm xúc."
     }
    ],
+   "page": 16,
+   "pageEnd": 16,
    "points": 4
   },
   {
@@ -818,6 +836,8 @@
      "explanation": "Vật làm chủ ngữ → which."
     }
    ],
+   "page": 20,
+   "pageEnd": 20,
    "points": 5
   },
   {
@@ -873,6 +893,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 20,
+   "pageEnd": 20,
    "points": 4
   },
   {
@@ -917,6 +939,8 @@
      "“There are many reason.” → ✔ There are a few reasons."
     ]
    },
+   "page": 15,
+   "pageEnd": 15,
    "points": 10
   },
   {
@@ -991,6 +1015,8 @@
      "label": "Social"
     }
    ],
+   "page": 19,
+   "pageEnd": 19,
    "points": 8
   },
   {
@@ -1022,6 +1048,8 @@
      "explanation": "MỞ → tầng thực tế → tầng cảm xúc → ví dụ → CHỐT."
     }
    ],
+   "page": 19,
+   "pageEnd": 19,
    "points": 1
   },
   {
@@ -1078,6 +1106,8 @@
      "“There are many reason.” → ✔ There are a few reasons."
     ]
    },
+   "page": 19,
+   "pageEnd": 19,
    "points": 10
   },
   {
@@ -1138,6 +1168,8 @@
      "explanation": "**be into (something)** = rất thích, mê. Ví dụ: I’m really into badminton at the moment."
     }
    ],
+   "page": 27,
+   "pageEnd": 28,
    "points": 8
   },
   {
@@ -1246,6 +1278,8 @@
      "explanation": "**unwind** = thư giãn sau căng thẳng."
     }
    ],
+   "page": 27,
+   "pageEnd": 28,
    "points": 8
   },
   {
@@ -1308,6 +1342,8 @@
      "label": "Two sides + decision"
     }
    ],
+   "page": 29,
+   "pageEnd": 29,
    "points": 6
   },
   {
@@ -1357,6 +1393,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 27,
+   "pageEnd": 27,
    "points": 4
   },
   {
@@ -1469,6 +1507,8 @@
      "explanation": "despite + V-ing."
     }
    ],
+   "page": 30,
+   "pageEnd": 30,
    "points": 5
   },
   {
@@ -1521,6 +1561,8 @@
      "explanation": "Nếu vế đầu xuống giọng, giám khảo tưởng bạn đã nói xong."
     }
    ],
+   "page": 30,
+   "pageEnd": 30,
    "points": 2
   },
   {
@@ -1582,6 +1624,8 @@
      "“Yes and no.” rồi dừng — câu này chỉ là cách mở đầu, không phải câu trả lời."
     ]
    },
+   "page": 29,
+   "pageEnd": 29,
    "points": 10
   },
   {
@@ -1642,6 +1686,8 @@
      "explanation": "**I was on the edge of my seat** = hồi hộp nín thở. Ví dụ: I was on the edge of my seat for the whole second half."
     }
    ],
+   "page": 35,
+   "pageEnd": 35,
    "points": 8
   },
   {
@@ -1750,6 +1796,8 @@
      "explanation": "**in the end** = cuối cùng thì."
     }
    ],
+   "page": 35,
+   "pageEnd": 35,
    "points": 8
   },
   {
@@ -1783,6 +1831,8 @@
      "explanation": "Sáu bước; KEY MOMENT cần nhiều thời gian nhất."
     }
    ],
+   "page": 36,
+   "pageEnd": 36,
    "points": 1
   },
   {
@@ -1894,6 +1944,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 36,
+   "pageEnd": 36,
    "points": 6
   },
   {
@@ -1931,6 +1983,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 39,
+   "pageEnd": 39,
    "points": 3
   },
   {
@@ -1975,6 +2029,8 @@
      "Part 3: “I think yes, because sport is good.” rồi dừng."
     ]
    },
+   "page": 34,
+   "pageEnd": 34,
    "points": 10
   },
   {
@@ -2021,6 +2077,8 @@
      "explanation": "Nhượng bộ mở bằng Having said that / Admittedly."
     }
    ],
+   "page": 39,
+   "pageEnd": 39,
    "points": 2
   },
   {
@@ -2077,6 +2135,8 @@
      "Part 3: “I think yes, because sport is good.” rồi dừng."
     ]
    },
+   "page": 38,
+   "pageEnd": 38,
    "points": 10
   },
   {
@@ -2137,6 +2197,8 @@
      "explanation": "**a reliable source** = nguồn tin đáng tin. Ví dụ: I only share news from a reliable source."
     }
    ],
+   "page": 46,
+   "pageEnd": 46,
    "points": 8
   },
   {
@@ -2245,6 +2307,8 @@
      "explanation": "**scroll through** = lướt (màn hình)."
     }
    ],
+   "page": 46,
+   "pageEnd": 46,
    "points": 8
   },
   {
@@ -2357,6 +2421,8 @@
      "explanation": "take sth with a pinch of salt = nghe / đọc nhưng không tin hẳn."
     }
    ],
+   "page": 46,
+   "pageEnd": 46,
    "points": 5
   },
   {
@@ -2511,6 +2577,8 @@
      "explanation": "since → present perfect (continuous)."
     }
    ],
+   "page": 48,
+   "pageEnd": 48,
    "points": 5
   },
   {
@@ -2581,6 +2649,8 @@
      "label": "Weak /ə/ (function word)"
     }
    ],
+   "page": 49,
+   "pageEnd": 49,
    "points": 8
   },
   {
@@ -2647,6 +2717,8 @@
      "“I follow this story since last month.” → ✔ I’ve been following…"
     ]
    },
+   "page": 47,
+   "pageEnd": 47,
    "points": 10
   },
   {
@@ -2813,6 +2885,8 @@
      "explanation": "At first… but in the end… + tính từ mạnh."
     }
    ],
+   "page": 55,
+   "pageEnd": 55,
    "points": 4
   },
   {
@@ -2856,6 +2930,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 54,
+   "pageEnd": 54,
    "points": 5
   },
   {
@@ -2887,6 +2963,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 57,
+   "pageEnd": 57,
    "points": 3
   },
   {
@@ -2931,6 +3009,8 @@
      "Part 3: chỉ nói quá khứ và hiện tại, quên tương lai — mất một phần ba câu trả lời."
     ]
    },
+   "page": 52,
+   "pageEnd": 52,
    "points": 10
   },
   {
@@ -2960,6 +3040,8 @@
      "explanation": "Trục thời gian: xưa → nay + ví dụ → vì sao → dự đoán thận trọng."
     }
    ],
+   "page": 56,
+   "pageEnd": 56,
    "points": 1
   },
   {
@@ -3016,6 +3098,8 @@
      "Part 3: chỉ nói quá khứ và hiện tại, quên tương lai — mất một phần ba câu trả lời."
     ]
    },
+   "page": 56,
+   "pageEnd": 56,
    "points": 10
   },
   {
@@ -3076,6 +3160,8 @@
      "explanation": "**a sleeper bus / train** = xe giường nằm / tàu giường nằm. Ví dụ: We took a sleeper bus from Hanoi to Sapa."
     }
    ],
+   "page": 64,
+   "pageEnd": 64,
    "points": 8
   },
   {
@@ -3184,6 +3270,8 @@
      "explanation": "**travel light** = đi du lịch gọn nhẹ."
     }
    ],
+   "page": 64,
+   "pageEnd": 64,
    "points": 8
   },
   {
@@ -3256,6 +3344,8 @@
      "explanation": "Hướng 3: kể chuyện người khác."
     }
    ],
+   "page": 65,
+   "pageEnd": 65,
    "points": 3
   },
   {
@@ -3359,6 +3449,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 64,
+   "pageEnd": 64,
    "points": 5
   },
   {
@@ -3421,6 +3513,8 @@
      "label": "would + verb"
     }
    ],
+   "page": 65,
+   "pageEnd": 65,
    "points": 6
   },
   {
@@ -3469,6 +3563,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 66,
+   "pageEnd": 66,
    "points": 4
   },
   {
@@ -3505,6 +3601,8 @@
      "explanation": "Dạng rút gọn nghe tự nhiên; chỉ nói đầy đủ khi muốn nhấn mạnh."
     }
    ],
+   "page": 66,
+   "pageEnd": 66,
    "points": 4
   },
   {
@@ -3572,6 +3670,8 @@
      "“If I would have money…” → ✔ If I had more money…"
     ]
    },
+   "page": 65,
+   "pageEnd": 65,
    "points": 10
   },
   {
@@ -3772,6 +3872,8 @@
      "explanation": "eventually = cuối cùng thì (sau nhiều cố gắng)."
     }
    ],
+   "page": 75,
+   "pageEnd": 75,
    "points": 5
   },
   {
@@ -3809,6 +3911,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 75,
+   "pageEnd": 75,
    "points": 3
   },
   {
@@ -3853,6 +3957,8 @@
      "Part 3: “The government should ban motorbikes.” — giải pháp cực đoan, không nói hệ quả."
     ]
    },
+   "page": 71,
+   "pageEnd": 71,
    "points": 10
   },
   {
@@ -3945,6 +4051,8 @@
      "explanation": "Airlines = chủ thể rõ ràng."
     }
    ],
+   "page": 74,
+   "pageEnd": 74,
    "points": 4
   },
   {
@@ -4001,6 +4109,8 @@
      "Part 3: “The government should ban motorbikes.” — giải pháp cực đoan, không nói hệ quả."
     ]
    },
+   "page": 74,
+   "pageEnd": 74,
    "points": 10
   },
   {
@@ -4061,6 +4171,8 @@
      "explanation": "**a demanding job** = việc đòi hỏi cao, áp lực. Ví dụ: Being a doctor is a very demanding job."
     }
    ],
+   "page": 82,
+   "pageEnd": 82,
    "points": 8
   },
   {
@@ -4169,6 +4281,8 @@
      "explanation": "**gain experience** = tích luỹ kinh nghiệm."
     }
    ],
+   "page": 82,
+   "pageEnd": 82,
    "points": 8
   },
   {
@@ -4301,6 +4415,8 @@
      "explanation": "Mong và đang cố → be hoping to."
     }
    ],
+   "page": 82,
+   "pageEnd": 82,
    "points": 6
   },
   {
@@ -4349,6 +4465,8 @@
      "explanation": "Chưa chắc → might."
     }
    ],
+   "page": 84,
+   "pageEnd": 84,
    "points": 6
   },
   {
@@ -4402,6 +4520,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 84,
+   "pageEnd": 84,
    "points": 5
   },
   {
@@ -4534,6 +4654,8 @@
      "explanation": "Nhấn âm 2."
     }
    ],
+   "page": 84,
+   "pageEnd": 84,
    "points": 6
   },
   {
@@ -4601,6 +4723,8 @@
      "Nói tương lai chắc chắn 100% — không có câu “but it depends on…” nào."
     ]
    },
+   "page": 83,
+   "pageEnd": 83,
    "points": 10
   },
   {
@@ -4661,6 +4785,8 @@
      "explanation": "**keep up with trends** = bắt kịp xu hướng. Ví dụ: They keep up with trends by launching new drinks every month."
     }
    ],
+   "page": 89,
+   "pageEnd": 89,
    "points": 8
   },
   {
@@ -4769,6 +4895,8 @@
      "explanation": "**keep up with trends** = bắt kịp xu hướng."
     }
    ],
+   "page": 89,
+   "pageEnd": 89,
    "points": 8
   },
   {
@@ -4929,6 +5057,8 @@
      "explanation": "unless đã mang nghĩa phủ định."
     }
    ],
+   "page": 92,
+   "pageEnd": 92,
    "points": 5
   },
   {
@@ -4967,6 +5097,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 92,
+   "pageEnd": 92,
    "points": 3
   },
   {
@@ -5019,6 +5151,8 @@
      "explanation": "Mục cuối xuống giọng = danh sách kết thúc."
     }
    ],
+   "page": 93,
+   "pageEnd": 93,
    "points": 2
   },
   {
@@ -5063,6 +5197,8 @@
      "“It found in 2005.” → ✔ It was founded in 2005."
     ]
    },
+   "page": 90,
+   "pageEnd": 90,
    "points": 10
   },
   {
@@ -5197,6 +5333,8 @@
      "“It found in 2005.” → ✔ It was founded in 2005."
     ]
    },
+   "page": 92,
+   "pageEnd": 92,
    "points": 10
   },
   {
@@ -5257,6 +5395,8 @@
      "explanation": "**wildlife** = động vật hoang dã. Ví dụ: There isn’t much wildlife in the city."
     }
    ],
+   "page": 99,
+   "pageEnd": 99,
    "points": 8
   },
   {
@@ -5365,6 +5505,8 @@
      "explanation": "**single-use plastic** = nhựa dùng một lần."
     }
    ],
+   "page": 99,
+   "pageEnd": 99,
    "points": 8
   },
   {
@@ -5419,6 +5561,8 @@
      "label": "Give a general view"
     }
    ],
+   "page": 98,
+   "pageEnd": 98,
    "points": 4
   },
   {
@@ -5511,6 +5655,8 @@
      "explanation": "Góc nhìn chung."
     }
    ],
+   "page": 100,
+   "pageEnd": 100,
    "points": 4
   },
   {
@@ -5557,6 +5703,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 101,
+   "pageEnd": 101,
    "points": 4
   },
   {
@@ -5689,6 +5837,8 @@
      "explanation": "/ˈfɒrən/."
     }
    ],
+   "page": 101,
+   "pageEnd": 101,
    "points": 6
   },
   {
@@ -5757,6 +5907,8 @@
      "Phân trần quá lâu: “Oh, this question is very difficult, I never think about it, it’s very hard…”"
     ]
    },
+   "page": 100,
+   "pageEnd": 100,
    "points": 10
   },
   {
@@ -5925,6 +6077,8 @@
      "explanation": "**carbon emissions** = khí thải carbon."
     }
    ],
+   "page": 114,
+   "pageEnd": 114,
    "points": 8
   },
   {
@@ -5956,6 +6110,8 @@
      "explanation": "Nguồn vay mượn (phim, bạn bè) giúp bạn nói về nơi chưa từng đến."
     }
    ],
+   "page": 107,
+   "pageEnd": 107,
    "points": 1
   },
   {
@@ -6013,6 +6169,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 107,
+   "pageEnd": 107,
    "points": 5
   },
   {
@@ -6105,6 +6263,8 @@
      "explanation": "If + past simple."
     }
    ],
+   "page": 110,
+   "pageEnd": 110,
    "points": 4
   },
   {
@@ -6149,6 +6309,8 @@
      "Part 3: “The government should do everything.” — không nói vai trò của người dân."
     ]
    },
+   "page": 106,
+   "pageEnd": 106,
    "points": 10
   },
   {
@@ -6223,6 +6385,8 @@
      "label": "ROLE"
     }
    ],
+   "page": 109,
+   "pageEnd": 109,
    "points": 6
   },
   {
@@ -6279,6 +6443,8 @@
      "Part 3: “The government should do everything.” — không nói vai trò của người dân."
     ]
    },
+   "page": 110,
+   "pageEnd": 110,
    "points": 10
   },
   {
@@ -6339,6 +6505,8 @@
      "explanation": "**cram for an exam** = học nhồi. Ví dụ: I always crammed for exams the night before."
     }
    ],
+   "page": 117,
+   "pageEnd": 117,
    "points": 8
   },
   {
@@ -6435,6 +6603,8 @@
      "explanation": "**keep up with (the class)** = theo kịp."
     }
    ],
+   "page": 117,
+   "pageEnd": 117,
    "points": 7
   },
   {
@@ -6481,6 +6651,8 @@
      "explanation": "because → so → example."
     }
    ],
+   "page": 118,
+   "pageEnd": 118,
    "points": 2
   },
   {
@@ -6545,6 +6717,8 @@
      "label": "Effect (nên…)"
     }
    ],
+   "page": 118,
+   "pageEnd": 118,
    "points": 7
   },
   {
@@ -6677,6 +6851,8 @@
      "explanation": "Danh từ → because of."
     }
    ],
+   "page": 117,
+   "pageEnd": 117,
    "points": 6
   },
   {
@@ -6724,6 +6900,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 119,
+   "pageEnd": 119,
    "points": 4
   },
   {
@@ -6836,6 +7014,8 @@
      "explanation": "eCONomy → ecoNOMic."
     }
    ],
+   "page": 119,
+   "pageEnd": 119,
    "points": 5
   },
   {
@@ -6902,6 +7082,8 @@
      "“I use to go to extra classes.” → ✔ I used to go…"
     ]
    },
+   "page": 118,
+   "pageEnd": 118,
    "points": 10
   },
   {
@@ -6938,6 +7120,8 @@
      "explanation": "Một quyết định thật."
     }
    ],
+   "page": 125,
+   "pageEnd": 125,
    "points": 4
   },
   {
@@ -6967,6 +7151,8 @@
      "explanation": "Trải nghiệm cá nhân cứu bài khỏi “đọc luận”."
     }
    ],
+   "page": 123,
+   "pageEnd": 123,
    "points": 1
   },
   {
@@ -7007,6 +7193,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 127,
+   "pageEnd": 127,
    "points": 4
   },
   {
@@ -7099,6 +7287,8 @@
      "explanation": "Đứng cuối câu → mạnh."
     }
    ],
+   "page": 127,
+   "pageEnd": 127,
    "points": 4
   },
   {
@@ -7143,6 +7333,8 @@
      "“The government should to reduce…” → ✔ should reduce."
     ]
    },
+   "page": 123,
+   "pageEnd": 123,
    "points": 10
   },
   {
@@ -7215,6 +7407,8 @@
      "explanation": "on the whole = nhìn chung → CHỐT."
     }
    ],
+   "page": 131,
+   "pageEnd": 131,
    "points": 5
   },
   {
@@ -7271,6 +7465,8 @@
      "“The government should to reduce…” → ✔ should reduce."
     ]
    },
+   "page": 127,
+   "pageEnd": 127,
    "points": 10
   },
   {
@@ -7331,6 +7527,8 @@
      "explanation": "**a family reunion** = đoàn tụ gia đình. Ví dụ: For most people, Tet is all about a family reunion."
     }
    ],
+   "page": 133,
+   "pageEnd": 133,
    "points": 8
   },
   {
@@ -7439,6 +7637,8 @@
      "explanation": "**decorate the house** = trang trí nhà cửa."
     }
    ],
+   "page": 133,
+   "pageEnd": 133,
    "points": 8
   },
   {
@@ -7611,6 +7811,8 @@
      "explanation": "when + mệnh đề bổ nghĩa cho time."
     }
    ],
+   "page": 137,
+   "pageEnd": 137,
    "points": 5
   },
   {
@@ -7651,6 +7853,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 137,
+   "pageEnd": 137,
    "points": 4
   },
   {
@@ -7723,6 +7927,8 @@
      "explanation": "Đối lập weeks / days."
     }
    ],
+   "page": 137,
+   "pageEnd": 137,
    "points": 3
   },
   {
@@ -7777,6 +7983,8 @@
      "“Tet is the biggest festival in Vietnam. Tet is… Tet has…” — lặp tên lễ hội."
     ]
    },
+   "page": 135,
+   "pageEnd": 135,
    "points": 10
   },
   {
@@ -7913,6 +8121,8 @@
      "label": "ABSTRACT"
     }
    ],
+   "page": 142,
+   "pageEnd": 142,
    "points": 7
   },
   {
@@ -8025,6 +8235,8 @@
      "explanation": "Both … and … = cả hai."
     }
    ],
+   "page": 147,
+   "pageEnd": 147,
    "points": 5
   },
   {
@@ -8063,6 +8275,8 @@
     }
    ],
    "exactMatch": true,
+   "page": 147,
+   "pageEnd": 147,
    "points": 3
   },
   {
@@ -8161,6 +8375,8 @@
      "Mock test: đọc ghi chú Part 2 như đọc bài."
     ]
    },
+   "page": 142,
+   "pageEnd": 142,
    "points": 10
   },
   {
@@ -8251,6 +8467,8 @@
      "label": "ROLE"
     }
    ],
+   "page": 145,
+   "pageEnd": 145,
    "points": 8
   },
   {
@@ -8307,6 +8525,8 @@
      "Mock test: đọc ghi chú Part 2 như đọc bài."
     ]
    },
+   "page": 145,
+   "pageEnd": 145,
    "points": 10
   },
   {

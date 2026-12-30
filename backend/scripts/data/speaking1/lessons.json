@@ -36,7 +36,7 @@
    "title": "Giai đoạn 3 · Mở rộng & đánh giá",
    "titleEn": "PHASE 3 — BUỔI 13–16",
    "outcomes": [
-    "Mini-story, câu ghép, nâng band 4 → 5 → 6",
+    "Mini-story, câu phức, nâng band 4 → 5 → 6",
     "Mock test Part 1 và Full mock test"
    ]
   },
@@ -58,6 +58,8 @@
    "title": "Buổi 1 — Part 1 & công thức O.R.E. — 4 chủ đề cố định",
    "titleEn": "Part 1: the O.R.E. formula",
    "durationMinutes": 90,
+   "page": 5,
+   "pageEnd": 12,
    "objectives": [
     "Nói được Part 1 diễn ra thế nào: bao lâu, mấy chủ đề, giám khảo hỏi gì",
     "Trả lời theo công thức O.R.E. (Opinion → Reason → Example) dài 15–25 giây",
@@ -77,7 +79,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 5,
+     "pageEnd": 5,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · Work/Study · Hometown · Home · The area where you live**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -102,6 +112,8 @@
     {
      "src": "book",
      "title": "INPUT — Part 1 thật sự là gì?",
+     "page": 5,
+     "pageEnd": 6,
      "blocks": [
       {
        "k": "p",
@@ -142,7 +154,7 @@
       {
        "k": "p",
        "lines": [
-        "**4 chủ đề cố định** — kỳ thi nào cũng có **ít nhất một** trong số này ở đầu Part 1. Chuẩn bị kỹ 4 chủ đề này là chắc chắn có điểm."
+        "**4 chủ đề cố định** — kỳ thi nào cũng có **ít nhất một** trong số này ở đầu Part 1. Chuẩn bị kỹ 4 chủ đề này giúp bạn vào bài tự tin hơn."
        ]
       },
       {
@@ -190,6 +202,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Công thức O.R.E.",
+     "page": 6,
+     "pageEnd": 9,
      "blocks": [
       {
        "k": "table",
@@ -230,66 +244,79 @@
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**a first-year / second-year student**",
          "sinh viên năm nhất / năm hai",
          "I’m a second-year student at Van Lang University."
         ],
         [
+         "★",
          "**major in [subject]**",
          "chuyên ngành",
          "I’m majoring in English."
         ],
         [
+         "★",
          "**a part-time job**",
          "việc làm thêm",
          "I have a part-time job at a coffee shop."
         ],
         [
+         "★",
          "**be born and raised in…**",
          "sinh ra và lớn lên ở…",
          "I was born and raised in Can Tho."
         ],
         [
+         "★",
          "**quiet and peaceful**",
          "yên tĩnh, thanh bình",
          "My hometown is quiet and peaceful."
         ],
         [
+         "★",
          "**busy and crowded**",
          "đông đúc, nhộn nhịp",
          "Saigon is busy and crowded all day."
         ],
         [
+         "★",
          "**live in an apartment / a house**",
          "sống trong căn hộ / nhà",
          "I live in an apartment on the 12th floor."
         ],
         [
+         "★★",
          "**share a room with…**",
          "ở chung phòng với…",
          "I share a room with my sister."
         ],
         [
+         "★★",
          "**neighbourhood**",
          "khu phố",
          "My neighbourhood is very friendly."
         ],
         [
+         "★★",
          "**within walking distance**",
          "đi bộ tới được",
          "The market is within walking distance."
         ],
         [
+         "★★",
          "**convenient**",
          "tiện lợi",
          "It’s convenient because there are many shops."
         ],
         [
+         "★★★",
          "**has changed a lot**",
          "đã thay đổi nhiều",
          "My hometown has changed a lot in recent years."
@@ -369,6 +396,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 9,
+     "pageEnd": 10,
      "blocks": [
       {
        "k": "box",
@@ -417,6 +446,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 10,
+     "pageEnd": 10,
      "blocks": [
       {
        "k": "p",
@@ -468,6 +499,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 10,
+     "pageEnd": 10,
      "blocks": [
       {
        "k": "p",
@@ -483,6 +516,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 11,
+     "pageEnd": 11,
      "blocks": [
       {
        "k": "box",
@@ -503,6 +538,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 11,
+     "pageEnd": 12,
      "blocks": [
       {
        "k": "box",
@@ -510,7 +547,7 @@
        "lines": [
         "20 phút — nộp trước buổi sau",
         "**Task 1 — Vocabulary**",
-        "Viết 6 câu về **chính bạn**, mỗi câu dùng một cụm trong bảng B2.",
+        "Viết 6 câu về **chính bạn**, mỗi câu dùng một cụm ★ trong bảng từ vựng của buổi.",
         "**Task 2 — Speaking (ghi âm)**",
         "Ghi âm 4 câu trả lời, mỗi câu **20 giây**:",
         "Q1. Do you work or are you a student?",
@@ -557,7 +594,9 @@
       "▸ **Sinh viên:** I’m a student. I’m majoring in tourism at a university here in Ho Chi Minh City **(WHERE)**. I’m in my first year, so everything is still quite new **(HOW LONG)**. Most of the time I attend classes in the morning, and in the afternoon I study English **(WHAT)**.",
       "▸ **Đi làm:** I work, actually. I’m a receptionist at a hotel in District 1 **(WHERE)**, and I’ve worked there for about two years **(HOW LONG)**. My job is to welcome guests and answer the phone. It’s quite busy, but I like talking to people **(WHAT)**.",
       "▸ **Học sinh cấp 3:** I’m a student. I’m in grade 11 at Le Quy Don High School **(WHERE)**, so I have one more year before university **(HOW LONG)**. I study all day — in the evening I go to extra classes for maths and English **(WHAT)**."
-     ]
+     ],
+     "page": 8,
+     "pageEnd": 8
     },
     {
      "kind": "upgrade",
@@ -573,12 +612,16 @@
       "**BAND 6**",
       "I was born and raised in Nha Trang — it’s a seaside city about an hour’s flight from here. What I miss most is the sea: when I was a kid, my dad took me swimming almost every morning before school. It has become much busier because of tourists, but it still feels like home.",
       "→ Có chi tiết cá nhân thật, có thì quá khứ + present perfect, và một ý đối lập nhẹ ở cuối."
-     ]
+     ],
+     "page": 11,
+     "pageEnd": 11
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 · Part 1 (4 chủ đề cố định)",
      "question": "",
+     "page": 12,
+     "pageEnd": 12,
      "lines": [
       "**Q1. Do you work or are you a student?**",
       "I’m a student. I’m majoring in English at a university in Thu Duc, and I’m in my second year. Most of the time I have classes in the morning, and in the afternoon I work part-time at a coffee shop.",
@@ -681,6 +724,8 @@
    "title": "Buổi 2 — Làm quen Part 2 — khung 4 phần · Part 3 đầu tiên",
    "titleEn": "Part 2: the four-part talk",
    "durationMinutes": 90,
+   "page": 13,
+   "pageEnd": 20,
    "objectives": [
     "Nói đúng luật Part 2: 1 phút chuẩn bị, 1–2 phút nói, 1–2 câu hỏi phụ",
     "Gạch chân từ khoá trên cue card và trả lời đủ 4 gợi ý",
@@ -701,7 +746,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 13,
+     "pageEnd": 13,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Education & Learning**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -726,6 +779,8 @@
     {
      "src": "book",
      "title": "INPUT — Part 2 thật sự là gì?",
+     "page": 13,
+     "pageEnd": 14,
      "blocks": [
       {
        "k": "p",
@@ -791,6 +846,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Khung bài nói 4 phần",
+     "page": 14,
+     "pageEnd": 15,
      "blocks": [
       {
        "k": "table",
@@ -870,6 +927,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 16,
+     "pageEnd": 16,
      "blocks": [
       {
        "k": "box",
@@ -899,6 +958,8 @@
     {
      "src": "book",
      "title": "PART 3 — Thảo luận: Education & Learning",
+     "page": 16,
+     "pageEnd": 18,
      "blocks": [
       {
        "k": "p",
@@ -985,6 +1046,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 18,
+     "pageEnd": 18,
      "blocks": [
       {
        "k": "p",
@@ -1003,6 +1066,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 18,
+     "pageEnd": 18,
      "blocks": [
       {
        "k": "p",
@@ -1018,6 +1083,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 19,
+     "pageEnd": 19,
      "blocks": [
       {
        "k": "box",
@@ -1038,6 +1105,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 19,
+     "pageEnd": 19,
      "blocks": [
       {
        "k": "box",
@@ -1065,6 +1134,26 @@
     },
     {
      "src": "homework",
+     "title": "Bài luyện trong sách — tự làm vào vở",
+     "page": 14,
+     "pageEnd": 14,
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "PRACTICE 1 — Gạch chân từ khoá",
+       "lines": [
+        "Gạch chân **từ hỏi** và **danh từ chính** trong mỗi gợi ý. Đề nào nói về **quá khứ** (P), đề nào nói về **hiện tại** (N)?",
+        "1. Describe a teacher who helped you. … — who this person is · what subject they taught · how they helped you · and explain why you remember them.",
+        "2. Describe your favourite place to study. … — where it is · what it looks like · how often you go there · and explain why you like studying there.",
+        "3. Describe a skill you would like to learn. … — what it is · how you would learn it · how long it would take · and explain why you want to learn it.",
+        "Gợi ý: đề 3 không phải quá khứ, cũng không phải hiện tại — đây là đề “tương lai/giả định”, dùng would."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
      "title": "Đáp án gợi ý cho bài tự viết",
      "blocks": [
       {
@@ -1077,6 +1166,16 @@
         "2. DESC: brother · empty car park · evenings · fell 2–3 times · 2 weeks — Kết quả: passed test 1st try",
         "3. FEELINGS: proud · didn’t give up · use every day",
         "4. CONCLUSION: most useful skill"
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "PRACTICE 1 — Gạch chân từ khoá",
+       "lines": [
+        "**1.** Describe a teacher who helped you — **P** (quá khứ: helped, taught). Gạch chân: who · subject · how … helped · why … remember.",
+        "**2.** Describe your favourite place to study — **N** (hiện tại: where it is, how often you go). Gạch chân: where · looks like · how often · why.",
+        "**3.** Describe a skill you would like to learn — không P, không N: đề giả định / tương lai → dùng **would**. Gạch chân: what · how … learn · how long · why."
        ]
       }
      ]
@@ -1093,7 +1192,9 @@
       "**[FEELINGS]** I felt really proud of myself, because I was scared at first but I didn’t give up. Now I ride to university every day, so it’s a very useful skill.",
       "**[CONCLUSION]** Overall, it was not easy, but it was one of the most useful things I have ever learnt.",
       "Phân tích: bài này chỉ dùng từ vựng rất đơn giản. Điều giúp nó đạt Band 5+ là có ĐỦ 4 phần, có thứ tự (First of all → After that → Finally) và có chi tiết thật (bãi đỗ xe, ngã 2–3 lần, 2 tuần)."
-     ]
+     ],
+     "page": 14,
+     "pageEnd": 15
     },
     {
      "kind": "model",
@@ -1106,7 +1207,9 @@
       "**BAND 5.5**",
       "**(A)** I think it’s better to learn from a teacher, especially for young students. **(R)** The main reason is that a teacher can correct your mistakes immediately. **(E)** For example, when I learnt English pronunciation online, I made the same mistake for months, but my teacher noticed it in the first lesson.",
       "→ Đủ A.R.E., ví dụ có thật, khoảng 25 giây. Đây là mục tiêu Part 3 của Quyển 1."
-     ]
+     ],
+     "page": 17,
+     "pageEnd": 17
     },
     {
      "kind": "upgrade",
@@ -1122,12 +1225,16 @@
       "**BAND 6**",
       "Yes, definitely. The main reason is that technology changes so quickly — a skill that was useful ten years ago might not be useful now. My mother is a good example: she learnt to use a computer at 45, and now she does all her shop’s accounts online. On top of that, learning something new keeps your mind active as you get older.",
       "→ Thêm ý thứ hai (“On top of that…”) và một từ nối tự nhiên. Không cần từ khó."
-     ]
+     ],
+     "page": 18,
+     "pageEnd": 18
     },
     {
      "kind": "sample",
      "title": "Part 2 · Cue card B",
      "question": "",
+     "page": 19,
+     "pageEnd": 20,
      "lines": [
       "**Cue card:** Describe a teacher who helped you. — who · what subject · how they helped you · and explain why you remember this teacher.",
       "**[INTRODUCTION]** I’d like to talk about Ms Hoa, who was my English teacher in grade 10 at my high school.",
@@ -1140,6 +1247,8 @@
      "kind": "sample",
      "title": "Part 3 · Speaking Task 3 (A.R.E.)",
      "question": "",
+     "page": 20,
+     "pageEnd": 20,
      "lines": [
       "**1. What skills do young people in Vietnam often want to learn?**",
       "I think they often want to learn English and computer skills. The main reason is that these skills help them get a good job, especially in big companies. For example, many of my classmates take extra English classes at weekends, and some of them also learn graphic design online.",
@@ -1170,6 +1279,8 @@
    "title": "Buổi 3 — Family & Friends — Fillers & từ nối mở rộng câu",
    "titleEn": "Family & Friends: fillers and linkers",
    "durationMinutes": 90,
+   "page": 21,
+   "pageEnd": 27,
    "objectives": [
     "Dùng 4–5 filler tự nhiên để câu giờ thay vì im lặng",
     "Nhận ra 4 loại câu hỏi Part 1 (thích gì · thích hơn · bao lâu một lần · giống ai) và mở đầu đúng",
@@ -1191,7 +1302,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 21,
+     "pageEnd": 21,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · Family & Friends**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -1216,6 +1335,8 @@
     {
      "src": "book",
      "title": "INPUT — 6 filler cần thuộc",
+     "page": 21,
+     "pageEnd": 22,
      "blocks": [
       {
        "k": "table",
@@ -1287,6 +1408,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Family & Friends",
+     "page": 22,
+     "pageEnd": 23,
      "blocks": [
       {
        "k": "h",
@@ -1302,66 +1425,79 @@
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**a small / big family**",
          "gia đình nhỏ / đông người",
          "I come from a fairly small family."
         ],
         [
+         "★",
          "**a close family**",
          "gia đình gắn bó",
          "We’re a close family — we eat dinner together every night."
         ],
         [
+         "★",
          "**the youngest / oldest child**",
          "con út / con cả",
          "I’m the youngest child, so everyone takes care of me."
         ],
         [
+         "★",
          "**spend time with**",
          "dành thời gian với",
          "I spend a lot of time with my cousins at weekends."
         ],
         [
+         "★",
          "**get on well with**",
          "hợp, thân với",
          "I get on well with my sister."
         ],
         [
+         "★",
          "**look like**",
          "trông giống (ngoại hình)",
          "People say I look like my father."
         ],
         [
+         "★★",
          "**take after**",
          "giống (tính cách)",
          "I take after my mother — we’re both very patient."
         ],
         [
+         "★★",
          "**have a lot in common**",
          "có nhiều điểm chung",
          "My best friend and I have a lot in common."
         ],
         [
+         "★★",
          "**hang out with**",
          "đi chơi với",
          "I usually hang out with my friends on Saturday night."
         ],
         [
+         "★★",
          "**keep in touch**",
          "giữ liên lạc",
          "We keep in touch on Zalo."
         ],
         [
+         "★★",
          "**rely on**",
          "tin cậy, dựa vào",
          "I can always rely on my older brother."
         ],
         [
+         "★★★",
          "**a family gathering**",
          "buổi họp mặt gia đình",
          "We have a big family gathering every Tet."
@@ -1463,6 +1599,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 24,
+     "pageEnd": 24,
      "blocks": [
       {
        "k": "box",
@@ -1508,6 +1646,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 24,
+     "pageEnd": 25,
      "blocks": [
       {
        "k": "p",
@@ -1526,6 +1666,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 25,
+     "pageEnd": 25,
      "blocks": [
       {
        "k": "p",
@@ -1564,6 +1706,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 25,
+     "pageEnd": 25,
      "blocks": [
       {
        "k": "box",
@@ -1584,6 +1728,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 26,
+     "pageEnd": 26,
      "blocks": [
       {
        "k": "box",
@@ -1625,12 +1771,16 @@
       "**BAND 6**",
       "Let me think… I look like my dad, but I definitely take after my mum. We’re both the kind of people who stay calm when things go wrong — last month our kitchen flooded and we were the only two people in the house who didn’t panic. My dad, on the other hand, gets stressed very easily.",
       "→ Phân biệt look like / take after, ví dụ thật và hài hước, có so sánh “on the other hand”."
-     ]
+     ],
+     "page": 25,
+     "pageEnd": 25
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 · Family",
      "question": "",
+     "page": 26,
+     "pageEnd": 27,
      "lines": [
       "**1. Do you come from a large family?**",
       "Not really. Well, there are four people in my family: my parents, my younger brother and me. But I have a lot of cousins, so we have a big family gathering every Tet.",
@@ -1650,6 +1800,8 @@
      "kind": "sample",
      "title": "Speaking Task 2 · Friends",
      "question": "",
+     "page": 27,
+     "pageEnd": 27,
      "lines": [
       "**2. How did you meet your best friend?**",
       "Let me think… we met in grade 6, when the teacher put us at the same desk. At first we didn’t talk much, but we both loved drawing, so we became close very quickly, and we still keep in touch now.",
@@ -1742,6 +1894,8 @@
    "title": "Buổi 4 — PEOPLE — Keyword notes · Part 3: OPINION",
    "titleEn": "People: keyword notes · Opinion",
    "durationMinutes": 90,
+   "page": 28,
+   "pageEnd": 35,
    "objectives": [
     "Phân biệt ghi chú bằng TỪ KHOÁ và ghi chú bằng câu hoàn chỉnh",
     "Viết 6–8 từ khoá trong 40 giây theo kiểu danh sách HOẶC sơ đồ (mindmap)",
@@ -1765,7 +1919,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 28,
+     "pageEnd": 28,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · People, Family & Friendship**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -1790,6 +1952,8 @@
     {
      "src": "book",
      "title": "INPUT — Ghi chú thế nào để nói được 90 giây?",
+     "page": 28,
+     "pageEnd": 29,
      "blocks": [
       {
        "k": "table",
@@ -1852,6 +2016,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Describing People",
+     "page": 29,
+     "pageEnd": 30,
      "blocks": [
       {
        "k": "h",
@@ -1861,66 +2027,79 @@
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**friendly**",
          "thân thiện",
          "She’s friendly with everyone, even strangers."
         ],
         [
+         "★",
          "**funny**",
          "hài hước",
          "He’s really funny — he always tells jokes."
         ],
         [
+         "★",
          "**kind / helpful**",
          "tốt bụng / hay giúp đỡ",
          "My neighbour is very helpful."
         ],
         [
+         "★",
          "**patient**",
          "kiên nhẫn",
          "My grandma is so patient with small children."
         ],
         [
+         "★",
          "**easy-going**",
          "dễ tính, thoải mái",
          "He’s easy-going, so we never argue."
         ],
         [
+         "★★",
          "**hard-working**",
          "chăm chỉ",
          "My mum is the most hard-working person I know."
         ],
         [
+         "★★",
          "**reliable**",
          "đáng tin cậy",
          "She’s reliable — if she promises, she does it."
         ],
         [
+         "★★",
          "**generous**",
          "hào phóng",
          "He’s generous; he always pays for coffee."
         ],
         [
+         "★★",
          "**a good listener**",
          "người biết lắng nghe",
          "She’s a good listener, so I tell her everything."
         ],
         [
+         "★★",
          "**I’ve known him / her since…**",
          "tôi quen … từ khi…",
          "I’ve known her since primary school."
         ],
         [
+         "★★★",
          "**we have a lot in common**",
          "có nhiều điểm chung",
          "We have a lot in common — we both love football."
         ],
         [
+         "★★★",
          "**cheer someone up**",
          "làm ai vui lên",
          "He always cheers me up when I’m sad."
@@ -1941,6 +2120,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 31,
+     "pageEnd": 31,
      "blocks": [
       {
        "k": "box",
@@ -1975,6 +2156,8 @@
     {
      "src": "book",
      "title": "PART 3 — Dạng OPINION: Family & Friendship",
+     "page": 32,
+     "pageEnd": 32,
      "blocks": [
       {
        "k": "p",
@@ -2042,6 +2225,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 32,
+     "pageEnd": 33,
      "blocks": [
       {
        "k": "p",
@@ -2060,6 +2245,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 33,
+     "pageEnd": 33,
      "blocks": [
       {
        "k": "p",
@@ -2075,6 +2262,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 33,
+     "pageEnd": 33,
      "blocks": [
       {
        "k": "box",
@@ -2095,6 +2284,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 34,
+     "pageEnd": 34,
      "blocks": [
       {
        "k": "box",
@@ -2145,7 +2336,9 @@
       "**[DESCRIPTION]** We usually spend time together in the evening. First of all, we cook dinner together. She taught me how to make canh chua — she always says the secret is fresh fish from the morning market. After dinner, we often sit in the garden and she tells me stories about her childhood. For example, last Tet she told me how she walked five kilometres to school every day when she was young. I was really surprised.",
       "**[WHY]** I enjoy spending time with her because she’s very patient and she’s a good listener. When I feel stressed about exams, she never says “study harder”; she just listens and makes me a cup of tea, and that cheers me up.",
       "**[CONCLUSION]** Overall, she’s one of the most important people in my life, and I want to spend more time with her while I can."
-     ]
+     ],
+     "page": 30,
+     "pageEnd": 30
     },
     {
      "kind": "model",
@@ -2158,7 +2351,9 @@
       "**BAND 5.5**",
       "**(A)** In my opinion, family is more important for most people. **(R)** The main reason is that family members usually stay with you for your whole life, but friends can change. **(E)** For example, many of my friends from primary school moved to other cities, and we don’t talk anymore — but my parents are still always there for me.",
       "→ Mở đầu bằng “In my opinion”, lý do nói về “most people”, ví dụ thật. Khoảng 25 giây."
-     ]
+     ],
+     "page": 32,
+     "pageEnd": 32
     },
     {
      "kind": "upgrade",
@@ -2174,12 +2369,16 @@
       "**BAND 6**",
       "Not really, I’m afraid. It seems to me that young people are at home, but they’re not really “with” their families, because their attention is on their phones. My brother is a good example — he eats dinner with us every night, but his phone is always next to his plate. That said, I think it’s partly the parents’ fault too, because many of them work until very late.",
       "→ Thêm cách nêu ý kiến khác (“It seems to me”), phân biệt “at home” và “with”, có ý đối lập cuối bài."
-     ]
+     ],
+     "page": 33,
+     "pageEnd": 33
     },
     {
      "kind": "sample",
      "title": "Part 2 · Speaking Task 1, lượt 2",
      "question": "",
+     "page": 34,
+     "pageEnd": 34,
      "lines": [
       "**Cue card:** Describe a family member you are close to. — who · what they are like · what you do together · and explain why you are close.",
       "**[INTRODUCTION]** I’d like to talk about my older sister, Linh, who is four years older than me. She works as an accountant in District 3, and she still lives with my family.",
@@ -2192,6 +2391,8 @@
      "kind": "sample",
      "title": "Part 3 · OPINION",
      "question": "",
+     "page": 35,
+     "pageEnd": 35,
      "lines": [
       "**1. Is it important to have a lot of friends?**",
       "I don’t think so. In my opinion, it’s better to have a few close friends than many friends. The main reason is that close friends really help you when you have problems. For example, I have about 500 friends on Facebook, but only two of them visited me when I was in hospital.",
@@ -2286,6 +2487,8 @@
    "title": "Buổi 5 — Hometown & Buildings — mô tả nơi chốn · xưa và nay",
    "titleEn": "Hometown & Buildings: then and now",
    "durationMinutes": 90,
+   "page": 36,
+   "pageEnd": 42,
    "objectives": [
     "Mô tả quê hương theo 5 nhóm: Location · Climate · Areas · Buildings · Opinion",
     "Dùng cặp tính từ (busy and crowded, quiet and peaceful) thay vì “beautiful / nice”",
@@ -2308,7 +2511,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 36,
+     "pageEnd": 36,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · Hometown, Places & Buildings**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -2333,6 +2544,8 @@
     {
      "src": "book",
      "title": "INPUT — Mô tả một nơi bằng 5 nhóm từ",
+     "page": 36,
+     "pageEnd": 37,
      "blocks": [
       {
        "k": "p",
@@ -2391,6 +2604,8 @@
     {
      "src": "book",
      "title": "LANGUAGE",
+     "page": 37,
+     "pageEnd": 38,
      "blocks": [
       {
        "k": "h",
@@ -2488,46 +2703,55 @@
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**has changed a lot**",
          "đã thay đổi nhiều",
          "My hometown has changed a lot in the last ten years."
         ],
         [
+         "★",
          "**There used to be…**",
          "trước đây từng có…",
          "There used to be a cinema here."
         ],
         [
+         "★",
          "**They have built…**",
          "họ đã xây…",
          "They have built two new shopping malls."
         ],
         [
+         "★",
          "**It’s much busier now**",
          "bây giờ đông hơn nhiều",
          "It’s much busier now than before."
         ],
         [
+         "★★",
          "**in recent years**",
          "trong những năm gần đây",
          "In recent years, many young people have moved away."
         ],
         [
+         "★★",
          "**when I was a child**",
          "khi tôi còn nhỏ",
          "When I was a child, there were no traffic lights."
         ],
         [
+         "★★",
          "**places of interest**",
          "địa điểm tham quan",
          "There aren’t many places of interest."
         ],
         [
+         "★★★",
          "**It still feels like home**",
          "vẫn có cảm giác như nhà",
          "It has changed, but it still feels like home."
@@ -2539,6 +2763,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 39,
+     "pageEnd": 39,
      "blocks": [
       {
        "k": "box",
@@ -2580,6 +2806,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 39,
+     "pageEnd": 39,
      "blocks": [
       {
        "k": "p",
@@ -2599,6 +2827,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 40,
+     "pageEnd": 40,
      "blocks": [
       {
        "k": "p",
@@ -2638,6 +2868,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 40,
+     "pageEnd": 40,
      "blocks": [
       {
        "k": "box",
@@ -2658,6 +2890,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 41,
+     "pageEnd": 41,
      "blocks": [
       {
        "k": "box",
@@ -2714,12 +2948,16 @@
       "**BAND 6**",
       "Yes, enormously. When I was a kid, my street was surrounded by rice fields — I used to fly kites there every afternoon. Over the past ten years, they’ve built a shopping mall and two high-rise apartment blocks, so it’s much more convenient now. That said, I do miss the open space, and the traffic has become a real problem.",
       "→ Chi tiết cá nhân (thả diều), từ “surrounded by”, và ý đối lập ở cuối."
-     ]
+     ],
+     "page": 40,
+     "pageEnd": 40
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 · Hometown",
      "question": "",
+     "page": 41,
+     "pageEnd": 42,
      "lines": [
       "**1. Can you describe the town or city where you grew up?**",
       "I grew up in Vinh Long, which is a small city in the Mekong Delta. It’s hot and humid for most of the year, and there are rivers and fruit gardens everywhere. Most of the buildings are low and quite old, so it feels quiet and peaceful.",
@@ -2739,6 +2977,8 @@
      "kind": "sample",
      "title": "Speaking Task 2 · Buildings",
      "question": "",
+     "page": 42,
+     "pageEnd": 42,
      "lines": [
       "**1. Are there many tall buildings in your city?**",
       "Yes, quite a lot. In Ho Chi Minh City, you can see high-rise buildings everywhere, especially in District 1 and Thu Thiem. The tallest one is Landmark 81, which you can see from almost everywhere in Binh Thanh.",
@@ -2809,6 +3049,8 @@
    "title": "Buổi 6 — PLACES — Mở bài & kết bài · Part 3: COMPARE",
    "titleEn": "Places: openings and endings · Compare",
    "durationMinutes": 90,
+   "page": 43,
+   "pageEnd": 49,
    "objectives": [
     "Mở đầu bài Part 2 trong 15 giây với công thức WHAT + WHERE + 1 chi tiết gây chú ý",
     "Kết bài bằng 1 trong 4 mẫu câu kết, không bao giờ nói “That’s all”",
@@ -2830,7 +3072,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 43,
+     "pageEnd": 43,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Places, Cities & Buildings**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -2855,6 +3105,8 @@
     {
      "src": "book",
      "title": "INPUT — 15 giây đầu và 15 giây cuối",
+     "page": 43,
+     "pageEnd": 44,
      "blocks": [
       {
        "k": "p",
@@ -2939,6 +3191,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Describing a Place",
+     "page": 44,
+     "pageEnd": 45,
      "blocks": [
       {
        "k": "table",
@@ -2974,46 +3228,55 @@
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**It’s located in / near…**",
          "nằm ở / gần…",
          "It’s located near the river."
         ],
         [
+         "★",
          "**It’s famous for…**",
          "nổi tiếng vì…",
          "It’s famous for its street food."
         ],
         [
+         "★",
          "**a great atmosphere**",
          "không khí rất tuyệt",
          "The café has a great atmosphere."
         ],
         [
+         "★",
          "**crowded with tourists**",
          "đông khách du lịch",
          "It’s always crowded with tourists at weekends."
         ],
         [
+         "★★",
          "**It was built in…**",
          "được xây năm…",
          "It was built in 1914 by the French."
         ],
         [
+         "★★",
          "**surrounded by…**",
          "được bao quanh bởi…",
          "The park is surrounded by tall trees."
         ],
         [
+         "★★",
          "**a place to relax / hang out**",
          "nơi để thư giãn / tụ tập",
          "It’s a great place to hang out with friends."
         ],
         [
+         "★★★",
          "**it’s worth visiting**",
          "đáng để ghé thăm",
          "It’s definitely worth visiting at night."
@@ -3025,6 +3288,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 45,
+     "pageEnd": 46,
      "blocks": [
       {
        "k": "box",
@@ -3054,6 +3319,8 @@
     {
      "src": "book",
      "title": "PART 3 — Dạng COMPARE: Cities & Buildings",
+     "page": 46,
+     "pageEnd": 46,
      "blocks": [
       {
        "k": "p",
@@ -3111,6 +3378,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 47,
+     "pageEnd": 47,
      "blocks": [
       {
        "k": "p",
@@ -3160,6 +3429,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 47,
+     "pageEnd": 47,
      "blocks": [
       {
        "k": "p",
@@ -3175,6 +3446,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 48,
+     "pageEnd": 48,
      "blocks": [
       {
        "k": "box",
@@ -3195,6 +3468,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 48,
+     "pageEnd": 48,
      "blocks": [
       {
        "k": "box",
@@ -3229,7 +3504,9 @@
       "**[DESCRIPTION]** First of all, the building is quite special. It was built by the French, and it has yellow walls and a big clock tower at the front, so you can see it from far away. Inside, it’s busy and crowded, with hundreds of small stalls. People go there to buy clothes, souvenirs and fresh fruit. In the evening, there’s also a night market outside where you can eat street food. Last month I took my cousin from Hanoi there, and we tried bánh xèo and sugarcane juice.",
       "**[WHY]** I think it’s interesting because it shows both the old and the new Saigon. The building is historic, but all around it there are modern shopping malls and a new metro station.",
       "**[CONCLUSION]** So that’s why I think it’s worth visiting. If you ever come to Ho Chi Minh City, you should definitely go there — but be careful with the prices!"
-     ]
+     ],
+     "page": 45,
+     "pageEnd": 45
     },
     {
      "kind": "model",
@@ -3242,7 +3519,9 @@
       "**BAND 5.5**",
       "I think there are some big differences. **In the past**, cities were smaller and quieter, **but now** they are much bigger and more crowded. Also, people used to travel by bicycle, **whereas** today most people use motorbikes or cars. For example, in Ho Chi Minh City, they have built a metro line, which my parents never imagined when they were young.",
       "→ Có cả hai bên (past / now), 2 điểm khác nhau, 1 ví dụ thật."
-     ]
+     ],
+     "page": 46,
+     "pageEnd": 46
     },
     {
      "kind": "upgrade",
@@ -3258,12 +3537,16 @@
       "**BAND 6**",
       "Generally, yes. Old buildings tend to have more character — every one looks different — whereas a lot of modern towers look almost identical. The Central Post Office in Saigon is a good example: people queue to take photos there, but nobody takes photos of the office blocks next to it. Having said that, modern buildings are far more comfortable to live and work in.",
       "→ “tend to”, “have more character”, “almost identical” — từ vẫn đơn giản nhưng chính xác; có ý đối lập."
-     ]
+     ],
+     "page": 47,
+     "pageEnd": 47
     },
     {
      "kind": "sample",
      "title": "Part 2 · Exit ticket",
      "question": "",
+     "page": 48,
+     "pageEnd": 49,
      "lines": [
       "**Cue card:** Describe a place where you like to relax.",
       "**[INTRODUCTION]** The place I’ve chosen is a small rooftop café near my university in Thu Duc. It’s on the fifth floor of an old building, and not many people know about it.",
@@ -3276,6 +3559,8 @@
      "kind": "sample",
      "title": "Part 3 · COMPARE",
      "question": "",
+     "page": 49,
+     "pageEnd": 49,
      "lines": [
       "**1. What are the differences between living in a city and living in the countryside?**",
       "I think there are some big differences. First, life in the city is more convenient than in the countryside, because there are more hospitals, schools and shops. Also, the countryside is quiet and the air is fresh, whereas cities are noisy and polluted. For example, my grandparents’ village has no traffic jams at all, but it takes them 30 minutes to reach the nearest hospital.",
@@ -3350,6 +3635,8 @@
    "title": "Buổi 7 — Food & Drink — lý do & ví dụ cụ thể",
    "titleEn": "Food & Drink: reasons and real examples",
    "durationMinutes": 90,
+   "page": 50,
+   "pageEnd": 56,
    "objectives": [
     "Dùng 4 cách khác nhau để nêu lý do, không chỉ “because”",
     "Đưa ví dụ CỤ THỂ (có thời gian, địa điểm, con người) thay vì ví dụ chung chung",
@@ -3374,7 +3661,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 50,
+     "pageEnd": 50,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · Food, Drink & Cooking**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -3399,6 +3694,8 @@
     {
      "src": "book",
      "title": "INPUT — Nêu lý do và đưa ví dụ",
+     "page": 50,
+     "pageEnd": 51,
      "blocks": [
       {
        "k": "table",
@@ -3491,6 +3788,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Food & Drink",
+     "page": 51,
+     "pageEnd": 52,
      "blocks": [
       {
        "k": "h",
@@ -3529,66 +3828,79 @@
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**spicy / sweet / salty / sour**",
          "cay / ngọt / mặn / chua",
          "Bún bò Huế is quite spicy."
         ],
         [
+         "★",
          "**delicious / tasty**",
          "ngon",
          "Street food here is cheap and tasty."
         ],
         [
+         "★",
          "**healthy / unhealthy**",
          "tốt / không tốt cho sức khoẻ",
          "Fried chicken is tasty but unhealthy."
         ],
         [
+         "★",
          "**filling**",
          "ăn no lâu",
          "Cơm tấm is very filling."
         ],
         [
+         "★",
          "**fresh ingredients**",
          "nguyên liệu tươi",
          "Vietnamese food uses a lot of fresh ingredients."
         ],
         [
+         "★★",
          "**home-cooked meals**",
          "cơm nhà nấu",
          "Nothing is better than home-cooked meals."
         ],
         [
+         "★★",
          "**eat out**",
          "ăn ở ngoài",
          "We eat out about twice a week."
         ],
         [
+         "★★",
          "**fast food / junk food**",
          "đồ ăn nhanh / đồ ăn vặt",
          "I try not to eat too much junk food."
         ],
         [
+         "★★",
          "**grilled / fried / boiled**",
          "nướng / chiên / luộc",
          "I prefer grilled fish to fried fish."
         ],
         [
+         "★★",
          "**a balanced diet**",
          "chế độ ăn cân bằng",
          "It’s hard to have a balanced diet when you’re busy."
         ],
         [
+         "★★★",
          "**it takes ages to cook**",
          "nấu rất lâu",
          "Phở takes ages to cook — the soup needs eight hours."
         ],
         [
+         "★★★",
          "**convenient**",
          "tiện lợi",
          "Fast food is popular because it’s convenient."
@@ -3616,6 +3928,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 53,
+     "pageEnd": 53,
      "blocks": [
       {
        "k": "box",
@@ -3659,6 +3973,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 53,
+     "pageEnd": 53,
      "blocks": [
       {
        "k": "p",
@@ -3704,6 +4020,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 54,
+     "pageEnd": 54,
      "blocks": [
       {
        "k": "p",
@@ -3719,6 +4037,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 54,
+     "pageEnd": 54,
      "blocks": [
       {
        "k": "box",
@@ -3739,6 +4059,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 54,
+     "pageEnd": 55,
      "blocks": [
       {
        "k": "box",
@@ -3796,12 +4118,16 @@
       "**BAND 6**",
       "I’d have to say phở. I’m a big fan of it, mainly because the soup is so rich — the shop near my house cooks it for about eight hours. My dad and I go there almost every Sunday morning; it’s become a kind of tradition for us. That said, I don’t eat it on weekdays, because it takes too long to finish before class!",
       "→ Chi tiết thật (8 tiếng), “a kind of tradition”, kết thúc vui với ý đối lập."
-     ]
+     ],
+     "page": 54,
+     "pageEnd": 54
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 · Food",
      "question": "",
+     "page": 55,
+     "pageEnd": 55,
      "lines": [
       "**1. What’s your favourite food?**",
       "I’m a big fan of cơm tấm, which is broken rice with grilled pork. The main reason is that it’s tasty and very filling. For example, I had it for breakfast this morning at a small stall near my house.",
@@ -3821,6 +4147,8 @@
      "kind": "sample",
      "title": "Speaking Task 2 · Cooking & Drinks",
      "question": "",
+     "page": 56,
+     "pageEnd": 56,
      "lines": [
       "**1. Do you like cooking?**",
       "Yes, I do, but I’m not very good at it. I usually cook simple dishes, like fried eggs or noodles with vegetables. Last weekend I tried to make canh chua for my family, and it was actually not bad!",
@@ -3913,6 +4241,8 @@
    "title": "Buổi 8 — FOOD — Đủ 4 gợi ý · Part 3: ADVANTAGES / DISADVANTAGES",
    "titleEn": "Food: four prompts · Advantages / Disadvantages",
    "durationMinutes": 90,
+   "page": 57,
+   "pageEnd": 63,
    "objectives": [
     "Biến 4 gợi ý trên cue card thành 4 “khối” nói, mỗi khối 15–25 giây",
     "Mô tả cách nấu một món bằng từ chỉ trình tự: first · then · after that · finally",
@@ -3932,7 +4262,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 57,
+     "pageEnd": 57,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Food & Eating Habits**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -3957,6 +4295,8 @@
     {
      "src": "book",
      "title": "INPUT — Mỗi gợi ý = một khối",
+     "page": 57,
+     "pageEnd": 57,
      "blocks": [
       {
        "k": "p",
@@ -3982,61 +4322,74 @@
     {
      "src": "book",
      "title": "LANGUAGE — Describing a Dish",
+     "page": 58,
+     "pageEnd": 59,
      "blocks": [
       {
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**It’s made with / from…**",
          "được làm từ…",
          "It’s made from rice flour."
         ],
         [
+         "★",
          "**It’s served with…**",
          "được ăn kèm với…",
          "It’s served with fresh herbs and fish sauce."
         ],
         [
+         "★",
          "**It’s cooked for…**",
          "được nấu trong…",
          "The soup is cooked for about eight hours."
         ],
         [
+         "★",
          "**a traditional dish**",
          "món truyền thống",
          "Bánh chưng is a traditional dish at Tet."
         ],
         [
+         "★",
          "**street food**",
          "đồ ăn đường phố",
          "Bánh mì is the most famous street food in Vietnam."
         ],
         [
+         "★★",
          "**crispy / soft / juicy**",
          "giòn / mềm / mọng nước",
          "The pancake is crispy outside and soft inside."
         ],
         [
+         "★★",
          "**a special occasion**",
          "dịp đặc biệt",
          "We only cook it on special occasions."
         ],
         [
+         "★★",
          "**It reminds me of…**",
          "nó làm tôi nhớ đến…",
          "It reminds me of my grandmother’s kitchen."
         ],
         [
+         "★★★",
          "**You can find it everywhere**",
          "ở đâu cũng có",
          "You can find it everywhere, from markets to five-star hotels."
         ],
         [
+         "★★★",
          "**I would highly recommend it**",
          "rất muốn giới thiệu",
          "I’d highly recommend it to any visitor."
@@ -4070,6 +4423,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 59,
+     "pageEnd": 59,
      "blocks": [
       {
        "k": "box",
@@ -4098,6 +4453,8 @@
     {
      "src": "book",
      "title": "PART 3 — Dạng ADVANTAGES / DISADVANTAGES: Eating Habits",
+     "page": 59,
+     "pageEnd": 60,
      "blocks": [
       {
        "k": "p",
@@ -4154,6 +4511,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 60,
+     "pageEnd": 60,
      "blocks": [
       {
        "k": "p",
@@ -4172,6 +4531,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 61,
+     "pageEnd": 61,
      "blocks": [
       {
        "k": "p",
@@ -4187,6 +4548,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 61,
+     "pageEnd": 61,
      "blocks": [
       {
        "k": "box",
@@ -4207,6 +4570,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 61,
+     "pageEnd": 62,
      "blocks": [
       {
        "k": "box",
@@ -4260,7 +4625,9 @@
       "**[WHEN]** People usually eat it in the rainy season, because it’s nice to eat something hot when it’s raining. In my family, we often make it at weekends — my mum cooks and everyone sits around the pan waiting.",
       "**[WHY RECOMMEND]** I would highly recommend it to a visitor for two reasons. First, it’s cheap — one pancake costs about 30,000 dong. Second, it’s fun to eat, because you wrap it in lettuce and eat it with your hands.",
       "**[CONCLUSION]** So if you ever visit the Mekong Delta, you should definitely try it."
-     ]
+     ],
+     "page": 58,
+     "pageEnd": 58
     },
     {
      "kind": "model",
@@ -4273,7 +4640,9 @@
       "**BAND 5.5**",
       "There are both advantages and disadvantages. **One advantage is that** it saves time, because you don’t need to shop, cook or wash the dishes. **On the other hand, the main problem is that** it’s more expensive and often less healthy. For example, my family spends about two million dong a month on eating out, which is more than we spend on groceries.",
       "→ Đủ 2 mặt, mỗi mặt có lý do, ví dụ có con số thật."
-     ]
+     ],
+     "page": 60,
+     "pageEnd": 60
     },
     {
      "kind": "upgrade",
@@ -4289,12 +4658,16 @@
       "**BAND 6**",
       "Well, the biggest advantage is obviously convenience — for office workers with a thirty-minute lunch break, it’s a lifesaver. On the other hand, the main problem is health: most fast food is full of oil, salt and sugar. My cousin is a good example — he lived on fried chicken during his first year at university and put on almost ten kilos. So I think it’s fine once in a while, but not every day.",
       "→ Cụm tự nhiên (“a lifesaver”, “once in a while”), ví dụ có số liệu, kết luận cân bằng."
-     ]
+     ],
+     "page": 61,
+     "pageEnd": 61
     },
     {
      "kind": "sample",
      "title": "Part 2 · Speaking Task 1, lượt 2",
      "question": "",
+     "page": 62,
+     "pageEnd": 62,
      "lines": [
       "**Cue card:** Describe a meal you had with your family that you enjoyed. — where you had it · who was there · what you ate · and explain why you enjoyed it.",
       "**[INTRODUCTION]** I’d like to talk about a special dinner I had with my family last Tet, at my grandparents’ house in Tien Giang.",
@@ -4308,6 +4681,8 @@
      "kind": "sample",
      "title": "Part 3 · ADVANTAGES / DISADVANTAGES",
      "question": "",
+     "page": 62,
+     "pageEnd": 63,
      "lines": [
       "**2. What are the advantages of cooking at home?**",
       "There are several advantages. One advantage is that home-cooked meals are healthier, because you can choose fresh ingredients and use less oil and salt. It’s also much cheaper. On the other hand, the main problem is that cooking takes a lot of time. For example, my mother spends about two hours in the kitchen every evening.",
@@ -4394,6 +4769,8 @@
    "title": "Buổi 9 — Shopping & Clothes — prefer / would rather",
    "titleEn": "Shopping & Clothes: prefer / would rather",
    "durationMinutes": 90,
+   "page": 64,
+   "pageEnd": 69,
    "objectives": [
     "Trả lời câu hỏi “Do you prefer A or B?” bằng cách CHỌN MỘT + lý do + so sánh với bên kia",
     "Dùng đúng 3 cấu trúc: prefer A to B · prefer V-ing · would rather + V",
@@ -4416,7 +4793,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 64,
+     "pageEnd": 64,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · Shopping, Clothes & Money**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -4441,6 +4826,8 @@
     {
      "src": "book",
      "title": "INPUT — Trả lời câu hỏi lựa chọn",
+     "page": 64,
+     "pageEnd": 65,
      "blocks": [
       {
        "k": "p",
@@ -4488,71 +4875,86 @@
     {
      "src": "book",
      "title": "LANGUAGE — Shopping & Money",
+     "page": 65,
+     "pageEnd": 65,
      "blocks": [
       {
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**go shopping**",
          "đi mua sắm",
          "I go shopping about twice a month."
         ],
         [
+         "★",
          "**shop online**",
          "mua hàng trên mạng",
          "I shop online on Shopee and Lazada."
         ],
         [
+         "★",
          "**a reasonable price**",
          "giá hợp lý",
          "The clothes there have reasonable prices."
         ],
         [
+         "★",
          "**expensive / cheap**",
          "đắt / rẻ",
          "Shopping malls are too expensive for students."
         ],
         [
+         "★",
          "**try on**",
          "mặc thử",
          "I always try on clothes before I buy them."
         ],
         [
+         "★",
          "**on sale**",
          "đang giảm giá",
          "I bought these shoes when they were on sale."
         ],
         [
+         "★★",
          "**can’t afford**",
          "không đủ tiền mua",
          "I can’t afford designer clothes."
         ],
         [
+         "★★",
          "**good value for money**",
          "đáng đồng tiền",
          "Local markets are good value for money."
         ],
         [
+         "★★",
          "**a wide selection of…**",
          "nhiều lựa chọn",
          "The mall has a wide selection of shops."
         ],
         [
+         "★★",
          "**convenient**",
          "tiện lợi",
          "Online shopping is really convenient."
         ],
         [
+         "★★★",
          "**window shopping**",
          "đi ngắm chứ không mua",
          "Sometimes I just go window shopping with friends."
         ],
         [
+         "★★★",
          "**impulse buying**",
          "mua theo cảm hứng",
          "Flash sales make me do a lot of impulse buying."
@@ -4564,6 +4966,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 66,
+     "pageEnd": 67,
      "blocks": [
       {
        "k": "box",
@@ -4605,6 +5009,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 67,
+     "pageEnd": 67,
      "blocks": [
       {
        "k": "p",
@@ -4645,6 +5051,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 67,
+     "pageEnd": 67,
      "blocks": [
       {
        "k": "p",
@@ -4661,6 +5069,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 68,
+     "pageEnd": 68,
      "blocks": [
       {
        "k": "box",
@@ -4681,6 +5091,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 68,
+     "pageEnd": 68,
      "blocks": [
       {
        "k": "box",
@@ -4722,12 +5134,16 @@
       "**BAND 6**",
       "It depends on what I’m buying, to be honest. For things like books or phone cases, I always shop online — it’s cheaper and there’s a much wider selection. But for clothes, I’d rather go to a real shop, because I’ve had too many bad experiences: last month I ordered a jacket that looked great in the photo and arrived about two sizes too small.",
       "→ “It depends” được giải thích ngay, có ví dụ thật và hài hước."
-     ]
+     ],
+     "page": 67,
+     "pageEnd": 68
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 · Shopping",
      "question": "",
+     "page": 69,
+     "pageEnd": 69,
      "lines": [
       "**1. Do you like shopping?**",
       "Yes, I do, especially for clothes and shoes. I usually go shopping about twice a month with my sister. To be honest, I enjoy window shopping more than buying, because I can’t afford a lot of things!",
@@ -4747,6 +5163,8 @@
      "kind": "sample",
      "title": "Speaking Task 2 · Clothes",
      "question": "",
+     "page": 69,
+     "pageEnd": 69,
      "lines": [
       "**2. Do you prefer comfortable clothes or fashionable clothes? (P)**",
       "I prefer comfortable clothes, since I ride a motorbike to university every day and it’s very hot. Fashionable clothes look nice, but they’re often too tight or too warm for our weather. So most days I just wear a T-shirt and jeans.",
@@ -4837,6 +5255,8 @@
    "title": "Buổi 10 — SHOPPING — Phát triển ý bằng Wh- · Part 3: WHY",
    "titleEn": "Shopping: Wh- questions · Why",
    "durationMinutes": 90,
+   "page": 70,
+   "pageEnd": 75,
    "objectives": [
     "Dùng 5 câu hỏi What? Where? When? Why? How much? để có đủ ý cho 90 giây",
     "Không bao giờ “hết ý” ở giây 40 — luôn có câu hỏi Wh- để tự hỏi tiếp",
@@ -4857,7 +5277,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 70,
+     "pageEnd": 70,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Shopping & Consumerism**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -4882,6 +5310,8 @@
     {
      "src": "book",
      "title": "INPUT — Hết ý? Tự hỏi 5 câu Wh-",
+     "page": 70,
+     "pageEnd": 71,
      "blocks": [
       {
        "k": "p",
@@ -4944,6 +5374,8 @@
     {
      "src": "book",
      "title": "LANGUAGE",
+     "page": 71,
+     "pageEnd": 71,
      "blocks": [
       {
        "k": "h",
@@ -4992,6 +5424,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 72,
+     "pageEnd": 72,
      "blocks": [
       {
        "k": "box",
@@ -5017,6 +5451,8 @@
     {
      "src": "book",
      "title": "PART 3 — Dạng WHY: Shopping & Consumerism",
+     "page": 72,
+     "pageEnd": 73,
      "blocks": [
       {
        "k": "p",
@@ -5075,6 +5511,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 73,
+     "pageEnd": 73,
      "blocks": [
       {
        "k": "p",
@@ -5092,6 +5530,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 73,
+     "pageEnd": 73,
      "blocks": [
       {
        "k": "p",
@@ -5106,6 +5546,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 74,
+     "pageEnd": 74,
      "blocks": [
       {
        "k": "box",
@@ -5126,6 +5568,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 74,
+     "pageEnd": 75,
      "blocks": [
       {
        "k": "box",
@@ -5176,7 +5620,9 @@
       "**[WHEN / HOW MUCH]** I usually go there on Saturday night with two or three classmates. What I usually buy is food — grilled squid, fried dumplings, and a cup of sugarcane juice. Everything is really cheap; we can eat a lot for about 50,000 dong each, which is perfect for students.",
       "**[WHY]** I like shopping there for two reasons. First, it has a great atmosphere: it’s noisy and crowded, but in a fun way, and I always feel excited when I walk in. Second, it reminds me of my first year at university, because it was the first place my new friends took me to.",
       "**[CONCLUSION]** So for me, it’s not just a market — it’s where I spend time with my friends."
-     ]
+     ],
+     "page": 71,
+     "pageEnd": 72
     },
     {
      "kind": "model",
@@ -5189,7 +5635,9 @@
       "**BAND 5.5**",
       "There are two main reasons. **First**, from a practical point of view, online shops have a lot of sales, so people think they are saving money even when they don’t need the item. **Another reason is** that shopping makes people feel happy for a short time, especially when they are stressed. For example, my sister always buys clothes online after a difficult week at work.",
       "→ Lý do 1 = thực tế (sales), lý do 2 = cảm xúc (stress). Ví dụ thật. Khoảng 30 giây."
-     ]
+     ],
+     "page": 73,
+     "pageEnd": 73
     },
     {
      "kind": "upgrade",
@@ -5205,12 +5653,16 @@
       "**BAND 6**",
       "I think there are a couple of reasons. From a practical point of view, it saves a huge amount of time — you can compare twenty shops in five minutes without leaving your bed. On top of that, there’s a social side: young people see products on TikTok every day, so they want to buy what their favourite influencers are using. My younger brother bought three pairs of headphones last year just because of one video!",
       "→ Hai góc nhìn rõ (thực tế + xã hội), cụm “a social side”, ví dụ hài hước."
-     ]
+     ],
+     "page": 74,
+     "pageEnd": 74
     },
     {
      "kind": "sample",
      "title": "Part 2 · Speaking Task 1, lượt 2",
      "question": "",
+     "page": 75,
+     "pageEnd": 75,
      "lines": [
       "**Cue card:** Describe something you bought that you were happy with. — what it was · where you bought it · how much it cost · and explain why you were happy with it.",
       "**[INTRODUCTION]** I’d like to talk about a second-hand laptop that I bought last year, just before my first year at university.",
@@ -5224,6 +5676,8 @@
      "kind": "sample",
      "title": "Part 3 · WHY",
      "question": "",
+     "page": 75,
+     "pageEnd": 75,
      "lines": [
       "**2. Why are traditional markets still popular in Vietnam?**",
       "There are two main reasons. First, from a practical point of view, markets are cheaper and the food is fresher, because sellers get vegetables and fish early every morning. Another reason is the social side: many people, especially older people, enjoy chatting with sellers they’ve known for years. For example, my mother has bought fish from the same woman at our local market for ten years.",
@@ -5252,6 +5706,8 @@
    "title": "Buổi 11 — Free Time & Sport — thói quen & tần suất",
    "titleEn": "Free Time & Sport: habits and frequency",
    "durationMinutes": 90,
+   "page": 77,
+   "pageEnd": 82,
    "objectives": [
     "Trả lời câu hỏi “How often…?” bằng con số cụ thể, không chỉ “sometimes”",
     "Đặt đúng vị trí trạng từ tần suất: trước động từ thường, sau “be”",
@@ -5275,7 +5731,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 77,
+     "pageEnd": 77,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · Free Time, Sport & Weekends**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -5300,6 +5764,8 @@
     {
      "src": "book",
      "title": "INPUT — Nói về tần suất",
+     "page": 77,
+     "pageEnd": 78,
      "blocks": [
       {
        "k": "table",
@@ -5356,6 +5822,8 @@
     {
      "src": "book",
      "title": "LANGUAGE — Free Time & Sport",
+     "page": 78,
+     "pageEnd": 78,
      "blocks": [
       {
        "k": "h",
@@ -5384,66 +5852,79 @@
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**relaxing**",
          "thư giãn",
          "Reading before bed is really relaxing."
         ],
         [
+         "★",
          "**enjoyable / fun**",
          "vui, thú vị",
          "Playing football with friends is great fun."
         ],
         [
+         "★",
          "**healthy**",
          "tốt cho sức khoẻ",
          "Swimming is a healthy hobby."
         ],
         [
+         "★",
          "**tiring**",
          "mệt",
          "Running in the afternoon heat is very tiring."
         ],
         [
+         "★",
          "**free time / spare time**",
          "thời gian rảnh",
          "In my spare time I like drawing."
         ],
         [
+         "★★",
          "**peaceful**",
          "bình yên",
          "Fishing with my grandpa is very peaceful."
         ],
         [
+         "★★",
          "**exhausting**",
          "kiệt sức",
          "Football in the rainy season is exhausting."
         ],
         [
+         "★★",
          "**stressful**",
          "căng thẳng",
          "Online games can be quite stressful."
         ],
         [
+         "★★",
          "**keep fit**",
          "giữ dáng, khoẻ",
          "I go jogging to keep fit."
         ],
         [
+         "★★",
          "**I tend to…**",
          "tôi thường có xu hướng…",
          "I tend to stay at home on rainy days."
         ],
         [
+         "★★★",
          "**take my mind off…**",
          "giúp quên đi…",
          "Football takes my mind off my exams."
         ],
         [
+         "★★★",
          "**a couch potato**",
          "người lười vận động",
          "At weekends I’m a bit of a couch potato."
@@ -5455,6 +5936,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 79,
+     "pageEnd": 79,
      "blocks": [
       {
        "k": "box",
@@ -5497,6 +5980,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 80,
+     "pageEnd": 80,
      "blocks": [
       {
        "k": "p",
@@ -5541,6 +6026,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 80,
+     "pageEnd": 80,
      "blocks": [
       {
        "k": "p",
@@ -5556,6 +6043,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 81,
+     "pageEnd": 81,
      "blocks": [
       {
        "k": "box",
@@ -5576,6 +6065,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 81,
+     "pageEnd": 81,
      "blocks": [
       {
        "k": "box",
@@ -5617,12 +6108,16 @@
       "**BAND 6**",
       "Not as often as I should, to be honest! I try to go jogging three times a week, but during exam season it’s more like once a week. When I do go, I tend to run around Gia Dinh Park at about six in the morning, because it’s the only time of day when it isn’t too hot. It really takes my mind off studying.",
       "→ Trung thực và tự nhiên (“not as often as I should”), “tend to”, “takes my mind off”."
-     ]
+     ],
+     "page": 80,
+     "pageEnd": 80
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 · Free time",
      "question": "",
+     "page": 81,
+     "pageEnd": 82,
      "lines": [
       "**1. What do you usually do in your free time?**",
       "I usually read comics or play badminton. I play badminton with my neighbours about three times a week, usually in the evening when it’s cooler. It’s a healthy hobby, and it helps me relax after school.",
@@ -5642,6 +6137,8 @@
      "kind": "sample",
      "title": "Speaking Task 2 · Sport & Exercise",
      "question": "",
+     "page": 82,
+     "pageEnd": 82,
      "lines": [
       "**1. Do you like sport?**",
       "Yes, I do. I play football twice a week with my friends from university, usually on Tuesday and Friday evenings. It keeps me fit, and it’s a great way to take my mind off exams.",
@@ -5734,6 +6231,8 @@
    "title": "Buổi 12 — ACTIVITIES — Từ nối kéo dài bài nói · Part 3: FUTURE",
    "titleEn": "Activities: linking words · Future",
    "durationMinutes": 90,
+   "page": 83,
+   "pageEnd": 89,
    "objectives": [
     "Nối ý trong bài Part 2 bằng 8 từ: and · or · but · also · so · because · for example · in fact",
     "Nói về kế hoạch / mong muốn bằng would like to · want to · I’m going to · I’ll",
@@ -5754,7 +6253,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 83,
+     "pageEnd": 83,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Hobbies, Sport & the Future**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -5779,6 +6286,8 @@
     {
      "src": "book",
      "title": "INPUT — 8 từ nối kéo dài bài nói",
+     "page": 83,
+     "pageEnd": 84,
      "blocks": [
       {
        "k": "p",
@@ -5841,61 +6350,74 @@
     {
      "src": "book",
      "title": "LANGUAGE — Nói về mong muốn & kế hoạch",
+     "page": 84,
+     "pageEnd": 84,
      "blocks": [
       {
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**I’d really like to + V**",
          "tôi rất muốn…",
          "I’d really like to learn the guitar."
         ],
         [
+         "★",
          "**I’ve always wanted to + V**",
          "tôi luôn muốn…",
          "I’ve always wanted to try rock climbing."
         ],
         [
+         "★",
          "**take up [a hobby]**",
          "bắt đầu (một sở thích)",
          "I want to take up swimming this summer."
         ],
         [
+         "★",
          "**I haven’t started yet because…**",
          "tôi chưa bắt đầu vì…",
          "I haven’t started yet because lessons are expensive."
         ],
         [
+         "★",
          "**I’m going to + V**",
          "tôi sẽ (đã có kế hoạch)",
          "I’m going to join a club in September."
         ],
         [
+         "★★",
          "**give myself a challenge**",
          "thử thách bản thân",
          "I want to give myself a challenge."
         ],
         [
+         "★★",
          "**a beginner’s class**",
          "lớp cho người mới",
          "I’ll sign up for a beginner’s class."
         ],
         [
+         "★★",
          "**need some help with…**",
          "cần giúp về…",
          "I’ll need some help with the basic chords."
         ],
         [
+         "★★★",
          "**It’s been on my list for…**",
          "nằm trong danh sách của tôi từ…",
          "It’s been on my list for years."
         ],
         [
+         "★★★",
          "**I’m a bit worried that…**",
          "tôi hơi lo rằng…",
          "I’m a bit worried that I’ll be too slow."
@@ -5907,6 +6429,8 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2 + câu hỏi phụ",
+     "page": 85,
+     "pageEnd": 85,
      "blocks": [
       {
        "k": "box",
@@ -5938,6 +6462,8 @@
     {
      "src": "book",
      "title": "PART 3 — Dạng FUTURE: Free Time & Sport",
+     "page": 86,
+     "pageEnd": 86,
      "blocks": [
       {
        "k": "p",
@@ -5990,6 +6516,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 87,
+     "pageEnd": 87,
      "blocks": [
       {
        "k": "p",
@@ -6039,6 +6567,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 87,
+     "pageEnd": 87,
      "blocks": [
       {
        "k": "p",
@@ -6054,6 +6584,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 88,
+     "pageEnd": 88,
      "blocks": [
       {
        "k": "box",
@@ -6074,6 +6606,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 88,
+     "pageEnd": 88,
      "blocks": [
       {
        "k": "box",
@@ -6110,7 +6644,9 @@
       "**[WHY NOT YET]** I haven’t started yet **because** I’m too busy with my studies this year, **and** a good guitar costs about three million dong, **so** I need to save some money first.",
       "**[HELP]** I’d need some help with the basic chords at the beginning. My cousin can play quite well, **so** I’m going to ask him to teach me. I’m a bit worried that my fingers will hurt, **but** I think it’ll be worth it.",
       "**[CONCLUSION]** Overall, it’s been on my list for a long time, **so** I really hope I can start next summer."
-     ]
+     ],
+     "page": 85,
+     "pageEnd": 85
     },
     {
      "kind": "model",
@@ -6123,7 +6659,9 @@
       "**BAND 5.5**",
       "**(A)** Yes, I think people will spend more time at home. **(R)** This is because nowadays you can do almost everything online — watch films, play games, even do exercise with an app. **(E)** For example, my brother used to go to the cinema every week, but now he just watches films on Netflix at home.",
       "→ Dự đoán rõ với “will”, lý do từ hiện tại, ví dụ so sánh trước–nay."
-     ]
+     ],
+     "page": 86,
+     "pageEnd": 86
     },
     {
      "kind": "upgrade",
@@ -6139,12 +6677,16 @@
       "**BAND 6**",
       "I think it could go both ways, to be honest. On the one hand, it’s likely that more adults will exercise, because these days everyone is talking about health — running clubs in Saigon are full every weekend. On the other hand, I’m worried that children will do less sport, since they spend so much time on phones and there are fewer open spaces to play in.",
       "→ Hai dự đoán cho hai nhóm người, “it’s likely that”, “it could go both ways” — tự nhiên và cân bằng."
-     ]
+     ],
+     "page": 87,
+     "pageEnd": 87
     },
     {
      "kind": "sample",
      "title": "Part 2 · Homework cue card",
      "question": "",
+     "page": 88,
+     "pageEnd": 89,
      "lines": [
       "**Cue card:** Describe a sport you enjoy watching or playing.",
       "**[INTRODUCTION]** I’d like to talk about badminton, which is a sport I’ve played since I was about ten years old.",
@@ -6158,6 +6700,8 @@
      "kind": "sample",
      "title": "Câu hỏi phụ cuối Part 2 (2–3 câu)",
      "question": "",
+     "page": 89,
+     "pageEnd": 89,
      "lines": [
       "**Do you generally enjoy trying new things?**",
       "Yes, I do, but only if they’re not too dangerous! For example, last year I tried rock climbing for the first time, and I really enjoyed it.",
@@ -6171,6 +6715,8 @@
      "kind": "sample",
      "title": "Part 3 · FUTURE",
      "question": "",
+     "page": 89,
+     "pageEnd": 89,
      "lines": [
       "**2. How will people spend their free time in 20 years?**",
       "I think people will spend more free time online. This is because nowadays technology is developing very fast, and things like virtual reality are becoming cheaper. For example, these days my younger brother already meets his friends in online games instead of going to the park.",
@@ -6255,6 +6801,8 @@
    "title": "Buổi 13 — TV, Films & the Internet — kể trải nghiệm ngắn",
    "titleEn": "TV, Films & the Internet: mini-stories",
    "durationMinutes": 90,
+   "page": 90,
+   "pageEnd": 95,
    "objectives": [
     "Trả lời câu hỏi “Have you ever…? / When did you last…?” bằng một mini-story 4 bước",
     "Chuyển đúng từ present perfect (Have you ever…?) sang past simple (chi tiết)",
@@ -6276,7 +6824,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 90,
+     "pageEnd": 90,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · Media, Internet & Celebrities**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -6301,6 +6857,8 @@
     {
      "src": "book",
      "title": "INPUT — Mini-story 4 bước",
+     "page": 90,
+     "pageEnd": 91,
      "blocks": [
       {
        "k": "p",
@@ -6368,71 +6926,86 @@
     {
      "src": "book",
      "title": "LANGUAGE — TV, Films & the Internet",
+     "page": 91,
+     "pageEnd": 91,
      "blocks": [
       {
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**a TV series / a TV show**",
          "phim bộ / chương trình TV",
          "I’m watching a Korean TV series at the moment."
         ],
         [
+         "★",
          "**a comedy / a horror film / an action film**",
          "phim hài / kinh dị / hành động",
          "I prefer comedies to horror films."
         ],
         [
+         "★",
          "**a fan of…**",
          "người hâm mộ…",
          "I’m a big fan of Marvel films."
         ],
         [
+         "★",
          "**famous for…**",
          "nổi tiếng vì…",
          "She’s famous for her beautiful voice."
         ],
         [
+         "★",
          "**social media**",
          "mạng xã hội",
          "I use social media for about three hours a day."
         ],
         [
+         "★★",
          "**binge-watch**",
          "xem liền một mạch",
          "I binge-watched the whole series in two days."
         ],
         [
+         "★★",
          "**scroll through**",
          "lướt (điện thoại)",
          "I scroll through TikTok before I sleep."
         ],
         [
+         "★★",
          "**popular with…**",
          "được … yêu thích",
          "This show is very popular with teenagers."
         ],
         [
+         "★★",
          "**talented**",
          "tài năng",
          "He’s a really talented actor."
         ],
         [
+         "★★",
          "**a waste of time**",
          "phí thời gian",
          "Some reality shows are a waste of time."
         ],
         [
+         "★★★",
          "**keep up with the news**",
          "cập nhật tin tức",
          "I keep up with the news on my phone."
         ],
         [
+         "★★★",
          "**go viral**",
          "lan truyền rất nhanh",
          "Her video went viral overnight."
@@ -6444,6 +7017,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 92,
+     "pageEnd": 93,
      "blocks": [
       {
        "k": "box",
@@ -6486,6 +7061,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 93,
+     "pageEnd": 93,
      "blocks": [
       {
        "k": "p",
@@ -6503,6 +7080,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 93,
+     "pageEnd": 93,
      "blocks": [
       {
        "k": "p",
@@ -6519,6 +7098,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 94,
+     "pageEnd": 94,
      "blocks": [
       {
        "k": "box",
@@ -6539,6 +7120,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 94,
+     "pageEnd": 94,
      "blocks": [
       {
        "k": "box",
@@ -6595,12 +7178,16 @@
       "**BAND 6**",
       "Actually, it was just last weekend. My friends and I went to see a Vietnamese horror film — I’m not a big fan of horror, to be honest, but I didn’t want to be the only one staying at home. I spent about half the film with my eyes closed! Still, it was fun to scream together with a whole cinema full of people.",
       "→ Câu chuyện có tình huống hài, dùng “not a big fan of”, chi tiết cá nhân (nhắm mắt nửa phim)."
-     ]
+     ],
+     "page": 93,
+     "pageEnd": 94
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 · TV & Films",
      "question": "",
+     "page": 95,
+     "pageEnd": 95,
      "lines": [
       "**1. Do you watch TV much?**",
       "Not really. I hardly ever watch TV these days, because I watch most things on my phone or laptop. My parents, on the other hand, watch the news on TV every evening at seven.",
@@ -6620,6 +7207,8 @@
      "kind": "sample",
      "title": "Speaking Task 2 · Internet & Celebrities",
      "question": "",
+     "page": 95,
+     "pageEnd": 95,
      "lines": [
       "**1. How much time do you spend on social media every day?**",
       "Probably about three hours a day, to be honest. I usually scroll through TikTok and Facebook before I go to bed. I know it’s a bit of a waste of time, so I’m trying to reduce it.",
@@ -6711,11 +7300,13 @@
    "code": "SP1-L14",
    "moduleCode": "SP1-P3",
    "order": 14,
-   "title": "Buổi 14 — FAME — Câu ghép · Part 3: SUGGESTION & 6 dạng câu hỏi",
+   "title": "Buổi 14 — FAME — Câu phức · Part 3: SUGGESTION & 6 dạng câu hỏi",
    "titleEn": "Fame: complex sentences · Suggestion",
    "durationMinutes": 90,
+   "page": 96,
+   "pageEnd": 102,
    "objectives": [
-    "Nối 2 câu đơn thành 1 câu ghép bằng who · which · when · although",
+    "Nối 2 câu đơn thành 1 câu phức bằng who · which · when · although",
     "Nói 90 giây – 2 phút về một người nổi tiếng: là ai · nổi tiếng vì gì · biết họ khi nào · vì sao ngưỡng mộ",
     "Trả lời Part 3 dạng SUGGESTION (How can…? What should…?) với 2 đề xuất cụ thể",
     "Nhận diện 6 dạng câu hỏi Part 3 trong vòng 2 giây và chọn đúng khung trả lời",
@@ -6733,13 +7324,21 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 96,
+     "pageEnd": 96,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Fame & the Media**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
        "t": "Cuối buổi bạn nói được",
        "lines": [
-        "Một bài Part 2 về người nổi tiếng có ≥ 3 câu ghép + trả lời đúng khung cho 6 câu Part 3 thuộc 6 dạng khác nhau."
+        "Một bài Part 2 về người nổi tiếng có ≥ 3 câu phức + trả lời đúng khung cho 6 câu Part 3 thuộc 6 dạng khác nhau."
        ]
       },
       {
@@ -6757,12 +7356,14 @@
     },
     {
      "src": "book",
-     "title": "INPUT — Từ câu đơn đến câu ghép",
+     "title": "INPUT — Từ câu đơn đến câu phức",
+     "page": 96,
+     "pageEnd": 96,
      "blocks": [
       {
        "k": "p",
        "lines": [
-        "Band 4 nói chủ yếu bằng câu đơn. Band 5 bắt đầu có **câu ghép** — giám khảo chấm điều này trong tiêu chí Grammatical Range. Bốn từ dưới đây là đủ cho Quyển 1:"
+        "Band 4 nói chủ yếu bằng câu đơn. Band 5 bắt đầu có **câu phức** — giám khảo chấm điều này trong tiêu chí Grammatical Range. Bốn từ dưới đây là đủ cho Quyển 1:"
        ]
       },
       {
@@ -6771,7 +7372,7 @@
         [
          "**Từ**",
          "**Dùng để**",
-         "**Hai câu đơn → một câu ghép**"
+         "**Hai câu đơn → một câu phức**"
         ],
         [
          "who",
@@ -6800,61 +7401,74 @@
     {
      "src": "book",
      "title": "LANGUAGE — Describing a Famous Person",
+     "page": 97,
+     "pageEnd": 97,
      "blocks": [
       {
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**He / She is famous for…**",
          "nổi tiếng vì…",
          "She’s famous for her powerful voice."
         ],
         [
+         "★",
          "**I first heard of him when…**",
          "tôi biết đến anh ấy khi…",
          "I first heard of him when I was in high school."
         ],
         [
+         "★",
          "**a role model**",
          "tấm gương",
          "He’s a great role model for young people."
         ],
         [
+         "★",
          "**hard-working / talented**",
          "chăm chỉ / tài năng",
          "She’s talented, but she’s also very hard-working."
         ],
         [
+         "★★",
          "**became famous after…**",
          "nổi tiếng sau khi…",
          "He became famous after his first song went viral."
         ],
         [
+         "★★",
          "**down-to-earth**",
          "giản dị, gần gũi",
          "Although she’s a star, she’s very down-to-earth."
         ],
         [
+         "★★",
          "**give money to charity**",
          "làm từ thiện",
          "He gives a lot of money to charity."
         ],
         [
+         "★★",
          "**inspire someone to…**",
          "truyền cảm hứng để…",
          "She inspired me to start learning English."
         ],
         [
+         "★★★",
          "**I really look up to…**",
          "tôi rất ngưỡng mộ…",
          "I really look up to her."
         ],
         [
+         "★★★",
          "**from a poor background**",
          "xuất thân nghèo khó",
          "He came from a poor background."
@@ -6866,16 +7480,18 @@
     {
      "src": "book",
      "title": "SPEAKING — Part 2",
+     "page": 98,
+     "pageEnd": 98,
      "blocks": [
       {
        "k": "box",
        "tone": "task",
        "t": "SPEAKING TASK 1 — Guided (theo cặp, 14 phút)",
        "lines": [
-        "60 giây chuẩn bị → nói 90 giây – 2 phút. Người nghe đếm **số câu ghép**.",
+        "60 giây chuẩn bị → nói 90 giây – 2 phút. Người nghe đếm **số câu phức**.",
         "**Lượt 1:** Describe a famous person you admire.",
         "**Lượt 2:** Describe a person you follow on social media. — who they are · what they post · how you found them · and explain why you like following them.",
-        "Câu ghép nghe được: who … which … when … although"
+        "Câu phức nghe được: who … which … when … although"
        ]
       }
      ]
@@ -6883,6 +7499,8 @@
     {
      "src": "book",
      "title": "PART 3 — Dạng SUGGESTION & 6 dạng câu hỏi",
+     "page": 98,
+     "pageEnd": 99,
      "blocks": [
       {
        "k": "h",
@@ -6989,6 +7607,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 99,
+     "pageEnd": 99,
      "blocks": [
       {
        "k": "p",
@@ -7037,6 +7657,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 100,
+     "pageEnd": 100,
      "blocks": [
       {
        "k": "p",
@@ -7052,6 +7674,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 100,
+     "pageEnd": 100,
      "blocks": [
       {
        "k": "box",
@@ -7063,7 +7687,7 @@
         "☐ Nhận đúng dạng (SUGGESTION)",
         "☐ Câu mở đầu đúng khung",
         "☐ 2 đề xuất cụ thể (should / could / might be a good idea)",
-        "☐ Có 1 câu ghép (who / which / when / although)",
+        "☐ Có 1 câu phức (who / which / when / although)",
         "☐ Có ví dụ"
        ]
       }
@@ -7072,13 +7696,15 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 100,
+     "pageEnd": 101,
      "blocks": [
       {
        "k": "box",
        "tone": "task",
        "lines": [
         "20–25 phút — nộp trước buổi sau",
-        "**Task 1 — Câu ghép**",
+        "**Task 1 — Câu phức**",
         "Viết 4 câu về người nổi tiếng bạn chọn, mỗi câu dùng một từ: who · which · when · although.",
         "**Task 2 — Speaking (ghi âm)**",
         "Ghi âm cue card “Describe a famous person you admire”: 60 giây chuẩn bị + 2 phút nói.",
@@ -7086,7 +7712,7 @@
         "**Task 3 — Chuẩn bị Buổi 15**",
         "Ôn lại toàn bộ câu hỏi Part 1 từ Buổi 1 → 13. Đánh dấu ★ 5 câu bạn thấy khó nhất.",
         "**Self-check**",
-        "☐ Tôi có ít nhất 3 câu ghép trong bài Part 2 không?",
+        "☐ Tôi có ít nhất 3 câu phức trong bài Part 2 không?",
         "☐ Tôi có dùng “although… but…” không? (sai)",
         "☐ Tôi có nhận đúng dạng câu hỏi Part 3 không?",
         "☐ Đề xuất của tôi có cụ thể (ai làm gì) không?",
@@ -7107,7 +7733,9 @@
       "**[HOW I KNEW]** I first heard of her **when** I was in grade 8. My dad was watching the SEA Games on TV, and he shouted so loudly when she won that our neighbour came over to check what happened!",
       "**[WHY ADMIRE]** I admire her for two reasons. First, she’s extremely hard-working: she trained for about six hours a day for many years. Second, **although** she was very famous, she always seemed down-to-earth in interviews. She inspired me to take swimming lessons, **although** I’m still not very good.",
       "**[CONCLUSION]** Overall, I think she’s a great role model for young people in Vietnam."
-     ]
+     ],
+     "page": 97,
+     "pageEnd": 98
     },
     {
      "kind": "upgrade",
@@ -7123,12 +7751,16 @@
       "**BAND 6**",
       "Well, I don’t think simply banning phones works — children just find a way around it. The best way is probably to set a good example: if parents are always on their phones at dinner, children will copy them. On top of that, parents could agree on clear rules together with their kids, such as no phones in the bedroom after 10 p.m. My aunt tried this with my cousins, and it worked surprisingly well.",
       "→ Bác bỏ cách đơn giản trước, rồi đưa 2 đề xuất thực tế, có ví dụ trong gia đình."
-     ]
+     ],
+     "page": 100,
+     "pageEnd": 100
     },
     {
      "kind": "sample",
      "title": "Part 2 · Speaking Task 1, lượt 2",
      "question": "",
+     "page": 101,
+     "pageEnd": 101,
      "lines": [
       "**Cue card:** Describe a person you follow on social media. — who they are · what they post · how you found them · and explain why you like following them.",
       "**[INTRODUCTION]** I’d like to talk about Chi, a young cooking YouTuber who makes simple Vietnamese recipes for students. She has about one million followers on YouTube and TikTok.",
@@ -7142,6 +7774,8 @@
      "kind": "sample",
      "title": "Part 3 · 6 dạng câu hỏi (Practice 2)",
      "question": "",
+     "page": 101,
+     "pageEnd": 102,
      "lines": [
       "**1. [WHY] Why do young people want to be famous?**",
       "There are two main reasons. First, from a practical point of view, famous people can earn a lot of money from advertising. Another reason is that fame makes people feel important and loved. For example, many teenagers I know dream of becoming TikTok stars, because they see influencers with millions of fans.",
@@ -7230,6 +7864,8 @@
    "title": "Buổi 15 — Weather, Nature & Animals — nâng band · Part 1 Mock Test",
    "titleEn": "Weather, Nature & Animals · Part 1 mock test",
    "durationMinutes": 90,
+   "page": 103,
+   "pageEnd": 109,
    "objectives": [
     "Nhận ra vì sao một câu trả lời chỉ ở Band 4",
     "Nâng câu trả lời lên Band 5 bằng 2 thao tác: lý do cụ thể + ví dụ có chi tiết",
@@ -7252,7 +7888,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 103,
+     "pageEnd": 103,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 1 · The Natural World**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -7277,6 +7921,8 @@
     {
      "src": "book",
      "title": "INPUT — Công thức nâng band",
+     "page": 103,
+     "pageEnd": 103,
      "blocks": [
       {
        "k": "table",
@@ -7309,71 +7955,86 @@
     {
      "src": "book",
      "title": "LANGUAGE — The Natural World",
+     "page": 104,
+     "pageEnd": 104,
      "blocks": [
       {
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**hot and humid**",
          "nóng ẩm",
          "Saigon is hot and humid all year."
         ],
         [
+         "★",
          "**the rainy / dry season**",
          "mùa mưa / mùa khô",
          "The rainy season lasts from May to November."
         ],
         [
+         "★",
          "**cool and fresh**",
          "mát mẻ, trong lành",
          "Da Lat is cool and fresh in the morning."
         ],
         [
+         "★",
          "**fresh air**",
          "không khí trong lành",
          "I go to the park for some fresh air."
         ],
         [
+         "★",
          "**a pet**",
          "thú cưng",
          "I’ve had a pet cat for three years."
         ],
         [
+         "★",
          "**look after**",
          "chăm sóc",
          "I look after my dog when my parents are away."
         ],
         [
+         "★★",
          "**the countryside**",
          "vùng nông thôn",
          "My grandparents live in the countryside."
         ],
         [
+         "★★",
          "**wildlife**",
          "động vật hoang dã",
          "There isn’t much wildlife in big cities."
         ],
         [
+         "★★",
          "**flood**",
          "ngập lụt",
          "My street floods every time it rains heavily."
         ],
         [
+         "★★",
          "**spend time outdoors**",
          "ở ngoài trời",
          "I try to spend time outdoors at weekends."
         ],
         [
+         "★★★",
          "**get away from the city**",
          "thoát khỏi thành phố",
          "I go camping to get away from the city."
         ],
         [
+         "★★★",
          "**close to nature**",
          "gần gũi thiên nhiên",
          "I feel relaxed when I’m close to nature."
@@ -7385,6 +8046,8 @@
     {
      "src": "book",
      "title": "SPEAKING",
+     "page": 106,
+     "pageEnd": 106,
      "blocks": [
       {
        "k": "box",
@@ -7406,6 +8069,8 @@
     {
      "src": "book",
      "title": "PART 1 MOCK TEST",
+     "page": 106,
+     "pageEnd": 106,
      "blocks": [
       {
        "k": "box",
@@ -7453,8 +8118,8 @@
         [
          "Grammar",
          "Sai thì, thiếu -s thường xuyên",
-         "Đúng thì cơ bản, có 1–2 câu ghép",
-         "Nhiều câu ghép, lỗi ít",
+         "Đúng thì cơ bản, có 1–2 câu phức",
+         "Nhiều câu phức, lỗi ít",
          "4 · 5 · 6"
         ],
         [
@@ -7471,6 +8136,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 107,
+     "pageEnd": 107,
      "blocks": [
       {
        "k": "p",
@@ -7488,6 +8155,8 @@
     {
      "src": "book",
      "title": "Pronunciation focus",
+     "page": 107,
+     "pageEnd": 107,
      "blocks": [
       {
        "k": "p",
@@ -7506,6 +8175,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 108,
+     "pageEnd": 108,
      "blocks": [
       {
        "k": "box",
@@ -7526,6 +8197,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 108,
+     "pageEnd": 108,
      "blocks": [
       {
        "k": "box",
@@ -7551,6 +8224,8 @@
     {
      "src": "homework",
      "title": "Tự đánh giá sau mock test",
+     "page": 107,
+     "pageEnd": 107,
      "blocks": [
       {
        "k": "box",
@@ -7561,6 +8236,51 @@
         "Lỗi ngữ pháp tôi lặp lại nhiều nhất:",
         "Từ / cụm từ tôi muốn dùng mà không nhớ ra:",
         "Mục tiêu cho Buổi 16:"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Bài luyện trong sách — tự làm vào vở",
+     "page": 104,
+     "pageEnd": 105,
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "PRACTICE 1 — Basic → Better → Best",
+       "lines": [
+        "Nâng từng câu qua 3 mức. **Không thêm từ khó — thêm chi tiết.**",
+        "**1. Basic: I like rain. It is cool.**",
+        "Better (Band 5):",
+        "Best (Band 6):",
+        "**2. Basic: I have a dog. It is cute.**",
+        "Better (Band 5):",
+        "Best (Band 6):",
+        "**3. Basic: I like going to the park. It is nice.**",
+        "Better (Band 5):",
+        "Best (Band 6):"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Đáp án gợi ý cho bài tự viết",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "PRACTICE 1 — Basic → Better → Best",
+       "lines": [
+        "Đáp án gợi ý:",
+        "**1. Better:** I like rain because it makes the weather cooler. For example, after a storm in July, the evening is fresh enough to go jogging.",
+        "**Best:** I love rain, mainly because Saigon is so hot — after an afternoon storm the whole city cools down, and I can finally sleep without air conditioning. That said, my street floods almost every time, so getting home can be tricky.",
+        "**2. Better:** I have a dog called Mực. He’s very friendly, and every evening he waits for me at the gate.",
+        "**Best:** We’ve had a dog called Mực for five years — my dad found him at the market when he was tiny. He’s very loyal: when I was ill last year, he slept outside my door every night. That said, he barks at every delivery driver!",
+        "**3. Better:** I like going to the park near my house because it’s green and quiet. For example, I go jogging there every Sunday morning with my mum.",
+        "**Best:** I go to the park near my house almost every Sunday at six — it’s the only time of the week I get some fresh air. My mum and I walk two laps and then have bánh mì at the gate. That said, it’s getting more crowded these days."
        ]
       }
      ]
@@ -7581,12 +8301,16 @@
       "**BAND 6**",
       "It’s hot and humid almost all year — in April it can reach 38 degrees, and I honestly take three showers a day. What I like most is the rainy season, because the afternoon storms cool everything down for a few hours. That said, the streets flood very quickly, so getting home from school becomes an adventure!",
       "→ + Chi tiết cá nhân (3 lần tắm, đường đi học) + ý đối lập (That said…) — không có từ khó nào."
-     ]
+     ],
+     "page": 104,
+     "pageEnd": 104
     },
     {
      "kind": "sample",
      "title": "Speaking Task 1 · Band 5",
      "question": "",
+     "page": 108,
+     "pageEnd": 109,
      "lines": [
       "**1. What’s your favourite season?**",
       "My favourite season is the rainy season, mainly because the weather is cooler. For example, in July it often rains in the afternoon, so the evenings are fresh and nice for going out.",
@@ -7606,6 +8330,8 @@
      "kind": "sample",
      "title": "Exit ticket · Band 5 → Band 6",
      "question": "",
+     "page": 109,
+     "pageEnd": 109,
      "lines": [
       "**Question:** Do you prefer hot weather or cold weather?",
       "**BAND 5**",
@@ -7697,6 +8423,8 @@
    "title": "Buổi 16 — ANIMALS — Part 3 tổng hợp · FULL MOCK TEST",
    "titleEn": "Animals: Part 3 review · Full mock test",
    "durationMinutes": 90,
+   "page": 110,
+   "pageEnd": 116,
    "objectives": [
     "Nói 90 giây về một cue card ít quen (động vật) bằng 4 khối LOOK · EAT · LIVE · FEEL",
     "Mô tả động vật bằng 10 từ: trunk · tail · fur · feathers · endangered · habitat…",
@@ -7717,7 +8445,15 @@
     {
      "src": "book",
      "title": "Đích đến & lỗi cần tránh",
+     "page": 110,
+     "pageEnd": 110,
      "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**PART 2 + PART 3 · Animals, Pets & Zoos**"
+       ]
+      },
       {
        "k": "box",
        "tone": "goal",
@@ -7742,6 +8478,8 @@
     {
      "src": "book",
      "title": "INPUT — Cue card ít quen: 4 khối cứu nguy",
+     "page": 110,
+     "pageEnd": 111,
      "blocks": [
       {
        "k": "p",
@@ -7783,56 +8521,67 @@
        "k": "table",
        "rows": [
         [
+         "Cấp",
          "Cụm từ",
          "Nghĩa",
-         "Ví dụ"
+         "Câu mẫu"
         ],
         [
+         "★",
          "**huge / tiny**",
          "khổng lồ / tí hon",
          "Elephants are huge, but they move very quietly."
         ],
         [
+         "★",
          "**a long tail / sharp teeth**",
          "đuôi dài / răng sắc",
          "Monkeys use their long tails to climb."
         ],
         [
+         "★",
          "**fur / feathers**",
          "lông thú / lông vũ",
          "The bird has bright blue feathers."
         ],
         [
+         "★",
          "**a forest / the ocean**",
          "rừng / đại dương",
          "Turtles spend most of their lives in the ocean."
         ],
         [
+         "★★",
          "**feed on…**",
          "ăn (thức ăn chính là) …",
          "It feeds on bamboo and leaves."
         ],
         [
+         "★★",
          "**endangered**",
          "có nguy cơ tuyệt chủng",
          "Sea turtles are endangered in Vietnam."
         ],
         [
+         "★★",
          "**habitat**",
          "môi trường sống",
          "Their habitat is getting smaller every year."
         ],
         [
+         "★★",
          "**protect**",
          "bảo vệ",
          "We need to protect wild animals from hunters."
         ],
         [
+         "★★★",
          "**a symbol of…**",
          "biểu tượng của…",
          "The elephant is a symbol of strength."
         ],
         [
+         "★★★",
          "**in the wild**",
          "trong tự nhiên (hoang dã)",
          "There are only about a hundred left in the wild."
@@ -7853,6 +8602,8 @@
     {
      "src": "book",
      "title": "PART 3 — Tổng hợp 6 dạng: Animals, Pets & Zoos",
+     "page": 112,
+     "pageEnd": 112,
      "blocks": [
       {
        "k": "p",
@@ -7874,6 +8625,8 @@
     {
      "src": "book",
      "title": "FULL MOCK TEST — Part 1 → Part 2 → Part 3",
+     "page": 112,
+     "pageEnd": 113,
      "blocks": [
       {
        "k": "table",
@@ -7952,7 +8705,7 @@
         [
          "Grammar\n(ngữ pháp)",
          "☐ đúng thì · ☐ đuôi -s",
-         "☐ past simple · ☐ câu ghép",
+         "☐ past simple · ☐ câu phức",
          "☐ will / should / so sánh",
          "4 · 4.5 · 5 · 5.5"
         ],
@@ -7970,6 +8723,8 @@
     {
      "src": "book",
      "title": "Grammar focus",
+     "page": 114,
+     "pageEnd": 114,
      "blocks": [
       {
        "k": "p",
@@ -7988,6 +8743,8 @@
     {
      "src": "homework",
      "title": "Exit ticket — tự kiểm tra cuối buổi",
+     "page": 114,
+     "pageEnd": 114,
      "blocks": [
       {
        "k": "box",
@@ -8008,6 +8765,8 @@
     {
      "src": "homework",
      "title": "Homework — bài tập về nhà",
+     "page": 114,
+     "pageEnd": 115,
      "blocks": [
       {
        "k": "box",
@@ -8034,6 +8793,8 @@
     {
      "src": "homework",
      "title": "Tự đánh giá cuối quyển 1",
+     "page": 113,
+     "pageEnd": 114,
      "blocks": [
       {
        "k": "box",
@@ -8062,12 +8823,16 @@
       "**[LIVE]** In Vietnam, wild elephants live in the forests of the Central Highlands, for example in Dak Lak. Sadly, they’re endangered — I think there are only about a hundred left in the wild, because their habitat is getting smaller.",
       "**[FEEL]** People in my country really respect elephants. In the past, they helped people carry heavy things, and they’re still a symbol of strength. Nowadays, more people want to protect them, so some tourist places have stopped elephant rides.",
       "**[CONCLUSION]** Overall, I think elephants are amazing animals, and I hope my children will still be able to see them in the wild."
-     ]
+     ],
+     "page": 111,
+     "pageEnd": 111
     },
     {
      "kind": "sample",
      "title": "Part 2 · Một con vật khác",
      "question": "",
+     "page": 115,
+     "pageEnd": 115,
      "lines": [
       "**Cue card:** Describe a wild animal from your country. — what it is and what it looks like · what it eats · where it lives · and explain how people in your country feel about this animal.",
       "**[INTRODUCTION]** I’d like to talk about the sea turtle, which is one of the most special wild animals in Vietnam.",
@@ -8082,6 +8847,8 @@
      "kind": "sample",
      "title": "Part 3 · Tổng hợp 6 dạng (Animals, Pets & Zoos)",
      "question": "",
+     "page": 115,
+     "pageEnd": 116,
      "lines": [
       "**1. [OPINION] Do you think zoos are a good idea?**",
       "In my opinion, zoos are a good idea, but only if the animals are treated well. The main reason is that zoos help children learn about animals they can’t see in the wild. For example, the first time I saw an elephant was at a zoo when I was six, and I still remember it. However, some zoos have very small cages, which is cruel.",
@@ -8172,6 +8939,8 @@
    "title": "Phụ lục — Khung trả lời, cụm từ must-use & bảng lỗi",
    "titleEn": "Reference pages",
    "durationMinutes": 30,
+   "page": 117,
+   "pageEnd": 120,
    "objectives": [
     "Tra nhanh mọi khung trả lời đã học trong 16 buổi",
     "Tự kiểm tra các cụm must-use và những lỗi ngữ pháp hay lặp lại",
@@ -8182,6 +8951,8 @@
     {
      "src": "book",
      "title": "Bảng khung trả lời tổng hợp",
+     "page": 117,
+     "pageEnd": 117,
      "blocks": [
       {
        "k": "table",
@@ -8313,6 +9084,8 @@
     {
      "src": "book",
      "title": "60 cụm ★ MUST-USE của Quyển 1",
+     "page": 118,
+     "pageEnd": 118,
      "blocks": [
       {
        "k": "p",
@@ -8366,6 +9139,8 @@
     {
      "src": "book",
      "title": "Bảng lỗi ngữ pháp lặp lại",
+     "page": 119,
+     "pageEnd": 119,
      "blocks": [
       {
        "k": "p",
@@ -8479,6 +9254,8 @@
     {
      "src": "book",
      "title": "Chuyển tiếp sang Quyển 2 (Band 5.0 → 6.0)",
+     "page": 120,
+     "pageEnd": 120,
      "blocks": [
       {
        "k": "p",

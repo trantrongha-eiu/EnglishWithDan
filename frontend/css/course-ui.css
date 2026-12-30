@@ -8,8 +8,10 @@
    ══════════════════════════════════════════════════════════════════════ */
 #app { --cx-accent: #0ea5e9; --cx-accent-soft: #e0f2fe; --cx-ink: var(--pf-ink, #1d1a16); }
 #app[data-course="IELTS-W-T2"] { --cx-accent: #e64980; --cx-accent-soft: #ffe3ef; }
-#app:is([data-course="SPEAKING-1"], [data-course="WRITING-1"]) { --cx-accent: #d9622b; --cx-accent-soft: #ffeadf; }
-#app:is([data-course="SPEAKING-2"], [data-course="WRITING-2"]) { --cx-accent: #4d63d8; --cx-accent-soft: #e6eafe; }
+#app[data-course="SPEAKING-1"] { --cx-accent: #1d76b8; --cx-accent-soft: #e2f1fc; }
+#app[data-course="SPEAKING-2"] { --cx-accent: #cc3366; --cx-accent-soft: #ffe6ee; }
+#app[data-course="WRITING-1"] { --cx-accent: #d9622b; --cx-accent-soft: #ffeadf; }
+#app[data-course="WRITING-2"] { --cx-accent: #4d63d8; --cx-accent-soft: #e6eafe; }
 #app:is([data-course="SPEAKING-3"], [data-course="WRITING-3"]) { --cx-accent: #6b45c4; --cx-accent-soft: #eee8fb; }
 #app[data-course^="MINDSET"] { --cx-accent: #2f9e5b; --cx-accent-soft: #dcf5e6; }
 [data-theme="dark"] #app { --cx-accent-soft: rgba(255,255,255,.08); }

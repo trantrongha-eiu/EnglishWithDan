@@ -13,8 +13,9 @@ const WT1LessonSchema = new Schema(
     title: String,
     titleEn: String,
     durationMinutes: Number,
-    // Where the lesson is printed in the Student's Book (Writing books;
-    // scripts/writingBooks/build.js) — also on theory cards and practiceLinks.
+    // Where the lesson is printed in the Student's Book (Writing + Speaking
+    // books; scripts/writingBooks|speakingBooks/build.js) — also on theory
+    // cards, bookModels and practiceLinks.
     page: Number,
     pageEnd: Number,
     objectives: [String],
@@ -60,6 +61,8 @@ const WT1LessonSchema = new Schema(
       kind: { type: String, enum: ['model', 'upgrade', 'sample'] },
       title: String,
       question: String,
+      page: Number,
+      pageEnd: Number,
       lines: [String],
     }],
     // Mindset courses: the lesson's vocabulary, which the student saves into

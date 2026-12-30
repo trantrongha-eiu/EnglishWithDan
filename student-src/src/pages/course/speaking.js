@@ -4,12 +4,18 @@
 // speakingCourse(makeOverride) builds a fresh config per visit, and E.stop()
 // runs its teardown (mic, speech, listener).
 /* eslint-disable no-unused-vars */
+import { pageTag } from './engine';
+
 export function speakingCourse(makeOverride) {
+  var course; // CONFIG + the course's override — set before anything renders
   var E; // course-engine API — set by setup() before anything renders
   function esc(s) { return E.esc(s); }
 
   // target answer length per IELTS part — drives the live length-guide bar
+  // (a Speaking book brings its own seconds: speakTimes = { part: [lo, hi] })
   function speakGuide(part) {
+    var t = course.speakTimes && course.speakTimes[part];
+    if (t) return { lo: t[0], hi: t[1], txt: t[1] === 120 ? 'khoảng 2 phút' : t[0] + '–' + t[1] + ' giây' + (part === 2 ? '' : ' / câu') };
     if (part === 2) return { lo: 90, hi: 120, txt: '1 phút 30 – 2 phút' };
     if (part === 3) return { lo: 45, hi: 90, txt: '45–90 giây / câu' };
     return { lo: 15, hi: 25, txt: '15–25 giây / câu' };
@@ -411,7 +417,7 @@ export function speakingCourse(makeOverride) {
         : m.kind === 'model' && cut > 0 ? m.title.slice(cut + 3) : m.title;
       var listen = m.kind === 'upgrade' ? '' : ttsBtn(speakable(m.lines), 'Nghe cả bài');
       return '<details class="bk-card ' + m.kind + '">' +
-        '<summary><span class="bk-kind">' + esc(chip) + '</span><span class="bk-name">' + esc(name) + '</span>' +
+        '<summary><span class="bk-kind">' + esc(chip) + '</span><span class="bk-name">' + esc(name) + '</span>' + pageTag(m) +
           (m.question ? '<span class="bk-q">' + esc(m.question) + '</span>' : '') + '</summary>' +
         '<div class="bk-body">' + (listen ? '<div class="bk-tools">' + listen + '</div>' : '') + renderLines(m.lines) + '</div>' +
       '</details>';
@@ -682,5 +688,6 @@ export function speakingCourse(makeOverride) {
   // makeOverride(base) → the course's identity + layout on top of this base:
   // the Speaking books (speakingBook.js) and Mindset (mindset.js). `base` is
   // CONFIG, so an override can chain its setup / onBeforeRender / teardown.
-  return Object.assign({}, CONFIG, makeOverride(CONFIG));
+  course = Object.assign({}, CONFIG, makeOverride(CONFIG));
+  return course;
 }

@@ -1,6 +1,7 @@
 # Reads one "IELTS Speaking Quyển N" Student's Book PDF into structured JSON:
 #   py backend/scripts/speakingBooks/extractPdf.py speaking/<book>.pdf out.json
-# → [{k:'h1'|'h2'|'h3'|'p'|'box'|'table', page, ...}] in reading order.
+# → [{k:'h1'|'h2'|'h3'|'p'|'box'|'table', page, pageEnd?, ...}] in reading order
+#   (page = the number printed at the foot; pageEnd = where a cut box/table ends).
 #   text keeps **bold**; a box carries its title, tone and its own blocks
 #   (paragraphs / tables); a box or table cut by a page break is joined again.
 import json
@@ -256,6 +257,8 @@ def run(path):
         pages = sorted((x for part in pool.map(page_items, parts, 1) for x in part), key=lambda x: x[0])
     blocks = []
     for num, items in pages:
+        # "Ghi chú": a page filled up with empty lines to write on
+        items = [d for d in items if not (d['k'] == 'h3' and d['t'].strip() == 'Ghi chú')]
         for n, d in enumerate(items):
             d['page'] = num + 1
             last = blocks[-1] if blocks else None
@@ -266,11 +269,13 @@ def run(path):
                         a[-1]['rows'] += b[0]['rows'][1 if b[0]['rows'][0] == a[-1]['rows'][0] else 0:]
                         b = b[1:]
                     last['blocks'] = a + b
+                    last['pageEnd'] = num + 1
                     continue
                 if d['k'] == 'table' and last['k'] == 'table' and len(d['rows'][0]) == len(last['rows'][0]):
                     same = d['rows'][0] == last['rows'][0]
                     if same or not d['head']:
                         last['rows'] += d['rows'][1 if same else 0:]
+                        last['pageEnd'] = num + 1
                         continue
             blocks.append(d)
     return blocks
