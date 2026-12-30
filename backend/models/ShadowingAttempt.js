@@ -1,7 +1,8 @@
 /**
  * backend/models/ShadowingAttempt.js
  * One practice session on a ShadowingLesson (frontend/shadowing.html), in
- * either mode — `dictation` (type what you hear, scored word-for-word) or
+ * one mode — `dictation` (type what you hear, scored word-for-word),
+ * `gapfill` (type the missing words, scored over the blanks) or
  * `shadowing` (repeat aloud, scored from the browser's speech-to-text).
  * Same shape/retention as DictationAttempt, kept separate since it points
  * at a different content collection.
@@ -12,14 +13,14 @@ const ShadowingAnswerSchema = new mongoose.Schema({
   segmentIndex: Number,
   matchedWords: Number,
   totalWords:   Number,
-  score:        Number, // 0–100, matchedWords / totalWords
+  score:        Number, // 0–100, matchedWords / totalWords (gapfill: blanks)
 }, { _id: false });
 
 const ShadowingAttemptSchema = new mongoose.Schema({
   userId:      { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   lessonId:    { type: mongoose.Schema.Types.ObjectId, ref: 'ShadowingLesson', required: true },
   lessonTitle: { type: String, default: '' },
-  mode:        { type: String, enum: ['dictation', 'shadowing'], required: true },
+  mode:        { type: String, enum: ['dictation', 'gapfill', 'shadowing'], required: true },
   // One id per lesson opening (client-made). The page saves again whenever
   // the tab is hidden (mobile browsers often never fire pagehide), so a
   // repeat save of the same session updates this row instead of adding one.

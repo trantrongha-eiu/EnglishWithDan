@@ -94,7 +94,7 @@ test('the lesson comes with my best per sentence and the homework bar', async ()
   await say(s, lesson, 'dictation', [[2, 1, 5]], 'sessionGGGG');
   const res = await request(app).get(`/api/shadowing/lessons/${lesson.slug}`).set(H(s));
   expect(res.body.lesson.homeworkPass).toBe(70);
-  expect(res.body.lesson.myBest).toEqual({ shadowing: { 0: 100, 1: 100 }, dictation: { 2: 20 } });
+  expect(res.body.lesson.myBest).toEqual({ shadowing: { 0: 100, 1: 100 }, gapfill: {}, dictation: { 2: 20 } });
 });
 
 test('/shadowing/transcribe: Whisper text back for a take (iPhone), Premium only', async () => {

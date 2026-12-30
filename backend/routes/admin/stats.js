@@ -713,7 +713,7 @@ router.get('/recent-attempts', auth, teacherOnly, async (req, res) => {
       ...shadowingAttempts.map(h => ({
         _id: h._id, skill: 'shadowing',
         testName: h.lessonTitle || '–',
-        testMeta: `${h.mode === 'dictation' ? 'Chép chính tả' : 'Nói theo'} · đúng ${h.accuracy ?? 0}% số từ`,
+        testMeta: `${{ dictation: 'Chép chính tả', gapfill: 'Điền từ' }[h.mode] || 'Nói theo'} · đúng ${h.accuracy ?? 0}% số từ`,
         userId: normUser(h.userId),
         date: h.submittedAt || h.createdAt,
         bandScore: null,

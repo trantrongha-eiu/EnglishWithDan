@@ -380,7 +380,7 @@
 
     'shadowing.html': {
       title: 'Shadowing',
-      intro: 'Luyện nghe – nói theo video YouTube: mở bài nào cũng được chọn 1 trong 3 chế độ — Xem video (có phụ đề), Shadowing (nói theo từng câu) hoặc Dictation (gõ lại).',
+      intro: 'Luyện nghe – nói theo video YouTube: mở bài nào cũng được chọn 1 trong 4 chế độ — Xem video (có phụ đề), Shadowing (nói theo từng câu), Điền từ (gõ từ còn thiếu) hoặc Dictation (gõ lại).',
       sections: [
         { icon: '🎬', title: 'Chọn bài', items: [
           'Lọc theo chủ đề (Speaking Part 1–3, Truyện kể BBC, BBC 6 Minute English, TED, Everyday English…) và trình độ A2 – C2.',
@@ -396,11 +396,15 @@
           'Tuỳ chọn: <b>Tự ghi âm sau khi nghe xong</b>, <b>Ẩn câu</b> (thử thách), <b>Hiện tiếng Việt</b>.',
           '<b>Phát liên tục</b> để xem video chạy tiếp, transcript tự chạy theo.',
         ] },
+        { icon: '🧩', title: 'Điền từ', items: [
+          'Nghe câu rồi gõ từ còn thiếu vào ô trống. Chọn mức <b>Dễ</b> (1 từ), <b>Vừa</b> hoặc <b>Khó</b> (gần nửa câu). Câu nói nhanh thì bấm <b>Nghe chậm</b>.',
+          'Mỗi câu có 3 lần thử. Sai lần thứ 3 (hoặc bấm <b>Xem đáp án</b>) thì đáp án hiện ra và cuối bài bạn làm lại câu đó.',
+        ] },
         { icon: '⌨️', title: 'Dictation', items: [
           'Nghe câu, gõ lại, bấm <b>Kiểm tra</b> rồi <b>Câu tiếp</b>. Chép đúng cả câu sẽ hiện nghĩa tiếng Việt. Bí thì bấm <b>Hỏi Lulu</b>.',
         ] },
       ],
-      keys: [['Space', 'Phát / dừng câu hiện tại (Xem video: xem / tạm dừng)'], ['← →', 'Câu trước / câu sau (tự phát)'], ['1 2 3', 'Chọn chế độ khi vừa mở bài'], ['C', 'Bật / tắt phụ đề trên video (Xem video)'], ['R', 'Bắt đầu / dừng ghi âm (Shadowing)'], ['Ctrl + Space', 'Phát câu khi đang gõ'], ['Enter', 'Kiểm tra / sang câu tiếp (Dictation)']],
+      keys: [['Space', 'Phát / dừng câu hiện tại (Xem video: xem / tạm dừng)'], ['← →', 'Câu trước / câu sau (tự phát)'], ['1 2 3 4', 'Chọn chế độ khi vừa mở bài'], ['C', 'Bật / tắt phụ đề trên video (Xem video)'], ['R', 'Bắt đầu / dừng ghi âm (Shadowing)'], ['Ctrl + Space', 'Phát câu khi đang gõ'], ['Enter', 'Kiểm tra / sang câu tiếp (Điền từ, Dictation)']],
     },
 
     'reading-listening-strategy.html': {

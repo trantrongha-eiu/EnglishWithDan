@@ -3,8 +3,11 @@
 // React a snapshot through `view` whenever something on screen changes.
 import { API, apiFetch } from '../../utils/api';
 import { siteToast } from '../../utils/shell';
+import { buildGaps, GAP_LEVELS, gapRight, gapText, lettersShown } from './gaps';
+import { normWord, tokens } from './words';
 
-export const MODES = ['watch', 'shadowing', 'dictation'];
+export const MODES = ['watch', 'shadowing', 'gapfill', 'dictation'];
+const SCORED = ['shadowing', 'gapfill', 'dictation'];
 export const SPEEDS = [1, 0.75, 0.5, 1.25];
 const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 export const hasSpeechRecognition = () => !!SR();
@@ -50,31 +53,9 @@ const GAP_LEAD = 0.4;
 const SUB_GAP = 2;
 const SUB_HOLD = 0.6;
 const DC_MAX_ASKS = 3; // "Hỏi Lulu" letters per sentence (the sentence is graded)
+export const GF_MAX_TRIES = 3; // Điền từ: the 3rd wrong try shows the answer, the sentence is redone
+export const GF_MAX_ASKS = 3;
 
-// British spellings in the captions vs. what en-US recognition writes back
-const SPELLING = {
-  ok: 'okay', centre: 'center', realise: 'realize', realised: 'realized', programme: 'program',
-  practise: 'practice', favourite: 'favorite', colour: 'color', neighbour: 'neighbor',
-  theatre: 'theater', behaviour: 'behavior', travelling: 'traveling', organise: 'organize',
-};
-export function normWord(w) {
-  const n = w.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9']/g, '').replace(/^'+|'+$/g, '');
-  return SPELLING[n] || n;
-}
-// Hyphenated words are scored as their parts. joinDigits (a number `answer`):
-// "1387 9645" and "13879645" are the same number.
-export function tokens(text, joinDigits = false) {
-  const words = (text || '').replace(/[-–—]/g, ' ').split(/\s+/).filter((w) => normWord(w) !== '');
-  if (!joinDigits) return words;
-  const out = [];
-  let joinNext = false;
-  for (const w of words) {
-    const digits = /^\d+$/.test(normWord(w));
-    if (digits && joinNext) out[out.length - 1] += w; else out.push(w);
-    joinNext = digits && !/[,;.?!]$/.test(w);
-  }
-  return out;
-}
 // What Dictation grades: just the name / number when the sentence has one
 export const dictRef = (seg) => seg.answer || seg.text;
 export const scoreClass = (pct) => (pct >= 85 ? 'good' : pct >= 60 ? 'mid' : 'low');
@@ -127,6 +108,12 @@ function loadYouTubeApi() {
 }
 
 const wide = () => window.matchMedia('(min-width: 800px)').matches;
+const LULU_ALL = {
+  shadowing: 'Nói theo trọn cả bài luôn! Phát âm xịn ghê 🎙🍊',
+  gapfill: 'Điền đúng hết cả bài luôn! Tai cậu thính quá trời 🎧🍊',
+  dictation: 'Chép đúng hết cả bài luôn! Tai cậu thính quá trời 🎧🍊',
+};
+const emptyGapfill = () => ({ values: [], ok: [], bad: [], tries: 0, done: false, letters: [], asks: 0, focus: null, score: null });
 const emptyDictation = { dcDiff: null, dcVi: '', dcScore: null, dcChecked: false };
 
 export function createShadowing({ lesson, onModeChange }) {
@@ -140,7 +127,7 @@ export function createShadowing({ lesson, onModeChange }) {
   const startMode = MODES.includes(urlMode) ? urlMode : hw ? 'shadowing' : MODES.includes(stored.lastMode) ? stored.lastMode : 'shadowing';
   const homeworkPass = Number(lesson.homeworkPass) || 70;
   // Best score per sentence from earlier sessions: { mode: { index: score } }
-  const prior = { shadowing: {}, dictation: {}, ...(lesson.myBest || {}) };
+  const prior = { shadowing: {}, gapfill: {}, dictation: {}, ...(lesson.myBest || {}) };
   // "Làm tiếp": a lesson left halfway reopens on the first sentence this
   // mode has no score for yet (all done before, or never started: the top)
   function resumeIndex(m) {
@@ -169,7 +156,12 @@ export function createShadowing({ lesson, onModeChange }) {
     vi: stored.vi !== false,
     sub: stored.sub !== false,
     bigVideo: stored.bigVideo !== false,
-    answers: { shadowing: {}, dictation: {} },
+    gfLevel: GAP_LEVELS.some(([k]) => k === stored.gfLevel) ? stored.gfLevel : 'medium',
+    gfCover: !!stored.gfCover,
+    gf: emptyGapfill(),
+    gfRedo: [], // sentences failed in Điền từ, still to be done again
+    gfRedoing: false,
+    answers: { shadowing: {}, gapfill: {}, dictation: {} },
     recording: false,
     interim: '',
     spoken: null, // words of the last graded attempt
@@ -190,7 +182,7 @@ export function createShadowing({ lesson, onModeChange }) {
     onView?.({ ...view });
   }
 
-  const dirty = { shadowing: false, dictation: false };
+  const dirty = { shadowing: false, gapfill: false, dictation: false };
   // One id per opening: a repeat save updates that session's row on the server
   const sessionId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   let dcHintShown = [];
@@ -267,10 +259,10 @@ export function createShadowing({ lesson, onModeChange }) {
     if (gap !== view.subGap) set({ subGap: gap });
   }
 
-  // Free play: the current sentence moves with the video. Not in Dictation,
-  // where a sentence change would wipe what the student is typing.
+  // Free play: the current sentence moves with the video. Not in Dictation /
+  // Điền từ, where a sentence change would wipe what the student is typing.
   function followVideo(t) {
-    if (view.mode === 'dictation' || t < segs[0].start || t > segs[segs.length - 1].end + 1) return;
+    if (view.mode === 'dictation' || view.mode === 'gapfill' || t < segs[0].start || t > segs[segs.length - 1].end + 1) return;
     let i = view.idx;
     while (i + 1 < segs.length && t >= segs[i + 1].start) i++;
     while (i > 0 && t < segs[i].start) i--;
@@ -294,7 +286,7 @@ export function createShadowing({ lesson, onModeChange }) {
         if (view.continuous) {
           set({ continuous: false });
           if (view.mode === 'watch') {
-            set({ wtDone: { cls: 'good', title: '🎉 Xem hết bài rồi!', sub: 'Giờ chọn tab Shadowing để nói theo từng câu, hoặc Dictation để chép lại.' } });
+            set({ wtDone: { cls: 'good', title: '🎉 Xem hết bài rồi!', sub: 'Giờ chọn tab Shadowing để nói theo từng câu, Điền từ để nghe và gõ từ còn thiếu, hoặc Dictation để chép lại.' } });
           }
         } else if (view.mode === 'shadowing' && view.autorec && !view.recording) startRecord();
       }
@@ -306,7 +298,7 @@ export function createShadowing({ lesson, onModeChange }) {
     isPlaying = e.data === window.YT.PlayerState.PLAYING;
     set({ playing: isPlaying, paused: !isPlaying });
     if (isPlaying) startPoll(); else stopPoll();
-    if (view.mode === 'dictation' || view.mode === 'watch') hideCaptions();
+    if (view.mode !== 'shadowing') hideCaptions();
   }
 
   // A fresh player for every lesson: reusing one left the previous video's
@@ -328,6 +320,9 @@ export function createShadowing({ lesson, onModeChange }) {
         events: {
           onReady: () => resolve(p),
           onStateChange: (e) => { if (p === player) onPlayerState(e); },
+          // The captions module loads a moment after the video starts, too late
+          // for the hideCaptions of onPlayerState: its subtitles would show the answer
+          onApiChange: () => { if (p === player && view.mode !== 'shadowing') hideCaptions(); },
           onError: (e) => {
             console.error('[shadowing] YouTube error', e?.data);
             siteToast('Không phát được video này — vui lòng thử lại sau.', 'error');
@@ -341,9 +336,9 @@ export function createShadowing({ lesson, onModeChange }) {
     });
   }
 
-  function run(p, from) {
+  function run(p, from, rate = SPEEDS[view.speedIdx]) {
     p.seekTo(from, true);
-    p.setPlaybackRate(SPEEDS[view.speedIdx]);
+    p.setPlaybackRate(rate);
     p.playVideo();
   }
 
@@ -355,6 +350,15 @@ export function createShadowing({ lesson, onModeChange }) {
     set({ continuous: false });
     stopAt = segs[view.idx].end;
     run(p, segs[view.idx].start);
+  }
+
+  // "Nghe chậm": this sentence once, slower; the speed button stays as it is
+  async function playSlow() {
+    const p = await ready();
+    if (!p) return;
+    set({ continuous: false });
+    stopAt = segs[view.idx].end;
+    run(p, segs[view.idx].start, SPEEDS[view.speedIdx] > 0.75 ? 0.75 : 0.5);
   }
 
   async function playAll() {
@@ -451,7 +455,7 @@ export function createShadowing({ lesson, onModeChange }) {
       const a = view.answers[m][i];
       return a && a.matched / a.total >= 0.85;
     });
-    if (all) window.Mascot.cheer(100, m === 'shadowing' ? 'Nói theo trọn cả bài luôn! Phát âm xịn ghê 🎙🍊' : 'Chép đúng hết cả bài luôn! Tai cậu thính quá trời 🎧🍊');
+    if (all) window.Mascot.cheer(100, LULU_ALL[m]);
     else window.Mascot.hop('excited');
   }
 
@@ -910,6 +914,124 @@ export function createShadowing({ lesson, onModeChange }) {
     lulu.say(btn, lulu.line(res));
   }
 
+  // ══ Điền từ ══
+  const gapCache = new Map();
+  function gapsOf(i, level = view.gfLevel) {
+    const key = `${level}:${i}`;
+    if (!gapCache.has(key)) gapCache.set(key, buildGaps(segs[i], i, level));
+    return gapCache.get(key);
+  }
+  const setGf = (patch) => set({ gf: { ...view.gf, ...patch } });
+  // A new object every time: the page focuses that blank when it changes
+  const focusGap = (g) => setGf({ focus: { g } });
+
+  function gfType(g, value) {
+    const { gf } = view;
+    if (gf.done || gf.ok[g]) return;
+    const values = gf.values.slice();
+    const bad = gf.bad.slice();
+    values[g] = value;
+    bad[g] = false;
+    setGf({ values, bad });
+  }
+
+  // The first blank from `from` on (then from the start) with nothing typed
+  function emptyGap(from = 0) {
+    const n = gapsOf(view.idx).answers.length;
+    for (let k = 0; k < n; k++) {
+      const g = (from + k) % n;
+      if (!view.gf.ok[g] && !(view.gf.values[g] || '').trim()) return g;
+    }
+    return -1;
+  }
+
+  // Enter in a blank: on to the next empty one, else check
+  function gfEnter(g) {
+    const next = emptyGap(g + 1);
+    if (next >= 0 && next !== g) focusGap(next); else gfCheck();
+  }
+
+  function gfCheck() {
+    const { gf } = view;
+    const { answers } = gapsOf(view.idx);
+    if (gf.done || !answers.length) return;
+    const blank = emptyGap();
+    if (blank >= 0) { // no try spent on a half-filled sentence
+      setGf({ focus: { g: blank }, score: { cls: 'mid', title: 'Còn ô chưa điền', sub: 'Nghe lại rồi điền nốt. Bí thì hỏi Lulu, hoặc bấm "Xem đáp án".' } });
+      return;
+    }
+    const ok = answers.map((a, g) => !!gf.ok[g] || gapRight(gf.values[g], a));
+    const right = ok.filter(Boolean).length;
+    if (right === answers.length || gf.tries + 1 >= GF_MAX_TRIES) { gfSettle(ok, gf.tries + 1); return; }
+    const tries = gf.tries + 1;
+    setGf({
+      ok, bad: ok.map((x) => !x), tries, focus: { g: ok.indexOf(false) },
+      score: { cls: 'mid', title: `Đúng ${right}/${answers.length} từ`, sub: `Sửa ô màu đỏ nhé — còn ${GF_MAX_TRIES - tries} lần thử.` },
+    });
+  }
+
+  // "Xem đáp án": the blanks not right yet count as wrong
+  function gfReveal() {
+    const { gf } = view;
+    const { answers } = gapsOf(view.idx);
+    if (gf.done || !answers.length) return;
+    gfSettle(answers.map((a, g) => !!gf.ok[g] || gapRight(gf.values[g], a)), gf.tries);
+  }
+
+  function gfSettle(ok, tries) {
+    const i = view.idx;
+    const right = ok.filter(Boolean).length;
+    const perfect = right === ok.length;
+    set({
+      gf: {
+        ...view.gf, ok, bad: ok.map((x) => !x), tries, done: true,
+        score: perfect
+          ? { cls: 'good', title: tries === 1 ? '✓ Chính xác!' : `✓ Đúng rồi — sau ${tries} lần thử`, sub: '' }
+          : { cls: scoreClass(Math.round((right / ok.length) * 100)), title: `Đúng ${right}/${ok.length} từ`, sub: 'Nghe lại câu này với đáp án nhé — cuối bài bạn sẽ làm lại nó.' },
+      },
+      gfRedo: perfect ? view.gfRedo.filter((k) => k !== i) : [...new Set([...view.gfRedo, i])].sort((a, b) => a - b),
+    });
+    recordAnswer('gapfill', i, right, ok.length);
+    luluReact(perfect ? 100 : 0, 'gapfill');
+    const all = lessonScore('gapfill');
+    if (perfect && !gfNextTarget() && all.tried === segs.length) siteToast(`🎉 Xong bài Điền từ — cả bài ${all.pct}%!`, 'success');
+  }
+
+  // Straight through the lesson, then the failed sentences until none is left
+  function gfNextTarget() {
+    const { idx, gfRedo } = view;
+    if (!view.gfRedoing && idx < segs.length - 1) return { i: idx + 1, redo: false };
+    if (!gfRedo.length) return null;
+    return { i: gfRedo.find((k) => k > idx) ?? gfRedo[0], redo: true };
+  }
+  function gfGo(i, redo) {
+    goTo(i);
+    set({ gfRedoing: redo });
+    focusGap(0);
+    playSegment();
+  }
+  function gfNext() {
+    const t = gfNextTarget();
+    if (t) gfGo(t.i, t.redo);
+  }
+
+  function gfRetry() {
+    set({ gf: { ...emptyGapfill(), focus: { g: 0 } } });
+  }
+
+  // Each ask opens one more letter of the first blank not right yet
+  function gfHint(btn) {
+    const { gf } = view;
+    if (gf.done || gf.asks >= GF_MAX_ASKS) return;
+    const { answers } = gapsOf(view.idx);
+    const g = answers.findIndex((a, k) => !gf.ok[k] && !gapRight(gf.values[k], a));
+    if (g < 0) { window.AskLulu?.say(btn, 'Cậu điền đúng hết rồi đó, bấm Kiểm tra thôi! 🎉'); return; }
+    const letters = gf.letters.slice();
+    letters[g] = Math.min(answers[g].length, (letters[g] || 0) + 1);
+    setGf({ letters, asks: gf.asks + 1, focus: { g } });
+    window.AskLulu?.say(btn, `Ô thứ ${g + 1} bắt đầu bằng “${answers[g].slice(0, letters[g])}” nè 🍊`);
+  }
+
   // ══ Moving around ══
   // keepPlaying: the video plays on and only the sentence on screen moves
   function goTo(i, { keepPlaying = false } = {}) {
@@ -924,11 +1046,16 @@ export function createShadowing({ lesson, onModeChange }) {
     dropMyAudio();
     dcHintShown = [];
     dcAsks = 0;
-    ui.hintBtn?.()?.querySelector('.ask-lulu-left')?.remove();
+    const hintBtn = ui.hintBtn?.();
+    if (hintBtn) {
+      hintBtn.querySelector('.ask-lulu-left')?.remove();
+      hintBtn.disabled = false; // AskLulu.left turned it off on the last ask
+    }
     resetDictation();
-    set({ ...patch, idx: i, subGap: false, interim: '', spoken: null, shScore: null, hasMine: false, hintOpen: false, hint: null });
+    set({ ...patch, idx: i, subGap: false, interim: '', spoken: null, shScore: null, hasMine: false, hintOpen: false, hint: null, gf: emptyGapfill(), gfRedoing: false });
     if (view.mode === 'watch') hideCaptions();
     if (view.mode === 'dictation' && !keepPlaying && wide()) focusInput();
+    if (view.mode === 'gapfill' && !keepPlaying && wide()) focusGap(0);
   }
 
   // ← / → / "Câu tiếp": move and play it straight away; in watch mode a
@@ -943,8 +1070,13 @@ export function createShadowing({ lesson, onModeChange }) {
   }
 
   function clickSentence(i) {
+    if (view.mode === 'gapfill' && i === view.idx) { // hear it again, keep what is typed
+      stopAt = null; // playSegment would pause a sentence still playing
+      playSegment();
+      return;
+    }
     goTo(i);
-    if (view.mode === 'shadowing') playSegment();
+    if (view.mode === 'shadowing' || view.mode === 'gapfill') playSegment();
     else if (view.mode === 'watch') watchFrom();
   }
 
@@ -961,7 +1093,7 @@ export function createShadowing({ lesson, onModeChange }) {
   // The click that picks a mode is also the gesture that lets the video start
   function chooseMode(m) {
     // nothing practised in this opening yet: carry on where the last one stopped
-    const fresh = !Object.keys(view.answers.shadowing).length && !Object.keys(view.answers.dictation).length;
+    const fresh = SCORED.every((k) => !Object.keys(view.answers[k]).length);
     const from = fresh && m !== 'watch' ? resumeIndex(m) : view.idx;
     set({ chooser: false, idx: from });
     if (fresh && from > 0) siteToast(`Làm tiếp từ câu ${from + 1} — câu có ↺ là điểm lần trước.`, 'info', 4000);
@@ -976,9 +1108,9 @@ export function createShadowing({ lesson, onModeChange }) {
       savePrefs({ vi: value });
       return;
     }
-    set({ [name]: value });
+    set({ [name]: value, ...(name === 'gfCover' && { coverLifted: false }) });
     savePrefs({ [name]: value });
-    if (name === 'hide') goTo(view.idx);
+    if (name === 'hide' || name === 'gfLevel') goTo(view.idx);
     if (name === 'sub' && view.mode === 'watch') hideCaptions(); // ours replace YouTube's
   }
 
@@ -994,7 +1126,7 @@ export function createShadowing({ lesson, onModeChange }) {
   // Settles once the server has the scores (the list then shows them)
   function save() {
     const pending = [];
-    for (const m of ['shadowing', 'dictation']) {
+    for (const m of SCORED) {
       if (!dirty[m]) continue;
       const answers = Object.entries(view.answers[m]).map(([i, a]) => ({ segmentIndex: Number(i), matchedWords: a.matched, totalWords: a.total }));
       if (!answers.length) continue;
@@ -1013,7 +1145,7 @@ export function createShadowing({ lesson, onModeChange }) {
   function onKey(e) {
     if (view.chooser) {
       if (e.key === 'Escape') set({ chooser: false });
-      else if (/^[123]$/.test(e.key)) chooseMode(MODES[Number(e.key) - 1]);
+      else if (/^[1-4]$/.test(e.key)) chooseMode(MODES[Number(e.key) - 1]);
       return;
     }
     const play = view.mode === 'watch' ? watchToggle : playSegment;
@@ -1021,6 +1153,7 @@ export function createShadowing({ lesson, onModeChange }) {
     const t = e.target;
     if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Enter' && view.mode === 'gapfill' && view.gf.done && t?.tagName !== 'BUTTON' && t?.tagName !== 'A') { e.preventDefault(); gfNext(); return; }
     if (e.code === 'Space') {
       // A focused button would also "click" itself on keyup
       if (t?.tagName === 'BUTTON') t.blur();
@@ -1046,6 +1179,7 @@ export function createShadowing({ lesson, onModeChange }) {
       createPlayer();
       onModeChange(view.mode);
       if (view.mode === 'dictation' && !view.chooser && wide()) focusInput();
+      if (view.mode === 'gapfill' && !view.chooser && wide()) focusGap(0);
     },
 
     // Leaving the lesson. Returns the save, so the list can show the new scores.
@@ -1077,7 +1211,9 @@ export function createShadowing({ lesson, onModeChange }) {
 
     setMode, chooseMode, closeChooser: () => set({ chooser: false }),
     goTo, step, clickSentence, playSegment, playAll, watchFrom, watchToggle, cycleSpeed,
-    toggleRecord, playMine, dcCheck, dcRetry, dcNext, toggleHint, setOption, toggleBigVideo, toggleSubtitles,
+    toggleRecord, playMine, dcCheck, dcRetry, dcNext, toggleHint, setOption, playSlow,
+    gfType, gfEnter, gfCheck, gfReveal, gfNext, gfNextTarget, gfRedoNow: (i) => gfGo(i, true), gfRetry, gfHint,
+    gapsOf, gapMask: (i, level) => gapText(gapsOf(i, level)), gapHint: (g) => lettersShown(gapsOf(view.idx).answers[g], view.gf.letters[g]), toggleBigVideo, toggleSubtitles,
     liftCover: () => set({ coverLifted: true }),
     lessonScore,
     prior,

@@ -7,7 +7,7 @@ const { NotFoundError, ValidationError } = require('../errors/AppError');
 const { MIN_STREAK_SENTENCES } = require('../utils/streak');
 const { awardPracticeFlames, drillBonusForAccuracy } = require('./streakBonusService');
 
-const MODES = ['dictation', 'shadowing'];
+const MODES = ['dictation', 'gapfill', 'shadowing'];
 
 // Picker list — no segments (that's the whole lesson; segmentCount /
 // playDuration are stored on the lesson for this), plus this student's
@@ -66,10 +66,10 @@ async function lessonProgress(userId, lessons) {
 }
 
 // The student's best score per sentence and mode, over every saved session
-// (the 90-day window): { shadowing: { [segmentIndex]: score }, dictation: {…} }.
+// (the 90-day window): { shadowing: { [segmentIndex]: score }, gapfill: {…}, dictation: {…} }.
 // The player starts from it, so "Cả bài: x%" counts earlier sessions too.
 async function myBest(userId, lesson) {
-  const out = { shadowing: {}, dictation: {} };
+  const out = { shadowing: {}, gapfill: {}, dictation: {} };
   if (!userId) return out;
   const n = (lesson.segments || []).length;
   const rows = await ShadowingAttempt.aggregate([

@@ -133,6 +133,22 @@ describe('POST /api/shadowing/lessons/:slug/attempt', () => {
     expect(saved.answers.map((a) => [a.segmentIndex, a.matchedWords, a.score])).toEqual([[0, 7, 100], [1, 8, 100]]);
   });
 
+  test('Điền từ (gapfill) saves on its own: progress, myBest and history — not the Shadowing score', async () => {
+    const lesson = await createLesson();
+    const u = await createPremiumStudent();
+    const res = await request(app).post(`/api/shadowing/lessons/${lesson.slug}/attempt`).set(bearer(u)).send({
+      mode: 'gapfill', answers: [{ segmentIndex: 0, matchedWords: 2, totalWords: 2 }, { segmentIndex: 1, matchedWords: 1, totalWords: 2 }],
+    });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ avgScore: 50, accuracy: 75, answered: 2 });
+    const list = await request(app).get('/api/shadowing/lessons').set(bearer(u));
+    expect(list.body.lessons[0].progress).toEqual({ gapfill: 50 });
+    const one = await request(app).get(`/api/shadowing/lessons/${lesson.slug}`).set(bearer(u));
+    expect(one.body.lesson.myBest).toEqual({ shadowing: {}, gapfill: { 0: 100, 1: 50 }, dictation: {} });
+    const hist = await request(app).get('/api/shadowing/history').set(bearer(u));
+    expect(hist.body.items[0]).toMatchObject({ mode: 'gapfill', accuracy: 75 });
+  });
+
   test('rejects a bad mode or an empty session with 400', async () => {
     const lesson = await createLesson();
     const u = await createPremiumStudent();

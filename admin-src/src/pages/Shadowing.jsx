@@ -82,7 +82,7 @@ function LessonModal({ lessonId, onClose, onSaved }) {
           </div>
           <div className="hint-box" style={{ fontSize: 12 }}>
             Sửa được nội dung từng câu (tiếng Anh, bản dịch, đáp án Dictation). Mốc thời gian do script tạo (whisper / phụ đề) nên không sửa ở đây.
-            "Đáp án Dictation" chỉ điền khi cần chấm khác câu hiển thị (tên riêng đánh vần, số…).
+            "Đáp án Dictation" (dùng cho cả Điền từ) chỉ điền khi cần chấm khác câu hiển thị (tên riêng đánh vần, số…).
           </div>
           <div className="table-wrap" style={{ maxHeight: '48vh', overflow: 'auto' }}>
             <table className="table">
@@ -173,7 +173,7 @@ export default function Shadowing() {
         onSaved={l => setPatch(p => ({ ...p, [l._id]: { title: l.title, level: l.level, order: l.order, description: l.description, isPublished: l.isPublished } }))} />}
       <PageHeader
         title="Shadowing (Video)"
-        subtitle="Bài nghe-nói theo đoạn video YouTube (trang Shadowing (Video), 3 chế độ: Xem video, Shadowing, Dictation; điểm chỉ tính ở Shadowing + Dictation). Ẩn một bài hoặc cả chủ đề để gỡ khỏi trang học sinh; số lượt luyện tính trong 90 ngày gần nhất."
+        subtitle="Bài nghe-nói theo đoạn video YouTube (trang Shadowing (Video), 4 chế độ: Xem video, Shadowing, Điền từ, Dictation; điểm tính ở mọi chế độ trừ Xem video). Ẩn một bài hoặc cả chủ đề để gỡ khỏi trang học sinh; số lượt luyện tính trong 90 ngày gần nhất."
         actions={<a className="btn btn-ghost btn-sm" href={`${FRONTEND_URL}/app/shadowing`} target="_blank" rel="noreferrer">Mở trang học sinh ↗</a>}
       />
 

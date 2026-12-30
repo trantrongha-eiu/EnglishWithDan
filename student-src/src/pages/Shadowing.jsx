@@ -9,8 +9,9 @@ import { bindDict, openUpgrade, siteToast } from '../utils/shell';
 import {
   canScoreSpeech, createShadowing, hintText, loadPrefs, maskText, savePrefs, scoreClass, SPEEDS,
 } from './shadowing/controller';
+import GapFill from './shadowing/GapFill';
 
-// 🎬 Luyện Shadowing — /app/shadowing?lesson=<slug>&mode=watch|dictation. Each
+// 🎬 Luyện Shadowing — /app/shadowing?lesson=<slug>&mode=watch|gapfill|dictation. Each
 // lesson is a clip of a public YouTube video, embedded and never downloaded.
 
 const PAGE_SIZE = 24; // fills 2, 3 or 4 grid columns evenly
@@ -34,7 +35,8 @@ const LEVELS = ['', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const CHOICES = [
   ['watch', '🎬', '1. Xem video', 'Xem liền mạch từ đầu đến cuối, có phụ đề Anh – Việt. Muốn dừng thì bấm tạm dừng.'],
   ['shadowing', '🎙️', '2. Shadowing', 'Video tự dừng sau mỗi câu để bạn nói theo. Bấm "Câu tiếp" là phát luôn câu sau.'],
-  ['dictation', '⌨️', '3. Dictation', 'Nghe từng câu rồi gõ lại. Chép đúng cả câu sẽ hiện nghĩa tiếng Việt.'],
+  ['gapfill', '🧩', '3. Điền từ', 'Nghe câu rồi gõ từ còn thiếu vào ô trống. Có nút nghe chậm và 3 mức Dễ – Vừa – Khó.'],
+  ['dictation', '⌨️', '4. Dictation', 'Nghe từng câu rồi gõ lại. Chép đúng cả câu sẽ hiện nghĩa tiếng Việt.'],
 ];
 
 // Card colour (badge + stripe) by kind of video
@@ -59,7 +61,7 @@ const Words = ({ words }) => words.map((x, k) => <Fragment key={k}>{k > 0 && ' '
 
 // Rendered apart from the player: the sentence nodes stay put while the video
 // plays, so a double-click on a word keeps its selection for the dictionary.
-const Transcript = memo(function Transcript({ segments, idx, mode, done, prev, hide, showVi, onPick }) {
+const Transcript = memo(function Transcript({ segments, idx, mode, done, prev, hide, showVi, gapMask, gapLevel, redo, onPick }) {
   const list = useRef(null);
   useEffect(() => {
     const box = list.current;
@@ -79,14 +81,15 @@ const Transcript = memo(function Transcript({ segments, idx, mode, done, prev, h
         // best score from an earlier opening (this one has no answer yet)
         const before = pct == null && prev?.[i] != null ? Math.round(prev[i]) : null;
         // A sentence not tried yet stays hidden while the exercise hides it
+        const gapped = mode === 'gapfill' && (!a || redo.includes(i)); // the sentence with its blanks
         const masked = !a && (mode === 'dictation' || (mode === 'shadowing' && hide));
-        const vi = !masked && showVi && (mode !== 'dictation' || (a && a.matched === a.total)) ? s.vi || '' : '';
+        const vi = !masked && !gapped && showVi && ((mode !== 'dictation' && mode !== 'gapfill') || (a && a.matched === a.total)) ? s.vi || '' : '';
         return (
           // The 2nd click of a double-click is a word lookup, not a replay
           <div key={i} className={`sh-item${i === idx ? ' current' : ''}`} data-i={i} onClick={(e) => { if (e.detail < 2) onPick(i); }}>
             <span className="sh-item-num">{i + 1}</span>
             <span className={`sh-item-text${masked ? ' masked' : ''}`}>
-              {masked ? '•••' : <>{s.text}{vi && <span className="sh-item-vi">{vi}</span>}</>}
+              {masked ? '•••' : gapped ? gapMask(i, gapLevel) : <>{s.text}{vi && <span className="sh-item-vi">{vi}</span>}</>}
             </span>
             {pct != null && <span className={`sh-item-score ${scoreClass(pct)}`}>{pct}%</span>}
             {before != null && <span className={`sh-item-score prev ${scoreClass(before)}`} title="Điểm tốt nhất lần trước — làm lại để cải thiện">↺ {before}%</span>}
@@ -125,7 +128,8 @@ function Practice({ lesson, onModeChange, onBack, onLeave }) {
   const burned = !!lesson.burnedInCaptions;
   const watching = v.mode === 'watch';
   const subtitleOn = watching && v.sub && !v.subGap && (!burned || !!vi);
-  const covered = v.mode === 'dictation' && !v.coverLifted;
+  // Điền từ shows the video, unless it has English subtitles burned in
+  const covered = !v.coverLifted && (v.mode === 'dictation' || (v.mode === 'gapfill' && (burned || v.gfCover)));
   const playLabel = v.playing ? <><i className="fas fa-pause" /> Dừng</> : <><i className="fas fa-play" /> Nghe</>;
   const source = `https://www.youtube.com/watch?v=${encodeURIComponent(lesson.youtubeId)}&t=${Math.floor(lesson.clipStart)}s`;
   const showViToggle = <input type="checkbox" checked={v.vi} onChange={(e) => ctrl.setOption('vi', e.target.checked)} />;
@@ -145,6 +149,7 @@ function Practice({ lesson, onModeChange, onBack, onLeave }) {
         <div className="sh-modes" role="tablist">
           <button className={`sh-mode${v.mode === 'watch' ? ' active' : ''}`} data-mode="watch" onClick={() => ctrl.setMode('watch')}><i className="fas fa-film" /> Xem video</button>
           <button className={`sh-mode${v.mode === 'shadowing' ? ' active' : ''}`} data-mode="shadowing" onClick={() => ctrl.setMode('shadowing')}><i className="fas fa-microphone" /> Shadowing</button>
+          <button className={`sh-mode${v.mode === 'gapfill' ? ' active' : ''}`} data-mode="gapfill" onClick={() => ctrl.setMode('gapfill')}><i className="fas fa-puzzle-piece" /> Điền từ</button>
           <button className={`sh-mode${v.mode === 'dictation' ? ' active' : ''}`} data-mode="dictation" onClick={() => ctrl.setMode('dictation')}><i className="fas fa-keyboard" /> Dictation</button>
         </div>
       </div>
@@ -225,6 +230,8 @@ function Practice({ lesson, onModeChange, onBack, onLeave }) {
               <Score id="sh-score" score={v.shScore} />
             </div>
 
+            {v.mode === 'gapfill' && <GapFill v={v} ctrl={ctrl} seg={seg} count={count} vi={vi} playLabel={playLabel} viToggle={showViToggle} />}
+
             <div id="pane-dictation" style={v.mode === 'dictation' ? undefined : { display: 'none' }}>
               <div className="sh-actions" style={{ marginBottom: 12 }}>
                 <button className="sh-btn sh-btn-primary" id="dc-play" title="Nghe câu (Ctrl+Space)" onClick={ctrl.playSegment}>{playLabel}</button>
@@ -259,7 +266,7 @@ function Practice({ lesson, onModeChange, onBack, onLeave }) {
 
         <aside className="sh-side">
           <div className="sh-side-head"><span>Transcript</span><span id="sh-progress">{watching ? `${count} câu` : `${lesson.segments.filter((_, i) => done[i] || ctrl.prior[v.mode]?.[i] != null).length}/${count} câu`}</span></div>
-          <Transcript segments={lesson.segments} idx={v.idx} mode={v.mode} done={done} prev={watching ? null : ctrl.prior[v.mode]} hide={v.hide} showVi={v.vi} onPick={ctrl.clickSentence} />
+          <Transcript segments={lesson.segments} idx={v.idx} mode={v.mode} done={done} prev={watching ? null : ctrl.prior[v.mode]} hide={v.hide} showVi={v.vi} gapMask={ctrl.gapMask} gapLevel={v.gfLevel} redo={v.gfRedo} onPick={ctrl.clickSentence} />
         </aside>
       </div>
 
@@ -311,7 +318,7 @@ function LessonCard({ l, onOpen }) {
         <div className="sh-card-title">{l.title}</div>
         {l.description && <div className="sh-card-desc">{l.description}</div>}
         <div className="sh-card-meta"><span>{l.channel}</span><span>{l.segmentCount} câu</span></div>
-        <div className="sh-card-progress"><span className={`sh-pill sh-level lv-${l.level}`}>{l.level}</span>{pill('shadowing', 'fa-microphone', 'Shadowing')}{pill('dictation', 'fa-keyboard', 'Dictation')}</div>
+        <div className="sh-card-progress"><span className={`sh-pill sh-level lv-${l.level}`}>{l.level}</span>{pill('shadowing', 'fa-microphone', 'Shadowing')}{pill('gapfill', 'fa-puzzle-piece', 'Điền từ')}{pill('dictation', 'fa-keyboard', 'Dictation')}</div>
       </div>
     </div>
   );
@@ -320,13 +327,13 @@ function LessonCard({ l, onOpen }) {
 // What the search box looks in: title, channel, description, group, level
 const searchText = (l) => [l.title, l.channel, l.description, CATEGORY_LABEL[l.category], l.level];
 
-const MODE_NAME = { shadowing: ['fa-microphone', 'Shadowing'], dictation: ['fa-keyboard', 'Dictation'] };
+const MODE_NAME = { shadowing: ['fa-microphone', 'Shadowing'], gapfill: ['fa-puzzle-piece', 'Điền từ'], dictation: ['fa-keyboard', 'Dictation'] };
 const fmtWhen = (d) => {
   const t = new Date(d);
   return Number.isNaN(t.getTime()) ? '' : `${t.toLocaleDateString('vi-VN')} ${t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`;
 };
 
-// 🕘 Lịch sử: every saved Shadowing / Dictation session (3 months), newest
+// 🕘 Lịch sử: every saved Shadowing / Điền từ / Dictation session (3 months), newest
 // first; a row reopens its lesson in the same mode.
 function HistoryModal({ onClose, onOpen }) {
   const [state, setState] = useState({ status: 'loading', items: [], total: 0, hasMore: false });
@@ -349,7 +356,7 @@ function HistoryModal({ onClose, onOpen }) {
   return (
     <Modal title="🕘 Lịch sử luyện Shadowing" size="modal-md" onClose={onClose}>
       <div className="sh-hist">
-        <div className="sh-hist-filters">{chip('', 'Tất cả')}{chip('shadowing', '🎙️ Shadowing')}{chip('dictation', '⌨️ Dictation')}</div>
+        <div className="sh-hist-filters">{chip('', 'Tất cả')}{chip('shadowing', '🎙️ Shadowing')}{chip('gapfill', '🧩 Điền từ')}{chip('dictation', '⌨️ Dictation')}</div>
         {state.status === 'error' && !state.items.length ? (
           <div className="sh-empty"><i className="fas fa-triangle-exclamation" />Không tải được lịch sử.
             <button type="button" className="sh-btn sh-btn-primary" style={{ marginTop: 12 }} onClick={() => load(0)}><i className="fas fa-rotate-right" /> Thử lại</button>
@@ -521,7 +528,7 @@ export default function Shadowing() {
         <div className="sh-head pf-hero pf-hero-teal" data-mascot="excited">
           <div className="pf-hero-body">
             <h1>Luyện <span className="pf-tag">Shadowing</span></h1>
-            <p className="pf-hero-sub">Nghe từng câu trong video rồi nói theo (Shadowing) hoặc chép lại (Dictation), từ video vui, TED, BBC đến bài nói mẫu IELTS Speaking.</p>
+            <p className="pf-hero-sub">Nghe từng câu trong video rồi nói theo (Shadowing), gõ từ còn thiếu (Điền từ) hoặc chép lại (Dictation), từ video vui, TED, BBC đến bài nói mẫu IELTS Speaking.</p>
           </div>
         </div>
 
@@ -533,7 +540,7 @@ export default function Shadowing() {
             <li><b>Những lần sau: nghe từng câu rồi nhại lại y hệt.</b> Bắt chước ngữ điệu (lên/xuống giọng), trọng âm, nối âm và chỗ ngắt nghỉ, không chỉ đọc đúng từ. Câu nhanh thì giảm tốc độ xuống 0.75x.</li>
             <li><b>Bấm &quot;Giọng của tôi&quot; để nghe lại và so với giọng gốc.</b> Sửa từng chỗ khác rồi nói lại.</li>
             <li><b>Gặp từ mới thì bấm đúp vào từ để tra nghĩa và lưu vào Sổ từ vựng.</b> Ôn lại mỗi ngày và thử dùng từ đó khi nói.</li>
-            <li><b>Khi đã thuộc, bật &quot;Ẩn câu&quot; và &quot;Phát liên tục&quot;</b> để nói theo cả đoạn mà không nhìn chữ, rồi thử chép lại bằng Dictation.</li>
+            <li><b>Khi đã thuộc, bật &quot;Ẩn câu&quot; và &quot;Phát liên tục&quot;</b> để nói theo cả đoạn mà không nhìn chữ, rồi thử nghe – gõ bằng Điền từ và Dictation.</li>
           </ol>
         </details>
 
@@ -542,7 +549,7 @@ export default function Shadowing() {
             <div style={{ fontSize: 22 }}>⭐</div>
             <div style={{ flex: 1, minWidth: 200 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--brand,#e53935)', marginBottom: 2 }}>Nâng cấp Premium để luyện Shadowing</div>
-              <div style={{ fontSize: 12, color: 'var(--text2,#555)' }}>Nói theo và chép chính tả từng câu với video IELTS Speaking và BBC</div>
+              <div style={{ fontSize: 12, color: 'var(--text2,#555)' }}>Nói theo, điền từ còn thiếu và chép chính tả từng câu với video IELTS Speaking và BBC</div>
             </div>
             <button onClick={() => openUpgrade()} style={{ background: 'linear-gradient(135deg,var(--brand,#e53935),var(--brand-dark,#c62828))', color: '#fff', border: 'none', borderRadius: 10, padding: '9px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>Upgrade Premium</button>
           </div>

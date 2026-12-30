@@ -63,7 +63,9 @@ window.YT = { PlayerState: { PLAYING: 1, PAUSED: 2 }, Player: function (el, o) {
   };
   self.pauseVideo = function () { self.calls.push('pause'); clearInterval(timer); o.events.onStateChange({ data: 2 }); };
   self.destroy = function () { self.destroyed = true; clearInterval(timer); frame.remove(); };
-  self.unloadModule = function () {};
+  self.unloaded = [];
+  self.unloadModule = function (m) { self.unloaded.push(m); };
+  self.apiChange = function () { o.events.onApiChange(); };
   window.__yt.push(self);
   setTimeout(function () { o.events.onReady(); }, 0);
 } };
@@ -2425,6 +2427,103 @@ test.describe('inside the React app', () => {
     await expect(page.locator('#dc-input')).toHaveValue('');
     await expect(page.locator('#dc-hint')).toBeHidden();
     await expect(page.locator('#dc-play')).toContainText('Dừng');
+  });
+
+  test('shadowing Điền từ: 3 tries a sentence, the failed one comes back at the end, scores saved', async ({ page }) => {
+    const { log, errors } = await open(page, '/app/shadowing?lesson=l0');
+    await page.locator('.sh-choice[data-mode="gapfill"]').click();
+    await expect(page).toHaveURL(`${BASE}/app/shadowing?lesson=l0&mode=gapfill`);
+    await expect(page.locator('.sh-video-cover')).toBeHidden();
+    await expect(page.locator('#gf-play')).toContainText('Dừng'); // plays straight away
+    await page.locator('.gf-level[data-level="easy"]').click();
+    // The blank's answer = the sentence minus what is shown around it
+    const texts = ['Hello there, my friend.', 'It is a lovely day.', 'See you soon.'];
+    const answer = async (i) => {
+      const shown = (await page.locator('.sh-item').nth(i).locator('.sh-item-text').innerText()).split(' ');
+      const k = shown.findIndex((w) => w.includes('____'));
+      return texts[i].split(' ')[k].replace(/[^A-Za-z]/g, '');
+    };
+    const input = page.locator('.gf-input');
+    await expect(input).toHaveCount(1);
+    await expect(input).toBeFocused();
+
+    // Sentence 1: an empty blank spends no try; three wrong ones do
+    const first = await answer(0);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#gf-score')).toContainText('Còn ô chưa điền');
+    await page.locator('#gf-hint-btn').click();
+    await expect(page.locator('#gf-hints')).toContainText(first[0] + '_');
+    for (const left of [2, 1]) {
+      await input.fill('wrong');
+      await input.press('Enter');
+      await expect(page.locator('#gf-score')).toContainText(`còn ${left} lần thử`);
+      await expect(input).toHaveClass(/bad/);
+    }
+    await input.fill('wrong');
+    await input.press('Enter');
+    await expect(page.locator('.gf-word.low')).toHaveText(first);
+    await expect(page.locator('#gf-redo button')).toHaveText(['1']);
+    await expect(page.locator('.sh-item').first().locator('.sh-item-text')).toContainText('____'); // still hidden
+
+    // Enter goes on; the slow button plays at 0.75x
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#sh-cur')).toHaveText('2');
+    await page.locator('#gf-slow').click();
+    await expect.poll(() => page.evaluate(() => window.__yt[0].rate)).toBe(0.75);
+    for (const i of [1, 2]) {
+      await expect(page.locator('#sh-cur')).toHaveText(String(i + 1));
+      await input.fill((await answer(i)).toUpperCase());
+      await input.press('Enter');
+      await expect(page.locator('#gf-score')).toContainText('Chính xác');
+      if (i === 1) await page.keyboard.press('Enter');
+    }
+    await expect(page.locator('#gf-next')).toContainText('Làm lại câu 1');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#sh-cur')).toHaveText('1');
+    await input.fill(first);
+    await input.press('Enter');
+    await expect(page.locator('#gf-redo')).toHaveCount(0);
+    await expect(page.locator('#gf-next')).toHaveCount(0);
+    await toastSeen(page, 'Xong bài Điền từ — cả bài 100%');
+    await page.click('.sh-back');
+    await expect.poll(() => log.filter((l) => l.includes('"mode":"gapfill"') && l.includes('"segmentIndex":2')).length).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('shadowing Điền từ: replaying the sentence from the transcript keeps the typing; Che video', async ({ page }) => {
+    const { errors } = await open(page, '/app/shadowing?lesson=l0&mode=gapfill');
+    const input = page.locator('.gf-input').first();
+    await input.fill('hel');
+    await page.locator('.sh-item').first().click();
+    await expect(page.locator('#gf-play')).toContainText('Dừng');
+    await expect(input).toHaveValue('hel');
+    await page.locator('.sh-item').nth(1).click(); // another sentence starts clean
+    await expect(page.locator('#sh-cur')).toHaveText('2');
+    await expect(input).toHaveValue('');
+
+    // YouTube loads its captions late: they go as soon as they are there
+    expect(await page.evaluate(() => { const y = window.__yt[0]; y.unloaded.length = 0; y.apiChange(); return y.unloaded; })).toEqual(['captions']);
+
+    const cover = page.locator('.sh-video-cover');
+    await expect(cover).toBeHidden();
+    await page.locator('#opt-gfcover').check();
+    await expect(cover).toBeVisible();
+    await page.locator('#opt-gfcover').uncheck();
+    await expect(cover).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('shadowing Điền từ: phone — four tabs and every blank fit the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await open(page, '/app/shadowing?lesson=l0&mode=gapfill');
+    await page.locator('.gf-level[data-level="hard"]').click();
+    await expect(page.locator('.gf-input').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    const over = await page.locator('.sh-mode, .gf-input, #pane-gapfill .sh-btn').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().right > 360 || e.scrollWidth > e.clientWidth + 1).length);
+    expect(over).toBe(0);
+    await page.locator('#gf-reveal').click();
+    await expect(page.locator('.gf-word.low').first()).toBeVisible();
+    await expect(page.locator('#gf-vi')).toHaveText('Xin chào bạn tôi.');
   });
 
   test('shadowing: filters, pages and the progress on the cards', async ({ page }) => {
