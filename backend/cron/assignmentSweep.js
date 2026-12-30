@@ -62,12 +62,13 @@ async function runSweep(now = new Date()) {
 // refresh the class: that reads every enrolled student's homework (flagging
 // misses) and updates their warning/failed status. missSnapshotFor remembers
 // which deadline value was handled, so an extended deadline is handled again.
+// Archived ones too: archived early, they only become a miss at the deadline.
 const SNAPSHOT_LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000;
 
 async function runDeadlineSnapshot(now = new Date()) {
   try {
     const due = await Assignment.find({
-      status: 'active',
+      status: { $in: ['active', 'archived'] },
       deadline: { $lte: now, $gte: new Date(now.getTime() - SNAPSHOT_LOOKBACK_MS) },
       $expr: { $ne: ['$missSnapshotFor', '$deadline'] },
     }).select('_id classId deadline').lean();

@@ -2077,7 +2077,7 @@
   if (!document.getElementById('ews-i18n-js')) {
     var i18nScript = document.createElement('script');
     i18nScript.id = 'ews-i18n-js';
-    i18nScript.src = '/js/shared/i18n.js?v=fce0035dea';
+    i18nScript.src = '/js/shared/i18n.js?v=7284dd7672';
     document.body.appendChild(i18nScript);
   }
 
@@ -2582,14 +2582,16 @@
       .catch(function () {});
 
     // Homework warning — student has missed full homework completion past
-    // their class's threshold (assignmentService). Deadline-soon / overdue
-    // live on the dashboard card, not here.
+    // their class's threshold (assignmentService). Homework still within its
+    // deadline is never nagged about, except in its last 24 h (d.dueSoon).
     _navPart('homeworkSummary', '/assignments/mine/summary')
       .then(function (d) {
         // Locked homework is the more actionable message (it names what to
         // do next), so it replaces the generic warning banner.
-        if (d && d.lock && d.lock.lockedCount) _showHomeworkLockBanner(d.lock);
-        else if (d && d.warn && d.warning) _showHomeworkWarningBanner(d.warning);
+        if (!d) return;
+        if (d.lock && d.lock.lockedCount) _showHomeworkLockBanner(d.lock);
+        else if (d.warn && d.warning) _showHomeworkWarningBanner(d.warning);
+        (d.dueSoon || []).forEach(_showHomeworkDueSoonBanner);
       })
       .catch(function () {});
 
@@ -2899,17 +2901,33 @@
     var parts = ['⚠️ Bạn đang thiếu <strong>' + w.missedCount + ' bài tập</strong> (quá hạn chưa hoàn thành)'];
     if (w.className) parts.push(' ở lớp <strong>' + _escAttn(w.className) + '</strong>');
     parts.push('. ');
-    if (w.incompleteCount) parts.push('Còn <strong>' + w.incompleteCount + '</strong> bài chưa xong. ');
-    if (w.nearestDeadline) {
-      var d = new Date(w.nearestDeadline);
-      parts.push('Hạn gần nhất: <strong>' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '</strong>. ');
-    }
     parts.push('Vui lòng hoàn thành homework đúng hạn để theo kịp tiến độ lớp học.');
     _renderAttendanceBanner(
       'nav-homework-warning-banner',
       'linear-gradient(90deg,#b45309,#d97706)',
       '<span style="flex:1;text-align:center">' + parts.join('') + '</span>' +
       '<a href="/app/dashboard" style="color:#fff;background:rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;text-decoration:none;font-size:12px;white-space:nowrap">Xem bài tập</a>'
+    );
+  }
+
+  // Unfinished homework due within 24 h, one banner per class
+  // (assignmentService.dueSoonByClass).
+  function _showHomeworkDueSoonBanner(c) {
+    var first = c.items[0];
+    var d = new Date(first.deadline);
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    var due = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ' ' + p2(d.getDate()) + '/' + p2(d.getMonth() + 1);
+    var html = '⏰ Bài tập sắp hết hạn: <strong>' + _escAttn(first.title) + '</strong> (hạn <strong>' + due + '</strong>)' +
+      (c.items.length > 1 ? ' và <strong>' + (c.items.length - 1) + '</strong> bài khác' : '') +
+      ' · lớp <strong>' + _escAttn(c.className) + '</strong>. ';
+    if (c.missedCount < c.failThreshold) {
+      html += 'Bạn đang thiếu <strong>' + c.missedCount + '/' + c.failThreshold + '</strong> bài — thiếu đủ <strong>' + c.failThreshold + '</strong> bài sẽ rớt khóa.';
+    }
+    _renderAttendanceBanner(
+      'nav-homework-due-banner-' + c.classId,
+      'linear-gradient(90deg,#b45309,#d97706)',
+      '<span style="flex:1;text-align:center">' + html + '</span>' +
+      '<a href="/app/dashboard?focus=homework-card" style="color:#fff;background:rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;text-decoration:none;font-size:12px;white-space:nowrap">Làm ngay</a>'
     );
   }
 
@@ -2920,7 +2938,7 @@
     _renderAttendanceBanner(
       'nav-homework-lock-banner',
       'linear-gradient(90deg,#b91c1c,#ea580c)',
-      '<span style="flex:1;text-align:center">🔒 Bạn còn <strong>' + old + ' bài tập cũ</strong> chưa hoàn thành nên <strong>' +
+      '<span style="flex:1;text-align:center">🔒 Bạn còn <strong>' + old + ' bài tập cũ</strong> đã quá hạn nên <strong>' +
       lock.lockedCount + ' bài tập mới</strong> đang bị khoá. Hãy làm xong bài cũ để mở khoá bài mới.</span>' +
       '<a href="/app/dashboard?focus=homework-card" style="color:#fff;background:rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;text-decoration:none;font-size:12px;white-space:nowrap">Làm bài cũ</a>'
     );

@@ -492,10 +492,10 @@ function OverviewTab({ cls, onSaved }) {
             <input className="form-input" type="number" min={1} value={form.policy.homeworkFailThreshold} onChange={setP('homeworkFailThreshold')} />
           </div>
           <div className="form-group" style={{ marginBottom: 0, gridColumn: '1 / -1' }}>
-            <label className="form-label">Khoá bài mới khi còn hơn … bài cũ chưa xong</label>
+            <label className="form-label">Khoá bài mới khi còn hơn … bài cũ quá hạn</label>
             <input className="form-input" type="number" min={0} value={form.policy.homeworkLockThreshold ?? 2} onChange={setP('homeworkLockThreshold')} />
             <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 4 }}>
-              Mặc định 2: học viên còn từ 3 bài cũ chưa hoàn thành (kể cả đã quá hạn) thì các bài mới hơn bị khoá cho tới khi làm bù. 0 = phải xong hết bài cũ mới được làm bài mới.
+              Mặc định 2: học viên còn từ 3 bài cũ đã quá hạn mà chưa xong thì các bài mới hơn bị khoá cho tới khi làm bù. Bài còn hạn không tính. 0 = còn 1 bài quá hạn là khoá.
             </div>
           </div>
         </div>

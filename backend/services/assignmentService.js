@@ -157,20 +157,24 @@ function deriveAssignmentStatus(assignment, completedItemIds, now = new Date(), 
   return { status, done, total };
 }
 
-// An ARCHIVED assignment that was left incomplete always counts as a miss
-// (toward the warn/fail thresholds), whatever its deadline — archiving means
-// the teacher closed it, i.e. it is past due (user's rule). Archiving must
-// never be a way to wipe a student's misses.
-function archivedIsMissed(assignment, status) {
-  return status !== 'completed';
+// An ARCHIVED assignment left incomplete counts as a miss (toward the
+// warn/fail thresholds): archiving must never be a way to wipe a student's
+// misses. But nothing is a miss before its deadline (owner's rule,
+// 2026-12-30) — archived early, it starts counting once the deadline passes.
+// No deadline = closed the moment it is archived.
+function archivedIsMissed(assignment, status, now = new Date()) {
+  if (status === 'completed') return false;
+  return !assignment.deadline || new Date(assignment.deadline).getTime() < now.getTime();
 }
 
 // Is this progress row's "missed" flag (missedAt) still in force for the
-// assignment as it stands now? Archived = closed, so a flag always stands.
-// Otherwise it only stands while the current deadline is no later than the
-// one that was missed — a teacher extending the deadline voids it.
+// assignment as it stands now? A flag set before the current deadline never
+// does (deadline extended since, or flagged when archived early — see
+// archivedIsMissed). Otherwise archived = closed, so it stands; an active one
+// only while the current deadline is no later than the one that was missed.
 function missFlagApplies(assignment, progress) {
   if (!progress || !progress.missedAt) return false;
+  if (assignment.deadline && new Date(progress.missedAt).getTime() < new Date(assignment.deadline).getTime()) return false;
   if (assignment.status === 'archived') return true;
   if (!assignment.deadline || !progress.missedDeadline) return false;
   return new Date(assignment.deadline).getTime() <= new Date(progress.missedDeadline).getTime();
@@ -212,11 +216,11 @@ function leftBeforeAssigned(assignment, enrollment) {
 
 // ── Homework lock ──────────────────────────────────────────────────────
 // Owner's rule: a student who still has MORE than `homeworkLockThreshold`
-// (default 2) older assignments incomplete in a class — overdue / archived
-// misses included — can't start any newer assignment in that class until
-// they make the old ones up. Walks each class oldest → newest, so the
-// student can always work on the oldest open ones; every newer open one is
-// locked. Completed assignments are never locked (work already done stays
+// (default 2) older OVERDUE assignments in a class (archived misses
+// included) can't start any newer assignment in that class until they make
+// the old ones up. Homework still within its deadline never blocks anything
+// (owner, 2026-12-30). Walks each class oldest → newest, so the student can
+// always work on the oldest overdue ones; every newer open one is locked. Completed assignments are never locked (work already done stays
 // done). Stateless: recomputed on every read, so finishing an old one
 // unlocks the next straight away. Mutates `rows`.
 // Exams are never locked: they run on a fixed date, so a student behind on
@@ -258,7 +262,7 @@ function applyHomeworkLocks(rows, classMap) {
         for (const o of blockers) mustFinish.set(String(o._id), o);
         lockedRows.push(r);
       }
-      olderOpen.push(r);
+      if (r.status === 'overdue') olderOpen.push(r);
     }
   }
   if (!lockedRows.length) return null;
@@ -279,7 +283,7 @@ async function getLockState(studentId, assignmentId, now = new Date()) {
 
 function lockedMessage(row) {
   const n = row.unlockNeed || 1;
-  return `Bài tập này đang bị khoá: bạn còn ${row.lockedBy?.length || n} bài tập cũ chưa hoàn thành. Hãy làm xong ít nhất ${n} bài cũ để mở khoá bài này.`;
+  return `Bài tập này đang bị khoá: bạn còn ${row.lockedBy?.length || n} bài tập cũ đã quá hạn. Hãy làm bù ít nhất ${n} bài cũ để mở khoá bài này.`;
 }
 
 // ── Student: all my homework across my active classes ──────────────────
@@ -392,7 +396,7 @@ async function getStudentAssignments(studentId, now = new Date(), { persist = fa
       .select('_id').lean()).map((c) => String(c._id)));
     if (archived.size) enrollments = enrollments.filter((e) => !archived.has(String(e.classId)));
   }
-  if (!enrollments.length) return { assignments: [], homeworkWarning: null, homeworkLock: null, hasClasses: false };
+  if (!enrollments.length) return { assignments: [], homeworkWarning: null, homeworkDueSoon: [], homeworkLock: null, hasClasses: false };
 
   const enrollByClass = new Map(enrollments.map((e) => [String(e.classId), e]));
   const classIds = enrollments.map((e) => e.classId);
@@ -444,8 +448,6 @@ async function getStudentAssignments(studentId, now = new Date(), { persist = fa
   const rows = [];
   const missFlagWrites = [];
   const stickyWrites = [];
-  let incompleteCount = 0;
-  let nearestDeadline = null;
 
   for (const a of assignments) {
     const cls = classMap.get(String(a.classId));
@@ -519,7 +521,7 @@ async function getStudentAssignments(studentId, now = new Date(), { persist = fa
     const { done, total } = derived;
     let { status } = derived;
     const archived = a.status === 'archived';
-    if (archived && archivedIsMissed(a, status)) status = 'overdue';
+    if (archived && archivedIsMissed(a, status, now)) status = 'overdue';
 
     // "Nộp trễ": flag the miss the first time it is seen, so a later make-up
     // still reads as late. Completed + flagged = completed late.
@@ -531,15 +533,10 @@ async function getStudentAssignments(studentId, now = new Date(), { persist = fa
       late = missFlagApplies(a, prog);
     }
 
-    // Only an archived MISS (or late make-up) stays on the student's list, so
-    // they can see what counts against them; everything else archived is
-    // hidden exactly as before.
+    // An archived assignment stays on the student's list while incomplete (a
+    // miss, or one until its deadline passes) or made up late, so they can
+    // see what counts against them; finished on time = hidden.
     if (archived && status === 'completed' && !late) continue;
-    if (status !== 'completed') incompleteCount += 1;
-    if (a.deadline && status !== 'completed') {
-      const dl = new Date(a.deadline);
-      if (dl >= now && (!nearestDeadline || dl < nearestDeadline)) nearestDeadline = dl;
-    }
 
     rows.push({
       _id: a._id, title: a.title, instruction: a.instruction,
@@ -621,10 +618,12 @@ async function getStudentAssignments(studentId, now = new Date(), { persist = fa
     const thr = withPolicyDefaults(cls?.policy).homeworkMissThreshold;
     if (n >= thr) {
       if (!homeworkWarning || n > homeworkWarning.missedCount) {
-        homeworkWarning = { classId: cid, missedCount: n, overdueCount: c.overdue, lateCount: c.late, threshold: thr, className: cls?.name || '', incompleteCount, nearestDeadline };
+        homeworkWarning = { classId: cid, missedCount: n, overdueCount: c.overdue, lateCount: c.late, threshold: thr, className: cls?.name || '' };
       }
     }
   }
+
+  const homeworkDueSoon = dueSoonByClass(rows, missedByClass, classMap, now);
 
   // The thresholds the dashboard's "Cách tính bài tập" panel quotes — per
   // class (teacher-editable), so it used to hard-code the defaults (2 / 4 / 8)
@@ -636,7 +635,32 @@ async function getStudentAssignments(studentId, now = new Date(), { persist = fa
     failThreshold: Math.min(...pols.map((p) => p.homeworkFailThreshold)),
   } : null;
 
-  return { assignments: rows, homeworkWarning, homeworkLock, homeworkPolicy, hasClasses: true };
+  return { assignments: rows, homeworkWarning, homeworkDueSoon, homeworkLock, homeworkPolicy, hasClasses: true };
+}
+
+// Homework is only nagged about shortly before its deadline (owner's rule,
+// 2026-12-30): per class, the unfinished assignments due within DUE_SOON_MS,
+// with how many misses the student already has against the fail threshold.
+const DUE_SOON_MS = 24 * 60 * 60 * 1000;
+function dueSoonByClass(rows, missedByClass, classMap, now) {
+  const out = new Map();
+  for (const r of rows) {
+    if (r.status === 'completed' || r.status === 'overdue' || !r.deadline) continue;
+    const left = new Date(r.deadline).getTime() - now.getTime();
+    if (left < 0 || left > DUE_SOON_MS) continue;
+    const k = String(r.classId);
+    if (!out.has(k)) {
+      const m = missedByClass.get(k) || { overdue: 0, late: 0 };
+      out.set(k, {
+        classId: k, className: r.className, items: [],
+        missedCount: effectiveMissCount(m.overdue, m.late),
+        failThreshold: withPolicyDefaults(classMap.get(k)?.policy).homeworkFailThreshold,
+      });
+    }
+    out.get(k).items.push({ _id: r._id, title: r.title, deadline: r.deadline });
+  }
+  for (const c of out.values()) c.items.sort((x, y) => new Date(x.deadline) - new Date(y.deadline));
+  return [...out.values()];
 }
 
 // ── One computation per student at a time ──────────────────────────────
@@ -711,7 +735,7 @@ function displayNameOf(u) {
 // lightweight version for nav.js
 // No `now` = a live student request: shares an in-flight computation.
 async function getStudentHomeworkSummary(studentId, now) {
-  const { assignments, homeworkWarning, homeworkLock, hasClasses } = now
+  const { assignments, homeworkWarning, homeworkDueSoon, homeworkLock, hasClasses } = now
     ? await getStudentAssignments(studentId, now) : await getStudentAssignmentsShared(studentId);
   now = now || new Date();
   const incomplete = assignments.filter((a) => a.status !== 'completed');
@@ -727,6 +751,7 @@ async function getStudentHomeworkSummary(studentId, now) {
     nearestTitle: next ? next.title : null,
     warn: !!homeworkWarning,
     warning: homeworkWarning,
+    dueSoon: homeworkDueSoon,
     lock: homeworkLock,
   };
 }

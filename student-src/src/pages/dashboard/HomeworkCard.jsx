@@ -29,7 +29,7 @@ function saveCollapsePref(id, collapsed) {
     localStorage.setItem(COLLAPSE_KEY, JSON.stringify(prefs));
   } catch { /* storage blocked — the choice just isn't remembered */ }
 }
-const collapsedByDefault = (a) => a.status === 'completed' || !!a.archived;
+const collapsedByDefault = (a) => a.status === 'completed' || (!!a.archived && a.status === 'overdue');
 
 function scrollToAssignment(id) {
   const el = document.querySelector(`.hw-item[data-id="${id}"]`);
@@ -327,7 +327,7 @@ function AssignmentBlock({ a, onChanged }) {
   const st = HW_STATUS[a.status] || HW_STATUS.not_started;
   const pct = a.total ? Math.round((a.done / a.total) * 100) : 0;
   // late = made up after the deadline: done, but 2 of these count as 1 miss
-  const pill = a.locked ? '🔒 Đang khoá' : a.late ? 'Hoàn thành · nộp trễ' : (a.archived ? 'Đã đóng · tính là thiếu' : st.label);
+  const pill = a.locked ? '🔒 Đang khoá' : a.late ? 'Hoàn thành · nộp trễ' : (a.archived && a.status === 'overdue' ? 'Đã đóng · tính là thiếu' : st.label);
   const pillCls = a.locked ? 'hw-pill--locked' : (a.late ? 'hw-pill--late' : st.cls);
   const cd = a.status !== 'completed' ? countdown(a.deadline) : null;
   const need = a.unlockNeed || 1;
@@ -368,7 +368,7 @@ function AssignmentBlock({ a, onChanged }) {
       {!collapsed && <div id={bodyId}>
       {a.locked && (
         <div className="hw-lock-note">
-          🔒 <b>Bài này đang bị khoá.</b> Bạn còn {(a.lockedBy || []).length} bài tập cũ chưa hoàn thành —
+          🔒 <b>Bài này đang bị khoá.</b> Bạn còn {(a.lockedBy || []).length} bài tập cũ đã quá hạn —
           hãy làm xong <b>{need} bài</b> trong số này để mở khoá:
           <ul>
             {(a.lockedBy || []).map(o => (
@@ -417,8 +417,8 @@ function Rules({ policy }) {
         <li><span className="hw-res-tag hw-res-tag--writing">≥{MIN_WORDS_T1}/{MIN_WORDS_T2} từ</span> Bài viết (Writing): chỉ cần <b>nộp bài và viết đủ số từ tối thiểu</b> (Task 1 ≥{MIN_WORDS_T1} từ, Task 2 ≥{MIN_WORDS_T2} từ) là tính hoàn thành, không yêu cầu điểm.</li>
         <li><span className="hw-res-tag hw-res-tag--quiz">Shadowing ≥70%</span> Video Shadowing: ở chế độ <b>Shadowing</b>, nói theo các câu của video cho đến khi <b>điểm cả bài đạt từ 70%</b> trở lên (mỗi câu lấy lần nói tốt nhất, câu chưa nói tính 0). Trên iPhone máy chấm qua server, chờ vài giây sau mỗi câu.</li>
         <li><span className="hw-res-tag">Mở xem là xong</span> Bài giảng Tips, Unit Vocab/Paraphrase: chỉ cần <b>bấm vào mở xem</b> là tự động tính hoàn thành.</li>
-        <li>🔒 {lockThr > 0 ? <>Còn <b>hơn {lockThr} bài tập cũ</b> chưa hoàn thành</> : <>Còn <b>bài tập cũ</b> nào chưa hoàn thành</>} (kể cả bài đã quá hạn) thì các bài tập mới hơn sẽ bị <b>khoá</b> — làm bù bài cũ để mở khoá. <b>Bài thi</b> (Writing exam, Full Mock Test) không bao giờ bị khoá.</li>
-        <li>⚠️ Làm thiếu bài tập nhiều sẽ ảnh hưởng chuyên cần của lớp: bắt đầu <b>cảnh báo từ {warnThr} bài</b> chưa hoàn thành đúng hạn, và <b>rớt khóa học</b> nếu thiếu tới <b>{failThr} bài</b>. Bài giáo viên đã <b>đóng (lưu trữ)</b> mà bạn chưa làm xong <b>vẫn tính là thiếu</b> — làm bù đầy đủ sẽ được trừ.</li>
+        <li>🔒 {lockThr > 0 ? <>Còn <b>hơn {lockThr} bài tập cũ</b> đã quá hạn</> : <>Còn <b>bài tập cũ</b> nào đã quá hạn</>} mà chưa làm xong (bài còn hạn không tính) thì các bài tập mới hơn sẽ bị <b>khoá</b> — làm bù bài cũ để mở khoá. <b>Bài thi</b> (Writing exam, Full Mock Test) không bao giờ bị khoá.</li>
+        <li>⚠️ Làm thiếu bài tập nhiều sẽ ảnh hưởng chuyên cần của lớp: bắt đầu <b>cảnh báo từ {warnThr} bài</b> chưa hoàn thành đúng hạn, và <b>rớt khóa học</b> nếu thiếu tới <b>{failThr} bài</b>. Bài <b>chưa hết hạn không bị tính là thiếu</b>. Bài đã quá hạn mà bạn chưa làm xong, kể cả bài giáo viên đã <b>đóng (lưu trữ)</b>, <b>vẫn tính là thiếu</b> — làm bù đầy đủ sẽ được trừ.</li>
       </ul>
     </details>
   );
@@ -449,8 +449,8 @@ export default function HomeworkCard({ homework, reload }) {
   const lk = data.homeworkLock;
   const lockBanner = lk && lk.lockedCount ? (
     <div className="hw-lock-banner">
-      🔒 Bạn còn <b>{lk.pendingOld.length} bài tập cũ</b> chưa hoàn thành nên <b>{lk.lockedCount} bài tập mới</b> đang bị khoá.
-      Hãy hoàn thành các bài cũ dưới đây (kể cả bài đã quá hạn) để được làm tiếp bài mới:
+      🔒 Bạn còn <b>{lk.pendingOld.length} bài tập cũ</b> đã quá hạn nên <b>{lk.lockedCount} bài tập mới</b> đang bị khoá.
+      Hãy làm bù các bài cũ dưới đây để được làm tiếp bài mới:
       <ul>
         {lk.pendingOld.map(o => (
           <li key={o._id}>

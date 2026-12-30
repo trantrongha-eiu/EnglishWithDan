@@ -1115,11 +1115,11 @@ describe('homework lock (too many old assignments unfinished)', () => {
     const cls = await createClassGroup({ teacher: t, policy });
     await enrollStudent(cls, s);
     const asgs = [];
-    // 3 old (2 already overdue) + 2 new, oldest first
+    // 3 old (all overdue) + 2 new, oldest first
     for (let i = 0; i < 5; i++) {
       asgs.push(await createAssignment(cls, {
         title: `HW ${i + 1}`, resources: ext,
-        deadline: i < 2 ? new Date(past(1)) : undefined,
+        deadline: i < 3 ? new Date(past(1)) : undefined,
         createdAt: new Date(Date.now() - (10 - i) * 864e5),
       }));
     }
@@ -1142,15 +1142,25 @@ describe('homework lock (too many old assignments unfinished)', () => {
     expect(denied.status).toBe(423);
     expect(denied.body.code).toBe('HOMEWORK_LOCKED');
 
-    // finish the oldest (overdue) one → HW 4 opens, HW 5 still locked
+    // finish one overdue → 2 left, within the threshold: HW 4 opens, and HW 5
+    // too (HW 4 is still within its deadline, so it blocks nothing)
     const ok = await request(app).post(`/api/assignments/${asgs[0]._id}/items/${itemOf(asgs[0])}/complete`).set(authH(s)).send({ done: true });
     expect(ok.status).toBe(200);
     mine = (await request(app).get('/api/assignments/mine').set(authH(s))).body;
     expect(rowOf(mine, asgs[3]).locked).toBe(false);
-    expect(rowOf(mine, asgs[4]).locked).toBe(true);
+    expect(rowOf(mine, asgs[4]).locked).toBe(false);
 
     const summary = (await request(app).get('/api/assignments/mine/summary').set(authH(s))).body;
-    expect(summary.lock.lockedCount).toBe(1);
+    expect(summary.lock).toBeNull();
+  });
+
+  test('old homework still within its deadline (or without one) never locks anything', async () => {
+    const { s, asgs } = await setup();
+    await Assignment.updateOne({ _id: asgs[1]._id }, { deadline: new Date(Date.now() + 864e5) });
+    await Assignment.updateOne({ _id: asgs[2]._id }, { deadline: null });
+    const mine = (await request(app).get('/api/assignments/mine').set(authH(s))).body;
+    expect(mine.assignments.some((a) => a.locked)).toBe(false);
+    expect(mine.homeworkLock).toBeNull();
   });
 
   test('an exam (writing_exam) is never locked, even with many old assignments unfinished', async () => {
@@ -1434,22 +1444,55 @@ describe('homework-driven enrollment status', () => {
     expect((await request(app).delete(`/api/classes/${cls._id}/assignments/${asg._id}`).set(authH(t))).status).toBe(404);
   });
 
-  test('any archived + incomplete assignment counts as missed (no deadline, or even before its deadline); archived + completed does not', async () => {
+  test('archived + incomplete counts as missed only once its deadline passed (or with no deadline); archived + completed does not', async () => {
     const t = await createTeacher();
     const s = await createStudent();
     const cls = await createClassGroup({ teacher: t, policy: { homeworkWarnThreshold: 5, homeworkFailThreshold: 10 } });
     const enr = await enrollStudent(cls, s);
     await createAssignment(cls, { deadline: null, status: 'archived' });             // missed
-    await createAssignment(cls, { status: 'archived' });                              // default future deadline — still missed
+    const early = await createAssignment(cls, { status: 'archived' });                // default future deadline — not missed yet
     const rt = await createReadingTest();
     await createAssignment(cls, { deadline: past(1), status: 'archived', resources: [{ kind: 'internal', resourceType: 'reading_test', resourceId: rt._id }] });
     await seedInternalCompletion('reading_test', { studentId: s._id, resourceId: rt._id }); // passed — not missed
 
     const refreshed = await classAttendanceService.refreshEnrollment(enr._id);
-    expect(refreshed.stats.homeworkMissedCount).toBe(2);
+    expect(refreshed.stats.homeworkMissedCount).toBe(1);
     const mine = await request(app).get('/api/assignments/mine').set(authH(s));
     expect(mine.body.assignments).toHaveLength(2);
-    expect(mine.body.assignments.every((a) => a.archived && a.status === 'overdue')).toBe(true);
+    expect(mine.body.assignments.find((a) => a._id === String(early._id)).status).toBe('not_started');
+
+    // the deadline passes → the cron picks the archived one up as a miss
+    await Assignment.updateOne({ _id: early._id }, { deadline: new Date(Date.now() - 60e3) });
+    await require('../../cron/assignmentSweep').runDeadlineSnapshot();
+    expect((await ClassEnrollment.findById(enr._id).lean()).stats.homeworkMissedCount).toBe(2);
+  });
+
+  test('a miss flagged before the deadline (archived early, old rule) is not "late" when finished on time', async () => {
+    const { missFlagApplies } = require('../../services/assignmentService');
+    const deadline = new Date(Date.now() + 864e5);
+    const flag = { missedAt: new Date(), missedDeadline: deadline };
+    expect(missFlagApplies({ status: 'archived', deadline }, flag)).toBe(false);
+    expect(missFlagApplies({ status: 'archived', deadline: past(1) }, { missedAt: new Date(), missedDeadline: past(1) })).toBe(true);
+    expect(missFlagApplies({ status: 'archived', deadline: null }, { missedAt: new Date(), missedDeadline: null })).toBe(true);
+  });
+
+  test('summary.dueSoon: only unfinished homework due within 24 h, with misses against the fail threshold', async () => {
+    const t = await createTeacher();
+    const s = await createStudent();
+    const cls = await createClassGroup({ teacher: t, policy: { homeworkFailThreshold: 8 } });
+    await enrollStudent(cls, s);
+    await createAssignment(cls, { title: 'quá hạn', deadline: past(1) });
+    await createAssignment(cls, { title: 'còn lâu', deadline: new Date(Date.now() + 3 * 864e5) });
+    await createAssignment(cls, { title: 'không hạn', deadline: null });
+    let sum = (await request(app).get('/api/assignments/mine/summary').set(authH(s))).body;
+    expect(sum.dueSoon).toEqual([]);
+    expect(sum.warn).toBe(false);
+
+    await createAssignment(cls, { title: 'sắp hết hạn', deadline: new Date(Date.now() + 5 * 3600e3) });
+    sum = (await request(app).get('/api/assignments/mine/summary').set(authH(s))).body;
+    expect(sum.dueSoon).toHaveLength(1);
+    expect(sum.dueSoon[0]).toMatchObject({ classId: String(cls._id), missedCount: 1, failThreshold: 8 });
+    expect(sum.dueSoon[0].items.map((i) => i.title)).toEqual(['sắp hết hạn']);
   });
 
   test('making up an archived miss (completing it late) clears it', async () => {
