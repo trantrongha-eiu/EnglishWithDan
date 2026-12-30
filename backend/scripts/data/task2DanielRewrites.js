@@ -1300,7 +1300,7 @@ module.exports = [
     body2: [
       ['T', 'On the other hand, supporters of taxation argue that raising the price of unhealthy food is more effective.'],
       ['I', 'One key concern is that subsidies do nothing to discourage the consumption of junk food, which is the real cause of the problem.'],
-      ['S', 'A tax, by contrast, changes behaviour directly, and real-world evidence supports this: after Mexico taxed sugary drinks in 2014, purchases fell by around 7% over two years, with the largest falls among the poorest households.'],
+      ['S', 'A tax, by contrast, changes behaviour directly, and real-world evidence supports this: after Mexico taxed sugary drinks in 2014, purchases fell by around 8% over two years, with the largest falls among the poorest households.'],
       ['J', 'In addition, a tax generates revenue rather than costing the state money.'],
       ['U', 'This income can be spent on health programmes or even on subsidising fresh produce, so the two approaches can work together.'],
       ['U', 'Critics claim that such taxes hit the poor hardest; however, this can be offset by investing the money in health services in disadvantaged areas.'],

@@ -17,7 +17,7 @@
 //
 // Existing questions / vocabulary / prompt are untouched.
 
-const { SIDE_LABELS_EN, BRAINSTORM_EN } = require('./task2BrainstormEn');
+const { SIDE_LABELS_EN, BRAINSTORM_EN, DISAGREE_FIRST } = require('./task2BrainstormEn');
 
 const SIDE_LABELS = {
   advantages_disadvantages: ['Ưu điểm (Advantages)', 'Nhược điểm (Disadvantages)'],
@@ -202,8 +202,8 @@ const AUG = {
     a: ['Mất thời gian, giảm năng suất, tăng căng thẳng', 'Ô nhiễm không khí và tiếng ồn, hại sức khỏe', 'Chi phí nhiên liệu và logistics tăng, kinh tế thiệt hại'],
     b: ['Đầu tư giao thông công cộng nhanh, đúng giờ', 'Thu phí vào trung tâm, hạn chế đỗ xe', 'Quy hoạch nén, làm việc từ xa, lệch giờ làm'],
     evidence: [
-      { vi: 'Ví dụ, sau khi London áp dụng phí ùn tắc năm 2003, lượng xe vào trung tâm giảm khoảng 30% trong những năm đầu và tốc độ lưu thông được cải thiện rõ.',
-        en: 'For example, after London introduced its congestion charge in 2003, traffic entering the city centre fell by around 30% in the first few years and journey speeds clearly improved.' },
+      { vi: 'Ví dụ, sau khi London áp dụng phí ùn tắc năm 2003, tình trạng ùn tắc trong khu vực thu phí giảm khoảng 30% ngay năm đầu tiên và tốc độ lưu thông được cải thiện rõ.',
+        en: 'For example, after London introduced its congestion charge in 2003, congestion inside the charging zone fell by around 30% in the first year and journey speeds clearly improved.' },
       { vi: 'Về hệ quả kinh tế, các nghiên cứu ước tính ùn tắc khiến những đô thị lớn thiệt hại hàng tỷ đô la mỗi năm do thời gian bị lãng phí và nhiên liệu tiêu hao vô ích.',
         en: 'In terms of economic effects, studies estimate that congestion costs major cities billions of dollars a year in wasted time and fuel burned needlessly.' },
     ],
@@ -306,8 +306,8 @@ const AUG = {
     a: ['Trợ giá rau quả: giúp người nghèo mua được thực phẩm lành mạnh', 'Khuyến khích tích cực, không mang tính trừng phạt', 'Hỗ trợ nông dân địa phương'],
     b: ['Đánh thuế đồ ăn vặt: giảm tiêu thụ, tạo nguồn thu cho y tế', 'Bằng chứng thực tế cho thấy thuế đường làm giảm mua nước ngọt', 'Buộc nhà sản xuất đổi công thức, ít đường hơn'],
     evidence: [
-      { vi: 'Ví dụ, sau khi Mexico áp thuế đồ uống có đường năm 2014, lượng nước ngọt được mua đã giảm khoảng 8% trong hai năm, mức giảm mạnh nhất ở nhóm hộ nghèo.',
-        en: 'For example, after Mexico introduced a tax on sugary drinks in 2014, purchases of soft drinks fell by around 8% over two years, with the largest fall among low-income households.' },
+      { vi: 'Ví dụ, sau khi Mexico áp thuế đồ uống có đường năm 2014, lượng nước ngọt được mua đã giảm trung bình khoảng 8% trong hai năm, mức giảm mạnh nhất ở nhóm hộ nghèo.',
+        en: 'For example, after Mexico introduced a tax on sugary drinks in 2014, purchases of soft drinks fell by an average of around 8% over two years, with the largest fall among low-income households.' },
       { vi: 'Ngược lại, những người phản đối cho rằng thuế đánh nặng nhất vào người nghèo, nên trợ giá thực phẩm tươi là cách công bằng hơn để hướng người dân tới chế độ ăn lành mạnh.',
         en: 'Conversely, opponents argue that such taxes hit the poor hardest, so subsidising fresh food is a fairer way to guide people towards a healthy diet.' },
     ],
@@ -609,6 +609,14 @@ const AUG = {
   },
 };
 
+// Labels of idea groups a / b in Vietnamese ("Phân tích đề") or English (hub).
+function sideLabelsFor(topicName, essayType, english = false) {
+  if (essayType === 'agree_disagree' && DISAGREE_FIRST.has(topicName)) {
+    return english ? ['Reasons to disagree', 'Reasons to agree'] : ['Lý do KHÔNG đồng ý', 'Lý do ĐỒNG Ý'];
+  }
+  return (english && SIDE_LABELS_EN[essayType]) || SIDE_LABELS[essayType] || ['Nhóm ý 1', 'Nhóm ý 2'];
+}
+
 // ── builder ──────────────────────────────────────────────────────────────
 const AI_LONG_NOTE = 'Đây là bước "chốt bài": không đưa ý mới, chỉ tóm tắt 2 luận điểm chính đã luyện rồi khẳng định lại lập trường. AI sẽ chấm dựa trên việc bạn có mở bằng "In conclusion/To sum up", có nhắc lại đúng 2 ý, và có câu chốt quan điểm hay không.';
 
@@ -618,7 +626,7 @@ function brainstormHintsFor(topicName, essayType) {
   const aug = AUG[topicName];
   if (!aug) return null;
   const en = BRAINSTORM_EN[topicName];
-  const [labA, labB] = (en && SIDE_LABELS_EN[essayType]) || SIDE_LABELS[essayType] || ['Nhóm ý 1', 'Nhóm ý 2'];
+  const [labA, labB] = sideLabelsFor(topicName, essayType, !!en);
   return [
     { side: labA, points: (en ? en.a : aug.a).slice() },
     { side: labB, points: (en ? en.b : aug.b).slice() },
@@ -684,4 +692,4 @@ function augmentTopics(topics) {
   return { topicsAugmented: Object.keys(AUG).length, questionsAdded: added };
 }
 
-module.exports = { AUG, SIDE_LABELS, augmentTopics, isAugQuestion, brainstormHintsFor };
+module.exports = { AUG, sideLabelsFor, augmentTopics, isAugQuestion, brainstormHintsFor };

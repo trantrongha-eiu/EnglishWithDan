@@ -18,6 +18,14 @@ const SIDE_LABELS_EN = {
   positive_or_negative_development: ['Positive aspects', 'Negative aspects'],
 };
 
+// agree_disagree prompts whose first idea group (a) argues AGAINST the
+// statement in the prompt: the two labels swap, the ideas keep their order
+// (same order as the model essay and the students' saved notes).
+const DISAGREE_FIRST = new Set([
+  'Unenjoyable Employment vs. Unemployment',
+  'Dịch Câu - Kinh Tế & Toàn Cầu Hóa',
+]);
+
 const BRAINSTORM_EN = {
   'Technology in Education': {
     a: ['Flexible learning anytime, anywhere', 'Wider access to education for remote areas and working adults', 'Lower costs: no commuting, digital materials, larger classes'],
@@ -197,4 +205,4 @@ const BRAINSTORM_EN = {
   },
 };
 
-module.exports = { SIDE_LABELS_EN, BRAINSTORM_EN };
+module.exports = { SIDE_LABELS_EN, BRAINSTORM_EN, DISAGREE_FIRST };

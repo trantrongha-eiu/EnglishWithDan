@@ -145,7 +145,7 @@ module.exports = {
       {"sec":"body1","en":"Rather than punishing consumers, they reward healthy choices, and they also support local farmers by increasing demand for their crops.","vi":"Thay vì phạt người tiêu dùng, trợ giá khen thưởng những lựa chọn lành mạnh, đồng thời hỗ trợ nông dân địa phương bằng cách tăng nhu cầu đối với nông sản của họ."},
       {"sec":"body2","key":"On the other hand","en":"On the other hand, supporters of taxation argue that raising the price of unhealthy food is more effective.","vi":"Mặt khác, những người ủng hộ việc đánh thuế cho rằng tăng giá thực phẩm không lành mạnh sẽ hiệu quả hơn."},
       {"sec":"body2","en":"One key concern is that subsidies do nothing to discourage the consumption of junk food, which is the real cause of the problem.","vi":"Một mối lo ngại chính là trợ giá không làm gì để hạn chế việc tiêu thụ đồ ăn vặt — nguyên nhân thực sự của vấn đề."},
-      {"sec":"body2","en":"A tax, by contrast, changes behaviour directly, and real-world evidence supports this: after Mexico taxed sugary drinks in 2014, purchases fell by around 7% over two years, with the largest falls among the poorest households.","vi":"Ngược lại, thuế làm thay đổi hành vi một cách trực tiếp, và bằng chứng thực tế ủng hộ điều này: sau khi Mexico đánh thuế đồ uống có đường vào năm 2014, lượng mua giảm khoảng 7% trong hai năm, với mức giảm lớn nhất ở những hộ nghèo nhất."},
+      {"sec":"body2","en":"A tax, by contrast, changes behaviour directly, and real-world evidence supports this: after Mexico taxed sugary drinks in 2014, purchases fell by around 8% over two years, with the largest falls among the poorest households.","vi":"Ngược lại, thuế làm thay đổi hành vi một cách trực tiếp, và bằng chứng thực tế ủng hộ điều này: sau khi Mexico đánh thuế đồ uống có đường vào năm 2014, lượng mua giảm khoảng 8% trong hai năm, với mức giảm lớn nhất ở những hộ nghèo nhất."},
       {"sec":"body2","en":"In addition, a tax generates revenue rather than costing the state money.","vi":"Thêm vào đó, thuế tạo ra nguồn thu thay vì tiêu tốn tiền của nhà nước."},
       {"sec":"body2","en":"This income can be spent on health programmes or even on subsidising fresh produce, so the two approaches can work together.","vi":"Khoản thu này có thể được chi cho các chương trình y tế hoặc thậm chí để trợ giá thực phẩm tươi, nên hai cách tiếp cận này có thể kết hợp với nhau."},
       {"sec":"body2","en":"Critics claim that such taxes hit the poor hardest; however, this can be offset by investing the money in health services in disadvantaged areas.","vi":"Những người phản đối cho rằng loại thuế này ảnh hưởng nặng nề nhất đến người nghèo; tuy nhiên, điều này có thể được bù đắp bằng cách đầu tư số tiền đó vào dịch vụ y tế ở các khu vực khó khăn."}
@@ -640,9 +640,9 @@ module.exports = {
       {"sec":"body2","en":"As a result, rural and low-income communities can be left with too few clinics and doctors, which widens inequality in health.","vi":"Kết quả là, các cộng đồng nông thôn và thu nhập thấp có thể bị thiếu phòng khám và bác sĩ, làm gia tăng bất bình đẳng về sức khỏe."}
     ]
   },
-  // W15 · Consumerism and Society (type06)
+  // W15 · Consumerism and Society (type07)
   '6a0c2ec6501cc7fc74ce5aed': {
-    label: "W15 · Consumerism and Society (type06)",
+    label: "W15 · Consumerism and Society (type07)",
     prefix: "w9t15_d",
     sentences: [
       {"sec":"intro","key":"In recent years","en":"In recent years, rising consumption has emerged as one of the most visible trends in contemporary society, sparking widespread debate.","vi":"Trong những năm gần đây, mức tiêu dùng ngày càng tăng đã nổi lên như một trong những xu hướng dễ thấy nhất của xã hội đương đại, gây ra nhiều tranh luận."},

@@ -15604,7 +15604,7 @@ const topics = [
     "block": "mixed",
     "topicName": "Consumerism and Society",
     "topicEmoji": "🛍️",
-    "essayType": "agree_disagree",
+    "essayType": "positive_or_negative_development",
     "prompt": "People today are buying more consumer goods than ever before. Is this a positive or negative development?",
     "hintAdvantages": [
       "stimulates economic growth",

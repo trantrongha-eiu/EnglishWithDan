@@ -12,7 +12,7 @@
 // conclusion paragraph is reused from task2Augment.js so the two features
 // stay consistent.
 
-const { AUG, SIDE_LABELS } = require('./task2Augment');
+const { AUG, sideLabelsFor } = require('./task2Augment');
 const { buildParagraph } = require('./task2SampleHighlights');
 
 // Band 7+ rewrites (task2DanielRewrites.js) supersede the intro/body prose
@@ -243,7 +243,7 @@ function buildEssaySections(topicName, essayType) {
     ? [rw.intro, rw.body1, rw.body2, rw.conclusion].map((pairs, i) => ({ title: TITLES[i], ...buildParagraph(pairs) }))
     : [e.intro, e.body1, e.body2, a.conclusion.en].map((content, i) => ({ title: TITLES[i], content }));
 
-  const [sideA, sideB] = SIDE_LABELS[essayType] || ['Nhóm ý 1', 'Nhóm ý 2'];
+  const [sideA, sideB] = sideLabelsFor(topicName, essayType);
   const bullets = (arr) => arr.map((p) => '• ' + p).join('\n');
 
   const analysisSections = [
