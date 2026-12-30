@@ -254,8 +254,8 @@ const AUG = {
     a: ['Nghỉ nhiều hơn → giảm kiệt sức, sức khỏe tốt hơn', 'Nhiều nghiên cứu cho thấy năng suất giữ nguyên hoặc tăng', 'Có thời gian cho gia đình, học tập, tình nguyện'],
     b: ['Một số ngành (y tế, dịch vụ) khó giảm giờ', 'Doanh nghiệp nhỏ lo tăng chi phí thuê thêm người', 'Nguy cơ dồn việc vào 4 ngày gây căng thẳng hơn'],
     evidence: [
-      { vi: 'Ví dụ, một cuộc thử nghiệm quy mô lớn về tuần làm việc bốn ngày ở Iceland từ 2015 đến 2019 cho thấy năng suất giữ nguyên hoặc cải thiện trong khi người lao động ít căng thẳng hơn hẳn.',
-        en: 'For example, a large-scale trial of a four-day working week in Iceland between 2015 and 2019 found that productivity stayed the same or improved while workers reported far less stress.' },
+      { vi: 'Ví dụ, các thử nghiệm quy mô lớn ở Iceland từ 2015 đến 2019, giảm giờ làm từ 40 xuống còn 35–36 giờ mỗi tuần, cho thấy năng suất giữ nguyên hoặc cải thiện trong khi người lao động ít căng thẳng hơn hẳn.',
+        en: 'For example, large-scale trials in Iceland between 2015 and 2019, which cut the working week from 40 hours to 35 or 36, found that productivity stayed the same or improved while workers reported far less stress.' },
       { vi: 'Tương tự, nhiều công ty ở Anh tham gia thử nghiệm tuần bốn ngày năm 2022 đã quyết định duy trì vĩnh viễn vì doanh thu không giảm còn nhân viên hài lòng hơn.',
         en: 'Similarly, many UK companies that joined a four-day-week trial in 2022 chose to keep it permanently because revenue did not fall and staff were happier.' },
     ],

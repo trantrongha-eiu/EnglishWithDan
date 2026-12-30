@@ -148,7 +148,7 @@ mongoose.connect(process.env.MONGO_URI)
     } catch (e) {
       logger.error('startup', 'Task1Exercise seed error', { errorMessage: e.message });
     }
-    // Auto-seed Task 2 topics (always run – replaceOne+upsert is idempotent)
+    // Auto-seed Task 2 topics: inserts missing ones only, never overwrites edits
     try {
       const { runSeed: runTask2Seed } = require('./scripts/seedTask2Exercises');
       logger.startup('Task2Topic seeding...');

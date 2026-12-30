@@ -4,7 +4,7 @@
  * Regenerated 2026-08-26 from the live DB after the week-restructure migration
  * (each topic now has its own theme, 20 vocab terms, 20 questions) — this array
  * is the reproducibility snapshot; the live DB is authoritative going forward.
- * Run: node backend/scripts/seedTask2Exercises.js
+ * Run: node backend/scripts/seedTask2Exercises.js (adds missing topics; --overwrite resets all)
  */
 const topics = [
   {
@@ -20589,13 +20589,40 @@ for (const t of topics) {
   }
 }
 
-async function runSeed() {
+// Startup (server.js): insert only the topics that are missing. Until
+// 2026-12-30 this replaced all 38 topics on every start, which wiped the
+// sentence sets of scripts/seedTask2SampleSentences.js, the trimmed
+// duplicates, promptVi and every edit made in admin.
+// { overwrite: true } (CLI --overwrite) still resets topics to this file; run
+// trimTask2Redundant.js, then seedTask2SampleSentences.js, after it.
+async function runSeed({ overwrite = false } = {}) {
   const Task2Topic = require('../models/Task2Topic');
   console.log(`[Task2Seed] augment: +${_aug.questionsAdded} questions across ${_aug.topicsAugmented} topics (brainstorm + evidence + conclusion + short_writing)`);
   console.log(`[Task2Seed] rearrange promptVi attached to ${_rearrangeViHits} questions`);
 
-  // replaceOne used to wipe writingTask2Id (the topic's essay in the Task 2
-  // practice bank) on every startup: carry the existing link over.
+  if (!overwrite) {
+    const existing = await Task2Topic.find({}).select('week orderIndex prompt').lean();
+    const slots = new Set(existing.map(d => `${d.week}:${d.orderIndex}`));
+    const prompts = new Set(existing.map(d => d.prompt)); // moved to another week in admin
+    const missing = topics.filter(t => !slots.has(`${t.week}:${t.orderIndex}`) && !prompts.has(t.prompt));
+    if (missing.length) await Task2Topic.insertMany(missing);
+    console.log(`[Task2Seed] inserted ${missing.length} missing Task 2 topics, kept ${existing.length}`);
+  } else {
+    await overwriteTopics(Task2Topic);
+  }
+
+  // Every weekly prompt → the Task 2 "Luyện đề lẻ" bank (matched by prompt, else created).
+  try {
+    const linked = await require('../services/task2PracticeService').linkAllTopicEssays();
+    if (linked) console.log(`[Task2Seed] linked ${linked} topics to the Task 2 practice bank`);
+  } catch (e) {
+    console.error('[Task2Seed] linkAllTopicEssays:', e.message);
+  }
+}
+
+async function overwriteTopics(Task2Topic) {
+  // replaceOne would wipe writingTask2Id (the topic's essay in the Task 2
+  // practice bank): carry the existing link over.
   const links = new Map(
     (await Task2Topic.find({ writingTask2Id: { $ne: null } }).select('week orderIndex writingTask2Id').lean())
       .map(d => [`${d.week}:${d.orderIndex}`, d.writingTask2Id])
@@ -20611,14 +20638,6 @@ async function runSeed() {
 
   const result = await Task2Topic.bulkWrite(ops);
   console.log(`[Task2Seed] upserted ${result.upsertedCount}, modified ${result.modifiedCount} Task 2 topics`);
-
-  // Every weekly prompt → the Task 2 "Luyện đề lẻ" bank (matched by prompt, else created).
-  try {
-    const linked = await require('../services/task2PracticeService').linkAllTopicEssays();
-    if (linked) console.log(`[Task2Seed] linked ${linked} topics to the Task 2 practice bank`);
-  } catch (e) {
-    console.error('[Task2Seed] linkAllTopicEssays:', e.message);
-  }
 }
 
 // Re-seed only week 12: delete all week-12 docs then insert fresh from seed data
@@ -20639,7 +20658,7 @@ if (require.main === module) {
   const mongoose = require('mongoose');
   mongoose.connect(process.env.MONGO_URI)
     .then(async () => {
-      await runSeed();
+      await runSeed({ overwrite: process.argv.includes('--overwrite') });
       await mongoose.disconnect();
       console.log('[Task2Seed] Done');
     })
