@@ -75,6 +75,8 @@
    "title": "Buổi 1 — Dynamic charts: joining trends",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 4,
+   "pageEnd": 10,
    "objectives": [
     "Nối hai hoặc ba xu hướng trong một câu",
     "Dùng double, treble và … times đúng cách",
@@ -127,7 +129,9 @@
         "✘ … followed by **it rose** to 2,000. → ✔ … followed by **a rise** to 2,000."
        ]
       }
-     ]
+     ],
+     "page": 5,
+     "pageEnd": 5
     },
     {
      "src": "book",
@@ -175,7 +179,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 5,
+     "pageEnd": 5
     },
     {
      "src": "book",
@@ -202,7 +208,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 5,
+     "pageEnd": 5
     },
     {
      "src": "book",
@@ -269,7 +277,9 @@
         "**Underline** the sentences that join two trends. **Circle** the comparisons."
        ]
       }
-     ]
+     ],
+     "page": 6,
+     "pageEnd": 7
     },
     {
      "src": "book",
@@ -312,7 +322,9 @@
         "Chọn **một** cách và giữ cách đó cho cả hai Body."
        ]
       }
-     ]
+     ],
+     "page": 7,
+     "pageEnd": 7
     }
    ],
    "bookModels": [],
@@ -329,6 +341,8 @@
       "**Body 1:** hai ngành giảm (Agriculture, Manufacturing). **Body 2:** ngành tăng (Business and Financial Services).",
       "Dùng ít nhất **hai** cấu trúc nối xu hướng ở 1.1."
      ],
+     "page": 9,
+     "pageEnd": 10,
      "stage": "H",
      "ref": "writing1:The graph below shows the contribution of three sectors – Agriculture, Manufacturing, and Business and Financial Services – to the UK economy in the twentieth century.",
      "minutes": 20,
@@ -346,6 +360,8 @@
    "title": "Buổi 2 — From band 5 to band 6: ideas, sentences, seven essay types",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 11,
+   "pageEnd": 16,
    "objectives": [
     "Nhận ra bảy dạng đề Task 2 và biết mỗi Body viết gì",
     "Mở rộng một câu bằng which, who, where và cụm V-ing",
@@ -361,6 +377,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** full essay about the UK economy.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -395,7 +412,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 11,
+     "pageEnd": 11
     },
     {
      "src": "book",
@@ -436,7 +455,9 @@
         "**Band 6:** Online learning is very convenient because students can study at home, **which saves them a lot of travel time**. As a result, they have more time to review their lessons."
        ]
       }
-     ]
+     ],
+     "page": 12,
+     "pageEnd": 12
     },
     {
      "src": "book",
@@ -504,7 +525,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 12,
+     "pageEnd": 12
     },
     {
      "src": "book",
@@ -550,7 +573,9 @@
         "Dấu phẩy không nối được hai câu. Khi which chỉ cả ý phía trước, động từ chia số ít: which **reduces** …"
        ]
       }
-     ]
+     ],
+     "page": 12,
+     "pageEnd": 13
     },
     {
      "src": "book",
@@ -574,7 +599,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 13,
+     "pageEnd": 13
     }
    ],
    "bookModels": [],
@@ -589,6 +616,8 @@
    "title": "Buổi 3 — Static charts: comparing two or more charts",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 17,
+   "pageEnd": 24,
    "objectives": [
     "Chọn đúng thì khi đề không ghi năm",
     "Nói phần trăm bằng nhiều cách: account for, make up, represent",
@@ -604,6 +633,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** translation and one improved paragraph.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -638,7 +668,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 17,
+     "pageEnd": 17
     },
     {
      "src": "book",
@@ -665,7 +697,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 17,
+     "pageEnd": 17
     },
     {
      "src": "book",
@@ -701,7 +735,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 18,
+     "pageEnd": 18
     },
     {
      "src": "book",
@@ -741,7 +777,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 18,
+     "pageEnd": 18
     },
     {
      "src": "book",
@@ -767,7 +805,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 18,
+     "pageEnd": 18
     }
    ],
    "bookModels": [],
@@ -840,6 +880,8 @@
       "**Overview:** Vật liệu nào nhiều nhất trên thế giới? Hai thành phố khác thế nào?",
       "**Body 1:** plastics và glass. **Body 2:** paper."
      ],
+     "page": 19,
+     "pageEnd": 20,
      "stage": "P",
      "ref": "writing1:#6a8c0bf58bafbec237853163",
      "minutes": 20,
@@ -857,6 +899,8 @@
       "**Body 1:** energy use. **Body 2:** emissions, so sánh lại với Body 1 (although it uses the most energy).",
       "**Useful words:** produce / release greenhouse gas; household energy use; appliances (thiết bị điện)."
      ],
+     "page": 21,
+     "pageEnd": 22,
      "stage": "H",
      "ref": "writing1:#6a8e5b9dbc78d7b28ea1d9df",
      "minutes": 20,
@@ -874,6 +918,8 @@
    "title": "Buổi 4 — Type 1: Advantages & Disadvantages",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 25,
+   "pageEnd": 30,
    "objectives": [
     "Biết khi nào phải nêu ý kiến",
     "Dùng although, despite để nối hai mặt của một ý",
@@ -889,6 +935,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** Australian energy essay and the introduction for today.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -923,7 +970,9 @@
         "**Keep your plan.** Rewrite your introduction here if it had mistakes."
        ]
       }
-     ]
+     ],
+     "page": 25,
+     "pageEnd": 25
     },
     {
      "src": "book",
@@ -955,7 +1004,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 26,
+     "pageEnd": 26
     },
     {
      "src": "book",
@@ -1001,7 +1052,9 @@
         "Tóm lại, (chủ đề) có cả ưu điểm và nhược điểm. Mặc dù nó có thể..., nó cũng có thể... Nhìn chung, tôi cho rằng ưu điểm vượt trội hơn nhược điểm."
        ]
       }
-     ]
+     ],
+     "page": 26,
+     "pageEnd": 27
     },
     {
      "src": "book",
@@ -1035,7 +1088,9 @@
         "Dùng may hoặc can khi điều đó không phải lúc nào cũng đúng. Smartwatches make people anxious là quá mạnh; can make some people anxious chính xác hơn."
        ]
       }
-     ]
+     ],
+     "page": 27,
+     "pageEnd": 27
     },
     {
      "src": "homework",
@@ -1071,7 +1126,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 28,
+     "pageEnd": 28
     },
     {
      "src": "homework",
@@ -1085,7 +1142,9 @@
         "→ Mở lại bài đã nộp trong **Lịch sử làm bài Writing**, bấm **Viết lại** để viết bản mới."
        ]
       }
-     ]
+     ],
+     "page": 29,
+     "pageEnd": 29
     }
    ],
    "bookModels": [
@@ -1108,11 +1167,14 @@
      "title": "Write the full essay in class",
      "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
      "question": "Nowadays, an increasing number of people use smartwatches and health-tracking applications to monitor their daily physical condition. Do the advantages of this trend outweigh the disadvantages?",
+     "questionVi": "Ngày nay, ngày càng nhiều người sử dụng đồng hồ thông minh và ứng dụng theo dõi sức khỏe để kiểm tra tình trạng thể chất hằng ngày của mình. Ưu điểm của xu hướng này có lớn hơn nhược điểm không?",
      "plan": [
       "**Body 1: advantages** — You have 17 minutes. Write 90–110 words.",
       "**Body 2: disadvantages** — You have 17 minutes. Write 90–110 words.",
       "**Conclusion** — You have 6 minutes. Write 30–45 words. Do not add a new idea."
      ],
+     "page": 27,
+     "pageEnd": 28,
      "stage": "P",
      "ref": "writing2:Nowadays, an increasing number of people use smartwatches and health-tracking applications to monitor their daily physical condition. Do the advantages of this trend outweigh the disadvantages?",
      "minutes": 40,
@@ -1130,6 +1192,8 @@
    "title": "Buổi 5 — Mixed charts: two charts, one essay",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 31,
+   "pageEnd": 38,
    "objectives": [
     "Viết mở bài cho hai biểu đồ khác loại",
     "Viết Overview có một ý cho mỗi biểu đồ",
@@ -1145,6 +1209,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** final copy of essay 1 and grammar exercises.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -1179,7 +1244,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 31,
+     "pageEnd": 31
     },
     {
      "src": "book",
@@ -1222,7 +1289,9 @@
         "Kiểm tra từng biểu đồ là **dynamic** hay **static**. Hai Body có thể dùng hai loại ngôn ngữ khác nhau."
        ]
       }
-     ]
+     ],
+     "page": 32,
+     "pageEnd": 32
     },
     {
      "src": "book",
@@ -1267,7 +1336,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 32,
+     "pageEnd": 33
     }
    ],
    "bookModels": [],
@@ -1340,6 +1411,8 @@
       "**Body 2 (table):** New York và Sydney gần bằng nhau; London chưa bằng một nửa.",
       "**Tense:** không có năm → Present Simple."
      ],
+     "page": 34,
+     "pageEnd": 35,
      "stage": "P",
      "ref": "writing1:The graph and table below show the average monthly temperatures and the average number of hours of sunshine per year in three major cities.",
      "minutes": 20,
@@ -1352,6 +1425,8 @@
      "note": "Hypothetical data. Write 150–180 words. Body 1 = bar chart. Body 2 = pie chart.",
      "question": "The charts below show the number of visitors to one country from four regions in 2010 and 2022, and the reasons for their visits in 2022.",
      "plan": [],
+     "page": 35,
+     "pageEnd": 36,
      "stage": "H",
      "ref": "writing1:The charts below show the number of visitors to one country from four regions in 2010 and 2022, and the reasons for their visits in 2022.",
      "minutes": 20,
@@ -1369,6 +1444,8 @@
    "title": "Buổi 6 — Type 2: Agree or Disagree, and partly agree",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 39,
+   "pageEnd": 44,
    "objectives": [
     "Đọc đúng ý kiến trong đề trước khi chọn phía",
     "Chọn được cách trả lời: đồng ý, không đồng ý, đồng ý một phần",
@@ -1384,6 +1461,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** tourism essay and the introduction for today.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -1418,7 +1496,9 @@
         "**Keep your plan.** Rewrite your introduction here if your position was not clear."
        ]
       }
-     ]
+     ],
+     "page": 39,
+     "pageEnd": 39
     },
     {
      "src": "book",
@@ -1464,7 +1544,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 39,
+     "pageEnd": 40
     },
     {
      "src": "book",
@@ -1518,7 +1600,9 @@
         "However, (why your main position is still true)."
        ]
       }
-     ]
+     ],
+     "page": 40,
+     "pageEnd": 40
     },
     {
      "src": "book",
@@ -1542,7 +1626,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 41,
+     "pageEnd": 41
     },
     {
      "src": "homework",
@@ -1578,7 +1664,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 42,
+     "pageEnd": 42
     },
     {
      "src": "homework",
@@ -1592,7 +1680,9 @@
         "→ Mở lại bài đã nộp trong **Lịch sử làm bài Writing**, bấm **Viết lại** để viết bản mới."
        ]
       }
-     ]
+     ],
+     "page": 42,
+     "pageEnd": 43
     }
    ],
    "bookModels": [
@@ -1615,11 +1705,14 @@
      "title": "Write the full essay in class",
      "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
      "question": "Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?",
+     "questionVi": "Một số người cho rằng thất nghiệp còn tốt hơn là tiếp tục làm một công việc mà mình không thích. Bạn đồng ý hay không đồng ý với quan điểm này ở mức độ nào?",
      "plan": [
       "**Body 1: your main reasons** — You have 17 minutes. Write 90–110 words.",
       "**Body 2: your second reason, or the other side** — You have 17 minutes. Write 90–110 words.",
       "**Conclusion** — You have 6 minutes. Write 30–45 words. Do not add a new idea."
      ],
+     "page": 41,
+     "pageEnd": 42,
      "stage": "P",
      "ref": "writing2:Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?",
      "minutes": 40,
@@ -1637,6 +1730,8 @@
    "title": "Buổi 7 — Maps 1: places and changes",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 45,
+   "pageEnd": 52,
    "objectives": [
     "Nói vị trí đúng với in the north of và to the north of",
     "Dùng bị động quá khứ để tả thay đổi",
@@ -1652,6 +1747,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** final copy of essay 2 and conditionals.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -1686,7 +1782,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 45,
+     "pageEnd": 45
     },
     {
      "src": "book",
@@ -1729,7 +1827,9 @@
         "Bản đồ không có mũi tên chỉ hướng Bắc: dùng at the top, at the bottom, on the left-hand side, on the right-hand side, in the centre."
        ]
       }
-     ]
+     ],
+     "page": 46,
+     "pageEnd": 46
     },
     {
      "src": "book",
@@ -1791,7 +1891,9 @@
         "replace: ✘ The park was replaced **a car park**. → ✔ The park was replaced **by** a car park."
        ]
       }
-     ]
+     ],
+     "page": 46,
+     "pageEnd": 46
     }
    ],
    "bookModels": [],
@@ -1862,6 +1964,8 @@
    "title": "Buổi 8 — Type 3: Discuss Both Views",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 53,
+   "pageEnd": 58,
    "objectives": [
     "Viết hai quan điểm công bằng, sau đó nêu ý kiến của mình",
     "Thay say và think bằng believe, argue, claim",
@@ -1877,6 +1981,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** sentences about Youngsville and the introduction for today.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -1911,7 +2016,9 @@
         "**Keep your plan.** Rewrite your introduction here if it had mistakes."
        ]
       }
-     ]
+     ],
+     "page": 53,
+     "pageEnd": 53
     },
     {
      "src": "book",
@@ -1951,7 +2058,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 53,
+     "pageEnd": 54
     },
     {
      "src": "book",
@@ -1993,7 +2102,9 @@
         "Tóm lại, có những lập luận hợp lý ở cả hai phía. Tuy nhiên, tôi cho rằng... bởi vì..."
        ]
       }
-     ]
+     ],
+     "page": 54,
+     "pageEnd": 54
     },
     {
      "src": "book",
@@ -2033,7 +2144,9 @@
         "✘ **According to** doctors **say that** … → ✔ **According to** doctors, … / Doctors **say that** …"
        ]
       }
-     ]
+     ],
+     "page": 54,
+     "pageEnd": 55
     },
     {
      "src": "homework",
@@ -2069,7 +2182,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 56,
+     "pageEnd": 56
     },
     {
      "src": "homework",
@@ -2141,7 +2256,9 @@
         "• **The internet is enough:** e-books and articles are free online; fewer people borrow books; money is needed for hospitals and schools"
        ]
       }
-     ]
+     ],
+     "page": 56,
+     "pageEnd": 57
     }
    ],
    "bookModels": [
@@ -2164,11 +2281,14 @@
      "title": "Write the full essay in class",
      "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
      "question": "Some people argue that subsidising fruits and vegetables is a good way for governments to make healthy food cheaper, while others believe that taxing junk food would be a more effective approach. Discuss both views and give your own opinion.",
+     "questionVi": "Một số người cho rằng trợ giá rau củ quả là cách tốt để chính phủ làm cho thực phẩm lành mạnh rẻ hơn, trong khi những người khác tin rằng đánh thuế đồ ăn vặt không lành mạnh sẽ hiệu quả hơn. Hãy thảo luận cả hai quan điểm và đưa ra ý kiến của bạn.",
      "plan": [
       "**Body 1: the first view** — You have 17 minutes. Write 90–110 words.",
       "**Body 2: the second view** — You have 17 minutes. Write 90–110 words.",
       "**Conclusion** — You have 6 minutes. Write 30–45 words. Do not add a new idea."
      ],
+     "page": 55,
+     "pageEnd": 56,
      "stage": "P",
      "ref": "writing2:Some people argue that subsidising fruits and vegetables is a good way for governments to make healthy food cheaper, while others believe that taxing junk food would be a more effective approach. Discuss both views and give your own opinion.",
      "minutes": 40,
@@ -2180,7 +2300,10 @@
      "title": "Exercise 4. Plan and write",
      "note": "Write short notes first: two ideas for each view and your opinion. Then write the full essay.",
      "question": "Some people think that the government should provide free public libraries in every town. Others think this is a waste of money because people can find all the information they need on the internet. Discuss both views and give your own opinion.",
+     "questionVi": "Một số người nghĩ rằng chính phủ nên xây thư viện công cộng miễn phí ở mọi thị trấn. Những người khác cho rằng đây là sự lãng phí tiền bạc vì mọi người có thể tìm thấy mọi thông tin cần thiết trên internet. Hãy thảo luận cả hai quan điểm và đưa ra ý kiến của bạn.",
      "plan": [],
+     "page": 57,
+     "pageEnd": 58,
      "stage": "H",
      "ref": "writing2:Some people think that the government should provide free public libraries in every town. Others think this is a waste of money because people can find all the information they need on the internet. Discuss both views and give your own opinion.",
      "minutes": 40,
@@ -2198,6 +2321,8 @@
    "title": "Buổi 9 — Maps 2: overview and two body paragraphs",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 59,
+   "pageEnd": 66,
    "objectives": [
     "Viết Overview nêu hai thay đổi lớn nhất",
     "Chọn cách chia Body theo khu vực hoặc theo thời gian",
@@ -2213,6 +2338,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** essay about public libraries and passive opinions.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -2247,7 +2373,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 59,
+     "pageEnd": 59
     },
     {
      "src": "book",
@@ -2293,7 +2421,9 @@
         "build → the **construction** of · demolish → the **demolition** of · extend → the **extension** of · convert → the **conversion** of … into … · lose → the **loss** of"
        ]
       }
-     ]
+     ],
+     "page": 60,
+     "pageEnd": 60
     },
     {
      "src": "book",
@@ -2323,7 +2453,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 60,
+     "pageEnd": 60
     },
     {
      "src": "book",
@@ -2359,7 +2491,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 60,
+     "pageEnd": 60
     },
     {
      "src": "book",
@@ -2381,7 +2515,9 @@
         "The town centre was modernised, **with many old buildings being demolished**."
        ]
       }
-     ]
+     ],
+     "page": 61,
+     "pageEnd": 61
     }
    ],
    "bookModels": [],
@@ -2453,6 +2589,8 @@
       "**Body 1:** phía tây con sông. **Body 2:** phía đông con sông.",
       "Có ít nhất một câu with … being + V3 và một câu về thứ không thay đổi."
      ],
+     "page": 63,
+     "pageEnd": 64,
      "stage": "H",
      "ref": "writing1:The maps below show the changes that took place at the seaside resort of Templeton between 2000 and 2013.",
      "minutes": 20,
@@ -2470,6 +2608,8 @@
    "title": "Buổi 10 — Type 4: Cause & Solution",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 67,
+   "pageEnd": 73,
    "objectives": [
     "Nối mỗi giải pháp với một nguyên nhân",
     "Dùng đúng because of, lead to, be caused by",
@@ -2485,6 +2625,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** Templeton essay and the introduction for today.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -2519,7 +2660,9 @@
         "**Keep your plan.** Rewrite your introduction here if it had mistakes."
        ]
       }
-     ]
+     ],
+     "page": 67,
+     "pageEnd": 67
     },
     {
      "src": "book",
@@ -2562,7 +2705,9 @@
         "✘ People should exercise more. Câu này chỉ nhắc lại vấn đề, chưa phải giải pháp."
        ]
       }
-     ]
+     ],
+     "page": 68,
+     "pageEnd": 68
     },
     {
      "src": "book",
@@ -2606,7 +2751,9 @@
         "Tóm lại, (vấn đề) chủ yếu bắt nguồn từ... và... Tuy nhiên, nó có thể được giải quyết bằng... và..."
        ]
       }
-     ]
+     ],
+     "page": 68,
+     "pageEnd": 69
     },
     {
      "src": "book",
@@ -2638,7 +2785,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 69,
+     "pageEnd": 69
     },
     {
      "src": "homework",
@@ -2674,7 +2823,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 70,
+     "pageEnd": 70
     },
     {
      "src": "homework",
@@ -2746,7 +2897,9 @@
         "• **Solutions:** make fresh food cheaper; teach cooking at school; limit fast-food advertising for children"
        ]
       }
-     ]
+     ],
+     "page": 70,
+     "pageEnd": 71
     }
    ],
    "bookModels": [
@@ -2769,11 +2922,14 @@
      "title": "Write the full essay in class",
      "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
      "question": "Many adults living in major cities struggle to get enough physical exercise in their daily routines. What causes this sedentary lifestyle, and what measures can be taken to encourage physical activity?",
+     "questionVi": "Nhiều người trưởng thành sống ở các thành phố lớn gặp khó khăn trong việc vận động đủ trong sinh hoạt hằng ngày. Điều gì gây ra lối sống ít vận động này, và có thể thực hiện những biện pháp nào để khuyến khích hoạt động thể chất?",
      "plan": [
       "**Body 1: two causes** — You have 17 minutes. Write 90–110 words.",
       "**Body 2: two solutions** — You have 17 minutes. Write 90–110 words.",
       "**Conclusion** — You have 6 minutes. Write 30–45 words. Do not add a new idea."
      ],
+     "page": 69,
+     "pageEnd": 70,
      "stage": "P",
      "ref": "writing2:Many adults living in major cities struggle to get enough physical exercise in their daily routines. What causes this sedentary lifestyle, and what measures can be taken to encourage physical activity?",
      "minutes": 40,
@@ -2785,7 +2941,10 @@
      "title": "Exercise 4. Plan and write",
      "note": "Write short notes first. Draw a line from each solution to its cause. Then write the full essay.",
      "question": "People nowadays consume far more processed and fast food than fresh, home-cooked meals. What are the main causes of this shift, and how can governments and communities address this health concern?",
+     "questionVi": "Ngày nay mọi người ăn thực phẩm chế biến sẵn và đồ ăn nhanh nhiều hơn hẳn so với các bữa ăn tươi, tự nấu ở nhà. Nguyên nhân chính của sự thay đổi này là gì, và chính phủ cùng cộng đồng có thể giải quyết mối lo ngại về sức khỏe này như thế nào?",
      "plan": [],
+     "page": 71,
+     "pageEnd": 72,
      "stage": "H",
      "ref": "writing2:People nowadays consume far more processed and fast food than fresh, home-cooked meals. What are the main causes of this shift, and how can governments and communities address this health concern?",
      "minutes": 40,
@@ -2803,6 +2962,8 @@
    "title": "Buổi 11 — Maps 3: three maps and full essays",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 74,
+   "pageEnd": 80,
    "objectives": [
     "Tả ba bản đồ theo thứ tự thời gian",
     "Dùng By 1980, … had been + V3",
@@ -2818,6 +2979,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** essay about fast food and passive solutions.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -2852,7 +3014,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 74,
+     "pageEnd": 74
     },
     {
      "src": "book",
@@ -2890,7 +3054,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 75,
+     "pageEnd": 75
     },
     {
      "src": "book",
@@ -2922,7 +3088,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 75,
+     "pageEnd": 75
     },
     {
      "src": "book",
@@ -2954,7 +3122,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 75,
+     "pageEnd": 75
     },
     {
      "src": "homework",
@@ -2990,7 +3160,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 77,
+     "pageEnd": 77
     }
    ],
    "bookModels": [],
@@ -3058,6 +3230,8 @@
      "note": "You have 25 minutes this time. In the exam, you have 20.",
      "question": "The diagrams below show the changes that have taken place at West Park Secondary School since its construction in 1950.",
      "plan": [],
+     "page": 76,
+     "pageEnd": 77,
      "stage": "P",
      "ref": "writing1:#6aa117a182c95810be773b50",
      "minutes": 20,
@@ -3075,6 +3249,8 @@
       "Có ba loại phát triển: nhà ở (residential), mua bán và du lịch (commercial), công nghiệp (industrial).",
       "Tìm hai thứ không thay đổi."
      ],
+     "page": 77,
+     "pageEnd": 78,
      "stage": "H",
      "ref": "writing1:#6ab51b744db96d78f0045037",
      "minutes": 20,
@@ -3092,6 +3268,8 @@
    "title": "Buổi 12 — Type 5: Effect & Solution",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 81,
+   "pageEnd": 87,
    "objectives": [
     "Phân biệt hậu quả với nguyên nhân",
     "Viết hai bước: hậu quả → hậu quả tiếp theo",
@@ -3107,6 +3285,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** Eastminster essay and the introduction for today.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -3141,7 +3320,9 @@
         "**Keep your plan.** Rewrite your introduction here if it had mistakes."
        ]
       }
-     ]
+     ],
+     "page": 81,
+     "pageEnd": 81
     },
     {
      "src": "book",
@@ -3192,7 +3373,9 @@
         "Mỗi hậu quả nên đi thêm ít nhất một bước như vậy."
        ]
       }
-     ]
+     ],
+     "page": 82,
+     "pageEnd": 82
     },
     {
      "src": "book",
@@ -3236,7 +3419,9 @@
         "Tóm lại, (vấn đề) có thể gây ra những hậu quả nghiêm trọng đối với... Tuy nhiên, những hậu quả này có thể được giảm thiểu bằng cách..."
        ]
       }
-     ]
+     ],
+     "page": 82,
+     "pageEnd": 83
     },
     {
      "src": "book",
@@ -3264,7 +3449,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 83,
+     "pageEnd": 83
     },
     {
      "src": "homework",
@@ -3300,7 +3487,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 84,
+     "pageEnd": 84
     },
     {
      "src": "homework",
@@ -3372,7 +3561,9 @@
         "• **Solutions:** faster and cheaper buses; special lanes for buses; fewer parking places in the centre"
        ]
       }
-     ]
+     ],
+     "page": 85,
+     "pageEnd": 85
     }
    ],
    "bookModels": [
@@ -3395,11 +3586,14 @@
      "title": "Write the full essay in class",
      "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
      "question": "Traffic congestion in major cities is worsening, leading to longer commuting times and increased pollution. What effects does this problem have on urban residents, and what solutions can governments adopt to relieve traffic pressure?",
+     "questionVi": "Tình trạng ùn tắc giao thông ở các thành phố lớn ngày càng tồi tệ, khiến thời gian đi lại dài hơn và ô nhiễm gia tăng. Vấn đề này ảnh hưởng như thế nào đến cư dân đô thị, và chính phủ có thể áp dụng những giải pháp nào để giảm áp lực giao thông?",
      "plan": [
       "**Body 1: two effects** — You have 17 minutes. Write 90–110 words.",
       "**Body 2: two solutions** — You have 17 minutes. Write 90–110 words.",
       "**Conclusion** — You have 6 minutes. Write 30–45 words. Do not add a new idea."
      ],
+     "page": 83,
+     "pageEnd": 84,
      "stage": "P",
      "ref": "writing2:Traffic congestion in major cities is worsening, leading to longer commuting times and increased pollution. What effects does this problem have on urban residents, and what solutions can governments adopt to relieve traffic pressure?",
      "minutes": 40,
@@ -3411,7 +3605,10 @@
      "title": "Exercise 4. Plan and write",
      "note": "Write short notes first. For each effect, add one more step: What happens next? Then write the full essay.",
      "question": "The majority of city commuters prefer using private cars and motorbikes over public transit. What effects does this trend have on the environment and society, and what measures can be taken to promote public transportation?",
+     "questionVi": "Phần lớn người đi lại trong thành phố thích dùng ô tô và xe máy cá nhân hơn phương tiện công cộng. Xu hướng này ảnh hưởng như thế nào đến môi trường và xã hội, và có thể thực hiện những biện pháp nào để khuyến khích giao thông công cộng?",
      "plan": [],
+     "page": 86,
+     "pageEnd": 86,
      "stage": "H",
      "ref": "writing2:The majority of city commuters prefer using private cars and motorbikes over public transit. What effects does this trend have on the environment and society, and what measures can be taken to promote public transportation?",
      "minutes": 40,
@@ -3429,6 +3626,8 @@
    "title": "Buổi 13 — Process 1: how things are made",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 88,
+   "pageEnd": 96,
    "objectives": [
     "Đếm số bước và tìm bước đầu, bước cuối",
     "Dùng bị động hiện tại để tả quy trình sản xuất",
@@ -3444,6 +3643,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** essay about private vehicles and grammar exercises.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -3478,7 +3678,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 88,
+     "pageEnd": 88
     },
     {
      "src": "book",
@@ -3521,7 +3723,9 @@
         "Bài process không có số liệu tăng giảm. Bạn phải tả **đủ mọi bước**, theo đúng thứ tự."
        ]
       }
-     ]
+     ],
+     "page": 89,
+     "pageEnd": 89
     },
     {
      "src": "book",
@@ -3545,7 +3749,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 89,
+     "pageEnd": 89
     },
     {
      "src": "book",
@@ -3594,7 +3800,9 @@
         "Hai vế phải cùng chủ ngữ: chính những viên gạch được sấy và được chuyển đi."
        ]
       }
-     ]
+     ],
+     "page": 89,
+     "pageEnd": 89
     },
     {
      "src": "book",
@@ -3611,7 +3819,7 @@
       },
       {
        "k": "img",
-       "url": "media:wr2-image17.jpg",
+       "url": "media:wr2-image24.png",
        "caption": ""
       },
       {
@@ -3625,7 +3833,9 @@
         "To make concrete, four materials are combined. Gravel makes up half of the mixture, while sand, cement and water account for 25%, 15% and 10%, respectively. These materials are then put into a concrete mixer, where they are turned until they become concrete."
        ]
       }
-     ]
+     ],
+     "page": 90,
+     "pageEnd": 90
     }
    ],
    "bookModels": [],
@@ -3698,6 +3908,8 @@
       "Cheese, cream and butter là sản phẩm khác làm từ sữa. Nhắc ngắn trong một câu là đủ.",
       "**Words:** milk a cow; refrigerated tank; tanker (xe bồn); dairy (nhà máy sữa); pasteurise (thanh trùng: đun nóng để diệt vi khuẩn)."
      ],
+     "page": 91,
+     "pageEnd": 92,
      "stage": "P",
      "ref": "writing1:#69ccfb39c3dfac9a6ca873c1",
      "minutes": 20,
@@ -3710,6 +3922,8 @@
      "note": "Write 150–180 words. Body 1 = steps 1 to 5. Body 2 = steps 6 to 9. Use at least three ways to join steps.",
      "question": "The diagram below shows how orange juice is produced and delivered to shops.",
      "plan": [],
+     "page": 93,
+     "pageEnd": 94,
      "stage": "H",
      "ref": "writing1:The diagram below shows how orange juice is produced and delivered to shops.",
      "minutes": 20,
@@ -3727,6 +3941,8 @@
    "title": "Buổi 14 — Type 6: Cause & Effect",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 97,
+   "pageEnd": 103,
    "objectives": [
     "Tách rõ nguyên nhân và hậu quả vào hai Body",
     "Dùng The more …, the less … để nối nguyên nhân với hậu quả",
@@ -3742,6 +3958,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** orange juice essay and the introduction for today.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -3776,7 +3993,9 @@
         "**Keep your plan.** Rewrite your introduction here if it had mistakes."
        ]
       }
-     ]
+     ],
+     "page": 97,
+     "pageEnd": 97
     },
     {
      "src": "book",
@@ -3829,7 +4048,9 @@
         "Body 1 dừng ở mũi tên thứ nhất. Body 2 viết về phần còn lại. Đừng viết cùng một ý ở cả hai Body."
        ]
       }
-     ]
+     ],
+     "page": 97,
+     "pageEnd": 98
     },
     {
      "src": "book",
@@ -3877,7 +4098,9 @@
         "Nhìn chung, đây là một vấn đề nghiêm trọng có thể gây ảnh hưởng lâu dài đối với..."
        ]
       }
-     ]
+     ],
+     "page": 98,
+     "pageEnd": 98
     },
     {
      "src": "book",
@@ -3905,7 +4128,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 99,
+     "pageEnd": 99
     },
     {
      "src": "homework",
@@ -3941,7 +4166,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 100,
+     "pageEnd": 100
     },
     {
      "src": "homework",
@@ -4013,7 +4240,9 @@
         "• **Effects:** it is harder to find a good job; students still have loans to pay; companies cannot find enough skilled workers"
        ]
       }
-     ]
+     ],
+     "page": 100,
+     "pageEnd": 101
     }
    ],
    "bookModels": [
@@ -4036,11 +4265,14 @@
      "title": "Write the full essay in class",
      "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
      "question": "Many students find it difficult to stay motivated when studying online. What are the causes of this problem, and what effects does it have on students?",
+     "questionVi": "Nhiều học sinh, sinh viên cảm thấy khó duy trì động lực khi học trực tuyến. Nguyên nhân của vấn đề này là gì, và nó ảnh hưởng như thế nào đến người học?",
      "plan": [
       "**Body 1: two causes** — You have 17 minutes. Write 90–110 words.",
       "**Body 2: two effects** — You have 17 minutes. Write 90–110 words.",
       "**Conclusion** — You have 6 minutes. Write 30–45 words. Do not add a new idea."
      ],
+     "page": 99,
+     "pageEnd": 100,
      "stage": "P",
      "ref": "writing2:Many students find it difficult to stay motivated when studying online. What are the causes of this problem, and what effects does it have on students?",
      "minutes": 40,
@@ -4052,7 +4284,10 @@
      "title": "Exercise 4. Plan and write",
      "note": "The question asks about effects on **individuals and society**. Plan one effect for each. Then write the full essay.",
      "question": "The number of students dropping out of university is increasing in many countries. What are the causes of this problem, and what effects does it have on individuals and society?",
+     "questionVi": "Số lượng sinh viên bỏ học đại học đang tăng lên ở nhiều quốc gia. Nguyên nhân của vấn đề này là gì, và nó ảnh hưởng như thế nào đến cá nhân và xã hội?",
      "plan": [],
+     "page": 101,
+     "pageEnd": 102,
      "stage": "H",
      "ref": "writing2:The number of students dropping out of university is increasing in many countries. What are the causes of this problem, and what effects does it have on individuals and society?",
      "minutes": 40,
@@ -4070,6 +4305,8 @@
    "title": "Buổi 15 — Process 2: how things grow",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 104,
+   "pageEnd": 111,
    "objectives": [
     "Dùng chủ động hiện tại để tả vòng đời",
     "Nói về thời gian: after about nine days, it takes … to …",
@@ -4085,6 +4322,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** essay about university dropout and comparisons.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -4119,7 +4357,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 104,
+     "pageEnd": 104
     },
     {
      "src": "book",
@@ -4147,7 +4387,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 104,
+     "pageEnd": 104
     },
     {
      "src": "book",
@@ -4179,7 +4421,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 105,
+     "pageEnd": 105
     },
     {
      "src": "book",
@@ -4211,7 +4455,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 105,
+     "pageEnd": 105
     },
     {
      "src": "book",
@@ -4227,7 +4473,9 @@
         "It takes (time) to complete. / The process then begins again."
        ]
       }
-     ]
+     ],
+     "page": 105,
+     "pageEnd": 105
     }
    ],
    "bookModels": [],
@@ -4299,6 +4547,8 @@
       "**Body 1:** đẻ trứng → trứng nở → lột xác lần một (first moulting). **Body 2:** lột xác lần hai → ong non chui ra → trưởng thành.",
       "Dùng ít nhất ba cách nói thời gian khác nhau."
      ],
+     "page": 107,
+     "pageEnd": 108,
      "stage": "P",
      "ref": "writing1:The diagram below shows the life cycle of the honey bee.",
      "minutes": 20,
@@ -4311,6 +4561,8 @@
      "note": "Use the frog diagram in Exercise 2. Write 150–170 words. Body 1 = life in the water. Body 2 = moving to the land.",
      "question": "The diagram below shows the life cycle of a frog.",
      "plan": [],
+     "page": 108,
+     "pageEnd": 109,
      "stage": "H",
      "ref": "writing1:The diagram below shows the life cycle of a frog.",
      "minutes": 20,
@@ -4328,6 +4580,8 @@
    "title": "Buổi 16 — Type 7: Positive or Negative Development",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 112,
+   "pageEnd": 116,
    "objectives": [
     "Chọn một phía và nêu rõ từ mở bài",
     "Viết Body 2 thừa nhận mặt kia rồi khẳng định lại ý mình",
@@ -4343,6 +4597,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** essay about the frog and the introduction for today.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -4377,7 +4632,9 @@
         "**Keep your plan.** Rewrite your introduction here if your position was not clear."
        ]
       }
-     ]
+     ],
+     "page": 112,
+     "pageEnd": 112
     },
     {
      "src": "book",
@@ -4417,7 +4674,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 112,
+     "pageEnd": 113
     },
     {
      "src": "book",
@@ -4465,7 +4724,9 @@
         "Nhìn chung, những lợi ích / tác động tiêu cực của xu hướng này có khả năng vẫn đáng kể trong tương lai."
        ]
       }
-     ]
+     ],
+     "page": 113,
+     "pageEnd": 113
     },
     {
      "src": "book",
@@ -4497,7 +4758,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 114,
+     "pageEnd": 114
     },
     {
      "src": "book",
@@ -4537,7 +4800,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 115,
+     "pageEnd": 115
     },
     {
      "src": "homework",
@@ -4550,7 +4815,9 @@
         "**Do the final test in Appendix A.** You need 90 minutes. Do not use a dictionary or your notes. Write a clean copy of today’s essay on a separate sheet and hand it in with the test."
        ]
       }
-     ]
+     ],
+     "page": 115,
+     "pageEnd": 115
     }
    ],
    "bookModels": [
@@ -4573,11 +4840,14 @@
      "title": "Write the full essay in class",
      "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
      "question": "In recent years, eco-tourism has become increasingly popular around the world. Is this a positive or negative development?",
+     "questionVi": "Trong những năm gần đây, du lịch sinh thái ngày càng phổ biến trên toàn thế giới. Đây là sự phát triển tích cực hay tiêu cực?",
      "plan": [
       "**Body 1: two reasons for your position** — You have 17 minutes. Write 90–110 words.",
       "**Body 2: the other side, then your answer** — You have 17 minutes. Write 90–110 words.",
       "**Conclusion** — You have 6 minutes. Write 30–45 words. Do not add a new idea."
      ],
+     "page": 114,
+     "pageEnd": 115,
      "stage": "P",
      "ref": "writing2:In recent years, eco-tourism has become increasingly popular around the world. Is this a positive or negative development?",
      "minutes": 40,
@@ -4595,6 +4865,8 @@
    "title": "Bài kiểm tra cuối khóa",
    "titleEn": "Final test — 90 minutes",
    "durationMinutes": 90,
+   "page": 117,
+   "pageEnd": 121,
    "objectives": [
     "Phần A: ngôn ngữ (30 phút)",
     "Phần B: một bài Task 1 (20 phút)",
@@ -4613,7 +4885,9 @@
         "**Time:** 90 minutes. Part A: 30 minutes. Part B: 20 minutes. Part C: 40 minutes."
        ]
       }
-     ]
+     ],
+     "page": 117,
+     "pageEnd": 117
     }
    ],
    "bookModels": [],
@@ -4625,6 +4899,8 @@
      "note": "",
      "question": "The maps below show the changes that took place in the village of Riverton between 2000 and 2020.",
      "plan": [],
+     "page": 119,
+     "pageEnd": 120,
      "stage": "T",
      "ref": "writing1:The maps below show the changes that took place in the village of Riverton between 2000 and 2020.",
      "minutes": 20,
@@ -4637,6 +4913,8 @@
      "note": "Choose **one** question. Write at least 250 words.",
      "question": "Some people believe that governments should build more sports facilities to train top athletes for international competitions such as the Olympic Games. Others think it is better to build sports facilities that ordinary people can use. Discuss both views and give your own opinion.",
      "plan": [],
+     "page": 120,
+     "pageEnd": 121,
      "stage": "T",
      "ref": "writing2:Some people believe that governments should build more sports facilities to train top athletes for international competitions such as the Olympic Games. Others think it is better to build sports facilities that ordinary people can use. Discuss both views and give your own opinion.",
      "minutes": 40,
@@ -4650,6 +4928,8 @@
      "note": "Choose **one** question. Write at least 250 words.",
      "question": "Many governments are promoting the use of electric vehicles to combat air pollution and reduce carbon emissions. Is this a positive or negative development?",
      "plan": [],
+     "page": 120,
+     "pageEnd": 121,
      "stage": "T",
      "ref": "writing2:Many governments are promoting the use of electric vehicles to combat air pollution and reduce carbon emissions. Is this a positive or negative development?",
      "minutes": 40,
@@ -4668,6 +4948,8 @@
    "title": "Phụ lục B — Hai bài viết thêm",
    "titleEn": "Extra practice: two more essays",
    "durationMinutes": 80,
+   "page": 122,
+   "pageEnd": 125,
    "objectives": [],
    "keyLanguage": [],
    "theory": [
@@ -4682,7 +4964,9 @@
         "Hai đề này dành cho học viên muốn luyện thêm. Làm mỗi đề trong 40 phút: 5 phút lập dàn ý, 32 phút viết, 3 phút soát lỗi. Xem lại template ở lesson ghi bên cạnh."
        ]
       }
-     ]
+     ],
+     "page": 122,
+     "pageEnd": 122
     },
     {
      "src": "book",
@@ -4756,7 +5040,9 @@
         "• **Solutions:** free support services at schools and companies; lessons on how to deal with pressure"
        ]
       }
-     ]
+     ],
+     "page": 122,
+     "pageEnd": 122
     },
     {
      "src": "book",
@@ -4830,7 +5116,9 @@
         "• **Solutions:** separate lanes for bikes; streets without cars; cheap public bikes"
        ]
       }
-     ]
+     ],
+     "page": 124,
+     "pageEnd": 124
     }
    ],
    "bookModels": [],
@@ -4927,7 +5215,10 @@
      "title": "Exercise 1. Plan and write",
      "note": "",
      "question": "Stress-related mental illnesses and anxiety disorders have become increasingly prevalent in modern society. What are the primary causes of this issue, and what solutions can be implemented to improve public mental well-being?",
+     "questionVi": "Các bệnh tâm lý liên quan đến căng thẳng và chứng rối loạn lo âu ngày càng phổ biến trong xã hội hiện đại. Nguyên nhân chính của vấn đề này là gì, và có thể áp dụng những giải pháp nào để cải thiện sức khỏe tinh thần của cộng đồng?",
      "plan": [],
+     "page": 123,
+     "pageEnd": 123,
      "stage": "P",
      "ref": "writing2:Stress-related mental illnesses and anxiety disorders have become increasingly prevalent in modern society. What are the primary causes of this issue, and what solutions can be implemented to improve public mental well-being?",
      "minutes": 40,
@@ -4939,7 +5230,10 @@
      "title": "Exercise 2. Plan and write",
      "note": "",
      "question": "In modern cities, fewer citizens choose to walk or cycle for daily short-distance journeys. What effects does this shift produce, and how can urban planners encourage non-motorized travel?",
+     "questionVi": "Ở các thành phố hiện đại, ngày càng ít người dân chọn đi bộ hoặc đạp xe cho những quãng đường ngắn hằng ngày. Sự thay đổi này gây ra những tác động gì, và các nhà quy hoạch đô thị có thể khuyến khích việc đi lại không dùng động cơ như thế nào?",
      "plan": [],
+     "page": 124,
+     "pageEnd": 125,
      "stage": "P",
      "ref": "writing2:In modern cities, fewer citizens choose to walk or cycle for daily short-distance journeys. What effects does this shift produce, and how can urban planners encourage non-motorized travel?",
      "minutes": 40,
@@ -4957,6 +5251,8 @@
    "title": "Phụ lục C — Luyện dịch ngữ pháp",
    "titleEn": "Grammar practice: translation",
    "durationMinutes": 30,
+   "page": 126,
+   "pageEnd": 130,
    "objectives": [],
    "keyLanguage": [],
    "theory": [
@@ -4971,7 +5267,9 @@
         "Các câu dưới đây lấy từ phần luyện dịch của giáo trình gốc, xếp theo cấu trúc đã học trong quyển này. Dòng Hint cho sẵn cụm từ cần dùng. Hai nhóm khó hơn (đảo ngữ và câu chẻ) để dành cho quyển 6–7."
        ]
       }
-     ]
+     ],
+     "page": 126,
+     "pageEnd": 126
     }
    ],
    "bookModels": [],
@@ -4986,6 +5284,8 @@
    "title": "Phụ lục D — Ngân hàng từ vựng: 15 chủ đề",
    "titleEn": "Vocabulary bank",
    "durationMinutes": 30,
+   "page": 131,
+   "pageEnd": 144,
    "objectives": [],
    "keyLanguage": [],
    "theory": [
@@ -5000,7 +5300,9 @@
         "Đủ từ vựng của 15 đề trong phần Luyện đề tuần. ★ là cụm đã học trong bài, có câu ví dụ ở lesson tương ứng. Câu ví dụ của các cụm còn lại xem trên trang ieltsthayha.com."
        ]
       }
-     ]
+     ],
+     "page": 131,
+     "pageEnd": 131
     },
     {
      "src": "book",
@@ -5114,7 +5416,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 131,
+     "pageEnd": 131
     },
     {
      "src": "book",
@@ -5228,7 +5532,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 132,
+     "pageEnd": 132
     },
     {
      "src": "book",
@@ -5342,7 +5648,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 132,
+     "pageEnd": 133
     },
     {
      "src": "book",
@@ -5456,7 +5764,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 133,
+     "pageEnd": 134
     },
     {
      "src": "book",
@@ -5570,7 +5880,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 134,
+     "pageEnd": 135
     },
     {
      "src": "book",
@@ -5684,7 +5996,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 135,
+     "pageEnd": 136
     },
     {
      "src": "book",
@@ -5798,7 +6112,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 136,
+     "pageEnd": 137
     },
     {
      "src": "book",
@@ -5912,7 +6228,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 137,
+     "pageEnd": 138
     },
     {
      "src": "book",
@@ -6026,7 +6344,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 138,
+     "pageEnd": 139
     },
     {
      "src": "book",
@@ -6140,7 +6460,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 139,
+     "pageEnd": 139
     },
     {
      "src": "book",
@@ -6254,7 +6576,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 140,
+     "pageEnd": 140
     },
     {
      "src": "book",
@@ -6368,7 +6692,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 140,
+     "pageEnd": 141
     },
     {
      "src": "book",
@@ -6482,7 +6808,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 141,
+     "pageEnd": 142
     },
     {
      "src": "book",
@@ -6596,7 +6924,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 142,
+     "pageEnd": 143
     },
     {
      "src": "book",
@@ -6710,7 +7040,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 143,
+     "pageEnd": 144
     }
    ],
    "bookModels": [],
@@ -6725,6 +7057,8 @@
    "title": "Phụ lục E — Bảng tổng hợp",
    "titleEn": "Cheat sheet",
    "durationMinutes": 30,
+   "page": 145,
+   "pageEnd": 149,
    "objectives": [],
    "keyLanguage": [],
    "theory": [
@@ -6774,7 +7108,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 145,
+     "pageEnd": 145
     },
     {
      "src": "book",
@@ -6990,7 +7326,9 @@
         "**Nhớ:** khung câu giúp bạn sắp ý. Phần được chấm điểm là nội dung bạn tự điền vào."
        ]
       }
-     ]
+     ],
+     "page": 145,
+     "pageEnd": 149
     }
    ],
    "bookModels": [],

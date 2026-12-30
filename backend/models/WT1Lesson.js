@@ -13,6 +13,10 @@ const WT1LessonSchema = new Schema(
     title: String,
     titleEn: String,
     durationMinutes: Number,
+    // Where the lesson is printed in the Student's Book (Writing books;
+    // scripts/writingBooks/build.js) — also on theory cards and practiceLinks.
+    page: Number,
+    pageEnd: Number,
     objectives: [String],
     keyLanguage: [String],
     // Theory cards shown above the exercises, one per grammar structure
@@ -35,6 +39,8 @@ const WT1LessonSchema = new Schema(
       // h (sub-heading) · p (lines) · box (tone + title + lines) · table (rows)
       // · img (url + caption). src:'book' marks them for re-runs.
       src: String,
+      page: Number,
+      pageEnd: Number,
       blocks: [{
         _id: false,
         k: { type: String, enum: ['h', 'p', 'box', 'table', 'img'] },
@@ -76,6 +82,9 @@ const WT1LessonSchema = new Schema(
       kind: { type: String, enum: ['reading', 'listening', 'grammar', 'link', 'writing'] },
       taskType: Number, // 1 | 2
       question: String, // the prompt, shown on the card
+      questionVi: String, // its translation, as printed in the book
+      page: Number,
+      pageEnd: Number,
       plan: [String], // the book's plan / timing for this essay (**bold**)
       minutes: Number,
       stage: String, // part of the lesson: P in class · H homework · T test

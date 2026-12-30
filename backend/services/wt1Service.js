@@ -61,6 +61,9 @@ function shuffle(arr) {
 // linking word/filler), which needs the exercise's correct answers sent up
 // front the same way `matching`'s rightOptions already are below. Every
 // other course keeps free typing.
+// printed page(s) in the Student's Book, for lessons / exercises that have one
+const bookPage = (x) => (x.page ? { page: x.page, pageEnd: x.pageEnd || x.page } : {});
+
 function sanitizeExercise(ex, courseCode) {
   const rubric = ex.rubric
     ? {
@@ -128,6 +131,7 @@ function sanitizeExercise(ex, courseCode) {
   const out = {
     code: ex.code, lessonCode: ex.lessonCode, order: ex.order, type: ex.type,
     title: ex.title, titleEn: ex.titleEn, instruction: ex.instruction,
+    ...bookPage(ex),
     difficulty: ex.difficulty, estimatedMinutes: ex.estimatedMinutes, points: ex.points,
     autoGrade: ex.autoGrade, timerMinutes: ex.timerMinutes, freeWrite: !!ex.freeWrite,
     // Mindset midterm / final: the test's part + recording (courseExamService)
@@ -250,7 +254,7 @@ function computeLessonStatuses(mlessons, counts, perLesson, unlockedTestLessons)
     return {
       code: l.code, title: l.title, titleEn: l.titleEn, order: l.order,
       isTest: !!l.isTest, exerciseCount: cnt.count, doneCount,
-      objectives: l.objectives || [], durationMinutes: l.durationMinutes,
+      objectives: l.objectives || [], durationMinutes: l.durationMinutes, ...bookPage(l),
       done, scorePercent: objAvg, unlocked, needsTestCode,
       // Mindset: Reading/Listening tests linked from the lesson (done on
       // reading.html / listening.html, not counted in exerciseCount)
@@ -265,17 +269,23 @@ function computeLessonStatuses(mlessons, counts, perLesson, unlockedTestLessons)
   });
 }
 
+// What a lesson LIST needs. Never the theory / model answers / word lists:
+// those are most of a lesson's size (whole books of text), only getLesson
+// sends them.
+const LESSON_ROW = 'code moduleCode title titleEn order isTest objectives durationMinutes page pageEnd ' +
+  'practiceLinks.kind practiceLinks.url practiceLinks.group practiceLinks.title practiceLinks.label ' +
+  'exam.kind exam.minutes exam.units';
+
 async function getOverview(userId, courseCode, opts = {}) {
   const cc = resolveCourse(courseCode);
-  const [course, modules, lessons, counts] = await Promise.all([
+  const [course, [modules, lessons], counts] = await Promise.all([
     WT1Course.findOne({ code: cc }).lean(),
-    WT1Module.find({ courseCode: cc }).sort({ order: 1 }).lean(),
-    WT1Lesson.find({ published: true }).sort({ order: 1 }).lean(),
+    WT1Module.find({ courseCode: cc }).sort({ order: 1 }).lean().then(async (mods) => [
+      mods,
+      await WT1Lesson.find({ published: true, moduleCode: { $in: mods.map((m) => m.code) } }).select(LESSON_ROW).sort({ order: 1 }).lean(),
+    ]),
     lessonExerciseCounts(),
   ]);
-  // lessons is every course's published lessons; outModules only ever reads
-  // lessonsByModule[m.code] for THIS course's modules, so other courses'
-  // lessons are inert here (their moduleCode never matches).
 
   const lessonCodesByExercise = {};
   const typeByCode = {};
@@ -355,11 +365,11 @@ async function getOverview(userId, courseCode, opts = {}) {
 // previous lesson" apart from "needs an admin code" without string-matching
 // the Vietnamese message.
 async function assertLessonUnlocked(userId, lessonCode, opts = {}) {
-  const lesson = await WT1Lesson.findOne({ code: lessonCode, published: true }).lean();
+  const lesson = await WT1Lesson.findOne({ code: lessonCode, published: true }).select('code moduleCode').lean();
   if (!lesson) throw new NotFoundError('Không tìm thấy buổi học');
   if (opts.staff) return; // admin/teacher: never locked
 
-  const mlessons = await WT1Lesson.find({ moduleCode: lesson.moduleCode, published: true }).sort({ order: 1 }).lean();
+  const mlessons = await WT1Lesson.find({ moduleCode: lesson.moduleCode, published: true }).select(LESSON_ROW).sort({ order: 1 }).lean();
   const counts = await lessonExerciseCounts();
   const lessonCodesByExercise = {};
   const typeByCode = {};
@@ -430,7 +440,7 @@ async function getLesson(code, userId, opts = {}) {
   return {
     lesson: {
       code: lesson.code, moduleCode: lesson.moduleCode, title: lesson.title, titleEn: lesson.titleEn,
-      order: lesson.order, isTest: !!lesson.isTest, durationMinutes: lesson.durationMinutes,
+      order: lesson.order, isTest: !!lesson.isTest, durationMinutes: lesson.durationMinutes, ...bookPage(lesson),
       objectives: lesson.objectives || [], keyLanguage: lesson.keyLanguage || [],
       theory: lesson.theory || [],
       bookModels: lesson.bookModels || [],

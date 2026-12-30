@@ -1,7 +1,7 @@
 // Build the three IELTS Writing courses (one per printed book) from the
 // Student's Books + Teacher's Books (writing/IELTS_Writing_Book*.docx):
 //
-//   node backend/scripts/writingBooks/build.js [1 2 3]
+//   node backend/scripts/writingBooks/build.js [1 2 3]        (needs Python + PyMuPDF)
 //     → data/writing1|2|3/{lessons.json, exercises-all.json}, media list in need.json
 //   node backend/scripts/writingBooks/uploadImages.js         (new pictures → R2, media.json)
 //   node backend/scripts/seedCourse.js writing1 [--dry]       (also writing2, writing3)
@@ -16,6 +16,9 @@
 // card (kind 'writing') that opens the prompt on the normal "Đề lẻ" writing
 // screen. The ref is the question itself — seedCourse.js looks it up in the
 // bank (WritingTask1 / WritingTask2) and fails when it is not there.
+//
+// `page`/`pageEnd` on lessons, theory cards, exercises and essay cards = where it
+// is printed in the Student's Book (.pdf), shown so the student can open the book.
 //
 // Exercise code = WR<book>-L<lesson>-<stage><n>, stage = part of the lesson:
 //   W warm-up / homework review · N new lesson · P practice in class
@@ -42,6 +45,60 @@ function extract(n, who) {
   fs.unlinkSync(out);
   // a picture printed inside a box (chart under its question) → its own block
   return blocks.flatMap((b) => (b.imgs ? [b, ...b.imgs.map((name) => ({ k: 'img', name }))] : [b]));
+}
+
+// Where everything is printed: walk the book's headings in order through the
+// text of the PDF. Returns { of(key), section(sec) } → { page, pageEnd }.
+function bookPages(n, lessons, warn) {
+  const src = path.join(ROOT, 'writing', `IELTS_Writing_${BOOK_FILES[n]}_Student.pdf`);
+  const out = path.join(os.tmpdir(), `ewd-writing-${n}-pages-${process.pid}.json`);
+  execFileSync(process.platform === 'win32' ? 'python' : 'python3', [path.join(__dirname, 'pdfPages.py'), src, out], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const { lines, toc } = JSON.parse(fs.readFileSync(out, 'utf8'));
+  fs.unlinkSync(out);
+  const norm = (t) => String(t || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  const L = lines.map((x) => norm(x[1]));
+  // a heading may wrap over two or three lines
+  const isAt = (i, want) => {
+    let acc = '';
+    for (let k = i; k < L.length && k < i + 4; k++) {
+      acc += L[k];
+      if (acc.startsWith(want)) return true;
+      if (!acc || !want.startsWith(acc)) return false;
+    }
+    return false;
+  };
+  const find = (want, from, to) => { for (let i = from; i < to; i++) if (isAt(i, want)) return i; return -1; };
+  const keys = Object.keys(lessons).sort((a, b) => (/\d/.test(a) === /\d/.test(b) ? (a < b ? -1 : 1) : /\d/.test(a) ? -1 : 1));
+  const at = {};
+  let pos = 0;
+  for (const key of keys) {
+    const want = /\d/.test(key) ? `lesson${+key}task${lessons[key].task}` : `appendix${key.toLowerCase()}`;
+    // the "In this book" map also names the lessons: the opening line is followed by the title
+    let i = pos - 1;
+    do { i = find(want, i + 1, L.length); } while (i >= 0 && !isAt(i + 1, norm(lessons[key].title)));
+    if (i < 0) throw new Error(`Quyển ${n}: không thấy trang đầu của ${key} "${lessons[key].title}" trong PDF`);
+    at[key] = i; pos = i + 1;
+    // the printed contents page must say the same
+    const c = toc.findIndex((t) => norm(t).startsWith(want));
+    const m = c >= 0 && /(\d+)$/.exec(toc.slice(c + 1).find((t) => /\.{4,}\s*\d+$/.test(t)) || '');
+    if (!m || +m[1] !== lines[i][0]) warn.push(`${key}: mục lục ghi trang ${m && m[1]}, tìm thấy trang ${lines[i][0]}`);
+  }
+  const span = (a, b) => ({ page: lines[a][0], pageEnd: lines[Math.max(a, b - 1)][0] });
+  const pages = new Map();
+  const whole = {};
+  keys.forEach((key, k) => {
+    const end = k + 1 < keys.length ? at[keys[k + 1]] : L.length;
+    whole[key] = span(at[key], end);
+    const secs = lessons[key].sections;
+    const start = [at[key]];
+    for (let j = 1; j < secs.length; j++) {
+      const i = find(norm(secs[j].head), start[j - 1] + 1, end);
+      if (i < 0) warn.push(`${key}: không thấy "${secs[j].head}" trong PDF`);
+      start[j] = i < 0 ? start[j - 1] : i;
+    }
+    secs.forEach((sec, j) => pages.set(sec, span(start[j], j + 1 < secs.length ? Math.max(start[j] + 1, start[j + 1]) : end)));
+  });
+  return { of: (key) => whole[key], section: (sec) => pages.get(sec) };
 }
 
 // ── text ─────────────────────────────────────────────────────────────
@@ -109,7 +166,9 @@ function cardMaker() {
   };
   return {
     cards,
-    start(title, src = 'book') { cur = { src, title, titleEn: '', blocks: [] }; cards.push(cur); },
+    start(title, src = 'book', pages = {}) { cur = { src, title, titleEn: '', blocks: [], ...pages }; cards.push(cur); },
+    // a sub-heading of the book that stays in the same card
+    upTo(pages) { if (cur && pages) cur.pageEnd = Math.max(cur.pageEnd || 0, pages.pageEnd); },
     stop() { cur = null; },
     open: () => !!cur,
     add,
@@ -147,6 +206,8 @@ const questionBox = (b) => {
   if (!p.length || !/^\*\*[^*]+\*\*$/.test(p[0]) || /^\*\*Sample/.test(p[0])) return null;
   return p[0].length > 74 || /^\*\*The .*\.\*\*$/.test(p[0]) ? unbold(p[0]) : null;
 };
+// the Vietnamese translation printed under a question
+const questionVi = (b) => boxParas(b).slice(1).filter((t) => VI.test(t) && !/^[•*]/.test(t)).map(unbold).join(' ');
 const isTask1Q = (q) => /^(The|The following|The two|The three)\b.*\b(shows?|illustrates?|gives?|give information|compares?|below|maps?)\b/.test(q) && !/\?$/.test(q);
 
 // ── exercises ────────────────────────────────────────────────────────
@@ -194,6 +255,10 @@ function build(n) {
   const need = new Set();
   const img = (name) => { const f = `wr${n}-${path.basename(name).replace(/\.jpeg$/i, '.jpg')}`; need.add(path.basename(name)); return `media:${f}`; };
   const warn = [];
+  const printed = bookPages(n, student, warn);
+  const viOf = {}; // question → its Vietnamese translation
+  for (const l of Object.values(student)) for (const sec of l.sections) for (const b of sec.blocks) { const q = questionBox(b); if (q && questionVi(b)) viOf[q] = questionVi(b); }
+  const asked = (q) => `**${q}**${viOf[q] ? `\n\n${viOf[q]}` : ''}`;
   const lessons = [];
   const exercises = [];
   const cfg = { points: 10 };
@@ -267,14 +332,16 @@ function build(n) {
     let classEssay = null;
     const pool = [];
 
-    const push = (ex, e, extra = {}) => steps.push({ ...ex, stage: part, title: e ? `Exercise ${e.n}. ${e.name}`.replace(/\s*\(\d+ points\)$/, '') : ex.title, ...extra });
+    let here = {}; // printed pages of the section being read
+    const push = (ex, e, extra = {}) => steps.push({ ...ex, ...here, stage: part, title: e ? `Exercise ${e.n}. ${e.name}`.replace(/\s*\(\d+ points\)$/, '') : ex.title, ...extra });
     const link = (task, question, title, note, plan, more = {}) => {
       if (!question) { warn.push(`${code}: thiếu câu hỏi cho "${title}"`); return; }
-      steps.push({ link: { kind: 'writing', taskType: task, title, note, question, plan, stage: part, ref: `writing${task}:${meta.bankId[question] ? `#${meta.bankId[question]}` : question}`, ...more } });
+      steps.push({ link: { kind: 'writing', taskType: task, title, note, question, ...(viOf[question] ? { questionVi: viOf[question] } : {}), plan, ...here, stage: part, ref: `writing${task}:${meta.bankId[question] ? `#${meta.bankId[question]}` : question}`, ...more } });
     };
 
     for (let si = 0; si < src.sections.length; si++) {
       const sec = src.sections[si];
+      here = printed.section(sec);
       for (const b of sec.blocks) {
         const q = questionBox(b);
         if (q) { if (isTask1Q(q)) lastT1 = q; else lastT2 = q; }
@@ -282,7 +349,7 @@ function build(n) {
       if (sec.level === 0) {
         const goal = sec.blocks.find((b) => b.k === 'tbl' && isBox(b) && /^Learning goals/i.test(unbold(boxParas(b)[0] || '')));
         if (goal) objectives = boxParas(goal).slice(1).map((x) => unbold(x).replace(/^•\s*/, ''));
-        if (!no && sec.blocks.some((b) => b.k !== 'tbl' || !isBox(b))) { before.start(src.title); fill(before, sec.blocks); }
+        if (!no && sec.blocks.some((b) => b.k !== 'tbl' || !isBox(b))) { before.start(src.title, 'book', here); fill(before, sec.blocks); }
         continue;
       }
       const ex = exNo(sec.head);
@@ -298,20 +365,20 @@ function build(n) {
           else if (/^Homework/i.test(name)) part = 'H';
           if (part === 'H') { const q = sec.blocks.map(questionBox).filter(Boolean).pop(); if (q) essayQ = q; }
           if (!sec.blocks.length) { before.stop(); after.stop(); continue; }
-          if (part === 'W') { before.start(`${sec.head}`); fill(before, sec.blocks.filter((b) => !(b.k === 'p' && /^(\*\*)?Homework set/.test(b.t)))); before.stop(); } else if (part === 'N') { before.start('Mở đầu bài mới'); fill(before, sec.blocks); } else if (part === 'C') { after.start('Check your essay — tự kiểm tra trước khi nộp', 'homework'); fill(after, sec.blocks); after.stop(); } else if (part === 'H') {
+          if (part === 'W') { before.start(`${sec.head}`, 'book', here); fill(before, sec.blocks); before.stop(); } else if (part === 'N') { before.start('Mở đầu bài mới', 'book', here); fill(before, sec.blocks); } else if (part === 'C') { after.start('Check your essay — tự kiểm tra trước khi nộp', 'homework', here); fill(after, sec.blocks); after.stop(); } else if (part === 'H') {
             const own = sec.blocks.filter((b) => !questionBox(b));
-            if (own.length) { after.start('Homework — ghi chú', 'homework'); fill(after, own); after.stop(); }
+            if (own.length) { after.start('Homework — ghi chú', 'homework', here); fill(after, own); after.stop(); }
           }
           continue;
         }
-        if (sec.level === 2) { part = no ? part : 'T'; if (sec.blocks.length) { before.start(sec.head); fill(before, sec.blocks); } continue; }
+        if (sec.level === 2) { part = no ? part : 'T'; if (sec.blocks.length) { before.start(sec.head, 'book', here); fill(before, sec.blocks); } continue; }
         if (part === 'P' && no && !/^\d+\.\d+/.test(sec.head)) continue; // answer lines ("Introduction", "Conclusion")
-        if (sec.level === 4 && before.open()) { before.add({ k: 'h', t: sec.head }); fill(before, sec.blocks); } else { before.start(sec.head); fill(before, sec.blocks); }
+        if (sec.level === 4 && before.open()) { before.add({ k: 'h', t: sec.head }); before.upTo(here); fill(before, sec.blocks); } else { before.start(sec.head, 'book', here); fill(before, sec.blocks); }
         vocab.push(...vocabRows(sec.blocks));
         if (!no && /vocabulary bank/i.test(src.title)) {
           const words = vocabRows(sec.blocks);
           const fresh = words.filter((w) => !w.star);
-          if (words.length) steps.push({ ...vocabMatch(fresh.length >= 8 ? fresh : words, code + sec.head), stage: 'V', title: sec.head, instruction: 'Match each word or phrase with its meaning.' });
+          if (words.length) steps.push({ ...vocabMatch(fresh.length >= 8 ? fresh : words, code + sec.head), ...here, stage: 'V', title: sec.head, instruction: 'Match each word or phrase with its meaning.' });
         }
         continue;
       }
@@ -324,9 +391,10 @@ function build(n) {
       const own = prepAt < 0 ? sec.blocks : sec.blocks.slice(0, sec.blocks.findIndex((b) => b.k === 'p' && /^\*\*Prepare for the/.test(clean(b.t))));
       // a bold line right above a picture or a data table is its title
       const capB = own.find((b, i) => b.k === 'p' && /^\*\*[^*]+\*\*$/.test(clean(b.t)) && !numbered(b.t) && own[i + 1] && own[i + 1].k !== 'p' && !(own[i + 1].k === 'tbl' && isBox(own[i + 1])));
+      const help = own.filter((b) => b.k === 'p').map((b) => clean(b.t)).find((t) => /^\*\*Ideas to help you/.test(t));
       const caption = capB ? unbold(capB.t) : '';
       const instrLines = own.filter((b) => b.k === 'p' && b !== capB).map((b) => clean(b.t)).filter((t) => !numbered(t));
-      const instruction = instrLines.filter((t) => !/^\*\*Hint/.test(t) && !/^\.{4,}/.test(t) && !/\(\d\)\s*\.{4,}/.test(t) && !/^(•|[A-D]\. )/.test(t) && !/^\*\*Answers:/.test(t) && !/^\*\*Then do the final test/.test(t)).join(' ');
+      const instruction = instrLines.filter((t) => !/^\*\*(Hint|Ideas to help you)/.test(t) && !/^\.{4,}/.test(t) && !/\(\d\)\s*\.{4,}/.test(t) && !/^(•|[A-D]\. )/.test(t) && !/^\*\*Answers:/.test(t) && !/^\*\*Then do the final test/.test(t)).join(' ');
       if (prepAt >= 0) essayQ = lastT2;
 
       // ── full essays → the Đề lẻ writing screen ──
@@ -338,7 +406,8 @@ function build(n) {
         if (!classEssay) {
           classEssay = { plan: [line] };
           link(2, meta.question[id] || lastT2, 'Write the full essay in class', 'Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.', classEssay.plan, { minutes: 40 });
-        } else classEssay.plan.push(line);
+          classEssay.link = steps[steps.length - 1].link || {};
+        } else { classEssay.plan.push(line); classEssay.link.pageEnd = here.pageEnd; }
         continue;
       }
       if (/^(Write (a|the) full essay|Timed essay|Plan and write)/.test(ex.name)) {
@@ -354,7 +423,7 @@ function build(n) {
       }
       // ── notes for the student, nothing to hand in ──
       if (/^(Final copy|Rewrite your essay|Improve your timed essay|Check a partner|Rewrite one body paragraph)/.test(ex.name) || meta.card.includes(id)) {
-        after.start(`Exercise ${ex.n}. ${ex.name}`, 'homework');
+        after.start(`Exercise ${ex.n}. ${ex.name}`, 'homework', here);
         fill(after, own);
         if (/copy|Rewrite|Improve/.test(ex.name)) after.add({ k: 'p', lines: ['→ Mở lại bài đã nộp trong **Lịch sử làm bài Writing**, bấm **Viết lại** để viết bản mới.'] });
         after.stop();
@@ -374,13 +443,13 @@ function build(n) {
         out = { ...rest, instruction: own2 || instruction };
         if (stim && stim.kind !== 'table') out.stimulus = stim;
         else if (id === '1-11-2') out.stimulus = stim;
-        if (IDEAS[id] || /^Step 2/.test(ex.name)) out.instruction = ideasInstruction(own);
+        if (IDEAS[id] || /^Step 2/.test(ex.name)) out.instruction = ideasInstruction(instruction);
       } else if (/^Step 1/.test(ex.name)) {
         const words = vocabRows(own);
         vocab.push(...words);
-        out = { ...vocabMatch(words, id), instruction: 'Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.' };
+        out = { ...vocabMatch(words, id), instruction: `${instruction} The list is in “Lưu từ vào sổ” at the bottom of the lesson. Here, match each word or phrase with its meaning.`.trim() };
       } else if (/^Step 2/.test(ex.name)) {
-        out = ideas(id, T0, own);
+        out = ideas(id, T0, instruction);
       } else if (SENT[id]) {
         const s = SENT[id];
         const plan = own.find((b) => b.k === 'tbl' && !isBox(b));
@@ -414,7 +483,7 @@ function build(n) {
         const st = id === '1-09-5' ? { kind: 'text', rows: pairRows(own) } : stim;
         if (intro && essayQ) {
           const extra = st && st.kind === 'passage' ? `\n\n${st.text}` : '';
-          out.stimulus = { kind: 'passage', text: `**${essayQ}**${extra}` };
+          out.stimulus = { kind: 'passage', text: `${asked(essayQ)}${extra}` };
         } else if (st) out.stimulus = st;
         if (id === '1-09-5' || id === '1-12-4') out.responseSlots = 2;
         if (id === '1-12-4') vocab.push(...vocabRows(own));
@@ -429,25 +498,65 @@ function build(n) {
       }
       if (meta.image[id]) out.stimulus = { ...(out.stimulus && out.stimulus.kind === 'passage' ? out.stimulus : { kind: 'image' }), imageUrl: img(meta.image[id]) };
       if (!out.stimulus && meta.planText[id]) out.stimulus = { kind: 'passage', text: meta.planText[id] };
-      if (!out.stimulus && /^Step 2/.test(ex.name) && essayQ) out.stimulus = { kind: 'passage', text: `**${essayQ}**` };
+      if (!out.stimulus && /^Step 2/.test(ex.name) && essayQ) out.stimulus = { kind: 'passage', text: asked(essayQ) };
+      if (help && out.stimulus && out.stimulus.kind === 'passage') out.stimulus = { ...out.stimulus, text: `${out.stimulus.text}\n\n${help}` };
+      // questions about the model essay: the essay next to them
+      if (!out.stimulus && (/^Learn from the model/.test(ex.name) || /sample essay/.test(instruction))) {
+        const text = modelEssay(si);
+        if (text) out.stimulus = { kind: 'passage', text }; else warn.push(`${id} ${ex.name}: không thấy bài mẫu`);
+      }
       if (caption && out.stimulus && !out.stimulus.caption) out.stimulus.caption = caption;
       if (meta.rubric[id]) Object.assign(out.rubric, meta.rubric[id]);
+      const pick = choicesOf(own);
+      const picked = out.items && out.items.filter((it, i) => pick[i]);
+      if (picked && picked.length && out.type === 'sentence_transform') {
+        const mc = out.items.map((it, i) => pick[i] && {
+          id: it.id, prompt: it.prompt, options: pick[i].map(([k, text]) => ({ id: k, text })), answer: (/^([A-D])\./.exec(keys[i] ? unbold(keys[i].t) : '') || [])[1], explanation: it.explanation || '',
+        }).filter(Boolean);
+        out.items = out.items.filter((it, i) => !pick[i]);
+        push({ ...base, ...out }, ex);
+        push({ type: 'mcq', autoGrade: true, instruction: 'Choose the best answer.', items: mc }, { n: ex.n, name: `${ex.name} — choose the best answer` });
+        continue;
+      }
       push({ ...base, ...out }, ex);
     }
+    // numbered item index → [[letter, text]…] of the A. B. C. lines under it
+    function choicesOf(own) {
+      const at = [];
+      let last = -1;
+      for (const b of own) {
+        if (b.k !== 'p') continue;
+        const m = /^([A-D])\.\s+(.+)$/.exec(unbold(b.t));
+        if (numbered(b.t)) last++;
+        else if (m && last >= 0) (at[last] = at[last] || []).push([m[1], m[2]]);
+      }
+      return at;
+    }
 
-    function ideasInstruction() { return 'First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.'; }
-    function ideas(id, T0, own) {
+    // (its "Ideas to help you" go under the question)
+    function ideasInstruction(task) {
+      return `First sort these ideas. Then plan your essay in the table on page ${here.page} of your book. ${task}`;
+    }
+    function ideas(id, T0, task) {
       const lines = (T0 ? T0.blocks : []).filter((b) => b.k === 'p').map((b) => clean(b.t)).filter((l) => /^(\*\*)?•/.test(l) || /^•/.test(unbold(l)));
       const groups = lines.map((l) => { const m = /^•\s*([^:]+):\s*([\s\S]+)$/.exec(unbold(l)); return m ? [m[1], m[2].split(/\s*;\s*/)] : null; }).filter(Boolean);
       if (groups.length !== 2) { warn.push(`${id}: ý brainstorm không tách được`); return { type: 'mcq', autoGrade: true, items: [] }; }
       const labels = IDEAS[id] || groups.map((g) => g[0].replace(/\*\*/g, '').trim());
       const rows = groups.flatMap(([, xs], g) => xs.map((x) => [x.replace(/\.$/, ''), 'AB'[g]]));
       return {
-        type: 'categorize', autoGrade: true, instruction: ideasInstruction(own),
+        type: 'categorize', autoGrade: true, instruction: ideasInstruction(task),
         categories: labels.map((label, i) => ({ id: 'AB'[i], label })),
         items: shuffled(rows, id).map(([text, category], i) => ({ id: `c${i + 1}`, text, category, explanation: '' })),
-        ...(essayQ ? { stimulus: { kind: 'passage', text: `**${essayQ}**` } } : {}),
+        ...(essayQ ? { stimulus: { kind: 'passage', text: asked(essayQ) } } : {}),
       };
+    }
+    // the last long boxed text printed before section `at`
+    function modelEssay(at) {
+      for (let i = at - 1; i >= 0; i--) {
+        const box = src.sections[i].blocks.filter((b) => b.k === 'tbl' && isBox(b)).map((b) => boxParas(b).join('\n\n')).filter((t) => t.length > 800).pop();
+        if (box) return box;
+      }
+      return '';
     }
     function pairRows(own) {
       const rows = [];
@@ -610,7 +719,7 @@ function build(n) {
     lessons.push({
       code, moduleCode: `WR${n}-M${no ? Math.ceil(no / 4) : 5}`, order: no || 20 + 'ABCDEFG'.indexOf(key),
       title: no ? `Buổi ${no} — ${src.title}` : lm.title, titleEn: no ? `Task ${src.task}` : lm.titleEn,
-      durationMinutes: no ? 90 : lm.minutes || 30,
+      durationMinutes: no ? 90 : lm.minutes || 30, ...printed.of(key),
       objectives: no ? objectives : lm.objectives || [], keyLanguage: [],
       theory: [...before.done(), ...after.done()],
       bookModels,
@@ -636,4 +745,4 @@ if (require.main === module) {
     r.warn.forEach((w) => console.log('  ⚠ ' + w));
   }
 }
-module.exports = { build };
+module.exports = { build, extract, lessonsOf, unbold };

@@ -31,6 +31,8 @@
      ]
     }
    ],
+   "page": 4,
+   "pageEnd": 4,
    "title": "Exercise 1. What do you remember?",
    "source": "original",
    "skillTags": [
@@ -107,6 +109,8 @@
     "kind": "image",
     "imageUrl": "media:wr2-image3.jpg"
    },
+   "page": 7,
+   "pageEnd": 8,
    "title": "Exercise 2. Complete the description",
    "source": "original",
    "skillTags": [
@@ -159,6 +163,8 @@
      ]
     }
    ],
+   "page": 8,
+   "pageEnd": 8,
    "title": "Exercise 3. Join the trends",
    "source": "original",
    "skillTags": [
@@ -204,6 +210,8 @@
     "kind": "image",
     "imageUrl": "media:wr2-image4.jpg"
    },
+   "page": 8,
+   "pageEnd": 9,
    "title": "Exercise 4. Describe the graphs",
    "source": "original",
    "skillTags": [
@@ -295,6 +303,8 @@
      "label": "Type 7: Positive or Negative Development"
     }
    ],
+   "page": 13,
+   "pageEnd": 13,
    "title": "Exercise 1. Name the essay type",
    "source": "original",
    "skillTags": [
@@ -355,6 +365,8 @@
      ]
     }
    ],
+   "page": 14,
+   "pageEnd": 14,
    "title": "Exercise 2. Join the sentences",
    "source": "original",
    "skillTags": [
@@ -401,6 +413,8 @@
     ],
     "sampleAnswer": "Fast food: people are busy → they do not cook → office workers order a burger for lunch\n\nParks: city homes are small → people need space to exercise → older people walk there every morning\n\nSleep: they use phones until late → they cannot concentrate → some students fall asleep in the first lesson"
    },
+   "page": 14,
+   "pageEnd": 14,
    "title": "Exercise 3. Develop the idea",
    "source": "original",
    "skillTags": [
@@ -434,6 +448,8 @@
     "kind": "passage",
     "text": "**Plan**\n**Idea 1** (4 sentences): One of the main reasons is that … / This is because … / As a result, … / For example, …\n**Idea 2** (2 sentences): In addition, … , which …"
    },
+   "page": 14,
+   "pageEnd": 15,
    "title": "Exercise 4. Write a paragraph with two ideas",
    "source": "original",
    "skillTags": [
@@ -486,6 +502,8 @@
      ]
     }
    ],
+   "page": 15,
+   "pageEnd": 15,
    "title": "Exercise 5. Relative clauses",
    "source": "original",
    "skillTags": [
@@ -530,6 +548,8 @@
      ]
     }
    ],
+   "page": 16,
+   "pageEnd": 16,
    "title": "Exercise 6. V-ing clauses",
    "source": "original",
    "skillTags": [
@@ -563,6 +583,8 @@
     "kind": "passage",
     "text": "Public transport is good. Buses are cheap. People can save money. Buses also help the environment. There are fewer cars. The air is better. So the government should have more buses."
    },
+   "page": 16,
+   "pageEnd": 16,
    "title": "Exercise 7. Improve the paragraph",
    "source": "original",
    "skillTags": [
@@ -622,6 +644,8 @@
      ]
     }
    ],
+   "page": 18,
+   "pageEnd": 19,
    "title": "Exercise 1. Say it in another way",
    "source": "original",
    "skillTags": [
@@ -669,6 +693,8 @@
      "explanation": "be + the most popular: dùng is."
     }
    ],
+   "page": 19,
+   "pageEnd": 19,
    "title": "Exercise 2. Correct the mistakes",
    "source": "original",
    "skillTags": [
@@ -683,7 +709,7 @@
    "code": "WR2-L03-H1",
    "lessonCode": "WR2-L03",
    "order": 3,
-   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "instruction": "Learn these phrases. Choose three and say a sentence with each one. The list is in “Lưu từ vào sổ” at the bottom of the lesson. Here, match each word or phrase with its meaning.",
    "type": "matching",
    "autoGrade": true,
    "items": [
@@ -748,6 +774,8 @@
      "explanation": "Tracking sleep patterns helps users identify poor sleeping habits."
     }
    ],
+   "page": 22,
+   "pageEnd": 22,
    "title": "Exercise 5. Step 1. Learn the vocabulary",
    "source": "original",
    "skillTags": [
@@ -762,7 +790,7 @@
    "code": "WR2-L03-H2",
    "lessonCode": "WR2-L03",
    "order": 4,
-   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "instruction": "First sort these ideas. Then plan your essay in the table on page 23 of your book. Write two ideas for each side. Add a reason and a real example. Use short notes.",
    "type": "categorize",
    "autoGrade": true,
    "categories": [
@@ -809,8 +837,10 @@
    ],
    "stimulus": {
     "kind": "passage",
-    "text": "**Nowadays, an increasing number of people use smartwatches and health-tracking applications to monitor their daily physical condition. Do the advantages of this trend outweigh the disadvantages?**"
+    "text": "**Nowadays, an increasing number of people use smartwatches and health-tracking applications to monitor their daily physical condition. Do the advantages of this trend outweigh the disadvantages?**\n\nNgày nay, ngày càng nhiều người sử dụng đồng hồ thông minh và ứng dụng theo dõi sức khỏe để kiểm tra tình trạng thể chất hằng ngày của mình. Ưu điểm của xu hướng này có lớn hơn nhược điểm không?"
    },
+   "page": 23,
+   "pageEnd": 23,
    "title": "Exercise 6. Step 2. Brainstorm",
    "source": "original",
    "skillTags": [
@@ -868,6 +898,8 @@
      ]
     }
    ],
+   "page": 23,
+   "pageEnd": 23,
    "title": "Exercise 7. Step 3. Translate and correct",
    "source": "original",
    "skillTags": [
@@ -899,8 +931,10 @@
    },
    "stimulus": {
     "kind": "passage",
-    "text": "**Nowadays, an increasing number of people use smartwatches and health-tracking applications to monitor their daily physical condition. Do the advantages of this trend outweigh the disadvantages?**\n\n**INTRODUCTION**\n**Mở đề:** In recent years, (general topic) has become increasingly common in many parts of the world.\nTrong những năm gần đây, (chủ đề) ngày càng trở nên phổ biến ở nhiều nơi trên thế giới.\n**Paraphrase đề:** While (topic) offers several benefits, it also has some potential drawbacks.\nMặc dù (chủ đề) mang lại một số lợi ích, nó cũng có một số hạn chế nhất định.\n**Nêu luận điểm:** This essay will discuss the main advantages and disadvantages of (topic).\nBài viết này sẽ phân tích những ưu điểm và nhược điểm chính của (chủ đề).\n⚠ Đề hỏi **outweigh**: câu thứ ba phải nói bên nào nhiều hơn. This essay will discuss both sides and explain why I believe the advantages **outweigh** the disadvantages."
+    "text": "**Nowadays, an increasing number of people use smartwatches and health-tracking applications to monitor their daily physical condition. Do the advantages of this trend outweigh the disadvantages?**\n\nNgày nay, ngày càng nhiều người sử dụng đồng hồ thông minh và ứng dụng theo dõi sức khỏe để kiểm tra tình trạng thể chất hằng ngày của mình. Ưu điểm của xu hướng này có lớn hơn nhược điểm không?\n\n**INTRODUCTION**\n**Mở đề:** In recent years, (general topic) has become increasingly common in many parts of the world.\nTrong những năm gần đây, (chủ đề) ngày càng trở nên phổ biến ở nhiều nơi trên thế giới.\n**Paraphrase đề:** While (topic) offers several benefits, it also has some potential drawbacks.\nMặc dù (chủ đề) mang lại một số lợi ích, nó cũng có một số hạn chế nhất định.\n**Nêu luận điểm:** This essay will discuss the main advantages and disadvantages of (topic).\nBài viết này sẽ phân tích những ưu điểm và nhược điểm chính của (chủ đề).\n⚠ Đề hỏi **outweigh**: câu thứ ba phải nói bên nào nhiều hơn. This essay will discuss both sides and explain why I believe the advantages **outweigh** the disadvantages."
    },
+   "page": 24,
+   "pageEnd": 24,
    "title": "Exercise 8. Step 4. Write the introduction",
    "source": "original",
    "skillTags": [
@@ -953,6 +987,8 @@
      ]
     }
    ],
+   "page": 30,
+   "pageEnd": 30,
    "title": "Exercise 5. Modal verbs",
    "source": "original",
    "skillTags": [
@@ -997,6 +1033,8 @@
      ]
     }
    ],
+   "page": 30,
+   "pageEnd": 30,
    "title": "Exercise 6. although or despite?",
    "source": "original",
    "skillTags": [
@@ -1031,6 +1069,8 @@
      ]
     }
    ],
+   "page": 33,
+   "pageEnd": 33,
    "title": "Exercise 1. Join two charts in one sentence",
    "source": "original",
    "skillTags": [
@@ -1045,7 +1085,7 @@
    "code": "WR2-L05-H1",
    "lessonCode": "WR2-L05",
    "order": 2,
-   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "instruction": "Learn these phrases. Choose three and say a sentence with each one. The list is in “Lưu từ vào sổ” at the bottom of the lesson. Here, match each word or phrase with its meaning.",
    "type": "matching",
    "autoGrade": true,
    "items": [
@@ -1110,6 +1150,8 @@
      "explanation": "Job seekers should weigh the pros and cons before resigning."
     }
    ],
+   "page": 36,
+   "pageEnd": 37,
    "title": "Exercise 4. Step 1. Learn the vocabulary",
    "source": "original",
    "skillTags": [
@@ -1124,7 +1166,7 @@
    "code": "WR2-L05-H2",
    "lessonCode": "WR2-L05",
    "order": 3,
-   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "instruction": "First sort these ideas. Then plan your essay in the table on page 37 of your book. Write two ideas for each side. Add a reason and a real example. Use short notes.",
    "type": "categorize",
    "autoGrade": true,
    "categories": [
@@ -1171,8 +1213,10 @@
    ],
    "stimulus": {
     "kind": "passage",
-    "text": "**Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?**"
+    "text": "**Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?**\n\nMột số người cho rằng thất nghiệp còn tốt hơn là tiếp tục làm một công việc mà mình không thích. Bạn đồng ý hay không đồng ý với quan điểm này ở mức độ nào?"
    },
+   "page": 37,
+   "pageEnd": 37,
    "title": "Exercise 5. Step 2. Brainstorm",
    "source": "original",
    "skillTags": [
@@ -1222,6 +1266,8 @@
      ]
     }
    ],
+   "page": 37,
+   "pageEnd": 37,
    "title": "Exercise 6. Step 3. Translate and correct",
    "source": "original",
    "skillTags": [
@@ -1253,8 +1299,10 @@
    },
    "stimulus": {
     "kind": "passage",
-    "text": "**Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?**\n\n**INTRODUCTION**\n**Đồng ý / Không đồng ý hoàn toàn:** In recent years, (topic) has become a widely discussed issue. There are different views on whether (paraphrased question). I completely agree / disagree with this view because (reason 1) and (reason 2).\nTrong những năm gần đây, (chủ đề) đã trở thành vấn đề được thảo luận rộng rãi. Có nhiều quan điểm khác nhau về việc liệu... Tôi hoàn toàn đồng ý / không đồng ý với quan điểm này vì... và...\n**Đồng ý một phần:** In recent years, (topic) has become a widely discussed issue. While I agree that (one side), I believe that (your main position).\nTrong những năm gần đây, (chủ đề) đã trở thành vấn đề được thảo luận rộng rãi. Mặc dù tôi đồng ý rằng..., tôi cho rằng...\n⚠ Chọn **một** trong hai khung: đồng ý / không đồng ý hoàn toàn, hoặc đồng ý một phần."
+    "text": "**Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?**\n\nMột số người cho rằng thất nghiệp còn tốt hơn là tiếp tục làm một công việc mà mình không thích. Bạn đồng ý hay không đồng ý với quan điểm này ở mức độ nào?\n\n**INTRODUCTION**\n**Đồng ý / Không đồng ý hoàn toàn:** In recent years, (topic) has become a widely discussed issue. There are different views on whether (paraphrased question). I completely agree / disagree with this view because (reason 1) and (reason 2).\nTrong những năm gần đây, (chủ đề) đã trở thành vấn đề được thảo luận rộng rãi. Có nhiều quan điểm khác nhau về việc liệu... Tôi hoàn toàn đồng ý / không đồng ý với quan điểm này vì... và...\n**Đồng ý một phần:** In recent years, (topic) has become a widely discussed issue. While I agree that (one side), I believe that (your main position).\nTrong những năm gần đây, (chủ đề) đã trở thành vấn đề được thảo luận rộng rãi. Mặc dù tôi đồng ý rằng..., tôi cho rằng...\n⚠ Chọn **một** trong hai khung: đồng ý / không đồng ý hoàn toàn, hoặc đồng ý một phần."
    },
+   "page": 38,
+   "pageEnd": 38,
    "title": "Exercise 7. Step 4. Write the introduction",
    "source": "original",
    "skillTags": [
@@ -1307,6 +1355,8 @@
      ]
     }
    ],
+   "page": 43,
+   "pageEnd": 44,
    "title": "Exercise 5. Conditionals",
    "source": "original",
    "skillTags": [
@@ -1345,6 +1395,8 @@
     "kind": "passage",
     "text": "**Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?**"
    },
+   "page": 44,
+   "pageEnd": 44,
    "title": "Exercise 6. Change the position",
    "source": "original",
    "skillTags": [
@@ -1393,6 +1445,8 @@
      ]
     }
    ],
+   "page": 47,
+   "pageEnd": 47,
    "title": "Exercise 1. Write about places",
    "source": "original",
    "skillTags": [
@@ -1492,6 +1546,8 @@
     "kind": "image",
     "imageUrl": "media:wr2-image12.jpg"
    },
+   "page": 47,
+   "pageEnd": 48,
    "title": "Exercise 2. Complete the sentences",
    "source": "original",
    "skillTags": [
@@ -1552,6 +1608,8 @@
      ]
     }
    ],
+   "page": 48,
+   "pageEnd": 48,
    "title": "Exercise 3. Change to the passive",
    "source": "original",
    "skillTags": [
@@ -1589,6 +1647,8 @@
     "kind": "image",
     "imageUrl": "media:wr2-image12.jpg"
    },
+   "page": 48,
+   "pageEnd": 48,
    "title": "Exercise 4. Say what changed",
    "source": "original",
    "skillTags": [
@@ -1629,6 +1689,8 @@
     ],
     "sampleAnswer": "1. The houses along the east coast north of the river were demolished.\n\n2. A stadium was built to the north-east of the lake.\n\n3. Many trees around the lake were cut down to make way for a park, a golf course and car parks.\n\n4. The railway line was extended to the north.\n\n5. The woodland in the south was replaced by factories.\n\n6. The houses along the railway line in the south were replaced by skyscrapers.\n\n7. The hospital in the north-west remained unchanged.\n\n8. The school and the airport also remained in the same place."
    },
+   "page": 49,
+   "pageEnd": 50,
    "title": "Exercise 5. Describe the changes",
    "source": "original",
    "skillTags": [
@@ -1643,7 +1705,7 @@
    "code": "WR2-L07-H2",
    "lessonCode": "WR2-L07",
    "order": 6,
-   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "instruction": "Learn these phrases. Choose three and say a sentence with each one. The list is in “Lưu từ vào sổ” at the bottom of the lesson. Here, match each word or phrase with its meaning.",
    "type": "matching",
    "autoGrade": true,
    "items": [
@@ -1708,6 +1770,8 @@
      "explanation": "Governments could offer a food subsidy for fresh fruits and vegetables."
     }
    ],
+   "page": 50,
+   "pageEnd": 50,
    "title": "Exercise 6. Step 1. Learn the vocabulary",
    "source": "original",
    "skillTags": [
@@ -1722,7 +1786,7 @@
    "code": "WR2-L07-H3",
    "lessonCode": "WR2-L07",
    "order": 7,
-   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "instruction": "First sort these ideas. Then plan your essay in the table on page 51 of your book. Write two ideas for each side. Add a reason and a real example. Use short notes.",
    "type": "categorize",
    "autoGrade": true,
    "categories": [
@@ -1769,8 +1833,10 @@
    ],
    "stimulus": {
     "kind": "passage",
-    "text": "**Some people argue that subsidising fruits and vegetables is a good way for governments to make healthy food cheaper, while others believe that taxing junk food would be a more effective approach. Discuss both views and give your own opinion.**"
+    "text": "**Some people argue that subsidising fruits and vegetables is a good way for governments to make healthy food cheaper, while others believe that taxing junk food would be a more effective approach. Discuss both views and give your own opinion.**\n\nMột số người cho rằng trợ giá rau củ quả là cách tốt để chính phủ làm cho thực phẩm lành mạnh rẻ hơn, trong khi những người khác tin rằng đánh thuế đồ ăn vặt không lành mạnh sẽ hiệu quả hơn. Hãy thảo luận cả hai quan điểm và đưa ra ý kiến của bạn."
    },
+   "page": 51,
+   "pageEnd": 51,
    "title": "Exercise 7. Step 2. Brainstorm",
    "source": "original",
    "skillTags": [
@@ -1828,6 +1894,8 @@
      ]
     }
    ],
+   "page": 51,
+   "pageEnd": 51,
    "title": "Exercise 8. Step 3. Translate and correct",
    "source": "original",
    "skillTags": [
@@ -1859,8 +1927,10 @@
    },
    "stimulus": {
     "kind": "passage",
-    "text": "**Some people argue that subsidising fruits and vegetables is a good way for governments to make healthy food cheaper, while others believe that taxing junk food would be a more effective approach. Discuss both views and give your own opinion.**\n\n**INTRODUCTION**\nIn recent years, (topic) has become a widely discussed issue.\nTrong những năm gần đây, (chủ đề) đã trở thành một vấn đề được thảo luận rộng rãi.\nWhile some people believe that (View 1), others argue that (View 2).\nTrong khi một số người cho rằng (quan điểm 1), những người khác lại cho rằng (quan điểm 2).\nThis essay will discuss both views before explaining why I agree with (View 1 / View 2).\nBài viết này sẽ thảo luận cả hai quan điểm trước khi giải thích tại sao tôi đồng ý với (quan điểm 1/2)."
+    "text": "**Some people argue that subsidising fruits and vegetables is a good way for governments to make healthy food cheaper, while others believe that taxing junk food would be a more effective approach. Discuss both views and give your own opinion.**\n\nMột số người cho rằng trợ giá rau củ quả là cách tốt để chính phủ làm cho thực phẩm lành mạnh rẻ hơn, trong khi những người khác tin rằng đánh thuế đồ ăn vặt không lành mạnh sẽ hiệu quả hơn. Hãy thảo luận cả hai quan điểm và đưa ra ý kiến của bạn.\n\n**INTRODUCTION**\nIn recent years, (topic) has become a widely discussed issue.\nTrong những năm gần đây, (chủ đề) đã trở thành một vấn đề được thảo luận rộng rãi.\nWhile some people believe that (View 1), others argue that (View 2).\nTrong khi một số người cho rằng (quan điểm 1), những người khác lại cho rằng (quan điểm 2).\nThis essay will discuss both views before explaining why I agree with (View 1 / View 2).\nBài viết này sẽ thảo luận cả hai quan điểm trước khi giải thích tại sao tôi đồng ý với (quan điểm 1/2)."
    },
+   "page": 51,
+   "pageEnd": 52,
    "title": "Exercise 9. Step 4. Write the introduction",
    "source": "original",
    "skillTags": [
@@ -1905,6 +1975,8 @@
      ]
     }
    ],
+   "page": 58,
+   "pageEnd": 58,
    "title": "Exercise 5. Passive opinions",
    "source": "original",
    "skillTags": [
@@ -2020,6 +2092,8 @@
     "kind": "image",
     "imageUrl": "media:wr2-image13.jpg"
    },
+   "page": 61,
+   "pageEnd": 61,
    "title": "Exercise 1. Complete the sample essay",
    "source": "original",
    "skillTags": [
@@ -2068,6 +2142,8 @@
      ]
     }
    ],
+   "page": 62,
+   "pageEnd": 62,
    "title": "Exercise 2. Join the changes",
    "source": "original",
    "skillTags": [
@@ -2101,6 +2177,8 @@
     "kind": "image",
     "imageUrl": "media:wr2-image12.jpg"
    },
+   "page": 62,
+   "pageEnd": 62,
    "title": "Exercise 3. Write about the port town",
    "source": "original",
    "skillTags": [
@@ -2115,7 +2193,7 @@
    "code": "WR2-L09-H1",
    "lessonCode": "WR2-L09",
    "order": 4,
-   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "instruction": "Learn these phrases. Choose three and say a sentence with each one. The list is in “Lưu từ vào sổ” at the bottom of the lesson. Here, match each word or phrase with its meaning.",
    "type": "matching",
    "autoGrade": true,
    "items": [
@@ -2180,6 +2258,8 @@
      "explanation": "Workplace incentives could motivate employees to exercise more regularly."
     }
    ],
+   "page": 64,
+   "pageEnd": 65,
    "title": "Exercise 5. Step 1. Learn the vocabulary",
    "source": "original",
    "skillTags": [
@@ -2194,7 +2274,7 @@
    "code": "WR2-L09-H2",
    "lessonCode": "WR2-L09",
    "order": 5,
-   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "instruction": "First sort these ideas. Then plan your essay in the table on page 65 of your book. Write two ideas for each side. Add a reason and a real example. Use short notes.",
    "type": "categorize",
    "autoGrade": true,
    "categories": [
@@ -2241,8 +2321,10 @@
    ],
    "stimulus": {
     "kind": "passage",
-    "text": "**Many adults living in major cities struggle to get enough physical exercise in their daily routines. What causes this sedentary lifestyle, and what measures can be taken to encourage physical activity?**"
+    "text": "**Many adults living in major cities struggle to get enough physical exercise in their daily routines. What causes this sedentary lifestyle, and what measures can be taken to encourage physical activity?**\n\nNhiều người trưởng thành sống ở các thành phố lớn gặp khó khăn trong việc vận động đủ trong sinh hoạt hằng ngày. Điều gì gây ra lối sống ít vận động này, và có thể thực hiện những biện pháp nào để khuyến khích hoạt động thể chất?"
    },
+   "page": 65,
+   "pageEnd": 65,
    "title": "Exercise 6. Step 2. Brainstorm",
    "source": "original",
    "skillTags": [
@@ -2301,6 +2383,8 @@
      ]
     }
    ],
+   "page": 65,
+   "pageEnd": 66,
    "title": "Exercise 7. Step 3. Translate and correct",
    "source": "original",
    "skillTags": [
@@ -2332,8 +2416,10 @@
    },
    "stimulus": {
     "kind": "passage",
-    "text": "**Many adults living in major cities struggle to get enough physical exercise in their daily routines. What causes this sedentary lifestyle, and what measures can be taken to encourage physical activity?**\n\n**INTRODUCTION**\nIn recent years, (problem) has become an increasingly common issue in many parts of the world.\nTrong những năm gần đây, (vấn đề) ngày càng trở thành một vấn đề phổ biến ở nhiều nơi trên thế giới.\nThere are several reasons why this problem has become more widespread.\nCó một số lý do khiến vấn đề này ngày càng trở nên phổ biến.\nThis essay will discuss the main causes of this problem and suggest some possible solutions.\nBài viết này sẽ phân tích những nguyên nhân chính và đưa ra một số giải pháp khả thi."
+    "text": "**Many adults living in major cities struggle to get enough physical exercise in their daily routines. What causes this sedentary lifestyle, and what measures can be taken to encourage physical activity?**\n\nNhiều người trưởng thành sống ở các thành phố lớn gặp khó khăn trong việc vận động đủ trong sinh hoạt hằng ngày. Điều gì gây ra lối sống ít vận động này, và có thể thực hiện những biện pháp nào để khuyến khích hoạt động thể chất?\n\n**INTRODUCTION**\nIn recent years, (problem) has become an increasingly common issue in many parts of the world.\nTrong những năm gần đây, (vấn đề) ngày càng trở thành một vấn đề phổ biến ở nhiều nơi trên thế giới.\nThere are several reasons why this problem has become more widespread.\nCó một số lý do khiến vấn đề này ngày càng trở nên phổ biến.\nThis essay will discuss the main causes of this problem and suggest some possible solutions.\nBài viết này sẽ phân tích những nguyên nhân chính và đưa ra một số giải pháp khả thi."
    },
+   "page": 66,
+   "pageEnd": 66,
    "title": "Exercise 8. Step 4. Write the introduction",
    "source": "original",
    "skillTags": [
@@ -2386,6 +2472,8 @@
      ]
     }
    ],
+   "page": 72,
+   "pageEnd": 73,
    "title": "Exercise 5. Solutions in the passive",
    "source": "original",
    "skillTags": [
@@ -2454,6 +2542,8 @@
      "explanation": "because + mệnh đề (they are cheap)."
     }
    ],
+   "page": 73,
+   "pageEnd": 73,
    "title": "Exercise 6. because or because of?",
    "source": "original",
    "skillTags": [
@@ -2545,6 +2635,8 @@
      "explanation": "Between … and: trong khoảng thời gian → Past Simple."
     }
    ],
+   "page": 75,
+   "pageEnd": 75,
    "title": "Exercise 1. In, by or between?",
    "source": "original",
    "skillTags": [
@@ -2559,7 +2651,7 @@
    "code": "WR2-L11-H1",
    "lessonCode": "WR2-L11",
    "order": 2,
-   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "instruction": "Learn these phrases. Choose three and say a sentence with each one. The list is in “Lưu từ vào sổ” at the bottom of the lesson. Here, match each word or phrase with its meaning.",
    "type": "matching",
    "autoGrade": true,
    "items": [
@@ -2624,6 +2716,8 @@
      "explanation": "Reducing traffic congestion could lower a city's carbon emissions."
     }
    ],
+   "page": 78,
+   "pageEnd": 79,
    "title": "Exercise 5. Step 1. Learn the vocabulary",
    "source": "original",
    "skillTags": [
@@ -2638,7 +2732,7 @@
    "code": "WR2-L11-H2",
    "lessonCode": "WR2-L11",
    "order": 3,
-   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "instruction": "First sort these ideas. Then plan your essay in the table on page 79 of your book. Write two ideas for each side. Add a reason and a real example. Use short notes.",
    "type": "categorize",
    "autoGrade": true,
    "categories": [
@@ -2685,8 +2779,10 @@
    ],
    "stimulus": {
     "kind": "passage",
-    "text": "**Traffic congestion in major cities is worsening, leading to longer commuting times and increased pollution. What effects does this problem have on urban residents, and what solutions can governments adopt to relieve traffic pressure?**"
+    "text": "**Traffic congestion in major cities is worsening, leading to longer commuting times and increased pollution. What effects does this problem have on urban residents, and what solutions can governments adopt to relieve traffic pressure?**\n\nTình trạng ùn tắc giao thông ở các thành phố lớn ngày càng tồi tệ, khiến thời gian đi lại dài hơn và ô nhiễm gia tăng. Vấn đề này ảnh hưởng như thế nào đến cư dân đô thị, và chính phủ có thể áp dụng những giải pháp nào để giảm áp lực giao thông?"
    },
+   "page": 79,
+   "pageEnd": 79,
    "title": "Exercise 6. Step 2. Brainstorm",
    "source": "original",
    "skillTags": [
@@ -2744,6 +2840,8 @@
      ]
     }
    ],
+   "page": 79,
+   "pageEnd": 80,
    "title": "Exercise 7. Step 3. Translate and correct",
    "source": "original",
    "skillTags": [
@@ -2775,8 +2873,10 @@
    },
    "stimulus": {
     "kind": "passage",
-    "text": "**Traffic congestion in major cities is worsening, leading to longer commuting times and increased pollution. What effects does this problem have on urban residents, and what solutions can governments adopt to relieve traffic pressure?**\n\n**INTRODUCTION**\nIn recent years, (problem) has become an increasingly common issue in many parts of the world.\nTrong những năm gần đây, (vấn đề) ngày càng phổ biến ở nhiều nơi trên thế giới.\nThis problem can have serious effects on (people / society / the environment).\nVấn đề này có thể gây ra những ảnh hưởng nghiêm trọng đến...\nThis essay will discuss the main effects of this problem and suggest some possible solutions.\nBài viết này sẽ phân tích những hậu quả chính và đưa ra một số giải pháp khả thi."
+    "text": "**Traffic congestion in major cities is worsening, leading to longer commuting times and increased pollution. What effects does this problem have on urban residents, and what solutions can governments adopt to relieve traffic pressure?**\n\nTình trạng ùn tắc giao thông ở các thành phố lớn ngày càng tồi tệ, khiến thời gian đi lại dài hơn và ô nhiễm gia tăng. Vấn đề này ảnh hưởng như thế nào đến cư dân đô thị, và chính phủ có thể áp dụng những giải pháp nào để giảm áp lực giao thông?\n\n**INTRODUCTION**\nIn recent years, (problem) has become an increasingly common issue in many parts of the world.\nTrong những năm gần đây, (vấn đề) ngày càng phổ biến ở nhiều nơi trên thế giới.\nThis problem can have serious effects on (people / society / the environment).\nVấn đề này có thể gây ra những ảnh hưởng nghiêm trọng đến...\nThis essay will discuss the main effects of this problem and suggest some possible solutions.\nBài viết này sẽ phân tích những hậu quả chính và đưa ra một số giải pháp khả thi."
    },
+   "page": 80,
+   "pageEnd": 80,
    "title": "Exercise 8. Step 4. Write the introduction",
    "source": "original",
    "skillTags": [
@@ -2829,6 +2929,8 @@
      ]
     }
    ],
+   "page": 87,
+   "pageEnd": 87,
    "title": "Exercise 5. Parallel structures",
    "source": "original",
    "skillTags": [
@@ -2900,6 +3002,8 @@
      "explanation": "Vế chính đứng trước: would be … if … drove."
     }
    ],
+   "page": 87,
+   "pageEnd": 87,
    "title": "Exercise 6. Second conditional",
    "source": "original",
    "skillTags": [
@@ -2955,6 +3059,8 @@
      ]
     }
    ],
+   "page": 90,
+   "pageEnd": 91,
    "title": "Exercise 1. Active to passive",
    "source": "original",
    "skillTags": [
@@ -3015,6 +3121,8 @@
      ]
     }
    ],
+   "page": 91,
+   "pageEnd": 91,
    "title": "Exercise 2. Join two steps",
    "source": "original",
    "skillTags": [
@@ -3029,7 +3137,7 @@
    "code": "WR2-L13-H1",
    "lessonCode": "WR2-L13",
    "order": 3,
-   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "instruction": "Learn these phrases. Choose three and say a sentence with each one. The list is in “Lưu từ vào sổ” at the bottom of the lesson. Here, match each word or phrase with its meaning.",
    "type": "matching",
    "autoGrade": true,
    "items": [
@@ -3094,6 +3202,8 @@
      "explanation": "Timely instructor feedback helps students identify and correct their mistakes."
     }
    ],
+   "page": 94,
+   "pageEnd": 94,
    "title": "Exercise 5. Step 1. Learn the vocabulary",
    "source": "original",
    "skillTags": [
@@ -3108,7 +3218,7 @@
    "code": "WR2-L13-H2",
    "lessonCode": "WR2-L13",
    "order": 4,
-   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "instruction": "First sort these ideas. Then plan your essay in the table on page 95 of your book. Write two ideas for each side. Add a reason and a real example. Use short notes.",
    "type": "categorize",
    "autoGrade": true,
    "categories": [
@@ -3155,8 +3265,10 @@
    ],
    "stimulus": {
     "kind": "passage",
-    "text": "**Many students find it difficult to stay motivated when studying online. What are the causes of this problem, and what effects does it have on students?**"
+    "text": "**Many students find it difficult to stay motivated when studying online. What are the causes of this problem, and what effects does it have on students?**\n\nNhiều học sinh, sinh viên cảm thấy khó duy trì động lực khi học trực tuyến. Nguyên nhân của vấn đề này là gì, và nó ảnh hưởng như thế nào đến người học?"
    },
+   "page": 95,
+   "pageEnd": 95,
    "title": "Exercise 6. Step 2. Brainstorm",
    "source": "original",
    "skillTags": [
@@ -3207,6 +3319,8 @@
      ]
     }
    ],
+   "page": 95,
+   "pageEnd": 95,
    "title": "Exercise 7. Step 3. Translate and correct",
    "source": "original",
    "skillTags": [
@@ -3238,8 +3352,10 @@
    },
    "stimulus": {
     "kind": "passage",
-    "text": "**Many students find it difficult to stay motivated when studying online. What are the causes of this problem, and what effects does it have on students?**\n\n**INTRODUCTION**\nIn recent years, (problem) has become an increasingly common issue in many parts of the world.\nTrong những năm gần đây, (vấn đề) ngày càng phổ biến ở nhiều nơi trên thế giới.\nThis issue can be caused by several factors and can have a range of effects on (people / society / the environment).\nVấn đề này có thể xuất phát từ nhiều yếu tố và gây ra nhiều ảnh hưởng đối với...\nThis essay will discuss the main causes of this problem and examine its effects.\nBài viết này sẽ phân tích những nguyên nhân chính và xem xét những hậu quả của nó."
+    "text": "**Many students find it difficult to stay motivated when studying online. What are the causes of this problem, and what effects does it have on students?**\n\nNhiều học sinh, sinh viên cảm thấy khó duy trì động lực khi học trực tuyến. Nguyên nhân của vấn đề này là gì, và nó ảnh hưởng như thế nào đến người học?\n\n**INTRODUCTION**\nIn recent years, (problem) has become an increasingly common issue in many parts of the world.\nTrong những năm gần đây, (vấn đề) ngày càng phổ biến ở nhiều nơi trên thế giới.\nThis issue can be caused by several factors and can have a range of effects on (people / society / the environment).\nVấn đề này có thể xuất phát từ nhiều yếu tố và gây ra nhiều ảnh hưởng đối với...\nThis essay will discuss the main causes of this problem and examine its effects.\nBài viết này sẽ phân tích những nguyên nhân chính và xem xét những hậu quả của nó."
    },
+   "page": 96,
+   "pageEnd": 96,
    "title": "Exercise 8. Step 4. Write the introduction",
    "source": "original",
    "skillTags": [
@@ -3292,6 +3408,8 @@
      ]
     }
    ],
+   "page": 102,
+   "pageEnd": 103,
    "title": "Exercise 5. Comparisons",
    "source": "original",
    "skillTags": [
@@ -3377,6 +3495,8 @@
      "explanation": "Its body changes; it becomes."
     }
    ],
+   "page": 105,
+   "pageEnd": 105,
    "title": "Exercise 1. Active or passive?",
    "source": "original",
    "skillTags": [
@@ -3421,6 +3541,8 @@
     "kind": "image",
     "imageUrl": "media:wr2-image20.jpg"
    },
+   "page": 106,
+   "pageEnd": 106,
    "title": "Exercise 2. Order the stages",
    "source": "original",
    "skillTags": [
@@ -3435,7 +3557,7 @@
    "code": "WR2-L15-H1",
    "lessonCode": "WR2-L15",
    "order": 3,
-   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "instruction": "Learn these phrases. Choose three and say a sentence with each one. The list is in “Lưu từ vào sổ” at the bottom of the lesson. Here, match each word or phrase with its meaning.",
    "type": "matching",
    "autoGrade": true,
    "items": [
@@ -3500,6 +3622,8 @@
      "explanation": "Overtourism can place enormous pressure on protected areas."
     }
    ],
+   "page": 109,
+   "pageEnd": 109,
    "title": "Exercise 5. Step 1. Learn the vocabulary",
    "source": "original",
    "skillTags": [
@@ -3514,7 +3638,7 @@
    "code": "WR2-L15-H2",
    "lessonCode": "WR2-L15",
    "order": 4,
-   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "instruction": "First sort these ideas. Then plan your essay in the table on page 110 of your book. Write two ideas for each side. Add a reason and a real example. Use short notes.",
    "type": "categorize",
    "autoGrade": true,
    "categories": [
@@ -3561,8 +3685,10 @@
    ],
    "stimulus": {
     "kind": "passage",
-    "text": "**In recent years, eco-tourism has become increasingly popular around the world. Is this a positive or negative development?**"
+    "text": "**In recent years, eco-tourism has become increasingly popular around the world. Is this a positive or negative development?**\n\nTrong những năm gần đây, du lịch sinh thái ngày càng phổ biến trên toàn thế giới. Đây là sự phát triển tích cực hay tiêu cực?"
    },
+   "page": 110,
+   "pageEnd": 110,
    "title": "Exercise 6. Step 2. Brainstorm",
    "source": "original",
    "skillTags": [
@@ -3620,6 +3746,8 @@
      ]
     }
    ],
+   "page": 110,
+   "pageEnd": 110,
    "title": "Exercise 7. Step 3. Translate and correct",
    "source": "original",
    "skillTags": [
@@ -3651,8 +3779,10 @@
    },
    "stimulus": {
     "kind": "passage",
-    "text": "**In recent years, eco-tourism has become increasingly popular around the world. Is this a positive or negative development?**\n\n**INTRODUCTION**\nIn recent years, (trend) has become increasingly common in many parts of the world.\nTrong những năm gần đây, (xu hướng) ngày càng trở nên phổ biến ở nhiều nơi trên thế giới.\nThis development has had a noticeable impact on (people / society / the environment).\nSự phát triển này đã có ảnh hưởng đáng kể đến...\nIn my view, this is a positive / negative development because (reason 1) and (reason 2).\nTheo quan điểm của tôi, đây là một sự phát triển tích cực / tiêu cực bởi vì... và..."
+    "text": "**In recent years, eco-tourism has become increasingly popular around the world. Is this a positive or negative development?**\n\nTrong những năm gần đây, du lịch sinh thái ngày càng phổ biến trên toàn thế giới. Đây là sự phát triển tích cực hay tiêu cực?\n\n**INTRODUCTION**\nIn recent years, (trend) has become increasingly common in many parts of the world.\nTrong những năm gần đây, (xu hướng) ngày càng trở nên phổ biến ở nhiều nơi trên thế giới.\nThis development has had a noticeable impact on (people / society / the environment).\nSự phát triển này đã có ảnh hưởng đáng kể đến...\nIn my view, this is a positive / negative development because (reason 1) and (reason 2).\nTheo quan điểm của tôi, đây là một sự phát triển tích cực / tiêu cực bởi vì... và..."
    },
+   "page": 111,
+   "pageEnd": 111,
    "title": "Exercise 8. Step 4. Write the introduction",
    "source": "original",
    "skillTags": [
@@ -3705,6 +3835,8 @@
      ]
     }
    ],
+   "page": 115,
+   "pageEnd": 116,
    "title": "Exercise 4. Tenses",
    "source": "original",
    "skillTags": [
@@ -3884,6 +4016,8 @@
      "explanation": "tank là nơi chốn, sau đó có đủ chủ ngữ + động từ → where."
     }
    ],
+   "page": 117,
+   "pageEnd": 117,
    "title": "Exercise 1. Choose the correct answer",
    "source": "original",
    "skillTags": [
@@ -3944,6 +4078,8 @@
      ]
     }
    ],
+   "page": 117,
+   "pageEnd": 118,
    "title": "Exercise 2. Join the sentences",
    "source": "original",
    "skillTags": [
@@ -4005,6 +4141,8 @@
      "explanation": "Số lượng tự tăng: chủ động increased."
     }
    ],
+   "page": 118,
+   "pageEnd": 118,
    "title": "Exercise 3. Correct the mistakes",
    "source": "original",
    "skillTags": [
@@ -4124,6 +4262,8 @@
      "explanation": "Nhớ nói bên nào lớn hơn."
     }
    ],
+   "page": 118,
+   "pageEnd": 118,
    "title": "Exercise 4. Name the essay type",
    "source": "original",
    "skillTags": [
@@ -4184,6 +4324,8 @@
      ]
     }
    ],
+   "page": 126,
+   "pageEnd": 126,
    "title": "Exercise 1. Complex sentences",
    "source": "original",
    "skillTags": [
@@ -4244,6 +4386,8 @@
      ]
     }
    ],
+   "page": 127,
+   "pageEnd": 127,
    "title": "Exercise 2. Compound sentences",
    "source": "original",
    "skillTags": [
@@ -4280,6 +4424,8 @@
      ]
     }
    ],
+   "page": 127,
+   "pageEnd": 128,
    "title": "Exercise 3. Conditionals",
    "source": "original",
    "skillTags": [
@@ -4316,6 +4462,8 @@
      ]
     }
    ],
+   "page": 128,
+   "pageEnd": 128,
    "title": "Exercise 4. Relative clauses",
    "source": "original",
    "skillTags": [
@@ -4352,6 +4500,8 @@
      ]
     }
    ],
+   "page": 128,
+   "pageEnd": 128,
    "title": "Exercise 5. Modal verbs and parallel structures",
    "source": "original",
    "skillTags": [
@@ -4388,6 +4538,8 @@
      ]
     }
    ],
+   "page": 128,
+   "pageEnd": 129,
    "title": "Exercise 6. Comparisons",
    "source": "original",
    "skillTags": [
@@ -4424,6 +4576,8 @@
      ]
     }
    ],
+   "page": 129,
+   "pageEnd": 129,
    "title": "Exercise 7. V-ing clauses",
    "source": "original",
    "skillTags": [
@@ -4508,6 +4662,8 @@
      ]
     }
    ],
+   "page": 129,
+   "pageEnd": 130,
    "title": "Exercise 8. Tenses",
    "source": "original",
    "skillTags": [
@@ -4576,6 +4732,8 @@
      "right": "trao quyền cho các cá nhân để"
     }
    ],
+   "page": 131,
+   "pageEnd": 131,
    "title": "D.1. Wearable Health Technologies & AI Smart Devices",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -4645,6 +4803,8 @@
      "right": "sự nghiệp theo đuổi đam mê"
     }
    ],
+   "page": 132,
+   "pageEnd": 132,
    "title": "D.2. Unenjoyable Employment vs. Unemployment",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -4714,6 +4874,8 @@
      "right": "đưa ra lập luận thuyết phục cho"
     }
    ],
+   "page": 132,
+   "pageEnd": 133,
    "title": "D.3. Public Health Promotion: Healthy Food Subsidies vs. Junk Food Taxes",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -4783,6 +4945,8 @@
      "right": "hiệu quả về chi phí"
     }
    ],
+   "page": 133,
+   "pageEnd": 134,
    "title": "D.4. Funding Priorities: Free Public Libraries vs. Internet Infrastructure",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -4852,6 +5016,8 @@
      "right": "chống lại tác động của"
     }
    ],
+   "page": 134,
+   "pageEnd": 135,
    "title": "D.5. Urban Sedentary Lifestyle",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -4921,6 +5087,8 @@
      "right": "thời gian chuẩn bị bữa ăn"
     }
    ],
+   "page": 135,
+   "pageEnd": 136,
    "title": "D.6. Overreliance on Fast Food & Processed Foods",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -4990,6 +5158,8 @@
      "right": "tác động đến sức khỏe cộng đồng"
     }
    ],
+   "page": 136,
+   "pageEnd": 137,
    "title": "D.7. Severe Traffic Congestion in Urban Areas",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -5059,6 +5229,8 @@
      "right": "sự phụ thuộc vào xe hơi"
     }
    ],
+   "page": 137,
+   "pageEnd": 138,
    "title": "D.8. Overreliance on Private Motor Vehicles",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -5128,6 +5300,8 @@
      "right": "học không đồng bộ (theo giờ riêng)"
     }
    ],
+   "page": 138,
+   "pageEnd": 139,
    "title": "D.9. Online Learning and Student Motivation",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -5197,6 +5371,8 @@
      "right": "nguồn lực xã hội"
     }
    ],
+   "page": 139,
+   "pageEnd": 139,
    "title": "D.10. Dropout Rates in Higher Education",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -5266,6 +5442,8 @@
      "right": "khu vực được bảo vệ"
     }
    ],
+   "page": 140,
+   "pageEnd": 140,
    "title": "D.11. Rise in Eco-Tourism",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -5335,6 +5513,8 @@
      "right": "tuổi thơ ít vận động"
     }
    ],
+   "page": 140,
+   "pageEnd": 141,
    "title": "D.12. National Fitness Funding: Elite Athletes vs. Grassroots Sports",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -5404,6 +5584,8 @@
      "right": "cai (sự phụ thuộc) của nền kinh tế khỏi"
     }
    ],
+   "page": 141,
+   "pageEnd": 142,
    "title": "D.13. Transition to Electric Vehicles",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -5473,6 +5655,8 @@
      "right": "khả năng tiếp cận trị liệu tâm lý"
     }
    ],
+   "page": 142,
+   "pageEnd": 143,
    "title": "D.14. Rise in Modern Mental Stress & Anxiety",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",
@@ -5542,6 +5726,8 @@
      "right": "lợi ích sức khỏe"
     }
    ],
+   "page": 143,
+   "pageEnd": 144,
    "title": "D.15. Decline in Walking and Cycling Habits",
    "instruction": "Match each word or phrase with its meaning.",
    "source": "original",

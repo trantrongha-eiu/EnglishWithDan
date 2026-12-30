@@ -1141,7 +1141,7 @@
     'Đánh dấu mức nhớ từng từ': 'Rate your memory of each word',
     'Đánh vần & số': 'Spelling & numbers',
     'Đánh vần tên & số (Listening)': 'Spelling names & numbers (Listening)',
-    'Đáp án — kéo sang trái': 'Answers — drag to the left',
+    'Đáp án — kéo vào ô trống': 'Answers — drag into the gaps',
     'đáp án đúng': 'correct answers',
     'Đáp án đúng': 'Correct answer',
     'đáp án đúng và giải thích chi tiết': 'correct answers and detailed explanations',

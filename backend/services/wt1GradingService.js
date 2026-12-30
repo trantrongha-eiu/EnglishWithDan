@@ -85,6 +85,43 @@ function correctionMatches(it, a) {
   });
 }
 
+// ── error_correction with exactMatch (the Speaking courses) ────────────
+// The 0.92 similarity above also passes a long sentence whose fix is still
+// wrong ("it starts to rain" for "it started to rain"). Here every word the
+// student had to CHANGE must be exact; only words copied from the prompt may
+// carry a one-letter typo. Short and full forms count as the same.
+const NEGATIVES = { "won't": 'will not', "can't": 'can not', "shan't": 'shall not', cannot: 'can not' };
+const ENDINGS = { "n't": 'not', "'m": 'am', "'re": 'are', "'ve": 'have', "'ll": 'will' };
+// → one list of words per possible reading: "'s" = is / has, "'d" = would /
+// had. The key itself has one meaning ("'s been" = has, otherwise is).
+function correctionReadings(sentence, isKey) {
+  const words = String(sentence == null ? '' : sentence).toLowerCase()
+    .replace(/[‘’`´]/g, "'").replace(/[–—-]/g, ' ').replace(/[^\p{L}\p{N}' ]/gu, ' ')
+    .split(/\s+/).map((w) => w.replace(/^'+|'+$/g, '')).filter(Boolean);
+  let out = [[]];
+  const push = (...options) => { out = out.flatMap((r) => options.map((o) => [...r, ...o])).slice(0, 64); };
+  words.forEach((w, i) => {
+    if (NEGATIVES[w]) { push(NEGATIVES[w].split(' ')); return; }
+    const m = /^(.+?)(n't|'m|'re|'ve|'ll|'s|'d)$/.exec(w);
+    if (!m) { push([w]); return; }
+    if (ENDINGS[m[2]]) { push([m[1], ENDINGS[m[2]]]); return; }
+    const [usual, other] = m[2] === "'s" ? ['is', 'has'] : ['would', 'had'];
+    if (!isKey) push([m[1], usual], [m[1], other]);
+    else push([m[1], /^(been|got|become|better)$/.test(words[i + 1] || '') ? other : usual]);
+  });
+  return out;
+}
+function correctionMatchesExactly(it, a) {
+  if (a == null || !String(a).trim()) return false;
+  const given = new Set(correctionReadings(it.prompt, true)[0]);
+  const typed = correctionReadings(a, false);
+  return correctionCandidates(it).some((c) => {
+    const key = correctionReadings(c, true)[0];
+    return typed.some((words) => words.length === key.length && words.every((w, i) =>
+      w === key[i] || (key[i].length > 3 && given.has(key[i]) && !given.has(w) && levenshtein(w, key[i]) <= 1)));
+  });
+}
+
 // Pieces of a rubric target like "S + saw / witnessed / experienced + …":
 // "…" / "+" separate parts that must ALL appear, " / " separates
 // alternatives (any one will do). Formula placeholders (S, V, adj, noun…)
@@ -165,7 +202,7 @@ function gradeObjective(exercise, answers = {}) {
       }
       case 'error_correction': {
         correctAnswer = it.answer || '';
-        correct = correctionMatches(it, a);
+        correct = exercise.exactMatch ? correctionMatchesExactly(it, a) : correctionMatches(it, a);
         break;
       }
       case 'word_form': {

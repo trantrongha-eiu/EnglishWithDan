@@ -33,6 +33,48 @@ describe('error_correction', () => {
   });
 });
 
+// 2026-12-30: "it starts to rain" was marked right for "it started to rain"
+// (0.96 similar). The Speaking courses now need the corrected words exactly.
+describe('error_correction with exactMatch', () => {
+  const strict = (it, a) => g.gradeObjective({ type: 'error_correction', exactMatch: true, items: [{ ...it, id: 'q' }] }, { q: a }).score === 100;
+  const rain = { prompt: 'While we were waiting for the race, it was start to rain.', answer: 'While we were waiting for the race, it started to rain.' };
+  test('a fix that is still wrong does not pass', () => {
+    expect(strict(rain, 'While we were waiting for the race, it starts to rain.')).toBe(false);
+    expect(strict({ prompt: 'In grade 9, I used to win a prize for my essay.', answer: 'In grade 9, I won a prize for my essay.' }, 'In grade 9, I win a prize for my essay.')).toBe(false);
+    expect(strict(rain, rain.prompt)).toBe(false);
+    expect(strict(rain, '')).toBe(false);
+  });
+  test('a typo in a word copied from the prompt is forgiven', () => {
+    expect(strict(rain, 'while we were waitting for the race it started to rain')).toBe(true);
+  });
+  test('short and full forms are the same, "is" and "has" are not', () => {
+    expect(strict({ prompt: 'It make from rice.', answer: 'It’s made from rice.' }, 'It is made from rice.')).toBe(true);
+    const town = { prompt: 'My hometown is changed a lot.', answer: 'My hometown has changed a lot.' };
+    expect(strict(town, "My hometown's changed a lot.")).toBe(true);
+    expect(strict(town, 'My hometown is changed a lot.')).toBe(false);
+    expect(strict({ prompt: 'If I would have stayed, I would have regretted it.', answer: 'If I had stayed, I would have regretted it.' }, "If I'd stayed, I'd have regretted it.")).toBe(true);
+    expect(strict({ prompt: "My brother don't live with us.", answer: "My brother doesn't live with us." }, 'My brother does not live with us.')).toBe(true);
+  });
+  test('every listed accept passes, no prompt passes (3 books)', () => {
+    const bad = [];
+    const more = require('../../../scripts/speakingBooks/accept');
+    const used = new Set();
+    for (const n of [1, 2, 3]) {
+      const { exercises } = JSON.parse(fs.readFileSync(path.join(__dirname, `../../../scripts/data/speaking${n}/exercises-all.json`), 'utf8'));
+      for (const ex of exercises.filter((x) => x.type === 'error_correction')) {
+        if (!ex.exactMatch) bad.push(`${ex.code} exactMatch`);
+        for (const it of ex.items) {
+          used.add(it.prompt);
+          for (const a of [it.answer, ...(it.accept || [])]) if (!strict(it, a)) bad.push(`${ex.code} ${a}`);
+          if (strict(it, it.prompt)) bad.push(`${ex.code} prompt passes: ${it.prompt}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+    expect(Object.keys(more).filter((k) => !used.has(k))).toEqual([]); // no stale key in accept.js
+  });
+});
+
 describe('sentence_writing local grader', () => {
   test('targets with … / alternatives / [slots] are detected', () => {
     const ex = { rubric: { minWords: 5, mustUse: 3, targetStructures: ['their … counterparts', 'S + saw / witnessed / experienced + …', '[Số liệu] + people + V'] } };

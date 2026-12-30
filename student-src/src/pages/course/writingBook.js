@@ -10,13 +10,13 @@
 //       here (&returnTo=…&after=<task id>) with the step that follows it
 //   sample essay (kind 'sample') — only once the lesson's essay is handed in
 //   homework cards (src 'homework') · "Lưu từ vào sổ"
-import { renderTheory, hReplace } from './engine';
+import { renderTheory, pageTag, hReplace } from './engine';
 import { vocabSaver } from './vocabSave';
 
 const BOOKS = {
   1: { band: '4 → 5', color: 'pf-hero-orange', goal: 'Câu đúng, đoạn đủ ý' },
-  2: { band: '5 → 6', color: 'pf-hero-blue', goal: 'Đủ dạng đề, viết trọn bài' },
-  3: { band: '6 → 7+', color: 'pf-hero-purple', goal: 'Phát triển ý sâu, câu Band 7' },
+  2: { band: '5 → 6', color: 'pf-hero-teal', goal: 'Đủ dạng đề, viết trọn bài' },
+  3: { band: '6 → 7+', color: 'pf-hero-blue', goal: 'Phát triển ý sâu, câu Band 7' },
 };
 const STAGES = {
   W: { icon: 'fa-fire', name: 'Khởi động' },
@@ -55,12 +55,15 @@ function flowOf(l, exercises) {
   return out;
 }
 
+// The printed book's own cover (rendered from page 1 of the PDF)
+const coverOf = (k) => ({ src: '/img/books/writing-' + k + '.webp', thumb: '/img/books/writing-' + k + '-sm.webp', alt: "Bìa sách IELTS Writing Student's Book " + k });
+
 function bookSwitcher(current) {
-  return '<nav class="sk-books" aria-label="Chọn quyển">' + Object.keys(BOOKS).map((k) => {
+  return '<nav class="sk-books wb-books" aria-label="Chọn quyển">' + Object.keys(BOOKS).map((k) => {
     const b = BOOKS[k];
     const on = k === current;
     return '<a class="sk-book sk-b' + k + (on ? ' is-on' : '') + '" href="/app/writing-' + k + '"' + (on ? ' aria-current="page"' : '') + '>' +
-      '<span class="sk-book-n">' + k + '</span><span class="sk-book-b"><b>Quyển ' + k + ' · Band ' + b.band + '</b><span>' + b.goal + '</span></span></a>';
+      '<img class="wb-cover" src="' + coverOf(k).thumb + '" alt="" width="160" height="226" decoding="async"><span class="sk-book-b"><b>Quyển ' + k + ' · Band ' + b.band + '</b><span>' + b.goal + '</span></span></a>';
   }).join('') + '</nav>';
 }
 
@@ -89,9 +92,9 @@ export function writingBookOverride(n) {
     }
     return '<div class="wb-task' + (ok ? ' is-done' : isNext ? ' is-next' : '') + '" data-ref="' + esc(taskId(p)) + '">' +
       '<div class="wb-task-k"><i class="fas ' + (t === 1 ? 'fa-chart-column' : 'fa-pen-nib') + '"></i> Viết trọn bài · Task ' + t + (p.minutes ? ' · ' + p.minutes + ' phút' : '') +
-        (p.group ? '<span>chọn 1 trong 2 câu</span>' : '') + '</div>' +
+        (p.group ? '<span>chọn 1 trong 2 câu</span>' : '') + pageTag(p) + '</div>' +
       '<b class="wb-task-t">' + esc(p.title) + '</b>' +
-      '<p class="wb-task-q">' + esc(p.question) + '</p>' +
+      '<p class="wb-task-q">' + esc(p.question) + (p.questionVi ? '<span class="vi">' + esc(p.questionVi) + '</span>' : '') + '</p>' +
       (p.note ? '<p class="wb-task-n">' + rich(p.note) + '</p>' : '') +
       ((p.plan || []).length ? '<details class="wb-task-plan"><summary>📝 Dàn ý và gợi ý trong sách</summary><ul>' + p.plan.map((x) => '<li>' + rich(x) + '</li>').join('') + '</ul></details>' : '') +
       '<div class="wb-task-f">' + badge +
@@ -182,6 +185,7 @@ export function writingBookOverride(n) {
     heroTitle: 'IELTS Writing <span class="pf-tag">Quyển ' + N + '</span>',
     heroColor: book.color,
     heroClass: 't1-hero',
+    cover: coverOf(N),
     heroStatsExtra: '<span>Band ' + book.band + '</span>',
     paywallTitle: 'Khoá Writing Quyển ' + N + ' chỉ dành cho Premium',
     paywallBlurb: '16 buổi theo sách Quyển ' + N + ' (Band ' + book.band + '): buổi lẻ học Task 1, buổi chẵn học Task 2, viết trọn bài trên màn hình làm bài thật.',

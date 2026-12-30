@@ -5,9 +5,13 @@
 .t1-theory-t { font-size: 13px; font-weight: 800; color: #4f46e5; margin-bottom: 8px; }
 [data-theme="dark"] .t1-theory-t { color: #a5b4fc; }
 .t1-th { background: var(--card,#fff); border: 1px solid var(--border,#e5e7eb); border-left: 4px solid #6366f1; border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
-.t1-th > summary { cursor: pointer; list-style: none; padding: 11px 14px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.t1-th > summary { cursor: pointer; list-style: none; padding: 11px 14px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.t1-th > summary .tt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+/* printed page of the Student's Book */
+.bk-pg { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 99px; background: #fff7dd; border: 1px solid #f3dc97; color: #7a5600; font-size: 11.5px; line-height: 1.5; font-weight: 700; white-space: nowrap; }
+[data-theme="dark"] .bk-pg { background: rgba(255, 210, 63, .12); border-color: rgba(255, 210, 63, .35); color: #ffe08a; }
 .t1-th > summary::-webkit-details-marker { display: none; }
-.t1-th > summary::after { content: '▸'; margin-left: auto; color: #9ca3af; font-weight: 900; }
+.t1-th > summary::after { content: '▸'; margin-left: auto; flex-shrink: 0; color: #9ca3af; font-weight: 900; }
 .t1-th[open] > summary::after { content: '▾'; }
 .t1-th > summary .n { width: 22px; height: 22px; border-radius: 50%; background: #eef2ff; color: #4f46e5; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 [data-theme="dark"] .t1-th > summary .n { background: #1e1b4b; color: #a5b4fc; }
@@ -91,9 +95,16 @@
 [data-theme="dark"] .bk-formula .bk-box-t, [data-theme="dark"] .bk-tip .bk-box-t, [data-theme="dark"] .bk-warn .bk-box-t,
 [data-theme="dark"] .bk-note .bk-box-t, [data-theme="dark"] .bk-goal .bk-box-t { color: #e5e7eb; }
 
-.bk-tbl { overflow-x: auto; margin: 10px 0; -webkit-overflow-scrolling: touch; }
+/* the edge shadows show only while there is more table to scroll to on that side */
+.bk-tbl { --bk-bg: var(--ms-card, var(--card,#fff)); overflow-x: auto; margin: 10px 0; -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(to right, var(--bk-bg) 40%, transparent) left / 36px 100% no-repeat local,
+    linear-gradient(to left, var(--bk-bg) 40%, transparent) right / 36px 100% no-repeat local,
+    linear-gradient(to right, rgba(79, 70, 229, .3), transparent) left / 14px 100% no-repeat scroll,
+    linear-gradient(to left, rgba(79, 70, 229, .3), transparent) right / 14px 100% no-repeat scroll; }
 .bk-tbl table { border-collapse: collapse; width: 100%; font-size: 12.8px; line-height: 1.5; }
 .bk-tbl th, .bk-tbl td { border: 1px solid var(--border,#e5e7eb); padding: 6px 8px; text-align: left; vertical-align: top; min-width: 70px; }
+.bk-tbl .nc { min-width: 0; width: 1%; white-space: nowrap; text-align: center; }
 .bk-tbl th { background: #eef2ff; color: #312e81; font-weight: 800; }
 [data-theme="dark"] .bk-tbl th { background: #1e1b4b; color: #c7d2fe; }
 .bk-tbl th b { color: inherit; }

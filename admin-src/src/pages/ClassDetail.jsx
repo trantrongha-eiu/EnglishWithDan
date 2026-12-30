@@ -2269,7 +2269,7 @@ export function AssignmentEditor({ cls, assignment, allAssignments, preset = nul
             {GROUP_FILTER_TYPES.has(cat) && visibleCatalog.length > 0 && (
               <div style={{ marginBottom: 8 }}>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={pickAllListed}>
-                  ✓ Chọn tất cả {visibleCatalog.length} {cat === 'grammar' ? 'bài' : 'buổi'}{grammarGroup ? (cat === 'grammar' ? ` nhóm "${grammarGroup}"` : ` · ${grammarGroup}`) : (cat === 'grammar' ? ' ngữ pháp' : cat === 'speaking_course_lesson' ? ' Speaking' : ' Mindset')}{assignedFilter === 'new' ? ' (chưa giao)' : assignedFilter === 'done' ? ' (đã giao)' : ''}
+                  ✓ Chọn tất cả {visibleCatalog.length} {cat === 'grammar' ? 'bài' : 'buổi'}{grammarGroup ? (cat === 'grammar' ? ` nhóm "${grammarGroup}"` : ` · ${grammarGroup}`) : (cat === 'grammar' ? ' ngữ pháp' : cat === 'speaking_course_lesson' ? ' Speaking' : cat === 'writing_course_lesson' ? ' Writing' : ' Mindset')}{assignedFilter === 'new' ? ' (chưa giao)' : assignedFilter === 'done' ? ' (đã giao)' : ''}
                 </button>
               </div>
             )}
@@ -2310,7 +2310,7 @@ export function AssignmentEditor({ cls, assignment, allAssignments, preset = nul
                         )}
                       </span>
                       {item.essayType && <EssayTypeBadge type={item.essayType} />}
-                      {item.meta && <span style={{ fontSize: 11, color: 'var(--text3)' }}>{item.meta}</span>}
+                      {item.meta && <span style={{ fontSize: 11, color: 'var(--text3)' }}>{item.meta}{item.pages ? ` · sách tr. ${item.pages}` : ''}</span>}
                       {given
                         ? <span className="badge badge-green" title={assignedTooltip(given)} style={{ whiteSpace: 'nowrap' }}>✓ Đã giao{given.length > 1 ? ` ×${given.length}` : ''}</span>
                         : <span className="badge badge-gray" style={{ whiteSpace: 'nowrap' }}>Chưa giao</span>}

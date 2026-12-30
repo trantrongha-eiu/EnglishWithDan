@@ -447,7 +447,9 @@ function writingLessonRow(d) {
   if (!m) return { _id: d._id, label: d.title, meta: d.moduleCode || '' };
   const p = /-M(\d)$/.exec(d.moduleCode || '');
   const book = `Writing Quyển ${m[1]}`;
-  return { _id: d._id, label: `${book} · ${d.title}`, meta: p ? `${book} · ${p[1] === '5' ? 'Phụ lục' : `Phần ${p[1]}`}` : book };
+  return { _id: d._id, label: `${book} · ${d.title}`, meta: p ? `${book} · ${p[1] === '5' ? 'Phụ lục' : `Phần ${p[1]}`}` : book,
+    // printed pages of the Student's Book, shown next to the row in the picker
+    ...(d.page ? { pages: d.pageEnd > d.page ? `${d.page}–${d.pageEnd}` : String(d.page) } : {}) };
 }
 
 // 🎤 Speaking part of a Mindset midterm / final test (mindset_exam_speaking):
@@ -796,7 +798,7 @@ const REGISTRY = {
       deepLinkKey: (d) => d.code,
       list: async ({ words }) => {
         const docs = await WT1Lesson.find({ ...WRITING_LESSON_FILTER, moduleCode: { $in: await wt1ModuleCodesForCourse(WRITING_COURSES) } })
-          .select('_id code title moduleCode order').sort({ moduleCode: 1, order: 1 }).lean();
+          .select('_id code title moduleCode order page pageEnd').sort({ moduleCode: 1, order: 1 }).lean();
         return docs.map((d) => ({ ...writingLessonRow(d), resourceCode: d.code }))
           .filter((row) => words.every((re) => re.test(`${row.label} ${row.meta}`)));
       } },

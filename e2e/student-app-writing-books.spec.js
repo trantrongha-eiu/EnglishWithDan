@@ -19,13 +19,13 @@ const ROOT = path.join(__dirname, '..');
 const BACKEND = path.join(ROOT, 'backend');
 const FRONTEND = path.join(ROOT, 'frontend');
 const PROD_API = 'https://englishwithdan.onrender.com';
-const PORT = Number(process.env.E2E_PORT || 3163);
+const PORT = Number(process.env.E2E_PORT || 3000); // an origin the backend's CORS list accepts
 const BASE = `http://localhost:${PORT}`;
 const SHOTS = process.env.E2E_SHOTS || '';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 const breq = (m) => require(require.resolve(m, { paths: [BACKEND] }));
 
-let mongod, apiServer, staticServer, apiBase, student, token;
+let mongod, apiServer, staticServer, apiBase, student, users;
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
@@ -55,14 +55,14 @@ test.beforeAll(async () => {
   await Promise.all(['writing1', 'writing2', 'writing3'].map((k) => run('scripts/seedCourse.js', k)));
 
   const app = require(path.join(BACKEND, 'app'));
-  const users = require(path.join(BACKEND, 'tests', 'factories', 'userFactory'));
+  users = require(path.join(BACKEND, 'tests', 'factories', 'userFactory'));
   student = await users.createPremiumStudent({ username: 'e2e_writing_books' });
-  token = users.signTokenFor(student);
   await new Promise((r) => { apiServer = app.listen(0, r); });
   apiBase = `http://127.0.0.1:${apiServer.address().port}`;
   staticServer = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if ((p.startsWith('/app/') && !p.startsWith('/app/assets/')) || p === '/app') p = '/app/index.html';
+    if (p.startsWith('/admin') && !p.startsWith('/admin/assets/')) p = '/admin/index.html';
     const file = path.join(FRONTEND, p);
     if (!file.startsWith(FRONTEND) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { send404(res); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
@@ -78,7 +78,7 @@ test.afterAll(async () => {
   if (mongod) await mongod.stop();
 });
 
-async function wire(page, size = { width: 1280, height: 900 }) {
+async function wire(page, size = { width: 1280, height: 900 }, user = student) {
   await page.setViewportSize(size);
   await page.route('**/*', async (route) => {
     const url = route.request().url();
@@ -103,7 +103,7 @@ async function wire(page, size = { width: 1280, height: 900 }) {
       st.textContent = '#bp-backdrop,#nav-vocab-goal-nudge{display:none!important}';
       document.head.appendChild(st);
     });
-  }, [token, JSON.stringify({ _id: String(student._id), id: String(student._id), username: student.username, role: 'student', email: student.email, plan: 'premium', planExpiresAt: student.planExpiresAt, createdAt: student.createdAt })]);
+  }, [users.signTokenFor(user), JSON.stringify({ _id: String(user._id), id: String(user._id), username: user.username, firstName: user.firstName, lastName: user.lastName, role: user.role, email: user.email, plan: 'premium', planExpiresAt: user.planExpiresAt, createdAt: user.createdAt })]);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('dialog', (d) => d.accept());
@@ -117,6 +117,10 @@ test('overview: three books, 5 parts each', async ({ page }) => {
   await expect(page.locator('#app')).toHaveAttribute('data-course', 'WRITING-1');
   await expect(page.locator('.sk-book')).toHaveCount(3);
   await expect(page.locator('#app details.cx-mod')).toHaveCount(5);
+  // the printed book's cover: banner + the three books of the switcher
+  const shown = (sel) => page.locator(sel).evaluateAll((els) => els.map((i) => i.complete && i.naturalWidth > 0));
+  await expect.poll(() => shown('.cx-hero-cover, .wb-cover')).toEqual([true, true, true, true]);
+  await expect(page.locator('.cx-hero-cover')).toHaveAttribute('src', '/img/books/writing-1.webp');
   await shot(page, 'overview');
   await page.locator('.sk-book').nth(2).click();
   await expect(page).toHaveURL(`${BASE}/app/writing-3`);
@@ -132,8 +136,13 @@ test('full essay: card → Đề lẻ screen → submit → back to the lesson, 
   await expect(page.locator('.wb-task')).toHaveCount(2);
   await expect(page.locator('.wb-locked')).toBeVisible();
   await expect(page.locator('.bk-card.sample')).toHaveCount(0);
+  // printed pages: the lesson, every theory card, the essay cards
+  await expect(page.locator('.cx-lhead-meta')).toContainText('Sách trang 67–73');
+  await expect(page.locator('.t1-th > summary .bk-pg')).toHaveCount(await page.locator('.t1-th').count());
+  await expect(page.locator('.wb-task .bk-pg')).toHaveCount(2);
+  await expect(page.locator('.wb-task-q .vi').last()).toContainText('Ngày nay mọi người ăn thực phẩm chế biến sẵn');
   await shot(page, 'lesson');
-  const question = (await page.locator('.wb-task-q').first().innerText()).trim();
+  const question = (await page.locator('.wb-task-q').first().evaluate((q) => q.firstChild.textContent)).trim();
   await page.locator('.wb-task-go').first().click();
   await expect(page).toHaveURL(/\/app\/writing/);
   await expect(page.locator('body')).toContainText(question.slice(0, 60));
@@ -160,6 +169,69 @@ test('full essay: card → Đề lẻ screen → submit → back to the lesson, 
   await page.goto(`${BASE}/app/writing-2?lesson=WR2-L04&after=${id}`);
   await expect(page).toHaveURL(/lesson=WR2-L04&ex=WR2-L04-/);
   expect(errors).toEqual([]);
+});
+
+test('exercise screens: model essay next to its questions, printed page, choices of a thesis question', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(`${BASE}/app/writing-3?lesson=WR3-L04&ex=WR3-L04-N2`);
+  await expect(page.locator('.ce-pass-left')).toContainText('Model essay');
+  await expect(page.locator('.cx-task-t .bk-pg')).toContainText(/Sách tr\. \d+/);
+  await shot(page, 'exercise-model');
+  await page.goto(`${BASE}/app/writing-1?lesson=WR1-PC&ex=WR1-PC-P5`);
+  await expect(page.locator('#t1-body')).toContainText('I strongly agree that the working week should be shorter');
+  await expect(page.locator('#t1-body')).toContainText('This essay will discuss the advantages and disadvantages of a longer weekend.');
+  await shot(page, 'exercise-thesis');
+  await page.goto(`${BASE}/app/writing-1?lesson=WR1-L14&ex=WR1-L14-H2`);
+  await expect(page.locator('.ce-pass-left')).toContainText('Ideas to help you');
+  await shot(page, 'exercise-ideas');
+  expect(errors).toEqual([]);
+});
+
+test('admin gives lessons of the books to two classes; each student opens the right lesson', async ({ browser }) => {
+  test.setTimeout(90 * 1000);
+  const cf = require(path.join(BACKEND, 'tests', 'factories', 'classFactory'));
+  const admin = await users.createAdmin();
+  const teacher = await users.createTeacher();
+  for (const [book, no, pages] of [['2', '03', '17–24'], ['3', '12', '84–91']]) {
+    const cls = await cf.createClassGroup({ teacher, name: `Lớp Writing ${book}` });
+    const st = await users.createPremiumStudent({ username: `e2e_wb_class${book}` });
+    await cf.enrollStudent(cls, st);
+
+    const a = await (await browser.newContext()).newPage();
+    const errors = await wire(a, { width: 1280, height: 950 }, admin);
+    await a.goto(`${BASE}/admin/classes/${cls._id}?tab=assignments`);
+    // the admin "chưa có học phí" reminder opens over every page
+    await a.getByRole('button', { name: 'Để sau' }).click({ timeout: 8000 }).catch(() => {});
+    await a.getByRole('button', { name: '+ Tạo bài tập' }).click();
+    const dlg = a.locator('.modal').last();
+    await dlg.getByPlaceholder('Assignment 24/10').fill(`Writing Quyển ${book} buổi ${+no}`);
+    await dlg.getByTitle('Loại bài tập — nhóm theo kỹ năng').selectOption('writing_course_lesson');
+    await dlg.getByTitle('Lọc theo quyển và unit').selectOption(`Writing Quyển ${book} · Phần ${Math.ceil(+no / 4)}`);
+    await expect(dlg.getByRole('button', { name: /Chọn tất cả 4 buổi/ })).toContainText(`Writing Quyển ${book}`);
+    const row = dlg.locator('label', { hasText: `Writing Quyển ${book} · Buổi ${+no} —` });
+    await expect(row).toContainText(`sách tr. ${pages}`);
+    await row.locator('input[type=checkbox]').check();
+    await shot(a, `admin-give-${book}`);
+    await dlg.getByRole('button', { name: /Giao bài tập/ }).click();
+    await expect(a.locator('table')).toContainText(`Writing Quyển ${book} buổi ${+no}`);
+    expect(errors).toEqual([]);
+    await a.context().close();
+
+    const s = await (await browser.newContext()).newPage();
+    const errs = await wire(s, { width: 1280, height: 900 }, st);
+    await s.goto(`${BASE}/app/classroom?tab=homework`);
+    const hw = s.getByText(`Writing Quyển ${book} buổi ${+no}`).first();
+    await expect(hw).toBeVisible({ timeout: 20000 });
+    await shot(s, `student-homework-${book}`);
+    const link = s.locator(`a[href*="writing-${book}?lesson=WR${book}-L${no}"]`).first();
+    if (!(await link.isVisible())) await hw.click();
+    // it opens in a new tab, which this page's API routing doesn't reach → same address, same tab
+    await s.goto(new URL(await link.getAttribute('href'), s.url()).href);
+    await expect(s.locator('.cx-lhead-t')).toContainText(`Buổi ${+no} —`);
+    await expect(s.locator('.cx-lhead-meta')).toContainText(`Sách trang ${pages}`);
+    expect(errs).toEqual([]);
+    await s.context().close();
+  }
 });
 
 test('phone: every kind of lesson fits the screen', async ({ page }) => {

@@ -71,6 +71,8 @@
    "title": "Buổi 1 — Task 1 basics: say one number in three ways",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 4,
+   "pageEnd": 8,
    "objectives": [
     "Biết Task 1 yêu cầu gì và phân biệt dữ liệu động với dữ liệu tĩnh",
     "Chọn đúng number, amount, percentage",
@@ -114,7 +116,9 @@
         "Quyển này học bốn loại biểu đồ: **line graph** (đường), **bar chart** (cột), **pie chart** (tròn) và **table** (bảng). Bản đồ (map) và quy trình (process) học ở Quyển 2."
        ]
       }
-     ]
+     ],
+     "page": 5,
+     "pageEnd": 5
     },
     {
      "src": "book",
@@ -151,7 +155,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 5,
+     "pageEnd": 5
     },
     {
      "src": "book",
@@ -193,7 +199,9 @@
         "✘ The number of cars **were** 5 million. → ✔ The number of cars **was** 5 million. (Chủ ngữ là the number, số ít.)"
        ]
       }
-     ]
+     ],
+     "page": 5,
+     "pageEnd": 5
     },
     {
      "src": "book",
@@ -236,7 +244,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 6,
+     "pageEnd": 6
     },
     {
      "src": "book",
@@ -278,7 +288,9 @@
         "Đổi kiểu câu sau mỗi một hoặc hai câu. Bài sẽ không bị lặp The number of … The number of …."
        ]
       }
-     ]
+     ],
+     "page": 6,
+     "pageEnd": 6
     }
    ],
    "bookModels": [],
@@ -293,6 +305,8 @@
    "title": "Buổi 2 — Simple sentences that work",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 9,
+   "pageEnd": 13,
    "objectives": [
     "Biết Task 2 yêu cầu gì",
     "Viết câu đơn đủ chủ ngữ và động từ, chia đúng số ít và số nhiều",
@@ -308,6 +322,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** three writing tasks from Lesson 1.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -342,7 +357,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 9,
+     "pageEnd": 9
     },
     {
      "src": "book",
@@ -384,7 +401,9 @@
         "**Bốn điều giám khảo chấm:** (1) trả lời đúng câu hỏi; (2) chia đoạn rõ, ý nối nhau; (3) dùng từ đúng; (4) câu đúng ngữ pháp. Ở band 4–5, câu ngắn mà đúng tốt hơn câu dài mà sai."
        ]
       }
-     ]
+     ],
+     "page": 10,
+     "pageEnd": 10
     },
     {
      "src": "book",
@@ -455,7 +474,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 10,
+     "pageEnd": 10
     },
     {
      "src": "book",
@@ -492,7 +513,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 11,
+     "pageEnd": 11
     },
     {
      "src": "book",
@@ -528,7 +551,9 @@
         "✘ many informations → ✔ **a lot of information**"
        ]
       }
-     ]
+     ],
+     "page": 11,
+     "pageEnd": 11
     }
    ],
    "bookModels": [],
@@ -589,6 +614,8 @@
    "title": "Buổi 3 — Comparing numbers",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 14,
+   "pageEnd": 17,
    "objectives": [
     "Dùng đúng so sánh hơn và so sánh nhất với số liệu",
     "Nối hai số liệu bằng compared to, while, by contrast",
@@ -604,6 +631,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** translation and six sentences about smartphones.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -638,7 +666,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 14,
+     "pageEnd": 14
     },
     {
      "src": "book",
@@ -681,7 +711,9 @@
         "✔ 20% of people used the Internet."
        ]
       }
-     ]
+     ],
+     "page": 15,
+     "pageEnd": 15
     },
     {
      "src": "book",
@@ -715,7 +747,9 @@
         "The figure for … nghĩa là “số liệu của …”. Dùng that for để không lặp lại the figure for."
        ]
       }
-     ]
+     ],
+     "page": 15,
+     "pageEnd": 15
     },
     {
      "src": "book",
@@ -773,7 +807,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 15,
+     "pageEnd": 15
     }
    ],
    "bookModels": [],
@@ -788,6 +824,8 @@
    "title": "Buổi 4 — Compound and complex sentences",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 18,
+   "pageEnd": 22,
    "objectives": [
     "Nối hai câu bằng and, but, so",
     "Nối hai câu bằng because, although, while, if",
@@ -803,6 +841,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** comparison sentences and one paragraph.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -837,7 +876,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 18,
+     "pageEnd": 18
     },
     {
      "src": "book",
@@ -902,7 +943,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 18,
+     "pageEnd": 19
     },
     {
      "src": "book",
@@ -940,7 +983,9 @@
         "Trước and, but, so có **dấu phẩy** khi hai bên đều là câu đầy đủ."
        ]
       }
-     ]
+     ],
+     "page": 19,
+     "pageEnd": 19
     },
     {
      "src": "book",
@@ -993,7 +1038,9 @@
         "**2. Chỉ có dấu phẩy.** ✘ Social media is fast, it is not reliable. → ✔ Social media is fast, **but** it is not reliable."
        ]
       }
-     ]
+     ],
+     "page": 19,
+     "pageEnd": 20
     }
    ],
    "bookModels": [],
@@ -1089,6 +1136,8 @@
    "title": "Buổi 5 — The language of trends",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 23,
+   "pageEnd": 27,
    "objectives": [
     "Dùng đúng 12 động từ cơ bản chỉ tăng, giảm, ổn định, dao động",
     "Dùng trạng từ với động từ và tính từ với danh từ",
@@ -1104,6 +1153,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** translation and six linked sentences about social media.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -1138,7 +1188,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 23,
+     "pageEnd": 23
     },
     {
      "src": "book",
@@ -1191,7 +1243,9 @@
         "Các từ mạnh hơn (surge, rocket, plunge, plummet…) có trong Appendix D. Hãy dùng chắc 12 cụm này trước."
        ]
       }
-     ]
+     ],
+     "page": 24,
+     "pageEnd": 24
     },
     {
      "src": "book",
@@ -1232,7 +1286,9 @@
         "✘ a **sharply** increase → ✔ a **sharp** increase (trước danh từ dùng tính từ)"
        ]
       }
-     ]
+     ],
+     "page": 24,
+     "pageEnd": 24
     },
     {
      "src": "book",
@@ -1264,7 +1320,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 25,
+     "pageEnd": 25
     }
    ],
    "bookModels": [],
@@ -1279,6 +1337,8 @@
    "title": "Buổi 6 — Building a paragraph: idea, reason, result",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 28,
+   "pageEnd": 32,
    "objectives": [
     "Hiểu công thức đoạn văn: IDEA → BECAUSE → RESULT → EXAMPLE",
     "Viết câu chủ đề nêu đúng một ý",
@@ -1294,6 +1354,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** matching, trend sentences and approximate numbers.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -1328,7 +1389,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 28,
+     "pageEnd": 28
     },
     {
      "src": "book",
@@ -1380,7 +1443,9 @@
         "✘ For example, Zalo. → ✔ For example, **my mother uses Zalo to call her sister**."
        ]
       }
-     ]
+     ],
+     "page": 29,
+     "pageEnd": 29
     },
     {
      "src": "book",
@@ -1401,7 +1466,9 @@
         "One of the main advantages of online shopping is that it is highly convenient. This is mainly because people can buy products from home without having to visit physical stores. As a result, they can save a considerable amount of time. For example, busy workers can order groceries online after work instead of going to a supermarket."
        ]
       }
-     ]
+     ],
+     "page": 29,
+     "pageEnd": 29
     },
     {
      "src": "book",
@@ -1419,7 +1486,9 @@
         "• ✔ One of the main advantages of smartphones is that they save time."
        ]
       }
-     ]
+     ],
+     "page": 29,
+     "pageEnd": 29
     },
     {
      "src": "homework",
@@ -1452,7 +1521,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 30,
+     "pageEnd": 30
     }
    ],
    "bookModels": [],
@@ -1467,6 +1538,8 @@
    "title": "Buổi 7 — Three trend structures and prepositions",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 33,
+   "pageEnd": 36,
    "objectives": [
     "Viết một xu hướng bằng ba cấu trúc",
     "Dùng đúng from, to, by, of, at, in với số liệu"
@@ -1481,6 +1554,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** improving the advantages paragraph and translation.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -1515,7 +1589,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 33,
+     "pageEnd": 33
     },
     {
      "src": "book",
@@ -1555,7 +1631,9 @@
         "Muốn thêm số liệu vào cấu trúc 2 và 3, viết ở **cuối câu** sau dấu phẩy: There was a rapid increase in the number of car users, **from 5 million to 15 million**."
        ]
       }
-     ]
+     ],
+     "page": 34,
+     "pageEnd": 34
     },
     {
      "src": "book",
@@ -1611,7 +1689,9 @@
         "Lương tăng **lên** 12 triệu → increased **to** 12 million."
        ]
       }
-     ]
+     ],
+     "page": 34,
+     "pageEnd": 34
     }
    ],
    "bookModels": [],
@@ -1662,6 +1742,8 @@
    "title": "Buổi 8 — Building a paragraph: drawbacks and examples",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 37,
+   "pageEnd": 41,
    "objectives": [
     "Viết một đoạn 60–80 từ về nhược điểm",
     "Đưa ví dụ cụ thể: ai, ở đâu, làm gì",
@@ -1677,6 +1759,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** prepositions, rewriting and three trend sentences.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -1711,7 +1794,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 37,
+     "pageEnd": 37
     },
     {
      "src": "book",
@@ -1757,7 +1842,9 @@
         "However, online shopping also has some disadvantages. One of the main drawbacks is that customers cannot see or try products before buying them. This is because they have to rely on pictures and descriptions provided on websites. As a result, they may receive products that are different from what they expected. For instance, clothes bought online may not fit properly or look the same as they do in photographs."
        ]
       }
-     ]
+     ],
+     "page": 38,
+     "pageEnd": 38
     },
     {
      "src": "book",
@@ -1787,7 +1874,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 38,
+     "pageEnd": 38
     },
     {
      "src": "book",
@@ -1827,7 +1916,9 @@
         "✘ Fake news is **problem**. → ✔ Fake news is **a problem**."
        ]
       }
-     ]
+     ],
+     "page": 38,
+     "pageEnd": 39
     },
     {
      "src": "homework",
@@ -1878,7 +1969,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 39,
+     "pageEnd": 40
     }
    ],
    "bookModels": [],
@@ -1893,6 +1986,8 @@
    "title": "Buổi 9 — Introduction and Overview",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 42,
+   "pageEnd": 46,
    "objectives": [
     "Viết Introduction một câu, không chép đề",
     "Tìm hai đặc điểm nổi bật",
@@ -1908,6 +2003,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** one benefits paragraph and translation.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -1942,7 +2038,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 42,
+     "pageEnd": 42
     },
     {
      "src": "book",
@@ -1989,7 +2087,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 43,
+     "pageEnd": 43
     },
     {
      "src": "book",
@@ -2048,7 +2148,9 @@
         "✘ how many **water** → ✔ how **much** water"
        ]
       }
-     ]
+     ],
+     "page": 43,
+     "pageEnd": 43
     },
     {
      "src": "book",
@@ -2088,7 +2190,9 @@
         "Cần hai câu thì mở câu thứ hai bằng **It is also clear that …** Không viết con số nào trong Overview."
        ]
       }
-     ]
+     ],
+     "page": 44,
+     "pageEnd": 44
     }
    ],
    "bookModels": [],
@@ -2134,6 +2238,8 @@
    "title": "Buổi 10 — Building a paragraph: giving your opinion",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 47,
+   "pageEnd": 51,
    "objectives": [
     "Nhận ra dạng Agree or Disagree",
     "Chọn một phía và giữ phía đó",
@@ -2149,6 +2255,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** Introductions and Overviews.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -2183,7 +2290,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 47,
+     "pageEnd": 47
     },
     {
      "src": "book",
@@ -2225,7 +2334,9 @@
         "⚠ Không đổi phía giữa bài."
        ]
       }
-     ]
+     ],
+     "page": 47,
+     "pageEnd": 48
     },
     {
      "src": "book",
@@ -2290,7 +2401,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 48,
+     "pageEnd": 48
     },
     {
      "src": "book",
@@ -2335,7 +2448,9 @@
         "One of the main reasons why I agree is that cooking is a useful skill. This is because young people will live alone one day. As a result, they need to prepare their own meals. For example, my cousin moved to Ho Chi Minh City to study. He ate fast food every day because he could not cook, and he gained ten kilos."
        ]
       }
-     ]
+     ],
+     "page": 48,
+     "pageEnd": 49
     },
     {
      "src": "homework",
@@ -2378,7 +2493,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 50,
+     "pageEnd": 50
     }
    ],
    "bookModels": [],
@@ -2439,6 +2556,8 @@
    "title": "Buổi 11 — Dynamic charts: the Body and a full essay",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 52,
+   "pageEnd": 58,
    "objectives": [
     "Chọn 8–10 số liệu quan trọng, bỏ số liệu ở giữa",
     "Chia số liệu thành hai đoạn Body",
@@ -2454,6 +2573,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** Reason 2 paragraph and translation.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -2488,7 +2608,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 52,
+     "pageEnd": 52
     },
     {
      "src": "book",
@@ -2522,7 +2644,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 53,
+     "pageEnd": 53
     },
     {
      "src": "book",
@@ -2552,7 +2676,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 53,
+     "pageEnd": 53
     },
     {
      "src": "book",
@@ -2584,7 +2710,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 53,
+     "pageEnd": 53
     },
     {
      "src": "book",
@@ -2640,7 +2768,9 @@
         "Số liệu đã bỏ: năm 1995 và 2005, vì không làm đổi xu hướng chính."
        ]
       }
-     ]
+     ],
+     "page": 54,
+     "pageEnd": 54
     }
    ],
    "bookModels": [],
@@ -2656,6 +2786,8 @@
       "**Women:** 1992: 98,000 · 1995: 104,000 · 1998: 100,000 · 2007: 147,000",
       "**Men:** 1992: 70,000 · 1995: 76,000 · 2001: 73,000 · 2007: 95,000"
      ],
+     "page": 57,
+     "pageEnd": 58,
      "stage": "H",
      "ref": "writing1:The graph below shows the number of university graduates in Canada from 1992 to 2007.",
      "minutes": 20,
@@ -2673,6 +2805,8 @@
    "title": "Buổi 12 — Introductions and conclusions",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 59,
+   "pageEnd": 65,
    "objectives": [
     "Nhận ra hai dạng đề của quyển này",
     "Paraphrase đề bài thay vì chép lại",
@@ -2688,6 +2822,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** full essay about university graduates in Canada.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -2722,7 +2857,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 59,
+     "pageEnd": 59
     },
     {
      "src": "book",
@@ -2754,7 +2891,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 60,
+     "pageEnd": 60
     },
     {
      "src": "book",
@@ -2800,7 +2939,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 60,
+     "pageEnd": 60
     },
     {
      "src": "book",
@@ -2842,7 +2983,9 @@
         "Nhắc lại ý đã viết. **Không** thêm ý mới, **không** đổi phía."
        ]
       }
-     ]
+     ],
+     "page": 60,
+     "pageEnd": 61
     },
     {
      "src": "homework",
@@ -2855,7 +2998,9 @@
         "**Prepare for the full essay in Lesson 14.** Do the four steps below at home. In class you will write the two body paragraphs and the conclusion."
        ]
       }
-     ]
+     ],
+     "page": 62,
+     "pageEnd": 62
     }
    ],
    "bookModels": [],
@@ -2951,6 +3096,8 @@
    "title": "Buổi 13 — Static charts: principles and tables",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 66,
+   "pageEnd": 70,
    "objectives": [
     "Biết khi nào không được dùng increase và decrease",
     "Viết Overview cho bảng bằng cách so sánh cột và hàng",
@@ -2966,6 +3113,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** preparation for the essay about online learning (translation and introduction).",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -3000,7 +3148,9 @@
         "**Keep your plan.** You will need your brainstorm and your introduction in Lesson 14. Rewrite the introduction here if it had mistakes."
        ]
       }
-     ]
+     ],
+     "page": 66,
+     "pageEnd": 66
     },
     {
      "src": "book",
@@ -3034,7 +3184,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 67,
+     "pageEnd": 67
     },
     {
      "src": "book",
@@ -3068,7 +3220,9 @@
         "⚠ 10-year-old children (không có s sau year) nhưng 10-year-olds (có s ở cuối, vì là danh từ)."
        ]
       }
-     ]
+     ],
+     "page": 67,
+     "pageEnd": 67
     },
     {
      "src": "book",
@@ -3146,7 +3300,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 67,
+     "pageEnd": 68
     }
    ],
    "bookModels": [],
@@ -3158,6 +3314,8 @@
      "note": "The table shows the number of international students in four countries and the money each country earned from them in 2005 (hypothetical data). Write 150–170 words. Body 1 = students. Body 2 = revenue.",
      "question": "The table shows the number of international students in four countries and the money each country earned from them in 2005.",
      "plan": [],
+     "page": 70,
+     "pageEnd": 70,
      "stage": "H",
      "ref": "writing1:#6b34e9c41760e17989e6f3d7",
      "minutes": 20,
@@ -3175,6 +3333,8 @@
    "title": "Buổi 14 — Full essay 1: Advantages & Disadvantages",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 71,
+   "pageEnd": 77,
    "objectives": [
     "Viết trọn bài dạng Advantages & Disadvantages",
     "Theo quy trình 40 phút: lập dàn ý, viết, soát lỗi",
@@ -3190,6 +3350,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** full essay about international students.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -3224,7 +3385,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 71,
+     "pageEnd": 71
     },
     {
      "src": "book",
@@ -3245,7 +3408,9 @@
         "Đề này hỏi What are the advantages and disadvantages? Bạn viết **cả hai mặt**. Nếu đề hỏi Do the advantages outweigh the disadvantages?, bạn phải nói thêm **mặt nào nhiều hơn** ở mở bài và kết bài."
        ]
       }
-     ]
+     ],
+     "page": 71,
+     "pageEnd": 72
     },
     {
      "src": "book",
@@ -3282,7 +3447,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 72,
+     "pageEnd": 72
     },
     {
      "src": "book",
@@ -3322,7 +3489,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 72,
+     "pageEnd": 72
     },
     {
      "src": "book",
@@ -3354,7 +3523,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 72,
+     "pageEnd": 72
     },
     {
      "src": "homework",
@@ -3394,7 +3565,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 74,
+     "pageEnd": 74
     },
     {
      "src": "homework",
@@ -3408,7 +3581,9 @@
         "→ Mở lại bài đã nộp trong **Lịch sử làm bài Writing**, bấm **Viết lại** để viết bản mới."
        ]
       }
-     ]
+     ],
+     "page": 74,
+     "pageEnd": 75
     }
    ],
    "bookModels": [
@@ -3487,11 +3662,14 @@
      "title": "Write the full essay in class",
      "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
      "question": "Many schools now offer online learning as an alternative to in-person classes. What are the advantages and disadvantages of this trend?",
+     "questionVi": "Nhiều trường học hiện nay cung cấp hình thức học trực tuyến để thay thế cho các lớp học trực tiếp. Xu hướng này có những ưu điểm và nhược điểm gì?",
      "plan": [
       "**Body 1: advantages** — You have 18 minutes. Look at your brainstorm from Lesson 12.",
       "**Body 2: disadvantages** — You have 18 minutes.",
       "**Conclusion** — You have 9 minutes. Give the main advantage, the main disadvantage and your opinion."
      ],
+     "page": 73,
+     "pageEnd": 74,
      "stage": "P",
      "ref": "writing2:Many schools now offer online learning as an alternative to in-person classes. What are the advantages and disadvantages of this trend?",
      "minutes": 40,
@@ -3509,6 +3687,8 @@
    "title": "Buổi 15 — Static charts: bar charts and tables",
    "titleEn": "Task 1",
    "durationMinutes": 90,
+   "page": 78,
+   "pageEnd": 82,
    "objectives": [
     "Đổi phần trăm sang chữ",
     "Viết trọn một bài về biểu đồ cột tĩnh",
@@ -3524,6 +3704,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** final copy of essay 1 and preparation for essay 2.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -3558,7 +3739,9 @@
         "**Keep your plan** for Lesson 16. Rewrite two weak sentences from essay 1 or from your new introduction."
        ]
       }
-     ]
+     ],
+     "page": 78,
+     "pageEnd": 78
     },
     {
      "src": "book",
@@ -3600,7 +3783,9 @@
         "Số không tròn: thêm **just over**, **just under** hoặc **nearly**. Ví dụ: 52% = just over half; 24% = nearly a quarter."
        ]
       }
-     ]
+     ],
+     "page": 79,
+     "pageEnd": 79
     },
     {
      "src": "book",
@@ -3672,7 +3857,9 @@
         "• Nhà liền kề (Terraced houses) nhận được số phiếu thấp nhất, chỉ dưới 20%."
        ]
       }
-     ]
+     ],
+     "page": 79,
+     "pageEnd": 80
     }
    ],
    "bookModels": [],
@@ -3689,6 +3876,8 @@
       "**Body 1:** Looking first at Liverpool and Manchester, …",
       "**Body 2:** Turning to London, …"
      ],
+     "page": 80,
+     "pageEnd": 81,
      "stage": "P",
      "ref": "writing1:#69ccfb8fc3dfac9a6ca873cd",
      "minutes": 20,
@@ -3706,6 +3895,8 @@
       "**Body 1:** Cột Food/Drinks/Tobacco. Nêu số cao nhất (Turkey), so với số thứ hai (Ireland), rồi ba nước còn lại.",
       "**Body 2:** Hai cột còn lại. Chỉ chọn số cao nhất và thấp nhất: Clothing/Footwear (Italy, Sweden); Leisure/Education (Turkey, Spain)."
      ],
+     "page": 81,
+     "pageEnd": 82,
      "stage": "H",
      "ref": "writing1:The table below gives information on consumer spending on different items in five different countries in 2002.",
      "minutes": 20,
@@ -3723,6 +3914,8 @@
    "title": "Buổi 16 — Full essay 2: Agree or Disagree",
    "titleEn": "Task 2",
    "durationMinutes": 90,
+   "page": 83,
+   "pageEnd": 86,
    "objectives": [
     "Viết trọn bài dạng Agree or Disagree với một lập trường rõ ràng",
     "Soát lỗi trong ba phút cuối",
@@ -3738,6 +3931,7 @@
       {
        "k": "p",
        "lines": [
+        "**Homework set:** full essay about consumer spending.",
         "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
        ]
       },
@@ -3772,7 +3966,9 @@
         "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
        ]
       }
-     ]
+     ],
+     "page": 83,
+     "pageEnd": 83
     },
     {
      "src": "book",
@@ -3787,7 +3983,9 @@
         "Sự hài lòng trong công việc quan trọng hơn mức lương cao. Bạn đồng ý hay không đồng ý?"
        ]
       }
-     ]
+     ],
+     "page": 83,
+     "pageEnd": 83
     },
     {
      "src": "book",
@@ -3834,7 +4032,9 @@
         "Đoạn văn chỉ có ý kiến, không có lý do và ví dụ."
        ]
       }
-     ]
+     ],
+     "page": 84,
+     "pageEnd": 84
     },
     {
      "src": "book",
@@ -3866,7 +4066,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 84,
+     "pageEnd": 84
     },
     {
      "src": "book",
@@ -3906,7 +4108,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 86,
+     "pageEnd": 86
     },
     {
      "src": "homework",
@@ -3920,7 +4124,9 @@
         "Write a clean copy of today’s essay on a separate sheet. Hand it in with the test."
        ]
       }
-     ]
+     ],
+     "page": 86,
+     "pageEnd": 86
     }
    ],
    "bookModels": [
@@ -3943,11 +4149,14 @@
      "title": "Write the full essay in class",
      "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
      "question": "Job satisfaction is more important than a high salary. Do you agree or disagree?",
+     "questionVi": "Sự hài lòng trong công việc quan trọng hơn mức lương cao. Bạn đồng ý hay không đồng ý?",
      "plan": [
       "**Body 1: Reason 1** — You have 18 minutes. Use your plan from Lesson 14.",
       "**Body 2: Reason 2** — You have 18 minutes. Keep the same position.",
       "**Conclusion** — You have 9 minutes. Repeat your position and your two reasons in new words."
      ],
+     "page": 84,
+     "pageEnd": 85,
      "stage": "P",
      "ref": "writing2:Job satisfaction is more important than a high salary. Do you agree or disagree?",
      "minutes": 40,
@@ -3965,6 +4174,8 @@
    "title": "Bài kiểm tra cuối khóa",
    "titleEn": "Final test — 90 minutes",
    "durationMinutes": 90,
+   "page": 87,
+   "pageEnd": 91,
    "objectives": [
     "Phần A: ngôn ngữ (30 phút)",
     "Phần B: một bài Task 1 (20 phút)",
@@ -3983,7 +4194,9 @@
         "**Time:** 100 minutes. Part A: 40 minutes. Part B: 20 minutes. Part C: 40 minutes."
        ]
       }
-     ]
+     ],
+     "page": 87,
+     "pageEnd": 87
     }
    ],
    "bookModels": [],
@@ -3995,6 +4208,8 @@
      "note": "",
      "question": "The table below shows the number of visitors to three museums in London between 2005 and 2020 (millions).",
      "plan": [],
+     "page": 88,
+     "pageEnd": 89,
      "stage": "T",
      "ref": "writing1:The table below shows the number of visitors to three museums in London between 2005 and 2020 (millions).",
      "minutes": 20,
@@ -4006,7 +4221,10 @@
      "title": "Exercise 6. Write a full essay — Question 1",
      "note": "Choose **one** question. Write at least 250 words.",
      "question": "The widespread use of smartphones and tablets has changed the way people communicate. Do the advantages of this development outweigh the disadvantages?",
+     "questionVi": "Việc sử dụng rộng rãi điện thoại thông minh và máy tính bảng đã thay đổi cách con người giao tiếp. Ưu điểm của sự phát triển này có lớn hơn nhược điểm không?",
      "plan": [],
+     "page": 90,
+     "pageEnd": 91,
      "stage": "T",
      "ref": "writing2:The widespread use of smartphones and tablets has changed the way people communicate. Do the advantages of this development outweigh the disadvantages?",
      "minutes": 40,
@@ -4019,7 +4237,10 @@
      "title": "Exercise 6. Write a full essay — Question 2",
      "note": "Choose **one** question. Write at least 250 words.",
      "question": "Working from home will become the main way people work in the future. Do you agree or disagree?",
+     "questionVi": "Làm việc tại nhà sẽ trở thành hình thức làm việc chính của con người trong tương lai. Bạn đồng ý hay không đồng ý?",
      "plan": [],
+     "page": 90,
+     "pageEnd": 91,
      "stage": "T",
      "ref": "writing2:Working from home will become the main way people work in the future. Do you agree or disagree?",
      "minutes": 40,
@@ -4038,6 +4259,8 @@
    "title": "Phụ lục B — Ngân hàng từ vựng: 6 chủ đề",
    "titleEn": "Vocabulary bank",
    "durationMinutes": 30,
+   "page": 92,
+   "pageEnd": 106,
    "objectives": [],
    "keyLanguage": [],
    "theory": [
@@ -4052,7 +4275,9 @@
         "Bảng này chép đầy đủ từ vựng của sáu đề trong phần Luyện đề tuần. Mỗi đề có 40 cụm từ. **Dấu ★ nghĩa là học trước**: đây là các cụm đã dùng trong bài học. Các cụm còn lại khó hơn, học khi bạn đã dùng chắc các cụm có dấu ★."
        ]
       }
-     ]
+     ],
+     "page": 92,
+     "pageEnd": 92
     },
     {
      "src": "book",
@@ -4269,7 +4494,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 92,
+     "pageEnd": 94
     },
     {
      "src": "book",
@@ -4486,7 +4713,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 94,
+     "pageEnd": 96
     },
     {
      "src": "book",
@@ -4703,7 +4932,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 96,
+     "pageEnd": 99
     },
     {
      "src": "book",
@@ -4920,7 +5151,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 99,
+     "pageEnd": 101
     },
     {
      "src": "book",
@@ -5137,7 +5370,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 101,
+     "pageEnd": 103
     },
     {
      "src": "book",
@@ -5354,7 +5589,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 104,
+     "pageEnd": 106
     }
    ],
    "bookModels": [],
@@ -5369,6 +5606,8 @@
    "title": "Phụ lục C — Luyện dịch thêm",
    "titleEn": "Extra practice: translation",
    "durationMinutes": 30,
+   "page": 107,
+   "pageEnd": 117,
    "objectives": [],
    "keyLanguage": [],
    "theory": [
@@ -5383,12 +5622,14 @@
         "Translate the sentences into English. Use the words in brackets. Do the sentences without a star first. Sentences with ★ are harder (band 5.5 and above)."
        ]
       }
-     ]
+     ],
+     "page": 107,
+     "pageEnd": 107
     }
    ],
    "bookModels": [],
    "totalPoints": 92,
-   "exerciseCount": 11,
+   "exerciseCount": 12,
    "published": true
   },
   {
@@ -5398,6 +5639,8 @@
    "title": "Phụ lục D — Bảng tổng hợp",
    "titleEn": "Cheat sheet",
    "durationMinutes": 30,
+   "page": 118,
+   "pageEnd": 122,
    "objectives": [],
    "keyLanguage": [],
    "theory": [
@@ -5441,7 +5684,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 118,
+     "pageEnd": 118
     },
     {
      "src": "book",
@@ -5478,7 +5723,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 119,
+     "pageEnd": 119
     },
     {
      "src": "book",
@@ -5667,7 +5914,9 @@
         ]
        ]
       }
-     ]
+     ],
+     "page": 119,
+     "pageEnd": 120
     },
     {
      "src": "book",
@@ -5735,7 +5984,9 @@
         "→ Tóm lại, (chủ đề) có cả ưu điểm và nhược điểm. Mặc dù nó có thể..., nó cũng có thể... Nhìn chung, tôi cho rằng ưu điểm vượt trội hơn nhược điểm."
        ]
       }
-     ]
+     ],
+     "page": 121,
+     "pageEnd": 122
     }
    ],
    "bookModels": [],

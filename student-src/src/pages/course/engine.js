@@ -216,12 +216,38 @@ function restoreHighlights(el) {
   // pictures. Line markers: "• " list · "▸ " example · "→ " translation /
   // comment · ✔ / ✘ (✅ / ❌) right / wrong.
   var BOX_ICON = { formula: '🧩', tip: '💡', warn: '⚠️', note: '📌', goal: '🎯', task: '' };
+  // A line that holds both a right and a wrong example ("✔ … ✘ …"): colour
+  // each part by its own mark. '' = nothing to split (or a **bold** crosses it).
+  function bookMarks(fmt, s) {
+    s = String(s || '');
+    if (!/[✔✅]/u.test(s) || !/[✘❌]/u.test(s)) return '';
+    var parts = s.split(/(?=[✔✅✘❌])/u);
+    if (parts.some(function (p) { return p.split('**').length % 2 === 0; })) return '';
+    return parts.map(function (p) {
+      var c = /^[✔✅]/u.test(p) ? 'ok' : /^[✘❌]/u.test(p) ? 'bad' : '';
+      return c ? '<span class="bk-' + c + '">' + fmt(p) + '</span>' : fmt(p);
+    }).join('');
+  }
+  // Table columns that only hold a mark or a number ("★", "#", "Buổi") — kept
+  // narrow so the text columns get the room on a phone.
+  function narrowCols(rows) {
+    var out = {};
+    if (rows.length < 2) return out;
+    (rows[0] || []).forEach(function (_, c) {
+      var cells = rows.map(function (r) { return String(r[c] || '').replace(/\*\*/g, '').trim(); });
+      var filled = cells.slice(1).filter(Boolean).length;
+      if (filled * 2 >= rows.length - 1 && cells[0].length <= 6 && cells.slice(1).every(function (t) { return t.length <= 4; })) out[c] = true;
+    });
+    return out;
+  }
   function bookLine(fmt, s) {
     var plain = String(s || '').replace(/\*\*/g, '').trim();
     var cls = /^•/.test(plain) ? 'li' : /^▸/.test(plain) ? 'ex' : /^→/.test(plain) ? 'tr'
       : /^(✔|✅)/.test(plain) ? 'ok' : /^(✘|❌)/.test(plain) ? 'bad' : '';
     var body = cls === 'li' ? String(s).replace(/^(\s*\**\s*)•\s*/, '$1') : s;
-    return '<div class="bk-l' + (cls ? ' bk-' + cls : '') + '">' + fmt(body) + '</div>';
+    var marks = bookMarks(fmt, body);
+    if (marks && (cls === 'ok' || cls === 'bad')) cls = '';
+    return '<div class="bk-l' + (cls ? ' bk-' + cls : '') + '">' + (marks || fmt(body)) + '</div>';
   }
   function renderBlocks(fmt, blocks) {
     return blocks.map(function (b) {
@@ -236,9 +262,13 @@ function restoreHighlights(el) {
       }
       if (b.k === 'table') {
         var rows = b.rows || [];
-        var cell = function (tag, c) { return '<' + tag + '>' + String(c || '').split('\n').map(fmt).join('<br>') + '</' + tag + '>'; };
+        var narrow = narrowCols(rows);
+        var cell = function (tag, c, n) {
+          return '<' + tag + (narrow[n] ? ' class="nc"' : '') + '>' +
+            String(c || '').split('\n').map(function (x) { return bookMarks(fmt, x) || fmt(x); }).join('<br>') + '</' + tag + '>';
+        };
         return '<div class="bk-tbl"><table>' + rows.map(function (r, i) {
-          return '<tr>' + r.map(function (c) { return cell(i === 0 && rows.length > 1 ? 'th' : 'td', c); }).join('') + '</tr>';
+          return '<tr>' + r.map(function (c, n) { return cell(i === 0 && rows.length > 1 ? 'th' : 'td', c, n); }).join('') + '</tr>';
         }).join('') + '</table></div>';
       }
       if (b.k === 'img' && b.url) {
@@ -247,6 +277,15 @@ function restoreHighlights(el) {
       }
       return '';
     }).join('');
+  }
+  // Printed page(s) in the Student's Book ("trang 5" / "trang 5–7"), '' = none.
+  function pagesOf(x) {
+    if (!x || !x.page) return '';
+    return x.pageEnd > x.page ? x.page + '–' + x.pageEnd : String(x.page);
+  }
+  function pageTag(x) {
+    var p = pagesOf(x);
+    return p ? '<span class="bk-pg" title="Mở sách trang ' + p + ' để đọc thêm"><i class="fas fa-book-open"></i> Sách tr. ' + p + '</span>' : '';
   }
   // opts: { head: panel heading html, closed: true = no card open at first }
   function renderTheory(list, opts) {
@@ -271,11 +310,11 @@ function restoreHighlights(el) {
       var body = (t.blocks && t.blocks.length)
         ? '<div class="bk">' + renderBlocks(fmt, t.blocks) + '</div>'
         : sec('🧮', 'Công thức', formula) + sec('📖', 'Nghĩa & cách dùng từng từ', words) + sec('🎯', 'Dùng trong bài viết', ul(t.usage)) + sec('✍️', 'Ví dụ', ex) + sec('⚠️', 'Lưu ý khi dùng', notes);
-      return '<details class="t1-th"' + (i === 0 && !opts.closed ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span>' + escT(t.title || '') +
-        (t.titleEn ? ' <span class="en">' + escT(t.titleEn) + '</span>' : '') + '</summary><div class="t1-th-body">' + body + '</div></details>';
+      return '<details class="t1-th"' + (i === 0 && !opts.closed ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span><span class="tt">' + escT(t.title || '') +
+        (t.titleEn ? ' <span class="en">' + escT(t.titleEn) + '</span>' : '') + '</span>' + pageTag(t) + '</summary><div class="t1-th-body">' + body + '</div></details>';
     }).join('');
     var fromBook = list.some(function (t) { return t.src === 'book'; });
-    return '<div class="t1-theory"><div class="t1-theory-t">' + (opts.head || '📘 Lý thuyết' + (fromBook ? ' <span class="t1-theory-src">theo giáo trình — bấm từng mục để mở</span>' : '')) + '</div>' + cards + '</div>';
+    return '<div class="t1-theory"><div class="t1-theory-t">' + (opts.head || '📘 Lý thuyết' + (fromBook ? ' <span class="t1-theory-src">theo giáo trình — bấm từng mục để mở' + (list.some(pagesOf) ? '; muốn đọc thêm, mở sách đúng trang ghi bên phải' : '') + '</span>' : '')) + '</div>' + cards + '</div>';
   }
 
   function start(cfg) {
@@ -607,7 +646,7 @@ function restoreHighlights(el) {
           var isNext = !!(nx && nx.lesson.code === l.code);
           var meta = !hasWork(l) ? 'Tra cứu' : (l.exerciseCount ? (isAct && state.exercises ? state.exercises.filter(E.exDone).length : l.doneCount) + '/' + l.exerciseCount + ' bài' : '') +
             (l.practiceCount ? (l.exerciseCount ? ' + ' : '') + l.practiceCount + (l.practiceKind === 'listening' ? ' Listening' : l.practiceKind === 'reading' ? ' Reading' : l.practiceKind === 'writing' ? ' bài viết' : ' R/L') : '') +
-            (l.durationMinutes ? ' · ' + l.durationMinutes + '′' : '');
+            (l.durationMinutes ? ' · ' + l.durationMinutes + '′' : '') + (pagesOf(l) ? ' · tr. ' + pagesOf(l) : '');
           return '<li class="ce-sl-li">' +
             '<button type="button" class="ce-sl' + (isAct ? ' is-active' : '') + (l.done && !l.belowPass ? ' is-done' : '') + (l.unlocked ? '' : ' is-locked') + (isNext ? ' is-next' : '') +
               '" data-act="lesson" data-code="' + esc(l.code) + '"' + (l.unlocked ? '' : ' data-locked="1"') + (l.needsTestCode ? ' data-needs-code="1"' : '') +
@@ -932,7 +971,7 @@ function restoreHighlights(el) {
               '<div class="t1-lesson-meta">' + (!hasWork(l) ? 'Đọc lại khi cần, không có bài nộp' : l.exerciseCount ? l.doneCount + '/' + l.exerciseCount + ' bài' : '') +
                 (l.practiceCount ? (l.exerciseCount ? ' + ' : '') + l.practiceCount + ' bài ' + (l.practiceKind === 'reading' ? 'Reading' : l.practiceKind === 'listening' ? 'Listening' : l.practiceKind === 'writing' ? 'viết trọn' : 'Reading/Listening') : '') +
                 (l.scorePercent ? ' · TB ' + l.scorePercent + '%' : '') +
-                (l.durationMinutes ? ' · ' + l.durationMinutes + ' phút' : '') + '</div>' +
+                (l.durationMinutes ? ' · ' + l.durationMinutes + ' phút' : '') + (pagesOf(l) ? ' · sách tr. ' + pagesOf(l) : '') + '</div>' +
               // an empty bar on every untouched lesson was noise
               (pct > 0 && !l.done ? '<div class="t1-lesson-bar"><span style="width:' + pct + '%"></span></div>' : '') +
             '</div>' + lessonStatus(l, isNext) + '<i class="fas fa-chevron-right cx-chev"></i></div>';
@@ -970,12 +1009,12 @@ function restoreHighlights(el) {
         '</div>' : '';
       var extra = cfg.overviewExtra ? cfg.overviewExtra(d) : '';
       // .pf-hero = the coloured Reading/Listening-style banner (css/playful.css).
-      return '<div class="' + (cfg.heroClass || 't1-hero') + ' pf-hero ' + (cfg.heroColor || 'pf-hero-sky') + '"><div class="pf-hero-body">' +
+      return '<div class="' + (cfg.heroClass || 't1-hero') + ' pf-hero ' + (cfg.heroColor || 'pf-hero-sky') + (cfg.cover ? ' has-cover" data-mascot="none' : '') + '"><div class="pf-hero-body">' +
         '<h2>' + (cfg.heroTitle || cfg.title) + '</h2>' +
         '<p class="pf-hero-sub">' + esc((d.course && d.course.description) || cfg.heroFallback) + '</p>' +
         (nLes ? '<div class="stats"><span>' + nMod + ' module</span><span>' + nLes + ' buổi</span><span>' + nEx + ' bài</span>' + (cfg.heroStatsExtra || '') + '</div>' : '') +
         '<button class="t1-btn pf-hbtn is-solid" id="t1-course-hist" style="margin-top:12px"><i class="fas fa-history"></i> Lịch sử luyện tập</button>' +
-        '</div></div>' + extra +
+        '</div>' + (cfg.cover ? '<img class="cx-hero-cover" src="' + cfg.cover.src + '" alt="' + esc(cfg.cover.alt) + '" width="480" height="679" fetchpriority="high" decoding="async">' : '') + '</div>' + extra +
         (!isPremium() ? '<div class="t1-premium"><div style="font-size:22px">⭐</div><div class="t"><b>Nâng cấp Premium để luyện tập không giới hạn</b><span>' + cfg.premiumBlurb + '</span></div><button onclick="if(window.openUpgradeModal)window.openUpgradeModal()">Upgrade Premium</button></div>' : '') +
         progressCard +
         // wide screens: the outline is the sidebar → one card per unit here;
@@ -1183,6 +1222,7 @@ function restoreHighlights(el) {
         if (ex.estimatedMinutes) meta.push('<span><i class="far fa-clock"></i> ' + ex.estimatedMinutes + ' phút</span>');
         if (ex.timerMinutes) meta.push('<span><i class="fas fa-stopwatch"></i> tính giờ ' + ex.timerMinutes + '′</span>');
         if (!(card && card.meta) && ex.points) meta.push('<span>' + ex.points + 'đ</span>');
+        if (ex.page) meta.push(pageTag(ex));
         return '<div class="t1-ex-card cx-ex' + cls + (done ? ' is-done' : '') + (i === firstTodo ? ' is-next' : '') + '" data-code="' + ex.code + '" role="button" tabindex="0">' +
           '<span class="cx-step">' + (done ? '<i class="fas fa-check"></i>' : (i + 1)) + '</span>' +
           '<span class="cx-ex-body"><span class="nm">' + esc(ex.title) + '</span>' +
@@ -1199,12 +1239,14 @@ function restoreHighlights(el) {
         // exercise index — no number in its button.
         : doneN ? '<i class="fas fa-play"></i> Làm tiếp' + (cfg.lessonList ? '' : ' bài ' + (firstTodo + 1)) : '<i class="fas fa-play"></i> Bắt đầu' + (cfg.lessonList ? '' : ' bài 1');
       return '<div class="ce-backrow"><button class="t1-btn" id="t1-back-ov-btn" title="Về danh sách buổi học"><i class="fas fa-arrow-left"></i> Quay lại</button></div>' +
-        '<div class="cx-lhead">' +
+        '<div class="cx-lhead' + (cfg.cover ? ' has-cover' : '') + '">' +
+          (cfg.cover ? '<img class="cx-lhead-cover" src="' + cfg.cover.thumb + '" alt="' + esc(cfg.cover.alt) + '" width="160" height="226" decoding="async">' : '') +
           '<div class="t1-crumb"><span id="t1-back-ov" role="link" tabindex="0">Khoá học</span> › ' + esc(l.title || '') + '</div>' +
           '<h2 class="cx-lhead-t">' + esc(l.title || '') + (l.isTest ? ' <span class="t1-tag">Kiểm tra</span>' : '') + '</h2>' +
           (n ? '<div class="cx-lhead-meta"><span><i class="fas fa-list-check"></i> ' + n + ' bài tập</span>' +
             (l.durationMinutes ? '<span><i class="far fa-clock"></i> ' + l.durationMinutes + ' phút</span>' : '') +
-            '<span><i class="fas fa-circle-check"></i> Đã xong ' + doneN + '/' + n + '</span></div>' +
+            '<span><i class="fas fa-circle-check"></i> Đã xong ' + doneN + '/' + n + '</span>' +
+            (pagesOf(l) ? '<span><i class="fas fa-book-open"></i> Sách trang ' + pagesOf(l) + '</span>' : '') + '</div>' +
             '<div class="cx-lhead-row"><div class="cx-bar"><span style="width:' + pct + '%"></span></div>' +
             '<button class="cx-cta" id="cx-start" data-i="' + (firstTodo < 0 ? 0 : firstTodo) + '">' + startLabel + '</button></div>' : '') +
         '</div>' +
@@ -1518,7 +1560,7 @@ function restoreHighlights(el) {
         }).join('');
         return '<div class="t1-match">' +
             '<div class="t1-match-rows">' + mrows + '</div>' +
-            '<div class="t1-match-pool" id="t1-right-pool"><span class="pl">Đáp án — kéo sang trái</span>' + mchips + '</div>' +
+            '<div class="t1-match-pool" id="t1-right-pool"><span class="pl">Đáp án — kéo vào ô trống</span>' + mchips + '</div>' +
           '</div>' +
           '<button type="button" class="t1-reset" id="t1-reset">↺ Xếp lại</button>';
       }
@@ -1586,7 +1628,7 @@ function restoreHighlights(el) {
         (ex.timerMinutes ? '<span class="t1-timer" id="t1-timer">' + timerHtml(ex.timerMinutes * 60) + '</span>' : '<span></span>') + '</div>' +
         (ui.progressHtml ? ui.progressHtml(pct) : stepsHtml(pr)) +
         '<div class="t1-crumb" style="padding-top:8px"><span id="t1-back-ls" role="link" tabindex="0">' + esc(state.lesson.title) + '</span> › <b>' + esc(crumb) + '</b></div>' +
-        '<div class="cx-task"><div class="cx-task-t">' + esc(title) + '</div>' +
+        '<div class="cx-task"><div class="cx-task-t">' + esc(title) + (ex.page ? ' ' + pageTag(ex) : '') + '</div>' +
           (instr && instr !== title ? '<div class="t1-instr">' + rt(instr) + '</div>' : '') +
           (ex.timerMinutes ? '<div class="cx-timer-note"><i class="fas fa-stopwatch"></i> Bài tính giờ ' + ex.timerMinutes + ' phút — hết giờ bài sẽ tự nộp. Để ý đồng hồ ở góc trên.</div>' : '') + '</div>' +
         toolsHtml(state.exercises[pr[0]]);
@@ -2806,12 +2848,13 @@ function restoreHighlights(el) {
     return E;
   }
 
-  _engine = { start: start, renderTheory: renderTheory };
+  _engine = { start: start, renderTheory: renderTheory, pageTag: pageTag };
 })();
 
 // One visit of a course page (pages/Course.jsx): E, with E.stop()
 export function start(cfg) { return _engine.start(cfg); }
 export function renderTheory(list, opts) { return _engine.renderTheory(list, opts); }
+export function pageTag(x) { return _engine.pageTag(x); }
 
 // ════════════════════════════════════════════════════════════════════════
 //  Passage highlight + translate helpers (used by ce-pass-toolbar buttons)

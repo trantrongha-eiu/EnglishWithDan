@@ -30,7 +30,7 @@ async function setup() {
   const test1 = await WT1Lesson.create({ code: 'WR2-TEST', moduleCode: 'WR2-M1', order: 1, title: 'Final test', exerciseCount: 1, published: true,
     practiceLinks: [link(1, t1, { step: 1 }), link(2, a, { group: 'G1' }), link(2, b, { group: 'G1' })] });
   await WT1Exercise.create({ code: 'WR2-TEST-T1', lessonCode: 'WR2-TEST', type: 'mcq', title: 'Exercise 1', published: true });
-  const essays = await WT1Lesson.create({ code: 'WR2-PB', moduleCode: 'WR2-M5', order: 1, title: 'Appendix B', exerciseCount: 0, published: true, practiceLinks: [link(2, c)] });
+  const essays = await WT1Lesson.create({ code: 'WR2-PB', moduleCode: 'WR2-M5', order: 1, title: 'Appendix B', page: 122, pageEnd: 125, exerciseCount: 0, published: true, practiceLinks: [link(2, c)] });
   await WT1Lesson.create({ code: 'WR2-PE', moduleCode: 'WR2-M5', order: 2, title: 'Cheat sheet', exerciseCount: 0, published: true });
   return { t1, a, b, c, test1, essays };
 }
@@ -45,7 +45,7 @@ describe('writing_course_lesson', () => {
     const res = await request(app).get('/api/classes/resources/catalog?type=writing_course_lesson').set(authH(t));
     expect(res.status).toBe(200);
     expect(res.body.items.map((r) => r.resourceCode).sort()).toEqual(['WR2-PB', 'WR2-TEST']);
-    expect(res.body.items.find((r) => r.resourceCode === 'WR2-PB')).toMatchObject({ label: 'Writing Quyển 2 · Appendix B', meta: 'Writing Quyển 2 · Phụ lục' });
+    expect(res.body.items.find((r) => r.resourceCode === 'WR2-PB')).toMatchObject({ label: 'Writing Quyển 2 · Appendix B', meta: 'Writing Quyển 2 · Phụ lục', pages: '122–125' });
   });
 
   test('ticks when the exercises and the full essays are done; too-short essays and the unchosen question are handled', async () => {
@@ -88,7 +88,7 @@ describe('writing_course_lesson', () => {
     [test1, essay] = await items();
     expect(test1.status).toBe('completed');
     expect(essay.status).toBe('completed');
-    expect((await row('WR2-PB')).done).toBe(true);
+    expect(await row('WR2-PB')).toMatchObject({ done: true, page: 122, pageEnd: 125 });
 
     const lesson = await request(app).get('/api/wt1/lesson/WR2-TEST').set(authH(s));
     expect(lesson.body.lesson.practiceLinks.map((p) => [p.result.correct, !!p.result.viaGroup])).toEqual([[160, false], [260, true], [260, false]]);

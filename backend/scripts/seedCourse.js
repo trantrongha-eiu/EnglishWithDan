@@ -65,7 +65,7 @@ function dedupeByCode(arr) {
 const EXERCISE_OPTIONAL_FIELDS = [
   'items', 'rubric', 'stimulus', 'wordBank', 'categories', 'responseSlots',
   'timerMinutes', 'speakingPart', 'speakingPrepSeconds', 'freeWrite',
-  'examPart', 'examAudio', 'exactMatch',
+  'examPart', 'examAudio', 'exactMatch', 'page', 'pageEnd',
 ];
 
 async function upsert(Model, filter, doc, label, optionalFields = []) {
@@ -173,7 +173,7 @@ function tally(exercises) {
 // Lesson fields only the Mindset courses carry — $unset when the seed doc
 // drops them, same reason as EXERCISE_OPTIONAL_FIELDS. (Not theory/bookModels:
 // syncBookModels.js writes bookModels outside this seed.)
-const LESSON_OPTIONAL_FIELDS = ['vocabSave', 'practiceLinks', 'images', 'exam'];
+const LESSON_OPTIONAL_FIELDS = ['vocabSave', 'practiceLinks', 'images', 'exam', 'page', 'pageEnd'];
 
 // practiceLinks[].ref = 'reading:<courseRef>' | 'listening:<courseRef>' →
 // the /app/reading / /app/listening URL of the Passage / ListeningSection

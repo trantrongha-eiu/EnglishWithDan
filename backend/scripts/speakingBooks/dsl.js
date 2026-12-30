@@ -3,6 +3,8 @@
 // points). stage: vocab | lang | gram | pron | speak | p3.
 'use strict';
 
+const MORE = require('./accept');
+
 // Deterministic shuffle, so a rebuild never reorders options for nothing.
 function shuffled(arr, seed) {
   let h = 2166136261;
@@ -49,9 +51,14 @@ const G = (stage, title, instruction, rows, opts = {}) => {
 };
 // typed verb forms etc.: exactMatch, no one-letter tolerance ("score" ≠ "scored")
 const T = (stage, title, instruction, rows) => base(stage, 'gap_fill', title, instruction, gaps(rows), { exactMatch: true });
-// rewrite the sentence: [wrong, right, explanation, [also accepted…]]
+// rewrite the sentence: [wrong, right, explanation, [also accepted…]].
+// exactMatch: the corrected words must be right ("it starts" ≠ "it started");
+// short / full forms are the same, so list only really different answers.
 const E = (stage, title, instruction, rows) => base(stage, 'error_correction', title, instruction,
-  rows.map(([prompt, answer, explanation, accept], i) => ({ id: `q${i + 1}`, prompt, answer, ...(accept ? { accept } : {}), explanation })));
+  rows.map(([prompt, answer, explanation, own], i) => {
+    const accept = [...(own || []), ...(MORE[prompt] || [])];
+    return { id: `q${i + 1}`, prompt, answer, ...(accept.length ? { accept } : {}), explanation };
+  }), { exactMatch: true });
 // sort into columns: { id: label }, [[text, id, explanation]…]
 const C = (stage, title, instruction, cats, rows) => base(stage, 'categorize', title, instruction,
   shuffled(rows, title).map(([text, category, explanation], i) => ({ id: `c${i + 1}`, text, category, explanation })),

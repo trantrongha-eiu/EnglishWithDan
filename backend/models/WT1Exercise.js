@@ -95,6 +95,9 @@ const WT1ExerciseSchema = new Schema(
     code: { type: String, required: true, unique: true, index: true },
     lessonCode: { type: String, required: true, index: true },
     order: { type: Number, default: 0 },
+    // printed page(s) in the Student's Book (Writing books)
+    page: Number,
+    pageEnd: Number,
 
     type: { type: String, enum: EXERCISE_TYPES, required: true },
     title: String,
