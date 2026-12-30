@@ -17,7 +17,7 @@ module.exports = {
     T('gram', 'A story of change: choose the tense', 'Type the correct form of the verb in brackets.', [
       ['When I was in primary school, there ____ (be) a big field behind my house.', ['was|used to be'], 'Tình trạng cũ → was / used to be.'],
       ['My neighbourhood ____ (change) a lot since the new bridge opened.', ['has changed'], 'since → present perfect.'],
-      ['People ____ (go) to the old market every morning, but now most of them go to supermarkets.', ['used to go|went'], 'Thói quen cũ, nay không còn → used to go.'],
+      ['People ____ (go) to the old market every morning, but now most of them go to supermarkets.', ['used to go|went|would go'], 'Thói quen cũ, nay không còn → used to go.'],
       ['Two years ago, the city ____ (knock) down the old cinema and ____ (build) a car park.', ['knocked', 'built'], 'Two years ago → past simple.'],
       ['These days, there ____ (be) far more coffee shops than there ____ (be) ten years ago.', ['are', 'were'], 'These days → are; ten years ago → were.'],
       ['I ____ (live) in this apartment for three years, and I ____ (not / want) to move.', ["have lived|have been living|'ve lived|'ve been living", "don't want|do not want"], 'for three years (đến nay) → present perfect; hiện tại → don\'t want.'],

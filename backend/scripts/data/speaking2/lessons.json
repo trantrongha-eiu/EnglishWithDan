@@ -468,7 +468,7 @@
        "lines": [
         "25 phút — nộp trước buổi sau",
         "**Task 1 — Vocabulary**",
-        "Viết 6 câu về **khu bạn đang sống**, mỗi câu dùng một cụm ★ hoặc ★★ trong bảng B2. Ít nhất 2 câu dùng used to.",
+        "Viết 6 câu về **khu bạn đang sống**, mỗi câu dùng một cụm trong bảng từ vựng của buổi. Ít nhất 2 câu dùng used to.",
         "**Task 2 — Speaking (ghi âm)**",
         "Ghi âm 4 câu trả lời, mỗi câu **25 giây**:",
         "Q1. What is your hometown like?",
@@ -806,7 +806,7 @@
        "tone": "task",
        "t": "SPEAKING TASK 1 — Guided (theo cặp, 14 phút)",
        "lines": [
-        "Học viên A nói, học viên B bấm giờ **từng gợi ý** và ghi số giây vào ô. Đổi vai. Mỗi bạn nói 1 lượt với cue card trong sách, 1 lượt với cue card B.",
+        "Học viên A nói, học viên B bấm giờ **từng gợi ý** và ghi số giây vào ô. Đổi vai. Mỗi bạn nói 1 lượt với cue card ở thẻ INPUT, 1 lượt với cue card B.",
         "Cue card B: **Describe a modern building you have visited.** — where it is · what it is used for · what is special about it · and explain how you felt when you were there.",
         "Bảng bấm giờ: INTRO … s · Gợi ý 1 … s · Gợi ý 2 … s · Gợi ý 3 … s · Explain … s ·",
         "Tổng … s",
@@ -1042,7 +1042,6 @@
        "tone": "note",
        "t": "PRACTICE 2 — 60 giây ghi chú 2 tầng — làm thật",
        "lines": [
-        "Chấm nhanh: mỗi gợi ý có **đủ 3 ô** (1 từ khoá + 2 chi tiết); tổng không quá 30 từ; không có câu hoàn chỉnh.",
         "Ghi chú mẫu (Ben Thanh Market): INTRO: Ben Thanh, symbol of Saigon · WHERE: D1 → roundabout · opposite bus station · LOOKS: clock tower → 4 gates · crowded stalls · PEOPLE DO: shop, eat → tourists bargain · food court · WHY: childhood → mum took me every Tet · noisy but alive."
        ]
       }
@@ -1385,7 +1384,7 @@
         "6. Do you prefer team sports or individual sports?",
         "7. Is there a sport you’d like to try in the future?",
         "8. Do people in your country watch a lot of sport on TV?",
-        "Người hỏi chấm: ☐ 20–30 giây ☐ ≥ 4 câu hai chiều ☐ mỗi câu hai chiều có CHỐT ☐ dùng ≥ 3 cụm B2"
+        "Người hỏi chấm: ☐ 20–30 giây ☐ ≥ 4 câu hai chiều ☐ mỗi câu hai chiều có CHỐT ☐ dùng ≥ 3 cụm từ vựng của buổi"
        ]
       },
       {
@@ -1525,7 +1524,7 @@
         "☐ Tôi có CHỐT ở mọi câu hai chiều không?",
         "☐ Tôi có nói “It depends” mà không nói phụ thuộc vào cái gì không?",
         "☐ Tôi có dùng “although… but” không?",
-        "☐ Tôi có dùng ít nhất 3 cụm B2 không?"
+        "☐ Tôi có dùng ít nhất 3 cụm từ vựng của buổi không?"
        ]
       }
      ]
@@ -2070,7 +2069,6 @@
        "tone": "note",
        "t": "PRACTICE 2 — 60 giây ghi chú 6 bước",
        "lines": [
-        "Kiểm tra: ô số 3 phải có **nhiều từ khoá nhất** (ít nhất 3); ô 5 không được để trống.",
         "Ghi chú mẫu (giải chạy): 1. 10 km run, Hue, last March · 2. trained 2 months · with sister · rain at start · 3. km 8 → cramp, wanted to quit · stranger gave water, ran together · 4. finished 1:05 · 5. strangers help · since then volunteer at races · 6. proudest day."
        ]
       },
@@ -2584,7 +2582,7 @@
         "☐ 20–30 giây",
         "☐ Câu đầu không lặp “read / watch / news”",
         "☐ Có ít nhất 1 chi tiết cụ thể",
-        "☐ Dùng ≥ 2 cụm B2",
+        "☐ Dùng ≥ 2 cụm từ vựng của buổi",
         "☐ Đúng thì: present simple cho thói quen"
        ]
       }
@@ -2600,7 +2598,7 @@
        "lines": [
         "25 phút — nộp trước buổi sau",
         "**Task 1 — Vocabulary**",
-        "Viết 6 câu về thói quen đọc tin của bạn và gia đình, mỗi câu dùng một cụm B2. Dùng ít nhất 3 thì khác nhau.",
+        "Viết 6 câu về thói quen đọc tin của bạn và gia đình, mỗi câu dùng một cụm từ vựng của buổi. Dùng ít nhất 3 thì khác nhau.",
         "**Task 2 — Speaking (ghi âm)**",
         "Ghi âm 4 câu × **25 giây**. Nghe lại và đếm: bạn lặp từ khoá của câu hỏi bao nhiêu lần?",
         "Q1. How do you usually get the news?",
@@ -3417,7 +3415,7 @@
         "6. Would you like to go on a long holiday, for example a month?",
         "7. If you could visit any country, where would you go?",
         "8. How do most people travel to work or school in your city?",
-        "Người hỏi chấm: ☐ “Have you ever…?” có past simple cho lần cụ thể ☐ nhánh CHƯA vẫn nói ≥ 20 giây ☐ câu giả định đúng If + past, would ☐ ≥ 3 cụm B2"
+        "Người hỏi chấm: ☐ “Have you ever…?” có past simple cho lần cụ thể ☐ nhánh CHƯA vẫn nói ≥ 20 giây ☐ câu giả định đúng If + past, would ☐ ≥ 3 cụm từ vựng của buổi"
        ]
       },
       {
@@ -3517,7 +3515,7 @@
         "☐ 20–30 giây",
         "☐ Nhánh CÓ: có past simple cho lần cụ thể — hoặc nhánh CHƯA: có một hướng rẽ",
         "☐ Có ít nhất một câu would / I’d",
-        "☐ Dùng ≥ 2 cụm B2",
+        "☐ Dùng ≥ 2 cụm từ vựng của buổi",
         "☐ Rút gọn I’ve / I’d tự nhiên"
        ]
       }
@@ -4405,7 +4403,7 @@
         "6. Would you prefer to work for a big company or run your own business?",
         "7. Do you think you’ll work from home more in the future?",
         "8. What are your plans for the next five years?",
-        "Người hỏi chấm: ☐ 20–30 giây ☐ ≥ 4 cấu trúc tương lai khác nhau trong cả lượt ☐ câu 3 và 8 đủ PLAN → WHY → HOW → BUT ☐ ≥ 3 cụm B2"
+        "Người hỏi chấm: ☐ 20–30 giây ☐ ≥ 4 cấu trúc tương lai khác nhau trong cả lượt ☐ câu 3 và 8 đủ PLAN → WHY → HOW → BUT ☐ ≥ 3 cụm từ vựng của buổi"
        ]
       },
       {
@@ -4500,7 +4498,7 @@
         "☐ Đủ PLAN → WHY → HOW → BUT",
         "☐ ≥ 3 cấu trúc tương lai khác nhau",
         "☐ Đúng to V / V-ing sau động từ",
-        "☐ Dùng ≥ 2 cụm B2"
+        "☐ Dùng ≥ 2 cụm từ vựng của buổi"
        ]
       }
      ]
@@ -4515,7 +4513,7 @@
        "lines": [
         "25 phút — nộp trước buổi sau",
         "**Task 1 — Vocabulary**",
-        "Viết 6 câu về kế hoạch nghề nghiệp của bạn, mỗi câu dùng một cấu trúc tương lai khác nhau và một cụm B2.",
+        "Viết 6 câu về kế hoạch nghề nghiệp của bạn, mỗi câu dùng một cấu trúc tương lai khác nhau và một cụm từ vựng của buổi.",
         "**Task 2 — Speaking (ghi âm)**",
         "Ghi âm 4 câu × **25 giây**:",
         "Q1. What kind of job would you like to do in the future?",
@@ -5024,7 +5022,7 @@
         "☐ Nói đủ 2 phút",
         "☐ Mỗi gợi ý có ≥ 2 câu hỏi phụ được trả lời",
         "☐ Dùng đúng would + V cho đề giả định",
-        "☐ Có ≥ 1 cụm B2",
+        "☐ Có ≥ 1 cụm từ vựng của buổi",
         "☐ Có câu kết"
        ]
       }
@@ -5455,7 +5453,7 @@
         "6. Do you think people in your city care about the environment?",
         "7. What do you do to help the environment?",
         "8. Do you like going on picnics?",
-        "Người hỏi chấm: ☐ không im quá 3 giây ☐ không “I don’t know” ☐ ≥ 2 chiến lược khác nhau ☐ 20–30 giây ☐ ≥ 3 cụm B2"
+        "Người hỏi chấm: ☐ không im quá 3 giây ☐ không “I don’t know” ☐ ≥ 2 chiến lược khác nhau ☐ 20–30 giây ☐ ≥ 3 cụm từ vựng của buổi"
        ]
       },
       {
@@ -5938,7 +5936,7 @@
         [
          "PREDICT (dự đoán)",
          "What will happen…? · Will… in the future?",
-         "THEN–NOW–WHY– NEXT",
+         "THEN–NOW–WHY–NEXT",
          "6"
         ],
         [
@@ -6603,7 +6601,7 @@
         "7. What’s the most useful thing you learnt at school?",
         "8. Is there anything you’d like to learn now?",
         "Người hỏi chấm: ☐ lý do cụ thể (không “interesting / good”) ☐ có từ nối hệ quả ☐ used to / would đúng",
-        "☐ 20–30 giây ☐ ≥ 3 cụm B2"
+        "☐ 20–30 giây ☐ ≥ 3 cụm từ vựng của buổi"
        ]
       },
       {
@@ -6711,7 +6709,7 @@
         "☐ Lý do cụ thể (có tên / thời điểm / chi tiết)",
         "☐ Có một từ nối hệ quả (so · which meant that · that’s why · made me)",
         "☐ used to / would / past simple đúng",
-        "☐ Dùng ≥ 2 cụm B2"
+        "☐ Dùng ≥ 2 cụm từ vựng của buổi"
        ]
       }
      ]
@@ -7533,7 +7531,7 @@
        "t": "TIPS — Không cần dùng cả 6 trong một câu",
        "lines": [
         "✔ Mỗi câu trả lời Part 1 chỉ cần **1–2 kỹ thuật**. Cả bài Part 1 (10–12 câu) dùng được **4–6 kỹ thuật** là Band 6.",
-        "✔ Chọn kỹ thuật theo **kiểu câu hỏi** (bảng phần A), không chọn theo thói quen.",
+        "✔ Chọn kỹ thuật theo **kiểu câu hỏi** (bảng ở thẻ INPUT), không chọn theo thói quen.",
         "✔ Kỹ thuật 1 (paraphrase) dùng được cho mọi câu — đây là “kỹ thuật nền”."
        ]
       }
@@ -8230,7 +8228,7 @@
         "E. Describe a successful business in your country. (Buổi 10) F. Describe a place of natural beauty you would like to visit. (Buổi 12)",
         "G. Describe a problem with the education system in your country. (Buổi 14) H. Describe a festival or public holiday in your country. (Buổi 16)",
         "**PART 3 — giám khảo hỏi 4–5 câu**",
-        "Lấy từ phần D của buổi tương ứng với cue card (A → Buổi 2 · B → Buổi 4 · … · H → Buổi 16). Hỏi **ít nhất 3 dạng khác nhau**. Nếu thí sinh trả lời dưới 30 giây, giám khảo hỏi thêm “Why?” hoặc “Can you give an example?”."
+        "Lấy từ thẻ PART 3 của buổi tương ứng với cue card (A → Buổi 2 · B → Buổi 4 · … · H → Buổi 16). Hỏi **ít nhất 3 dạng khác nhau**. Nếu thí sinh trả lời dưới 30 giây, giám khảo hỏi thêm “Why?” hoặc “Can you give an example?”."
        ]
       },
       {
@@ -8377,7 +8375,7 @@
         "Mỗi ngày ghi âm 1 cue card (8 cue card trong mock test) **đủ 2 phút** + 2 câu Part 3 thuộc 2 dạng khác nhau.",
         "So sánh bản ghi ngày 1 và ngày 8: bạn có ít dừng hơn, dùng nhiều kỹ thuật hơn không?",
         "**Task 3 — Bước tiếp theo**",
-        "Đọc Phụ lục 4 — Checklist đầu ra Quyển 2. Đánh dấu những mục bạn đã đạt.",
+        "Đọc bài Phụ lục — Checklist đầu ra Quyển 2. Đánh dấu những mục bạn đã đạt.",
         "**Self-check**",
         "☐ Part 2 của tôi có đủ 2 phút với mọi nhóm đề không?",
         "☐ Tôi có nhận ra 8 dạng câu hỏi Part 3 trong 2 giây không?",
@@ -8421,7 +8419,7 @@
        "lines": [
         "1. ABSTRACT (advice) — đổi SOLUTION thành WHY IT MATTERS; có thể kể như EVENTS nếu gắn với một lần cụ thể · 2. ORGANISATIONS / OBJECTS — WHAT → HOW I USE IT → WHY USEFUL → ME",
         "3. EVENTS — 6 bước · 4. HYPOTHETICAL — IMAGINE · 5. ORGANISATIONS — WHAT → STORY → WHY → ME · 6. PLACES — ghi chú 2 tầng",
-        "7. ABSTRACT (law) — WHAT → EXAMPLE → EFFECT → WHY USEFUL · 8. EVENTS + PLACES — mô tả lễ hội + một câu chuyện cá nhân (xem phần B)"
+        "7. ABSTRACT (law) — WHAT → EXAMPLE → EFFECT → WHY USEFUL · 8. EVENTS + PLACES — mô tả lễ hội + một câu chuyện cá nhân"
        ]
       },
       {
@@ -8696,35 +8694,35 @@
          "**Cụm từ**"
         ],
         [
-         "Places & Cities (B1, B2)",
+         "Places & Cities (Buổi 1, 2)",
          "☐ a residential area ☐ high-rise buildings ☐ green space ☐ built-up ☐ be knocked down ☐ traffic congestion ☐ modern facilities ☐ a sense of community ☐ the cost of living ☐ It’s located in…"
         ],
         [
-         "Free time & Sport (B3, B4)",
+         "Free time & Sport (Buổi 3, 4)",
          "☐ keep fit ☐ unwind ☐ have a lie-in ☐ a hectic week ☐ catch up with ☐ be into ☐ a once-in-a-lifetime experience ☐ I was on the edge of my seat ☐ the crowd went wild\n☐ to make matters worse"
         ],
         [
-         "News & Media (B5, B6)",
+         "News & Media (Buổi 5, 6)",
          "☐ keep up with the news ☐ current affairs ☐ skim the headlines ☐ scroll through ☐ a reliable source ☐ go viral ☐ fake news ☐ be glued to ☐ I was stunned ☐ deeply touched"
         ],
         [
-         "Travel & Transport (B7, B8)",
+         "Travel & Transport (Buổi 7, 8)",
          "☐ go sightseeing ☐ off the beaten track ☐ travel light ☐ book in advance ☐ get stuck in traffic ☐ a must-see ☐ have itchy feet ☐ to give you an idea ☐ since then, I’ve… ☐ by the time we arrived"
         ],
         [
-         "Work & Business (B9, B10)",
+         "Work & Business (Buổi 9, 10)",
          "☐ career prospects ☐ job satisfaction ☐ a demanding job ☐ a heavy workload ☐ work-life balance ☐ run my own business ☐ be set up in ☐ word of mouth ☐ stand out from competitors ☐ a loyal customer"
         ],
         [
-         "Nature & Environment (B11, B12)",
+         "Nature & Environment (Buổi 11, 12)",
          "☐ fresh air ☐ breathtaking ☐ pouring with rain ☐ a heatwave ☐ single-use plastic ☐ air pollution ☐ wildlife ☐ a nature lover ☐ on my bucket list ☐ a shared responsibility"
         ],
         [
-         "Education (B13, B14)",
+         "Education (Buổi 13, 14)",
          "☐ a supportive teacher ☐ fall behind ☐ keep up with the class ☐ cram for an exam ☐ learn by heart ☐ hands-on learning ☐ pressure to get good grades ☐ a turning point\n☐ rote learning ☐ What we really need is…"
         ],
         [
-         "Festivals & Traditions (B15, B16)",
+         "Festivals & Traditions (Buổi 15, 16)",
          "☐ a public holiday ☐ get together ☐ a family reunion ☐ lucky money ☐ pay a visit to\n☐ a festive atmosphere ☐ decorate the house ☐ deeply rooted in tradition ☐ commercialised ☐ lose its meaning"
         ]
        ]

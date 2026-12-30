@@ -367,7 +367,8 @@
       {
        "accept": [
         "used to go",
-        "went"
+        "went",
+        "would go"
        ]
       }
      ],
@@ -469,6 +470,7 @@
      "explanation": "busy → busier."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -831,6 +833,10 @@
      "id": "q1",
      "prompt": "It's a building which it was built by the French.",
      "answer": "It's a building which was built by the French.",
+     "accept": [
+      "It's a building that was built by the French.",
+      "It's a building built by the French."
+     ],
      "explanation": "which đã là chủ ngữ → bỏ it."
     },
     {
@@ -839,7 +845,9 @@
      "answer": "This is the café where I study.",
      "accept": [
       "This is the café which I study in.",
-      "This is the café that I study in."
+      "This is the café that I study in.",
+      "This is the café in which I study.",
+      "This is the café I study in."
      ],
      "explanation": "study IN the café → where / which I study in."
     },
@@ -847,6 +855,9 @@
      "id": "q3",
      "prompt": "I have an aunt which works in that building.",
      "answer": "I have an aunt who works in that building.",
+     "accept": [
+      "I have an aunt that works in that building."
+     ],
      "explanation": "Người → who."
     },
     {
@@ -854,11 +865,14 @@
      "prompt": "It's a market where sells fresh fish.",
      "answer": "It's a market which sells fresh fish.",
      "accept": [
-      "It's a market that sells fresh fish."
+      "It's a market that sells fresh fish.",
+      "It's a market where they sell fresh fish.",
+      "It's a market where people sell fresh fish."
      ],
      "explanation": "Thiếu chủ ngữ cho sells → which / that."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -1324,6 +1338,10 @@
      "id": "q3",
      "prompt": "Last week my team won the other team 3–1.",
      "answer": "Last week my team beat the other team 3–1.",
+     "accept": [
+      "Last week my team won against the other team 3–1.",
+      "Last week my team defeated the other team 3–1."
+     ],
      "explanation": "win + trận đấu / giải; beat + đối thủ."
     },
     {
@@ -1338,6 +1356,7 @@
      "explanation": "despite + danh từ / V-ing; although + mệnh đề."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -1890,6 +1909,9 @@
      "id": "q1",
      "prompt": "While we were waiting for the race, it was start to rain.",
      "answer": "While we were waiting for the race, it started to rain.",
+     "accept": [
+      "While we were waiting for the race, it was starting to rain."
+     ],
      "explanation": "Biến cố cắt ngang → past simple."
     },
     {
@@ -1902,9 +1924,13 @@
      "id": "q3",
      "prompt": "When the match finished, everyone was cheer.",
      "answer": "When the match finished, everyone cheered.",
+     "accept": [
+      "When the match finished, everyone was cheering."
+     ],
      "explanation": "Hành động nối tiếp → past simple."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -2829,6 +2855,7 @@
      "explanation": "find → found; were found."
     }
    ],
+   "exactMatch": true,
    "points": 5
   },
   {
@@ -2859,6 +2886,7 @@
      "explanation": "should BE + V3."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -3425,6 +3453,7 @@
      "answer": "I have never travelled abroad.",
      "accept": [
       "I've never travelled abroad.",
+      "I have never traveled abroad.",
       "I have never traveled abroad."
      ],
      "explanation": "have never + V3."
@@ -3439,6 +3468,7 @@
      "explanation": "Không dùng would sau if."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -3772,9 +3802,13 @@
      "id": "q3",
      "prompt": "By the time I woke up, my friends leave the hotel.",
      "answer": "By the time I woke up, my friends had left the hotel.",
+     "accept": [
+      "By the time I woke up, my friends had already left the hotel."
+     ],
      "explanation": "leave → had left."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -4367,6 +4401,7 @@
      "explanation": "hope + to V."
     }
    ],
+   "exactMatch": true,
    "points": 5
   },
   {
@@ -4915,6 +4950,9 @@
      "id": "q2",
      "prompt": "They will lose customers unless they don't improve their service.",
      "answer": "They will lose customers unless they improve their service.",
+     "accept": [
+      "They will lose customers if they don't improve their service."
+     ],
      "explanation": "unless = if … not → bỏ don't."
     },
     {
@@ -4922,11 +4960,13 @@
      "prompt": "Part-time jobs are good provided students have enough time to studying.",
      "answer": "Part-time jobs are good provided students have enough time to study.",
      "accept": [
-      "Part-time jobs are good provided that students have enough time to study."
+      "Part-time jobs are good provided that students have enough time to study.",
+      "Part-time jobs are good provided students have enough time for studying."
      ],
      "explanation": "enough time + to V."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -5516,6 +5556,7 @@
      "explanation": "It's likely THAT + mệnh đề."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -5931,7 +5972,8 @@
      "prompt": "If I go to Iceland, I would see the Northern Lights.",
      "answer": "If I went to Iceland, I would see the Northern Lights.",
      "accept": [
-      "If I went to Iceland, I'd see the Northern Lights."
+      "If I went to Iceland, I'd see the Northern Lights.",
+      "If I go to Iceland, I will see the Northern Lights."
      ],
      "explanation": "Giả định: If + past simple, would + V."
     },
@@ -5964,11 +6006,13 @@
      "prompt": "If I went there, I will stay in a tent.",
      "answer": "If I went there, I would stay in a tent.",
      "accept": [
-      "If I went there, I'd stay in a tent."
+      "If I went there, I'd stay in a tent.",
+      "If I go there, I will stay in a tent."
      ],
      "explanation": "Mệnh đề chính: would + V."
     }
    ],
+   "exactMatch": true,
    "points": 5
   },
   {
@@ -6666,6 +6710,10 @@
      "id": "q3",
      "prompt": "Every morning, my mum would took me to school by bike.",
      "answer": "Every morning, my mum would take me to school by bike.",
+     "accept": [
+      "Every morning, my mum took me to school by bike.",
+      "Every morning, my mum used to take me to school by bike."
+     ],
      "explanation": "would + V nguyên thể."
     },
     {
@@ -6675,6 +6723,7 @@
      "explanation": "Việc xảy ra một lần → past simple."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -6939,6 +6988,9 @@
      "id": "q2",
      "prompt": "It would be better if classes are smaller.",
      "answer": "It would be better if classes were smaller.",
+     "accept": [
+      "It will be better if classes are smaller."
+     ],
      "explanation": "It would be better if + past simple."
     },
     {
@@ -6954,6 +7006,7 @@
      "explanation": "for sb TO + V."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -7597,6 +7650,7 @@
      "explanation": "in recent years → present perfect."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -7987,7 +8041,8 @@
      "prompt": "Gifts are more expensiver than before.",
      "answer": "Gifts are more expensive than before.",
      "accept": [
-      "Gifts are far more expensive than before."
+      "Gifts are far more expensive than before.",
+      "Gifts are much more expensive than before."
      ],
      "explanation": "more + expensive."
     },
@@ -8007,6 +8062,7 @@
      "explanation": "much / far + so sánh hơn, không dùng very."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -8292,12 +8348,20 @@
      "id": "q4",
      "prompt": "Last week we won the other team.",
      "answer": "Last week we beat the other team.",
+     "accept": [
+      "Last week we won against the other team.",
+      "Last week we defeated the other team."
+     ],
      "explanation": "Câu đúng: Last week we beat the other team. Xem lại phần Grammar focus của Buổi 3."
     },
     {
      "id": "q5",
      "prompt": "While I waited, it was starting to rain.",
      "answer": "While I was waiting, it started to rain.",
+     "accept": [
+      "While I waited, it started to rain.",
+      "While I was waiting, it was starting to rain."
+     ],
      "explanation": "Câu đúng: While I was waiting, it started to rain. Xem lại phần Grammar focus của Buổi 4."
     },
     {
@@ -8337,6 +8401,7 @@
      "explanation": "Câu đúng: It is a good idea as long as it is cheap. Xem lại phần Grammar focus của Buổi 10."
     }
    ],
+   "exactMatch": true,
    "points": 10
   },
   {
@@ -8364,6 +8429,7 @@
      "explanation": "Câu đúng: The government should reduce class sizes. Xem lại phần Grammar focus của Buổi 14."
     }
    ],
+   "exactMatch": true,
    "points": 2
   }
  ]

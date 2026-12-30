@@ -35,6 +35,30 @@ const plain = (s) => String(s || '').replace(/\*\*/g, '').trim();
 const clean = (s) => String(s || '')
   .replace(/_{3,}(?=[ \t]*[.,)?!]|[ \t]*[^\s_])/g, '…').replace(/[_…]{3,}|\.{5,}/g, '')
   .replace(/(?<![Ww]h)(?<=\p{L})- (?=(?!and |or )[a-z])/gu, '-').replace(/(?<=^|[\s/(*“])- (?=(?:s|es|ed|ing|ly|tion)(?![\w]))/g, '-').replace(/([↗↘]) (?=[,;.])/g, '$1').replace(/ (?=‿)/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\*\*\s*\*\*/g, '').trim();
+// The printed book points at its own lettered sections ("bảng B2", "phần D")
+// and at boxes that are exercises here ("Practice 2"): say where that is on
+// the lesson page. `kept` = the ### B1 / B2 headings this lesson still has.
+const forWeb = (s, kept) => s
+  .replace(/dùng một cụm ★ hoặc ★★ trong bảng B2/g, 'dùng một cụm trong bảng từ vựng của buổi')
+  .replace(/dùng một cụm ★ trong bảng B2/g, 'dùng một cụm trong bảng B2')
+  .replace(/trong bảng B(?!\d)/g, 'trong bảng từ vựng của buổi')
+  .replace(/cụm B2(?!\d)/g, (m) => (kept.has('B2') ? m : 'cụm từ vựng của buổi'))
+  .replace(/6 câu( Part 3)? ở Practice 2/g, '6 câu$1 ở bài tập “Six types of Part 3 question”')
+  .replace(/khung A\.R\.E\. \(phần D\)/g, 'khung A.R.E. (thẻ PART 3 bên dưới)')
+  .replace(/bằng phiếu ở phần D/g, 'bằng phiếu chấm ở thẻ PART 1 MOCK TEST')
+  .replace(/Lấy từ phần D của buổi/g, 'Lấy từ thẻ PART 3 của buổi')
+  .replace(/\(bảng phần A\)/g, '(bảng ở thẻ INPUT)')
+  .replace(/ \(xem phần B\)/g, '')
+  .replace(/cue card trong sách/g, 'cue card ở thẻ INPUT')
+  .replace(/Phụ lục \d(?= —)/g, 'bài Phụ lục').replace(/Phụ lục \d/g, 'bài Phụ lục')
+  .replace(/(Dùng prompt “[^”]+”) ở trên/g, '$1 ở thẻ “Luyện thêm với AI”')
+  .replace(/\((B\d+(?:, B\d+)*)\)/g, (m, l) => `(Buổi ${l.replace(/B/g, '')})`)
+  .replace(/★★ ★/g, '★★★').replace(/(\p{L})– (?=\p{L})/gu, '$1–');
+function webBlocks(cards) {
+  const kept = new Set(cards.flatMap((c) => c.blocks).filter((b) => b.k === 'h').map((b) => (/^([A-D]\d)\./.exec(b.t) || [])[1]));
+  const fix = (v) => (typeof v === 'string' ? forWeb(v, kept) : Array.isArray(v) ? v.map(fix) : v);
+  return cards.map((c) => ({ ...c, blocks: c.blocks.map((b) => ({ ...b, ...(b.lines ? { lines: fix(b.lines) } : {}), ...(b.rows ? { rows: fix(b.rows) } : {}) })) }));
+}
 // Final grammar check: other correct ways to fix the sentence
 const FINAL_ACCEPT = {
   'My hometown change a lot.': ['My hometown changed a lot.'],
@@ -64,6 +88,36 @@ function joinCut(blocks) {
 // rows the student was meant to fill in by hand on paper
 const filled = (rows) => rows.filter((r, i) => !i || r.some((c) => clean(c)));
 const uniq = (a) => [...new Set(a)];
+
+// ── printed pages ────────────────────────────────────────────────────
+// { page, pageEnd } of a run of book blocks ({} when none carries a page)
+function pagesOf(...blocks) {
+  const seen = blocks.flat().filter((b) => b && b.page);
+  if (!seen.length) return {};
+  return { page: Math.min(...seen.map((b) => b.page)), pageEnd: Math.max(...seen.map((b) => b.pageEnd || b.page)) };
+}
+// Which printed box an exercise comes from: the one sharing the most of its
+// questions (three words in a row), PRACTICE boxes first. No match → the
+// GRAMMAR / PRONUNCIATION FOCUS box for those stages, else no page at all.
+const wordsOf = (s) => plain(s).toLowerCase().replace(/[’']/g, '').match(/[\p{L}\p{N}]+/gu) || [];
+const triples = (s) => { const w = wordsOf(s); return w.slice(2).map((_, i) => w.slice(i, i + 3).join(' ')); };
+const boxText = (b) => (b.k === 'table' ? b.rows.flat().join('\n') : b.k === 'box' ? [b.title, ...b.blocks.map(boxText)].join('\n') : b.t || '');
+function exercisePages(ex, blocks) {
+  const texts = ex.items.map((it) => [it.prompt, it.text, it.left, typeof it.answer === 'string' && it.answer.length > 1 ? it.answer : '', ...(Array.isArray(it.answer) ? it.answer : []),
+    ...(it.options || []).filter((o) => o.id === it.answer).map((o) => o.text)].filter(Boolean).flatMap((t) => t.split(/_{3,}|\n/)).flatMap(triples));
+  let best = null;
+  for (const b of blocks) {
+    if (!b.page || (b.k !== 'box' && b.k !== 'table')) continue;
+    const have = new Set(boxText(b).split('\n').flatMap(triples));
+    const hits = texts.filter((t) => t.some((x) => have.has(x))).length;
+    const t = plain(b.title || '');
+    const w = /^(PRACTICE|MINI-DRILL)/.test(t) ? 1.5 : /^(SPEAKING TASK|CUE CARD|MOCK)/.test(t) ? 1.3 : /^(SAMPLE|HOMEWORK|MỤC TIÊU)/.test(t) ? 0.6 : 1;
+    if (hits && (!best || hits * w > best.score)) best = { b, hits, score: hits * w };
+  }
+  if (best && best.hits >= Math.min(2, Math.ceil(ex.items.length / 3))) return pagesOf(best.b);
+  const focus = { gram: /^GRAMMAR FOCUS/, pron: /^PRONUNCIATION FOCUS/ }[ex.stage];
+  return focus ? pagesOf(blocks.find((b) => b.k === 'box' && focus.test(plain(b.title)))) : {};
+}
 
 // "**BAND 6:** text" → heading line + text, the format the page groups by
 function bandLines(lines) {
@@ -215,7 +269,7 @@ function teacherAnswers(n) {
     const p = b.k === 'box' && /^(?:ĐÁP ÁN — Practice|PRACTICE) (\d)/.exec(plain(b.title));
     if (!no || !p || (n < 3 && !/^ĐÁP ÁN/.test(plain(b.title)))) continue;
     out[`${no}.${p[1]}`] = flat(b.blocks)
-      .filter((l) => !/^(→\s*)?(Chấm|Kiểm tra|Lưu ý|Đáp án này|Nhắc|Mẹo chữa|Hỏi|Chấp nhận|Mục đích|Kế hoạch chưa đạt)/.test(plain(l)))
+      .filter((l) => !/^(?:Bài tự do\.\s*)?(→\s*)?(Chấm|Kiểm tra|Lưu ý|Đáp án này|Nhắc|Mẹo chữa|Hỏi|Chấp nhận|Mục đích|Kế hoạch chưa đạt)/.test(plain(l)))
       .map((l) => l.replace(/^(\**)Bài tự do\.\s*(\**)\s*/, '$1$2').replace(/^\*\*\*\*/, '')).filter((l) => !empty(l));
   }
   return out;
@@ -230,7 +284,7 @@ function build(n) {
   const teacher = teacherAnswers(n);
   const T = TIMES[n];
   const P = `SP${n}`;
-  const report = { dropped: [], kept: [], suggested: [], noSample: [], vocab: [] };
+  const report = { dropped: [], kept: [], suggested: [], noSample: [], vocab: [], noPage: [] };
 
   // split into lessons + appendix
   const raw = {};
@@ -238,7 +292,7 @@ function build(n) {
   let cur = null;
   for (const b of src) {
     const m = b.k === 'p' && /BUỔI (\d\d)\*\*$/.exec(b.t);
-    if (m) { cur = raw[+m[1]] = []; continue; }
+    if (m) { cur = raw[+m[1]] = [b]; continue; }
     if (/^h[12]$/.test(b.k) && /^PHỤ LỤC/.test(b.t)) cur = appendix;
     if (b.k === 'h1' && /^PHASE/.test(b.t)) { cur = null; continue; }
     if (cur) cur.push(b);
@@ -302,7 +356,7 @@ function build(n) {
         skipBroken = false;
         if (/^SAMPLE ANSWERS/.test(b.t)) { card = null; inSamples = true; continue; }
         inSamples = false;
-        card = { title: plain(b.t).replace(/^[A-Z]\d?\.\s*/, '').replace(/\s*—\s*\d+ items.*$/, ''), items: [] };
+        card = { page: b.page, title: plain(b.t).replace(/^[A-Z]\d?\.\s*/, '').replace(/\s*—\s*\d+ items.*$/, ''), items: [] };
         theory.push(card);
         // 2.12: the environment table came out as loose text
         if (n === 2 && no === 12 && /10 items/.test(b.t)) { skipBroken = true; card.items.push({ k: 'vocab', words: [] }); }
@@ -323,11 +377,11 @@ function build(n) {
           } else if (/^UPGRADE/.test(t)) question = plain(lines.shift()).replace(/^(Part \d question|Question):\s*/, '');
           else if (tail && !/^Band \d/.test(tail)) question = tail;
           else if (CUES[n][no]) { const c = blocks.find((x) => x.k === 'box' && /^CUE CARD/.test(x.title)); question = c ? flat(c.blocks).map(plain).join('\n') : ''; }
-          models.push({ kind: /^UPGRADE/.test(t) ? 'upgrade' : 'model', title: t, question, lines });
+          models.push({ kind: /^UPGRADE/.test(t) ? 'upgrade' : 'model', title: t, question, lines, ...pagesOf(b) });
           continue;
         }
         if (/^(GRAMMAR|PRONUNCIATION) FOCUS/.test(t)) {
-          theory.push({ title: /^GRAMMAR/.test(t) ? 'Grammar focus' : 'Pronunciation focus', sub: (/—\s*(.*)$/.exec(t) || [])[1], items: b.blocks });
+          theory.push({ title: /^GRAMMAR/.test(t) ? 'Grammar focus' : 'Pronunciation focus', sub: (/—\s*(.*)$/.exec(t) || [])[1], ...pagesOf(b), items: b.blocks });
           continue;
         }
         if (/^(HOMEWORK|EXIT TICKET|LUYỆN VỚI AI|TỰ ĐÁNH GIÁ|SAU KHI THI|HỒ SƠ LỖI|KẾ HOẠCH CỦA TÔI)/.test(t)) { homework.push(b); continue; }
@@ -357,10 +411,10 @@ function build(n) {
     if (extra.length) theory.push({ title: 'Từ vựng cần nhớ của buổi', items: [{ k: 'vocab', words: extra }] });
     report.vocab.push(`${pad(no)}:${words.length}`);
 
-    const theoryCards = theory.map((c) => ({ src: 'book', title: c.title, ...(c.sub ? { titleEn: c.sub } : {}), blocks: toBlocks(c.items) })).filter((c) => c.blocks.length);
+    const theoryCards = theory.map((c) => ({ src: 'book', title: c.title, ...(c.sub ? { titleEn: c.sub } : {}), ...pagesOf(c, c.items), blocks: toBlocks(c.items) })).filter((c) => c.blocks.length);
     if (sec.errors.length || sec.output.length) {
       theoryCards.unshift({
-        src: 'book', title: 'Đích đến & lỗi cần tránh', blocks: [
+        src: 'book', title: 'Đích đến & lỗi cần tránh', ...pagesOf(goal), blocks: [
           ...(sec.output.length ? [{ k: 'box', tone: 'goal', t: 'Cuối buổi bạn nói được', lines: sec.output }] : []),
           ...(sec.errors.length ? [{ k: 'box', tone: 'warn', t: 'Lỗi thường gặp cần tránh', lines: sec.errors }] : []),
         ],
@@ -372,14 +426,15 @@ function build(n) {
       const t = plain(b.title);
       const named = HW[rank(b)];
       const blocksOut = boxBlocks(b, '', 'task').map((x) => { const y = { ...x }; if (!y.t) delete y.t; return y; });
-      if (blocksOut.length) theoryCards.push({ src: 'homework', title: named ? named[1] : t[0] + t.slice(1).toLowerCase(), ...(/—\s*(.*)$/.test(t) && named && rank(b) === 2 ? { titleEn: /—\s*(.*)$/.exec(t)[1] } : {}), blocks: blocksOut });
+      if (blocksOut.length) theoryCards.push({ src: 'homework', title: named ? named[1] : t[0] + t.slice(1).toLowerCase(), ...(/—\s*(.*)$/.test(t) && named && rank(b) === 2 ? { titleEn: /—\s*(.*)$/.exec(t)[1] } : {}), ...pagesOf(b), blocks: blocksOut });
     }
 
     if (own1.length) theoryCards.push({ src: 'homework', title: 'Đáp án gợi ý cho bài tự viết', blocks: own1.map(([t, lines]) => ({ k: 'box', tone: 'note', t, lines })) });
 
     // ── exercises ──
     const list = [];
-    if (words.length >= 4) list.push(...vocabExercises(words));
+    const vocabPages = inBook ? pagesOf(blocks.filter((b) => vocabOf(b))) : {};
+    if (words.length >= 4) list.push(...vocabExercises(words).map((x) => ({ ...x, ...vocabPages })));
     list.push(...practice[no]);
 
     const ticks = uniq(boxes.filter((b) => /^SPEAKING TASK/.test(b.title)).flatMap((b) => b.blocks)
@@ -413,17 +468,22 @@ function build(n) {
     const q3 = mix(p3, n === 3 && !cue && !p1.length ? 4 : 3);
     if (q3.length) list.push(speaking('p3', 3, 'Part 3: discussion', `Record your answer to each question, ${T.p3} each, using ${T.f3}. Talk about people in general, not only yourself.`, q3, 10, rubric(`Mỗi câu dài ${sayTime(T.p3)}, nói về mọi người / xã hội chứ không chỉ về mình`)));
 
+    list.forEach((x, i) => {
+      if (!x.page) list[i] = { ...x, ...exercisePages(x, blocks) };
+      if (!list[i].page) report.noPage.push(`${n}.${pad(no)} ${x.stage} ${x.title}`);
+    });
+
     const bookModels = [
       ...models,
-      ...samples.map((s) => ({ kind: 'sample', title: plain(s.title).replace(/^SAMPLE — /, ''), question: '', lines: bandLines(s.blocks.map((x) => clean(x.t)).filter((l) => l && !empty(l))) })),
+      ...samples.map((s) => ({ kind: 'sample', title: plain(s.title).replace(/^SAMPLE — /, ''), question: '', ...pagesOf(s), lines: bandLines(s.blocks.map((x) => clean(x.t)).filter((l) => l && !empty(l))) })),
     ].map((m) => ({ ...m, question: m.question || '' }));
 
     const phase = B.phases.findIndex(([, , [a, z]]) => no >= a && no <= z) + 1;
     const [slot, vt] = [4, `Quyển ${n} · Buổi ${no}`];
     lessons.push({
       code, moduleCode: `${P}-P${phase}`, order: no,
-      title: `Buổi ${no} — ${title}`, titleEn: B.en[no - 1], durationMinutes: 90,
-      objectives, keyLanguage, theory: theoryCards, bookModels,
+      title: `Buổi ${no} — ${title}`, titleEn: B.en[no - 1], durationMinutes: 90, ...pagesOf(blocks),
+      objectives: objectives.map((t) => forWeb(t, new Set())), keyLanguage, theory: webBlocks(theoryCards), bookModels,
       ...(words.length ? { vocabSave: { slot, title: vt, words: words.map(([word, meaning, example]) => ({ word: word.replace(/…/g, '...'), meaning, example })) } } : {}),
       gate: { requireObjectiveCompletion: true, minObjectiveScorePercent: 50, minWritingSubmissions: 0 },
       published: true, ...addExercises(code, list),
@@ -434,7 +494,7 @@ function build(n) {
   const apCode = `${P}-L17`;
   const cards = [];
   for (const b of appendix) {
-    if (/^h[12]$/.test(b.k) && /^PHỤ LỤC/.test(b.t)) { cards.push({ title: plain(b.t).replace(/^PHỤ LỤC \d+\s*—\s*/, ''), items: [] }); continue; }
+    if (/^h[12]$/.test(b.k) && /^PHỤ LỤC/.test(b.t)) { cards.push({ title: plain(b.t).replace(/^PHỤ LỤC \d+\s*—\s*/, ''), page: b.page, items: [] }); continue; }
     if (b.k === 'p' && /SĐT|Hẹn gặp|Chúc mừng|in ra, dán|In ra, dán/i.test(b.t)) continue;
     cards[cards.length - 1].items.push(b);
   }
@@ -455,9 +515,9 @@ function build(n) {
   for (let i = 0; i < fixes.length; i += 10) apEx.push(E('gram', `Final grammar check${fixes.length > 10 ? ` ${i / 10 + 1}` : ''}`, 'Every sentence has one mistake from this book. Rewrite the sentence correctly.', fixes.slice(i, i + 10)));
   lessons.push({
     code: apCode, moduleCode: `${P}-P4`, order: 17,
-    title: 'Phụ lục — Khung trả lời, cụm từ must-use & bảng lỗi', titleEn: 'Reference pages', durationMinutes: 30,
+    title: 'Phụ lục — Khung trả lời, cụm từ must-use & bảng lỗi', titleEn: 'Reference pages', durationMinutes: 30, ...pagesOf(appendix),
     objectives: ['Tra nhanh mọi khung trả lời đã học trong 16 buổi', 'Tự kiểm tra các cụm must-use và những lỗi ngữ pháp hay lặp lại', 'Đối chiếu checklist đầu ra của quyển'],
-    keyLanguage: [], theory: cards.map((c) => ({ src: 'book', title: c.title, blocks: toBlocks(c.items) })).filter((c) => c.blocks.length), bookModels: [],
+    keyLanguage: [], theory: webBlocks(cards.map((c) => ({ src: 'book', title: c.title, ...pagesOf(c, c.items), blocks: toBlocks(c.items) })).filter((c) => c.blocks.length)), bookModels: [],
     gate: { requireObjectiveCompletion: true, minObjectiveScorePercent: 50, minWritingSubmissions: 0 },
     published: true, ...addExercises(apCode, apEx),
   });

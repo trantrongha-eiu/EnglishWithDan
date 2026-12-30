@@ -454,6 +454,7 @@
      "explanation": "for + khoảng thời gian; since + mốc."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -978,6 +979,7 @@
      "explanation": "depend là động từ thường, không đi với is."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -1414,11 +1416,14 @@
       {
        "accept": [
         "Don't get me wrong",
-        "To be fair"
+        "To be fair",
+        "That said",
+        "Having said that",
+        "Mind you"
        ]
       }
      ],
-     "explanation": "Nhượng bộ: vẫn còn nghe. To be fair cũng đúng."
+     "explanation": "Nhượng bộ: không còn mê như trước nhưng vẫn nghe. That said / Mind you cũng đúng."
     },
     {
      "id": "g2",
@@ -1468,7 +1473,8 @@
        "accept": [
         "Mind you",
         "Having said that",
-        "That said"
+        "That said",
+        "Don't get me wrong"
        ]
       }
      ],
@@ -2080,6 +2086,7 @@
      "explanation": "for + khoảng thời gian."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -2521,7 +2528,9 @@
      "answer": "She's someone who I really look up to.",
      "accept": [
       "She's someone I really look up to.",
-      "She's someone that I really look up to."
+      "She's someone that I really look up to.",
+      "She's someone whom I really look up to.",
+      "I really look up to her."
      ],
      "explanation": "who đã thay cho her → bỏ her."
     },
@@ -2550,6 +2559,7 @@
      "explanation": "Người → who."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -3128,6 +3138,10 @@
      "id": "q2",
      "prompt": "The service is much more better now.",
      "answer": "The service is much better now.",
+     "accept": [
+      "The service is better now.",
+      "The service is far better now."
+     ],
      "explanation": "better đã là so sánh hơn."
     },
     {
@@ -3137,6 +3151,7 @@
      "explanation": "as … as."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -3654,6 +3669,7 @@
      "explanation": "Việc xảy ra trước → past perfect."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -4698,7 +4714,8 @@
      "prompt": "It is dangerous unless you don't use it carefully.",
      "answer": "It is dangerous unless you use it carefully.",
      "accept": [
-      "It's dangerous unless you use it carefully."
+      "It's dangerous unless you use it carefully.",
+      "It is dangerous if you don't use it carefully."
      ],
      "explanation": "unless đã phủ định."
     },
@@ -4706,9 +4723,13 @@
      "id": "q3",
      "prompt": "If schools banned phones, students will use them secretly.",
      "answer": "If schools banned phones, students would use them secretly.",
+     "accept": [
+      "If schools ban phones, students will use them secretly."
+     ],
      "explanation": "If + past → would."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -5243,15 +5264,22 @@
      "id": "q2",
      "prompt": "If everyone stopped driving, the air will be cleaner.",
      "answer": "If everyone stopped driving, the air would be cleaner.",
+     "accept": [
+      "If everyone stops driving, the air will be cleaner."
+     ],
      "explanation": "If + past → would."
     },
     {
      "id": "q3",
      "prompt": "By 2050, the sea level will risen a lot.",
      "answer": "By 2050, the sea level will have risen a lot.",
+     "accept": [
+      "By 2050, the sea level will rise a lot."
+     ],
      "explanation": "will HAVE + V3."
     }
    ],
+   "exactMatch": true,
    "points": 3
   },
   {
@@ -5512,6 +5540,7 @@
      "explanation": "It isn't fair for sb TO + V."
     }
    ],
+   "exactMatch": true,
    "points": 5
   },
   {
@@ -5936,6 +5965,10 @@
      "id": "q2",
      "prompt": "Do you mean should the government pay?",
      "answer": "Do you mean whether the government should pay?",
+     "accept": [
+      "Do you mean the government should pay?",
+      "Do you mean that the government should pay?"
+     ],
      "explanation": "whether + S + should + V."
     },
     {
@@ -5957,6 +5990,7 @@
      "explanation": "whether + S + can + V."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -6425,7 +6459,10 @@
      "accept": [
       "I was really stressed before the exam.",
       "I was stressed out before the exam.",
-      "I was very stressed before the exam."
+      "I was very stressed before the exam.",
+      "I had a lot of stress before the exam.",
+      "I felt very stressed before the exam.",
+      "I was stressed before the exam."
      ],
      "explanation": "be under a lot of stress / be stressed out."
     },
@@ -6433,6 +6470,10 @@
      "id": "q5",
      "prompt": "I don't sleep enough sleep.",
      "answer": "I don't get enough sleep.",
+     "accept": [
+      "I don't sleep enough.",
+      "I don't have enough sleep."
+     ],
      "explanation": "get enough sleep."
     },
     {
@@ -6445,6 +6486,7 @@
      "explanation": "do / play sport."
     }
    ],
+   "exactMatch": true,
    "points": 6
   },
   {
@@ -6799,7 +6841,8 @@
      "prompt": "I love the street food in Bangkok. (What… is…)",
      "answer": "What I love about Bangkok is the street food.",
      "accept": [
-      "What I love in Bangkok is the street food."
+      "What I love in Bangkok is the street food.",
+      "What I love is the street food in Bangkok."
      ],
      "explanation": "What + S + V + is + phần được nhấn."
     },
@@ -6832,6 +6875,9 @@
      "id": "q5",
      "prompt": "Ha Long Bay attracts millions of visitors every year. It is a UNESCO site. (which)",
      "answer": "Ha Long Bay, which is a UNESCO site, attracts millions of visitors every year.",
+     "accept": [
+      "Ha Long Bay, which attracts millions of visitors every year, is a UNESCO site."
+     ],
      "explanation": "Mệnh đề quan hệ không xác định: có dấu phẩy."
     },
     {
@@ -6844,6 +6890,7 @@
      "explanation": "It is believed that + mệnh đề."
     }
    ],
+   "exactMatch": true,
    "points": 6
   },
   {
@@ -6859,12 +6906,18 @@
      "id": "q1",
      "prompt": "What I like about Da Nang is the beaches are clean.",
      "answer": "What I like about Da Nang is that the beaches are clean.",
+     "accept": [
+      "What I like about Da Nang is the clean beaches."
+     ],
      "explanation": "is THAT + mệnh đề."
     },
     {
      "id": "q2",
      "prompt": "It was my mother who she suggested the trip.",
      "answer": "It was my mother who suggested the trip.",
+     "accept": [
+      "It was my mother that suggested the trip."
+     ],
      "explanation": "who đã là chủ ngữ."
     },
     {
@@ -6890,11 +6943,13 @@
      "prompt": "It is said that tourism is bring many jobs.",
      "answer": "It is said that tourism brings many jobs.",
      "accept": [
-      "Tourism is said to bring many jobs."
+      "Tourism is said to bring many jobs.",
+      "It is said that tourism is bringing many jobs."
      ],
      "explanation": "tourism brings."
     }
    ],
+   "exactMatch": true,
    "points": 6
   },
   {
@@ -7486,6 +7541,7 @@
      "explanation": "Câu hỏi gián tiếp không đảo ngữ."
     }
    ],
+   "exactMatch": true,
    "points": 5
   },
   {
@@ -7682,6 +7738,7 @@
      "explanation": "Câu đúng: What I like is that the people are friendly. Xem lại phần Grammar focus của Buổi 14."
     }
    ],
+   "exactMatch": true,
    "points": 8
   }
  ]

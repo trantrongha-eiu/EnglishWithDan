@@ -55,6 +55,27 @@ describe('error_correction with exactMatch', () => {
     expect(strict({ prompt: 'If I would have stayed, I would have regretted it.', answer: 'If I had stayed, I would have regretted it.' }, "If I'd stayed, I'd have regretted it.")).toBe(true);
     expect(strict({ prompt: "My brother don't live with us.", answer: "My brother doesn't live with us." }, 'My brother does not live with us.')).toBe(true);
   });
+  test('a comma between two sentences is still the mistake', () => {
+    const it = { prompt: 'Many people work from home, it reduces traffic.', answer: 'Many people work from home, and it reduces traffic.', accept: ['Many people work from home. It reduces traffic.'] };
+    expect(strict(it, it.prompt)).toBe(false);
+    expect(strict(it, 'Many people work from home it reduces traffic')).toBe(false);
+    expect(strict(it, 'Many people work from home. It reduces traffic')).toBe(true);
+    expect(strict(it, 'Many people work from home; it reduces traffic.')).toBe(true);
+    expect(strict(it, 'many people work from home and it reduces traffic')).toBe(true);
+  });
+  test('Writing books: every listed accept passes, no prompt passes', () => {
+    const bad = [];
+    for (const n of [1, 2, 3]) {
+      const { exercises } = JSON.parse(fs.readFileSync(path.join(__dirname, `../../../scripts/data/writing${n}/exercises-all.json`), 'utf8'));
+      for (const ex of exercises.filter((x) => x.type === 'error_correction' && x.exactMatch)) {
+        for (const it of ex.items) {
+          for (const a of [it.answer, ...(it.accept || [])]) if (!strict(it, a)) bad.push(`${ex.code} ${a}`);
+          if (strict(it, it.prompt)) bad.push(`${ex.code} prompt passes: ${it.prompt}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
   test('every listed accept passes, no prompt passes (3 books)', () => {
     const bad = [];
     const more = require('../../../scripts/speakingBooks/accept');

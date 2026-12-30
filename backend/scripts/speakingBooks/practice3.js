@@ -76,11 +76,11 @@ module.exports = {
       ["Therefore, I don't go to the cinema very often.", "…which is why I hardly ever go to the cinema.", ["Thus, I don't go to the cinema.", "Hence, I don't go to the cinema."], 'which is why… = kết quả khi nói.'],
     ]),
     G('lang', 'The right marker for the job', 'Complete the answer about Vietnamese rap with the markers.', [
-      ["I used to be a huge fan. ____ , I still listen to it on the way to work.", ["Don't get me wrong|To be fair"], 'Nhượng bộ: vẫn còn nghe. To be fair cũng đúng.'],
+      ["I used to be a huge fan. ____ , I still listen to it on the way to work.", ["Don't get me wrong|To be fair|That said|Having said that|Mind you"], 'Nhượng bộ: không còn mê như trước nhưng vẫn nghe. That said / Mind you cũng đúng.'],
       ["____ , I've got a bit tired of the lyrics — they all seem to be about money.", ['That said|The thing is|Mind you|Having said that'], 'Đối lập: vẫn nghe nhưng đã chán lời. The thing is cũng đúng.'],
       ['____ my favourite artist: his first album was brilliant, but the new one is just the same three ideas.', ['Take'], 'Take + ví dụ: “Lấy … làm ví dụ”.'],
       ["____ I've been getting into old jazz recently.", ["That's probably why|So"], 'Kết quả: vì chán rap nên chuyển sang jazz. So cũng đúng.'],
-      ["____ , I'm not giving up on rap completely.", ['Mind you|Having said that|That said'], 'Nhượng bộ cuối: nói vậy chứ chưa bỏ hẳn. Having said that cũng đúng.'],
+      ["____ , I'm not giving up on rap completely.", ["Mind you|Having said that|That said|Don't get me wrong"], 'Nhượng bộ cuối: nói vậy chứ chưa bỏ hẳn. Having said that cũng đúng.'],
     ]),
     C('lang', 'What does the marker do?', 'Sort the markers by function.', { t: 'Buy time', a: 'Add an idea', c: 'Contrast / concede', z: 'Wrap up' }, [
       ['Hmm, let me think.', 't', 'Mua thời gian.'], ['How can I put this?', 't', 'Mua thời gian.'],

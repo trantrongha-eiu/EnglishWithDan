@@ -473,6 +473,9 @@
      "id": "q2",
      "prompt": "My brother work at a bank.",
      "answer": "My brother works at a bank.",
+     "accept": [
+      "My brother is working at a bank."
+     ],
      "explanation": "My brother = he → động từ thêm -s: works."
     },
     {
@@ -492,6 +495,7 @@
      "explanation": "My hometown = it → has changed."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -1419,6 +1423,7 @@
      "explanation": "have → has với he / she / it."
     }
    ],
+   "exactMatch": true,
    "points": 5
   },
   {
@@ -1926,6 +1931,7 @@
      "explanation": "the kind of person who… = kiểu người mà…"
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -2584,6 +2590,9 @@
      "id": "q1",
      "prompt": "I am used to go fishing with my grandfather.",
      "answer": "I used to go fishing with my grandfather.",
+     "accept": [
+      "I am used to going fishing with my grandfather."
+     ],
      "explanation": "Thói quen cũ = used to + V, không có “am”."
     },
     {
@@ -2605,6 +2614,7 @@
      "explanation": "people là số nhiều → have moved."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -3117,18 +3127,30 @@
      "id": "q1",
      "prompt": "The new mall is more bigger than the old one.",
      "answer": "The new mall is bigger than the old one.",
+     "accept": [
+      "The new mall is much bigger than the old one.",
+      "The new mall is far bigger than the old one."
+     ],
      "explanation": "Đã có -er thì không thêm more."
     },
     {
      "id": "q2",
      "prompt": "Living in the countryside is more cheaper.",
      "answer": "Living in the countryside is cheaper.",
+     "accept": [
+      "Living in the countryside is much cheaper.",
+      "Living in the countryside is far cheaper."
+     ],
      "explanation": "cheaper, không “more cheaper”."
     },
     {
      "id": "q3",
      "prompt": "The city is much busy than before.",
      "answer": "The city is much busier than before.",
+     "accept": [
+      "The city is busier than before.",
+      "The city is much more busy than before."
+     ],
      "explanation": "much + so sánh hơn: much busier."
     },
     {
@@ -3138,6 +3160,7 @@
      "explanation": "So sánh hơn đi với than."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -3664,6 +3687,7 @@
      "explanation": "noodles số nhiều → a lot of / many."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -4065,6 +4089,7 @@
      "explanation": "noodles số nhiều → are cooked."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -4632,6 +4657,10 @@
      "id": "q3",
      "prompt": "I prefer markets than supermarkets.",
      "answer": "I prefer markets to supermarkets.",
+     "accept": [
+      "I prefer markets rather than supermarkets.",
+      "I prefer markets over supermarkets."
+     ],
      "explanation": "prefer A TO B."
     },
     {
@@ -4644,6 +4673,7 @@
      "explanation": "would rather … than …"
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -4953,6 +4983,7 @@
      "explanation": "malls số nhiều → make."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -5627,6 +5658,10 @@
      "id": "q2",
      "prompt": "I go usually jogging in the park.",
      "answer": "I usually go jogging in the park.",
+     "accept": [
+      "Usually, I go jogging in the park.",
+      "I go jogging in the park usually."
+     ],
      "explanation": "Trạng từ trước động từ thường."
     },
     {
@@ -5645,6 +5680,7 @@
      "explanation": "have + never + V3."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -6089,11 +6125,14 @@
      "prompt": "I'm going to joining a club.",
      "answer": "I'm going to join a club.",
      "accept": [
-      "I am going to join a club."
+      "I am going to join a club.",
+      "I'm joining a club.",
+      "I'm going to be joining a club."
      ],
      "explanation": "be going to + V nguyên thể."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -6699,11 +6738,13 @@
      "prompt": "I never have been to a concert.",
      "answer": "I have never been to a concert.",
      "accept": [
-      "I've never been to a concert."
+      "I've never been to a concert.",
+      "I have never gone to a concert."
      ],
      "explanation": "have + never + V3."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -7041,6 +7082,7 @@
      "explanation": "Although + mệnh đề, KHÔNG thêm but."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -7077,9 +7119,13 @@
      "id": "q4",
      "prompt": "The best way is set a good example.",
      "answer": "The best way is to set a good example.",
+     "accept": [
+      "The best way is setting a good example."
+     ],
      "explanation": "The best way is TO + V."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -7630,6 +7676,7 @@
      "explanation": "usually + V, không “to”."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -8083,6 +8130,10 @@
      "id": "q1",
      "prompt": "Elephant is huge.",
      "answer": "Elephants are huge.",
+     "accept": [
+      "The elephant is huge.",
+      "An elephant is huge."
+     ],
      "explanation": "Nói cả loài → danh từ số nhiều + are."
     },
     {
@@ -8095,6 +8146,9 @@
      "id": "q3",
      "prompt": "Pet can make people less lonely.",
      "answer": "Pets can make people less lonely.",
+     "accept": [
+      "A pet can make people less lonely."
+     ],
      "explanation": "Danh từ đếm được nói chung → số nhiều."
     },
     {
@@ -8104,6 +8158,7 @@
      "explanation": "Chủ ngữ số nhiều → eat."
     }
    ],
+   "exactMatch": true,
    "points": 4
   },
   {
@@ -8359,6 +8414,11 @@
      "id": "q3",
      "prompt": "I have a friend he lives in Hanoi.",
      "answer": "I have a friend who lives in Hanoi.",
+     "accept": [
+      "I have a friend and he lives in Hanoi.",
+      "I have a friend that lives in Hanoi.",
+      "I have a friend living in Hanoi."
+     ],
      "explanation": "Câu đúng: I have a friend who lives in Hanoi. Xem lại phần Grammar focus của Buổi 4."
     },
     {
@@ -8383,6 +8443,9 @@
      "id": "q6",
      "prompt": "It make from rice.",
      "answer": "It’s made from rice.",
+     "accept": [
+      "It is made with rice."
+     ],
      "explanation": "Câu đúng: It’s made from rice. Xem lại phần Grammar focus của Buổi 8."
     },
     {
@@ -8421,6 +8484,7 @@
      "explanation": "Câu đúng: Although he is rich, he is kind. Xem lại phần Grammar focus của Buổi 14."
     }
    ],
+   "exactMatch": true,
    "points": 10
   }
  ]

@@ -525,7 +525,7 @@
         "Câu gốc:",
         "Phiên bản Band 7:",
         "**Task 2 — Luyện với AI**",
-        "Dùng prompt “giám khảo Part 1” ở trên. Ghi lại 3 lỗi AI chỉ ra và cách sửa:",
+        "Dùng prompt “giám khảo Part 1” ở thẻ “Luyện thêm với AI”. Ghi lại 3 lỗi AI chỉ ra và cách sửa:",
         "**Task 3 — Ghi âm**",
         "Ghi âm 4 câu (mỗi câu 25 giây): Q1. Why did you choose your job / major? · Q2. What’s the most stressful part of your day? · Q3. Do you prefer working alone or in a team? · Q4. What would your ideal working day look like?",
         "**Self-check**",
@@ -1201,7 +1201,7 @@
    "durationMinutes": 90,
    "objectives": [
     "Phân biệt từ nối văn viết (Firstly, Moreover, In conclusion) với discourse markers văn nói",
-    "Dùng tự nhiên 7 nhóm discourse markers: mua thời gian · thêm ý · đối lập/nhượng bộ · ví dụ · nguyên nhân– kết quả · làm mềm · chốt",
+    "Dùng tự nhiên 7 nhóm discourse markers: mua thời gian · thêm ý · đối lập/nhượng bộ · ví dụ · nguyên nhân–kết quả · làm mềm · chốt",
     "Thay “ờ… ờ…” bằng fillers có nghĩa (Let me think… / How can I put it…)",
     "Không lạm dụng: tối đa 1–2 marker mỗi câu trả lời Part 1, 3–4 marker mỗi câu Part 3",
     "Đọc nhẹ (weak form) các từ chức năng: and · of · to · for · can · was"
@@ -1920,7 +1920,7 @@
       {
        "k": "p",
        "lines": [
-        "✔ Bật camera, nói **100% tiếng Anh** trong 30 phút (kể cả lúc hướng dẫn). Dùng **phiếu chấm chéo** ở Phụ lục 5."
+        "✔ Bật camera, nói **100% tiếng Anh** trong 30 phút (kể cả lúc hướng dẫn). Dùng **phiếu chấm chéo** ở bài Phụ lục."
        ]
       },
       {
@@ -2186,7 +2186,7 @@
         "**• Nguồn input:** 6 Minute English (thứ 2–4–6) + 1 tập sitcom có phụ đề tiếng Anh (cuối tuần).",
         "**• Giờ cố định:** 21:30–21:50 mỗi tối, tại bàn học, điện thoại để chế độ máy bay trừ app ghi âm.",
         "**• AI:** thứ 3 và thứ 5 — prompt “Giám khảo Part 1”, 1 chủ đề mỗi lần; thứ 7 — prompt “Người chữa” cho bài Part 2 tuần đó.",
-        "**• Partner:** Lan, Chủ nhật 20:00, Google Meet, theo quy trình 30 phút ở Phụ lục 5.",
+        "**• Partner:** Lan, Chủ nhật 20:00, Google Meet, theo quy trình 30 phút ở bài Phụ lục.",
         "**• Mục tiêu đo được:** nói Part 2 đủ 2 phút với 5 cue card mới, không dừng quá 3 giây; sổ collocation có 40 cụm, mỗi cụm có câu của mình."
        ]
       }
@@ -7127,7 +7127,7 @@
         "**Task 2 — Ghi âm + AI accuracy check**",
         "Ghi âm cue card A (2 phút), lấy transcript, dùng prompt “Accuracy check”. Tỷ lệ câu không lỗi của tôi: … %. Lỗi lặp lại:",
         "**Task 3 — Chuẩn bị Mock test**",
-        "Ôn lại story bank (Buổi 5) và bảng khung (Phụ lục 1). Ghi 3 điều bạn lo nhất cho buổi thi thử:"
+        "Ôn lại story bank (Buổi 5) và bảng khung (bài Phụ lục). Ghi 3 điều bạn lo nhất cho buổi thi thử:"
        ]
       }
      ]
@@ -8041,39 +8041,39 @@
          "**Cụm từ**"
         ],
         [
-         "Work & Study (B1)",
+         "Work & Study (Buổi 1)",
          "☐ hectic ☐ run late ☐ do overtime ☐ a steep learning curve ☐ get on well with ☐ juggle work and study ☐ a nine-to-five job ☐ be snowed under ☐ meet a deadline ☐ career prospects"
         ],
         [
-         "Technology & Shopping (B2)",
+         "Technology & Shopping (Buổi 2)",
          "☐ order online ☐ be glued to my phone ☐ screen time ☐ buy on impulse ☐ be burned by (a bad purchase) ☐ value for money ☐ a must-have ☐ go with the flow ☐ second-hand ☐ worth the risk"
         ],
         [
-         "Reading, Music, Films (B3)",
+         "Reading, Music, Films (Buổi 3)",
          "☐ get lost in a story ☐ a page-turner ☐ wind down ☐ be into ☐ binge-watch ☐ a box-office hit ☐ catchy ☐ in short bursts ☐ hold my attention ☐ a guilty pleasure"
         ],
         [
-         "Learning & Skills (B4)",
+         "Learning & Skills (Buổi 4)",
          "☐ get the hang of ☐ from scratch ☐ pick up (a skill) ☐ teach myself ☐ trial and error ☐ give it another go ☐ a creative outlet ☐ hit a plateau ☐ go-to person ☐ broaden my skill set"
         ],
         [
-         "People & Society (B5)",
+         "People & Society (Buổi 5)",
          "☐ look up to ☐ rub off on ☐ broaden my horizons ☐ down-to-earth ☐ go out of one’s way ☐ put sb at ease ☐ have a lasting impact ☐ a role model ☐ see things from a different perspective ☐ blow things out of proportion"
         ],
         [
-         "Places, Objects, Consumerism (B6)",
+         "Places, Objects, Consumerism (Buổi 6)",
          "☐ sentimental value ☐ battered / worn out ☐ a far cry from ☐ change beyond recognition ☐ tucked away ☐ cost a fortune ☐ a bit of a splurge ☐ materialistic ☐ nowhere near as… as ☐ by far the…"
         ],
         [
-         "Decisions & Careers (B7)",
+         "Decisions & Careers (Buổi 7)",
          "☐ at a crossroads ☐ weigh up the pros and cons ☐ a turning point ☐ in hindsight ☐ it dawned on me ☐ out of the blue ☐ the root of the problem ☐ a vicious circle ☐ a knock-on effect ☐ play it safe"
         ],
         [
-         "Education & Technology (B8, B9)",
+         "Education & Technology (Buổi 8, 9)",
          "☐ rote learning ☐ hands-on ☐ a double-edged sword ☐ the benefits outweigh the drawbacks ☐ in the long run ☐ a step in the right direction ☐ there’s no easy fix ☐ tackle the root cause ☐ fall through the cracks ☐ keep up with"
         ],
         [
-         "Environment & Future (B10)",
+         "Environment & Future (Buổi 10)",
          "☐ in all likelihood ☐ there’s a good chance ☐ I can’t see… happening ☐ be bound to ☐ make the green option the easy choice ☐ carbon footprint ☐ single-use ☐ cut emissions\n☐ ghost town ☐ pay the price"
         ],
         [

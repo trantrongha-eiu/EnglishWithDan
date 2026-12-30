@@ -85,7 +85,7 @@ function correctionMatches(it, a) {
   });
 }
 
-// ── error_correction with exactMatch (the Speaking courses) ────────────
+// ── error_correction with exactMatch (Speaking + Writing book courses) ────────────
 // The 0.92 similarity above also passes a long sentence whose fix is still
 // wrong ("it starts to rain" for "it started to rain"). Here every word the
 // student had to CHANGE must be exact; only words copied from the prompt may
@@ -111,12 +111,23 @@ function correctionReadings(sentence, isKey) {
   });
   return out;
 }
+// Same words, other punctuation ("…from home, it reduces…" → "…from home. It
+// reduces…"): the words alone can't tell the fix from the mistake, so the
+// punctuation must be closer to the fix. ";" joins two sentences like ".".
+function onlyPunctuationDiffers(prompt, c) {
+  return strictNorm(prompt) !== strictNorm(c) && normalize(prompt) === normalize(c);
+}
+function hasThatPunctuation(prompt, c, a) {
+  const typed = String(a).replace(/;/g, '.');
+  return strictDist(typed, c) < strictDist(typed, prompt);
+}
 function correctionMatchesExactly(it, a) {
   if (a == null || !String(a).trim()) return false;
   const given = new Set(correctionReadings(it.prompt, true)[0]);
   const typed = correctionReadings(a, false);
   return correctionCandidates(it).some((c) => {
     const key = correctionReadings(c, true)[0];
+    if (onlyPunctuationDiffers(it.prompt, c) && !hasThatPunctuation(it.prompt, c, a)) return false;
     return typed.some((words) => words.length === key.length && words.every((w, i) =>
       w === key[i] || (key[i].length > 3 && given.has(key[i]) && !given.has(w) && levenshtein(w, key[i]) <= 1)));
   });
