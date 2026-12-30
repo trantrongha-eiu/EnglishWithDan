@@ -50,7 +50,7 @@ function ItemCard({ item: i, effects, act }) {
       <div className="inv-actions">
         <ItemAction item={i} effects={effects} onUse={act.useItem} />
         <button type="button" className="btn btn-ghost btn-sm" data-inv-gift-item={i.key} onClick={() => act.gift('item', i)}>🎁 Tặng</button>
-        <button type="button" className="btn btn-ghost btn-sm" data-inv-sell-item={i.key} onClick={() => act.sellItem(i)}>Bán · 🔥 {i.sellPrice}</button>
+        {i.sellable !== false && <button type="button" className="btn btn-ghost btn-sm" data-inv-sell-item={i.key} onClick={() => act.sellItem(i)}>Bán · 🔥 {i.sellPrice}</button>}
       </div>
     </div>
   );

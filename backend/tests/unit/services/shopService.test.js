@@ -79,6 +79,16 @@ describe('buying', () => {
     expect((await User.findById(user._id).lean()).flameWallet).toBe(40);
   });
 
+  test('Khiên Băng cannot be sold back', async () => {
+    const user = await createStudent({ extra: { flameWallet: 5, flameWalletGranted: true, shopItems: { iceShield: 2 } } });
+    expect((await shopService.sellItem(user._id, 'iceShield')).status).toBe('not_sellable');
+    const u = await User.findById(user._id).lean();
+    expect(u.flameWallet).toBe(5);
+    expect(u.shopItems.iceShield).toBe(2);
+    const state = await shopService.getState(user._id);
+    expect(state.items.find(i => i.key === 'iceShield').sellable).toBe(false);
+  });
+
   test('buys several at once, all or nothing', async () => {
     const user = await createStudent({ extra: { flameWallet: 35, flameWalletGranted: true } });
     expect(await shopService.buyItem(user._id, 'cake', 3)).toMatchObject({ status: 'ok', wallet: 5, owned: 3, qty: 3 });

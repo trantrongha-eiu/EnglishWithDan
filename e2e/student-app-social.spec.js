@@ -1289,6 +1289,9 @@ async function profileFlow(page, log, state, isApp) {
   await page.locator('[data-inv-use="towel"]').click();
   await page.locator('#shared-confirm-ok').click();
   await toastSeen(page, 'Lau sạch bong');
+  // Khiên Băng is not sellable: gift button only
+  await expect(page.locator('[data-inv-gift-item="iceShield"]')).toBeVisible();
+  await expect(page.locator('[data-inv-sell-item="iceShield"]')).toHaveCount(0);
   await page.locator('[data-inv-sell-item="cake"]').click();
   await page.locator('#shared-confirm-ok').click();
   await toastSeen(page, 'Đã bán');

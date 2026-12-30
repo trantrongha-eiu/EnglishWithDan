@@ -24,8 +24,8 @@ const ITEMS = [
     usage: 'restore',
   },
   {
-    key: 'iceShield', name: 'Khiên Băng', emoji: '🛡️', price: 80, maxOwned: 2,
-    description: 'Tự động bật khi bạn lỡ nghỉ 1 ngày: chuỗi được giữ nguyên. Giữ tối đa 2 khiên.',
+    key: 'iceShield', name: 'Khiên Băng', emoji: '🛡️', price: 80, maxOwned: 2, sellable: false,
+    description: 'Tự động bật khi bạn lỡ nghỉ 1 ngày: chuỗi được giữ nguyên. Giữ tối đa 2 khiên, không bán lại được.',
     usage: 'passive',
   },
   {
