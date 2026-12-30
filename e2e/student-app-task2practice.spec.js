@@ -396,6 +396,22 @@ for (const [name, f] of Object.entries(FLOWS)) {
 }
 
 test.describe('inside the React app', () => {
+  test('own conclusion: guide on the left, writing + Kiểm tra on the right; stacked on a phone', async ({ page }) => {
+    const s = {}; unlocked(s);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, `/app/task2-practice${W}`, s);
+    await startTranslate(page);
+    await toMode(page, 'm-write');
+    const box = (sel) => page.locator(sel).boundingBox();
+    let guide = await box('.t2-concl-guide'); let ta = await box('.t2-concl-ta'); const btn = await box('#submit-btn');
+    expect(ta.x).toBeGreaterThanOrEqual(guide.x + guide.width);
+    expect(Math.abs(ta.y - guide.y)).toBeLessThan(4);
+    expect(btn.x).toBeGreaterThanOrEqual(guide.x + guide.width);
+    await page.setViewportSize({ width: 390, height: 844 });
+    guide = await box('.t2-concl-guide'); ta = await box('.t2-concl-ta');
+    expect(ta.y).toBeGreaterThanOrEqual(guide.y + guide.height);
+  });
+
   test('the old address forwards with week, topic and writer', async ({ page }) => {
     const s = {}; unlocked(s);
     await open(page, `/task2-practice.html${W}&write=1`, s);

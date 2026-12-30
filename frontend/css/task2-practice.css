@@ -1239,7 +1239,14 @@ mark.t2-fill.bad{background:#fee2e2;color:#991b1b;text-decoration:line-through}
 /* ── ③ "Tự viết kết bài" (short_writing) — Band 7 template + own paragraph ── */
 .m-write{--mc:#0d9488;--mb:#ccfbf1;--mt:#115e59}
 [data-theme="dark"] .m-write{--mc:#2dd4bf;--mb:#0b2e2b;--mt:#99f6e4}
-.t2-concl{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.t2-concl{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:6px;align-items:start}
+.t2-concl-guide,.t2-concl-write{display:flex;flex-direction:column;gap:12px;min-width:0}
+/* Guide on the left, writing on the right (it stays in view while the guide scrolls) */
+@media (min-width:901px){
+  .t2-concl{grid-template-columns:minmax(0,9fr) minmax(0,10fr);gap:18px}
+  .t2-concl-write{position:sticky;top:76px}
+  .t2-concl-write .t2-concl-ta{min-height:280px}
+}
 .t2-concl-block{border:1.5px solid #99f6e4;background:#f0fdfa;border-radius:14px;padding:12px 14px}
 .t2-concl-block.is-hint{border-color:#fde68a;background:#fffbeb}
 .t2-concl-k{font-size:13px;font-weight:800;color:#115e59;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}

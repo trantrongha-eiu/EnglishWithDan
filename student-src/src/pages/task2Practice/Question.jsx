@@ -419,7 +419,9 @@ function GfDrill({ q, answered, meta, onMeta, onSubmit, submitting, info, pool, 
 }
 
 // ── Tự viết kết bài (short_writing): the student's own conclusion, AI-graded ──
-function Conclusion({ q, ctx, regSubmit, onSubmit }) {
+// Template + hints on the left, the writing box with its button on the right
+// (stacked on narrow screens)
+function Conclusion({ q, ctx, regSubmit, onSubmit, footer }) {
   const t = ctx.t;
   const asks = conclAsksOpinion(t);
   const sides = ideaSides(t).map((s) => s.side);
@@ -441,42 +443,47 @@ function Conclusion({ q, ctx, regSubmit, onSubmit }) {
     <>
       <div className="wp-task-label">✍️ Tự viết đoạn kết bài</div>
       <div className="t2-concl">
-        <div className="t2-concl-block">
-          <div className="t2-concl-k">📘 Template kết bài · Band 7+ <span>{ESSAY_LABELS[t.essayType] || ''}</span></div>
-          <ol className="t2-concl-tpl" id="t2-concl-tpl">
-            {ctx.tplData == null ? <p className="t2c-note"><i className="fas fa-spinner fa-spin" /> Đang tải template...</p>
-              : !tplSec ? <p className="t2c-note">Chưa có template kết bài cho dạng này.</p>
-                : (tplSec.lines || []).map((ln, i) => (
-                  <li key={i}>{ln.label && <div className="t2-concl-tpl-vi">{ln.label}</div>}<div className="t2-concl-tpl-en"><TplLine en={ln.en} /></div>{ln.vi && <div className="t2-concl-tpl-vi">{String(ln.vi).replace(/^→\s*/, '')}</div>}</li>
-                ))}
-          </ol>
-          <p className="t2-concl-note">Thay phần <mark>(…)</mark> bằng ý của đề này — dùng khung câu, <b>đừng chép nguyên văn</b>.</p>
+        <div className="t2-concl-guide">
+          <div className="t2-concl-block">
+            <div className="t2-concl-k">📘 Template kết bài · Band 7+ <span>{ESSAY_LABELS[t.essayType] || ''}</span></div>
+            <ol className="t2-concl-tpl" id="t2-concl-tpl">
+              {ctx.tplData == null ? <p className="t2c-note"><i className="fas fa-spinner fa-spin" /> Đang tải template...</p>
+                : !tplSec ? <p className="t2c-note">Chưa có template kết bài cho dạng này.</p>
+                  : (tplSec.lines || []).map((ln, i) => (
+                    <li key={i}>{ln.label && <div className="t2-concl-tpl-vi">{ln.label}</div>}<div className="t2-concl-tpl-en"><TplLine en={ln.en} /></div>{ln.vi && <div className="t2-concl-tpl-vi">{String(ln.vi).replace(/^→\s*/, '')}</div>}</li>
+                  ))}
+            </ol>
+            <p className="t2-concl-note">Thay phần <mark>(…)</mark> bằng ý của đề này — dùng khung câu, <b>đừng chép nguyên văn</b>.</p>
+          </div>
+          <div className="t2-concl-block is-hint">
+            <div className="t2-concl-k">💡 Gợi ý viết</div>
+            <ul className="t2-concl-hints">
+              <li>Mở đầu bằng <b>In conclusion,</b> / <b>To sum up,</b></li>
+              <li><b>Tóm tắt lại các ý đã viết ở thân bài</b>{sides.length > 1 ? ` (${sides.join(' + ')})` : ''} — diễn đạt ngắn gọn, <b>không thêm ý mới</b>.</li>
+              {asks
+                ? <li>Đề <b>hỏi ý kiến</b> của bạn → nhắc lại rõ quan điểm: <i>I believe / In my view, …</i></li>
+                : <li>Đề không hỏi ý kiến → có thể kết bằng một lời khuyến nghị hoặc dự đoán ngắn.</li>}
+              <li>Cố gắng dùng <b>câu điều kiện loại 1 hoặc 2</b>:
+                <div className="t2-concl-cond"><span className="t2-concl-tag">Loại 1</span> <i>If governments invest in …, … <b>will</b> be significantly reduced.</i></div>
+                <div className="t2-concl-cond"><span className="t2-concl-tag is-2">Loại 2</span> <i>If more people <b>were</b> aware of …, they <b>would</b> …</i></div>
+              </li>
+            </ul>
+            {mine.length > 0 && (
+              <details className="t2-concl-mine"><summary>Xem lại ý bạn đã có để tóm tắt</summary>
+                {mine.map(([k, v], i) => <Fragment key={i}><div className="t2-concl-mine-k">{k}</div><div className="t2-concl-mine-v">{v}</div></Fragment>)}
+              </details>
+            )}
+          </div>
         </div>
-        <div className="t2-concl-block is-hint">
-          <div className="t2-concl-k">💡 Gợi ý viết</div>
-          <ul className="t2-concl-hints">
-            <li>Mở đầu bằng <b>In conclusion,</b> / <b>To sum up,</b></li>
-            <li><b>Tóm tắt lại các ý đã viết ở thân bài</b>{sides.length > 1 ? ` (${sides.join(' + ')})` : ''} — diễn đạt ngắn gọn, <b>không thêm ý mới</b>.</li>
-            {asks
-              ? <li>Đề <b>hỏi ý kiến</b> của bạn → nhắc lại rõ quan điểm: <i>I believe / In my view, …</i></li>
-              : <li>Đề không hỏi ý kiến → có thể kết bằng một lời khuyến nghị hoặc dự đoán ngắn.</li>}
-            <li>Cố gắng dùng <b>câu điều kiện loại 1 hoặc 2</b>:
-              <div className="t2-concl-cond"><span className="t2-concl-tag">Loại 1</span> <i>If governments invest in …, … <b>will</b> be significantly reduced.</i></div>
-              <div className="t2-concl-cond"><span className="t2-concl-tag is-2">Loại 2</span> <i>If more people <b>were</b> aware of …, they <b>would</b> …</i></div>
-            </li>
-          </ul>
-          {mine.length > 0 && (
-            <details className="t2-concl-mine"><summary>Xem lại ý bạn đã có để tóm tắt</summary>
-              {mine.map(([k, v], i) => <Fragment key={i}><div className="t2-concl-mine-k">{k}</div><div className="t2-concl-mine-v">{v}</div></Fragment>)}
-            </details>
-          )}
+        <div className="t2-concl-write">
+          <textarea ref={ta} className="wp-answer-box t2-writing-area t2-concl-ta" aria-label="Đoạn kết bài của bạn" id="answer-box" rows={6} spellCheck="false" placeholder="In conclusion, …" value={text} onChange={(e) => setText(e.target.value)} />
+          <div className="t2-concl-checks" id="t2-concl-checks" aria-live="polite">
+            {conclChecks(text, t).map((c, i) => <span key={i} className={`t2-concl-chk${c.ok ? ' ok' : ''}${c.bonus ? ' is-bonus' : ''}`}><i className={`fas fa-${c.ok ? 'check' : c.bonus ? 'star' : 'circle'}`} /> {c.label}</span>)}
+          </div>
+          {/* Why "Kiểm tra" is still grey */}
+          {!canSubmit && <p className="t2-concl-need">Viết thêm <b>{15 - wc(text)} từ</b> nữa là bấm được Kiểm tra (tối thiểu 15 từ).</p>}
+          {footer}
         </div>
-        <textarea ref={ta} className="wp-answer-box t2-writing-area t2-concl-ta" id="answer-box" rows={6} spellCheck="false" placeholder="In conclusion, …" value={text} onChange={(e) => setText(e.target.value)} />
-        <div className="t2-concl-checks" id="t2-concl-checks" aria-live="polite">
-          {conclChecks(text, t).map((c, i) => <span key={i} className={`t2-concl-chk${c.ok ? ' ok' : ''}${c.bonus ? ' is-bonus' : ''}`}><i className={`fas fa-${c.ok ? 'check' : c.bonus ? 'star' : 'circle'}`} /> {c.label}</span>)}
-        </div>
-        {/* Why "Kiểm tra" is still grey */}
-        {!canSubmit && <p className="t2-concl-need">Viết thêm <b>{15 - wc(text)} từ</b> nữa là bấm được Kiểm tra (tối thiểu 15 từ).</p>}
       </div>
     </>
   );
@@ -578,9 +585,10 @@ export function QuestionCard({ q, exam = false, answered, submitting, hidden, ct
   const regSubmit = (fn, ok) => { sub.current.fn = fn; if (ok !== can) setCan(ok); };
   const [bridge, setBridge] = useState(answered && q.translationAnswer ? q.translationAnswer : '');
 
+  const isConcl = !exam && q.type === 'short_writing';
   let body;
   const common = { q, answered, meta, onMeta, onSubmit, submitting, info: ctx.info, regSubmit };
-  if (!exam && q.type === 'short_writing') body = <Conclusion q={q} ctx={ctx} regSubmit={regSubmit} onSubmit={onSubmit} />;
+  if (isConcl) body = null; // built below, with the button in its right column
   else if (!exam && isGfQuestion(q)) body = <GfDrill {...common} pool={ctx.pool} />;
   else if (!exam && isOrdQuestion(q)) body = <OrdDrill {...common} bank={prep.bank || []} />;
   else if (!exam && WBW_TYPES.has(q.type) && q.translationAnswer) {
@@ -597,19 +605,21 @@ export function QuestionCard({ q, exam = false, answered, submitting, hidden, ct
     sub.current.fn?.();
   }
   const enabled = can;
+  const submitRow = (
+    <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+      <button className="wp-submit-btn" id="submit-btn" onClick={check} style={{ flex: 1, ...(hideSubmit ? { display: 'none' } : null) }} disabled={!enabled || submitting}>
+        <i className="fas fa-check" /> Kiểm tra
+      </button>
+    </div>
+  );
+  if (isConcl) body = <Conclusion q={q} ctx={ctx} regSubmit={regSubmit} onSubmit={onSubmit} footer={submitRow} />;
   return (
     <div className={`wp-card${hidden ? ' hidden' : ''}`} style={{ margin: '0 20px' }} id={exam ? undefined : 'qcard'}>
       {body}
       {isWbw && <textarea className="wp-answer-box hidden" id="answer-box" rows={3} aria-hidden="true" tabIndex={-1} value={bridge} readOnly />}
       {exam ? children : isWbw ? (
         <p className="t2-auto-check"><i className="fas fa-wand-magic-sparkles" /> Gõ đúng hết các từ là bài tự chấm — không cần bấm Kiểm tra.</p>
-      ) : (
-        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-          <button className="wp-submit-btn" id="submit-btn" onClick={check} style={{ flex: 1, ...(hideSubmit ? { display: 'none' } : null) }} disabled={!enabled || submitting}>
-            <i className="fas fa-check" /> Kiểm tra
-          </button>
-        </div>
-      )}
+      ) : isConcl ? null : submitRow}
     </div>
   );
 }
