@@ -59,7 +59,7 @@ describe('buying', () => {
   });
 
   test('Búa Daniel goes into streakHammers (stacks with earned ones) and cannot be sold', async () => {
-    const user = await createStudent({ extra: { flameWallet: 120, flameWalletGranted: true, streakHammers: 1 } });
+    const user = await createStudent({ extra: { flameWallet: 220, flameWalletGranted: true, streakHammers: 1 } });
     expect(await shopService.buyItem(user._id, 'danielHammer', 2)).toMatchObject({ status: 'ok', wallet: 20, owned: 3 });
     const u = await User.findById(user._id).lean();
     expect(u.streakHammers).toBe(3);
@@ -72,11 +72,11 @@ describe('buying', () => {
   });
 
   test('Khiên Băng is capped at 2', async () => {
-    const user = await createStudent({ extra: { flameWallet: 100, flameWalletGranted: true } });
+    const user = await createStudent({ extra: { flameWallet: 200, flameWalletGranted: true } });
     expect((await shopService.buyItem(user._id, 'iceShield')).status).toBe('ok');
     expect((await shopService.buyItem(user._id, 'iceShield')).status).toBe('ok');
     expect((await shopService.buyItem(user._id, 'iceShield')).status).toBe('max_owned');
-    expect((await User.findById(user._id).lean()).flameWallet).toBe(60);
+    expect((await User.findById(user._id).lean()).flameWallet).toBe(40);
   });
 
   test('buys several at once, all or nothing', async () => {
@@ -89,11 +89,11 @@ describe('buying', () => {
   });
 
   test('a multi-buy cannot push Khiên Băng past its cap', async () => {
-    const user = await createStudent({ extra: { flameWallet: 100, flameWalletGranted: true } });
+    const user = await createStudent({ extra: { flameWallet: 200, flameWalletGranted: true } });
     expect((await shopService.buyItem(user._id, 'iceShield', 3)).status).toBe('max_owned');
     expect((await shopService.buyItem(user._id, 'iceShield', 1)).status).toBe('ok');
     expect(await shopService.buyItem(user._id, 'iceShield', 2)).toMatchObject({ status: 'max_owned', left: 1 });
-    expect(await shopService.buyItem(user._id, 'iceShield', 1)).toMatchObject({ status: 'ok', owned: 2, wallet: 60 });
+    expect(await shopService.buyItem(user._id, 'iceShield', 1)).toMatchObject({ status: 'ok', owned: 2, wallet: 40 });
   });
 
   test('a first linh thú goes out walking;a second one does not replace it', async () => {
@@ -178,7 +178,7 @@ describe('Khiên Băng', () => {
   });
 
   test('a shield bought after the streak is already lost does not revive it (Búa Daniel still can)', async () => {
-    const user = await createStudent({ extra: { learningStreak: 15, lastActivityDate: daysAgo(2), flameWallet: 50, flameWalletGranted: true } });
+    const user = await createStudent({ extra: { learningStreak: 15, lastActivityDate: daysAgo(2), flameWallet: 100, flameWalletGranted: true } });
     expect((await shopService.buyItem(user._id, 'iceShield')).status).toBe('ok');
     const state = await shopService.getState(user._id);
     expect(state.streak).toBe(0);
@@ -189,11 +189,11 @@ describe('Khiên Băng', () => {
   });
 
   test('buying a shield leaves a live streak (or one the held shields cover) alone', async () => {
-    const alive = await createStudent({ extra: { learningStreak: 7, lastActivityDate: daysAgo(1), flameWallet: 50, flameWalletGranted: true } });
+    const alive = await createStudent({ extra: { learningStreak: 7, lastActivityDate: daysAgo(1), flameWallet: 100, flameWalletGranted: true } });
     await shopService.buyItem(alive._id, 'iceShield');
     expect((await User.findById(alive._id).lean()).learningStreak).toBe(7);
 
-    const covered = await createStudent({ extra: { learningStreak: 7, lastActivityDate: daysAgo(2), flameWallet: 50, flameWalletGranted: true, shopItems: { iceShield: 1 } } });
+    const covered = await createStudent({ extra: { learningStreak: 7, lastActivityDate: daysAgo(2), flameWallet: 100, flameWalletGranted: true, shopItems: { iceShield: 1 } } });
     await shopService.buyItem(covered._id, 'iceShield');
     const c = await User.findById(covered._id).lean();
     expect(c.learningStreak).toBe(7);

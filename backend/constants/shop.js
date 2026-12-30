@@ -18,13 +18,13 @@ const ITEMS = [
     // gifts (User.streakHammers, not shopItems), used from the Kho đồ via
     // POST /api/user/streak/use-hammer. Can't be sold back — otherwise a
     // free earned hammer would turn into 🔥.
-    key: 'danielHammer', name: 'Búa Daniel', emoji: '🔨', image: '/img/buaDaniel.jpg', price: 50,
+    key: 'danielHammer', name: 'Búa Daniel', emoji: '🔨', image: '/img/buaDaniel.jpg', price: 100,
     field: 'streakHammers', sellable: false,
     description: 'Lỡ mất chuỗi? Đập Búa Daniel trong vòng 3 ngày là khôi phục lại toàn bộ chuỗi 🔥 vừa mất.',
     usage: 'restore',
   },
   {
-    key: 'iceShield', name: 'Khiên Băng', emoji: '🛡️', price: 20, maxOwned: 2,
+    key: 'iceShield', name: 'Khiên Băng', emoji: '🛡️', price: 80, maxOwned: 2,
     description: 'Tự động bật khi bạn lỡ nghỉ 1 ngày: chuỗi được giữ nguyên. Giữ tối đa 2 khiên.',
     usage: 'passive',
   },
