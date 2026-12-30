@@ -55,6 +55,7 @@ const VocabBook = require('../models/VocabBook');
 const ChainWord = require('../models/ChainWord');
 const BattleWord = require('../models/BattleWord');
 const { ANTONYMS, NEAR } = require('../data/vocabBattle/antonyms');
+const { sameMeaning } = require('../utils/meaningMatch');
 const { BLOCK, lookupWiktionary, lookupFreeDict } = require('./wordCheck');
 const R = require('../constants/vocabBattle');
 const { QUESTION_TYPES, SOURCES } = R;
@@ -526,16 +527,20 @@ function setOf(ctx, w) {
   return ctx.pools.sets.find((l) => l.id === w.lessonId) || ctx.lesson;
 }
 
+// Does the site give `word` this meaning anywhere, in these or other words?
+function meansLike(meansOf, word, meaning) {
+  return [...(meansOf.get(norm(word)) || [])].some((m) => sameMeaning(m, meaning));
+}
 // A wrong English option for word `w`: not overlapping it, and not a word
 // the site also gives w's meaning (that would be a second right answer)
 function okWrongWord(ctx, w, o) {
-  return !close(o, w.word) && !(ctx.pools.meansOf.get(norm(o))?.has(norm(w.meaning)))
+  return !close(o, w.word) && !meansLike(ctx.pools.meansOf, o, w.meaning)
     && !(w.near || []).includes(norm(o)); // a look-alike picture ("rain" for "cloud")
 }
 // A wrong Vietnamese option for word `w`: not overlapping its meaning, and
 // not another meaning the site gives w
 function okWrongMeaning(ctx, w, m) {
-  return !close(m, w.meaning) && !(ctx.pools.meansOf.get(norm(w.word))?.has(norm(m)));
+  return !close(m, w.meaning) && !sameMeaning(m, w.meaning) && !meansLike(ctx.pools.meansOf, w.word, m);
 }
 
 function genMeaning(ctx) {
@@ -587,8 +592,8 @@ function genMatch(ctx) {
     const chosen = [];
     for (const w of fresh) {
       // No pair may fit another row: words/meanings all clearly different
-      const clash = chosen.some((x) => close(x.word, w.word) || close(x.meaning, w.meaning)
-        || meansOf.get(norm(x.word))?.has(norm(w.meaning)) || meansOf.get(norm(w.word))?.has(norm(x.meaning)));
+      const clash = chosen.some((x) => close(x.word, w.word) || close(x.meaning, w.meaning) || sameMeaning(x.meaning, w.meaning)
+        || meansLike(meansOf, x.word, w.meaning) || meansLike(meansOf, w.word, x.meaning));
       if (clash) continue;
       chosen.push(w);
       if (chosen.length === 5) break;

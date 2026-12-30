@@ -1,6 +1,8 @@
 // Vocab Topic quiz: questions are generated in the browser, nothing is stored.
-// Port of dashboard-lesson.js (types, weights and distractor rules unchanged).
+// Port of dashboard-lesson.js (types and weights unchanged; a word or
+// meaning that would also be right is never offered as a wrong option).
 import { shuffle } from './vocab';
+import { sameMeaning } from './meaningMatch';
 
 const MIN_MCQ_OPTIONS = 4;
 // Trắc nghiệm twice as likely as each other category; "Dịch" is one bucket
@@ -10,7 +12,9 @@ const TYPE_WEIGHTS = { mcq: 30, fill: 15, listen: 15, translate: 15, rearrange: 
 // Up to `count` distinct wrong words, never the word itself: admin-provided
 // distractors first, then other words of the lesson.
 function pickDistractorWords(word, allWords, count) {
-  const seen = new Set([word.word.toLowerCase()]);
+  // the prompt is the meaning, so the lesson's synonyms are right answers too
+  const seen = new Set(allWords.filter(w => sameMeaning(w.meaning, word.meaning)).map(w => w.word.toLowerCase()));
+  seen.add(word.word.toLowerCase());
   const pool = [];
   const add = (d) => {
     const key = String(d).toLowerCase();
@@ -28,7 +32,7 @@ function pickDistractorMeanings(word, allWords, count) {
   const pool = [];
   for (const m of others) {
     if (pool.length >= count) break;
-    if (m !== word.meaning && !pool.includes(m)) pool.push(m);
+    if (![word.meaning, ...pool].some(x => x === m || sameMeaning(x, m))) pool.push(m);
   }
   return pool;
 }

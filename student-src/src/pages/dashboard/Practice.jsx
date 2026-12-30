@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../../components/Modal';
 import { useDialogMark } from '../../utils/dialogs';
 import UnitStudy from './UnitStudy';
 import { letterHint, buildLetterHint } from '../../utils/lessonQuiz';
+import { sameMeaning } from '../../utils/meaningMatch';
 import { clozeFor } from '../../utils/cloze';
 import {
   buildSmartSession, buildLevelSession, slotName, shuffle, speakWord, prefetchAudio, playSound, normAnswer,
@@ -131,13 +132,14 @@ function assignMixedTypes(words) {
   return out;
 }
 
-// The right meaning + up to 3 other meanings from the whole notebook.
+// The right meaning + up to 3 other meanings from the whole notebook, none
+// of them also right ("đạt được" / "đạt được, có được").
 function quizOptions(w, pool) {
   const opts = [w.meaning];
-  const other = pool.filter(x => x.word !== w.word && x.meaning && x.meaning !== w.meaning);
+  const other = pool.filter(x => x.word !== w.word && x.meaning && !sameMeaning(x.meaning, w.meaning));
   while (opts.length < 4 && other.length) {
     const i = Math.floor(Math.random() * other.length);
-    if (!opts.includes(other[i].meaning)) opts.push(other[i].meaning);
+    if (!opts.some(o => o === other[i].meaning || sameMeaning(o, other[i].meaning))) opts.push(other[i].meaning);
     other.splice(i, 1);
   }
   return shuffle(opts);

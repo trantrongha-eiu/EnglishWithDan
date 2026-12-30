@@ -28,6 +28,7 @@
 
 const mongoose = require('mongoose');
 const VocabBook = require('../models/VocabBook');
+const { sameMeaning } = require('../utils/meaningMatch');
 const VocabDailySession = require('../models/VocabDailySession');
 const VocabDailySettings = require('../models/VocabDailySettings');
 const VocabDailySkip = require('../models/VocabDailySkip');
@@ -276,38 +277,42 @@ function shuffle(a) {
   return a;
 }
 
-// 3 distractors near the word in the book's list (same difficulty band),
-// distinct from the right answer and from each other.
-function makeOptions(words, idx, field) {
-  const right = String(words[idx][field] || '').trim();
-  const seen = new Set([right.toLowerCase()]);
+// Up to 3 wrong options for `w` out of `candidates`, in their order. Never a
+// second right answer: a word with the same meaning ("obtain" for "achieve")
+// or the same word listed again is skipped, whichever way the question asks.
+// Wrong meanings also differ from each other, unless that leaves too few.
+function pickWrong(w, candidates, field) {
+  const text = (x) => String((x && x[field]) || '').trim();
+  const low = (v) => String(v || '').trim().toLowerCase();
+  const seen = new Set([low(w[field])]);
   const picks = [];
-  const lo = Math.max(0, idx - 150);
-  const hi = Math.min(words.length, idx + 150);
-  for (let tries = 0; tries < 60 && picks.length < 3; tries++) {
-    const j = lo + Math.floor(Math.random() * (hi - lo));
-    const v = String(words[j][field] || '').trim();
-    if (j === idx || !v || seen.has(v.toLowerCase())) continue;
-    seen.add(v.toLowerCase());
-    picks.push(v);
+  const alike = [];
+  for (const x of candidates) {
+    if (picks.length >= 3) break;
+    const v = text(x);
+    if (!v || seen.has(low(v)) || low(x.word) === low(w.word) || sameMeaning(x.meaning, w.meaning)) continue;
+    seen.add(low(v));
+    if (field === 'meaning' && picks.some((m) => sameMeaning(m, v))) alike.push(v);
+    else picks.push(v);
   }
-  for (let j = 0; j < words.length && picks.length < 3; j++) {
-    const v = String(words[j][field] || '').trim();
-    if (!v || seen.has(v.toLowerCase())) continue;
-    seen.add(v.toLowerCase());
-    picks.push(v);
-  }
-  const options = shuffle([right, ...picks]);
-  return { options, answerIdx: options.indexOf(right) };
+  return [...picks, ...alike].slice(0, 3);
 }
 
+function withOptions(q, w, candidates) {
+  const field = q.kind === 'word' ? 'word' : 'meaning';
+  const right = String(w[field] || '').trim();
+  const options = shuffle([right, ...pickWrong(w, candidates, field)]);
+  return { ...q, options, answerIdx: options.indexOf(right) };
+}
+
+// Distractors near the word in the book's list first (same difficulty band).
 function buildQuestion(words, idx, phase, kind) {
   const w = words[idx];
   if (kind === 'type' && !typable(w.word)) kind = 'word';
   const q = { wordId: w._id, phase, kind, options: [], answerIdx: null };
   if (kind === 'type') return q;
-  const field = kind === 'word' ? 'word' : 'meaning';
-  return { ...q, ...makeOptions(words, idx, field) };
+  const near = words.slice(Math.max(0, idx - DISTRACTOR_WINDOW), idx + DISTRACTOR_WINDOW);
+  return withOptions(q, w, [...shuffle(near), ...words]);
 }
 
 // Same question, distractors drawn from `near` (the word's own neighbours in
@@ -316,21 +321,7 @@ function buildQuestionFrom(w, near, rest, phase, kind) {
   if (kind === 'type' && !typable(w.word)) kind = 'word';
   const q = { wordId: w._id, phase, kind, options: [], answerIdx: null };
   if (kind === 'type') return q;
-  const field = kind === 'word' ? 'word' : 'meaning';
-  const right = String(w[field] || '').trim();
-  const seen = new Set([right.toLowerCase()]);
-  const picks = [];
-  for (const list of [shuffle([...near]), shuffle([...rest])]) {
-    for (const x of list) {
-      if (picks.length >= 3) break;
-      const v = String((x && x[field]) || '').trim();
-      if (!v || seen.has(v.toLowerCase()) || idStr(x._id) === idStr(w._id)) continue;
-      seen.add(v.toLowerCase());
-      picks.push(v);
-    }
-  }
-  const options = shuffle([right, ...picks]);
-  return { ...q, options, answerIdx: options.indexOf(right) };
+  return withOptions(q, w, [...shuffle([...near]), ...shuffle([...rest])]);
 }
 
 // review/due: harder formats as the word climbs; test: recognition first.
@@ -824,5 +815,5 @@ async function wordHistory(user, bookId, wordId) {
 
 module.exports = {
   getSettings, isInActiveClass, dailyState, gateFor, skip, SKIP_MS, bookStats, carryOf, start, getSession, markSeen, answer, status,
-  wordHistory, vnDate, normType, typable, assignedFor, classRequirement, cleanTimes, sessionOpensAt,
+  buildQuestion, buildQuestionFrom, wordHistory, vnDate, normType, typable, assignedFor, classRequirement, cleanTimes, sessionOpensAt,
 };
