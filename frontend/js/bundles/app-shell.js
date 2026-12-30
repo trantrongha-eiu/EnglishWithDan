@@ -153,6 +153,8 @@
     u.planExpiresAt = d.user.planExpiresAt;
     u.planStartedAt = d.user.planStartedAt;
     u.studyReminderCount = d.user.studyReminderCount || 0;
+    u.studyReminderSkipped = !!d.user.studyReminderSkipped;
+    u.studyReminderSkipPrice = d.user.studyReminderSkipPrice || 0;
     u.tuitionReminderCount = d.user.tuitionReminderCount || 0;
     u.lastVocabStudyDate = d.user.lastVocabStudyDate || null;
     u.targetBand = d.user.targetBand || null;
@@ -2075,7 +2077,7 @@
   if (!document.getElementById('ews-i18n-js')) {
     var i18nScript = document.createElement('script');
     i18nScript.id = 'ews-i18n-js';
-    i18nScript.src = '/js/shared/i18n.js?v=f447352cf3';
+    i18nScript.src = '/js/shared/i18n.js?v=dc9ac6f339';
     document.body.appendChild(i18nScript);
   }
 
@@ -2115,7 +2117,7 @@
       loading = true;
       var s = document.createElement('script');
       s.id = 'ews-page-help-js';
-      s.src = '/js/shared/page-help.js?v=5d16a67446';
+      s.src = '/js/shared/page-help.js?v=a69b4d4f14';
       s.onload = function () { loading = false; if (window.PageHelp) window.PageHelp.open(); };
       s.onerror = function () { loading = false; s.remove(); };
       document.body.appendChild(s);
@@ -2610,8 +2612,9 @@
         }
         // Deliberately not sessionStorage-dismissed like the expiry banner —
         // the whole point is it keeps showing on every visit until an admin
-        // clears studyReminderCount (student caught up on their work).
-        if ((u.studyReminderCount || 0) >= 3) _showStudyWarningBanner(u.studyReminderCount);
+        // clears studyReminderCount (student caught up on their work) or the
+        // student pays 🔥 to skip it.
+        if ((u.studyReminderCount || 0) >= 3 && !u.studyReminderSkipped) _showStudyWarningBanner(u.studyReminderCount, u.studyReminderSkipPrice);
         // Same escalation pattern, tuition side — auto-clears itself once
         // the student has no unpaid fees left (tuitionService.js), unlike
         // the study one above which needs an admin to manually reset it.
@@ -2700,16 +2703,19 @@
   // var nothing else would know to account for. If the expiry banner is
   // also showing, this stacks directly below it. No dismiss-persistence on
   // purpose — closing it only hides it for this page view; it reappears on
-  // the next page load until an admin resets the counter.
-  function _showStudyWarningBanner(count) {
+  // the next page load until an admin resets the counter or the
+  // student skips it with 🔥 (_openStudySkipDialog).
+  function _showStudyWarningBanner(count, skipPrice) {
     var baseOffset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--expiry-banner-height')) || 0;
     var banner = document.createElement('div');
     banner.id = 'nav-study-warning-banner';
-    banner.style.cssText = 'position:fixed;top:calc(var(--nav-height,64px) + ' + baseOffset + 'px);left:0;right:0;z-index:996;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(90deg,#b91c1c,#dc2626);box-shadow:0 2px 8px rgba(0,0,0,.15)';
+    banner.style.cssText = 'position:fixed;top:calc(var(--nav-height,64px) + ' + baseOffset + 'px);left:0;right:0;z-index:996;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;padding:8px 16px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(90deg,#b91c1c,#dc2626);box-shadow:0 2px 8px rgba(0,0,0,.15)';
     banner.innerHTML =
-      '<span style="flex:1;text-align:center">⚠️ Bạn đã bị nhắc nhở <strong>' + count + ' lần</strong> về việc học từ vựng / làm bài tập chưa đầy đủ. Hãy chăm chỉ ôn tập nhé!</span>' +
+      '<span style="flex:1 1 260px;text-align:center">⚠️ Bạn đã bị nhắc nhở <strong>' + count + ' lần</strong> về việc học từ vựng / làm bài tập chưa đầy đủ. Hãy chăm chỉ ôn tập nhé!</span>' +
+      '<span style="display:flex;align-items:center;gap:8px;flex-shrink:0">' +
+      (skipPrice > 0 ? '<button type="button" class="nav-study-skip" style="color:#b91c1c;background:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap"><span>Bỏ qua</span> · ' + skipPrice + ' 🔥</button>' : '') +
       '<a href="/app/inbox" style="color:#fff;background:rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;text-decoration:none;font-size:12px;white-space:nowrap">Xem hộp thư</a>' +
-      '<button style="background:none;border:none;color:#fff;cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;flex-shrink:0" title="Đóng">&times;</button>';
+      '<button type="button" class="nav-study-close" style="background:none;border:none;color:#fff;cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;flex-shrink:0" title="Đóng">&times;</button></span>';
     var afterEl = document.getElementById('nav-expiry-banner') || document.getElementById('globalTopNav');
     document.body.insertBefore(banner, afterEl.nextSibling);
 
@@ -2719,11 +2725,77 @@
     applyOffset();
     window.addEventListener('resize', applyOffset);
 
-    banner.querySelector('button').addEventListener('click', function () {
+    function close() {
       window.removeEventListener('resize', applyOffset);
       document.documentElement.style.setProperty('--expiry-banner-height', baseOffset + 'px');
       banner.remove();
-    });
+    }
+    banner.querySelector('.nav-study-close').addEventListener('click', close);
+    var skipBtn = banner.querySelector('.nav-study-skip');
+    if (skipBtn) skipBtn.addEventListener('click', function () { _openStudySkipDialog(skipBtn, close); });
+  }
+
+  // "Bỏ qua" on the banner above: pay 🔥 from the ví lửa and it stays hidden
+  // until a teacher sends another reminder (backend studyReminderService.js).
+  // Price and wallet are read live, since the banner may be minutes old.
+  function _openStudySkipDialog(trigger, onSkipped) {
+    if (document.getElementById('nav-study-skip-overlay')) return;
+    var FAIL = 'Không thực hiện được, thử lại nhé.';
+    function call(opts) {
+      return fetch(API + '/shop/reminder-skip', opts).then(function (r) { return r.json(); });
+    }
+    function toast(msg, type) { if (window.showToast) window.showToast(msg, type); }
+    // The cached summary would bring the banner back on the next page
+    function forgetSummary() { try { sessionStorage.removeItem(NAV_SUMMARY_KEY); } catch {} }
+
+    trigger.disabled = true;
+    call({ headers: headers }).then(function (d) {
+      trigger.disabled = false;
+      if (d && d.code === 'no_reminder') { forgetSummary(); onSkipped(); return; } // skipped in another tab
+      if (!d || !d.success) { toast((d && d.message) || FAIL, 'error'); return; }
+      if (document.getElementById('nav-study-skip-overlay')) return;
+      var enough = d.wallet >= d.price;
+      var btn = 'border-radius:8px;padding:10px 20px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;';
+      var overlay = document.createElement('div');
+      overlay.id = 'nav-study-skip-overlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+      overlay.innerHTML =
+        '<div role="dialog" aria-modal="true" aria-labelledby="nav-study-skip-title" style="background:var(--surface,#fff);color:var(--text,#111827);border-radius:16px;max-width:400px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.3)">' +
+          '<h3 id="nav-study-skip-title" style="font-size:18px;font-weight:800;margin-bottom:12px">Bỏ qua nhắc nhở?</h3>' +
+          '<p style="font-size:15px;margin-bottom:10px"><span>Giá</span>: <strong>' + d.price + ' 🔥</strong> · <span>Ví lửa của bạn</span>: <strong>' + d.wallet + ' 🔥</strong></p>' +
+          '<p style="font-size:14px;color:var(--text2,#6b7280);line-height:1.6;margin-bottom:18px">' +
+            (enough
+              ? 'Thanh nhắc nhở sẽ ẩn đến khi thầy/cô nhắc bạn lần nữa. Lần bỏ qua sau đắt gấp 1,5. Chuỗi streak không bị trừ.'
+              : 'Ví lửa chưa đủ — học thêm để kiếm 🔥 nhé!') + '</p>' +
+          '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
+            '<button type="button" class="nav-study-skip-no" style="' + btn + 'background:transparent;color:var(--text2,#6b7280);border:1px solid var(--border,#e5e7eb)">Đóng</button>' +
+            (enough ? '<button type="button" class="nav-study-skip-yes" style="' + btn + 'background:#dc2626;color:#fff;border:none"><span>Bỏ qua</span> · ' + d.price + ' 🔥</button>' : '') +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(overlay);
+      var no = overlay.querySelector('.nav-study-skip-no');
+      var yes = overlay.querySelector('.nav-study-skip-yes');
+      function shut() { overlay.remove(); if (trigger.isConnected) trigger.focus(); }
+      no.addEventListener('click', shut);
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) shut(); });
+      overlay.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+      no.focus();
+      if (yes) yes.addEventListener('click', function () {
+        yes.disabled = true;
+        call({
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+          body: JSON.stringify({ price: d.price })
+        }).then(function (r) {
+          shut();
+          if (r && r.success) {
+            forgetSummary();
+            onSkipped();
+            toast('Đã bỏ qua nhắc nhở. Ví lửa còn ' + r.wallet + ' 🔥', 'success');
+          } else toast((r && r.message) || FAIL, 'error');
+        }).catch(function () { shut(); toast(FAIL, 'error'); });
+      });
+    }).catch(function () { trigger.disabled = false; toast(FAIL, 'error'); });
   }
 
   // Tuition-payment counterpart to _showStudyWarningBanner above — same

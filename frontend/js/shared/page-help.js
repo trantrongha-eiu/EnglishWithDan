@@ -529,6 +529,7 @@
         { icon: '🔥', title: 'Ví lửa', items: [
           'Mỗi 🔥 bạn kiếm được khi học được cộng vào cả <b>chuỗi streak</b> lẫn <b>ví lửa</b>.',
           'Mua sắm chỉ trừ <b>ví</b> — streak và hạng trên bảng xếp hạng vẫn giữ nguyên.',
+          'Ví lửa còn dùng để <b>bỏ qua</b> thanh nhắc nhở học tập màu đỏ: lần đầu 10 🔥, mỗi lần sau đắt gấp 1,5. Thầy/cô nhắc thêm thì thanh này hiện lại.',
         ] },
         { icon: '🛍️', title: 'Mua & dùng', items: [
           'Chọn <b>Vật phẩm đua top</b>, <b>Linh thú</b> hoặc <b>Vĩ thú</b> rồi bấm mua.',

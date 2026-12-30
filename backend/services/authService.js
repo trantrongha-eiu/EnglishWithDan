@@ -4,6 +4,7 @@
 // register/login/OTP/reset-password business logic previously lived
 // directly in the controller alongside signToken/userPayload helpers.
 const User = require('../models/User');
+const { isSkipped, skipPrice } = require('./studyReminderService');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
@@ -107,6 +108,9 @@ function userPayload(user) {
     planExpiresAt: user.planExpiresAt || null,
     planStartedAt: user.planStartedAt || null,
     studyReminderCount: user.studyReminderCount || 0,
+    // Reminder banner: hidden once skipped with 🔥, and what a skip costs now
+    studyReminderSkipped: isSkipped(user),
+    studyReminderSkipPrice: skipPrice(user.studyReminderSkips),
     tuitionReminderCount: user.tuitionReminderCount || 0,
     lastVocabStudyDate: user.lastVocabStudyDate || null,
     // Self-set IELTS target band — the daily vocab word target scales with

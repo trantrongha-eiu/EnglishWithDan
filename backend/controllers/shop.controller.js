@@ -1,5 +1,6 @@
 const catchAsync = require('../middleware/catchAsync');
 const shopService = require('../services/shopService');
+const studyReminderService = require('../services/studyReminderService');
 
 const MESSAGES = {
   not_found: [404, 'Không tìm thấy vật phẩm.'],
@@ -33,6 +34,8 @@ const MESSAGES = {
   not_hidden: [400, 'Bạn này không mặc Áo Tàng Hình (hoặc áo vừa hết hạn).'],
   already_owned_cosmetic: [400, 'Bạn đã có món trang trí này rồi — vào Kho đồ để đeo nhé.'],
   not_owned_cosmetic: [400, 'Bạn chưa có món trang trí này.'],
+  no_reminder: [400, 'Hiện không có nhắc nhở nào cần bỏ qua.'],
+  price_changed: [409, 'Giá bỏ qua vừa thay đổi — bấm lại để xem giá mới nhé.'],
   not_for_sale: [400, 'Món này hiện không bán (đã tắt hoặc chỉ bán trong sự kiện).'],
 };
 
@@ -79,6 +82,17 @@ exports.claimPetGift = catchAsync(async (req, res) => {
 // ── POST /api/shop/lens { targetId } — 🔍 Kính Soi ─────────────
 exports.useLens = catchAsync(async (req, res) => {
   send(res, await shopService.useLens(req.user._id, String((req.body || {}).targetId || '')));
+});
+
+// ── GET /api/shop/reminder-skip — price + wallet for the banner's dialog ──
+exports.getReminderSkip = catchAsync(async (req, res) => {
+  send(res, await studyReminderService.getSkipState(req.user._id));
+});
+
+// ── POST /api/shop/reminder-skip { price } — hide the reminder banner for 🔥 ──
+// price = what the student saw and agreed to; a different price now is refused.
+exports.skipReminder = catchAsync(async (req, res) => {
+  send(res, await studyReminderService.skip(req.user._id, (req.body || {}).price));
 });
 
 // ── POST /api/shop/buy { kind: 'item'|'pet'|'cosmetic', key, qty? } ──

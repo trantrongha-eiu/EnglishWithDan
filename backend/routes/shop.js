@@ -23,5 +23,7 @@ router.get('/gift-recipients', auth, shopCtrl.giftRecipients);
 router.post('/gift', auth, shopCtrl.gift);
 router.post('/pet-gift', auth, shopCtrl.claimPetGift);
 router.post('/lens', auth, shopCtrl.useLens);
+router.get('/reminder-skip',  auth, shopCtrl.getReminderSkip);
+router.post('/reminder-skip', auth, shopCtrl.skipReminder);
 
 module.exports = router;

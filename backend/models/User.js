@@ -130,6 +130,13 @@ const UserSchema = new mongoose.Schema({
   // warning banner on every page the student visits until an admin resets
   // it back to 0 (POST /:id/reset-reminders).
   studyReminderCount: { type: Number, default: 0 },
+  // "Bỏ qua" bought with 🔥 (services/studyReminderService.js):
+  // studyReminderSkippedAt = studyReminderCount when the student last paid —
+  // the banner stays hidden until the count goes past it (a new reminder);
+  // studyReminderSkips = how many times they paid, which sets the next price
+  // and is never reset.
+  studyReminderSkippedAt: { type: Number, default: 0 },
+  studyReminderSkips:     { type: Number, default: 0 },
   // Same pattern as studyReminderCount above, but for tuition-payment nudges
   // — bumped by tuitionService.sendReminder/sendBulkReminders and
   // cron/tuitionReminder.js's daily auto-remind (previously none of the 3

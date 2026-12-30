@@ -302,7 +302,7 @@ router.post('/users/:id/remind', auth, teacherOnly, async (req, res) => {
 // (dùng khi học sinh đã bắt kịp bài, tắt banner cảnh báo trên mọi trang)
 router.post('/users/:id/reset-reminders', auth, teacherOnly, async (req, res) => {
   try {
-    const student = await User.findByIdAndUpdate(req.params.id, { studyReminderCount: 0 }, { returnDocument: 'after' })
+    const student = await User.findByIdAndUpdate(req.params.id, { studyReminderCount: 0, studyReminderSkippedAt: 0 }, { returnDocument: 'after' })
       .select('-password -savedVocab -resetOTP -resetOTPExpires -resetOTPAttempts');
     if (!student) return res.status(404).json({ success: false, message: 'Không tìm thấy học sinh' });
     res.json({ success: true, user: student });

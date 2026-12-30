@@ -134,6 +134,8 @@
     u.planExpiresAt = d.user.planExpiresAt;
     u.planStartedAt = d.user.planStartedAt;
     u.studyReminderCount = d.user.studyReminderCount || 0;
+    u.studyReminderSkipped = !!d.user.studyReminderSkipped;
+    u.studyReminderSkipPrice = d.user.studyReminderSkipPrice || 0;
     u.tuitionReminderCount = d.user.tuitionReminderCount || 0;
     u.lastVocabStudyDate = d.user.lastVocabStudyDate || null;
     u.targetBand = d.user.targetBand || null;
