@@ -19,6 +19,7 @@ import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
 import { entranceEmbedHost } from '../../utils/entranceEmbed';
 import { handleLockError } from '../../utils/shell';
 import { attachAudioRecovery, refreshMediaUrl } from '../../utils/audioRecovery';
+import { clipFor } from '../../utils/evidence';
 
 /* ── History: entries carry React Router's own shape ({usr,key,idx}) so
    the app router keeps counting them right (Back, blockers). ─────────── */
@@ -865,6 +866,59 @@ function _updatePartTabBadges() {
     });
 }
 
+// "Nghe lại đoạn này" next to "Review lỗi này": plays only the stretch of
+// audio holding this question's answer (quoted in its explanation), then
+// stops. Pressing it again while it plays stops it. No button when the
+// stretch can't be found (no timing, or the answer key is withheld).
+let _clip = null; // { from, to, btn, started }
+
+function _replayFor(q, section, times) {
+    if (!q || !times || !audio?.getAttribute('src')) return null;
+    const saved = (state.reviewResult?.questions || []).find(x => x.questionNumber === q.questionNumber);
+    const clip = clipFor(section?.transcript, times,
+        q.explanation || (state.isReview ? saved?.explanation : ''));
+    if (!clip) return null;
+    return { icon: 'fa-headphones', label: 'Nghe lại đoạn này', onClick: btn => _playClip(clip, btn) };
+}
+
+function _clipBtnLook(btn, playing) {
+    btn.classList.toggle('is-playing', playing);
+    btn.innerHTML = playing
+        ? '<i class="fas fa-pause"></i> <span>Dừng</span>'
+        : '<i class="fas fa-headphones"></i> <span>Nghe lại đoạn này</span>';
+}
+
+function _stopClip() {
+    if (!_clip) return;
+    _clipBtnLook(_clip.btn, false);
+    _clip = null;
+}
+
+function _playClip(clip, btn) {
+    if (_clip && _clip.btn === btn) { audio.pause(); _stopClip(); return; }
+    _stopClip();
+    const seek = () => { audio.currentTime = clip.from; };
+    // play() has to run inside the tap (iPhone), so a file that hasn't
+    // loaded yet is moved to the right spot as soon as it can be.
+    if (audio.readyState >= 1) seek();
+    else audio.addEventListener('loadedmetadata', seek, { once: true });
+    _clip = { from: clip.from, to: clip.to, btn };
+    _clipBtnLook(btn, true);
+    const mine = _clip;
+    audio.play().catch(() => { if (_clip === mine) _stopClip(); });
+}
+
+// Ends the clip at its last word. Seeking elsewhere (the bar, ±10s) or
+// pausing by hand gives the audio back to the student.
+function _watchClip() {
+    if (!_clip || audio.seeking || audio.readyState < 1) return;
+    const t = audio.currentTime;
+    // A first tick can still report the old position (the seek is on its way).
+    if (!_clip.started) { _clip.started = t >= _clip.from - 1 && t < _clip.to; return; }
+    if (t >= _clip.to && t < _clip.to + 3) { audio.pause(); _stopClip(); }
+    else if (t >= _clip.to || t < _clip.from - 1) _stopClip();
+}
+
 // The actual DOM pass — separated from the fetch above so a part-tab
 // switch's cache-restore can re-run it cheaply. Covers every
 // question-group rendering variant the review screen uses; see each
@@ -877,6 +931,11 @@ function _runInlineReviewMountPass() {
     if (!ctx || !window.ReviewInline) return;
     const root = document.getElementById(ctx.containerId);
     if (!root) return;
+    _stopClip(); // its button is about to be replaced
+    // The part on screen — its transcript, timing and audio are what
+    // "Nghe lại đoạn này" plays.
+    const section = ctx.containerId === 'review-questions-inner' ? getSortedSections(true)[state.partIdx] : _ltOrigSection;
+    const times = window.TranscriptSync?.decode(section?.transcriptTiming);
 
     function mountFor(qnum, anchorEl, mode) {
         const mistake = ctx.mistakesByQNum[qnum];
@@ -887,6 +946,7 @@ function _runInlineReviewMountPass() {
         // current for _updatePartTabBadges().
         window.ReviewInline.mount(anchorEl, mistake, {
             skill: 'listening', mode, reviewId: ctx.reviewId, questionType: q && q.type,
+            replay: _replayFor(q, section, times),
         });
     }
 
@@ -1188,6 +1248,8 @@ function setupAudioEvents() {
         onGiveUp: _showAudioLoadError,
     });
     audio.addEventListener('timeupdate', onTimeUpdate);
+    audio.addEventListener('timeupdate', _watchClip);
+    audio.addEventListener('pause', () => { if (audio.paused) _stopClip(); }); // not a late event from before a new clip
     audio.addEventListener('loadedmetadata', () => {
         const dur = audio.duration || 0;
         setTimeDisplay('audio-current', 0); setTimeDisplay('audio-total', dur);
@@ -5505,6 +5567,7 @@ export function unmount() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (_audioRecovery) { _audioRecovery.detach(); _audioRecovery = null; }
     if (_gfRecovery) { _gfRecovery.detach(); _gfRecovery = null; }
+    _stopClip();
     if (audio) { audio.onended = null; audio.pause(); audio.removeAttribute('src'); }
     _stopGapFill();
     _clearLTPracticeTimer();

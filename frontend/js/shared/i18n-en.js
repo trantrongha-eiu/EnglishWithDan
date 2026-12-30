@@ -2499,6 +2499,8 @@
     'Review giúp bạn tìm ra lỗi và tránh lặp lại cùng một lỗi trong bài tiếp theo.': 'Reviewing helps you find mistakes and avoid repeating them in your next test.',
     'Review hết câu sai của ít nhất 1 bài dưới đây để làm bài mới. Bài nào review xong sẽ tự biến mất khỏi danh sách.': 'Review all wrong answers of at least 1 test below to start a new one. Tests disappear from the list once reviewed.',
     'Review lỗi này': 'Review this mistake',
+    'Nghe lại đoạn này': 'Listen to this part again',
+    'Đọc lại đoạn này': 'Read this part again',
     'rồi': 'already',
     'rồi bấm mua.': 'then click buy.',
     'rồi dán danh sách dạng': 'then paste a list in the format',

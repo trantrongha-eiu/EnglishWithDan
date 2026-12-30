@@ -3161,3 +3161,7 @@ body.tool-hl .check-box { user-select: none; }
   width: 100%; max-width: 420px; height: auto; border-radius: 16px;
   box-shadow: 0 6px 24px rgba(0,0,0,.12);
 }
+
+/* Review: the sentence "Đọc lại đoạn này" points to (reading/engine.js _showEvidence) */
+::highlight(rd-evidence) { background-color: rgba(251, 146, 60, .38); }
+[data-theme="dark"] ::highlight(rd-evidence) { background-color: rgba(251, 146, 60, .42); color: #fff; }

@@ -18,6 +18,7 @@ import { TESTS_PATH } from './boot';
 import { dropPrefetched, takePrefetched } from '../../utils/prefetch';
 import { entranceEmbedHost } from '../../utils/entranceEmbed';
 import { handleLockError } from '../../utils/shell';
+import { locateQuotes, quotesOf } from '../../utils/evidence';
 
 const DURATION = 3600;  // 60 min in seconds
 
@@ -3222,6 +3223,51 @@ function _updatePassageTabBadges() {
   });
 }
 
+// "Đọc lại đoạn này" next to "Review lỗi này": scrolls the passage to the
+// sentence(s) this question's explanation quotes and tints them. Painted with
+// the CSS Custom Highlight API (no DOM change), so the student's own
+// highlights are untouched; browsers without it just scroll. No button when
+// the quote can't be found (or the answer key is withheld).
+function _passageTokens(el) {
+  if (!el) return [];
+  const out = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    for (const m of n.data.matchAll(/\S+/g)) out.push({ node: n, start: m.index, end: m.index + m[0].length, word: m[0] });
+  }
+  return out;
+}
+
+function _clearEvidence() {
+  if (window.CSS?.highlights) CSS.highlights.delete('rd-evidence');
+}
+
+function _rereadFor(q, passageEl, words) {
+  const quotes = quotesOf(q?.explanation);
+  if (!quotes.length || !locateQuotes(words, quotes).length) return null;
+  return { icon: 'fa-book-open', label: 'Đọc lại đoạn này', onClick: () => _showEvidence(passageEl, quotes) };
+}
+
+function _showEvidence(passageEl, quotes) {
+  // Looked up again on each press: highlighting a word splits its text node.
+  const toks = _passageTokens(passageEl);
+  const ranges = locateQuotes(toks.map(t => t.word), quotes).map(([a, b]) => {
+    const r = document.createRange();
+    r.setStart(toks[a].node, toks[a].start);
+    r.setEnd(toks[b].node, toks[b].end);
+    return r;
+  });
+  if (!ranges.length) return;
+  if (window.CSS?.highlights && window.Highlight) CSS.highlights.set('rd-evidence', new Highlight(...ranges));
+  // Scroll the passage panel only — the question stays where it is.
+  const panel = passageEl.closest('.split-passage');
+  const rect = ranges[0].getBoundingClientRect();
+  if (panel && panel.scrollHeight > panel.clientHeight + 4) {
+    const box = panel.getBoundingClientRect();
+    panel.scrollBy({ top: rect.top - box.top - box.height * 0.3, behavior: 'smooth' });
+  } else ranges[0].startContainer.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 // The actual DOM pass — separated from the fetch above so a passage-tab
 // switch's cache-restore can re-run it cheaply. Covers every question-group
 // rendering variant the review screen uses; see each renderer's own
@@ -3236,6 +3282,10 @@ function _runInlineReviewMountPass() {
   if (!ctx || !window.ReviewInline) return;
   const root = document.getElementById(ctx.containerId);
   if (!root) return;
+  _clearEvidence();
+  // The passage on screen next to these questions — "Đọc lại đoạn này" points into it.
+  const passageEl = document.getElementById(ctx.containerId === 'review-questions-inner' ? 'review-passage-inner' : 'retry-passage-inner');
+  const tokens = _passageTokens(passageEl).map(t => t.word);
 
   function mountFor(qnum, anchorEl, mode) {
     const mistake = ctx.mistakesByQNum[qnum];
@@ -3246,6 +3296,7 @@ function _runInlineReviewMountPass() {
     // _updatePassageTabBadges().
     window.ReviewInline.mount(anchorEl, mistake, {
       skill: 'reading', mode, reviewId: ctx.reviewId, questionType: q && q.type,
+      replay: _rereadFor(q, passageEl, tokens),
     });
   }
 
@@ -4140,7 +4191,10 @@ async function loadPracticeReview(attemptId) {
     inner.scrollTop = 0;
     showVocabToast('Đã tải bài xem lại', 'success');
 
-    _mountInlineReviews('reading-practice', attemptId, getAllQuestionsFromPassage(passage), 'retry-questions-inner');
+    // (the passage doc has no explanations — "Đọc lại đoạn này" needs them)
+    const reviewQs = getAllQuestionsFromPassage(passage)
+      .map(q => ({ ...q, explanation: reviewMap[q.questionNumber]?.explanation || '' }));
+    _mountInlineReviews('reading-practice', attemptId, reviewQs, 'retry-questions-inner');
   } catch (e) {
     console.error(e);
     // Backend detected the passage behind this review was permanently

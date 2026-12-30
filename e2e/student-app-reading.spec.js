@@ -55,7 +55,14 @@ test.beforeAll(async () => {
   const Passage = model('Passage');
   const b10 = bank('batch10.json'); const b11 = bank('batch11.json');
   // One full test: P1 (note-form), P2 (matching headings), P3 (table)
-  passages = await Passage.create([b10[3].doc, b10[6].doc, b11[0].doc].map((d) => ({ ...d, isActive: true })));
+  // Explanations quoting the passage, as the live ones do ("Đọc lại đoạn này" finds them)
+  const words = b10[3].doc.content.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean);
+  const p1 = JSON.parse(JSON.stringify(b10[3].doc));
+  p1.questionGroups.flatMap((g) => g.questions).forEach((q, i, all) => {
+    const from = Math.floor((words.length - 20) * ((i + 1) / all.length));
+    q.explanation = `Vị trí: Đoạn cuối.\n\nTrích: “${words.slice(from, from + 12).join(' ')}”\n\nPhân tích: → đáp án`;
+  });
+  passages = await Passage.create([p1, b10[6].doc, b11[0].doc].map((d) => ({ ...d, isActive: true })));
   readingTest = await model('ReadingTest').create({
     name: 'Quýt 99 - Test 1', seriesName: 'Quýt 99', testNumber: 1, isActive: true, passageIds: passages.map((p) => p._id),
   });
@@ -66,6 +73,7 @@ test.beforeAll(async () => {
   await model('ReadingTip').create(tips);
 
   await new Promise((resolve) => { apiServer = app.listen(0, resolve); });
+  apiServer.keepAliveTimeout = 120 * 1000; // the default 5 s closes idle sockets just as a poll reuses them (ECONNRESET)
   apiBase = `http://127.0.0.1:${apiServer.address().port}`;
   staticServer = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -293,6 +301,23 @@ test('full test: answer, switch part, leave asks, resume, submit, review', async
   const attempt = await model('TestAttempt').findOne({ userId: student._id, testId: readingTest._id, status: 'completed' }).lean();
   expect(attempt).toBeTruthy();
   expect(JSON.stringify(attempt.answers || attempt.userAnswers || {})).toContain('pollen');
+
+  // "Đọc lại đoạn này" next to "Review lỗi này": the passage scrolls to the quoted sentence and tints it
+  const reread = page.locator('#screen-review .ri-toggle-wrap .ri-replay-btn');
+  await expect(reread.first()).toHaveText('Đọc lại đoạn này');
+  await expect(page.locator('#screen-review .ri-toggle-wrap .ri-toggle-btn').first()).toBeVisible();
+  await page.getByText('Để sau', { exact: true }).click(); // the "Nộp bài xong rồi" reminder
+  const before = await page.locator('#review-passage-inner').innerHTML();
+  await reread.last().click();
+  const tint = () => page.evaluate(() => {
+    const r = [...(CSS.highlights.get('rd-evidence') || [])][0];
+    if (!r) return null;
+    const b = r.getBoundingClientRect(); const p = document.getElementById('review-passage').getBoundingClientRect();
+    return { words: r.toString().trim().split(/\s+/).length, inView: b.top >= p.top && b.top < p.bottom };
+  });
+  await expect.poll(async () => (await tint())?.inView).toBe(true);
+  expect((await tint()).words).toBeGreaterThan(1);
+  expect(await page.locator('#review-passage-inner').innerHTML()).toBe(before); // no DOM change
   await shot(page, 'review');
 
   // Back on the list the card shows the result; "Xem lại kết quả" opens it

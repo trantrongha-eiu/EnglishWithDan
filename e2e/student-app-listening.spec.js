@@ -34,6 +34,9 @@ const MIME = {
 const breq = (m) => require(require.resolve(m, { paths: [BACKEND] }));
 const model = (name) => require(path.join(BACKEND, 'models', name));
 const FIX = require('./fixtures/listening-sections.json');
+// Word timing for "Nghe lại đoạn này": ten words a second
+const { encodeTiming } = require(path.join(BACKEND, 'services', 'transcriptTimingService'));
+FIX.test.forEach((s) => { s.transcriptTiming = encodeTiming(s.transcript.split(/\s+/).filter(Boolean).map((_, i) => [i / 10, i / 10 + 0.08])); });
 
 // 30 s of silence, 8 kHz mono 8-bit PCM
 function silentWav(seconds = 30) {
@@ -93,10 +96,18 @@ test.beforeAll(async () => {
   await model('ListeningTip').create(tips);
 
   await new Promise((resolve) => { apiServer = app.listen(0, resolve); });
+  apiServer.keepAliveTimeout = 120 * 1000; // the default 5 s closes idle sockets just as a poll reuses them (ECONNRESET)
   apiBase = `http://127.0.0.1:${apiServer.address().port}`;
   staticServer = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    if (p === '/e2e-audio.wav') { res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': WAV.length, 'Accept-Ranges': 'none' }); res.end(WAV); return; }
+    if (p === '/e2e-audio.wav') {
+      // byte ranges, as R2 serves them: without them the browser can't seek
+      const r = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
+      const from = r ? Number(r[1]) : 0; const to = r && r[2] ? Math.min(Number(r[2]), WAV.length - 1) : WAV.length - 1;
+      res.writeHead(r ? 206 : 200, { 'Content-Type': 'audio/wav', 'Content-Length': to - from + 1, 'Accept-Ranges': 'bytes',
+        ...(r ? { 'Content-Range': `bytes ${from}-${to}/${WAV.length}` } : {}) });
+      res.end(WAV.subarray(from, to + 1)); return;
+    }
     if (p.startsWith('/app/') && !p.startsWith('/app/assets/')) p = '/app/index.html';
     if (p === '/app') p = '/app/index.html';
     if (p === '/listening') p = '/listening.html';
@@ -331,7 +342,29 @@ test('full test: answer, switch part, leave asks, resume, submit, review', async
   const attempt = await model('ListeningAttempt').findOne({ userId: student._id, testId: lsTest._id, status: 'completed' }).lean();
   expect(attempt).toBeTruthy();
   expect(attempt.correctCount).toBeGreaterThanOrEqual(1);
+
+  // "Nghe lại đoạn này" next to "Review lỗi này": plays the quoted stretch, then stops by itself
+  const wrap = page.locator('#screen-review .ri-toggle-wrap[data-qnum="2"]');
+  await expect(wrap.locator('.ri-toggle-btn')).toBeVisible();
+  const replay = wrap.locator('.ri-replay-btn');
+  await expect(replay).toHaveText('Nghe lại đoạn này');
+  const at = FIX.test[0].transcript.split(/\s+/).filter(Boolean).join(' ').split('Papua New Guinea has 7 million')[0].trim().split(' ').length / 10;
+  const now = () => page.evaluate(() => [...document.querySelectorAll('audio')].find((a) => a.src.includes('e2e-audio')).currentTime);
+  await replay.click();
+  await expect(replay).toHaveText('Dừng');
+  expect(await allAudioPaused(page)).toBe(false);
+  expect(Math.abs(await now() - (at - 2))).toBeLessThan(1.5);
   await shot(page, 'review');
+  await replay.click(); // pressed again → stops
+  await expect(replay).toHaveText('Nghe lại đoạn này');
+  expect(await allAudioPaused(page)).toBe(true);
+  await replay.click();
+  await expect(replay).toHaveText('Nghe lại đoạn này', { timeout: 15000 }); // ran to its end
+  expect(await allAudioPaused(page)).toBe(true);
+  expect(await now()).toBeLessThan(at + 6);
+  // another part: its own buttons
+  await page.evaluate(() => window.switchPart(1, true));
+  await expect(page.locator('#screen-review .ri-replay-btn').first()).toBeVisible();
 
   // Back to the list ("Về trang chủ"): the card shows the result; "Xem lại lần cuối" opens it
   await page.locator('#screen-review .review-topbar .btn-ghost').click();
@@ -429,6 +462,18 @@ test('Tips: a lesson opens from its link; Back between lessons', async ({ page }
     await expect(page.locator('#lst-practice-slot')).toBeVisible();
     await expect(page.locator('#lst-practice-slot')).not.toBeEmpty();
   }
+  expect(errors).toEqual([]);
+});
+
+test('Bài lẻ reopened from history has "Nghe lại đoạn này" too', async ({ page }) => {
+  const errors = await wire(page);
+  const done = await model('ListeningPracticeAttempt').findOne({ userId: student._id, sectionId: singles[3]._id }).lean();
+  await page.goto(`${APP}practiceReview=${done._id}`);
+  const replay = page.locator('#lt-practice-questions-inner .ri-replay-btn').first();
+  await replay.click();
+  await expect(replay).toHaveText('Dừng');
+  await replay.click();
+  await expect(replay).toHaveText('Nghe lại đoạn này');
   expect(errors).toEqual([]);
 });
 

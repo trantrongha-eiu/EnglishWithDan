@@ -42,6 +42,10 @@
  *                        (insert as anchorEl's next sibling)
  *     opts.reviewId   — the AttemptReview doc's _id (for the PATCH URL)
  *     opts.questionType — narrows the error-category list
+ *     opts.replay     — optional { icon, label, onClick(button) }: a second
+ *                        button next to "Review lỗi này" / "Đã review" that
+ *                        goes back to the source (Listening plays the answer's
+ *                        stretch again, Reading shows it in the passage)
  *   window.ReviewInline.saveAll() — same as clicking "Lưu review".
  *
  * Also here, for the same Reading/Listening result + review screens:
@@ -103,6 +107,11 @@
       '.ri-block{display:block;width:100%;flex-basis:100%;white-space:normal;overflow-wrap:break-word;margin-top:6px;box-sizing:border-box}' +
       '.ri-toggle-btn{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--blue,#3d8bff);background:var(--surface2,#eff6ff);border:1px solid var(--blue,#3d8bff);border-radius:8px;padding:5px 10px;cursor:pointer;font-family:inherit}' +
       '.ri-toggle-btn:hover{background:var(--blue,#3d8bff);color:#fff}' +
+      '.ri-replay-btn{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:12.5px;font-weight:600;color:#c2410c;background:#fff7ed;border:1px solid #fb923c;border-radius:8px;padding:5px 10px;cursor:pointer;font-family:inherit}' +
+      '.ri-replay-btn:hover,.ri-replay-btn.is-playing{background:#c2410c;border-color:#c2410c;color:#fff}' +
+      '[data-theme="dark"] .ri-replay-btn{color:#fdba74;background:#2a1608;border-color:#9a3412}' +
+      '[data-theme="dark"] .ri-replay-btn:hover,[data-theme="dark"] .ri-replay-btn.is-playing{background:#c2410c;color:#fff}' +
+      '@media (max-width:640px){.ri-toggle-btn,.ri-replay-btn{margin-top:4px}}' +
       '.ri-done-badge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#15803d;background:#dcfce7;border-radius:8px;padding:5px 10px}' +
       '[data-theme="dark"] .ri-done-badge{background:#052e1c;color:#4ade80}' +
       '.ri-form-container{margin-top:8px;padding:12px;border:1px solid var(--border,#e5e7eb);border-radius:10px;background:var(--surface,#fff);max-width:480px}' +
@@ -318,7 +327,7 @@
     document.querySelectorAll('.ri-toggle-wrap[data-rid="' + ctx.reviewId + '"]').forEach(function (wrap) {
       var m = ctx.byId[wrap.dataset.mid];
       if (m && m.completedAt && !ctx.drafts[wrap.dataset.mid] && !wrap.querySelector('.ri-done-badge')) {
-        wrap.innerHTML = DONE_BADGE;
+        _showDone(wrap);
       }
     });
   }
@@ -450,6 +459,28 @@
     _renderBarVisibility();
   }
 
+  // The "Nghe lại / Đọc lại đoạn này" button (opts.replay), after `el`.
+  function _addReplay(wrap, el) {
+    var r = wrap._riReplay;
+    if (!r || !el) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ri-replay-btn';
+    b.innerHTML = '<i class="fas ' + r.icon + '"></i> <span>' + escHtml(r.label) + '</span>';
+    b.addEventListener('click', function () { r.onClick(b); });
+    el.insertAdjacentElement('afterend', b);
+  }
+
+  // Reviewed: the badge replaces the form; the replay button stays (kept as
+  // the same element, so a clip playing right now can still be stopped).
+  function _showDone(wrap) {
+    var old = wrap.querySelector('.ri-replay-btn');
+    wrap.innerHTML = DONE_BADGE;
+    var badge = wrap.querySelector('.ri-done-badge');
+    if (old) badge.insertAdjacentElement('afterend', old);
+    else _addReplay(wrap, badge);
+  }
+
   // ── Inline form ───────────────────────────────────────────────────────
 
   // Removes any wrapper already mounted for this qnum (either a real
@@ -474,16 +505,18 @@
     insertTarget.dataset.qnum = qnum;
     insertTarget.dataset.mid = uid;
     insertTarget.dataset.rid = ctx.reviewId;
+    insertTarget._riReplay = opts.replay || null;
 
     var draft = ctx.drafts[uid];
     if (mistake.completedAt && _isEmptyDraft(draft)) {
-      insertTarget.innerHTML = DONE_BADGE;
+      _showDone(insertTarget);
     } else {
       var started = !_isEmptyDraft(draft) || !_isEmptyDraft(_valuesFromMistake(mistake));
       insertTarget.innerHTML =
         '<button type="button" class="ri-toggle-btn"><i class="fas fa-pen"></i> ' + (started ? 'Tiếp tục review lỗi này' : 'Review lỗi này') + '</button>' +
         '<div class="ri-form-container" style="display:none"></div>';
       var btn = insertTarget.querySelector('.ri-toggle-btn');
+      _addReplay(insertTarget, btn);
       var formContainer = insertTarget.querySelector('.ri-form-container');
       var open = function () {
         formContainer.style.display = 'block';
@@ -608,7 +641,7 @@
     var r = await _enqueueSave(ctx, uid);
     var m = ctx.byId[uid];
     if (r.ok && m && m.completedAt) {
-      wrap.innerHTML = DONE_BADGE;
+      _showDone(wrap);
     } else {
       _toast('error', 'Lỗi', (r.error && r.error.message) || 'Không lưu được');
       btn.disabled = false; btn.textContent = 'Lưu câu này';
