@@ -13,7 +13,7 @@ export const HW_STATUS = {
 // Reading/Listening ≥50%, wordCountGate, VIEW_TYPES …).
 const QUIZ_TYPES = new Set(['grammar', 'vocabulary_lesson']);
 const PRACTICE_TYPES = new Set(['reading_test', 'listening_test', 'reading_practice', 'listening_practice', 'dictation', 'dictation_drill']);
-const COURSE_TYPES = new Set(['task1_lesson', 'task2_course_lesson', 'speaking_course_lesson', 'mindset_course_lesson']);
+const COURSE_TYPES = new Set(['task1_lesson', 'task2_course_lesson', 'writing_course_lesson', 'speaking_course_lesson', 'mindset_course_lesson']);
 export const PRACTICE_PASS = 50;
 export const GAPFILL_MIN_CORRECT = 18;
 export const MIN_WORDS_T1 = 150;
@@ -42,6 +42,7 @@ export function ruleTag(type) {
   if (type === 'speaking_part2') return quiz('≥70% câu chuyện', 'Thuộc từ 70% câu chuyện trở lên: mỗi câu của 7 khung nói cần nhại (shadowing) đạt và dịch đúng');
   if (type === 'mindset_exam_speaking') return quiz('Trả lời hết các câu', 'Phần thi Speaking của bài thi Mindset (3–5 phút, không cần mã): trả lời lần lượt TẤT CẢ câu hỏi Part 1 + 2 + 3 rồi nộp bài là tính hoàn thành — không xét điểm (giáo viên duyệt điểm sau). Bỏ trống câu nào thì chưa tính.');
   if (type === 'mindset_course_lesson') return quiz('Làm hết · ≥70% · R/L ≥70%', 'Làm hết mọi bài trong buổi học; các bài trắc nghiệm / điền từ đạt trung bình từ 70% trở lên VÀ mỗi bài Reading/Listening của buổi đạt từ 70% trở lên (lấy lần làm tốt nhất — làm lại để nâng điểm)');
+  if (type === 'writing_course_lesson') return quiz('Làm hết · ≥70% · nộp bài viết', 'Làm hết mọi bài trong buổi học; các bài trắc nghiệm / điền từ đạt trung bình từ 70% trở lên VÀ nộp đủ các bài viết trọn của buổi (đề nào ghi “chọn 1 trong 2 câu” thì chỉ cần một bài)');
   if (COURSE_TYPES.has(type)) return quiz('Làm hết · ≥70%', 'Làm hết mọi bài trong buổi học; các bài trắc nghiệm / điền từ phải đạt trung bình từ 70% trở lên (làm lại để nâng điểm)');
   if (WORD_MIN[type]) return writing(`≥${WORD_MIN[type]} từ`, `Cần nộp đủ ít nhất ${WORD_MIN[type]} từ mới tính hoàn thành`);
   return null;
@@ -104,6 +105,10 @@ function resourcePath(r) {
     case 'writing_exam': return `app/writing?examId=${id}${examQs(r)}`;
     case 'task1_lesson': return code ? `app/writing-task1?lesson=${enc(code)}` : null;
     case 'task2_course_lesson': return code ? `app/writing-task2-course?lesson=${enc(code)}` : null;
+    case 'writing_course_lesson': {
+      const bk = /^WR([123])-/.exec(code || '');
+      return bk ? `app/writing-${bk[1]}?lesson=${enc(code)}` : 'app/writing-1';
+    }
     case 'speaking_course_lesson': {
       const bk = /^SP([123])-/.exec(code || '');
       return bk ? `app/speaking-${bk[1]}?lesson=${enc(code)}` : 'app/speaking-1';

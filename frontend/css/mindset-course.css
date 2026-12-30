@@ -138,7 +138,7 @@
    lesson block is a panel with its own header, the steps read as a
    numbered timeline, and the exercise screen sits in clear frames.
    ══════════════════════════════════════════════════════════════════════ */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) {
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) {
   --ms-acc: #2f9e5b; --ms-acc-d: #1f7a45; --ms-acc-s: #e9f7ef; --ms-acc-l: #c8ecd6; --ms-acc-sh: rgba(47, 158, 91, .32);
   --ms-line: #e4e8ee; --ms-line2: #eef1f5; --ms-bg: #f7f9fb; --ms-card: var(--surface, #fff);
   --ms-ink: var(--text, #1f2937); --ms-ink2: var(--text2, #4b5563); --ms-ink3: var(--text3, #8a94a3);
@@ -148,7 +148,7 @@
   --ms-read: #0284c7; --ms-read-s: #e0f2fe; --ms-listen: #7c3aed; --ms-listen-s: #ede9fe;
   --ms-theory: #4f46e5; --ms-theory-s: #eef2ff; --ms-goal: #0369a1; --ms-goal-s: #f0f9ff;
 }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) {
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) {
   --ms-acc-s: rgba(47, 158, 91, .14); --ms-acc-l: rgba(47, 158, 91, .35);
   --ms-line: #2b3341; --ms-line2: #232a36; --ms-bg: #161b24;
   --ms-sh: 0 1px 2px rgba(0, 0, 0, .3); --ms-sh-h: 0 6px 20px rgba(0, 0, 0, .4);
@@ -156,253 +156,253 @@
 }
 
 /* ── sidebar (course outline) ─────────────────────────────────────── */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-side { border: 1px solid var(--ms-line); box-shadow: var(--ms-sh); border-radius: 18px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-side-top { border-bottom: 1px solid var(--ms-line); background: linear-gradient(180deg, var(--ms-acc-s), transparent); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-side-title { color: var(--ms-acc-d); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-side-list { padding: 4px 8px 96px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-sm { border-top: 1px solid var(--ms-line2); padding-top: 4px; margin-top: 4px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-sm:first-child { border-top: 0; margin-top: 0; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-sm-en { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 700; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-sm-t { font-size: 14px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-sm.has-active > .ce-sm-h { background: var(--ms-acc-s); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-sl-t { font-weight: 600; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-sl.is-active { background: var(--ms-acc-s); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-sl.is-active::before { background: var(--ms-acc); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-ss { border-left-color: var(--ms-acc-l); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-st.is-cur { background: var(--ms-acc); color: #fff; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-st.is-cur .ce-st-ic { background: rgba(255, 255, 255, .25); color: #fff; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-mbar { border: 1px solid var(--ms-line); box-shadow: var(--ms-sh); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-side { border: 1px solid var(--ms-line); box-shadow: var(--ms-sh); border-radius: 18px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-side-top { border-bottom: 1px solid var(--ms-line); background: linear-gradient(180deg, var(--ms-acc-s), transparent); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-side-title { color: var(--ms-acc-d); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-side-list { padding: 4px 8px 96px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-sm { border-top: 1px solid var(--ms-line2); padding-top: 4px; margin-top: 4px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-sm:first-child { border-top: 0; margin-top: 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-sm-en { text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 700; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-sm-t { font-size: 14px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-sm.has-active > .ce-sm-h { background: var(--ms-acc-s); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-sl-t { font-weight: 600; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-sl.is-active { background: var(--ms-acc-s); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-sl.is-active::before { background: var(--ms-acc); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-ss { border-left-color: var(--ms-acc-l); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-st.is-cur { background: var(--ms-acc); color: #fff; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-st.is-cur .ce-st-ic { background: rgba(255, 255, 255, .25); color: #fff; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-mbar { border: 1px solid var(--ms-line); box-shadow: var(--ms-sh); }
 
 /* ── overview ─────────────────────────────────────────────────────── */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-progress { border: 1px solid var(--ms-line); box-shadow: var(--ms-sh); border-radius: 18px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-ring { border: 0; background: conic-gradient(var(--ms-acc) calc(var(--p) * 1%), var(--ms-line2) 0); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-ring b { border: 0; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-ov-units { margin-top: 10px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-ov-units .cx-mod-tools { margin: 0 2px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--ms-line); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-units { gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit { position: relative; gap: 8px; padding: 16px 16px 14px; border: 1px solid var(--ms-line); border-top: 4px solid var(--ms-acc);
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-progress { border: 1px solid var(--ms-line); box-shadow: var(--ms-sh); border-radius: 18px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-ring { border: 0; background: conic-gradient(var(--ms-acc) calc(var(--p) * 1%), var(--ms-line2) 0); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-ring b { border: 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-ov-units { margin-top: 10px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-ov-units .cx-mod-tools { margin: 0 2px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--ms-line); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-units { gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit { position: relative; gap: 8px; padding: 16px 16px 14px; border: 1px solid var(--ms-line); border-top: 4px solid var(--ms-acc);
   border-radius: var(--ms-r); box-shadow: var(--ms-sh); background: var(--ms-card); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit:hover { transform: translateY(-2px); box-shadow: var(--ms-sh-h); border-color: var(--ms-acc-l); border-top-color: var(--ms-acc); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit .ce-unit-t { order: -1; font-size: 15.5px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit-en { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--ms-ink3);
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit:hover { transform: translateY(-2px); box-shadow: var(--ms-sh-h); border-color: var(--ms-acc-l); border-top-color: var(--ms-acc); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit .ce-unit-t { order: -1; font-size: 15.5px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit-en { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--ms-ink3);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit-p .cx-mod-bar,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-mod-bar { height: 6px; border: 0; background: var(--ms-line2); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-mod-bar > span { background: var(--ms-acc); border-radius: 99px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit-go { color: var(--ms-acc-d); padding-top: 8px; border-top: 1px dashed var(--ms-line); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit.is-now { background: linear-gradient(180deg, #fffbea, var(--ms-card) 70%); border-color: #f5d76e; border-top-color: #f0b400; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit.is-now .ce-unit-go { color: #a16207; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit.is-done { border-top-color: #10b981; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit.ms-u-exam { border-top-color: #6366f1; background: linear-gradient(180deg, #f5f6ff, var(--ms-card) 70%); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit.ms-u-exam .ce-unit-go { color: #4f46e5; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit.is-now { background: rgba(255, 210, 63, .07); border-color: #5b4a12; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit.ms-u-exam { background: rgba(99, 102, 241, .08); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit-p .cx-mod-bar,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-mod-bar { height: 6px; border: 0; background: var(--ms-line2); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-mod-bar > span { background: var(--ms-acc); border-radius: 99px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit-go { color: var(--ms-acc-d); padding-top: 8px; border-top: 1px dashed var(--ms-line); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit.is-now { background: linear-gradient(180deg, #fffbea, var(--ms-card) 70%); border-color: #f5d76e; border-top-color: #f0b400; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit.is-now .ce-unit-go { color: #a16207; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit.is-done { border-top-color: #10b981; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit.ms-u-exam { border-top-color: #6366f1; background: linear-gradient(180deg, #f5f6ff, var(--ms-card) 70%); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit.ms-u-exam .ce-unit-go { color: #4f46e5; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit.is-now { background: rgba(255, 210, 63, .07); border-color: #5b4a12; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit.ms-u-exam { background: rgba(99, 102, 241, .08); }
 
 /* unit list (phones, or the outline collapsed): same cards as the unit grid */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module.cx-mod { border: 1px solid var(--ms-line); border-top: 4px solid var(--ms-acc); border-radius: var(--ms-r); box-shadow: var(--ms-sh); background: var(--ms-card); overflow: hidden; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module.cx-mod.ms-u-exam { border-top-color: #6366f1; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module .t1-module-hd { background: var(--ms-card) !important; border-bottom: 1px solid var(--ms-line); padding: 14px 16px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module:not([open]) .t1-module-hd { border-bottom: 0; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module.ms-u-exam .t1-module-hd { background: #f5f6ff !important; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module-hd h3 { font-size: 16px; margin: 2px 0 0; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module-hd .en { order: 2; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; color: var(--ms-ink3); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-mod-hd-main { display: flex; flex-direction: column; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-mod-hd-main h3 { order: 1; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-mod-hd-main .cx-mod-prog { order: 3; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-mod-caret { border: 1px solid var(--ms-line); width: 30px; height: 30px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module .t1-lesson { border-top: 1px solid var(--ms-line2); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module .t1-lesson:first-child { border-top: 0; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-module.ms-u-exam .t1-module-hd { background: rgba(99, 102, 241, .08) !important; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module.cx-mod { border: 1px solid var(--ms-line); border-top: 4px solid var(--ms-acc); border-radius: var(--ms-r); box-shadow: var(--ms-sh); background: var(--ms-card); overflow: hidden; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module.cx-mod.ms-u-exam { border-top-color: #6366f1; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module .t1-module-hd { background: var(--ms-card) !important; border-bottom: 1px solid var(--ms-line); padding: 14px 16px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module:not([open]) .t1-module-hd { border-bottom: 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module.ms-u-exam .t1-module-hd { background: #f5f6ff !important; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module-hd h3 { font-size: 16px; margin: 2px 0 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module-hd .en { order: 2; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; color: var(--ms-ink3); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-mod-hd-main { display: flex; flex-direction: column; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-mod-hd-main h3 { order: 1; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-mod-hd-main .cx-mod-prog { order: 3; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-mod-caret { border: 1px solid var(--ms-line); width: 30px; height: 30px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module .t1-lesson { border-top: 1px solid var(--ms-line2); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module .t1-lesson:first-child { border-top: 0; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-module.ms-u-exam .t1-module-hd { background: rgba(99, 102, 241, .08) !important; }
 
 /* ── lesson page: header + one panel per block ────────────────────── */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-backrow { padding-top: 12px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-lhead { border: 1px solid var(--ms-line); border-left: 6px solid var(--ms-acc); box-shadow: var(--ms-sh); border-radius: 18px; padding: 18px 20px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-lhead-t { font-size: 22px; letter-spacing: -.01em; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-lhead-meta > span { background: var(--ms-bg); border: 1px solid var(--ms-line2); border-radius: 99px; padding: 3px 10px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-lhead-meta i { color: var(--ms-acc); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-bar { height: 8px; border: 0; background: var(--ms-line2); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-bar > span { background: var(--ms-acc); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-lhead .cx-cta { background: var(--ms-acc); color: #fff; border: 0; box-shadow: 0 4px 12px var(--ms-acc-sh); border-radius: 12px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-lhead .cx-cta:hover { background: var(--ms-acc-d); transform: translateY(-1px); box-shadow: 0 6px 16px var(--ms-acc-sh); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-backrow { padding-top: 12px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-lhead { border: 1px solid var(--ms-line); border-left: 6px solid var(--ms-acc); box-shadow: var(--ms-sh); border-radius: 18px; padding: 18px 20px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-lhead-t { font-size: 22px; letter-spacing: -.01em; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-lhead-meta > span { background: var(--ms-bg); border: 1px solid var(--ms-line2); border-radius: 99px; padding: 3px 10px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-lhead-meta i { color: var(--ms-acc); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-bar { height: 8px; border: 0; background: var(--ms-line2); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-bar > span { background: var(--ms-acc); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-lhead .cx-cta { background: var(--ms-acc); color: #fff; border: 0; box-shadow: 0 4px 12px var(--ms-acc-sh); border-radius: 12px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-lhead .cx-cta:hover { background: var(--ms-acc-d); transform: translateY(-1px); box-shadow: 0 6px 16px var(--ms-acc-sh); }
 
 /* panels: objectives / theory / grammar / steps / vocab */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-objs,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-theory,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-gram,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-list,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab {
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-objs,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-theory,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-gram,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-list,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab {
   margin: 18px 20px 0; padding: 0 18px 16px; background: var(--ms-card); border: 1px solid var(--ms-line);
   border-left: 1px solid var(--ms-line); border-radius: var(--ms-r); box-shadow: var(--ms-sh); }
 /* panel headers: icon + title on a tinted bar, divided from the body */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-objs-t,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-theory-t,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-gram-t,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-flow-h,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab h3 {
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-objs-t,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-theory-t,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-gram-t,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab h3 {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 -18px 14px; padding: 12px 18px;
   border-bottom: 1px solid var(--ms-line); border-radius: var(--ms-r) var(--ms-r) 0 0;
   font: 800 15px/1.35 var(--pf-head, inherit); letter-spacing: 0; text-transform: none; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-objs-t { background: var(--ms-goal-s); color: var(--ms-goal); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-theory-t { background: var(--ms-theory-s); color: var(--ms-theory); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-gram-t { background: #f5f3ff; color: #6d28d9; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-flow-h { background: var(--ms-acc-s); color: var(--ms-acc-d); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-flow-h i { color: var(--ms-acc); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab h3 { background: #ecfdf5; color: #047857; font-size: 15px; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-gram-t { background: #1e1638; color: #c4b5fd; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab h3 { background: #0f2a22; color: #6ee7b7; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-objs-t { color: #7dd3fc; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-theory-t { color: #a5b4fc; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-flow-h { color: #86efac; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-flow-h span,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-theory-src { font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--ms-ink3); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-flow-h span { margin-left: auto; background: var(--ms-card); border: 1px solid var(--ms-acc-l); color: var(--ms-acc-d); border-radius: 99px; padding: 2px 10px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-objs ul { margin: 0; padding-left: 4px; list-style: none; font-size: 14px; line-height: 1.6; display: grid; gap: 6px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-objs li { position: relative; padding-left: 24px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-objs li::before { content: "\2713"; position: absolute; left: 0; top: 1px; width: 17px; height: 17px; border-radius: 50%;
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-objs-t { background: var(--ms-goal-s); color: var(--ms-goal); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-theory-t { background: var(--ms-theory-s); color: var(--ms-theory); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-gram-t { background: #f5f3ff; color: #6d28d9; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h { background: var(--ms-acc-s); color: var(--ms-acc-d); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h i { color: var(--ms-acc); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab h3 { background: #ecfdf5; color: #047857; font-size: 15px; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-gram-t { background: #1e1638; color: #c4b5fd; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab h3 { background: #0f2a22; color: #6ee7b7; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-objs-t { color: #7dd3fc; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-theory-t { color: #a5b4fc; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h { color: #86efac; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h span,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-theory-src { font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--ms-ink3); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h span { margin-left: auto; background: var(--ms-card); border: 1px solid var(--ms-acc-l); color: var(--ms-acc-d); border-radius: 99px; padding: 2px 10px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-objs ul { margin: 0; padding-left: 4px; list-style: none; font-size: 14px; line-height: 1.6; display: grid; gap: 6px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-objs li { position: relative; padding-left: 24px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-objs li::before { content: "\2713"; position: absolute; left: 0; top: 1px; width: 17px; height: 17px; border-radius: 50%;
   display: grid; place-items: center; font-size: 10px; font-weight: 900; background: var(--ms-goal-s); color: var(--ms-goal); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-gram { padding-bottom: 14px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab { background: var(--ms-card); border-left: 1px solid var(--ms-line); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab ol { font-size: 13.5px; color: var(--ms-ink2); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab-actions { padding: 10px 12px; background: var(--ms-bg); border: 1px solid var(--ms-line2); border-radius: 12px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-gram { padding-bottom: 14px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab { background: var(--ms-card); border-left: 1px solid var(--ms-line); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab ol { font-size: 13.5px; color: var(--ms-ink2); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab-actions { padding: 10px 12px; background: var(--ms-bg); border: 1px solid var(--ms-line2); border-radius: 12px; }
 
 /* theory cards inside their panel */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-th { border: 1px solid var(--ms-line); border-left: 4px solid var(--ms-theory); border-radius: 12px; box-shadow: none; margin-bottom: 10px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-th:last-child { margin-bottom: 0; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-th > summary { padding: 12px 14px; font-size: 14.5px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-th[open] > summary { border-bottom: 1px solid var(--ms-line2); background: var(--ms-bg); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-th-body { padding: 12px 16px 14px; font-size: 14px; line-height: 1.65; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-th { border: 1px solid var(--ms-line); border-left: 4px solid var(--ms-theory); border-radius: 12px; box-shadow: none; margin-bottom: 10px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-th:last-child { margin-bottom: 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-th > summary { padding: 12px 14px; font-size: 14.5px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-th[open] > summary { border-bottom: 1px solid var(--ms-line2); background: var(--ms-bg); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-th-body { padding: 12px 16px 14px; font-size: 14px; line-height: 1.65; }
 
 /* steps = a numbered timeline */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-list > .ms-flow-h { margin-bottom: 4px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step { position: relative; gap: 14px; align-items: stretch; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step::before { content: ""; position: absolute; left: 15px; top: 0; bottom: -12px; width: 2px; background: var(--ms-line); z-index: 0; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step:last-child::before { display: none; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step-n { position: relative; z-index: 1; align-self: center; width: 32px; height: 32px; font-size: 13px; font-weight: 900;
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-list { display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-list > .ms-flow-h { margin-bottom: 4px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step { position: relative; gap: 14px; align-items: stretch; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step::before { content: ""; position: absolute; left: 15px; top: 0; bottom: -12px; width: 2px; background: var(--ms-line); z-index: 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step:last-child::before { display: none; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step-n { position: relative; z-index: 1; align-self: center; width: 32px; height: 32px; font-size: 13px; font-weight: 900;
   background: var(--ms-card); border: 2px solid var(--ms-line); color: var(--ms-ink2); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step:has(.is-done) .ms-step-n { background: var(--ms-acc); border-color: var(--ms-acc); color: #fff; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step:has(.is-next) .ms-step-n { background: #ffd23f; border-color: #e0b400; color: #1d1a16; box-shadow: 0 0 0 4px rgba(255, 210, 63, .25); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step-imgs { padding-left: 46px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step:has(.is-done) .ms-step-n { background: var(--ms-acc); border-color: var(--ms-acc); color: #fff; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step:has(.is-next) .ms-step-n { background: #ffd23f; border-color: #e0b400; color: #1d1a16; box-shadow: 0 0 0 4px rgba(255, 210, 63, .25); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step-imgs { padding-left: 46px; }
 /* exercise + Reading/Listening cards: same frame, type colour on the left */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task {
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task {
   margin: 0; min-height: 64px; padding: 12px 16px; background: var(--ms-card); border: 1px solid var(--ms-line); border-left: 4px solid var(--ms-acc);
   border-radius: 14px; box-shadow: none; transition: transform .12s, box-shadow .12s, border-color .12s; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex:hover,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task:hover { transform: translateY(-1px); box-shadow: var(--ms-sh-h); border-color: var(--ms-acc-l); border-left-color: var(--ms-acc); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex.is-next { border-color: #f0c94a; border-left-color: #f0b400; background: linear-gradient(90deg, #fffbea, var(--ms-card) 60%); box-shadow: 0 0 0 3px rgba(255, 210, 63, .18); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex.is-done { border-left-color: #10b981; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex.is-next { background: rgba(255, 210, 63, .06); border-color: #5b4a12; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task { border-left-color: var(--ms-read); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task:hover { border-left-color: var(--ms-read); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task.ms-listening,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task.ms-listening:hover { border-left-color: var(--ms-listen); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task.is-done { border-left-color: #10b981; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task-ic { width: 40px; height: 40px; border-radius: 12px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task-k { font-size: 10.5px; letter-spacing: .05em; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task-go { padding: 7px 12px; border-radius: 10px; background: var(--ms-read-s); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-listening .ms-task-go { background: var(--ms-listen-s); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-ex-body .nm { font-size: 14.5px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex:hover,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task:hover { transform: translateY(-1px); box-shadow: var(--ms-sh-h); border-color: var(--ms-acc-l); border-left-color: var(--ms-acc); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex.is-next { border-color: #f0c94a; border-left-color: #f0b400; background: linear-gradient(90deg, #fffbea, var(--ms-card) 60%); box-shadow: 0 0 0 3px rgba(255, 210, 63, .18); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex.is-done { border-left-color: #10b981; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex.is-next { background: rgba(255, 210, 63, .06); border-color: #5b4a12; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task { border-left-color: var(--ms-read); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task:hover { border-left-color: var(--ms-read); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task.ms-listening,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task.ms-listening:hover { border-left-color: var(--ms-listen); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task.is-done { border-left-color: #10b981; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task-ic { width: 40px; height: 40px; border-radius: 12px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task-k { font-size: 10.5px; letter-spacing: .05em; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task-go { padding: 7px 12px; border-radius: 10px; background: var(--ms-read-s); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-listening .ms-task-go { background: var(--ms-listen-s); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-ex-body .nm { font-size: 14.5px; }
 /* a page of exercises on one text */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-page { gap: 8px; padding: 10px; border: 1px solid #bae6fd; border-radius: 16px; background: linear-gradient(180deg, #f0f9ff, var(--ms-card)); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-page-h { padding: 2px 4px 4px; font-size: 12.5px; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-page { border-color: #0c4a6e; background: rgba(14, 165, 233, .06); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-page { gap: 8px; padding: 10px; border: 1px solid #bae6fd; border-radius: 16px; background: linear-gradient(180deg, #f0f9ff, var(--ms-card)); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-page-h { padding: 2px 4px 4px; font-size: 12.5px; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-page { border-color: #0c4a6e; background: rgba(14, 165, 233, .06); }
 /* book pictures */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-imgs figure { border: 1px solid var(--ms-line); border-radius: 14px; box-shadow: var(--ms-sh); background: var(--ms-card); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-imgs img { max-height: 420px; object-fit: contain; background: #fff; }
-[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab-book { background: var(--surface, #111827); border-color: var(--ms-line); color: var(--ms-ink); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-imgs figcaption { border-top: 1px solid var(--ms-line2); background: var(--ms-bg); font-weight: 600; padding: 7px 12px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-ex-list > .ms-imgs,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step-imgs .ms-imgs { margin: 0; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) > .ce-shell .ce-main[data-view="lesson"] > .ms-imgs { margin: 18px 20px 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-imgs figure { border: 1px solid var(--ms-line); border-radius: 14px; box-shadow: var(--ms-sh); background: var(--ms-card); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-imgs img { max-height: 420px; object-fit: contain; background: #fff; }
+[data-theme="dark"] #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab-book { background: var(--surface, #111827); border-color: var(--ms-line); color: var(--ms-ink); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-imgs figcaption { border-top: 1px solid var(--ms-line2); background: var(--ms-bg); font-weight: 600; padding: 7px 12px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-ex-list > .ms-imgs,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step-imgs .ms-imgs { margin: 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) > .ce-shell .ce-main[data-view="lesson"] > .ms-imgs { margin: 18px 20px 0; }
 
 /* ── exercise screen ──────────────────────────────────────────────── */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-topbar { padding: 12px 20px 8px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-steps { margin: 4px 20px 0; gap: 4px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-seg { height: 8px; border: 0; background: var(--ms-line); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-seg.done { background: var(--ms-acc); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-seg.cur { background: #f0b400; transform: none; box-shadow: 0 0 0 2px rgba(240, 180, 0, .25); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .t1-crumb { padding: 12px 20px 0 !important; font-size: 12.5px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-task { margin: 8px 20px 0; padding: 16px 20px; border: 1px solid var(--ms-line); border-left: 6px solid var(--ms-acc);
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-topbar { padding: 12px 20px 8px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-steps { margin: 4px 20px 0; gap: 4px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-seg { height: 8px; border: 0; background: var(--ms-line); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-seg.done { background: var(--ms-acc); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-seg.cur { background: #f0b400; transform: none; box-shadow: 0 0 0 2px rgba(240, 180, 0, .25); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .t1-crumb { padding: 12px 20px 0 !important; font-size: 12.5px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-task { margin: 8px 20px 0; padding: 16px 20px; border: 1px solid var(--ms-line); border-left: 6px solid var(--ms-acc);
   border-radius: 16px; box-shadow: var(--ms-sh); background: var(--ms-card); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-task-t { font-size: 18px; letter-spacing: -.005em; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-task .t1-instr { font-size: 14.5px; color: var(--ms-ink2); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-task-t { font-size: 18px; letter-spacing: -.005em; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-task .t1-instr { font-size: 14.5px; color: var(--ms-ink2); }
 /* "Bôi màu / Dịch" toolbar: aligned with the cards, set apart from the exercise */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .ce-tools { display: flex; align-items: center; gap: 8px; margin: 10px 20px 0; padding: 8px 12px;
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .ce-tools { display: flex; align-items: center; gap: 8px; margin: 10px 20px 0; padding: 8px 12px;
   background: var(--ms-bg); border: 1px dashed var(--ms-line); border-radius: 12px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-tool-hint { font-size: 12px; color: var(--ms-ink3); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-tool-hint { font-size: 12px; color: var(--ms-ink3); }
 /* the exercise body and the book picture / stimulus each in a frame */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .t1-stim { margin: 14px 20px 0; border: 1px solid var(--ms-line); border-radius: 16px; background: var(--ms-bg); box-shadow: none; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .t1-card#t1-body,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] #t1-body { margin: 14px 20px 0; border: 1px solid var(--ms-line); border-radius: 16px; box-shadow: var(--ms-sh); background: var(--ms-card); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .ce-pass-split #t1-body,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .ce-pass-split .t1-stim { margin-left: 0; margin-right: 0; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-pass-split { margin: 14px 20px 0; gap: 18px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-pass-left { border: 1px solid var(--ms-line); border-radius: 16px; box-shadow: var(--ms-sh); padding: 18px 20px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-pass-left .t1-passage { font-size: 15px; line-height: 1.8; max-height: none; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .t1-stim { margin: 14px 20px 0; border: 1px solid var(--ms-line); border-radius: 16px; background: var(--ms-bg); box-shadow: none; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .t1-card#t1-body,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] #t1-body { margin: 14px 20px 0; border: 1px solid var(--ms-line); border-radius: 16px; box-shadow: var(--ms-sh); background: var(--ms-card); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .ce-pass-split #t1-body,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .ce-pass-split .t1-stim { margin-left: 0; margin-right: 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-pass-split { margin: 14px 20px 0; gap: 18px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-pass-left { border: 1px solid var(--ms-line); border-radius: 16px; box-shadow: var(--ms-sh); padding: 18px 20px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-pass-left .t1-passage { font-size: 15px; line-height: 1.8; max-height: none; }
 /* the text panel is the frame — no second box inside it */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .ce-pass-left .t1-stim { margin: 0; padding: 0; border: 0; background: none; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-pass-left .t1-stim > .cap { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--ms-line2); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .t1-stim > .cap { font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--ms-ink3); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .ce-pass-left .t1-stim { margin: 0; padding: 0; border: 0; background: none; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-pass-left .t1-stim > .cap { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--ms-line2); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .t1-stim > .cap { font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--ms-ink3); }
 /* a part of a one-text page: its own frame with a header line */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-grp-ex .ce-grp-body { border: 0; box-shadow: none; background: none; padding: 0; margin: 10px 0 0; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-grp-h { padding-bottom: 10px; border-bottom: 1px solid var(--ms-line2); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-grp-ex { border: 1px solid var(--ms-line); border-radius: 16px; background: var(--ms-card); box-shadow: var(--ms-sh); padding: 14px 16px; margin-bottom: 14px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-grp-ex .ce-grp-body { border: 0; box-shadow: none; background: none; padding: 0; margin: 10px 0 0; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-grp-h { padding-bottom: 10px; border-bottom: 1px solid var(--ms-line2); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-grp-ex { border: 1px solid var(--ms-line); border-radius: 16px; background: var(--ms-card); box-shadow: var(--ms-sh); padding: 14px 16px; margin-bottom: 14px; }
 /* sticky "Kiểm tra": a bar under the content, never over the last question */
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-grp-submit,
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) #t1-body:not(:has(.sc-panel)) > .t1-submit { bottom: calc(var(--ews-tabbar-h, 0px) + 14px); z-index: 7; margin-top: 18px; border-radius: 14px; box-shadow: 0 8px 22px rgba(2, 132, 199, .28); }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] #t1-body { padding-bottom: 16px; }
-#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-fb:not(.hidden) { margin: 14px 20px 0; border-radius: 16px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-grp-submit,
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) #t1-body:not(:has(.sc-panel)) > .t1-submit { bottom: calc(var(--ews-tabbar-h, 0px) + 14px); z-index: 7; margin-top: 18px; border-radius: 14px; box-shadow: 0 8px 22px rgba(2, 132, 199, .28); }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] #t1-body { padding-bottom: 16px; }
+#app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-fb:not(.hidden) { margin: 14px 20px 0; border-radius: 16px; }
 
 /* ── phones / tablets ─────────────────────────────────────────────── */
 @media (max-width: 480px) {
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task-ic { display: none; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task-ic { display: none; }
 }
 @media (max-width: 640px) {
   /* the bottom-stuck answer bank sits above the phone tab bar */
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main .t1-match-pool { bottom: calc(var(--ews-tabbar-h, 0px) + 8px); }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-objs,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-theory,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-gram,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-list,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab { margin: 14px 12px 0; padding: 0 12px 14px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-objs-t,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-theory-t,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-gram-t,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-flow-h,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-vocab h3 { margin: 0 -12px 12px; padding: 11px 12px; font-size: 14px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-flow-h span { margin-left: 0; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step { gap: 8px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step::before { left: 12px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step-n { width: 26px; height: 26px; font-size: 11.5px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-step-imgs { padding-left: 34px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task { padding: 11px 12px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-lhead { padding: 14px; border-left-width: 5px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-lhead-t { font-size: 19px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-topbar { padding: 10px 12px 6px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-steps { margin: 4px 12px 0; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .t1-crumb { padding: 10px 12px 0 !important; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-task { margin: 8px 12px 0; padding: 13px 14px; border-left-width: 5px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .cx-task-t { font-size: 16.5px; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .ce-tools { margin: 10px 12px 0; }
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] .t1-stim,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-main[data-view="exercise"] #t1-body,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-pass-split,
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-fb:not(.hidden) { margin-left: 12px; margin-right: 12px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main .t1-match-pool { bottom: calc(var(--ews-tabbar-h, 0px) + 8px); }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-objs,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-theory,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-gram,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-list,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab { margin: 14px 12px 0; padding: 0 12px 14px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-objs-t,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-theory-t,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-gram-t,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-vocab h3 { margin: 0 -12px 12px; padding: 11px 12px; font-size: 14px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h span { margin-left: 0; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step { gap: 8px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step::before { left: 12px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step-n { width: 26px; height: 26px; font-size: 11.5px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step-imgs { padding-left: 34px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="lesson"] .t1-ex-card.cx-ex,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task { padding: 11px 12px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-lhead { padding: 14px; border-left-width: 5px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-lhead-t { font-size: 19px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-topbar { padding: 10px 12px 6px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-steps { margin: 4px 12px 0; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .t1-crumb { padding: 10px 12px 0 !important; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-task { margin: 8px 12px 0; padding: 13px 14px; border-left-width: 5px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .cx-task-t { font-size: 16.5px; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .ce-tools { margin: 10px 12px 0; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] .t1-stim,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-main[data-view="exercise"] #t1-body,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-pass-split,
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-fb:not(.hidden) { margin-left: 12px; margin-right: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ce-unit, #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .ms-task, #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"]) .t1-ex-card.cx-ex { transition: none; }
+  #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ce-unit, #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-task, #app:is([data-course^="MINDSET"], [data-course^="SPEAKING"], [data-course^="WRITING"]) .t1-ex-card.cx-ex { transition: none; }
 }
 
 /* ══ Speaking books (/app/speaking-1|2|3): one accent per book ═════════ */
-#app[data-course="SPEAKING-1"] { --ms-acc: #d9622b; --ms-acc-d: #a84312; --ms-acc-s: #fff1e8; --ms-acc-l: #f9cfb6; --ms-acc-sh: rgba(217, 98, 43, .3); }
-#app[data-course="SPEAKING-2"] { --ms-acc: #4d63d8; --ms-acc-d: #3447b0; --ms-acc-s: #eef1ff; --ms-acc-l: #c9d2fb; --ms-acc-sh: rgba(77, 99, 216, .3); }
-#app[data-course="SPEAKING-3"] { --ms-acc: #6b45c4; --ms-acc-d: #52309f; --ms-acc-s: #f3eefd; --ms-acc-l: #d8c9f5; --ms-acc-sh: rgba(107, 69, 196, .3); }
-[data-theme="dark"] #app[data-course="SPEAKING-1"] { --ms-acc-d: #ffb48a; --ms-acc-s: rgba(217, 98, 43, .16); --ms-acc-l: rgba(217, 98, 43, .4); }
-[data-theme="dark"] #app[data-course="SPEAKING-2"] { --ms-acc-d: #aebcff; --ms-acc-s: rgba(77, 99, 216, .18); --ms-acc-l: rgba(77, 99, 216, .45); }
-[data-theme="dark"] #app[data-course="SPEAKING-3"] { --ms-acc-d: #cdb6ff; --ms-acc-s: rgba(107, 69, 196, .2); --ms-acc-l: rgba(107, 69, 196, .5); }
-[data-theme="dark"] #app[data-course^="SPEAKING"] .ms-flow-h { color: var(--ms-acc-d); }
+#app:is([data-course="SPEAKING-1"], [data-course="WRITING-1"]) { --ms-acc: #d9622b; --ms-acc-d: #a84312; --ms-acc-s: #fff1e8; --ms-acc-l: #f9cfb6; --ms-acc-sh: rgba(217, 98, 43, .3); }
+#app:is([data-course="SPEAKING-2"], [data-course="WRITING-2"]) { --ms-acc: #4d63d8; --ms-acc-d: #3447b0; --ms-acc-s: #eef1ff; --ms-acc-l: #c9d2fb; --ms-acc-sh: rgba(77, 99, 216, .3); }
+#app:is([data-course="SPEAKING-3"], [data-course="WRITING-3"]) { --ms-acc: #6b45c4; --ms-acc-d: #52309f; --ms-acc-s: #f3eefd; --ms-acc-l: #d8c9f5; --ms-acc-sh: rgba(107, 69, 196, .3); }
+[data-theme="dark"] #app:is([data-course="SPEAKING-1"], [data-course="WRITING-1"]) { --ms-acc-d: #ffb48a; --ms-acc-s: rgba(217, 98, 43, .16); --ms-acc-l: rgba(217, 98, 43, .4); }
+[data-theme="dark"] #app:is([data-course="SPEAKING-2"], [data-course="WRITING-2"]) { --ms-acc-d: #aebcff; --ms-acc-s: rgba(77, 99, 216, .18); --ms-acc-l: rgba(77, 99, 216, .45); }
+[data-theme="dark"] #app:is([data-course="SPEAKING-3"], [data-course="WRITING-3"]) { --ms-acc-d: #cdb6ff; --ms-acc-s: rgba(107, 69, 196, .2); --ms-acc-l: rgba(107, 69, 196, .5); }
+[data-theme="dark"] #app:is([data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-flow-h { color: var(--ms-acc-d); }
 
 /* book switcher under the overview banner */
 .sk-books { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 20px 16px; }
@@ -420,13 +420,38 @@
 /* lesson: stage headings between the steps, model-answer panels */
 .sk-stage { display: flex; align-items: center; gap: 8px; margin: 6px 0 -2px; font: 800 13.5px/1.3 var(--pf-head, inherit); color: var(--ms-acc-d); }
 .sk-stage i { width: 18px; text-align: center; color: var(--ms-acc); }
-#app[data-course^="SPEAKING"] .ms-step:has(+ .sk-stage)::before { display: none; }
-#app[data-course^="SPEAKING"] .bk-wrap { margin: 18px 20px 0; padding: 0 18px 12px; background: var(--ms-card); border: 1px solid var(--ms-line); border-radius: var(--ms-r); box-shadow: var(--ms-sh); }
-#app[data-course^="SPEAKING"] .bk-wrap-h { margin: 0 -18px; padding: 12px 18px; border-bottom: 1px solid var(--ms-line); border-radius: var(--ms-r) var(--ms-r) 0 0;
+#app:is([data-course^="SPEAKING"], [data-course^="WRITING"]) .ms-step:has(+ .sk-stage)::before { display: none; }
+#app:is([data-course^="SPEAKING"], [data-course^="WRITING"]) .bk-wrap { margin: 18px 20px 0; padding: 0 18px 12px; background: var(--ms-card); border: 1px solid var(--ms-line); border-radius: var(--ms-r); box-shadow: var(--ms-sh); }
+#app:is([data-course^="SPEAKING"], [data-course^="WRITING"]) .bk-wrap-h { margin: 0 -18px; padding: 12px 18px; border-bottom: 1px solid var(--ms-line); border-radius: var(--ms-r) var(--ms-r) 0 0;
   background: var(--ms-acc-s); color: var(--ms-acc-d); font: 800 15px/1.35 var(--pf-head, inherit); }
-#app[data-course^="SPEAKING"] .bk-wrap-s { margin: 10px 0; font-size: 12.5px; color: var(--ms-ink2); }
-#app[data-course^="SPEAKING"] .bk-kind { background: var(--ms-acc-s); color: var(--ms-acc-d); }
+#app:is([data-course^="SPEAKING"], [data-course^="WRITING"]) .bk-wrap-s { margin: 10px 0; font-size: 12.5px; color: var(--ms-ink2); }
+#app:is([data-course^="SPEAKING"], [data-course^="WRITING"]) .bk-kind { background: var(--ms-acc-s); color: var(--ms-acc-d); }
 @media (max-width: 760px) {
   .sk-books { grid-template-columns: 1fr; gap: 8px; }
   .sk-book { padding: 10px 12px; }
+}
+
+/* ══ Writing books (/app/writing-1|2|3): full essay = a step that opens the Đề lẻ screen ══ */
+.ms-step > .wb-task { flex: 1; min-width: 0; }
+.wb-task { padding: 14px 16px; border: 1.5px solid var(--ms-acc-l); border-radius: 14px; background: var(--ms-acc-s); }
+.wb-task.is-done { border-color: #86d6ae; }
+.wb-task.is-next { border-color: #f0c94a; box-shadow: 0 0 0 3px rgba(255, 210, 63, .18); }
+.wb-task-k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; font-weight: 800; color: var(--ms-acc-d); }
+.wb-task-k span { padding: 1px 8px; border-radius: 99px; background: var(--ms-card, #fff); }
+.wb-task-t { display: block; margin-top: 6px; font-size: 15px; line-height: 1.4; }
+.wb-task-q { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--ms-card, #fff); font-size: 14px; line-height: 1.6; }
+.wb-task-n { margin: 8px 0 0; font-size: 13px; line-height: 1.55; color: var(--text2, #4b5563); }
+.wb-task-plan { margin-top: 8px; font-size: 13px; line-height: 1.6; }
+.wb-task-plan summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.wb-task-plan ul { margin: 4px 0 0; padding-left: 18px; }
+.wb-task-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.wb-task-f .ms-task-res { margin: 0; align-self: center; }
+.wb-task-go { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 18px; border-radius: 12px; background: var(--ms-acc); color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; }
+.wb-task-go:hover { filter: brightness(1.06); }
+.wb-task-go:focus-visible { outline: 3px solid var(--ms-acc-d); outline-offset: 2px; }
+.wb-locked { margin: 18px 20px 0; padding: 12px 16px; border: 1.5px dashed var(--ms-line, #e4e8ee); border-radius: 14px; font-size: 13px; color: var(--text2, #4b5563); }
+@media (max-width: 760px) {
+  .wb-task { padding: 12px; }
+  .wb-task-go { width: 100%; justify-content: center; margin-left: 0; }
+  .wb-locked { margin: 14px 12px 0; }
 }

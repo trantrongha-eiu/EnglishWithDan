@@ -44,7 +44,8 @@
   ];
   function pageKey() {
     var path = location.pathname.replace(/\/+$/, '');
-    var route = (path.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|speaking-[123]|mindset-(?:[012]|exam)|mock-test)(?=\/|$)/) || [])[1];
+    var route = (path.match(/^\/app\/(classroom|lo-trinh|leaderboard|shop|inbox|profile|tuition|review-history|dictation|shadowing|essential-grammar|writing-practice|task1-practice|speaking-part2|task2-foundations|task2-template|task2-practice|affiliate|reading-listening-strategy|reading|listening|writing|speaking|writing-task1|writing-task2-course|writing-[123]|speaking-[123]|mindset-(?:[012]|exam)|mock-test)(?=\/|$)/) || [])[1];
+    if (/^writing-[123]$/.test(route || '')) return 'writing-book.html'; // one guide for the 3 books
     if (/^speaking-[123]$/.test(route || '')) return 'speaking-course.html'; // one guide for the 3 books
     if (route) return route === 'leaderboard' ? 'vocab-leaderboard.html' : route + '.html';
     if (/^\/app(\/|$)/.test(path)) return 'dashboard.html';
@@ -240,6 +241,23 @@
           'Buổi sau chỉ <b>mở khoá</b> khi bạn hoàn thành buổi trước đạt yêu cầu điểm (hoặc nhập mã do giáo viên cấp).',
           '<b>Bài kiểm tra</b> cuối module cần <b>mã mở khoá</b> từ giáo viên.',
           'Double-click vào từ để tra nghĩa và lưu vào Sổ từ vựng.',
+        ] },
+      ],
+    },
+
+    'writing-book.html': {
+      title: 'Khóa học Writing theo sách',
+      intro: 'Ba quyển theo band: 4 → 5, 5 → 6 và 6 → 7+. Mỗi quyển 16 buổi: buổi lẻ học Task 1, buổi chẵn học Task 2.',
+      sections: [
+        { icon: '🗺️', title: 'Cách học', items: [
+          'Chọn quyển hợp với band hiện tại, rồi học lần lượt từng buổi. Mọi buổi đều mở sẵn.',
+          'Trong buổi học: đọc phần lý thuyết, làm các bước từ trên xuống, rồi làm phần <b>Bài tập về nhà</b>.',
+          'Buổi học được tính hoàn thành khi làm hết các bài, trắc nghiệm / điền từ đạt trung bình ≥70% và nộp đủ các bài viết trọn.',
+        ] },
+        { icon: '✍️', title: 'Viết trọn bài', items: [
+          'Bấm <b>Viết bài</b>: đề mở trên màn hình làm bài Writing đề lẻ. Nộp xong, bấm <b>Về buổi học</b> để học tiếp.',
+          'Kết quả chấm nằm trong <b>Lịch sử làm bài</b> của Writing.',
+          'Bài mẫu trong sách chỉ hiện sau khi bạn đã nộp bài của buổi đó.',
         ] },
       ],
     },

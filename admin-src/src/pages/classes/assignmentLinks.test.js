@@ -8,6 +8,7 @@ describe('studentPathFor', () => {
   });
 
   it('uses resourceCode for code/week-keyed pages', () => {
+    expect(studentPathFor({ resourceType: 'writing_course_lesson', resourceId: 'x', resourceCode: 'WR3-L04' })).toBe('/app/writing-3?lesson=WR3-L04');
     expect(studentPathFor({ resourceType: 'speaking_course_lesson', resourceId: 'x', resourceCode: 'SP2-L05' })).toBe('/app/speaking-2?lesson=SP2-L05');
     expect(studentPathFor({ resourceType: 'speaking_course_lesson', resourceId: 'x', resourceCode: 'SPK-A' })).toBe('/app/speaking-1');
     expect(studentPathFor({ resourceType: 'task2', resourceId: 'x', resourceCode: '9' })).toBe('/app/task2-practice?week=9&topicId=x');

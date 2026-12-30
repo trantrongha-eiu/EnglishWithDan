@@ -1,0 +1,6711 @@
+{
+ "exercises": [
+  {
+   "code": "WR1-L01-W1",
+   "lessonCode": "WR1-L01",
+   "order": 1,
+   "instruction": "Look at the chart. Choose the correct answer.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "What type of chart is it?",
+     "options": [
+      {
+       "id": "A",
+       "text": "a line graph"
+      },
+      {
+       "id": "B",
+       "text": "a table"
+      },
+      {
+       "id": "C",
+       "text": "a pie chart"
+      },
+      {
+       "id": "D",
+       "text": "a bar chart"
+      }
+     ],
+     "answer": "D",
+     "explanation": "Số liệu thể hiện bằng các cột → bar chart."
+    },
+    {
+     "id": "q2",
+     "prompt": "What year is it about?",
+     "options": [
+      {
+       "id": "A",
+       "text": "2010–2021"
+      },
+      {
+       "id": "B",
+       "text": "2021"
+      },
+      {
+       "id": "C",
+       "text": "2012"
+      },
+      {
+       "id": "D",
+       "text": "2020"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Tiêu đề ghi in 2021: chỉ có một năm."
+    },
+    {
+     "id": "q3",
+     "prompt": "What is the unit?",
+     "options": [
+      {
+       "id": "A",
+       "text": "dollars"
+      },
+      {
+       "id": "B",
+       "text": "per cent (%)"
+      },
+      {
+       "id": "C",
+       "text": "tonnes"
+      },
+      {
+       "id": "D",
+       "text": "people"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Trục đứng tính bằng phần trăm."
+    },
+    {
+     "id": "q4",
+     "prompt": "Which city recycled the most paper?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Osaka, at nearly 80%"
+      },
+      {
+       "id": "B",
+       "text": "the city with the lowest paper column"
+      },
+      {
+       "id": "C",
+       "text": "Osaka, at nearly 40%"
+      },
+      {
+       "id": "D",
+       "text": "all three cities recycled the same share"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Nhìn nhóm cột paper: cột của Osaka cao nhất, gần 80%."
+    }
+   ],
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr1-image2.jpg",
+    "caption": "Household waste recycled, by material, in three cities in 2021"
+   },
+   "title": "Exercise 1. Talk about the chart",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L01-P1",
+   "lessonCode": "WR1-L01",
+   "order": 2,
+   "instruction": "Is the chart dynamic or static?",
+   "type": "categorize",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "c1",
+     "text": "The pie chart shows household spending in Japan in 2018.",
+     "category": "S",
+     "explanation": "Chỉ có một năm (2018) → static."
+    },
+    {
+     "id": "c2",
+     "text": "The line graph shows the number of visitors to three museums between 1990 and 2015.",
+     "category": "D",
+     "explanation": "between 1990 and 2015: nhiều năm → dynamic."
+    },
+    {
+     "id": "c3",
+     "text": "The table shows the average rainfall in four cities in 2020.",
+     "category": "S",
+     "explanation": "Chỉ có một năm (2020), so sánh các thành phố với nhau."
+    },
+    {
+     "id": "c4",
+     "text": "The bar chart shows car sales from 2005 to 2020.",
+     "category": "D",
+     "explanation": "from 2005 to 2020: nhiều năm → dynamic."
+    }
+   ],
+   "categories": [
+    {
+     "id": "D",
+     "label": "Dynamic"
+    },
+    {
+     "id": "S",
+     "label": "Static"
+    }
+   ],
+   "title": "Exercise 2. Dynamic or static?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "categorize"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L01-P2",
+   "lessonCode": "WR1-L01",
+   "order": 3,
+   "instruction": "Complete the phrases.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "the ____ of electricity",
+     "blanks": [
+      {
+       "accept": [
+        "amount"
+       ]
+      }
+     ],
+     "explanation": "electricity không đếm được."
+    },
+    {
+     "id": "g2",
+     "prompt": "the ____ of tourists",
+     "blanks": [
+      {
+       "accept": [
+        "number"
+       ]
+      }
+     ],
+     "explanation": "tourists đếm được, số nhiều."
+    },
+    {
+     "id": "g3",
+     "prompt": "the ____ of coffee",
+     "blanks": [
+      {
+       "accept": [
+        "amount"
+       ]
+      }
+     ],
+     "explanation": "coffee không đếm được."
+    },
+    {
+     "id": "g4",
+     "prompt": "the ____ of male teachers: 15%",
+     "blanks": [
+      {
+       "accept": [
+        "percentage"
+       ]
+      }
+     ],
+     "explanation": "Đơn vị là %."
+    },
+    {
+     "id": "g5",
+     "prompt": "the ____ of rice",
+     "blanks": [
+      {
+       "accept": [
+        "amount"
+       ]
+      }
+     ],
+     "explanation": "rice không đếm được."
+    },
+    {
+     "id": "g6",
+     "prompt": "the ____ of houses",
+     "blanks": [
+      {
+       "accept": [
+        "number"
+       ]
+      }
+     ],
+     "explanation": "houses đếm được, số nhiều."
+    }
+   ],
+   "title": "Exercise 3. number, amount or percentage?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR1-L01-P3",
+   "lessonCode": "WR1-L01",
+   "order": 4,
+   "instruction": "Write the verb in the Past Simple.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "The number of bus users (be) ____ 2 million in 2005.",
+     "blanks": [
+      {
+       "accept": [
+        "was"
+       ]
+      }
+     ],
+     "explanation": "Chủ ngữ the number số ít → was."
+    },
+    {
+     "id": "g2",
+     "prompt": "20 million people (use) ____ motorbikes.",
+     "blanks": [
+      {
+       "accept": [
+        "used"
+       ]
+      }
+     ],
+     "explanation": "use → used."
+    },
+    {
+     "id": "g3",
+     "prompt": "There (be) ____ 7 million car users.",
+     "blanks": [
+      {
+       "accept": [
+        "were"
+       ]
+      }
+     ],
+     "explanation": "There + users (số nhiều) → were."
+    },
+    {
+     "id": "g4",
+     "prompt": "Australia (have) ____ 4 million international students.",
+     "blanks": [
+      {
+       "accept": [
+        "had"
+       ]
+      }
+     ],
+     "explanation": "have → had."
+    },
+    {
+     "id": "g5",
+     "prompt": "1 million students (study) ____ in Canada.",
+     "blanks": [
+      {
+       "accept": [
+        "studied"
+       ]
+      }
+     ],
+     "explanation": "study → studied (y → ied)."
+    }
+   ],
+   "title": "Exercise 4. Put the verb in the past",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-L01-P4",
+   "lessonCode": "WR1-L01",
+   "order": 5,
+   "instruction": "Transport users in Vietnam, 2005. Write two sentences for each vehicle. Use a different pattern each time. The first one is done for you. **Example:** The number of motorbike users in Vietnam was 20 million in 2005. / 20 million people used motorbikes.",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 4,
+   "stimulus": {
+    "kind": "table",
+    "headers": [
+     "VEHICLE",
+     "USERS (millions)"
+    ],
+    "rows": [
+     [
+      "Motorbike",
+      "20"
+     ],
+     [
+      "Car",
+      "7"
+     ],
+     [
+      "Bus",
+      "2"
+     ]
+    ]
+   },
+   "rubric": {
+    "minWords": 25,
+    "targetStructures": [
+     "The number of",
+     "There were",
+     "people used / people travelled"
+    ],
+    "mustUse": 3,
+    "checklist": [
+     "2 câu cho Car, 2 câu cho Bus",
+     "Mỗi câu một kiểu khác nhau",
+     "Thì quá khứ"
+    ],
+    "sampleAnswer": "The number of car users was 7 million in 2005. / There were 7 million car users.\n\n2 million people travelled by bus. / The number of bus users was only 2 million."
+   },
+   "title": "Exercise 5. Write about the table",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR1-L01-H1",
+   "lessonCode": "WR1-L01",
+   "order": 6,
+   "instruction": "International students in four countries, 2005 (hypothetical data). Write one sentence for each country. Use all three patterns. **Useful language:** international students; study in + country; choose to study in",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 4,
+   "stimulus": {
+    "kind": "table",
+    "headers": [
+     "COUNTRY",
+     "STUDENTS (millions)"
+    ],
+    "rows": [
+     [
+      "The UK",
+      "2"
+     ],
+     [
+      "The US",
+      "10"
+     ],
+     [
+      "Australia",
+      "4"
+     ],
+     [
+      "Canada",
+      "1"
+     ]
+    ]
+   },
+   "rubric": {
+    "minWords": 30,
+    "targetStructures": [
+     "The number of international students",
+     "There were",
+     "studied in / chose to study in",
+     "had"
+    ],
+    "mustUse": 3,
+    "checklist": [
+     "Mỗi nước một câu",
+     "Dùng cả ba kiểu câu",
+     "Thì quá khứ"
+    ],
+    "sampleAnswer": "The number of international students in the UK was 2 million in 2005.\n\n10 million international students studied in the US.\n\nThere were 4 million international students in Australia.\n\nOnly 1 million international students chose to study in Canada."
+   },
+   "title": "Exercise 6. International students",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR1-L01-H2",
+   "lessonCode": "WR1-L01",
+   "order": 7,
+   "instruction": "Rewrite each sentence. Begin with the words given.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The number of British cyclists was 4 million in 2010.",
+     "starter": "There",
+     "sampleAnswers": [
+      "There were 4 million British cyclists in 2010."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "300,000 Japanese people visited Vietnam in 2019.",
+     "starter": "The number of",
+     "sampleAnswers": [
+      "The number of Japanese visitors to Vietnam was 300,000 in 2019."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "There were 6 million bus passengers in Hanoi.",
+     "starter": "6 million people",
+     "sampleAnswers": [
+      "6 million people travelled by bus in Hanoi."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "The amount of water used by the factory was 800 m³.",
+     "starter": "The factory",
+     "sampleAnswers": [
+      "The factory used 800 m³ of water."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Move the number",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR1-L01-H3",
+   "lessonCode": "WR1-L01",
+   "order": 8,
+   "instruction": "Each sentence has one mistake. Write the correct sentence.",
+   "type": "error_correction",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The number of water used in 2015 was very high.",
+     "answer": "The amount of water used in 2015 was very high.",
+     "explanation": "water không đếm được → amount."
+    },
+    {
+     "id": "q2",
+     "prompt": "The number of visitors were 2 million.",
+     "answer": "The number of visitors was 2 million.",
+     "explanation": "Chủ ngữ the number số ít → was."
+    },
+    {
+     "id": "q3",
+     "prompt": "The amount of cars was 5 million.",
+     "answer": "The number of cars was 5 million.",
+     "explanation": "cars đếm được → number."
+    },
+    {
+     "id": "q4",
+     "prompt": "In 2010, 3 million people use buses.",
+     "answer": "In 2010, 3 million people used buses.",
+     "explanation": "In 2010 là quá khứ → used."
+    },
+    {
+     "id": "q5",
+     "prompt": "There was 4 million students in Australia.",
+     "answer": "There were 4 million students in Australia.",
+     "explanation": "students số nhiều → There were."
+    }
+   ],
+   "title": "Exercise 8. Correct the mistakes",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "error-correction"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-L02-P1",
+   "lessonCode": "WR1-L02",
+   "order": 1,
+   "instruction": "Choose the correct word.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "A smartphone ____ people save time.",
+     "options": [
+      {
+       "id": "A",
+       "text": "help"
+      },
+      {
+       "id": "B",
+       "text": "helps"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Một chiếc điện thoại, số ít → helps."
+    },
+    {
+     "id": "q2",
+     "prompt": "Many teenagers ____ too much time online.",
+     "options": [
+      {
+       "id": "A",
+       "text": "spend"
+      },
+      {
+       "id": "B",
+       "text": "spends"
+      }
+     ],
+     "answer": "A",
+     "explanation": "teenagers số nhiều → spend."
+    },
+    {
+     "id": "q3",
+     "prompt": "Social media ____ very popular.",
+     "options": [
+      {
+       "id": "A",
+       "text": "is"
+      },
+      {
+       "id": "B",
+       "text": "are"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Social media thường dùng như số ít → is."
+    },
+    {
+     "id": "q4",
+     "prompt": "Children ____ time with their families.",
+     "options": [
+      {
+       "id": "A",
+       "text": "need"
+      },
+      {
+       "id": "B",
+       "text": "needs"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Children số nhiều → need."
+    },
+    {
+     "id": "q5",
+     "prompt": "The number of phone users ____ increasing.",
+     "options": [
+      {
+       "id": "A",
+       "text": "is"
+      },
+      {
+       "id": "B",
+       "text": "are"
+      }
+     ],
+     "answer": "A",
+     "explanation": "The number of … luôn là số ít → is."
+    }
+   ],
+   "title": "Exercise 1. Choose the correct word",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-L02-P2",
+   "lessonCode": "WR1-L02",
+   "order": 2,
+   "instruction": "Each sentence has one mistake. Write the correct sentence.",
+   "type": "error_correction",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Many student use smartphones every day.",
+     "answer": "Many students use smartphones every day.",
+     "explanation": "Many + danh từ số nhiều."
+    },
+    {
+     "id": "q2",
+     "prompt": "Smartphones very useful for communication.",
+     "answer": "Smartphones are very useful for communication.",
+     "explanation": "Trước tính từ phải có be."
+    },
+    {
+     "id": "q3",
+     "prompt": "Have many free apps on the internet.",
+     "answer": "There are many free apps on the internet.",
+     "explanation": "Không bắt đầu bằng Have; dùng There are."
+    },
+    {
+     "id": "q4",
+     "prompt": "Phones are help people talk to their friends.",
+     "answer": "Phones help people talk to their friends.",
+     "accept": [
+      "Phones help people to talk to their friends."
+     ],
+     "explanation": "help là động từ chính, không thêm are."
+    },
+    {
+     "id": "q5",
+     "prompt": "We can find many informations online.",
+     "answer": "We can find a lot of information online.",
+     "accept": [
+      "We can find much information online.",
+      "We can find lots of information online.",
+      "We can find information online.",
+      "We can find some information online."
+     ],
+     "explanation": "information không đếm được, không thêm s."
+    },
+    {
+     "id": "q6",
+     "prompt": "Mobile technology makes people to communicate faster than before.",
+     "answer": "Mobile technology makes people communicate faster than before.",
+     "explanation": "make + người + động từ nguyên mẫu (không to)."
+    }
+   ],
+   "title": "Exercise 2. Correct the mistakes",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "error-correction"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR1-L02-P3",
+   "lessonCode": "WR1-L02",
+   "order": 3,
+   "instruction": "Put the words in order to make a correct sentence.",
+   "type": "ordering",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "o1",
+     "prompt": "",
+     "tokens": [
+      "stay connected with",
+      "people",
+      "their families",
+      "Smartphones",
+      "help"
+     ],
+     "answer": [
+      "Smartphones",
+      "help",
+      "people",
+      "stay connected with",
+      "their families"
+     ],
+     "explanation": "Smartphones help people stay connected with their families."
+    },
+    {
+     "id": "o2",
+     "prompt": "",
+     "tokens": [
+      "is",
+      "important",
+      "Face-to-face communication"
+     ],
+     "answer": [
+      "Face-to-face communication",
+      "is",
+      "important"
+     ],
+     "explanation": "Face-to-face communication is important."
+    },
+    {
+     "id": "o3",
+     "prompt": "",
+     "tokens": [
+      "too much time",
+      "Many teenagers",
+      "on social networking sites",
+      "spend"
+     ],
+     "answer": [
+      "Many teenagers",
+      "spend",
+      "too much time",
+      "on social networking sites"
+     ],
+     "explanation": "Many teenagers spend too much time on social networking sites."
+    }
+   ],
+   "title": "Exercise 3. Put the words in order",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "ordering"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 3
+  },
+  {
+   "code": "WR1-L02-P4",
+   "lessonCode": "WR1-L02",
+   "order": 4,
+   "instruction": "Use the words in brackets.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Việc sử dụng điện thoại quá mức có thể dẫn đến nghiện công nghệ số.",
+     "cue": "digital addiction",
+     "sampleAnswers": [
+      "Excessive use of smartphones can lead to digital addiction."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Nhiều người dành quá nhiều thời gian cho thiết bị kỹ thuật số như điện thoại và máy tính bảng.",
+     "cue": "digital devices",
+     "sampleAnswers": [
+      "Many people spend too much time on digital devices such as smartphones and tablets."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Công nghệ di động đã giúp việc liên lạc trở nên nhanh chóng và thuận tiện hơn.",
+     "cue": "mobile technology",
+     "sampleAnswers": [
+      "Mobile technology has made communication faster and more convenient."
+     ]
+    }
+   ],
+   "title": "Exercise 4. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L02-H1",
+   "lessonCode": "WR1-L02",
+   "order": 5,
+   "instruction": "Write simple sentences. Check the subject and the verb.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Việc sử dụng rộng rãi điện thoại thông minh đã thay đổi cách con người giao tiếp.",
+     "cue": "widespread use",
+     "sampleAnswers": [
+      "The widespread use of smartphones has changed the way people communicate."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Các trang mạng xã hội như Facebook hay Instagram kết nối hàng triệu người mỗi ngày.",
+     "cue": "social networking sites",
+     "sampleAnswers": [
+      "Social networking sites such as Facebook and Instagram connect millions of people every day."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Tuy nhiên, giao tiếp trực tiếp vẫn quan trọng trong việc xây dựng mối quan hệ sâu sắc.",
+     "cue": "face-to-face communication",
+     "sampleAnswers": [
+      "However, face-to-face communication remains important for building deeper relationships."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Việc sử dụng điện thoại thường xuyên có thể làm giảm khả năng tập trung.",
+     "cue": "attention span",
+     "sampleAnswers": [
+      "Frequent use of smartphones can reduce one's attention span."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR1-L02-H2",
+   "lessonCode": "WR1-L02",
+   "order": 6,
+   "instruction": "Write six simple sentences about smartphones: three good things and three bad things. Use at least four phrases from the vocabulary table.",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 6,
+   "rubric": {
+    "minWords": 30,
+    "targetStructures": [
+     "mobile technology",
+     "digital devices",
+     "social networking sites",
+     "instant communication",
+     "face-to-face communication",
+     "screen time",
+     "digital addiction",
+     "stay connected with"
+    ],
+    "mustUse": 4,
+    "checklist": [
+     "3 điều tốt, 3 điều xấu",
+     "Dùng ít nhất 4 cụm từ trong bảng từ vựng",
+     "Câu nào cũng có chủ ngữ và động từ"
+    ],
+    "sampleAnswer": "Smartphones save time. Video calls help families stay connected. Many digital devices are cheap now. Some teenagers have a digital addiction. Too much screen time is bad for the eyes. Many people check their phones during meals."
+   },
+   "title": "Exercise 6. Your own sentences",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR1-L03-P1",
+   "lessonCode": "WR1-L03",
+   "order": 1,
+   "instruction": "Correct the sentences. Data: 45% of students like football. 20% like tennis.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "There were 45% of students like football.",
+     "sampleAnswers": [
+      "45% of students liked football."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "The number of students who like tennis was 20%.",
+     "sampleAnswers": [
+      "The percentage of students who liked tennis was 20%."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Tennis was 20% students.",
+     "sampleAnswers": [
+      "20% of students liked tennis.",
+      "Tennis was chosen by 20% of students."
+     ]
+    }
+   ],
+   "title": "Exercise 1. Read the percentages",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L03-P2",
+   "lessonCode": "WR1-L03",
+   "order": 2,
+   "instruction": "Fast food in four countries, 1990 (tonnes, hypothetical data): the UK 2,000; the US 5,000; Vietnam 400; China 10,000. Complete the sentences.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "The figure for the US was ____ than the figure for the UK.",
+     "blanks": [
+      {
+       "accept": [
+        "higher"
+       ]
+      }
+     ],
+     "explanation": "5,000 > 2,000."
+    },
+    {
+     "id": "g2",
+     "prompt": "The figure for Vietnam was much ____ than that for China.",
+     "blanks": [
+      {
+       "accept": [
+        "lower"
+       ]
+      }
+     ],
+     "explanation": "400 < 10,000."
+    },
+    {
+     "id": "g3",
+     "prompt": "China had the ____ figure, at 10,000 tonnes.",
+     "blanks": [
+      {
+       "accept": [
+        "highest"
+       ]
+      }
+     ],
+     "explanation": "Cao nhất trong bốn nước: so sánh nhất."
+    },
+    {
+     "id": "g4",
+     "prompt": "Vietnam had the ____ figure, at only 400 tonnes.",
+     "blanks": [
+      {
+       "accept": [
+        "lowest"
+       ]
+      }
+     ],
+     "explanation": "Thấp nhất trong bốn nước."
+    }
+   ],
+   "title": "Exercise 2. higher or lower?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L03-P3",
+   "lessonCode": "WR1-L03",
+   "order": 3,
+   "instruction": "Use the same data. Write one sentence for each pair. Use the words in brackets.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "the US and the UK",
+     "cue": "compared to",
+     "sampleAnswers": [
+      "People in the US ate 5,000 tonnes of fast food, compared to 2,000 tonnes in the UK."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Vietnam and China",
+     "cue": "while",
+     "sampleAnswers": [
+      "People in Vietnam ate 400 tonnes of fast food, while the figure for China was 10,000 tonnes."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "China and the UK",
+     "cue": "By contrast",
+     "sampleAnswers": [
+      "People in China ate 10,000 tonnes of fast food. By contrast, the figure for the UK was only 2,000 tonnes."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "★ China and the US",
+     "cue": "twice as much … as",
+     "sampleAnswers": [
+      "People in China ate twice as much fast food as people in the US."
+     ]
+    }
+   ],
+   "title": "Exercise 3. Join the data",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR1-L03-H1",
+   "lessonCode": "WR1-L03",
+   "order": 4,
+   "instruction": "Visitors to four countries in 2018 (millions, hypothetical data): A 40; B 20; C 10; D 5. Write four sentences with ways 1–4. Then try one sentence with a ★ way.",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 5,
+   "rubric": {
+    "minWords": 40,
+    "targetStructures": [
+     "higher than / lower than",
+     "compared to",
+     "while",
+     "By contrast"
+    ],
+    "mustUse": 3,
+    "checklist": [
+     "4 câu theo cách 1–4",
+     "1 câu theo một cách có dấu ★",
+     "Có số liệu trong câu"
+    ],
+    "sampleAnswer": "1. The number of visitors to Country A was higher than that to Country B.\n\n2. Country A had 40 million visitors, compared to 20 million in Country B.\n\n3. 20 million people visited Country B, while only 10 million visited Country C.\n\n4. Country A had 40 million visitors. By contrast, Country D had only 5 million.\n\n★ Twice as many people visited Country B as Country C. / Country A was the most popular, at 40 million, followed by Country B, at 20 million. / The figures for Countries C and D were 10 million and 5 million, respectively."
+   },
+   "title": "Exercise 4. Compare the countries",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR1-L03-H2",
+   "lessonCode": "WR1-L03",
+   "order": 5,
+   "instruction": "Households in Vietnam with each device, 2020 (hypothetical data): television 92%; smartphone 88%; air conditioner 47%; laptop 34%. Use these words: compared to, highest, lowest, while, percentage.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "In 2020, televisions had the ____ figure. 92% of households had a television, ____ 88% with a smartphone.",
+     "blanks": [
+      {
+       "accept": [
+        "highest"
+       ]
+      },
+      {
+       "accept": [
+        "compared to"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "prompt": "The ____ of households with an air conditioner was much lower, at 47%.",
+     "blanks": [
+      {
+       "accept": [
+        "percentage"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "prompt": "Laptops had the ____ figure, at 34%.",
+     "blanks": [
+      {
+       "accept": [
+        "lowest"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g4",
+     "prompt": "Almost all homes had a television, ____ only about one third had a laptop.",
+     "blanks": [
+      {
+       "accept": [
+        "while"
+       ]
+      }
+     ]
+    }
+   ],
+   "title": "Exercise 5. Complete the paragraph",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L03-H3",
+   "lessonCode": "WR1-L03",
+   "order": 6,
+   "instruction": "Favourite sports of students at one school (%): football 40; badminton 25; swimming 20; volleyball 15. Write four or five sentences. Use the paragraph above as a model.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 40,
+    "checklist": [
+     "Có số liệu và so sánh",
+     "Đúng thì",
+     "Không nêu ý kiến, không giải thích lý do"
+    ],
+    "sampleAnswer": "Football was the most popular sport, at 40%. 25% of students liked badminton, compared to 20% for swimming. The percentage of students who chose volleyball was the lowest, at only 15%. Football had 40%, while the figures for the other three sports were all under 30%.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "title": "Exercise 6. Write your own paragraph",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L04-P1",
+   "lessonCode": "WR1-L04",
+   "order": 1,
+   "instruction": "Choose the correct word.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Social media is popular ____ it is free.",
+     "options": [
+      {
+       "id": "A",
+       "text": "because"
+      },
+      {
+       "id": "B",
+       "text": "so"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Vế sau là lý do."
+    },
+    {
+     "id": "q2",
+     "prompt": "Some posts are false, ____ you should check the facts.",
+     "options": [
+      {
+       "id": "A",
+       "text": "so"
+      },
+      {
+       "id": "B",
+       "text": "because"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Vế sau là kết quả."
+    },
+    {
+     "id": "q3",
+     "prompt": "____ social media is useful, it can waste time.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Although"
+      },
+      {
+       "id": "B",
+       "text": "Because"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Hai vế trái ngược nhau."
+    },
+    {
+     "id": "q4",
+     "prompt": "Many people read news online, ____ not all news is true.",
+     "options": [
+      {
+       "id": "A",
+       "text": "but"
+      },
+      {
+       "id": "B",
+       "text": "if"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Hai vế trái ngược, đứng giữa câu."
+    },
+    {
+     "id": "q5",
+     "prompt": "____ children use phones too much, they may sleep badly.",
+     "options": [
+      {
+       "id": "A",
+       "text": "If"
+      },
+      {
+       "id": "B",
+       "text": "While"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Điều kiện: nếu … thì."
+    }
+   ],
+   "title": "Exercise 1. Choose the connector",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-L04-P2",
+   "lessonCode": "WR1-L04",
+   "order": 2,
+   "instruction": "Join each pair with the word in brackets.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Social media is free. It is very popular.",
+     "cue": "because",
+     "sampleAnswers": [
+      "Social media is very popular because it is free."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Users can share news quickly. Some stories are false.",
+     "cue": "but",
+     "sampleAnswers": [
+      "Users can share news quickly, but some stories are false."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Many people do not check the facts. Fake news spreads fast.",
+     "cue": "so",
+     "sampleAnswers": [
+      "Many people do not check the facts, so fake news spreads fast."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Social media connects friends. It can also cause stress.",
+     "cue": "although",
+     "sampleAnswers": [
+      "Although social media connects friends, it can also cause stress."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Older people watch TV news. Young people read news online.",
+     "cue": "while",
+     "sampleAnswers": [
+      "While older people watch TV news, young people read news online."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Join the sentences",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR1-L04-P3",
+   "lessonCode": "WR1-L04",
+   "order": 3,
+   "instruction": "Each sentence has one mistake. Write the correct sentence.",
+   "type": "error_correction",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Although online learning has many advantages, but it also has some disadvantages.",
+     "answer": "Although online learning has many advantages, it also has some disadvantages.",
+     "accept": [
+      "Online learning has many advantages, but it also has some disadvantages."
+     ],
+     "explanation": "Đã có Although thì bỏ but."
+    },
+    {
+     "id": "q2",
+     "prompt": "Social media is fast, it is not always reliable.",
+     "answer": "Social media is fast, but it is not always reliable.",
+     "accept": [
+      "Although social media is fast, it is not always reliable."
+     ],
+     "explanation": "Hai câu cần từ nối, không chỉ dấu phẩy."
+    },
+    {
+     "id": "q3",
+     "prompt": "Because many people trust social media, so fake news spreads easily.",
+     "answer": "Because many people trust social media, fake news spreads easily.",
+     "accept": [
+      "Many people trust social media, so fake news spreads easily."
+     ],
+     "explanation": "Đã có Because thì bỏ so."
+    },
+    {
+     "id": "q4",
+     "prompt": "Social media has become one of the most popular source of news today.",
+     "answer": "Social media has become one of the most popular sources of news today.",
+     "explanation": "one of the + danh từ số nhiều."
+    }
+   ],
+   "title": "Exercise 3. Correct the mistakes",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "error-correction"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L04-P4",
+   "lessonCode": "WR1-L04",
+   "order": 4,
+   "instruction": "Use your own ideas. Write the whole sentence.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "I use social media because …",
+     "free": true,
+     "cue": "because",
+     "useAny": [
+      "because"
+     ],
+     "sampleAnswers": [
+      "I use social media because it helps me stay in touch with my friends."
+     ],
+     "explanation": "Phần viết thêm phải có chủ ngữ và động từ."
+    },
+    {
+     "id": "q2",
+     "prompt": "Although my phone is useful, …",
+     "free": true,
+     "cue": "although",
+     "useAny": [
+      "although"
+     ],
+     "sampleAnswers": [
+      "Although my phone is useful, it takes a lot of my time."
+     ],
+     "explanation": "Phần viết thêm phải có chủ ngữ và động từ."
+    },
+    {
+     "id": "q3",
+     "prompt": "If people do not check the news, …",
+     "free": true,
+     "cue": "if",
+     "useAny": [
+      "if"
+     ],
+     "sampleAnswers": [
+      "If people do not check the news, they may believe fake stories."
+     ],
+     "explanation": "Phần viết thêm phải có chủ ngữ và động từ."
+    }
+   ],
+   "title": "Exercise 4. Finish the sentences",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L04-H1",
+   "lessonCode": "WR1-L04",
+   "order": 5,
+   "instruction": "Use one connector in each sentence.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Vì mạng xã hội miễn phí nên nhiều người dùng nó.",
+     "sampleAnswers": [
+      "Because social media is free, many people use it.",
+      "Many people use social media because it is free."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Mặc dù mạng xã hội tiện lợi, nó có thể lan truyền tin giả.",
+     "sampleAnswers": [
+      "Although social media is convenient, it can spread fake news."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Nhiều người không kiểm chứng thông tin, vì vậy tin giả lan rất nhanh.",
+     "sampleAnswers": [
+      "Many people do not check the facts, so fake news spreads very quickly."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Nếu học sinh dùng điện thoại quá nhiều, các em có thể khó tập trung.",
+     "sampleAnswers": [
+      "If students use their phones too much, they may find it hard to concentrate."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR1-L04-H2",
+   "lessonCode": "WR1-L04",
+   "order": 6,
+   "instruction": "Use the words in brackets.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Nhiều người hiện nay thường đọc tin tức nóng trên Facebook hoặc Twitter thay vì xem TV.",
+     "cue": "breaking news",
+     "sampleAnswers": [
+      "Many people now read breaking news on Facebook or Twitter instead of watching TV."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Báo chí trực tuyến giúp tin tức được cập nhật nhanh chóng hơn.",
+     "cue": "online journalism",
+     "sampleAnswers": [
+      "Online journalism allows news to be updated more quickly."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Ngày nay, các nền tảng mạng xã hội đã trở thành nguồn tin tức chính của nhiều người.",
+     "cue": "social media platforms",
+     "sampleAnswers": [
+      "Nowadays, social media platforms have become the primary source of news for many people."
+     ]
+    }
+   ],
+   "title": "Exercise 6. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L04-H3",
+   "lessonCode": "WR1-L04",
+   "order": 7,
+   "instruction": "Write six sentences about social media: two with because, two with although, one with so and one with if. Use at least three phrases from the vocabulary table.",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 6,
+   "rubric": {
+    "minWords": 45,
+    "targetStructures": [
+     "because",
+     "although",
+     "so",
+     "if"
+    ],
+    "mustUse": 4,
+    "checklist": [
+     "2 câu because, 2 câu although, 1 câu so, 1 câu if",
+     "Dùng ít nhất 3 cụm từ trong bảng từ vựng"
+    ],
+    "sampleAnswer": "Many people read news on Facebook because it is free. Although social media platforms are fast, some posts are not from reliable sources. If users check the facts first, fake news will spread more slowly."
+   },
+   "title": "Exercise 7. Two sides of social media",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR1-L05-P1",
+   "lessonCode": "WR1-L05",
+   "order": 1,
+   "instruction": "Write the past form.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "increase → ____",
+     "blanks": [
+      {
+       "accept": [
+        "increased"
+       ]
+      }
+     ],
+     "explanation": "Động từ có quy tắc."
+    },
+    {
+     "id": "g2",
+     "prompt": "rise → ____",
+     "blanks": [
+      {
+       "accept": [
+        "rose"
+       ]
+      }
+     ],
+     "explanation": "Bất quy tắc: rise – rose – risen."
+    },
+    {
+     "id": "g3",
+     "prompt": "grow → ____",
+     "blanks": [
+      {
+       "accept": [
+        "grew"
+       ]
+      }
+     ],
+     "explanation": "Bất quy tắc: grow – grew – grown."
+    },
+    {
+     "id": "g4",
+     "prompt": "peak → ____",
+     "blanks": [
+      {
+       "accept": [
+        "peaked"
+       ]
+      }
+     ],
+     "explanation": "Động từ có quy tắc."
+    },
+    {
+     "id": "g5",
+     "prompt": "fall → ____",
+     "blanks": [
+      {
+       "accept": [
+        "fell"
+       ]
+      }
+     ],
+     "explanation": "Bất quy tắc: fall – fell – fallen."
+    },
+    {
+     "id": "g6",
+     "prompt": "drop → ____",
+     "blanks": [
+      {
+       "accept": [
+        "dropped"
+       ]
+      }
+     ],
+     "explanation": "Có quy tắc, gấp đôi p trước -ed."
+    },
+    {
+     "id": "g7",
+     "prompt": "remain → ____",
+     "blanks": [
+      {
+       "accept": [
+        "remained"
+       ]
+      }
+     ],
+     "explanation": "Động từ có quy tắc."
+    },
+    {
+     "id": "g8",
+     "prompt": "hit → ____",
+     "blanks": [
+      {
+       "accept": [
+        "hit"
+       ]
+      }
+     ],
+     "explanation": "Bất quy tắc: hit – hit – hit."
+    }
+   ],
+   "exactMatch": true,
+   "title": "Exercise 1. Past forms",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 6,
+   "points": 8
+  },
+  {
+   "code": "WR1-L05-P2",
+   "lessonCode": "WR1-L05",
+   "order": 2,
+   "instruction": "Choose the correct word.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Sales went from 100 to 105 units. → a ____ increase",
+     "options": [
+      {
+       "id": "A",
+       "text": "slight"
+      },
+      {
+       "id": "B",
+       "text": "dramatic"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Chỉ tăng 5%: thay đổi nhỏ."
+    },
+    {
+     "id": "q2",
+     "prompt": "The figure stayed at 40% for ten years. → ____",
+     "options": [
+      {
+       "id": "A",
+       "text": "fluctuated"
+      },
+      {
+       "id": "B",
+       "text": "remained stable"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Giữ nguyên suốt mười năm."
+    },
+    {
+     "id": "q3",
+     "prompt": "The number rose from 200 to 800 in one year. → increased ____",
+     "options": [
+      {
+       "id": "A",
+       "text": "gradually"
+      },
+      {
+       "id": "B",
+       "text": "dramatically"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Gấp bốn lần trong một năm."
+    },
+    {
+     "id": "q4",
+     "prompt": "The price went up and down many times. → ____",
+     "options": [
+      {
+       "id": "A",
+       "text": "fluctuated"
+      },
+      {
+       "id": "B",
+       "text": "remained stable"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Lên xuống nhiều lần."
+    },
+    {
+     "id": "q5",
+     "prompt": "The number of birds went from 8 million to 2 million. → ____",
+     "options": [
+      {
+       "id": "A",
+       "text": "fell sharply"
+      },
+      {
+       "id": "B",
+       "text": "fell slightly"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Giảm ba phần tư: giảm mạnh."
+    }
+   ],
+   "title": "Exercise 2. Choose the best word",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-L05-P3",
+   "lessonCode": "WR1-L05",
+   "order": 3,
+   "instruction": "Write the correct form of the word in brackets.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Car sales increased (slight) ____ in 2010.",
+     "blanks": [
+      {
+       "accept": [
+        "slightly"
+       ]
+      }
+     ],
+     "explanation": "Sau động từ increased → trạng từ."
+    },
+    {
+     "id": "g2",
+     "prompt": "There was a (sharp) ____ fall in the price of rice.",
+     "blanks": [
+      {
+       "accept": [
+        "sharp"
+       ]
+      }
+     ],
+     "explanation": "Trước danh từ fall → tính từ."
+    },
+    {
+     "id": "g3",
+     "prompt": "The number of students grew (gradual) ____.",
+     "blanks": [
+      {
+       "accept": [
+        "gradually"
+       ]
+      }
+     ],
+     "explanation": "Sau động từ grew → trạng từ."
+    },
+    {
+     "id": "g4",
+     "prompt": "There was a (significant) ____ increase in the number of tourists.",
+     "blanks": [
+      {
+       "accept": [
+        "significant"
+       ]
+      }
+     ],
+     "explanation": "Trước danh từ increase → tính từ."
+    }
+   ],
+   "title": "Exercise 3. Adjective or adverb?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L05-P4",
+   "lessonCode": "WR1-L05",
+   "order": 4,
+   "instruction": "Write one sentence for each trend. Use a verb, an adverb and the years.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Tourists in Da Nang: 2 million (2010) → 8 million (2019)",
+     "sampleAnswers": [
+      "The number of tourists in Da Nang increased dramatically from 2 million in 2010 to 8 million in 2019."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Bus users: 500,000 (2005) → 480,000 (2010)",
+     "sampleAnswers": [
+      "The number of bus users fell slightly from 500,000 in 2005 to 480,000 in 2010."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "School fees: 300 USD (2015) → 300 USD (2020)",
+     "sampleAnswers": [
+      "School fees remained stable at 300 USD between 2015 and 2020."
+     ]
+    }
+   ],
+   "title": "Exercise 4. Describe the trend",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L05-H1",
+   "lessonCode": "WR1-L05",
+   "order": 5,
+   "instruction": "Match each part of the line with a description.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "A–C",
+     "right": "rose slightly",
+     "explanation": "Đường đi lên một chút."
+    },
+    {
+     "id": "m2",
+     "left": "C–D",
+     "right": "dropped sharply",
+     "explanation": "Đường đi xuống rất dốc."
+    },
+    {
+     "id": "m3",
+     "left": "D–E",
+     "right": "remained stable",
+     "explanation": "Đường nằm ngang."
+    },
+    {
+     "id": "m4",
+     "left": "E–G",
+     "right": "increased sharply",
+     "explanation": "Đường đi lên rất dốc."
+    },
+    {
+     "id": "m5",
+     "left": "G",
+     "right": "reached a peak",
+     "explanation": "Điểm cao nhất."
+    },
+    {
+     "id": "m6",
+     "left": "G–L",
+     "right": "fluctuated",
+     "explanation": "Lên xuống nhiều lần."
+    },
+    {
+     "id": "m7",
+     "left": "J",
+     "right": "hit the lowest point",
+     "explanation": "Điểm thấp nhất."
+    },
+    {
+     "id": "m8",
+     "left": "L–N",
+     "right": "fell gradually",
+     "explanation": "Đi xuống từ từ."
+    }
+   ],
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr1-image3.jpg"
+   },
+   "title": "Exercise 5. Match the line with the descriptions",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "matching"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 6,
+   "points": 8
+  },
+  {
+   "code": "WR1-L05-H2",
+   "lessonCode": "WR1-L05",
+   "order": 6,
+   "instruction": "Choose five parts of the line. Write one sentence for each part. Invent the topic, the years and the numbers.",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 5,
+   "rubric": {
+    "minWords": 45,
+    "targetStructures": [
+     "rose / increased / grew",
+     "fell / dropped / decreased",
+     "remained stable",
+     "fluctuated",
+     "reached a peak / peaked"
+    ],
+    "mustUse": 3,
+    "checklist": [
+     "Mỗi phần một câu",
+     "Có chủ đề, năm và con số",
+     "Thì quá khứ"
+    ],
+    "sampleAnswer": "The number of visitors rose slightly from 40,000 in 2000 to 45,000 in 2002. The figure then dropped sharply to 20,000 in 2003. It remained stable for the next year."
+   },
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr1-image3.jpg"
+   },
+   "title": "Exercise 6. Write the trends",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR1-L05-H3",
+   "lessonCode": "WR1-L05",
+   "order": 7,
+   "instruction": "Use just over, just under, nearly or about.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "1,980 visitors = ____ 2,000 visitors",
+     "blanks": [
+      {
+       "accept": [
+        "just under",
+        "nearly",
+        "about",
+        "almost"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "prompt": "20.4 million people = ____ 20 million people",
+     "blanks": [
+      {
+       "accept": [
+        "just over",
+        "about"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "prompt": "4,950 tonnes = ____ 5,000 tonnes",
+     "blanks": [
+      {
+       "accept": [
+        "just under",
+        "nearly",
+        "about",
+        "almost"
+       ]
+      }
+     ]
+    }
+   ],
+   "exactMatch": true,
+   "title": "Exercise 7. Say it approximately",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 3
+  },
+  {
+   "code": "WR1-L06-P1",
+   "lessonCode": "WR1-L06",
+   "order": 1,
+   "instruction": "Choose the best topic sentence.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Which is the best topic sentence for a paragraph about the **advantages** of online learning?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Online learning is very popular nowadays."
+      },
+      {
+       "id": "B",
+       "text": "One of the main advantages of online learning is its flexibility and convenience."
+      },
+      {
+       "id": "C",
+       "text": "Online learning has some disadvantages that cannot be ignored."
+      },
+      {
+       "id": "D",
+       "text": "Many students prefer studying in traditional classrooms."
+      }
+     ],
+     "answer": "B",
+     "explanation": "Câu chủ đề phải nói rõ đoạn viết về ưu điểm nào. Câu “very popular” quá chung, hai câu còn lại nói về mặt khác."
+    }
+   ],
+   "title": "Exercise 1. Choose the best topic sentence",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 1
+  },
+  {
+   "code": "WR1-L06-P2",
+   "lessonCode": "WR1-L06",
+   "order": 2,
+   "instruction": "Drag the sentences into the right order.",
+   "type": "ordering",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "o1",
+     "prompt": "Put the sentences in order to make a paragraph.",
+     "tokens": [
+      "This is because people can send messages and make video calls anywhere.",
+      "One of the main advantages of smartphones is that they make communication easy.",
+      "For example, a student in Canada can talk to her parents in Hue every evening.",
+      "As a result, families who live far apart can stay close."
+     ],
+     "answer": [
+      "One of the main advantages of smartphones is that they make communication easy.",
+      "This is because people can send messages and make video calls anywhere.",
+      "As a result, families who live far apart can stay close.",
+      "For example, a student in Canada can talk to her parents in Hue every evening."
+     ],
+     "explanation": "Khung đoạn: ý chính → lý do (This is because) → kết quả (As a result) → ví dụ (For example)."
+    }
+   ],
+   "title": "Exercise 2. Put the paragraph in order",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "ordering"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 1
+  },
+  {
+   "code": "WR1-L06-P3",
+   "lessonCode": "WR1-L06",
+   "order": 3,
+   "instruction": "Use these words: As a result, For example, This is because, is that.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "One of the main advantages of smartphones ____ they save time.",
+     "blanks": [
+      {
+       "accept": [
+        "is that"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "prompt": "____ people can do many things with one device.",
+     "blanks": [
+      {
+       "accept": [
+        "This is because"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "prompt": "____, they do not need to go to a bank or a post office.",
+     "blanks": [
+      {
+       "accept": [
+        "As a result"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g4",
+     "prompt": "____, my father pays the electricity bill on his phone in one minute.",
+     "blanks": [
+      {
+       "accept": [
+        "For example"
+       ]
+      }
+     ]
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The widespread use of smartphones and tablets has changed the way people communicate. Do the advantages of this development outweigh the disadvantages?**\nViệc sử dụng rộng rãi điện thoại thông minh và máy tính bảng đã thay đổi cách con người giao tiếp. Ưu điểm của sự phát triển này có lớn hơn nhược điểm không?"
+   },
+   "title": "Exercise 3. Complete the paragraph",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L06-P4",
+   "lessonCode": "WR1-L06",
+   "order": 4,
+   "instruction": "Write 50–70 words. Use the four sentence starters.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 50,
+    "maxWords": 70,
+    "checklist": [
+     "Một ý chính, có câu chủ đề",
+     "Có lý do, kết quả và ví dụ cụ thể",
+     "Câu nào cũng có chủ ngữ và động từ"
+    ],
+    "sampleAnswer": "One of the main advantages of smartphones is that they make communication cheap. This is because people can make video calls through free apps. As a result, families who live far apart can talk every day. For example, a worker in Japan can see his children in Vietnam on Zalo every evening without paying extra money.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Choose one idea:** (a) phones make communication cheap; (b) phones give people information quickly.\n**Plan:** because (why?) → result (so what?) → example (who? where?)"
+   },
+   "title": "Exercise 5. Write the paragraph",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L06-H1",
+   "lessonCode": "WR1-L06",
+   "order": 5,
+   "instruction": "Rewrite your paragraph from class. Correct the mistakes. Then add a second idea in one or two sentences. Begin with In addition,",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 60,
+    "checklist": [
+     "Giữ một ý và phát triển đến cùng",
+     "Nối câu bằng mệnh đề, không viết câu rời",
+     "Từ vựng chính xác hơn bản gốc"
+    ],
+    "sampleAnswer": "One of the main advantages of smartphones is that they make communication cheap. This is because people can make video calls through free apps. As a result, families who live far apart can talk every day. For example, a worker in Japan can see his children in Vietnam on Zalo every evening without paying extra money. In addition, smartphones help people find information quickly. Users can read the news or find a hospital in a few seconds.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The widespread use of smartphones and tablets has changed the way people communicate. Do the advantages of this development outweigh the disadvantages?**"
+   },
+   "title": "Exercise 6. Improve your paragraph",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L06-H2",
+   "lessonCode": "WR1-L06",
+   "order": 6,
+   "instruction": "Word help: technological advancement = sự tiến bộ công nghệ; access to = tiếp cận.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Sự tiến bộ công nghệ giúp con người kết nối nhanh chóng hơn bao giờ hết.",
+     "cue": "technological advancement",
+     "sampleAnswers": [
+      "Technological advancement has enabled people to connect with each other faster than ever before."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 1
+  },
+  {
+   "code": "WR1-L06-H3",
+   "lessonCode": "WR1-L06",
+   "order": 7,
+   "instruction": "Use the four sentence starters from this lesson when you can.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Một trong những ưu điểm chính của điện thoại thông minh là chúng rất tiện lợi.",
+     "sampleAnswers": [
+      "One of the main advantages of smartphones is that they are very convenient."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Điều này là vì mọi người có thể gọi video miễn phí.",
+     "sampleAnswers": [
+      "This is because people can make free video calls."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Kết quả là, họ có thể tiết kiệm tiền.",
+     "sampleAnswers": [
+      "As a result, they can save money."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Ví dụ, bà của tôi gọi cho con trai ở Mỹ mỗi tối.",
+     "sampleAnswers": [
+      "For example, my grandmother calls her son in the US every evening."
+     ]
+    }
+   ],
+   "title": "Exercise 8. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR1-L07-P1",
+   "lessonCode": "WR1-L07",
+   "order": 1,
+   "instruction": "The number of students was 100 in 2010 and 150 in 2015. Write by or to.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "The number increased ____ 150 in 2015.",
+     "blanks": [
+      {
+       "accept": [
+        "to"
+       ]
+      }
+     ],
+     "explanation": "to + con số đến."
+    },
+    {
+     "id": "g2",
+     "prompt": "The number increased ____ 50.",
+     "blanks": [
+      {
+       "accept": [
+        "by"
+       ]
+      }
+     ],
+     "explanation": "by + khoảng chênh lệch (150 − 100 = 50)."
+    },
+    {
+     "id": "g3",
+     "prompt": "Then it fell from 150 ____ 120 in 2020.",
+     "blanks": [
+      {
+       "accept": [
+        "to"
+       ]
+      }
+     ],
+     "explanation": "from … to …"
+    },
+    {
+     "id": "g4",
+     "prompt": "It fell ____ 30.",
+     "blanks": [
+      {
+       "accept": [
+        "by"
+       ]
+      }
+     ],
+     "explanation": "by + khoảng chênh lệch (150 − 120 = 30)."
+    }
+   ],
+   "title": "Exercise 1. by or to?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L07-P2",
+   "lessonCode": "WR1-L07",
+   "order": 2,
+   "instruction": "Use from, to, by, of, at, in. You can use a word more than once.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "____ 1990 ____ 2000, there was a drop ____ 15%.",
+     "blanks": [
+      {
+       "accept": [
+        "From"
+       ]
+      },
+      {
+       "accept": [
+        "to"
+       ]
+      },
+      {
+       "accept": [
+        "of"
+       ]
+      }
+     ],
+     "explanation": "From … to … cho thời gian; a drop of + mức giảm."
+    },
+    {
+     "id": "g2",
+     "prompt": "Car sales peaked ____ 2,000 ____ 1999.",
+     "blanks": [
+      {
+       "accept": [
+        "at"
+       ]
+      },
+      {
+       "accept": [
+        "in"
+       ]
+      }
+     ],
+     "explanation": "peaked at + con số; in + năm."
+    },
+    {
+     "id": "g3",
+     "prompt": "There was a significant increase ____ the number of older people.",
+     "blanks": [
+      {
+       "accept": [
+        "in"
+       ]
+      }
+     ],
+     "explanation": "an increase in + thứ tăng."
+    },
+    {
+     "id": "g4",
+     "prompt": "Profits fell ____ 10%, from 2,000 to 1,800.",
+     "blanks": [
+      {
+       "accept": [
+        "by"
+       ]
+      }
+     ],
+     "explanation": "fell by + mức giảm."
+    },
+    {
+     "id": "g5",
+     "prompt": "The number of visitors reached a peak ____ 45,000 ____ March.",
+     "blanks": [
+      {
+       "accept": [
+        "of"
+       ]
+      },
+      {
+       "accept": [
+        "in"
+       ]
+      }
+     ],
+     "explanation": "a peak of + con số; in + tháng."
+    },
+    {
+     "id": "g6",
+     "prompt": "The price remained stable ____ 50 USD.",
+     "blanks": [
+      {
+       "accept": [
+        "at"
+       ]
+      }
+     ],
+     "explanation": "remained stable at + con số."
+    }
+   ],
+   "title": "Exercise 2. Complete with prepositions",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR1-L07-P3",
+   "lessonCode": "WR1-L07",
+   "order": 3,
+   "instruction": "For each trend, write three sentences. Use structure 1, then 2, then 3.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Train passengers in Japan: 2005 = 8 million → 2015 = 20 million",
+     "cue": "sharp increase",
+     "sampleAnswers": [
+      "The number of train passengers in Japan increased sharply from 8 million in 2005 to 20 million in 2015. There was a sharp increase in the number of train passengers in Japan, from 8 million to 20 million. Japan saw a sharp increase in the number of train passengers."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Recycled paper in Germany: 1990 = 6 million tonnes → 2000 = 3 million tonnes",
+     "cue": "significant fall",
+     "sampleAnswers": [
+      "The amount of recycled paper in Germany fell significantly from 6 million tonnes in 1990 to 3 million tonnes in 2000. There was a significant fall in the amount of recycled paper in Germany. Germany saw a significant fall in the amount of recycled paper."
+     ]
+    }
+   ],
+   "title": "Exercise 3. Three versions of one trend",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR1-L07-H1",
+   "lessonCode": "WR1-L07",
+   "order": 4,
+   "instruction": "Use from, to, by, of, at, in.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "There was an increase ____ 50,000 between 1990 and 1992.",
+     "blanks": [
+      {
+       "accept": [
+        "of"
+       ]
+      }
+     ],
+     "explanation": "an increase of + mức tăng."
+    },
+    {
+     "id": "g2",
+     "prompt": "DVD sales peaked ____ 60,000 ____ 1992, but then fell ____ about 10,000 two years later.",
+     "blanks": [
+      {
+       "accept": [
+        "at"
+       ]
+      },
+      {
+       "accept": [
+        "in"
+       ]
+      },
+      {
+       "accept": [
+        "to"
+       ]
+      }
+     ],
+     "explanation": "peaked at; in + năm; fell to + con số đến."
+    },
+    {
+     "id": "g3",
+     "prompt": "Oil prices rose ____ 40 USD ____ 70 USD.",
+     "blanks": [
+      {
+       "accept": [
+        "from"
+       ]
+      },
+      {
+       "accept": [
+        "to"
+       ]
+      }
+     ],
+     "explanation": "from … to …"
+    },
+    {
+     "id": "g4",
+     "prompt": "There was a sharp fall ____ the number of accidents.",
+     "blanks": [
+      {
+       "accept": [
+        "in"
+       ]
+      }
+     ],
+     "explanation": "a fall in + thứ giảm."
+    },
+    {
+     "id": "g5",
+     "prompt": "The price increased ____ 5 USD, from 20 USD to 25 USD.",
+     "blanks": [
+      {
+       "accept": [
+        "by"
+       ]
+      }
+     ],
+     "explanation": "increased by + mức tăng (25 − 20 = 5)."
+    }
+   ],
+   "title": "Exercise 4. Complete with prepositions",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-L07-H2",
+   "lessonCode": "WR1-L07",
+   "order": 5,
+   "instruction": "Keep the same meaning. Begin with the words given.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The number of cars fell gradually between 1990 and 2000.",
+     "starter": "There was",
+     "sampleAnswers": [
+      "There was a gradual fall in the number of cars between 1990 and 2000."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "There was a slight fall in the sales of mangoes in 2006.",
+     "starter": "The sales of mangoes",
+     "sampleAnswers": [
+      "The sales of mangoes fell slightly in 2006."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "The number of organic products increased sharply.",
+     "starter": "There was",
+     "sampleAnswers": [
+      "There was a sharp increase in the number of organic products."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "The price of laptops dropped significantly in 2015.",
+     "starter": "The year 2015 saw",
+     "sampleAnswers": [
+      "The year 2015 saw a significant drop in the price of laptops."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "There was a gradual increase in house prices in London.",
+     "starter": "House prices in London",
+     "sampleAnswers": [
+      "House prices in London increased gradually."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Rewrite the sentences",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR1-L07-H3",
+   "lessonCode": "WR1-L07",
+   "order": 6,
+   "instruction": "Mobile phone users in one city: 2000 = 1 million; 2005 = 3 million; 2010 = 6 million; 2015 = 6 million. Write three sentences.",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 3,
+   "rubric": {
+    "minWords": 30,
+    "targetStructures": [
+     "from",
+     "to",
+     "remained stable / remained unchanged"
+    ],
+    "mustUse": 3,
+    "checklist": [
+     "Đủ ba giai đoạn",
+     "from … to … đúng chỗ",
+     "Thì quá khứ"
+    ],
+    "sampleAnswer": "The number of mobile phone users increased significantly from 1 million in 2000 to 3 million in 2005. It then doubled to 6 million in 2010. The figure remained stable at 6 million in 2015."
+   },
+   "title": "Exercise 6. Write about one trend",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR1-L08-P1",
+   "lessonCode": "WR1-L08",
+   "order": 1,
+   "instruction": "Choose a, an, the or – (no article).",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "____ social media is popular with young people.",
+     "options": [
+      {
+       "id": "A",
+       "text": "a"
+      },
+      {
+       "id": "B",
+       "text": "an"
+      },
+      {
+       "id": "C",
+       "text": "the"
+      },
+      {
+       "id": "D",
+       "text": "– (no article)"
+      }
+     ],
+     "answer": "D",
+     "explanation": "social media nói chung, không dùng mạo từ."
+    },
+    {
+     "id": "q2",
+     "prompt": "Fake news is ____ serious problem.",
+     "options": [
+      {
+       "id": "A",
+       "text": "a"
+      },
+      {
+       "id": "B",
+       "text": "an"
+      },
+      {
+       "id": "C",
+       "text": "the"
+      },
+      {
+       "id": "D",
+       "text": "– (no article)"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Một vấn đề, đếm được số ít."
+    },
+    {
+     "id": "q3",
+     "prompt": "____ children need time away from screens.",
+     "options": [
+      {
+       "id": "A",
+       "text": "a"
+      },
+      {
+       "id": "B",
+       "text": "an"
+      },
+      {
+       "id": "C",
+       "text": "the"
+      },
+      {
+       "id": "D",
+       "text": "– (no article)"
+      }
+     ],
+     "answer": "D",
+     "explanation": "children nói chung, số nhiều."
+    },
+    {
+     "id": "q4",
+     "prompt": "____ internet helps people find information.",
+     "options": [
+      {
+       "id": "A",
+       "text": "a"
+      },
+      {
+       "id": "B",
+       "text": "an"
+      },
+      {
+       "id": "C",
+       "text": "the"
+      },
+      {
+       "id": "D",
+       "text": "– (no article)"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Internet luôn có the."
+    },
+    {
+     "id": "q5",
+     "prompt": "She is ____ active user of Instagram.",
+     "options": [
+      {
+       "id": "A",
+       "text": "a"
+      },
+      {
+       "id": "B",
+       "text": "an"
+      },
+      {
+       "id": "C",
+       "text": "the"
+      },
+      {
+       "id": "D",
+       "text": "– (no article)"
+      }
+     ],
+     "answer": "B",
+     "explanation": "active bắt đầu bằng nguyên âm."
+    },
+    {
+     "id": "q6",
+     "prompt": "He reads news on ____ app every morning.",
+     "options": [
+      {
+       "id": "A",
+       "text": "a"
+      },
+      {
+       "id": "B",
+       "text": "an"
+      },
+      {
+       "id": "C",
+       "text": "the"
+      },
+      {
+       "id": "D",
+       "text": "– (no article)"
+      }
+     ],
+     "answer": "B",
+     "explanation": "app bắt đầu bằng nguyên âm."
+    }
+   ],
+   "title": "Exercise 1. a, an, the or –",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR1-L08-P2",
+   "lessonCode": "WR1-L08",
+   "order": 2,
+   "instruction": "Rewrite each example. Say who, where and what happens.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "For example, people waste time online.",
+     "sampleAnswers": [
+      "For example, my brother watches short videos for two hours every night, so he goes to bed very late."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "For example, teenagers feel sad because of social media.",
+     "sampleAnswers": [
+      "For example, a girl in my school felt bad about her body after she saw photos of models on Instagram."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Make it specific",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR1-L08-P3",
+   "lessonCode": "WR1-L08",
+   "order": 3,
+   "instruction": "Write 60–80 words. Use the four sentence starters.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 60,
+    "maxWords": 80,
+    "checklist": [
+     "Một ý chính, có câu chủ đề",
+     "Có lý do, kết quả và ví dụ cụ thể",
+     "Câu nào cũng có chủ ngữ và động từ"
+    ],
+    "sampleAnswer": "However, social media also has some disadvantages. One of the main drawbacks is that fake news can spread very quickly. This is because anyone can post information without checking it. As a result, many people believe stories that are not true. For instance, my neighbour read a post about a “magic medicine” on Facebook. She bought it and stopped seeing her doctor, so her health became worse.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Social media is now used all over the world to stay in touch with other people and to get news updates. Do the benefits of this trend outweigh the drawbacks?**\nMạng xã hội hiện được sử dụng trên khắp thế giới để giữ liên lạc với người khác và cập nhật tin tức. Lợi ích của xu hướng này có lớn hơn bất lợi không?\n\n**Suggested ideas**\n• Fake news spreads very quickly. (Tin giả lan rất nhanh.)\n• People compare themselves with others and feel stressed. (So sánh bản thân, dễ căng thẳng.)\n• People spend too much time online. (Mất quá nhiều thời gian.)\n\n**Plan:** because (why?) → result (so what?) → example (who? where?)"
+   },
+   "title": "Exercise 4. Write a drawbacks paragraph",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L08-H1",
+   "lessonCode": "WR1-L08",
+   "order": 4,
+   "instruction": "Write 60–80 words about one **benefit** of social media. Choose one idea.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 60,
+    "maxWords": 80,
+    "checklist": [
+     "Một ý chính, có câu chủ đề",
+     "Có lý do, kết quả và ví dụ cụ thể",
+     "Câu nào cũng có chủ ngữ và động từ"
+    ],
+    "sampleAnswer": "One of the main advantages of social media is that people can get news very quickly. This is because users can post photos and videos immediately. As a result, people can act in time. For example, during a flood, families can share their location on Facebook, so rescue teams can find them faster.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Suggested ideas**\n• People can get news fast and for free. (Tin tức nhanh, miễn phí.)\n• Friends and families can stay in touch. (Giữ liên lạc.)\n• People can help others, for example after a flood. (Giúp đỡ cộng đồng.)"
+   },
+   "title": "Exercise 5. Write an advantages paragraph",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L08-H2",
+   "lessonCode": "WR1-L08",
+   "order": 5,
+   "instruction": "Word help: the spread of = sự lan truyền của; distinguish A from B = phân biệt A với B.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Một trong những vấn đề lớn nhất của mạng xã hội là sự lan truyền của thông tin sai lệch.",
+     "cue": "misinformation",
+     "sampleAnswers": [
+      "One of the biggest problems with social media is the spread of misinformation."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Học sinh cần được dạy kỹ năng hiểu biết truyền thông để phân biệt tin thật và tin giả.",
+     "cue": "media literacy",
+     "sampleAnswers": [
+      "Students need to be taught media literacy skills to distinguish real news from fake news."
+     ]
+    }
+   ],
+   "title": "Exercise 6. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR1-L08-H3",
+   "lessonCode": "WR1-L08",
+   "order": 6,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Ngoài ra, mạng xã hội giúp việc giữ liên lạc với bạn bè và gia đình trở nên dễ dàng.",
+     "sampleAnswers": [
+      "In addition, social media makes it easy to stay connected with friends and family."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 1
+  },
+  {
+   "code": "WR1-L09-P1",
+   "lessonCode": "WR1-L09",
+   "order": 1,
+   "instruction": "Is each sentence an introduction, an overview, or not suitable for either?",
+   "type": "categorize",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "c1",
+     "text": "The bar chart illustrates how many people visited three museums in 2015.",
+     "category": "I",
+     "explanation": "Viết lại đề bằng từ khác → Introduction."
+    },
+    {
+     "id": "c2",
+     "text": "The table gives information about how much money families spent on food in 2010.",
+     "category": "I",
+     "explanation": "Viết lại đề → Introduction."
+    },
+    {
+     "id": "c3",
+     "text": "Overall, the number of visitors to all three museums increased.",
+     "category": "O",
+     "explanation": "Nêu xu hướng chung, không có số liệu → Overview."
+    },
+    {
+     "id": "c4",
+     "text": "Overall, the number of visitors rose from 5 million to 15 million.",
+     "category": "X",
+     "explanation": "Overview không có số liệu."
+    },
+    {
+     "id": "c5",
+     "text": "I think museums are very interesting.",
+     "category": "X",
+     "explanation": "Task 1 không nêu ý kiến."
+    }
+   ],
+   "categories": [
+    {
+     "id": "I",
+     "label": "Introduction"
+    },
+    {
+     "id": "O",
+     "label": "Overview"
+    },
+    {
+     "id": "X",
+     "label": "Not suitable for either"
+    }
+   ],
+   "title": "Exercise 1. Introduction or Overview?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "categorize"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-L09-P2",
+   "lessonCode": "WR1-L09",
+   "order": 2,
+   "instruction": "Write an Introduction for each question. Begin with the words given.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The chart below shows the amount of electricity used in four countries in 2010.",
+     "starter": "The bar chart illustrates how much",
+     "sampleAnswers": [
+      "The bar chart illustrates how much electricity was used in four countries in 2010."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "The graph below shows the number of tourists in Vietnam from 2000 to 2015.",
+     "starter": "The line graph illustrates how many",
+     "sampleAnswers": [
+      "The line graph illustrates how many tourists visited Vietnam between 2000 and 2015."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "The table below shows the percentage of Internet users in five cities in 2015.",
+     "starter": "The table gives information about",
+     "sampleAnswers": [
+      "The table gives information about the percentage of people who used the Internet in five cities in 2015."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Rewrite the question",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L09-P3",
+   "lessonCode": "WR1-L09",
+   "order": 3,
+   "instruction": "Write one Overview sentence. Use while.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Sales of laptops rose. Sales of desktop computers fell.",
+     "sampleAnswers": [
+      "Overall, sales of laptops rose, while sales of desktop computers fell."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "The number of cyclists remained stable. The number of car users increased.",
+     "sampleAnswers": [
+      "Overall, the number of cyclists remained stable, while the number of car users increased."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Japan had the highest figure. Laos had the lowest figure.",
+     "sampleAnswers": [
+      "Overall, Japan had the highest figure, while Laos had the lowest."
+     ]
+    }
+   ],
+   "title": "Exercise 3. Join two features",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L09-P4",
+   "lessonCode": "WR1-L09",
+   "order": 4,
+   "instruction": "The graph shows the number of male and female university graduates in Canada, 1992–2007. Look at the graph for one minute. Then write an Overview.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 20,
+    "checklist": [
+     "Hai đặc điểm chính",
+     "Overview không có số liệu",
+     "Đúng thì"
+    ],
+    "sampleAnswer": "Overall, the number of male and female graduates increased over the period. It is also clear that there were always more female graduates than male graduates.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr1-image4.jpg"
+   },
+   "title": "Exercise 4. Find two features",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L09-H1",
+   "lessonCode": "WR1-L09",
+   "order": 5,
+   "instruction": "Write one Introduction and one Overview for each question.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 45,
+    "checklist": [
+     "Hai đặc điểm chính",
+     "Overview không có số liệu",
+     "Đúng thì"
+    ],
+    "sampleAnswer": "1. The line graph gives information about U.S. government spending on research from 1980 to 2008. Overall, spending on health increased sharply, while the figures for the other areas changed only a little.\n\n2. The bar chart illustrates what percentage of boys and girls played six sports in Great Britain in 1999. Overall, four of the six sports were more popular with boys, while girls preferred badminton and swimming. It is also clear that hockey was the least popular sport.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "text",
+    "rows": [
+     [
+      "The graph below shows how much money the U.S. government spent on research between 1980 and 2008.",
+      "Health: increased sharply. It was the highest from 1990. Space, energy and science: changed only a little."
+     ],
+     [
+      "The chart below shows the percentage of boys and girls who played six sports in Great Britain in 1999.",
+      "Boys were higher in tennis, cycling, football and hockey. Girls were higher in badminton and swimming. Hockey was the lowest for both boys and girls."
+     ]
+    ]
+   },
+   "responseSlots": 2,
+   "title": "Exercise 5. Introduction and Overview",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L09-H2",
+   "lessonCode": "WR1-L09",
+   "order": 6,
+   "instruction": "Complete the phrases.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "the number of cars sold → how ____ cars were sold",
+     "blanks": [
+      {
+       "accept": [
+        "many"
+       ]
+      }
+     ],
+     "explanation": "cars đếm được."
+    },
+    {
+     "id": "g2",
+     "prompt": "the amount of coffee exported → how ____ coffee was exported",
+     "blanks": [
+      {
+       "accept": [
+        "much"
+       ]
+      }
+     ],
+     "explanation": "coffee không đếm được."
+    },
+    {
+     "id": "g3",
+     "prompt": "the number of visitors → how ____ people visited",
+     "blanks": [
+      {
+       "accept": [
+        "many"
+       ]
+      }
+     ],
+     "explanation": "people đếm được, số nhiều."
+    },
+    {
+     "id": "g4",
+     "prompt": "the amount of money spent → how ____ money was spent",
+     "blanks": [
+      {
+       "accept": [
+        "much"
+       ]
+      }
+     ],
+     "explanation": "money không đếm được."
+    }
+   ],
+   "title": "Exercise 6. how many or how much?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L10-P1",
+   "lessonCode": "WR1-L10",
+   "order": 1,
+   "instruction": "Read each reason about a shorter working week. Does it support Agree or Disagree?",
+   "type": "categorize",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "c1",
+     "text": "People can spend more time with their children.",
+     "category": "A",
+     "explanation": "Lợi ích cho gia đình."
+    },
+    {
+     "id": "c2",
+     "text": "Workers have more time to rest, so they feel less stressed.",
+     "category": "A",
+     "explanation": "Lợi ích cho sức khỏe → đồng ý với tuần làm việc ngắn hơn."
+    },
+    {
+     "id": "c3",
+     "text": "Workers who are not tired make fewer mistakes.",
+     "category": "A",
+     "explanation": "Lợi ích cho công việc."
+    },
+    {
+     "id": "c4",
+     "text": "Hospitals and shops cannot close for three days.",
+     "category": "D",
+     "explanation": "Một khó khăn của tuần làm việc ngắn."
+    },
+    {
+     "id": "c5",
+     "text": "Small companies may have to pay for more staff.",
+     "category": "D",
+     "explanation": "Chi phí tăng cho công ty nhỏ."
+    },
+    {
+     "id": "c6",
+     "text": "Doing five days of work in four days is tiring.",
+     "category": "D",
+     "explanation": "Việc dồn lại làm người lao động mệt hơn."
+    }
+   ],
+   "categories": [
+    {
+     "id": "A",
+     "label": "Agree"
+    },
+    {
+     "id": "D",
+     "label": "Disagree"
+    }
+   ],
+   "title": "Exercise 1. Agree or disagree?",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "categorize"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR1-L10-P2",
+   "lessonCode": "WR1-L10",
+   "order": 2,
+   "instruction": "Correct each sentence.",
+   "type": "error_correction",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "I am agree that people should work less.",
+     "answer": "I agree that people should work less.",
+     "explanation": "agree là động từ, không dùng am."
+    },
+    {
+     "id": "q2",
+     "prompt": "I agree that working weeks should be shorter because workers need time to resting.",
+     "answer": "I agree that working weeks should be shorter because workers need time to rest.",
+     "explanation": "need time to + động từ nguyên mẫu."
+    },
+    {
+     "id": "q3",
+     "prompt": "I disagree that job satisfaction is more important than salary, because without money, peoples cannot survive.",
+     "answer": "I disagree that job satisfaction is more important than salary, because without money, people cannot survive.",
+     "explanation": "people đã là số nhiều, không thêm s."
+    },
+    {
+     "id": "q4",
+     "prompt": "In my opinion, I think long hours is bad for health.",
+     "answer": "In my opinion, long hours are bad for health.",
+     "accept": [
+      "I think long hours are bad for health."
+     ],
+     "explanation": "Chọn In my opinion hoặc I think, không dùng cả hai. long hours số nhiều → are."
+    }
+   ],
+   "exactMatch": true,
+   "title": "Exercise 2. Correct the mistakes",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "error-correction"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L10-P3",
+   "lessonCode": "WR1-L10",
+   "order": 3,
+   "instruction": "Write 60–80 words.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 60,
+    "maxWords": 80,
+    "checklist": [
+     "Một ý chính, có câu chủ đề",
+     "Có lý do, kết quả và ví dụ cụ thể",
+     "Câu nào cũng có chủ ngữ và động từ"
+    ],
+    "sampleAnswer": "One of the main reasons why I agree is that a shorter working week is good for workers’ health. This is because many people work long hours and feel tired. As a result, one more day off gives them time to rest and do exercise. For example, a factory worker with a long weekend can sleep more, play sport and go back to work with more energy on Monday.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The working week should be shorter and workers should have a longer weekend. Do you agree or disagree?**\n\n**Plan:** choose one side. Reason 1: idea → because → result → example."
+   },
+   "title": "Exercise 4. Write Reason 1",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L10-H1",
+   "lessonCode": "WR1-L10",
+   "order": 4,
+   "instruction": "Write 60–80 words. Keep the same side. Begin with Another important reason is that.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 60,
+    "maxWords": 80,
+    "checklist": [
+     "Một ý chính, có câu chủ đề",
+     "Có lý do, kết quả và ví dụ cụ thể",
+     "Câu nào cũng có chủ ngữ và động từ"
+    ],
+    "sampleAnswer": "Another important reason is that people can spend more time with their families. This is mainly because many parents finish work late from Monday to Friday. As a result, they do not have much time to talk to their children. For instance, my father works in an office and comes home at eight o’clock every evening. With a longer weekend, he could take us to the park or help us with our homework.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The working week should be shorter and workers should have a longer weekend. Do you agree or disagree?**"
+   },
+   "title": "Exercise 5. Write Reason 2",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L10-H2",
+   "lessonCode": "WR1-L10",
+   "order": 5,
+   "instruction": "Word help: slow down = làm chậm; both A and B = cả A lẫn B.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Một số người cho rằng tuần làm việc ngắn hơn có thể làm chậm tăng trưởng kinh tế.",
+     "sampleAnswers": [
+      "Some people argue that a shorter working week may slow down economic growth."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Việc làm việc quá nhiều giờ có thể gây ra căng thẳng và kiệt sức.",
+     "cue": "burnout",
+     "sampleAnswers": [
+      "Working excessive hours can cause both stress and burnout."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Lịch làm việc linh hoạt giúp nhân viên kiểm soát tốt hơn thời gian của mình.",
+     "cue": "flexible schedule",
+     "sampleAnswers": [
+      "A flexible schedule gives employees greater control over their own time."
+     ]
+    }
+   ],
+   "title": "Exercise 6. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L10-H3",
+   "lessonCode": "WR1-L10",
+   "order": 6,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Hơn nữa, tuần làm việc ngắn hơn không nhất thiết làm giảm sản lượng.",
+     "sampleAnswers": [
+      "Furthermore, a shorter week does not necessarily reduce output."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 1
+  },
+  {
+   "code": "WR1-L11-P1",
+   "lessonCode": "WR1-L11",
+   "order": 1,
+   "instruction": "Look at the graph. Choose the correct answer.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Which two foods increased?",
+     "options": [
+      {
+       "id": "A",
+       "text": "fish and chips and hamburgers"
+      },
+      {
+       "id": "B",
+       "text": "hamburgers and pizza"
+      },
+      {
+       "id": "C",
+       "text": "fish and chips and pizza"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Hai đường đi lên là fish and chips và hamburgers."
+    },
+    {
+     "id": "q2",
+     "prompt": "Which food decreased?",
+     "options": [
+      {
+       "id": "A",
+       "text": "hamburgers"
+      },
+      {
+       "id": "B",
+       "text": "pizza"
+      },
+      {
+       "id": "C",
+       "text": "fish and chips"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Pizza bắt đầu cao nhất rồi đi xuống."
+    },
+    {
+     "id": "q3",
+     "prompt": "Which food was the most popular in 1970? And in 1990?",
+     "options": [
+      {
+       "id": "A",
+       "text": "pizza in 1970; fish and chips in 1990"
+      },
+      {
+       "id": "B",
+       "text": "pizza in both years"
+      },
+      {
+       "id": "C",
+       "text": "hamburgers in 1970; fish and chips in 1990"
+      },
+      {
+       "id": "D",
+       "text": "fish and chips in 1970; pizza in 1990"
+      }
+     ],
+     "answer": "A",
+     "explanation": "So điểm đầu và điểm cuối của ba đường. Đây cũng là ý cho Overview."
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**The graph below shows the consumption of fast food in the UK (grams per person per week) from 1970 to 1990.**\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.",
+    "imageUrl": "media:wr1-image6.jpg"
+   },
+   "title": "Exercise 1. Read the graph",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 3
+  },
+  {
+   "code": "WR1-L11-P2",
+   "lessonCode": "WR1-L11",
+   "order": 2,
+   "instruction": "Choose the data you need for the Body paragraphs.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Fish and chips: which figures do you need?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1975: 100 g · 1980: 150 g"
+      },
+      {
+       "id": "B",
+       "text": "1970: 75 g · 1985: 300 g · 1990: 500 g"
+      },
+      {
+       "id": "C",
+       "text": "all five figures"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Lấy điểm đầu, điểm thay đổi mạnh và điểm cuối. Bỏ 1975 và 1980."
+    },
+    {
+     "id": "q2",
+     "prompt": "Hamburgers: which figures do you need?",
+     "options": [
+      {
+       "id": "A",
+       "text": "only 1990: 280 g"
+      },
+      {
+       "id": "B",
+       "text": "1970: 30 g · 1985: 120 g · 1990: 280 g"
+      },
+      {
+       "id": "C",
+       "text": "1975: 50 g · 1980: 80 g"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Điểm đầu, điểm giữa đáng chú ý và điểm cuối."
+    },
+    {
+     "id": "q3",
+     "prompt": "Pizza: which figures do you need?",
+     "options": [
+      {
+       "id": "A",
+       "text": "only 1970: 310 g"
+      },
+      {
+       "id": "B",
+       "text": "1970: 310 g · 1985: 200 g · 1990: 220 g"
+      },
+      {
+       "id": "C",
+       "text": "1975: 280 g · 1980: 220 g"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Pizza chạm đáy năm 1985 rồi tăng nhẹ, nên cần cả ba mốc."
+    },
+    {
+     "id": "q4",
+     "prompt": "Which two years can you leave out for all three foods?",
+     "options": [
+      {
+       "id": "A",
+       "text": "1970 and 1990"
+      },
+      {
+       "id": "B",
+       "text": "1985 and 1990"
+      },
+      {
+       "id": "C",
+       "text": "1975 and 1980"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Hai năm này không có điểm cao nhất, thấp nhất hay bước ngoặt nào."
+    }
+   ],
+   "stimulus": {
+    "kind": "table",
+    "headers": [
+     "",
+     "1970",
+     "1975",
+     "1980",
+     "1985",
+     "1990"
+    ],
+    "rows": [
+     [
+      "Fish and chips",
+      "75 g",
+      "100 g",
+      "150 g",
+      "300 g",
+      "500 g"
+     ],
+     [
+      "Hamburgers",
+      "30 g",
+      "50 g",
+      "80 g",
+      "120 g",
+      "280 g"
+     ],
+     [
+      "Pizza",
+      "310 g",
+      "280 g",
+      "220 g",
+      "200 g",
+      "220 g"
+     ]
+    ]
+   },
+   "title": "Exercise 2. Choose the data",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR1-L11-P3",
+   "lessonCode": "WR1-L11",
+   "order": 3,
+   "instruction": "The Introduction and the Overview are done for you. Write Body 1 and Body 2. Use the sentence openers. **Body 1 (going up):** In 1970, people in the UK ate only 75 grams of fish and chips per week. The figure then … **Body 2 (going down):** By contrast, pizza was the most popular food in 1970, at about 310 grams. After that, …",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 90,
+    "checklist": [
+     "Có số liệu và so sánh",
+     "Đúng thì",
+     "Không nêu ý kiến, không giải thích lý do"
+    ],
+    "sampleAnswer": "In 1970, people in the UK ate only 75 grams of fish and chips per week. The figure then rose sharply to 300 grams in 1985 and reached a peak of 500 grams in 1990. The consumption of hamburgers also increased, but it was lower. It grew from just 30 grams in 1970 to 120 grams in 1985. After that, it more than doubled to 280 grams in 1990.\n\nBy contrast, pizza was the most popular food in 1970, at about 310 grams. After that, the figure fell gradually to 200 grams in 1985. In 1990, it increased slightly to 220 grams, but pizza was the least popular of the three foods.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "The line graph illustrates how much fast food people in the UK ate each week between 1970 and 1990.\nOverall, the consumption of fish and chips and hamburgers increased, while the figure for pizza fell. It is also clear that fish and chips became the most popular food by 1990.",
+    "imageUrl": "media:wr1-image6.jpg"
+   },
+   "title": "Exercise 3. Finish the essay",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L12-P1",
+   "lessonCode": "WR1-L12",
+   "order": 1,
+   "instruction": "Read each question and find the essay type.",
+   "type": "categorize",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "c1",
+     "text": "Many schools now offer online learning as an alternative to in-person classes. What are the advantages and disadvantages of this trend?",
+     "category": "AD",
+     "explanation": "What are the advantages and disadvantages → chỉ cần nêu hai mặt."
+    },
+    {
+     "id": "c2",
+     "text": "The widespread use of smartphones and tablets has changed the way people communicate. Do the advantages of this development outweigh the disadvantages?",
+     "category": "OUT",
+     "explanation": "Có outweigh → phải nói bên nào nhiều hơn."
+    },
+    {
+     "id": "c3",
+     "text": "Social media is now used all over the world to stay in touch with other people and to get news updates. Do the benefits of this trend outweigh the drawbacks?",
+     "category": "OUT",
+     "explanation": "Có outweigh → phải nói bên nào nhiều hơn."
+    },
+    {
+     "id": "c4",
+     "text": "The working week should be shorter and workers should have a longer weekend. Do you agree or disagree?",
+     "category": "AG",
+     "explanation": "Do you agree or disagree → chọn một phía."
+    },
+    {
+     "id": "c5",
+     "text": "Job satisfaction is more important than a high salary. Do you agree or disagree?",
+     "category": "AG",
+     "explanation": "Do you agree or disagree → chọn một phía."
+    }
+   ],
+   "categories": [
+    {
+     "id": "AD",
+     "label": "Advantages & Disadvantages"
+    },
+    {
+     "id": "OUT",
+     "label": "Outweigh"
+    },
+    {
+     "id": "AG",
+     "label": "Agree or Disagree"
+    }
+   ],
+   "title": "Exercise 1. Find the essay type",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "categorize"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-L12-P2",
+   "lessonCode": "WR1-L12",
+   "order": 2,
+   "instruction": "Choose the best thesis statement.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Which thesis statement fits an **advantages and disadvantages** essay about online learning?",
+     "options": [
+      {
+       "id": "A",
+       "text": "I strongly agree that online learning should replace traditional schools."
+      },
+      {
+       "id": "B",
+       "text": "The government should invest more in online education."
+      },
+      {
+       "id": "C",
+       "text": "This essay will examine both the advantages and disadvantages of online learning."
+      },
+      {
+       "id": "D",
+       "text": "Online learning is better than in-person classes."
+      }
+     ],
+     "answer": "C",
+     "explanation": "Đề hỏi hai mặt nên câu luận điểm phải nhắc cả hai."
+    }
+   ],
+   "title": "Exercise 2. Choose the best thesis statement",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 1
+  },
+  {
+   "code": "WR1-L12-P3",
+   "lessonCode": "WR1-L12",
+   "order": 3,
+   "instruction": "Choose the correct answer.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "“Do the advantages of this development outweigh the disadvantages?” What does this question ask you to do?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Discuss the views of two groups of people."
+      },
+      {
+       "id": "B",
+       "text": "Give causes and solutions."
+      },
+      {
+       "id": "C",
+       "text": "Say which side is stronger."
+      },
+      {
+       "id": "D",
+       "text": "Write only about the advantages."
+      }
+     ],
+     "answer": "C",
+     "explanation": "outweigh = lớn hơn, vượt hơn: phải kết luận bên nào mạnh hơn."
+    }
+   ],
+   "title": "Exercise 3. What must you do?",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 1
+  },
+  {
+   "code": "WR1-L12-P4",
+   "lessonCode": "WR1-L12",
+   "order": 4,
+   "instruction": "Read the question and the suggested ideas. Choose your side. Then write the introduction (three sentences) and the conclusion (one or two sentences).",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 55,
+    "checklist": [
+     "Mở bài: ba câu, nêu rõ đồng ý hay không",
+     "Kết bài: một hoặc hai câu, cùng phía với mở bài",
+     "Không thêm ý mới ở kết bài"
+    ],
+    "sampleAnswer": "Introduction: In recent years, many people have talked about remote work. Some people think that it will become the most common way of working in the future. I disagree with this view because many jobs cannot be done at home and new workers need help in the office.\n\nConclusion: In conclusion, I disagree that working from home will become the main way of working because many jobs need people to be there and new workers learn better in an office.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Working from home will become the main way people work in the future. Do you agree or disagree?**\nLàm việc tại nhà sẽ trở thành hình thức làm việc chính của con người trong tương lai. Bạn đồng ý hay không đồng ý?\n\n**Suggested ideas**\n**Agree:** People save travel time and money. Online meetings are easy now. Companies can find workers in other cities.\n**Disagree:** Nurses, drivers and shop workers cannot work at home. New workers need help in the office. People at home may feel lonely."
+   },
+   "responseSlots": 2,
+   "title": "Exercise 4. Write an introduction and a conclusion",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L12-H1",
+   "lessonCode": "WR1-L12",
+   "order": 5,
+   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**recorded lectures**",
+     "right": "bài giảng được ghi lại",
+     "explanation": "Students can review recorded lectures at any time that suits them."
+    },
+    {
+     "id": "m2",
+     "left": "**self-discipline**",
+     "right": "tính kỷ luật tự giác",
+     "explanation": "Online learning requires strong self-discipline to stay on track."
+    },
+    {
+     "id": "m3",
+     "left": "**internet connectivity**",
+     "right": "kết nối Internet",
+     "explanation": "Poor internet connectivity remains a major barrier to online learning."
+    },
+    {
+     "id": "m4",
+     "left": "**cost-effective**",
+     "right": "tiết kiệm chi phí",
+     "explanation": "Online courses are generally more cost-effective than traditional classroom-based learning."
+    },
+    {
+     "id": "m5",
+     "left": "**online learning**",
+     "right": "học trực tuyến",
+     "explanation": "Online learning offers students the flexibility to study at their own pace."
+    },
+    {
+     "id": "m6",
+     "left": "**technological difficulties**",
+     "right": "sự cố kỹ thuật",
+     "explanation": "Technological difficulties can disrupt online lessons unexpectedly."
+    },
+    {
+     "id": "m7",
+     "left": "**flexible schedule**",
+     "right": "lịch học linh hoạt",
+     "explanation": "A flexible schedule is one of the biggest advantages of online learning."
+    },
+    {
+     "id": "m8",
+     "left": "**access to education**",
+     "right": "tiếp cận giáo dục",
+     "explanation": "The internet expands access to education for people in remote areas."
+    },
+    {
+     "id": "m9",
+     "left": "**in-person classes**",
+     "right": "lớp học trực tiếp",
+     "explanation": "Many students prefer in-person classes for direct interaction with teachers."
+    },
+    {
+     "id": "m10",
+     "left": "**lack of face-to-face interaction**",
+     "right": "thiếu tương tác trực tiếp",
+     "explanation": "A lack of face-to-face interaction can reduce student motivation."
+    }
+   ],
+   "title": "Exercise 5. Step 1. Learn the vocabulary",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "matching"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-L12-H2",
+   "lessonCode": "WR1-L12",
+   "order": 6,
+   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "type": "categorize",
+   "autoGrade": true,
+   "categories": [
+    {
+     "id": "A",
+     "label": "Advantages"
+    },
+    {
+     "id": "B",
+     "label": "Disadvantages"
+    }
+   ],
+   "items": [
+    {
+     "id": "c1",
+     "text": "Flexible learning anytime, anywhere",
+     "category": "A"
+    },
+    {
+     "id": "c2",
+     "text": "Lack of face-to-face interaction → lower motivation, higher dropout",
+     "category": "B"
+    },
+    {
+     "id": "c3",
+     "text": "Wider access to education for remote areas and working adults",
+     "category": "A"
+    },
+    {
+     "id": "c4",
+     "text": "Dependence on devices and a stable internet connection",
+     "category": "B"
+    },
+    {
+     "id": "c5",
+     "text": "easily distracted when studying at home",
+     "category": "B"
+    },
+    {
+     "id": "c6",
+     "text": "Lower costs: no commuting, digital materials, larger classes",
+     "category": "A"
+    },
+    {
+     "id": "c7",
+     "text": "Hard to concentrate",
+     "category": "B"
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Many schools now offer online learning as an alternative to in-person classes. What are the advantages and disadvantages of this trend?**"
+   },
+   "title": "Exercise 6. Step 2. Brainstorm",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "categorize"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 7
+  },
+  {
+   "code": "WR1-L12-H3",
+   "lessonCode": "WR1-L12",
+   "order": 7,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Nhiều trường đại học đã bắt đầu cung cấp khóa học trực tuyến để sinh viên có thể học ở bất cứ đâu.",
+     "cue": "online learning",
+     "sampleAnswers": [
+      "Many universities have started offering online learning courses so that students can study anywhere."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Học trực tuyến mang lại lịch học linh hoạt cho người đi làm.",
+     "cue": "flexible schedule",
+     "sampleAnswers": [
+      "Online learning provides a flexible schedule for working adults."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Học online có thể dẫn đến thiếu sự tương tác trực tiếp giữa học sinh và giáo viên.",
+     "cue": "lack of face-to-face interaction",
+     "sampleAnswers": [
+      "Online learning can lead to a lack of face-to-face interaction between students and teachers."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Internet giúp mở rộng cơ hội tiếp cận giáo dục cho người dân ở vùng xa.",
+     "cue": "access to education",
+     "sampleAnswers": [
+      "The Internet helps expand access to education for people in remote areas."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Học online yêu cầu người học có tính kỷ luật tự giác cao.",
+     "cue": "self-discipline",
+     "sampleAnswers": [
+      "Online learning requires learners to have a high level of self-discipline."
+     ]
+    },
+    {
+     "id": "q6",
+     "prompt": "Ở một số vùng nông thôn, kết nối Internet vẫn là một thách thức lớn.",
+     "cue": "internet connectivity",
+     "sampleAnswers": [
+      "In some rural areas, internet connectivity remains a significant challenge."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Step 3. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 9,
+   "points": 6
+  },
+  {
+   "code": "WR1-L12-H4",
+   "lessonCode": "WR1-L12",
+   "order": 8,
+   "instruction": "Write three sentences: general statement → paraphrase → thesis.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 35,
+    "checklist": [
+     "Viết lại đề bằng từ của mình, không chép",
+     "Trả lời đúng câu hỏi của đề",
+     "Đủ các câu trong khung mở bài"
+    ],
+    "sampleAnswer": "In recent years, online learning has become very common in many countries. While it has several benefits, it also has some drawbacks. This essay will discuss the main advantages and disadvantages of online learning.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Many schools now offer online learning as an alternative to in-person classes. What are the advantages and disadvantages of this trend?**"
+   },
+   "title": "Exercise 8. Step 4. Write the introduction",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L13-P1",
+   "lessonCode": "WR1-L13",
+   "order": 1,
+   "instruction": "Is the chart static or dynamic, and which verb can you use?",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The pie chart shows household spending in Korea in 2015.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Static — use “increased”"
+      },
+      {
+       "id": "B",
+       "text": "Dynamic — use “increased”"
+      },
+      {
+       "id": "C",
+       "text": "Dynamic — use “was”"
+      },
+      {
+       "id": "D",
+       "text": "Static — use “was”"
+      }
+     ],
+     "answer": "D",
+     "explanation": "Một năm → static, không có thay đổi nên không dùng increased."
+    },
+    {
+     "id": "q2",
+     "prompt": "The line graph shows rainfall in Hanoi from 1990 to 2020.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dynamic — use “fluctuated”"
+      },
+      {
+       "id": "B",
+       "text": "Static — use “had the highest”"
+      },
+      {
+       "id": "C",
+       "text": "Static — use “fluctuated”"
+      },
+      {
+       "id": "D",
+       "text": "Dynamic — use “had the highest”"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Nhiều năm → dynamic, dùng động từ chỉ thay đổi."
+    },
+    {
+     "id": "q3",
+     "prompt": "The table shows the number of cinemas in five cities in 2019.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Dynamic — use “had”"
+      },
+      {
+       "id": "B",
+       "text": "Static — use “rose”"
+      },
+      {
+       "id": "C",
+       "text": "Static — use “had”"
+      },
+      {
+       "id": "D",
+       "text": "Dynamic — use “rose”"
+      }
+     ],
+     "answer": "C",
+     "explanation": "Một năm, so sánh năm thành phố → static."
+    }
+   ],
+   "title": "Exercise 1. Static or dynamic?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "mcq"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 3,
+   "points": 3
+  },
+  {
+   "code": "WR1-L13-P2",
+   "lessonCode": "WR1-L13",
+   "order": 2,
+   "instruction": "These sentences describe a static chart, but the verbs show change. Correct them.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "In 2010, football increased to 87% among boys aged 6–11.",
+     "sampleAnswers": [
+      "In 2010, football was the most popular sport among boys aged 6–11, at 87%.",
+      "87% of boys aged 6–11 played football."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Swimming fell to only 19% in both age groups.",
+     "sampleAnswers": [
+      "Swimming was the least popular sport, at only 19% in both age groups."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Cricket rose to 45% for younger boys.",
+     "sampleAnswers": [
+      "45% of younger boys played cricket."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Correct the verbs",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L13-P3",
+   "lessonCode": "WR1-L13",
+   "order": 3,
+   "instruction": "Write each group in another way.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "people aged 18–24",
+     "sampleAnswers": [
+      "18–24-year-olds",
+      "people in the 18–24 age group"
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "10–15-year-old children",
+     "sampleAnswers": [
+      "children aged 10–15",
+      "children in the 10–15 age group"
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "workers over 50 years old",
+     "sampleAnswers": [
+      "workers aged over 50"
+     ]
+    }
+   ],
+   "title": "Exercise 3. Name the age group",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR1-L13-P4",
+   "lessonCode": "WR1-L13",
+   "order": 4,
+   "instruction": "Compare the two columns and the four rows. Do not use numbers in the Overview. The table shows how two age groups in one country got their news in 2020 (hypothetical data).",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 30,
+    "checklist": [
+     "Hai đặc điểm chính",
+     "Overview không có số liệu",
+     "Đúng thì"
+    ],
+    "sampleAnswer": "The table compares how two age groups in one country got their news in 2020. Overall, social media was the most popular source for 18–24-year-olds, while people aged 55 and over preferred television.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "table",
+    "headers": [
+     "WAY TO GET NEWS (2020)",
+     "AGED 18–24 (%)",
+     "AGED 55+ (%)"
+    ],
+    "rows": [
+     [
+      "Social media",
+      "72",
+      "25"
+     ],
+     [
+      "Television",
+      "31",
+      "80"
+     ],
+     [
+      "News websites",
+      "45",
+      "38"
+     ],
+     [
+      "Newspapers",
+      "5",
+      "34"
+     ]
+    ]
+   },
+   "title": "Exercise 4. Write the Introduction and the Overview",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L14-H1",
+   "lessonCode": "WR1-L14",
+   "order": 1,
+   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**long-term happiness**",
+     "right": "hạnh phúc lâu dài",
+     "explanation": "Research shows that job satisfaction is more strongly linked to long-term happiness than salary."
+    },
+    {
+     "id": "m2",
+     "left": "**mental well-being**",
+     "right": "sức khỏe tinh thần",
+     "explanation": "Working in a role you love significantly improves your mental well-being."
+    },
+    {
+     "id": "m3",
+     "left": "**work environment**",
+     "right": "môi trường làm việc",
+     "explanation": "A positive work environment boosts both productivity and job satisfaction."
+    },
+    {
+     "id": "m4",
+     "left": "**financial security**",
+     "right": "sự an toàn tài chính",
+     "explanation": "A good salary provides financial security for the entire family."
+    },
+    {
+     "id": "m5",
+     "left": "**working hours**",
+     "right": "giờ làm việc",
+     "explanation": "Long working hours can lead to burnout and a decline in job satisfaction."
+    },
+    {
+     "id": "m6",
+     "left": "**stress level**",
+     "right": "mức độ căng thẳng",
+     "explanation": "High-paying jobs often come with elevated stress levels and long working hours."
+    },
+    {
+     "id": "m7",
+     "left": "**working conditions**",
+     "right": "điều kiện làm việc",
+     "explanation": "Good working conditions are essential for maintaining employee health and performance."
+    },
+    {
+     "id": "m8",
+     "left": "**job satisfaction**",
+     "right": "sự hài lòng trong công việc",
+     "explanation": "Job satisfaction leads to higher employee retention and performance."
+    },
+    {
+     "id": "m9",
+     "left": "**job stability**",
+     "right": "sự ổn định trong công việc",
+     "explanation": "Job stability gives employees the confidence to plan for their future."
+    },
+    {
+     "id": "m10",
+     "left": "**high salary**",
+     "right": "mức lương cao",
+     "explanation": "Many workers prioritise a high salary over other aspects of employment."
+    }
+   ],
+   "title": "Exercise 5. Step 1. Learn the vocabulary",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "matching"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-L14-H2",
+   "lessonCode": "WR1-L14",
+   "order": 2,
+   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "type": "categorize",
+   "autoGrade": true,
+   "categories": [
+    {
+     "id": "A",
+     "label": "Agree"
+    },
+    {
+     "id": "B",
+     "label": "Disagree"
+    }
+   ],
+   "items": [
+    {
+     "id": "c1",
+     "text": "Satisfied employees work more effectively and stay longer",
+     "category": "A"
+    },
+    {
+     "id": "c2",
+     "text": "For low earners, salary is a matter of survival",
+     "category": "B"
+    },
+    {
+     "id": "c3",
+     "text": "A boring job causes stress and harms health, even if well paid",
+     "category": "A"
+    },
+    {
+     "id": "c4",
+     "text": "Low pay causes financial insecurity and affects the family",
+     "category": "B"
+    },
+    {
+     "id": "c5",
+     "text": "A high salary opens doors to education, housing and early retirement",
+     "category": "B"
+    },
+    {
+     "id": "c6",
+     "text": "We spend most of our lives working, so satisfaction matters",
+     "category": "A"
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Job satisfaction is more important than a high salary. Do you agree or disagree?**"
+   },
+   "title": "Exercise 6. Step 2. Choose your position and brainstorm",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "categorize"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR1-L14-H3",
+   "lessonCode": "WR1-L14",
+   "order": 3,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Mức lương cao giúp mang lại sự an toàn tài chính cho người lao động.",
+     "sampleAnswers": [
+      "A high salary helps provide financial security for workers."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Cảm giác mãn nguyện trong công việc tạo động lực cho con người mỗi ngày.",
+     "sampleAnswers": [
+      "A sense of fulfillment in work motivates people every single day."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Nhiều người cảm thấy kiệt sức khi làm công việc họ không thích, dù lương có cao.",
+     "sampleAnswers": [
+      "Many people experience job burnout when doing work they dislike, even if the salary is high."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Một môi trường làm việc tích cực giúp nhân viên cảm thấy hạnh phúc hơn.",
+     "cue": "working environment",
+     "sampleAnswers": [
+      "A positive working environment makes employees feel happier and more motivated."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Nhiều người sẵn sàng nhận lương thấp hơn nếu họ yêu thích công việc của mình.",
+     "cue": "meaningful work",
+     "sampleAnswers": [
+      "Many people are willing to accept a lower salary if they find their work meaningful."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Step 3. Translate into English",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR1-L14-H4",
+   "lessonCode": "WR1-L14",
+   "order": 4,
+   "instruction": "Write three sentences: the topic → the opinion in the question → your side with two reasons.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 35,
+    "checklist": [
+     "Viết lại đề bằng từ của mình, không chép",
+     "Trả lời đúng câu hỏi của đề",
+     "Đủ các câu trong khung mở bài"
+    ],
+    "sampleAnswer": "In recent years, many people have talked about what makes a good job. Some people think that job satisfaction matters more than a high salary. I agree with this view because an enjoyable job is good for our health and helps us work better.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Job satisfaction is more important than a high salary. Do you agree or disagree?**"
+   },
+   "title": "Exercise 8. Step 4. Write the introduction",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-L15-P1",
+   "lessonCode": "WR1-L15",
+   "order": 1,
+   "instruction": "Write each percentage in words (a quarter, just over half, nearly …).",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "25% = ____",
+     "blanks": [
+      {
+       "accept": [
+        "a quarter",
+        "one quarter",
+        "one-quarter"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "prompt": "51% = ____",
+     "blanks": [
+      {
+       "accept": [
+        "just over half",
+        "just over a half",
+        "slightly over half"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "prompt": "74% = ____",
+     "blanks": [
+      {
+       "accept": [
+        "nearly three-quarters",
+        "nearly three quarters",
+        "just under three-quarters",
+        "just under three quarters",
+        "almost three-quarters",
+        "almost three quarters"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g4",
+     "prompt": "32% = ____",
+     "blanks": [
+      {
+       "accept": [
+        "nearly a third",
+        "just under a third",
+        "almost a third",
+        "nearly one third",
+        "just under one third",
+        "nearly one-third",
+        "just under one-third",
+        "almost one third"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g5",
+     "prompt": "10% = ____",
+     "blanks": [
+      {
+       "accept": [
+        "one in ten",
+        "a tenth",
+        "one tenth",
+        "one-tenth"
+       ]
+      }
+     ]
+    }
+   ],
+   "exactMatch": true,
+   "title": "Exercise 1. Percentages in words",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-TEST-T1",
+   "lessonCode": "WR1-TEST",
+   "order": 1,
+   "instruction": "Write number, amount, percentage or figure.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "The ____ of coal used in 2010 was 4 million tonnes.",
+     "blanks": [
+      {
+       "accept": [
+        "amount"
+       ]
+      }
+     ],
+     "explanation": "coal không đếm được."
+    },
+    {
+     "id": "g2",
+     "prompt": "The ____ of visitors was 500.",
+     "blanks": [
+      {
+       "accept": [
+        "number"
+       ]
+      }
+     ],
+     "explanation": "visitors đếm được."
+    },
+    {
+     "id": "g3",
+     "prompt": "The ____ for Spain was the lowest of the five countries.",
+     "blanks": [
+      {
+       "accept": [
+        "figure"
+       ]
+      }
+     ],
+     "explanation": "the figure for + tên nước."
+    },
+    {
+     "id": "g4",
+     "prompt": "The ____ of people who cycle to work was 18%.",
+     "blanks": [
+      {
+       "accept": [
+        "percentage"
+       ]
+      }
+     ],
+     "explanation": "Đơn vị là %."
+    },
+    {
+     "id": "g5",
+     "prompt": "The ____ of milk was 200 litres.",
+     "blanks": [
+      {
+       "accept": [
+        "amount"
+       ]
+      }
+     ],
+     "explanation": "milk không đếm được."
+    },
+    {
+     "id": "g6",
+     "prompt": "The ____ of homes with Internet access was 90%.",
+     "blanks": [
+      {
+       "accept": [
+        "percentage"
+       ]
+      }
+     ],
+     "explanation": "Đơn vị là %."
+    },
+    {
+     "id": "g7",
+     "prompt": "The ____ of accidents was 250.",
+     "blanks": [
+      {
+       "accept": [
+        "number"
+       ]
+      }
+     ],
+     "explanation": "accidents đếm được."
+    },
+    {
+     "id": "g8",
+     "prompt": "The ____ of energy from wind was only 6%.",
+     "blanks": [
+      {
+       "accept": [
+        "percentage"
+       ]
+      }
+     ],
+     "explanation": "Đơn vị là %."
+    },
+    {
+     "id": "g9",
+     "prompt": "The ____ of factories was very high.",
+     "blanks": [
+      {
+       "accept": [
+        "number"
+       ]
+      }
+     ],
+     "explanation": "factories đếm được."
+    },
+    {
+     "id": "g10",
+     "prompt": "The ____ for boys was higher than the figure for girls.",
+     "blanks": [
+      {
+       "accept": [
+        "figure"
+       ]
+      }
+     ],
+     "explanation": "the figure for boys / for girls."
+    }
+   ],
+   "title": "Exercise 1. Choose the right noun",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-TEST-T2",
+   "lessonCode": "WR1-TEST",
+   "order": 2,
+   "instruction": "Use each word once: by, from, in, sharp, sharply, rose, fell, at, to, while.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "The number of tourists ____ from 2 million to 5 million.",
+     "blanks": [
+      {
+       "accept": [
+        "rose"
+       ]
+      }
+     ],
+     "explanation": "2 → 5 triệu: tăng."
+    },
+    {
+     "id": "g2",
+     "prompt": "Rice sales ____ from 900 to 600 tonnes.",
+     "blanks": [
+      {
+       "accept": [
+        "fell"
+       ]
+      }
+     ],
+     "explanation": "900 → 600: giảm."
+    },
+    {
+     "id": "g3",
+     "prompt": "There was a ____ increase in prices.",
+     "blanks": [
+      {
+       "accept": [
+        "sharp"
+       ]
+      }
+     ],
+     "explanation": "Trước danh từ increase → tính từ."
+    },
+    {
+     "id": "g4",
+     "prompt": "The figure increased ____ in 2010.",
+     "blanks": [
+      {
+       "accept": [
+        "sharply"
+       ]
+      }
+     ],
+     "explanation": "Sau động từ → trạng từ."
+    },
+    {
+     "id": "g5",
+     "prompt": "The price rose ____ 5 USD, from 10 to 15 USD.",
+     "blanks": [
+      {
+       "accept": [
+        "by"
+       ]
+      }
+     ],
+     "explanation": "by + mức chênh lệch."
+    },
+    {
+     "id": "g6",
+     "prompt": "The figure peaked ____ 40,000.",
+     "blanks": [
+      {
+       "accept": [
+        "at"
+       ]
+      }
+     ],
+     "explanation": "peaked at + con số."
+    },
+    {
+     "id": "g7",
+     "prompt": "There was a fall ____ the number of accidents.",
+     "blanks": [
+      {
+       "accept": [
+        "in"
+       ]
+      }
+     ],
+     "explanation": "a fall in + thứ giảm."
+    },
+    {
+     "id": "g8",
+     "prompt": "The number grew ____ 100 to 300.",
+     "blanks": [
+      {
+       "accept": [
+        "from"
+       ]
+      }
+     ],
+     "explanation": "from … to …"
+    },
+    {
+     "id": "g9",
+     "prompt": "Sales dropped ____ 200 in 2020.",
+     "blanks": [
+      {
+       "accept": [
+        "to"
+       ]
+      }
+     ],
+     "explanation": "dropped to + con số đến."
+    },
+    {
+     "id": "g10",
+     "prompt": "Car use increased, ____ bus use fell.",
+     "blanks": [
+      {
+       "accept": [
+        "while"
+       ]
+      }
+     ],
+     "explanation": "while nối hai ý trái ngược."
+    }
+   ],
+   "title": "Exercise 2. Trends",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "gap-fill"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-TEST-T3",
+   "lessonCode": "WR1-TEST",
+   "order": 3,
+   "instruction": "Each sentence has one mistake. Write the correct sentence.",
+   "type": "error_correction",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The number of tourists were 2 million in 2015.",
+     "answer": "The number of tourists was 2 million in 2015.",
+     "explanation": "Chủ ngữ là the number, số ít."
+    },
+    {
+     "id": "q2",
+     "prompt": "There were 40% of workers liked their jobs.",
+     "answer": "40% of workers liked their jobs.",
+     "explanation": "Không dùng There were với phần trăm khi câu đã có động từ liked."
+    },
+    {
+     "id": "q3",
+     "prompt": "Although phones are useful, but they waste time.",
+     "answer": "Although phones are useful, they waste time.",
+     "accept": [
+      "Phones are useful, but they waste time."
+     ],
+     "explanation": "Đã có Although thì bỏ but."
+    },
+    {
+     "id": "q4",
+     "prompt": "Many people work from home, it reduces traffic.",
+     "answer": "Many people work from home, and it reduces traffic.",
+     "accept": [
+      "Many people work from home, so there is less traffic.",
+      "Many people work from home, which reduces traffic.",
+      "Many people work from home, so it reduces traffic.",
+      "Many people work from home, and this reduces traffic.",
+      "Many people work from home. It reduces traffic."
+     ],
+     "explanation": "Hai câu không nối với nhau chỉ bằng dấu phẩy."
+    },
+    {
+     "id": "q5",
+     "prompt": "I am agree with this opinion.",
+     "answer": "I agree with this opinion.",
+     "explanation": "agree là động từ, không dùng am."
+    }
+   ],
+   "exactMatch": true,
+   "title": "Exercise 3. Correct the mistakes",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "error-correction"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR1-TEST-T4",
+   "lessonCode": "WR1-TEST",
+   "order": 4,
+   "instruction": "Use the word in brackets.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Online courses are cheap. Many students choose them.",
+     "cue": "so",
+     "sampleAnswers": [
+      "Online courses are cheap, so many students choose them."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Remote work saves time. It can make people feel lonely.",
+     "cue": "although",
+     "sampleAnswers": [
+      "Although remote work saves time, it can make people feel lonely."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Workers feel tired. They work long hours.",
+     "cue": "because",
+     "sampleAnswers": [
+      "Workers feel tired because they work long hours."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "20 million people used motorbikes. 5 million people used cars.",
+     "cue": "compared to",
+     "sampleAnswers": [
+      "20 million people used motorbikes, compared to 5 million car users."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Spain had the highest figure. Italy had the lowest.",
+     "cue": "while",
+     "sampleAnswers": [
+      "Spain had the highest figure, while Italy had the lowest."
+     ]
+    }
+   ],
+   "title": "Exercise 4. Join the sentences",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR1-PB-V1",
+   "lessonCode": "WR1-PB",
+   "order": 1,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**blur the line between**",
+     "right": "làm mờ ranh giới giữa",
+     "explanation": "Smartphones blur the line between work time and personal time."
+    },
+    {
+     "id": "m2",
+     "left": "**improve connectivity**",
+     "right": "cải thiện khả năng kết nối",
+     "explanation": "Mobile technology has helped improve connectivity in even the most remote regions."
+    },
+    {
+     "id": "m3",
+     "left": "**foster a sense of connection**",
+     "right": "nuôi dưỡng cảm giác kết nối",
+     "explanation": "Video calls foster a sense of connection between family members living apart."
+    },
+    {
+     "id": "m4",
+     "left": "**technological dependency**",
+     "right": "sự phụ thuộc vào công nghệ",
+     "explanation": "Technological dependency is growing as people rely on devices for even basic tasks."
+    },
+    {
+     "id": "m5",
+     "left": "**multitasking**",
+     "right": "đa nhiệm",
+     "explanation": "Mobile technology enables multitasking but can also reduce focus and productivity."
+    },
+    {
+     "id": "m6",
+     "left": "**cultivate healthy habits**",
+     "right": "xây dựng thói quen lành mạnh",
+     "explanation": "Parents should help children cultivate healthy habits around device use."
+    },
+    {
+     "id": "m7",
+     "left": "**real-time information**",
+     "right": "thông tin theo thời gian thực",
+     "explanation": "Smartphones allow us to access real-time information within seconds."
+    },
+    {
+     "id": "m8",
+     "left": "**take a toll on**",
+     "right": "gây tổn hại đến",
+     "explanation": "Excessive screen time can take a toll on users' mental health."
+    },
+    {
+     "id": "m9",
+     "left": "**digital literacy**",
+     "right": "hiểu biết về công nghệ số",
+     "explanation": "Digital literacy is essential for navigating the online world safely."
+    },
+    {
+     "id": "m10",
+     "left": "**virtual interaction**",
+     "right": "tương tác ảo",
+     "explanation": "Many young people prefer virtual interaction over meeting in real life."
+    }
+   ],
+   "title": "B.1. Mobile Devices and Communication",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-PB-V2",
+   "lessonCode": "WR1-PB",
+   "order": 2,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**freedom of expression**",
+     "right": "tự do ngôn luận",
+     "explanation": "Social media has expanded freedom of expression but also spread harmful content."
+    },
+    {
+     "id": "m2",
+     "left": "**accessibility of information**",
+     "right": "khả năng tiếp cận thông tin",
+     "explanation": "Social media has greatly improved the accessibility of information for the general public."
+    },
+    {
+     "id": "m3",
+     "left": "**digital platforms**",
+     "right": "nền tảng kỹ thuật số",
+     "explanation": "Digital platforms have changed the way we access and share information."
+    },
+    {
+     "id": "m4",
+     "left": "**traditional media outlets**",
+     "right": "hãng truyền thông truyền thống",
+     "explanation": "Traditional media outlets are more likely to verify information before publishing."
+    },
+    {
+     "id": "m5",
+     "left": "**information accuracy**",
+     "right": "độ chính xác của thông tin",
+     "explanation": "Information accuracy should always be verified before it is shared online."
+    },
+    {
+     "id": "m6",
+     "left": "**shape public opinion**",
+     "right": "định hình dư luận",
+     "explanation": "Social media platforms increasingly shape public opinion on major issues."
+    },
+    {
+     "id": "m7",
+     "left": "**foster critical thinking**",
+     "right": "nuôi dưỡng tư duy phản biện",
+     "explanation": "Media literacy programmes foster critical thinking about online content."
+    },
+    {
+     "id": "m8",
+     "left": "**media literacy**",
+     "right": "hiểu biết về truyền thông",
+     "explanation": "Media literacy helps people identify fake news and evaluate sources critically."
+    },
+    {
+     "id": "m9",
+     "left": "**online engagement**",
+     "right": "tương tác trực tuyến",
+     "explanation": "High online engagement does not always mean that the information being shared is accurate."
+    },
+    {
+     "id": "m10",
+     "left": "**algorithm-driven content**",
+     "right": "nội dung được thuật toán điều hướng",
+     "explanation": "Algorithm-driven content limits users' exposure to diverse viewpoints."
+    }
+   ],
+   "title": "B.2. Influence of Social Media",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-PB-V3",
+   "lessonCode": "WR1-PB",
+   "order": 3,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**absenteeism**",
+     "right": "tình trạng vắng mặt (ở nơi làm việc)",
+     "explanation": "Shorter working hours have been linked to a reduction in absenteeism."
+    },
+    {
+     "id": "m2",
+     "left": "**trial a new policy**",
+     "right": "thử nghiệm một chính sách mới",
+     "explanation": "Several companies have trialled a new four-day-week policy successfully."
+    },
+    {
+     "id": "m3",
+     "left": "**economic impact**",
+     "right": "tác động kinh tế",
+     "explanation": "The economic impact of a four-day working week is still being widely debated."
+    },
+    {
+     "id": "m4",
+     "left": "**erode work-life balance**",
+     "right": "làm xói mòn sự cân bằng công việc-cuộc sống",
+     "explanation": "Long working hours can gradually erode work-life balance."
+    },
+    {
+     "id": "m5",
+     "left": "**recharge one's batteries**",
+     "right": "nạp lại năng lượng",
+     "explanation": "A longer weekend gives workers time to recharge their batteries."
+    },
+    {
+     "id": "m6",
+     "left": "**employee well-being**",
+     "right": "hạnh phúc và sức khỏe của nhân viên",
+     "explanation": "More rest time significantly improves employee well-being."
+    },
+    {
+     "id": "m7",
+     "left": "**job satisfaction**",
+     "right": "sự hài lòng trong công việc",
+     "explanation": "Employees who enjoy a better work-life balance report higher job satisfaction."
+    },
+    {
+     "id": "m8",
+     "left": "**labor productivity**",
+     "right": "năng suất lao động",
+     "explanation": "Research suggests that reducing working hours can actually improve labor productivity."
+    },
+    {
+     "id": "m9",
+     "left": "**turnover rate**",
+     "right": "tỉ lệ nghỉ việc",
+     "explanation": "Reducing working hours may help lower the employee turnover rate."
+    },
+    {
+     "id": "m10",
+     "left": "**efficiency**",
+     "right": "hiệu quả công việc",
+     "explanation": "Reducing working hours can improve overall efficiency in the workplace."
+    }
+   ],
+   "title": "B.3. Shorter Work Week",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-PB-V4",
+   "lessonCode": "WR1-PB",
+   "order": 4,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**adapt to a hybrid model**",
+     "right": "thích nghi với mô hình kết hợp",
+     "explanation": "Many organisations are adapting to a hybrid working model."
+    },
+    {
+     "id": "m2",
+     "left": "**widen the talent pool**",
+     "right": "mở rộng nguồn nhân lực",
+     "explanation": "Remote work allows companies to widen the talent pool beyond one city."
+    },
+    {
+     "id": "m3",
+     "left": "**long-term sustainability**",
+     "right": "tính bền vững lâu dài",
+     "explanation": "Some argue that remote work as a dominant model lacks long-term sustainability for team culture."
+    },
+    {
+     "id": "m4",
+     "left": "**time management**",
+     "right": "quản lý thời gian",
+     "explanation": "Effective time management is essential for staying productive when working from home."
+    },
+    {
+     "id": "m5",
+     "left": "**telecommuting**",
+     "right": "làm việc qua mạng / làm việc từ xa",
+     "explanation": "Telecommuting has grown rapidly due to advances in digital communication technology."
+    },
+    {
+     "id": "m6",
+     "left": "**hybrid work model**",
+     "right": "mô hình làm việc kết hợp",
+     "explanation": "Many companies have shifted to a hybrid work model combining home and office work."
+    },
+    {
+     "id": "m7",
+     "left": "**company culture**",
+     "right": "văn hóa doanh nghiệp",
+     "explanation": "Working from home may negatively affect company culture and team cohesion."
+    },
+    {
+     "id": "m8",
+     "left": "**productivity**",
+     "right": "năng suất làm việc",
+     "explanation": "The impact of remote work on productivity varies by industry and role."
+    },
+    {
+     "id": "m9",
+     "left": "**internet connectivity**",
+     "right": "kết nối internet",
+     "explanation": "Poor internet connectivity can significantly disrupt remote work and online meetings."
+    },
+    {
+     "id": "m10",
+     "left": "**employee satisfaction**",
+     "right": "sự hài lòng của nhân viên",
+     "explanation": "Flexible remote work arrangements have significantly increased employee satisfaction."
+    }
+   ],
+   "title": "B.4. Remote Work as the Future",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-PB-V5",
+   "lessonCode": "WR1-PB",
+   "order": 5,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**social isolation**",
+     "right": "sự cô lập xã hội",
+     "explanation": "Prolonged online study can lead to social isolation among students."
+    },
+    {
+     "id": "m2",
+     "left": "**time management skills**",
+     "right": "kỹ năng quản lý thời gian",
+     "explanation": "Good time management skills are crucial for success in online courses."
+    },
+    {
+     "id": "m3",
+     "left": "**bridge the gap**",
+     "right": "thu hẹp khoảng cách",
+     "explanation": "Online learning has helped bridge the gap between rural and urban students' access to quality education."
+    },
+    {
+     "id": "m4",
+     "left": "**equip students with**",
+     "right": "trang bị cho học sinh",
+     "explanation": "Digital platforms equip students with skills needed for the modern workplace."
+    },
+    {
+     "id": "m5",
+     "left": "**personalized learning**",
+     "right": "học tập cá nhân hóa",
+     "explanation": "Technology allows for personalized learning tailored to each student's needs."
+    },
+    {
+     "id": "m6",
+     "left": "**teacher-student interaction**",
+     "right": "tương tác thầy trò",
+     "explanation": "Strong teacher-student interaction is key to effective learning."
+    },
+    {
+     "id": "m7",
+     "left": "**distance education**",
+     "right": "giáo dục từ xa",
+     "explanation": "Distance education opens doors for those who cannot attend school in person."
+    },
+    {
+     "id": "m8",
+     "left": "**tailor lessons to**",
+     "right": "điều chỉnh bài học cho phù hợp với",
+     "explanation": "Adaptive software can tailor lessons to each student's pace."
+    },
+    {
+     "id": "m9",
+     "left": "**interactive platform**",
+     "right": "nền tảng tương tác",
+     "explanation": "Interactive platforms like Zoom make online lessons more engaging."
+    },
+    {
+     "id": "m10",
+     "left": "**undermine student engagement**",
+     "right": "làm suy giảm sự hứng thú của học sinh",
+     "explanation": "A lack of interaction can undermine student engagement in virtual classrooms."
+    }
+   ],
+   "title": "B.5. Technology in Education",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-PB-V6",
+   "lessonCode": "WR1-PB",
+   "order": 6,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**burn out quickly**",
+     "right": "nhanh chóng kiệt sức",
+     "explanation": "Employees in unfulfilling but high-paying jobs can burn out quickly."
+    },
+    {
+     "id": "m2",
+     "left": "**compensate for low pay**",
+     "right": "bù đắp cho mức lương thấp",
+     "explanation": "A supportive workplace can partly compensate for relatively low pay."
+    },
+    {
+     "id": "m3",
+     "left": "**materialistic values**",
+     "right": "giá trị vật chất",
+     "explanation": "Pursuing materialistic values at the expense of personal fulfillment can lead to dissatisfaction."
+    },
+    {
+     "id": "m4",
+     "left": "**financial reward**",
+     "right": "phần thưởng tài chính",
+     "explanation": "Some people are driven primarily by financial rewards such as bonuses and salary raises."
+    },
+    {
+     "id": "m5",
+     "left": "**retain talented employees**",
+     "right": "giữ chân nhân viên tài năng",
+     "explanation": "Meaningful work helps companies retain talented employees long-term."
+    },
+    {
+     "id": "m6",
+     "left": "**personal growth**",
+     "right": "phát triển cá nhân",
+     "explanation": "Many workers value personal growth opportunities as much as financial compensation."
+    },
+    {
+     "id": "m7",
+     "left": "**job burnout**",
+     "right": "kiệt sức vì công việc",
+     "explanation": "Employees who lack job satisfaction are more susceptible to job burnout."
+    },
+    {
+     "id": "m8",
+     "left": "**sense of fulfillment**",
+     "right": "cảm giác mãn nguyện",
+     "explanation": "A sense of fulfillment motivates people to perform at their best every day."
+    },
+    {
+     "id": "m9",
+     "left": "**sense of purpose**",
+     "right": "cảm giác có mục đích",
+     "explanation": "Having a sense of purpose in one's work makes daily tasks feel more meaningful."
+    },
+    {
+     "id": "m10",
+     "left": "**find meaning in one's work**",
+     "right": "tìm thấy ý nghĩa trong công việc",
+     "explanation": "People who find meaning in their work tend to be more engaged."
+    }
+   ],
+   "title": "B.6. Job Satisfaction vs. Salary",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR1-PC-P1",
+   "lessonCode": "WR1-PC",
+   "order": 1,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Nhờ có Internet, con người có thể giao tiếp tức thời dù ở bất kỳ đâu trên thế giới.",
+     "cue": "instant communication",
+     "sampleAnswers": [
+      "Thanks to the Internet, people can communicate instantly no matter where they are in the world."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Trẻ em ngày nay có thời gian sử dụng thiết bị cao hơn bao giờ hết.",
+     "cue": "screen time",
+     "sampleAnswers": [
+      "Children today have higher screen time than ever before."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Put in order: smartphones / Whilst / have / many advantages, / they / also / have / serious drawbacks → Mặc dù điện thoại thông minh có nhiều ưu điểm, chúng cũng có những nhược điểm nghiêm trọng.",
+     "sampleAnswers": [
+      "Whilst smartphones have many advantages, they also have serious drawbacks."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Con người ngày càng phụ thuộc quá mức vào công nghệ trong cuộc sống hàng ngày.",
+     "cue": "overdependence on technology",
+     "sampleAnswers": [
+      "People are increasingly showing overdependence on technology in their daily lives."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Nhiều người trẻ ngày nay thích tương tác ảo hơn là gặp gỡ ngoài đời thật.",
+     "cue": "virtual interaction",
+     "sampleAnswers": [
+      "Many young people today prefer virtual interaction to meeting in real life."
+     ]
+    },
+    {
+     "id": "q6",
+     "prompt": "Giao tiếp qua màn hình thường thiếu đi sự kết nối cảm xúc thật sự.",
+     "cue": "emotional connection",
+     "sampleAnswers": [
+      "Communication through screens often lacks a genuine emotional connection."
+     ]
+    },
+    {
+     "id": "q7",
+     "prompt": "Paraphrase: ★ \"The widespread use of smartphones and tablets has changed the way people communicate.\"",
+     "cue": "'proliferation', 'mobile devices', 'transformed'",
+     "sampleAnswers": [
+      "The proliferation of mobile devices has fundamentally transformed human interaction and communication patterns."
+     ]
+    },
+    {
+     "id": "q8",
+     "prompt": "★ Ví dụ, các ứng dụng nhắn tin như WhatsApp và Zalo cho phép một gia đình sống ở nhiều quốc gia gọi video miễn phí hằng ngày, điều gần như không thể trước đây.",
+     "sampleAnswers": [
+      "For example, messaging apps such as WhatsApp and Zalo let a family living in different countries make free video calls every day, something that was almost impossible in the past."
+     ]
+    },
+    {
+     "id": "q9",
+     "prompt": "★ Tuy nhiên, nhiều nghiên cứu tâm lý học cho thấy việc chỉ cần có điện thoại trên bàn cũng đủ làm giảm khả năng tập trung và chất lượng của một cuộc trò chuyện trực tiếp.",
+     "sampleAnswers": [
+      "However, several psychology studies have found that merely having a phone on the table is enough to reduce concentration and the quality of a face-to-face conversation."
+     ]
+    },
+    {
+     "id": "q10",
+     "prompt": "★ Tóm lại, dù điện thoại thông minh làm giao tiếp trực tiếp ít đi và gây ra tình trạng lệ thuộc, khả năng kết nối con người ngay lập tức và với chi phí thấp cho thấy lợi ích của thiết bị di động vẫn lớn hơn tác hại.",
+     "sampleAnswers": [
+      "In conclusion, although smartphones have reduced face-to-face contact and created a degree of dependence, their power to connect people instantly and cheaply means that the benefits of mobile devices still outweigh the drawbacks."
+     ]
+    }
+   ],
+   "title": "Exercise 1. Mobile Devices and Communication",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-PC-P2",
+   "lessonCode": "WR1-PC",
+   "order": 2,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Nhiều người dễ bị lừa bởi tin giả đang lan truyền trên Internet.",
+     "cue": "fake news",
+     "sampleAnswers": [
+      "Many people are easily deceived by fake news spreading on the Internet."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Việc kiểm chứng thông tin là rất quan trọng trước khi chia sẻ bất kỳ bài đăng nào trên mạng.",
+     "cue": "fact-checking",
+     "sampleAnswers": [
+      "Fact-checking is very important before sharing any post online."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Sự thao túng dư luận qua tin giả đang trở thành một vấn đề nghiêm trọng.",
+     "cue": "manipulation of public opinion",
+     "sampleAnswers": [
+      "The manipulation of public opinion through fake news is becoming a serious problem."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Nhiều người dân hiện nay tham gia vào báo chí công dân bằng cách đăng video hoặc bài viết về sự kiện.",
+     "cue": "citizen journalism",
+     "sampleAnswers": [
+      "Many people now participate in citizen journalism by posting videos or articles about events."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Người dùng có thể bị choáng ngợp vì quá tải thông tin trên mạng xã hội.",
+     "cue": "information overload",
+     "sampleAnswers": [
+      "Users can be overwhelmed by information overload on social media."
+     ]
+    },
+    {
+     "id": "q6",
+     "prompt": "Hiệu ứng buồng vọng có thể khiến người dùng chỉ nghe những ý kiến giống mình.",
+     "cue": "echo chamber effect",
+     "sampleAnswers": [
+      "The echo chamber effect can cause users to only encounter opinions that mirror their own."
+     ]
+    },
+    {
+     "id": "q7",
+     "prompt": "★ Mạng xã hội góp phần vào dân chủ hóa thông tin, giúp mọi người dễ dàng chia sẻ quan điểm của mình.",
+     "cue": "the democratization of information",
+     "sampleAnswers": [
+      "Social media contributes to the democratization of information, enabling everyone to share their views easily."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Influence of Social Media (1)",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 11,
+   "points": 7
+  },
+  {
+   "code": "WR1-PC-P3",
+   "lessonCode": "WR1-PC",
+   "order": 3,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q8",
+     "prompt": "Paraphrase: ★ \"Social media platforms have become a major source of news and information.\"",
+     "cue": "'online networking sites', 'primary channel', 'current events'",
+     "sampleAnswers": [
+      "Online networking sites have emerged as a primary channel through which the public accesses current events and knowledge."
+     ]
+    },
+    {
+     "id": "q9",
+     "prompt": "★ Độ tin cậy của các bài đăng thường thấp hơn độ tin cậy của tin tức từ các hãng truyền thông lớn.",
+     "cue": "credibility of news",
+     "sampleAnswers": [
+      "The credibility of social media posts is often lower than that of news from major media outlets."
+     ]
+    },
+    {
+     "id": "q10",
+     "prompt": "★ Các thuật toán điều hướng nội dung khiến người dùng chỉ thấy những gì họ muốn thấy.",
+     "cue": "algorithm-driven content",
+     "sampleAnswers": [
+      "Algorithm-driven content means users only see what they want to see, limiting their exposure to diverse perspectives."
+     ]
+    },
+    {
+     "id": "q11",
+     "prompt": "★ Ví dụ, một nghiên cứu nổi tiếng của MIT phân tích hàng triệu dòng tin trên Twitter và phát hiện tin giả lan nhanh hơn và xa hơn tin thật khoảng sáu lần.",
+     "sampleAnswers": [
+      "For example, a well-known MIT study analysed millions of posts on Twitter and found that false news spread roughly six times faster and further than true news."
+     ]
+    },
+    {
+     "id": "q12",
+     "prompt": "★ Mặt khác, trong nhiều thảm họa thiên nhiên, người dân đã dùng mạng xã hội để tổ chức cứu trợ và tìm người mất tích nhanh hơn các kênh chính thức.",
+     "sampleAnswers": [
+      "On the other hand, during many natural disasters, people have used social media to organise relief and locate missing persons faster than official channels could."
+     ]
+    },
+    {
+     "id": "q13",
+     "prompt": "★ Tóm lại, dù mạng xã hội giúp mọi người tiếp cận tin tức nhanh và tự do bày tỏ ý kiến, nguy cơ tin giả và tác hại lên sức khỏe tinh thần lớn đến mức, đối với tin tức, nhược điểm của việc phụ thuộc vào mạng xã hội có thể lớn hơn ưu điểm.",
+     "sampleAnswers": [
+      "In conclusion, although social media lets people access news quickly and express their opinions freely, the risks of misinformation and harm to mental health are so serious that, for news, the drawbacks of relying on social media may outweigh the benefits."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Influence of Social Media (2)",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 9,
+   "points": 6
+  },
+  {
+   "code": "WR1-PC-P4",
+   "lessonCode": "WR1-PC",
+   "order": 4,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Cân bằng giữa công việc và cuộc sống là yếu tố quan trọng để duy trì hạnh phúc tổng thể.",
+     "sampleAnswers": [
+      "Work-life balance is a crucial factor in maintaining overall happiness."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Khi được nghỉ ngơi nhiều hơn, sức khỏe và phúc lợi của nhân viên được cải thiện đáng kể.",
+     "sampleAnswers": [
+      "When given more rest time, employee well-being improves significantly."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Làm việc ít giờ hơn có thể giúp cải thiện năng suất và hiệu quả công việc.",
+     "cue": "productivity + efficiency",
+     "sampleAnswers": [
+      "Working fewer hours can help improve both productivity and overall efficiency."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Khi có nhiều thời gian rảnh, người lao động có thể dành thời gian cho gia đình.",
+     "cue": "family bonding",
+     "sampleAnswers": [
+      "With more free time, workers can dedicate time to family bonding."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Nhân viên có thời gian nghỉ ngơi hợp lý thường làm việc hiệu quả hơn.",
+     "cue": "employee performance",
+     "sampleAnswers": [
+      "Employees who have adequate rest time generally show better employee performance."
+     ]
+    },
+    {
+     "id": "q6",
+     "prompt": "Một môi trường làm việc tốt giúp tăng sự hài lòng trong công việc.",
+     "cue": "job satisfaction + working environment",
+     "sampleAnswers": [
+      "A positive working environment helps increase job satisfaction among employees."
+     ]
+    },
+    {
+     "id": "q7",
+     "prompt": "★ Chọn Thesis Statement tốt nhất cho bài essay ĐỒNG Ý với tuần làm việc ngắn hơn:",
+     "sampleAnswers": [
+      "I strongly agree that the working week should be shorter, as this would significantly benefit both employees and the economy."
+     ]
+    },
+    {
+     "id": "q8",
+     "prompt": "Paraphrase: ★ \"The working week should be shorter and workers should have a longer weekend.\"",
+     "sampleAnswers": [
+      "Employees would benefit from a reduction in the number of days they work each week, allowing for extended periods of leisure and recovery."
+     ]
+    },
+    {
+     "id": "q9",
+     "prompt": "★ Nhiều người tin rằng tuần làm việc nên ngắn hơn để có nhiều thời gian nghỉ ngơi.",
+     "cue": "working week",
+     "sampleAnswers": [
+      "Many people believe that the working week should be shorter in order to allow more time for rest."
+     ]
+    },
+    {
+     "id": "q10",
+     "prompt": "★ Tương tự, nhiều công ty ở Anh tham gia thử nghiệm tuần bốn ngày năm 2022 đã quyết định duy trì vĩnh viễn vì doanh thu không giảm còn nhân viên hài lòng hơn.",
+     "sampleAnswers": [
+      "Similarly, many UK companies that joined a four-day-week trial in 2022 chose to keep it permanently because revenue did not fall and staff were happier."
+     ]
+    },
+    {
+     "id": "q11",
+     "prompt": "★ Tóm lại, mặc dù một số ngành đặc thù khó áp dụng, tôi đồng ý rằng tuần làm việc nên ngắn hơn, bởi các bằng chứng cho thấy điều này cải thiện sức khỏe và sự cân bằng cuộc sống của người lao động mà không làm giảm năng suất.",
+     "sampleAnswers": [
+      "In conclusion, although some sectors would find it hard to apply, I agree that the working week should be shorter, because the evidence shows that this improves workers' health and work-life balance without reducing productivity."
+     ]
+    }
+   ],
+   "title": "Exercise 3. Shorter Work Week",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 17,
+   "points": 11
+  },
+  {
+   "code": "WR1-PC-P5",
+   "lessonCode": "WR1-PC",
+   "order": 5,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Làm việc từ xa đã trở nên phổ biến hơn kể từ sau đại dịch.",
+     "sampleAnswers": [
+      "Remote work has become more prevalent since the pandemic."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Nhân viên có thể tiết kiệm thời gian đi lại bằng cách làm việc tại nhà mỗi ngày.",
+     "sampleAnswers": [
+      "Employees can save commuting time by working from home every day."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Nhiều công ty đã chuyển sang mô hình làm việc kết hợp, kết hợp cả làm ở nhà và tại văn phòng.",
+     "sampleAnswers": [
+      "Many companies have shifted to a hybrid work model combining home-based and office work."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Làm việc tại nhà có thể ảnh hưởng tiêu cực đến văn hóa doanh nghiệp.",
+     "sampleAnswers": [
+      "Working from home may have a negative impact on company culture."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Put in order: remote work / I / will / believe / the dominant / become / working style of the future → Tôi tin rằng làm việc từ xa sẽ trở thành hình thức làm việc chủ đạo trong tương lai.",
+     "sampleAnswers": [
+      "I believe remote work will become the dominant working style of the future."
+     ]
+    },
+    {
+     "id": "q6",
+     "prompt": "Một số người cho rằng làm việc từ xa thiếu tính bền vững lâu dài.",
+     "sampleAnswers": [
+      "Some people argue that remote work lacks long-term sustainability."
+     ]
+    },
+    {
+     "id": "q7",
+     "prompt": "Nhiều người thích làm việc tại nhà vì họ có thể cân bằng giữa công việc và cuộc sống tốt hơn.",
+     "cue": "work–life balance",
+     "sampleAnswers": [
+      "Many people prefer working from home because it enables a better work–life balance."
+     ]
+    },
+    {
+     "id": "q8",
+     "prompt": "Các công cụ giao tiếp kỹ thuật số giúp kết nối nhân viên dù họ ở xa nhau.",
+     "cue": "digital communication tools",
+     "sampleAnswers": [
+      "Digital communication tools help connect employees regardless of their physical location."
+     ]
+    },
+    {
+     "id": "q9",
+     "prompt": "Công nghệ hiện đại cho phép các nhóm làm việc hiệu quả dù ở xa nhau.",
+     "cue": "technological advancement",
+     "sampleAnswers": [
+      "Modern technological advancement allows teams to work efficiently even at a distance."
+     ]
+    }
+   ],
+   "title": "Exercise 4. Remote Work as the Future (1)",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 14,
+   "points": 9
+  },
+  {
+   "code": "WR1-PC-P6",
+   "lessonCode": "WR1-PC",
+   "order": 6,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q10",
+     "prompt": "Kết nối Internet yếu có thể ảnh hưởng đến hiệu suất làm việc.",
+     "cue": "internet connectivity",
+     "sampleAnswers": [
+      "Poor internet connectivity can negatively affect work performance and productivity."
+     ]
+    },
+    {
+     "id": "q11",
+     "prompt": "Một số người gặp khó khăn trong việc quản lý thời gian khi làm việc tại nhà.",
+     "cue": "time management",
+     "sampleAnswers": [
+      "Some people struggle with time management when working from home."
+     ]
+    },
+    {
+     "id": "q12",
+     "prompt": "Thiếu giao tiếp trực tiếp có thể gây ra rào cản trong hợp tác nhóm.",
+     "cue": "communication barrier",
+     "sampleAnswers": [
+      "A lack of direct interaction can create a communication barrier in team collaboration."
+     ]
+    },
+    {
+     "id": "q13",
+     "prompt": "Làm việc tại nhà có thể ảnh hưởng đến văn hóa doanh nghiệp.",
+     "cue": "corporate culture",
+     "sampleAnswers": [
+      "Working from home can have a significant impact on corporate culture."
+     ]
+    },
+    {
+     "id": "q14",
+     "prompt": "Làm việc từ xa mang lại sự linh hoạt về thời gian và địa điểm.",
+     "cue": "flexibility",
+     "sampleAnswers": [
+      "Remote work offers greater flexibility in terms of time and location."
+     ]
+    },
+    {
+     "id": "q15",
+     "prompt": "Làm việc trực tuyến quá nhiều có thể dẫn đến kiệt sức và căng thẳng.",
+     "cue": "burnout",
+     "sampleAnswers": [
+      "Excessive online work can lead to both burnout and stress."
+     ]
+    },
+    {
+     "id": "q16",
+     "prompt": "Làm việc tại nhà giúp giảm chi phí đi lại và ăn uống hàng ngày.",
+     "cue": "cost-effective",
+     "sampleAnswers": [
+      "Working from home is cost-effective as it reduces daily commuting and food expenses."
+     ]
+    },
+    {
+     "id": "q17",
+     "prompt": "Nhân viên có thể bị xao nhãng bởi việc nhà hoặc trẻ nhỏ.",
+     "cue": "home distractions",
+     "sampleAnswers": [
+      "Employees may be distracted by household chores or young children — common home distractions."
+     ]
+    },
+    {
+     "id": "q18",
+     "prompt": "Nhiều người cảm thấy hài lòng hơn khi có lịch làm việc linh hoạt.",
+     "cue": "flexible schedule",
+     "sampleAnswers": [
+      "Many people feel more satisfied when they have a flexible schedule."
+     ]
+    }
+   ],
+   "title": "Exercise 4. Remote Work as the Future (2)",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 14,
+   "points": 9
+  },
+  {
+   "code": "WR1-PC-P7",
+   "lessonCode": "WR1-PC",
+   "order": 7,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q19",
+     "prompt": "Làm việc từ xa giúp nhiều người có sức khỏe tinh thần tốt hơn vì ít căng thẳng hơn.",
+     "cue": "mental health",
+     "sampleAnswers": [
+      "Remote work helps many people achieve better mental health by reducing daily stress."
+     ]
+    },
+    {
+     "id": "q20",
+     "prompt": "★ Một số người cảm thấy cô lập và ít tương tác xã hội khi làm việc ở nhà.",
+     "cue": "social isolation",
+     "sampleAnswers": [
+      "Some people feel a sense of social isolation and have fewer social interactions when working from home."
+     ]
+    },
+    {
+     "id": "q21",
+     "prompt": "★ Nhiều công ty chuyển sang mô hình làm việc kết hợp giữa ở nhà và tại văn phòng.",
+     "cue": "hybrid model",
+     "sampleAnswers": [
+      "Many companies are shifting to a hybrid model that combines working from home and in the office."
+     ]
+    },
+    {
+     "id": "q22",
+     "prompt": "★ Các cuộc họp trực tuyến giúp tiết kiệm thời gian nhưng đôi khi thiếu sự kết nối thật.",
+     "cue": "virtual meeting",
+     "sampleAnswers": [
+      "Virtual meetings help save time but sometimes lack the genuine connection of face-to-face interactions."
+     ]
+    },
+    {
+     "id": "q23",
+     "prompt": "★ Ví dụ, sau năm 2020, các công ty như Twitter và Spotify đã thông báo cho nhân viên rằng họ có thể làm việc tại nhà vĩnh viễn nếu muốn.",
+     "sampleAnswers": [
+      "For example, after 2020, companies such as Twitter and Spotify told their employees that they could work from home permanently if they wished."
+     ]
+    },
+    {
+     "id": "q24",
+     "prompt": "★ Tuy nhiên, phần lớn lực lượng lao động toàn cầu — công nhân nhà máy, nhân viên bán lẻ, y tá — làm những công việc về bản chất không thể thực hiện từ xa.",
+     "sampleAnswers": [
+      "However, most of the global workforce — factory workers, retail staff, nurses — do jobs that by their nature cannot be done remotely."
+     ]
+    },
+    {
+     "id": "q25",
+     "prompt": "★ Tóm lại, dù làm việc từ xa sẽ ngày càng phổ biến trong các ngành văn phòng, tôi không hoàn toàn đồng ý rằng nó sẽ trở thành cách làm việc chính của phần lớn mọi người, bởi vô số công việc thiết yếu vẫn buộc phải thực hiện trực tiếp.",
+     "sampleAnswers": [
+      "In conclusion, although remote work will become increasingly common in office-based sectors, I do not fully agree that it will become the main way most people work, because countless essential jobs must still be carried out in person."
+     ]
+    }
+   ],
+   "title": "Exercise 4. Remote Work as the Future (3)",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 11,
+   "points": 7
+  },
+  {
+   "code": "WR1-PC-P8",
+   "lessonCode": "WR1-PC",
+   "order": 8,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Một số nghiên cứu cho thấy kết quả học tập của học sinh học online thấp hơn.",
+     "cue": "learning outcomes",
+     "sampleAnswers": [
+      "Some studies suggest that the learning outcomes of online students tend to be lower."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Put in order: of online learning / significant / One / advantages / of / the / most / is / its flexibility → Một trong những lợi ích đáng kể nhất của học trực tuyến là tính linh hoạt của nó.",
+     "sampleAnswers": [
+      "One of the most significant advantages of online learning is its flexibility."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Các nền tảng tương tác như Zoom hay Google Meet giúp lớp học online hiệu quả hơn.",
+     "cue": "interactive platform",
+     "sampleAnswers": [
+      "Interactive platforms such as Zoom or Google Meet help make online classes more effective."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Một số người cho rằng lớp học trực tiếp giúp học sinh tương tác hiệu quả hơn.",
+     "cue": "in-person classes",
+     "sampleAnswers": [
+      "Some people argue that in-person classes help students interact more effectively."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Trong lớp học ảo, giáo viên và học sinh giao tiếp thông qua các nền tảng trực tuyến.",
+     "cue": "virtual classroom",
+     "sampleAnswers": [
+      "In a virtual classroom, teachers and students communicate through online platforms."
+     ]
+    },
+    {
+     "id": "q6",
+     "prompt": "Giáo dục từ xa tạo cơ hội cho những người không thể đến trường.",
+     "cue": "distance education",
+     "sampleAnswers": [
+      "Distance education creates opportunities for those who are unable to attend school in person."
+     ]
+    },
+    {
+     "id": "q7",
+     "prompt": "Học kết hợp giúp cân bằng giữa sự linh hoạt và tương tác trực tiếp.",
+     "cue": "blended learning",
+     "sampleAnswers": [
+      "Blended learning helps strike a balance between flexibility and face-to-face interaction."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Technology in Education (1)",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 11,
+   "points": 7
+  },
+  {
+   "code": "WR1-PC-P9",
+   "lessonCode": "WR1-PC",
+   "order": 9,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q8",
+     "prompt": "Sinh viên cần có khả năng sử dụng công nghệ số để học hiệu quả.",
+     "cue": "digital literacy",
+     "sampleAnswers": [
+      "Students need digital literacy skills to learn effectively in the modern era."
+     ]
+    },
+    {
+     "id": "q9",
+     "prompt": "Sự phát triển của công nghệ hiện đại đã thay đổi cách chúng ta học tập.",
+     "cue": "technological advancement",
+     "sampleAnswers": [
+      "Technological advancement has transformed the way we learn."
+     ]
+    },
+    {
+     "id": "q10",
+     "prompt": "Học sinh cần rèn luyện kỹ năng quản lý thời gian để theo kịp tiến độ học.",
+     "cue": "time management skills",
+     "sampleAnswers": [
+      "Students need to develop time management skills to keep up with their studies."
+     ]
+    },
+    {
+     "id": "q11",
+     "prompt": "Paraphrase: ★ \"Many schools now offer online learning as an alternative to in-person classes.\"",
+     "cue": "'educational institutions', 'digital instruction', 'substitute for'",
+     "sampleAnswers": [
+      "Nowadays, an increasing number of educational institutions are providing digital instruction as a substitute for traditional face-to-face teaching."
+     ]
+    },
+    {
+     "id": "q12",
+     "prompt": "★ Ví dụ, UNESCO cho biết vào lúc đỉnh dịch COVID-19, việc đóng cửa trường học đã ảnh hưởng tới hơn 1,5 tỷ học sinh, phần lớn phải chuyển sang một hình thức học trực tuyến nào đó.",
+     "sampleAnswers": [
+      "For example, UNESCO reported that at the peak of the COVID-19 pandemic, school closures affected more than 1.5 billion students, most of whom had to move to some form of online learning."
+     ]
+    },
+    {
+     "id": "q13",
+     "prompt": "★ Chẳng hạn, các nền tảng như Coursera và edX hợp tác với những trường đại học hàng đầu để cung cấp khóa học trực tuyến miễn phí cho hàng triệu người học trên khắp thế giới.",
+     "sampleAnswers": [
+      "For instance, platforms such as Coursera and edX partner with leading universities to provide free online courses to millions of learners around the world."
+     ]
+    },
+    {
+     "id": "q14",
+     "prompt": "★ Tóm lại, mặc dù học trực tuyến có những hạn chế như thiếu tương tác trực tiếp và đòi hỏi tính tự giác cao, những lợi ích về sự linh hoạt và khả năng tiếp cận khiến ưu điểm của xu hướng này lớn hơn nhược điểm.",
+     "sampleAnswers": [
+      "In conclusion, although online learning has drawbacks such as a lack of face-to-face interaction and a need for strong self-discipline, its benefits in terms of flexibility and accessibility mean that the advantages of this trend outweigh the disadvantages."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Technology in Education (2)",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 11,
+   "points": 7
+  },
+  {
+   "code": "WR1-PC-P10",
+   "lessonCode": "WR1-PC",
+   "order": 10,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Những người yêu thích công việc của mình thường đạt hiệu suất cao hơn nhờ động lực nội tại mạnh mẽ.",
+     "sampleAnswers": [
+      "People who love their jobs often achieve higher performance due to strong intrinsic motivation."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Nhiều người tin rằng sự hài lòng trong công việc quan trọng hơn mức lương cao.",
+     "cue": "job satisfaction",
+     "sampleAnswers": [
+      "Many people believe that job satisfaction is more important than a high salary."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Sự phát triển nghề nghiệp giúp nhân viên cảm thấy họ đang tiến bộ.",
+     "cue": "career development",
+     "sampleAnswers": [
+      "Career development gives employees a sense that they are making progress."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Làm việc quá nhiều giờ có thể ảnh hưởng tiêu cực đến sức khỏe tinh thần.",
+     "cue": "mental well-being",
+     "sampleAnswers": [
+      "Working excessively long hours can negatively affect one's mental well-being."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Nơi làm việc thân thiện giúp tăng khả năng giữ chân nhân viên.",
+     "cue": "employee retention",
+     "sampleAnswers": [
+      "A friendly workplace helps improve employee retention."
+     ]
+    },
+    {
+     "id": "q6",
+     "prompt": "Văn hóa doanh nghiệp ảnh hưởng lớn đến mức độ hài lòng của nhân viên.",
+     "cue": "corporate culture",
+     "sampleAnswers": [
+      "Corporate culture has a significant impact on employee satisfaction levels."
+     ]
+    },
+    {
+     "id": "q7",
+     "prompt": "Cảm giác có mục đích trong công việc khiến cuộc sống trở nên ý nghĩa hơn.",
+     "cue": "sense of purpose",
+     "sampleAnswers": [
+      "Having a sense of purpose in one's work makes life feel more meaningful."
+     ]
+    },
+    {
+     "id": "q8",
+     "prompt": "Một số người chọn công việc có mức lương cao dù phải chịu nhiều căng thẳng.",
+     "cue": "stress level",
+     "sampleAnswers": [
+      "Some people choose high-paying jobs despite having to endure high stress levels."
+     ]
+    },
+    {
+     "id": "q9",
+     "prompt": "Một số người coi tiền là nguồn động lực bên ngoài chính trong công việc.",
+     "cue": "extrinsic motivation",
+     "sampleAnswers": [
+      "Some people regard money as their primary source of extrinsic motivation at work."
+     ]
+    },
+    {
+     "id": "q10",
+     "prompt": "Cân bằng giữa công việc và cuộc sống giúp nhân viên cảm thấy hạnh phúc hơn.",
+     "cue": "work-life balance",
+     "sampleAnswers": [
+      "Work-life balance helps employees feel happier and more fulfilled."
+     ]
+    }
+   ],
+   "title": "Exercise 6. Job Satisfaction vs. Salary (1)",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR1-PC-P11",
+   "lessonCode": "WR1-PC",
+   "order": 11,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q11",
+     "prompt": "Một số người đánh đổi niềm vui để đạt được thành công tài chính.",
+     "cue": "financial reward",
+     "sampleAnswers": [
+      "Some people sacrifice personal happiness in pursuit of financial rewards."
+     ]
+    },
+    {
+     "id": "q12",
+     "prompt": "Khi nhân viên được công nhận, họ cảm thấy có động lực làm việc hơn.",
+     "cue": "recognition",
+     "sampleAnswers": [
+      "When employees receive recognition for their efforts, they feel more motivated to work."
+     ]
+    },
+    {
+     "id": "q13",
+     "prompt": "Làm việc trong điều kiện tốt giúp nâng cao hiệu suất công việc.",
+     "cue": "working conditions",
+     "sampleAnswers": [
+      "Working in good conditions helps enhance overall job performance."
+     ]
+    },
+    {
+     "id": "q14",
+     "prompt": "Một công việc ổn định mang lại sự yên tâm lâu dài.",
+     "cue": "job stability",
+     "sampleAnswers": [
+      "Job stability provides employees with long-term peace of mind."
+     ]
+    },
+    {
+     "id": "q15",
+     "prompt": "Việc theo đuổi giá trị vật chất quá mức có thể dẫn đến sự căng thẳng và không hài lòng.",
+     "cue": "materialistic values",
+     "sampleAnswers": [
+      "The excessive pursuit of materialistic values can lead to stress and dissatisfaction."
+     ]
+    },
+    {
+     "id": "q16",
+     "prompt": "★ Dù đồng ý hay không, việc theo đuổi sự hài lòng trong công việc cuối cùng dẫn đến hạnh phúc lâu dài hơn.",
+     "sampleAnswers": [
+      "Regardless of one's view, pursuing job satisfaction ultimately leads to greater long-term happiness."
+     ]
+    },
+    {
+     "id": "q17",
+     "prompt": "★ Ví dụ, nhiều khảo sát nơi làm việc cho thấy sau khi thu nhập đủ trang trải nhu cầu cơ bản, các yếu tố như ý nghĩa công việc và quan hệ đồng nghiệp mới quyết định mức độ gắn bó.",
+     "sampleAnswers": [
+      "For example, many workplace surveys show that once income covers basic needs, factors such as a sense of purpose and good relationships with colleagues become the main drivers of staff loyalty."
+     ]
+    },
+    {
+     "id": "q18",
+     "prompt": "★ Mặt khác, với một lao động nuôi cả gia đình, một công việc lương cao nhưng ít thú vị vẫn có thể là lựa chọn hợp lý và có trách nhiệm hơn.",
+     "sampleAnswers": [
+      "On the other hand, for a worker supporting a whole family, a well-paid but less enjoyable job can still be the more sensible and responsible choice."
+     ]
+    },
+    {
+     "id": "q19",
+     "prompt": "★ Tóm lại, dù một mức lương ổn định là điều thiết yếu, tôi đồng ý rằng sự hài lòng trong công việc quan trọng hơn mức lương cao, bởi nó ảnh hưởng trực tiếp đến sức khỏe tinh thần và chất lượng cuộc sống lâu dài của một người.",
+     "sampleAnswers": [
+      "In conclusion, although a stable salary is essential, I agree that job satisfaction matters more than a high salary, because it directly affects a person's long-term mental health and quality of life."
+     ]
+    }
+   ],
+   "title": "Exercise 6. Job Satisfaction vs. Salary (2)",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 1,
+   "estimatedMinutes": 14,
+   "points": 9
+  }
+ ]
+}

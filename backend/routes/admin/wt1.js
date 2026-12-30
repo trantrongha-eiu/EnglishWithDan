@@ -20,7 +20,7 @@ const router = express.Router();
 const COURSE = 'IELTS-W-T1';
 // The WT1 admin CRUD is course-agnostic too — same models/routes serve
 // every course built on the stack (Task 1 Writing, Task 2 Writing, Speaking).
-const COURSES = new Set(['IELTS-W-T1', 'IELTS-W-T2', 'SPEAKING-1', 'SPEAKING-2', 'SPEAKING-3', 'MINDSET-0', 'MINDSET-1', 'MINDSET-2']);
+const COURSES = new Set(['IELTS-W-T1', 'IELTS-W-T2', 'SPEAKING-1', 'SPEAKING-2', 'SPEAKING-3', 'WRITING-1', 'WRITING-2', 'WRITING-3', 'MINDSET-0', 'MINDSET-1', 'MINDSET-2']);
 function resolveCourse(code) { return COURSES.has(code) ? code : COURSE; }
 
 // ── validation (mirrors scripts/seedCourse.js's validate()) ───────

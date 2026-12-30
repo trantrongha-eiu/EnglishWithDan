@@ -54,6 +54,7 @@
     'mock-test': '/app/mock-test', 'review-history': '/app/review-history', 'tuition': '/app/tuition',
     'inbox': '/app/inbox', 'shop': '/app/shop', 'classroom': '/app/classroom', 'lop-hoc': '/app/classroom', 'vocab-leaderboard': '/app/leaderboard',
     'writing-task1': '/app/writing-task1', 'writing-task2-course': '/app/writing-task2-course',
+    'writing-1': '/app/writing-1', 'writing-2': '/app/writing-2', 'writing-3': '/app/writing-3',
     'speaking-course': '/app/speaking-course', 'speaking-1': '/app/speaking-1', 'speaking-2': '/app/speaking-2', 'speaking-3': '/app/speaking-3',
     'mindset-0': '/app/mindset-0', 'mindset-1': '/app/mindset-1',
     'mindset-2': '/app/mindset-2', 'noun-phrase-writing': '/app/writing-task1',

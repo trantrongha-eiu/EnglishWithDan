@@ -1,0 +1,416 @@
+{
+ "canada-graduates": [
+  [
+   "Introduction",
+   "The line graph illustrates how many male and female students graduated from universities in Canada between 1992 and 2007."
+  ],
+  [
+   "Overview",
+   "Overall, the number of male and female graduates increased over the period. It is also clear that there were always more female graduates than male graduates."
+  ],
+  [
+   "Body 1",
+   "Looking first at women, about 98,000 female students graduated in 1992. This figure increased slightly to 104,000 in 1995 and then fell to 100,000 in 1998. After that, it rose sharply and reached a peak of about 147,000 in 2007. This was the highest point on the graph."
+  ],
+  [
+   "Body 2",
+   "Turning to men, the figure was much lower, at about 70,000 in 1992. It increased slightly to 76,000 in 1995, but then fell to 73,000 in 2001. Over the next six years, the number of male graduates grew gradually to 95,000. At the end of the period, there were about 50,000 more female graduates than male graduates."
+  ]
+ ],
+ "international-students-revenue": [
+  [
+   "Introduction",
+   "The table gives information about how many international students studied in four countries in 2005 and how much money these countries earned from them."
+  ],
+  [
+   "Overview",
+   "Overall, the US had the highest figures for both students and money, while Canada had the lowest. It is also clear that countries with more students earned more money."
+  ],
+  [
+   "Body 1",
+   "Looking first at the number of students, 10 million international students studied in the US. This was much higher than the figure for Australia, at 4 million. The UK had 2 million international students, compared to only 1 million in Canada."
+  ],
+  [
+   "Body 2",
+   "Turning to money, the US earned 24 billion USD from international students. Australia earned 9.5 billion USD, while the figure for the UK was slightly lower, at 8 billion. Although the UK had only half as many students as Australia, it earned almost the same amount of money. Canada earned the least, at only 3.5 billion USD."
+  ]
+ ],
+ "london-museums": [
+  [
+   "Introduction",
+   "The table illustrates how many people visited three museums in London between 2005 and 2020."
+  ],
+  [
+   "Overview",
+   "Overall, the number of visitors to all three museums fell sharply at the end of the period. It is also clear that the British Museum was the most popular, while the Science Museum had the lowest figures."
+  ],
+  [
+   "Body 1",
+   "In 2005, 4.5 million people visited the British Museum, compared to 3.9 million at the Tate Modern and 2 million at the Science Museum. Over the next ten years, the figure for the British Museum increased significantly and reached a peak of 6.8 million. The number of visitors to the Science Museum also rose, to 3.4 million. The figure for the Tate Modern peaked at 5.1 million in 2010, but then fell slightly to 4.7 million in 2015."
+  ],
+  [
+   "Body 2",
+   "In 2020, however, all three figures dropped sharply. Only 1.3 million people visited the British Museum. The figures for the Tate Modern and the Science Museum were even lower, at 1 million and 0.9 million."
+  ]
+ ],
+ "uk-economy-sectors": [
+  [
+   "Introduction",
+   "The bar chart illustrates how much three sectors contributed to the UK economy between 1900 and 2000."
+  ],
+  [
+   "Overview",
+   "Overall, the contributions of agriculture and manufacturing fell over the century, while business and financial services grew dramatically and became the largest sector by 2000."
+  ],
+  [
+   "Body 1",
+   "In 1900, agriculture and manufacturing were the main sectors, at about 48% and 45%, respectively. The figure for agriculture rose slightly to just over 50% in 1950, but then dropped sharply to around 11% in 1975 and only 2% in 2000. Manufacturing declined more gradually, from 45% to about 33% in 1975 before falling to 16% at the end of the century."
+  ],
+  [
+   "Body 2",
+   "By contrast, business and financial services accounted for only 3% of the economy in 1900. This figure more than trebled to about 10% in 1950 and then doubled to around 21% in 1975. In 2000, it reached a peak of approximately 35%, which was more than twice as high as the figure for manufacturing."
+  ]
+ ],
+ "visitors-regions-reasons": [
+  [
+   "Introduction",
+   "The bar chart illustrates how many visitors from four regions came to one country in 2010 and 2022, while the pie chart shows why people visited in 2022."
+  ],
+  [
+   "Overview",
+   "Overall, the number of visitors increased from all four regions, and Asia was the main source of tourists in both years. It is also clear that most people came for a holiday."
+  ],
+  [
+   "Body 1",
+   "Looking first at the bar chart, 3.2 million Asian visitors came to the country in 2010. This figure more than doubled to 8.6 million in 2022. By contrast, the number of European visitors rose only slightly, from 2.1 million to 2.4 million. The figures for the Americas and Oceania were much lower. There were 1.5 million visitors from the Americas in 2022, compared to 0.9 million in 2010, while the number from Oceania increased from 0.4 million to just 0.5 million."
+  ],
+  [
+   "Body 2",
+   "Turning to the reasons for visits in 2022, holidays accounted for 58% of the total, which was more than three times the figure for family visits, at 17%. Business trips made up 15%, while the remaining 10% came for other reasons."
+  ]
+ ],
+ "orange-juice": [
+  [
+   "Introduction",
+   "The diagram illustrates how orange juice is produced and delivered to shops."
+  ],
+  [
+   "Overview",
+   "Overall, there are nine main steps in this process, beginning with picking the oranges and ending with the delivery of juice to shops."
+  ],
+  [
+   "Body 1",
+   "At the first stage of the process, oranges are picked by hand and transported to a factory by truck. After being washed in cold water, they are put into a juice extractor, where they are squeezed. The juice is then filtered to remove the seeds and pulp. The pulp and peel are not thrown away, because they are used as animal feed."
+  ],
+  [
+   "Body 2",
+   "At the next stage, the juice is pasteurised, which means that it is heated to 90°C for 30 seconds. It is then cooled to 4°C before being packaged in cartons and bottles. Finally, once packaged, the juice is delivered to shops in refrigerated lorries, which keep it cold during the journey, so that customers can buy it fresh."
+  ]
+ ],
+ "frog-life-cycle": [
+  [
+   "Introduction",
+   "The diagram illustrates how a frog develops from an egg to an adult."
+  ],
+  [
+   "Overview",
+   "Overall, the life cycle of a frog has several main stages, beginning with eggs in the water and ending with an adult frog on land. It is also clear that the shape of the animal changes completely during this process."
+  ],
+  [
+   "Body 1",
+   "At the first stage, a large number of eggs are laid in the water near plants. An embryo develops inside each egg and then hatches into a tadpole. At this stage, the animal looks like a small fish because it has a long tail and no legs. The tadpole stays in the water, where it swims and grows longer."
+  ],
+  [
+   "Body 2",
+   "Later, its legs begin to develop, and the front legs break through the skin. The animal also starts to breathe with its lungs, which allows it to leave the water. It then becomes a young frog, which can live on land but still has a short tail. Finally, the tail disappears, and the animal turns into an adult frog. The adult lays eggs in the water, and the cycle begins again."
+  ]
+ ],
+ "riverton-village": [
+  [
+   "Introduction",
+   "The maps illustrate how the village of Riverton changed between 2000 and 2020."
+  ],
+  [
+   "Overview",
+   "Overall, the village became much more built-up, with new homes and better facilities. It is also clear that the farmland disappeared and that part of the forest was lost."
+  ],
+  [
+   "Body 1",
+   "Looking first at the area north of the main road, the most noticeable change was the construction of a housing estate on the farmland. A new road was built through this estate, and it met the main road at a roundabout. In addition, the forest in the north-east was reduced in size to make way for a sports centre."
+  ],
+  [
+   "Body 2",
+   "South of the main road, the small shop was replaced by a supermarket, with a car park being built on the field behind it. The playground near the school was also converted into a car park. However, the school and the row of houses to the west of it remained unchanged, and the river still ran along the western side of the village."
+  ]
+ ],
+ "electricity-sources-2040": [
+  [
+   "Introduction",
+   "The line graph illustrates the share of electricity produced from four sources in one country between 2000 and 2020, with projections until 2040."
+  ],
+  [
+   "Overview",
+   "Overall, solar and wind power is predicted to become the main source of electricity, while coal, which led at the beginning of the period, is expected to become the least important. The figures for natural gas and nuclear power change far less dramatically."
+  ],
+  [
+   "Body 1",
+   "In 2000, coal generated more than half of the country’s electricity, at 52%. Its share fell to 46% in 2010 and then dropped sharply to 30% in 2020. This decline is forecast to continue, with coal accounting for only 8% by 2040. The opposite pattern can be seen in solar and wind power. Starting at just 2%, its share increased tenfold over the first two decades to reach 20%, and it is projected to more than double to 42% by 2030 before climbing to 60%."
+  ],
+  [
+   "Body 2",
+   "Natural gas and nuclear power began at similar levels, at 22% and 24%, respectively. The former rose to 32% in 2020, when it overtook coal, but it is expected to fall back to 18% by 2040. Nuclear power, by contrast, declined slowly to 18% in 2020 and is likely to dip to 14% by the end of the period."
+  ]
+ ],
+ "unemployment-poverty": [
+  [
+   "Introduction",
+   "The table compares youth unemployment and poverty rates in Spain, England, Mexico and Vietnam in 2010 and 2020."
+  ],
+  [
+   "Overview",
+   "Overall, Spain had by far the highest youth unemployment rate in both years, while poverty was most widespread in Mexico. Almost all the figures fell over the decade, although most changes were small."
+  ],
+  [
+   "Body 1",
+   "In 2010, 41% of Spanish people aged 16 to 24 were out of work, more than twice the figure for England, at 18%. The rates in Mexico and Vietnam were much lower, at 9% and 6%, respectively. Over the next ten years, youth unemployment in Spain fell by only three percentage points to 38%. England saw a larger improvement, with its rate dropping by a third to 12%. Vietnam was the only country where the figure rose, by just one percentage point."
+  ],
+  [
+   "Body 2",
+   "The pattern for poverty was quite different. Nearly half of Mexicans lived in poverty in 2010, and although this proportion had fallen to 41% by 2020, it was still twice as high as the figure for Spain, in second place, at 20%. The most impressive change took place in Vietnam, where the poverty rate was cut by almost two-thirds, from 14% to 5%. As a result, Vietnam had the lowest rate in 2020, while England’s was 13%."
+  ]
+ ],
+ "electric-cars": [
+  [
+   "Introduction",
+   "The line graph illustrates how many electric cars were sold in one country between 2012 and 2022, while the bar chart shows the main reasons why drivers had not bought one in 2022."
+  ],
+  [
+   "Overview",
+   "Overall, sales of electric cars grew at an increasing rate throughout the period. However, price was still the most common reason for not buying one, and concerns about distance and charging were also widespread."
+  ],
+  [
+   "Body 1",
+   "In 2012, only 5,000 electric cars were sold. This figure rose to 30,000 in 2016, roughly doubled to 62,000 in 2018 and reached 110,000 in 2020. The most dramatic growth came at the end of the period, when sales more than doubled again to 245,000, which was almost fifty times the figure for 2012."
+  ],
+  [
+   "Body 2",
+   "Despite this growth, many drivers were not convinced. Price was the main obstacle in 2022, mentioned by 41% of those who had not bought an electric car. A further 24% said that such cars could not travel far enough, and 19% felt that there were too few charging points. Taken together, these two practical concerns were slightly more common than price. By contrast, only 9% simply preferred petrol cars, and 7% gave other reasons."
+  ]
+ ],
+ "students-salaries": [
+  [
+   "Introduction",
+   "The bar chart compares the number of university students in four subject areas in one country in 2010 and 2020, while the table shows the average starting salary of graduates in these subjects in 2020."
+  ],
+  [
+   "Overview",
+   "Overall, business was the most popular subject in both years, and arts was the only one to lose students. It is also clear that the most popular subject did not lead to the highest salary."
+  ],
+  [
+   "Body 1",
+   "In 2010, 120,000 students were enrolled in business courses, and this figure rose by a third to 160,000 in 2020. Health subjects attracted the fewest students at first, at 60,000, but saw the fastest growth, reaching 95,000 ten years later. The number of engineering students increased more modestly, from 90,000 to 105,000. By contrast, enrolments in arts subjects fell from 80,000 to 62,000, the lowest figure in 2020."
+  ],
+  [
+   "Body 2",
+   "In terms of pay, engineering graduates earned the most in 2020, at 1,150 US dollars per month, followed by those in health, at 1,050 dollars. Business graduates received an average of only 900 dollars, despite the popularity of the subject. Arts graduates were the lowest paid, at 700 dollars, which was 450 dollars less than the figure for engineering."
+  ]
+ ],
+ "islip-town-centre": [
+  [
+   "Introduction",
+   "The maps compare the present layout of the centre of Islip with the changes that are planned for it."
+  ],
+  [
+   "Overview",
+   "Overall, the town centre will become much more pedestrian-friendly, with traffic being moved to a new road around it. The plan also includes new public facilities and housing, while the park will be reduced in size."
+  ],
+  [
+   "Body 1",
+   "At present, a main road runs through the centre from west to east, with a row of shops on either side. Under the plan, this road will be closed to traffic and turned into a pedestrian street. A dual carriageway will be built in a ring around the centre to carry vehicles instead. The shops on the southern side will remain, but those on the northern side will be demolished to make way for a bus station, a shopping centre, a car park and an area of new housing."
+  ],
+  [
+   "Body 2",
+   "There will be fewer changes further south. Most of the existing housing will be kept, and some new homes will be built next to the park. As a result, the park in the south-east will become considerably smaller. The school in the south-west will not be affected, although it will be separated from the centre by the new ring road."
+  ]
+ ],
+ "city-hospital-access": [
+  [
+   "Introduction",
+   "The maps illustrate how road access to City Hospital changed between 2007 and 2010."
+  ],
+  [
+   "Overview",
+   "Overall, three main changes were made: a bus station was built, two roundabouts were added, and a separate car park was created for the public. The hospital building itself did not change."
+  ],
+  [
+   "Body 1",
+   "In 2007, Hospital Road connected City Road in the south with the ring road around the hospital. There were six bus stops along Hospital Road, three on each side. By 2010, these had been replaced by a bus station on the western side of the road. Roundabouts had also been built at both ends of Hospital Road, where it meets City Road and the ring road."
+  ],
+  [
+   "Body 2",
+   "Parking also changed considerably. In 2007, there was a single car park to the east of Hospital Road, which was shared by staff and the public. By 2010, this area had been reserved for staff only. A new public car park had been constructed on the eastern side of the hospital, and drivers could enter it directly from the ring road. As a result, staff and visitors no longer had to share the same parking area."
+  ]
+ ],
+ "seminar-room-plans": [
+  [
+   "Introduction",
+   "The plans compare two possible layouts for the same seminar room."
+  ],
+  [
+   "Overview",
+   "Overall, both plans have three tables and a whiteboard at the front, but they differ in the number of seats and in the position of the morning tea area. Plan B can hold considerably more people."
+  ],
+  [
+   "Body 1",
+   "In Plan A, the speaker’s podium is in the front left-hand corner, next to the whiteboard. The three tables are arranged in a U-shape, with chairs on the outer side only. There are three chairs at each of the side tables and four at the back table, which gives a total of ten seats. Morning tea is served on a long table along the back wall."
+  ],
+  [
+   "Body 2",
+   "In Plan B, by contrast, the speaker stands in the centre, directly in front of the whiteboard. The tables are in similar positions, but chairs are placed on both sides of each one, so there are eighteen seats, almost twice as many as in Plan A. Unlike in Plan A, the morning tea table is L-shaped and is located in the front left-hand corner, away from the seats at the back. The entrance, however, is in the same place in both plans, in the front right-hand corner."
+  ]
+ ],
+ "office-building-plan": [
+  [
+   "Introduction",
+   "The plans show the present layout of an office building and the changes that are planned for it."
+  ],
+  [
+   "Overview",
+   "Overall, the building will offer more shared space, with the two areas of grass being converted into seating and meeting areas. The number of offices will stay the same, although they will be larger and in different positions."
+  ],
+  [
+   "Body 1",
+   "On the left-hand side of the building, the area of grass will be turned into an outdoor seating area with chairs. Along the top of the plan, the kitchen and the canteen will be replaced by two offices, while the storeroom next to them will remain. On the right, the second area of grass will become part of the building. It will contain a meeting area with chairs and a coffee machine, and the toilets will be moved to the top right-hand corner."
+  ],
+  [
+   "Body 2",
+   "The lower part of the building will also be reorganised. At present, there are four small offices in a row, with the main entrance to their right. In the future, these will be replaced by two larger offices, one on either side of the main entrance, which will be moved towards the centre. The side entrance on the left will not be moved."
+  ]
+ ],
+ "commuters-1990-2020": [
+  [
+   "Introduction",
+   "The line graph illustrates how commuters in one city travelled to work between 1990 and 2020."
+  ],
+  [
+   "Overview",
+   "Overall, the metro went from being the least popular form of transport to the most popular. While the car was the most common choice for much of the period, its share began to fall after 2005, and both buses and bicycles lost ground."
+  ],
+  [
+   "Body 1",
+   "In 1990, buses carried 42% of commuters, compared with 30% who travelled by car. The figure for buses then fell in every year shown and stood at just 18% in 2020. The car overtook the bus soon after 1995 and reached a peak of 50% in 2005. After that, however, it declined steadily to 35%."
+  ],
+  [
+   "Body 2",
+   "The most striking change was in the use of the metro. Starting at only 8%, its share rose slowly to 18% in 2005 before more than doubling to 39% in 2020, when it was ahead of the car by a margin of four percentage points. Cycling followed the opposite course. One in five commuters travelled by bicycle in 1990, but this proportion had dropped to 6% by 2010. Despite a slight recovery to 8%, cycling was by far the least common choice at the end of the period."
+  ]
+ ],
+ "yearly-spending-2015": [
+  [
+   "Introduction",
+   "The table compares the average amount of money that people in four countries spent on mobile phones, books and public transport in 2015."
+  ],
+  [
+   "Overview",
+   "Overall, Japan had the highest total spending, largely because of public transport, while Italians spent the least on all three items. It is also clear that books were the smallest expense in every country."
+  ],
+  [
+   "Body 1",
+   "Looking first at mobile phones, Swedish people were the biggest spenders, at 750 US dollars per person. The figure for Canada was 140 dollars lower, at 610, followed by Japan, at 520. In every country except Japan, more was spent on phones than on either of the other two items."
+  ],
+  [
+   "Body 2",
+   "The pattern for public transport was different. The average person in Japan spent 980 dollars on it, which was over 50% more than the figure for Sweden and more than twice as much as people spent in Canada or Italy. Japan also stood out for its spending on books. At 500 dollars, this was almost twice as high as the figure for Canada, in second place, and nearly three times as high as that for Italy, at only 180 dollars."
+  ]
+ ],
+ "leisure-hours-2021": [
+  [
+   "Introduction",
+   "The bar chart compares how many hours per week people in three age groups spent on four leisure activities in 2021."
+  ],
+  [
+   "Overview",
+   "Overall, watching television and using the Internet took up most of people’s leisure time, but the youngest group preferred the latter and the oldest group the former. It is also clear that sport became less common with age, whereas the opposite was true for reading."
+  ],
+  [
+   "Body 1",
+   "People aged 15 to 24 spent 24 hours a week online, three times as long as they spent watching television. The pattern was reversed among those aged 55 and over, who watched television for 25 hours but used the Internet for only 7. The middle group was far more balanced, with 15 hours online and 13 hours in front of the television."
+  ],
+  [
+   "Body 2",
+   "Much less time was devoted to sport and reading. The youngest group did sport for six hours a week, twice as long as the oldest group, while the figure for people aged 25 to 54 was four hours. By contrast, older people were the keenest readers. At seven hours a week, they spent as much time reading as they did online, compared with only three hours for the middle group and two for the youngest."
+  ]
+ ],
+ "waste-disposal-2030": [
+  [
+   "Introduction",
+   "The line graph illustrates how waste was treated in one country between 2000 and 2020, with projections until 2030."
+  ],
+  [
+   "Overview",
+   "Overall, the use of landfill has fallen sharply, while recycling has become much more common, and both trends are expected to continue. By 2030, recycling is predicted to be the main way of dealing with waste."
+  ],
+  [
+   "Body 1",
+   "In 2000, 70% of all waste was sent to landfill. This figure dropped to 58% in 2010 and then more quickly to 40% in 2020. A further fall to 22% is forecast by 2030, which would make landfill the least common of the three methods. The opposite pattern can be seen in recycling. Only 12% of waste was recycled in 2000, but this proportion had almost trebled to 34% by 2020. It is projected to overtake landfill within a few years and to reach 50% by the end of the period."
+  ],
+  [
+   "Body 2",
+   "The share of waste that was burned changed far less dramatically. It rose gradually from 18% in 2000 to 26% in 2020 and is likely to increase only slightly, to 28%, over the following decade. As a result, burning will have moved into second place by 2030."
+  ]
+ ],
+ "household-spending-1995-2020": [
+  [
+   "Introduction",
+   "The pie charts compare how an average household in one country divided its spending in 1995 and 2020."
+  ],
+  [
+   "Overview",
+   "Overall, food was the largest item of expenditure in 1995, but housing had taken its place by 2020. It is also clear that families spent a smaller share of their money on food and clothing and a larger share on leisure."
+  ],
+  [
+   "Body 1",
+   "In 1995, food and housing together accounted for just over half of household spending, at 32% and 22%, respectively. By 2020, their positions had been reversed. The share of food had fallen by 14 percentage points to 18%, while that of housing had risen to 30%. Clothing also became less important, with its figure halving from 12% to 6%."
+  ],
+  [
+   "Body 2",
+   "By contrast, the proportions spent on the other categories increased. The most noticeable rise was in leisure, which climbed from 10% to 17%, almost overtaking food. Transport saw a much smaller increase, from 14% to 16%, and spending on other items went up from 10% to 13%."
+  ]
+ ],
+ "coffee-price-exports": [
+  [
+   "Introduction",
+   "The line graph shows changes in the average world price of coffee between 2012 and 2022, while the table compares the amount of coffee exported by four countries in those two years."
+  ],
+  [
+   "Overview",
+   "Overall, the price of coffee was higher at the end of the period than at the beginning, despite a four-year decline in between. Exports from all four countries also grew, with Brazil becoming the clear leader."
+  ],
+  [
+   "Body 1",
+   "In 2012, coffee cost 4.1 US dollars per kilogram. After rising slightly to 4.5 dollars in 2014, the price fell over the next four years, reaching a low of 2.9 dollars in 2018. It then began to recover and rose steeply from 3.3 dollars in 2020 to 5.6 dollars in 2022, the highest figure on the graph."
+  ],
+  [
+   "Body 2",
+   "In terms of exports, Brazil and Vietnam were level in 2012, with each country selling 1.7 million tonnes abroad. Ten years later, the figure for Brazil had grown to 2.2 million tonnes, whereas that for Vietnam had increased only marginally, to 1.8 million. Colombia and Ethiopia exported far less coffee. Nevertheless, exports from Colombia rose by three-quarters, from 0.4 to 0.7 million tonnes, while Ethiopia remained the smallest exporter, at just 0.3 million tonnes."
+  ]
+ ],
+ "youngsville-1990-2010": [
+  [
+   "Introduction",
+   "The maps show the developments which took place in the coastal town of Youngsville between 1990 and 2010."
+  ],
+  [
+   "Overview",
+   "Overall, a comparison of the two maps shows a change from a mainly rural to a mainly urban area."
+  ],
+  [
+   "Body 1",
+   "In 1990, the town was a green residential area with many trees and individual houses, but during the next 20 years it experienced a number of dramatic changes. The most noticeable is that all of the trees south of the River Alanah were cut down, with the houses along the railway line being knocked down and replaced by skyscrapers. Moreover, a new industrial area with factories and warehouses was built around the airport and the school."
+  ],
+  [
+   "Body 2",
+   "North of the river, only a few trees remained. Most of the trees around the lake were cleared to make way for a park, a golf course and parking facilities. Further changes were the construction of a stadium near the north-east corner of the lake and a new railway line running directly north. A marina was also built at the mouth of the river."
+  ]
+ ]
+}

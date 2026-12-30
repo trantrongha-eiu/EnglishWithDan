@@ -3847,6 +3847,7 @@ function exitPracticeWrite() {
     apiFetch('/api/writing/cancel-simulation', { method: 'POST', body: JSON.stringify({ attemptId: practiceState.simAttemptId }) }).catch(() => {});
   }
   practiceState.task = null;
+  if (window.CourseReturn?.go()) return;
   showPracticeMode(); // handles pushState, split-mode cleanup, title reset, history load
 }
 
@@ -3906,6 +3907,11 @@ async function submitPractice() {
     document.getElementById('practice-submit-modal').classList.remove('open');
     const label = `Task ${practiceState.taskType} (${practiceState.wordCount} từ)`;
     document.getElementById('pw-done-label').textContent = `Đã nộp ${label}`;
+    const back = document.getElementById('pw-done-course');
+    if (back) {
+      back.style.display = window.CourseReturn?.url() ? '' : 'none';
+      back.innerHTML = '<i class="fas fa-graduation-cap"></i> Về buổi học';
+    }
     showScreen('screen-practice-done');
   } catch (e) {
     clearTimeout(_killer);
@@ -4322,9 +4328,38 @@ function _resetState() {
   wstRead = new Set(_wstSafeParse(localStorage.getItem(WST_READ_KEY), []));
 }
 
+// A Writing-book lesson (course/writingBook.js) opens its full essay here with
+// &returnTo=<lesson>: "Thoát" and the "Đã nộp bài!" screen go back to the lesson.
+// Read once per visit — starting the task rewrites the URL.
+function _refreshCourseReturn() {
+  let url = null;
+  try {
+    const raw = new URLSearchParams(location.search).get('returnTo');
+    if (raw && /^\/(?![/\\])/.test(raw) && !/[\s\\]/.test(raw)) {
+      const u = new URL(raw, location.origin);
+      if (u.origin === location.origin) url = u.pathname + u.search + u.hash;
+    }
+  } catch (e) { /* no return link */ }
+  window.CourseReturn = {
+    url: () => url,
+    exitLabel: (fallback, done) => {
+      if (done && url && /[?&]after=/.test(url)) return 'Bài tiếp theo <i class="fas fa-arrow-right"></i>';
+      return url ? '<i class="fas fa-graduation-cap"></i> Về khóa học'
+        : '<i class="fas fa-arrow-left"></i> ' + (fallback || 'Chọn bài khác');
+    },
+    go: () => {
+      if (!url) return false;
+      window.onbeforeunload = null;
+      location.href = url;
+      return true;
+    },
+  };
+}
+
 export function mount() {
   _alive = true;
   _resetState();
+  _refreshCourseReturn();
   // Each visit is a page load of the old site: "opened straight onto a task"
   // (sticky Chọn chế độ popup, no tour) is read from this visit's URL.
   window.RouteParams?.newVisit?.();

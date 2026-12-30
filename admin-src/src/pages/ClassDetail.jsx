@@ -50,6 +50,7 @@ const RESOURCE_CATS = [
   { type: 'writing_exam', label: 'Full đề Writing (Task 1+2)' },
   { type: 'task1_lesson', label: 'Khóa Task 1 Writing (Buổi học)' },
   { type: 'task2_course_lesson', label: 'Khóa Task 2 Writing (Buổi học)' },
+  { type: 'writing_course_lesson', label: 'Khóa Writing theo sách (Buổi học)' },
   { type: 'speaking_course_lesson', label: 'Khóa học Speaking (Buổi học)' },
   { type: 'mindset_course_lesson', label: 'Khóa Mindset (Buổi học)' },
   { type: 'mindset_exam_speaking', label: 'Mindset – Speaking bài thi Giữa kỳ / Cuối kỳ' },
@@ -81,7 +82,7 @@ const RES_LABEL = Object.fromEntries(RESOURCE_CATS.map((r) => [r.type, r.label])
 // Types whose picker filters on the catalog row's meta (+ "Chọn tất cả"):
 // Essential Grammar by lesson group, Mindset by "Mindset N · Unit M",
 // Speaking by "Speaking Quyển N · Giai đoạn M".
-const GROUP_FILTER_TYPES = new Set(['grammar', 'speaking_course_lesson', 'mindset_course_lesson', 'mindset_exam_speaking']);
+const GROUP_FILTER_TYPES = new Set(['grammar', 'writing_course_lesson', 'speaking_course_lesson', 'mindset_course_lesson', 'mindset_exam_speaking']);
 // The type dropdown, grouped by skill — each group has its own colour (and
 // emoji) so a long list is quick to scan. Every RESOURCE_CATS type is in
 // exactly one group — `types` are offered in the picker, `legacy` ones only
@@ -92,7 +93,7 @@ const RES_GROUPS = [
   { key: 'listening', label: '🎧 LISTENING', icon: '🎧', color: '#047857', bg: '#ecfdf5',
     types: ['listening_test', 'listening_practice', 'listening_gapfill', 'dictation', 'dictation_drill', 'shadowing', 'listening_tip'] },
   { key: 'writing', label: '✍️ WRITING', icon: '✍️', color: '#c2410c', bg: '#fff7ed',
-    types: ['writing_exam', 'task1_lesson', 'task2_course_lesson', 'task1_practice', 'task2_practice', 'task2',
+    types: ['writing_exam', 'writing_course_lesson', 'task1_lesson', 'task2_course_lesson', 'task1_practice', 'task2_practice', 'task2',
       'task1_skill', 'task1_grammar', 'task2_template', 'writing_practice', 'writing_tip'],
     // Bộ 2 on its own was merged into task1_grammar (2026-11-14).
     legacy: ['task1_grammar_set2'] },
@@ -224,6 +225,7 @@ const RES_RULE = {
   dictation_drill: 'Học viên nghe và gõ lại tên được đánh vần / con số, mã số. Tự tick khi đạt ≥50% số câu đúng.',
   task1_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
   task2_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
+  writing_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi, các bài trắc nghiệm/điền từ đạt trung bình ≥70% VÀ nộp đủ các bài viết trọn của buổi (viết ở màn hình Đề lẻ; bài quá ngắn không tính). Đã học xong từ trước khi giao cũng tính.',
   speaking_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi và các bài trắc nghiệm/điền từ đạt trung bình ≥70%. Đã học xong từ trước khi giao cũng tính.',
   mindset_course_lesson: 'Tự tick khi học viên làm hết mọi bài của buổi, các bài trắc nghiệm/điền từ đạt trung bình ≥70% VÀ mỗi bài Reading/Listening của buổi đạt ≥70% (lấy lần làm tốt nhất). Đã học xong từ trước khi giao cũng tính.',
   mindset_exam_speaking: 'Phần thi Speaking riêng của bài thi Mindset (3–5 phút, Part 1 + 2 + 3, không cần mã). Học viên bấm Bắt đầu là vào thi luôn; AI chấm, giáo viên duyệt điểm ở trang Bài thi Mindset › Speaking rồi học viên mới thấy điểm. Tự tick khi nộp bài đã trả lời đủ tất cả các câu (không xét điểm). Tự được tính là 🧪 Bài thi — không bị khóa bởi bài về nhà.',
@@ -2195,7 +2197,7 @@ export function AssignmentEditor({ cls, assignment, allAssignments, preset = nul
               {GROUP_FILTER_TYPES.has(cat) && (
                 <select className="form-input" style={{ width: 200 }} value={grammarGroup} onChange={(e) => setGrammarGroup(e.target.value)}
                   title={cat === 'grammar' ? 'Lọc theo nhóm bài ngữ pháp' : 'Lọc theo quyển và unit'}>
-                  <option value="">{cat === 'grammar' ? 'Tất cả nhóm' : cat === 'speaking_course_lesson' ? 'Tất cả quyển & giai đoạn' : 'Tất cả quyển & unit'}</option>
+                  <option value="">{cat === 'grammar' ? 'Tất cả nhóm' : cat === 'speaking_course_lesson' || cat === 'writing_course_lesson' ? 'Tất cả quyển & giai đoạn' : 'Tất cả quyển & unit'}</option>
                   {[...new Set(catalog.map((i) => i.meta).filter(Boolean))].map((g) => <option key={g} value={g}>{g}</option>)}
                 </select>
               )}

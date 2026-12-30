@@ -1,0 +1,128 @@
+{
+ "living-near-parents": {
+  "prompt": "In some countries, many people continue to live with or very near their parents even when they are married and have their own children. Does this situation have more advantages or more disadvantages?",
+  "sample": [
+   [
+    "Introduction",
+    "In some societies, it is increasingly common for married adults to live with or in close proximity to their parents, even after starting families of their own. With the growing prevalence of multigenerational households, questions have arisen regarding their overall impact. This essay will examine both the advantages and disadvantages of this arrangement."
+   ],
+   [
+    "Body 1",
+    "One of the most significant advantages of living close to one’s parents is that it provides substantial practical and emotional support. To begin with, this arrangement enables individuals to receive assistance with childcare, thereby improving work–life balance. Grandparents often help look after young children, allowing parents to maintain full-time employment or reduce financial pressure. In addition, sharing a household can contribute to stronger family bonds, which plays a crucial role in fostering emotional stability. For example, children who grow up in extended families may benefit from greater affection, guidance, and a stronger sense of cultural identity."
+   ],
+   [
+    "Body 2",
+    "Despite its advantages, living with or near parents is not without its limitations. One major concern is that a lack of privacy may lead to tension and conflict between generations. Differences in parenting styles, lifestyle preferences, or financial decisions can create misunderstandings within the household. Additionally, an over-reliance on parents could result in reduced independence, thereby undermining personal growth."
+   ],
+   [
+    "Conclusion",
+    "In conclusion, although living in close proximity to parents offers clear benefits such as practical support and stronger family connections, it also entails notable disadvantages, including reduced privacy and potential dependency. On balance, it can be argued that the advantages of this arrangement outweigh its drawbacks, particularly in cultures where family cohesion and mutual assistance are highly valued."
+   ]
+  ]
+ },
+ "printed-newspapers-books": {
+  "prompt": "In the future, nobody will buy printed newspapers or books because they will be able to read everything they want online without paying. To what extent do you agree or disagree?",
+  "sample": [
+   [
+    "Introduction",
+    "The future of printed newspapers and books has become a subject of considerable debate in recent years. With the rapid expansion of digital media, many people assume that physical publications will disappear once all content becomes freely accessible online. This essay will argue that printed materials are unlikely to vanish, owing to the distinctive reading experience they offer and the economics of the publishing industry."
+   ],
+   [
+    "Body 1",
+    "One compelling reason for this position is that a large number of readers continue to value the tangible experience that physical books provide. This can be attributed to the fact that printed pages create a focused, distraction-free environment which screens rarely replicate. Many readers find that they retain information more effectively from paper, thereby reinforcing the view that print serves a purpose beyond nostalgia. For instance, many universities still require students to work from printed course readers during examinations precisely because concentration is easier to sustain."
+   ],
+   [
+    "Body 2",
+    "A further consideration is that not all online content will remain free. It is undeniable that professional journalism and publishing depend on revenue, and most quality outlets have already moved behind paywalls. While some may argue that digital distribution is inherently cheaper, this perspective fails to take into account the cost of research, editing and copyright. Admittedly, digital formats will continue to dominate in volume; nevertheless, a substantial market for print is likely to persist."
+   ],
+   [
+    "Conclusion",
+    "In conclusion, having examined the arguments presented, I maintain that printed newspapers and books will not disappear entirely. Ultimately, the two formats are likely to coexist, each serving readers whose needs and habits differ."
+   ]
+  ]
+ },
+ "less-physically-active": {
+  "prompt": "People in many countries are becoming less physically active than they used to be. What are the causes of this, and what measures could be taken to reverse the trend?",
+  "sample": [
+   [
+    "Introduction",
+    "In recent years, declining levels of physical activity have become an increasingly serious concern in many parts of the world. This essay will explore the main causes of this trend and propose practical measures to reverse it."
+   ],
+   [
+    "Body 1",
+    "There are several underlying factors contributing to this decline. One of the primary reasons is the pervasive influence of technology on everyday routines. This can largely be attributed to the fact that people can now work, shop and socialise without leaving their homes. For instance, in cities such as Ho Chi Minh City, delivery applications allow residents to obtain meals, groceries and medicine without walking further than their front door. This suggests that convenience has quietly replaced movement in daily life. Another significant contributor is the length of the modern working day. Unlike in the past, when manual labour was common, most jobs today are sedentary and leave employees exhausted by the evening. If this pattern continues, rates of obesity and cardiovascular disease are likely to rise sharply."
+   ],
+   [
+    "Body 2",
+    "Nevertheless, several practical measures can be taken to address this issue effectively. One effective way to tackle the problem is to redesign urban spaces so that walking and cycling become the easiest options. This would ensure that exercise is built into daily routines rather than treated as an extra task, ultimately leading to higher activity levels without any conscious effort. Not only would this improve public health, but it would also reduce traffic congestion and air pollution. Another viable approach involves requiring large employers to provide flexible hours or on-site fitness facilities. If widely implemented, such a policy could serve as a long-term solution to workplace inactivity."
+   ],
+   [
+    "Conclusion",
+    "In conclusion, falling activity levels stem largely from technological convenience and sedentary work, but the trend is far from irreversible. Among the measures discussed, I believe that redesigning cities around walking and cycling would prove the most effective in the long term."
+   ]
+  ]
+ },
+ "lack-of-sleep": {
+  "prompt": "Nowadays many people complain that they have difficulties getting enough sleep. What problems can lack of sleep cause? What can be done about lack of sleep?",
+  "sample": [
+   [
+    "Introduction",
+    "One of the most pressing challenges confronting modern society is sleep deprivation. In today’s fast-paced world, an increasing number of individuals struggle to maintain healthy sleeping patterns because of demanding work schedules and constant digital distraction. This essay will examine the major effects of insufficient sleep and propose practical solutions to mitigate its impact."
+   ],
+   [
+    "Body 1",
+    "Two particularly alarming effects of sleep deprivation stand out. To begin with, reduced cognitive performance is a major concern. This is largely because the brain consolidates memory and restores attention during deep sleep, so when rest is cut short, concentration and decision-making decline noticeably. If this situation continues over months, it may lead to poor academic results and costly errors at work. Another significant impact is on physical health. Numerous medical studies have linked long-term sleep deprivation to obesity, cardiovascular disease and weakened immunity. Over time, this places considerable pressure on public healthcare systems."
+   ],
+   [
+    "Body 2",
+    "Despite these challenges, several effective measures can be taken to address the issue. The most practical solution is to establish consistent sleep routines. By going to bed and waking at fixed times, individuals regulate their internal body clocks and fall asleep more easily. This approach would not only improve rest quality but also reduce reliance on caffeine and sleeping aids. Another viable strategy is to introduce workplace policies that protect employees’ personal time, such as limiting after-hours emails. If implemented on a large scale, such measures could bring about long-term improvements in public well-being."
+   ],
+   [
+    "Conclusion",
+    "In conclusion, sleep deprivation continues to pose serious challenges to both mental and physical health. In my opinion, tackling this problem requires both personal discipline in maintaining healthy habits and institutional efforts to create balanced working environments."
+   ]
+  ]
+ },
+ "reading-fewer-books": {
+  "prompt": "In many countries, people are reading fewer books than in the past. What are the causes of this trend, and what effects does it have?",
+  "sample": [
+   [
+    "Introduction",
+    "In today’s fast-changing world, the steady decline in book reading has become an increasingly significant concern. This essay will examine the underlying causes of this trend and analyse its effects on individuals and society."
+   ],
+   [
+    "Body 1",
+    "The causes of this decline are both complex and multifaceted. One primary factor is the sheer availability of digital entertainment, which competes directly for people’s limited free time. There is little doubt that a smartphone offers instant access to videos, games and social media, making it a far easier choice than a three-hundred-page novel at the end of a long day. For example, a commuter in Hanoi who once carried a paperback now scrolls through short videos for the same twenty minutes. Not only does this convenience displace reading, but it also gradually reshapes what people expect from entertainment: speed, novelty and constant stimulation. A second contributing factor is the intensity of modern working and studying schedules, which leaves many adults with little mental energy for sustained concentration."
+   ],
+   [
+    "Body 2",
+    "The effects of this shift are both immediate and long-term. One significant consequence is a measurable reduction in attention span. Readers accustomed to short-form content often find it harder to follow extended arguments, which affects academic performance in particular. More alarmingly, the long-term implications may include a narrower vocabulary and weaker critical thinking, since books expose readers to ideas and sentence patterns that social media rarely provides. Over time, these effects may accumulate, placing substantial pressure on education systems that assume students can read closely."
+   ],
+   [
+    "Conclusion",
+    "In conclusion, falling reading rates stem from a range of interconnected factors, chiefly digital convenience and time pressure, and they result in significant consequences for concentration and language ability. Overall, this remains a serious concern that warrants careful consideration from educators and families alike."
+   ]
+  ]
+ },
+ "working-from-home": {
+  "prompt": "An increasing number of people now work from home rather than in an office. Is this a positive or a negative development?",
+  "sample": [
+   [
+    "Introduction",
+    "Over the past two decades, and especially since the pandemic, remote working has gained considerable momentum across much of the world. This shift has had a profound influence on the way people organise their working lives. In my view, this constitutes a largely positive development, primarily because of its impact on personal autonomy and urban congestion."
+   ],
+   [
+    "Body 1",
+    "The most compelling reason for regarding this trend as positive lies in the flexibility it grants employees. This is largely because staff are judged on output rather than on hours spent at a desk, which allows them to arrange work around family commitments. Consequently, many employees regain the two hours a day once lost to commuting, thereby improving both their productivity and their relationships at home. A clear illustration of this can be seen in large Vietnamese cities, where a worker living in an outer district may spend three hours a day travelling to and from a central office. A further consideration is the environmental benefit: fewer daily journeys mean lower emissions and less strain on transport infrastructure, which has the potential to reshape city planning in the long term."
+   ],
+   [
+    "Body 2",
+    "Admittedly, this trend is not without its drawbacks. It is often argued that remote employees lose the informal contact that builds trust within a team. This concern stems from the fact that spontaneous conversation is difficult to replicate online. As a result, junior staff in particular may feel isolated and learn more slowly. Nevertheless, such drawbacks are largely outweighed by the benefits outlined above, particularly when companies adopt hybrid arrangements that preserve regular face-to-face contact."
+   ],
+   [
+    "Conclusion",
+    "In conclusion, having weighed both sides, I maintain that remote working represents a largely positive development, chiefly because of its influence on personal freedom and the environment. Provided that employers manage team communication carefully, its benefits are likely to become even more pronounced in the years ahead."
+   ]
+  ]
+ }
+}

@@ -1,0 +1,5557 @@
+{
+ "exercises": [
+  {
+   "code": "WR2-L01-W1",
+   "lessonCode": "WR2-L01",
+   "order": 1,
+   "instruction": "Write one sentence for each trend. Use a verb and an adverb.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Coffee sales: 200 tonnes (2010) → 800 tonnes (2015)",
+     "sampleAnswers": [
+      "Coffee sales increased dramatically from 200 tonnes in 2010 to 800 tonnes in 2015."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Bus users: 50,000 (2010) → 48,000 (2015)",
+     "sampleAnswers": [
+      "The number of bus users fell slightly from 50,000 in 2010 to 48,000 in 2015."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Museum visitors: 1 million (2010) → 1 million (2015)",
+     "sampleAnswers": [
+      "The number of museum visitors remained stable at 1 million between 2010 and 2015."
+     ]
+    }
+   ],
+   "title": "Exercise 1. What do you remember?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR2-L01-P1",
+   "lessonCode": "WR2-L01",
+   "order": 2,
+   "instruction": "Number of road accidents in Someland, 1983–1995 (millions) Use each word once: fall, falling, fell, fluctuations, peaked, rose, saw.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "The number of road accidents was just over 4 million in 1983. It ____ to nearly 5 million in 1985 and ____ at about 6.5 million in 1986 before ____ to just over 3 million in 1987.",
+     "blanks": [
+      {
+       "accept": [
+        "rose"
+       ]
+      },
+      {
+       "accept": [
+        "peaked"
+       ]
+      },
+      {
+       "accept": [
+        "falling"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "prompt": "There were slight ____ between 1987 and 1990, followed by a ____ to about 2.5 million in 1991.",
+     "blanks": [
+      {
+       "accept": [
+        "fluctuations"
+       ]
+      },
+      {
+       "accept": [
+        "fall"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "prompt": "The year 1992 ____ an increase to nearly 4 million, but the figure then ____ to just under 2.5 million at the end of the period.",
+     "blanks": [
+      {
+       "accept": [
+        "saw"
+       ]
+      },
+      {
+       "accept": [
+        "fell"
+       ]
+      }
+     ]
+    }
+   ],
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr2-image3.jpg"
+   },
+   "title": "Exercise 2. Complete the description",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 3
+  },
+  {
+   "code": "WR2-L01-P2",
+   "lessonCode": "WR2-L01",
+   "order": 3,
+   "instruction": "Write one sentence for each set of data. Use the structure in brackets.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Internet users in one village: 2000 = 200; 2005 = 800; 2010 = 500",
+     "cue": "before + V-ing",
+     "sampleAnswers": [
+      "The number of Internet users in the village rose to 800 in 2005 before falling to 500 in 2010."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Rice exports: 1990 = 45 tonnes; 2000 = 20 tonnes; 2010 = 30 tonnes",
+     "cue": "followed by",
+     "sampleAnswers": [
+      "There was a fall in rice exports to 20 tonnes in 2000, followed by a rise to 30 tonnes in 2010."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Waste: 1980 = 3 tonnes; 1990 = 3 tonnes; 2000 = 9 tonnes",
+     "cue": "but then + trebled",
+     "sampleAnswers": [
+      "The amount of waste remained stable at 3 tonnes between 1980 and 1990, but then trebled to 9 tonnes in 2000."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Average house price: 2010 = 100,000 USD; 2015 = 80,000 USD; 2020 = 160,000 USD",
+     "cue": "Starting at …",
+     "sampleAnswers": [
+      "Starting at 100,000 USD in 2010, the average house price fell to 80,000 USD before doubling to 160,000 USD in 2020."
+     ]
+    }
+   ],
+   "title": "Exercise 3. Join the trends",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L01-P3",
+   "lessonCode": "WR2-L01",
+   "order": 4,
+   "instruction": "Bird population (thousands) Write one or two sentences about each graph. Join the trends.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Graph D",
+     "sampleAnswers": [
+      "The bird population fell from about 95,000 in 1960 to 20,000 in 1990 before recovering to 70,000 in 2010."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Graph E",
+     "sampleAnswers": [
+      "There was a sharp fall in the bird population to about 20,000 in 1980, followed by a period of stability until 2010."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Graph F",
+     "sampleAnswers": [
+      "The bird population fluctuated sharply between 1960 and 1990, but then rose to a peak of about 105,000 in 2010."
+     ]
+    }
+   ],
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr2-image4.jpg"
+   },
+   "title": "Exercise 4. Describe the graphs",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR2-L02-P1",
+   "lessonCode": "WR2-L02",
+   "order": 1,
+   "instruction": "Read each question and find its essay type.",
+   "type": "categorize",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "c1",
+     "text": "Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?",
+     "category": "2",
+     "explanation": "To what extent do you agree or disagree → dạng 2."
+    },
+    {
+     "id": "c2",
+     "text": "Stress-related mental illnesses and anxiety disorders have become increasingly prevalent in modern society. What are the primary causes of this issue, and what solutions can be implemented to improve public mental well-being?",
+     "category": "4",
+     "explanation": "causes + solutions → dạng 4."
+    },
+    {
+     "id": "c3",
+     "text": "Some people believe that governments should build more sports facilities to train top athletes for international competitions such as the Olympic Games. Others think it is better to build sports facilities that ordinary people can use. Discuss both views and give your own opinion.",
+     "category": "3",
+     "explanation": "Discuss both views → dạng 3."
+    },
+    {
+     "id": "c4",
+     "text": "The number of students dropping out of university is increasing in many countries. What are the causes of this problem, and what effects does it have on individuals and society?",
+     "category": "6",
+     "explanation": "causes + effects → dạng 6."
+    },
+    {
+     "id": "c5",
+     "text": "Many governments are promoting the use of electric vehicles to combat air pollution and reduce carbon emissions. Is this a positive or negative development?",
+     "category": "7",
+     "explanation": "positive or negative development → dạng 7."
+    },
+    {
+     "id": "c6",
+     "text": "In modern cities, fewer citizens choose to walk or cycle for daily short-distance journeys. What effects does this shift produce, and how can urban planners encourage non-motorized travel?",
+     "category": "5",
+     "explanation": "effects + how can … encourage (= solutions) → dạng 5."
+    },
+    {
+     "id": "c7",
+     "text": "Nowadays, an increasing number of people use smartwatches and health-tracking applications to monitor their daily physical condition. Do the advantages of this trend outweigh the disadvantages?",
+     "category": "1",
+     "explanation": "advantages outweigh the disadvantages → dạng 1."
+    }
+   ],
+   "categories": [
+    {
+     "id": "1",
+     "label": "Type 1: Advantages & Disadvantages"
+    },
+    {
+     "id": "2",
+     "label": "Type 2: Agree or Disagree"
+    },
+    {
+     "id": "3",
+     "label": "Type 3: Discuss Both Views"
+    },
+    {
+     "id": "4",
+     "label": "Type 4: Cause & Solution"
+    },
+    {
+     "id": "5",
+     "label": "Type 5: Effect & Solution"
+    },
+    {
+     "id": "6",
+     "label": "Type 6: Cause & Effect"
+    },
+    {
+     "id": "7",
+     "label": "Type 7: Positive or Negative Development"
+    }
+   ],
+   "title": "Exercise 1. Name the essay type",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "categorize"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 5,
+   "points": 7
+  },
+  {
+   "code": "WR2-L02-P2",
+   "lessonCode": "WR2-L02",
+   "order": 2,
+   "instruction": "Use the word in brackets.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Many adults have desk jobs. These jobs make them inactive.",
+     "cue": "which",
+     "sampleAnswers": [
+      "Many adults have desk jobs which make them inactive."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "People live near main roads. They breathe dirty air every day.",
+     "cue": "who",
+     "sampleAnswers": [
+      "People who live near main roads breathe dirty air every day."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Fast food is sold on every street. This makes it easy to buy.",
+     "cue": ", which",
+     "sampleAnswers": [
+      "Fast food is sold on every street, which makes it easy to buy."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "The city built new cycle lanes. More people could cycle to work.",
+     "cue": "allowing",
+     "sampleAnswers": [
+      "The city built new cycle lanes, allowing more people to cycle to work."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Remote workers do not travel every day. They save money.",
+     "cue": "thereby",
+     "sampleAnswers": [
+      "Remote workers do not travel every day, thereby saving money."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Join the sentences",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L02-P3",
+   "lessonCode": "WR2-L02",
+   "order": 3,
+   "instruction": "Each idea stops too early. Add a reason, a result and an example.",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 3,
+   "stimulus": {
+    "kind": "text",
+    "rows": [
+     [
+      "Fast food is popular."
+     ],
+     [
+      "Parks are important in cities."
+     ],
+     [
+      "Teenagers need more sleep."
+     ]
+    ]
+   },
+   "rubric": {
+    "minWords": 45,
+    "targetStructures": [
+     "because",
+     "As a result / so",
+     "For example / For instance"
+    ],
+    "mustUse": 3,
+    "checklist": [
+     "Mỗi ô một ý: why? → so what? → example",
+     "Ví dụ có người thật, nơi chốn thật"
+    ],
+    "sampleAnswer": "Fast food: people are busy → they do not cook → office workers order a burger for lunch\n\nParks: city homes are small → people need space to exercise → older people walk there every morning\n\nSleep: they use phones until late → they cannot concentrate → some students fall asleep in the first lesson"
+   },
+   "title": "Exercise 3. Develop the idea",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR2-L02-P4",
+   "lessonCode": "WR2-L02",
+   "order": 4,
+   "instruction": "Topic: Why should cities have more parks? Write 90–110 words. Follow the plan.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 90,
+    "maxWords": 110,
+    "checklist": [
+     "Một ý chính, có câu chủ đề",
+     "Có lý do, kết quả và ví dụ cụ thể",
+     "Câu nào cũng có chủ ngữ và động từ"
+    ],
+    "sampleAnswer": "One of the main reasons why cities need more parks is that they help people stay healthy. This is because many families live in small flats, where there is no space to exercise. As a result, a park near their home gives them a free place to walk, run or play sport. For example, hundreds of older people meet at Thong Nhat Park in Hanoi every morning to do exercise together. In addition, trees clean the air and make the streets cooler, which is important for cities with a lot of traffic and hot summers.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Plan**\n**Idea 1** (4 sentences): One of the main reasons is that … / This is because … / As a result, … / For example, …\n**Idea 2** (2 sentences): In addition, … , which …"
+   },
+   "title": "Exercise 4. Write a paragraph with two ideas",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L02-H1",
+   "lessonCode": "WR2-L02",
+   "order": 5,
+   "instruction": "Translate into English. Use who, which, where or whose.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Làm việc từ xa giúp người lao động tiết kiệm thời gian đi lại, điều này có thể cải thiện chất lượng cuộc sống của họ.",
+     "cue": "remote working · commuting time · , which · quality of life",
+     "sampleAnswers": [
+      "Remote working helps employees save commuting time, which can improve their quality of life."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Nhiều người muốn chuyển đến các thành phố lớn, nơi có nhiều cơ hội việc làm hơn.",
+     "cue": "move to · , where · employment opportunities",
+     "sampleAnswers": [
+      "Many people want to move to big cities, where there are more employment opportunities."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Việc sử dụng xe đạp ngày càng phổ biến, điều này có thể giúp giảm tình trạng ô nhiễm không khí.",
+     "cue": "increasingly popular · , which · reduce air pollution",
+     "sampleAnswers": [
+      "Cycling is becoming increasingly popular, which can help reduce air pollution."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Trẻ em có cha mẹ thường xuyên đọc sách cùng chúng có xu hướng phát triển kỹ năng ngôn ngữ tốt hơn.",
+     "cue": "whose · tend to · develop language skills",
+     "sampleAnswers": [
+      "Children whose parents regularly read with them tend to develop better language skills."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Relative clauses",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L02-H2",
+   "lessonCode": "WR2-L02",
+   "order": 6,
+   "instruction": "Translate into English. Use thereby or allowing.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Làm việc từ xa giúp người lao động không phải di chuyển hằng ngày, từ đó giảm căng thẳng và lượng khí thải carbon.",
+     "cue": "eliminate the need to commute · thereby reducing · carbon emissions",
+     "sampleAnswers": [
+      "Remote working eliminates the need to commute every day, thereby reducing stress and carbon emissions."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Các khóa học trực tuyến giúp sinh viên tiếp cận kiến thức từ bất cứ đâu, cho phép họ học tập mà không cần chuyển đến các thành phố lớn.",
+     "cue": "provide sb with access to · allowing them to",
+     "sampleAnswers": [
+      "Online courses provide students with access to knowledge from anywhere, allowing them to study without moving to big cities."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Chính phủ đã xây dựng thêm nhiều tuyến tàu điện ngầm, từ đó giúp giảm số lượng xe hơi trên đường.",
+     "cue": "metro lines · thereby helping to reduce · the number of cars",
+     "sampleAnswers": [
+      "The government has built more metro lines, thereby helping to reduce the number of cars on the road."
+     ]
+    }
+   ],
+   "title": "Exercise 6. V-ing clauses",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR2-L02-H3",
+   "lessonCode": "WR2-L02",
+   "order": 7,
+   "instruction": "This paragraph is band 5. Rewrite it at band 6: join sentences, use better words and add an example. Write 80–100 words.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 80,
+    "maxWords": 100,
+    "checklist": [
+     "Giữ một ý và phát triển đến cùng",
+     "Nối câu bằng mệnh đề, không viết câu rời",
+     "Từ vựng chính xác hơn bản gốc"
+    ],
+    "sampleAnswer": "Public transport is beneficial for both people and cities. One of the main advantages is that buses are cheap, which helps people save money. For example, a student in Hanoi who travels by bus can pay much less each month than a student who rides a motorbike. In addition, one bus can carry more than fifty passengers. As a result, there are fewer cars on the road, thereby reducing air pollution. For these reasons, governments should invest in more buses.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "Public transport is good. Buses are cheap. People can save money. Buses also help the environment. There are fewer cars. The air is better. So the government should have more buses."
+   },
+   "title": "Exercise 7. Improve the paragraph",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L03-P1",
+   "lessonCode": "WR2-L03",
+   "order": 1,
+   "instruction": "Rewrite each phrase.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "people who live in Spain",
+     "sampleAnswers": [
+      "Spanish people",
+      "people in Spain"
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "people who travel by train",
+     "sampleAnswers": [
+      "train users",
+      "rail passengers"
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "the amount of money spent on housing",
+     "sampleAnswers": [
+      "spending on housing",
+      "expenditure on housing"
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "people between 20 and 29 years old",
+     "sampleAnswers": [
+      "people aged 20–29",
+      "people in their twenties"
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "the poverty rate",
+     "sampleAnswers": [
+      "the percentage of people living in poverty"
+     ]
+    }
+   ],
+   "title": "Exercise 1. Say it in another way",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L03-P2",
+   "lessonCode": "WR2-L03",
+   "order": 2,
+   "instruction": "Each sentence has one mistake. Write the correct sentence.",
+   "type": "error_correction",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Heating is accounted for 42% of energy use.",
+     "answer": "Heating accounts for 42% of energy use.",
+     "explanation": "account for là chủ động, không thêm is."
+    },
+    {
+     "id": "q2",
+     "prompt": "Glass makes up 58% in total recycled material.",
+     "answer": "Glass makes up 58% of total recycled material.",
+     "explanation": "make up + % + of + tổng."
+    },
+    {
+     "id": "q3",
+     "prompt": "The figure for Sydney is higher than Melbourne.",
+     "answer": "The figure for Sydney is higher than that for Melbourne.",
+     "accept": [
+      "The figure for Sydney is higher than the figure for Melbourne."
+     ],
+     "explanation": "So sánh số liệu với số liệu: that for Melbourne."
+    },
+    {
+     "id": "q4",
+     "prompt": "Paper has the most popular material, at 55%.",
+     "answer": "Paper is the most popular material, at 55%.",
+     "explanation": "be + the most popular: dùng is."
+    }
+   ],
+   "title": "Exercise 2. Correct the mistakes",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "error-correction"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR2-L03-H1",
+   "lessonCode": "WR2-L03",
+   "order": 3,
+   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**real-time data**",
+     "right": "dữ liệu theo thời gian thực",
+     "explanation": "Real-time data allows users to react quickly to unusual health signals."
+    },
+    {
+     "id": "m2",
+     "left": "**inaccurate readings**",
+     "right": "kết quả đo không chính xác",
+     "explanation": "Inaccurate readings from cheap devices could mislead users about their health."
+    },
+    {
+     "id": "m3",
+     "left": "**data privacy**",
+     "right": "quyền riêng tư dữ liệu",
+     "explanation": "Storing personal health data on smartwatches raises data privacy concerns."
+    },
+    {
+     "id": "m4",
+     "left": "**chronic illness**",
+     "right": "bệnh mãn tính",
+     "explanation": "Wearable devices can help patients manage chronic illnesses more effectively."
+    },
+    {
+     "id": "m5",
+     "left": "**fitness goal**",
+     "right": "mục tiêu thể lực",
+     "explanation": "Smartwatches motivate users to reach their daily fitness goals."
+    },
+    {
+     "id": "m6",
+     "left": "**wearable technology**",
+     "right": "công nghệ đeo được",
+     "explanation": "Wearable technology allows users to track their health data throughout the day."
+    },
+    {
+     "id": "m7",
+     "left": "**early diagnosis**",
+     "right": "chẩn đoán sớm",
+     "explanation": "Wearable devices can support the early diagnosis of certain health conditions."
+    },
+    {
+     "id": "m8",
+     "left": "**health anxiety**",
+     "right": "lo âu về sức khỏe",
+     "explanation": "Constant health monitoring can trigger unnecessary health anxiety."
+    },
+    {
+     "id": "m9",
+     "left": "**health-tracking application**",
+     "right": "ứng dụng theo dõi sức khỏe",
+     "explanation": "Health-tracking applications record steps, heart rate, and sleep patterns."
+    },
+    {
+     "id": "m10",
+     "left": "**sleep pattern**",
+     "right": "thói quen ngủ (giờ giấc, thời lượng)",
+     "explanation": "Tracking sleep patterns helps users identify poor sleeping habits."
+    }
+   ],
+   "title": "Exercise 5. Step 1. Learn the vocabulary",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-L03-H2",
+   "lessonCode": "WR2-L03",
+   "order": 4,
+   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "type": "categorize",
+   "autoGrade": true,
+   "categories": [
+    {
+     "id": "A",
+     "label": "Advantages"
+    },
+    {
+     "id": "B",
+     "label": "Disadvantages"
+    }
+   ],
+   "items": [
+    {
+     "id": "c1",
+     "text": "Less pressure on hospitals: warnings before illness becomes serious",
+     "category": "A"
+    },
+    {
+     "id": "c2",
+     "text": "Continuous health monitoring and early detection of problems",
+     "category": "A"
+    },
+    {
+     "id": "c3",
+     "text": "Motivation to exercise, sleep well and eat sensibly",
+     "category": "A"
+    },
+    {
+     "id": "c4",
+     "text": "Sensitive health data may be leaked or sold",
+     "category": "B"
+    },
+    {
+     "id": "c5",
+     "text": "Inaccurate readings can lead to misdiagnosis",
+     "category": "B"
+    },
+    {
+     "id": "c6",
+     "text": "Health anxiety and an obsession with numbers",
+     "category": "B"
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Nowadays, an increasing number of people use smartwatches and health-tracking applications to monitor their daily physical condition. Do the advantages of this trend outweigh the disadvantages?**"
+   },
+   "title": "Exercise 6. Step 2. Brainstorm",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "categorize"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR2-L03-H3",
+   "lessonCode": "WR2-L03",
+   "order": 5,
+   "instruction": "Translate the Vietnamese sentences into English. If there is a mistake, correct it.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Tôi cho rằng lợi ích của xu hướng này vượt trội hơn hẳn so với những hạn chế.",
+     "sampleAnswers": [
+      "I believe the benefits of this trend clearly outweigh its drawbacks."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Các ứng dụng theo dõi sức khỏe có thể giúp phát hiện sớm một số vấn đề y tế.",
+     "sampleAnswers": [
+      "Health-tracking applications can help detect certain medical problems early."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Việc lưu trữ dữ liệu sức khỏe cá nhân trên các thiết bị này làm dấy lên lo ngại về quyền riêng tư.",
+     "sampleAnswers": [
+      "Storing personal health data on these devices raises concerns about privacy."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Sự phụ thuộc quá mức vào công nghệ có thể khiến người dùng bỏ qua các tín hiệu tự nhiên của cơ thể.",
+     "cue": "overreliance on technology",
+     "sampleAnswers": [
+      "Overreliance on technology may cause users to ignore their body's natural signals."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Việc phát hiện bệnh sớm nhờ thiết bị đeo có thể giúp giảm chi phí chăm sóc sức khỏe về lâu dài.",
+     "cue": "healthcare cost",
+     "sampleAnswers": [
+      "Early detection through wearable devices can help reduce long-term healthcare costs."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Step 3. Translate and correct",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L03-H4",
+   "lessonCode": "WR2-L03",
+   "order": 6,
+   "instruction": "Use the frame. Write three sentences (40–50 words).",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 40,
+    "maxWords": 50,
+    "checklist": [
+     "Viết lại đề bằng từ của mình, không chép",
+     "Trả lời đúng câu hỏi của đề",
+     "Đủ các câu trong khung mở bài"
+    ],
+    "sampleAnswer": "In recent years, smartwatches and health apps have become increasingly common in many parts of the world. While these devices offer several benefits, they also have some potential drawbacks. This essay will discuss both sides and explain why I believe the advantages outweigh the disadvantages.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Nowadays, an increasing number of people use smartwatches and health-tracking applications to monitor their daily physical condition. Do the advantages of this trend outweigh the disadvantages?**\n\n**INTRODUCTION**\n**Mở đề:** In recent years, (general topic) has become increasingly common in many parts of the world.\nTrong những năm gần đây, (chủ đề) ngày càng trở nên phổ biến ở nhiều nơi trên thế giới.\n**Paraphrase đề:** While (topic) offers several benefits, it also has some potential drawbacks.\nMặc dù (chủ đề) mang lại một số lợi ích, nó cũng có một số hạn chế nhất định.\n**Nêu luận điểm:** This essay will discuss the main advantages and disadvantages of (topic).\nBài viết này sẽ phân tích những ưu điểm và nhược điểm chính của (chủ đề).\n⚠ Đề hỏi **outweigh**: câu thứ ba phải nói bên nào nhiều hơn. This essay will discuss both sides and explain why I believe the advantages **outweigh** the disadvantages."
+   },
+   "title": "Exercise 8. Step 4. Write the introduction",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L04-H1",
+   "lessonCode": "WR2-L04",
+   "order": 1,
+   "instruction": "Translate into English. Use should, may, can or could.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Chính phủ nên đầu tư nhiều hơn vào năng lượng tái tạo để giảm sự phụ thuộc vào nhiên liệu hóa thạch.",
+     "cue": "should · renewable energy · dependence on fossil fuels",
+     "sampleAnswers": [
+      "The government should invest more in renewable energy to reduce dependence on fossil fuels."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Việc sử dụng mạng xã hội quá mức có thể ảnh hưởng tiêu cực đến sức khỏe tinh thần của người trẻ.",
+     "cue": "may · excessive use of social media · negatively affect · well-being",
+     "sampleAnswers": [
+      "Excessive use of social media may negatively affect young people's mental well-being."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Giáo dục trực tuyến có thể mang lại nhiều cơ hội hơn cho những người sống ở vùng nông thôn.",
+     "cue": "can · provide opportunities for · rural areas",
+     "sampleAnswers": [
+      "Online education can provide more opportunities for people living in rural areas."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Việc tăng thuế đối với thuốc lá có thể làm giảm số lượng người hút thuốc.",
+     "cue": "could · increase taxes on tobacco · the number of smokers",
+     "sampleAnswers": [
+      "Increasing taxes on tobacco could reduce the number of smokers."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Modal verbs",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L04-H2",
+   "lessonCode": "WR2-L04",
+   "order": 2,
+   "instruction": "Rewrite each sentence. Begin with the word given.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Although fast food is unhealthy, it is popular.",
+     "starter": "Despite",
+     "sampleAnswers": [
+      "Despite being unhealthy, fast food is popular."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Despite the high cost, many families choose private schools.",
+     "starter": "Although",
+     "sampleAnswers": [
+      "Although private schools are expensive, many families choose them."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Although it rained, many people came to the park.",
+     "starter": "Despite",
+     "sampleAnswers": [
+      "Despite the rain, many people came to the park."
+     ]
+    }
+   ],
+   "title": "Exercise 6. although or despite?",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR2-L05-P1",
+   "lessonCode": "WR2-L05",
+   "order": 1,
+   "instruction": "Write an Introduction for each question.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The graph shows the number of cinema visitors in Australia from 2000 to 2015. The pie chart shows their ages in 2015.",
+     "sampleAnswers": [
+      "The line graph illustrates how many people went to the cinema in Australia between 2000 and 2015, while the pie chart shows how old they were in 2015."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "The table shows the average income in four cities in 2020. The bar chart shows the average cost of housing in these cities.",
+     "sampleAnswers": [
+      "The table gives information about the average income in four cities in 2020, while the bar chart shows how much housing cost there."
+     ]
+    }
+   ],
+   "title": "Exercise 1. Join two charts in one sentence",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR2-L05-H1",
+   "lessonCode": "WR2-L05",
+   "order": 2,
+   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**mental exhaustion**",
+     "right": "sự kiệt sức về tinh thần",
+     "explanation": "Staying in an unenjoyable job can lead to mental exhaustion."
+    },
+    {
+     "id": "m2",
+     "left": "**job market**",
+     "right": "thị trường việc làm",
+     "explanation": "A competitive job market makes it risky to quit an unenjoyable job."
+    },
+    {
+     "id": "m3",
+     "left": "**professional growth**",
+     "right": "sự phát triển nghề nghiệp",
+     "explanation": "Staying in the wrong job can limit a person's professional growth."
+    },
+    {
+     "id": "m4",
+     "left": "**make ends meet**",
+     "right": "xoay xở đủ sống",
+     "explanation": "Without a job, many people struggle to make ends meet."
+    },
+    {
+     "id": "m5",
+     "left": "**quality of life**",
+     "right": "chất lượng cuộc sống",
+     "explanation": "An unenjoyable job can seriously reduce a person's quality of life."
+    },
+    {
+     "id": "m6",
+     "left": "**self-worth**",
+     "right": "giá trị bản thân",
+     "explanation": "Prolonged unemployment can negatively affect a person's self-worth."
+    },
+    {
+     "id": "m7",
+     "left": "**safety net**",
+     "right": "mạng lưới an sinh",
+     "explanation": "Unemployment benefits act as a safety net for those between jobs."
+    },
+    {
+     "id": "m8",
+     "left": "**job satisfaction**",
+     "right": "sự hài lòng trong công việc",
+     "explanation": "Job satisfaction has a major influence on a person's overall well-being."
+    },
+    {
+     "id": "m9",
+     "left": "**work-related stress**",
+     "right": "căng thẳng liên quan đến công việc",
+     "explanation": "Work-related stress can affect both mental and physical health."
+    },
+    {
+     "id": "m10",
+     "left": "**weigh the pros and cons**",
+     "right": "cân nhắc ưu và nhược điểm",
+     "explanation": "Job seekers should weigh the pros and cons before resigning."
+    }
+   ],
+   "title": "Exercise 4. Step 1. Learn the vocabulary",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-L05-H2",
+   "lessonCode": "WR2-L05",
+   "order": 3,
+   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "type": "categorize",
+   "autoGrade": true,
+   "categories": [
+    {
+     "id": "A",
+     "label": "Reasons to stay in the job"
+    },
+    {
+     "id": "B",
+     "label": "Reasons to leave the job"
+    }
+   ],
+   "items": [
+    {
+     "id": "c1",
+     "text": "A truly bad job may harm health more than unemployment",
+     "category": "B"
+    },
+    {
+     "id": "c2",
+     "text": "Long-term unemployment causes depression and lost confidence",
+     "category": "A"
+    },
+    {
+     "id": "c3",
+     "text": "Gaps in a CV make it harder to find work later",
+     "category": "A"
+    },
+    {
+     "id": "c4",
+     "text": "Savings or benefits make the risk smaller",
+     "category": "B"
+    },
+    {
+     "id": "c5",
+     "text": "A job still provides income, skills and routine",
+     "category": "A"
+    },
+    {
+     "id": "c6",
+     "text": "Taking time off to retrain or change direction can be worthwhile",
+     "category": "B"
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?**"
+   },
+   "title": "Exercise 5. Step 2. Brainstorm",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "categorize"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR2-L05-H3",
+   "lessonCode": "WR2-L05",
+   "order": 4,
+   "instruction": "Translate the Vietnamese sentences into English. If there is a mistake, correct it.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Một số người tin rằng thất nghiệp còn tốt hơn là ở lại một công việc mà họ không thích.",
+     "sampleAnswers": [
+      "Some people believe that unemployment is better than staying in a job they dislike."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Tôi hoàn toàn không đồng ý với quan điểm này vì lý do tài chính.",
+     "sampleAnswers": [
+      "I completely disagree with this view for financial reasons."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Correct the mistake: \"Workers should to consider both job satisfaction and income stability.\"",
+     "sampleAnswers": [
+      "Workers should consider both job satisfaction and income stability."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Nhiều người lao động coi trọng sự đảm bảo về việc làm hơn là niềm hạnh phúc cá nhân trong công việc.",
+     "cue": "job security",
+     "sampleAnswers": [
+      "Many workers value job security over personal happiness at work."
+     ]
+    }
+   ],
+   "title": "Exercise 6. Step 3. Translate and correct",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L05-H4",
+   "lessonCode": "WR2-L05",
+   "order": 5,
+   "instruction": "Use the frame. Write three sentences (40–50 words).",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 40,
+    "maxWords": 50,
+    "checklist": [
+     "Viết lại đề bằng từ của mình, không chép",
+     "Trả lời đúng câu hỏi của đề",
+     "Đủ các câu trong khung mở bài"
+    ],
+    "sampleAnswer": "In recent years, job satisfaction has become a widely discussed issue. Some people think that having no job is better than doing a job they do not like. While I agree that a harmful job is worth leaving, I believe that in most cases people should keep working until they find something better.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?**\n\n**INTRODUCTION**\n**Đồng ý / Không đồng ý hoàn toàn:** In recent years, (topic) has become a widely discussed issue. There are different views on whether (paraphrased question). I completely agree / disagree with this view because (reason 1) and (reason 2).\nTrong những năm gần đây, (chủ đề) đã trở thành vấn đề được thảo luận rộng rãi. Có nhiều quan điểm khác nhau về việc liệu... Tôi hoàn toàn đồng ý / không đồng ý với quan điểm này vì... và...\n**Đồng ý một phần:** In recent years, (topic) has become a widely discussed issue. While I agree that (one side), I believe that (your main position).\nTrong những năm gần đây, (chủ đề) đã trở thành vấn đề được thảo luận rộng rãi. Mặc dù tôi đồng ý rằng..., tôi cho rằng...\n⚠ Chọn **một** trong hai khung: đồng ý / không đồng ý hoàn toàn, hoặc đồng ý một phần."
+   },
+   "title": "Exercise 7. Step 4. Write the introduction",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L06-H1",
+   "lessonCode": "WR2-L06",
+   "order": 1,
+   "instruction": "Translate into English. Use if or unless.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Nếu chính phủ đầu tư nhiều hơn vào giáo dục công, mọi trẻ em sẽ có cơ hội tiếp cận nền giáo dục chất lượng cao hơn.",
+     "cue": "invest in public education · have access to · higher-quality education",
+     "sampleAnswers": [
+      "If the government invests more in public education, all children will have access to higher-quality education."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Nếu mọi người tiếp tục phụ thuộc vào xe hơi cá nhân, tình trạng ùn tắc giao thông sẽ trở nên nghiêm trọng hơn.",
+     "cue": "rely on · private cars · traffic congestion",
+     "sampleAnswers": [
+      "If people continue to rely on private cars, traffic congestion will become more serious."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Nếu các công ty cho phép nhân viên làm việc từ xa, nhiều người sẽ có sự cân bằng tốt hơn giữa công việc và cuộc sống.",
+     "cue": "allow sb to work remotely · achieve a better work-life balance",
+     "sampleAnswers": [
+      "If companies allow employees to work remotely, many people will achieve a better work-life balance."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Trừ khi các biện pháp nghiêm ngặt được thực hiện, lượng rác thải nhựa sẽ tiếp tục tăng trong những năm tới.",
+     "cue": "unless · strict measures are taken · plastic waste · in the coming years",
+     "sampleAnswers": [
+      "Unless strict measures are taken, the amount of plastic waste will continue to increase in the coming years."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Conditionals",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L06-H2",
+   "lessonCode": "WR2-L06",
+   "order": 2,
+   "instruction": "Write a new thesis statement (one sentence) for each position. Use the question about unemployment.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "completely agree",
+     "sampleAnswers": [
+      "I completely agree with this view because an unenjoyable job can damage a person’s health and leave no time to find a better one."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "completely disagree",
+     "sampleAnswers": [
+      "I completely disagree with this view because a job provides a regular income and useful skills."
+     ]
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Some people believe that it is better for an individual to be unemployed than to stay in a job that they do not enjoy. To what extent do you agree or disagree?**"
+   },
+   "title": "Exercise 6. Change the position",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR2-L07-P1",
+   "lessonCode": "WR2-L07",
+   "order": 1,
+   "instruction": "Write one sentence for each note. Use the Past Simple.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "hospital / north-east / town",
+     "sampleAnswers": [
+      "There was a hospital in the north-east of the town."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "railway station / west / river",
+     "sampleAnswers": [
+      "The railway station was located to the west of the river."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "car park / opposite / school",
+     "sampleAnswers": [
+      "There was a car park opposite the school."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "large park / centre / village",
+     "sampleAnswers": [
+      "A large park was located in the centre of the village."
+     ]
+    }
+   ],
+   "title": "Exercise 1. Write about places",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L07-P2",
+   "lessonCode": "WR2-L07",
+   "order": 2,
+   "instruction": "A port town in 2005 and 2010 Use these words: built (×2), converted into, cut down, make way for, relocated to, reopened, replaced by.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "A warehouse was ____ near the port.",
+     "blanks": [
+      {
+       "accept": [
+        "built"
+       ]
+      }
+     ],
+     "explanation": "was built: bị động."
+    },
+    {
+     "id": "g2",
+     "prompt": "The bus stop was ____ a car park and ____ a new place near the church.",
+     "blanks": [
+      {
+       "accept": [
+        "replaced by"
+       ]
+      },
+      {
+       "accept": [
+        "relocated to"
+       ]
+      }
+     ],
+     "explanation": "replaced by + vật thay thế; relocated to + chỗ mới."
+    },
+    {
+     "id": "g3",
+     "prompt": "The pine trees opposite the hotel were ____ to ____ a hospital.",
+     "blanks": [
+      {
+       "accept": [
+        "cut down"
+       ]
+      },
+      {
+       "accept": [
+        "make way for"
+       ]
+      }
+     ],
+     "explanation": "cut down = chặt; make way for = nhường chỗ cho."
+    },
+    {
+     "id": "g4",
+     "prompt": "The disused railway was ____ , and a new station was ____.",
+     "blanks": [
+      {
+       "accept": [
+        "reopened"
+       ]
+      },
+      {
+       "accept": [
+        "built"
+       ]
+      }
+     ],
+     "explanation": "reopened = mở lại; was built."
+    },
+    {
+     "id": "g5",
+     "prompt": "The farm was ____ a golf course.",
+     "blanks": [
+      {
+       "accept": [
+        "converted into"
+       ]
+      }
+     ],
+     "explanation": "converted into = chuyển thành."
+    }
+   ],
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr2-image12.jpg"
+   },
+   "title": "Exercise 2. Complete the sentences",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR2-L07-P3",
+   "lessonCode": "WR2-L07",
+   "order": 3,
+   "instruction": "Use the verb in brackets. Do not say who did it.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "They removed the old factory in 2005.",
+     "cue": "demolish",
+     "sampleAnswers": [
+      "The old factory was demolished in 2005."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "The council turned the small park into a car park.",
+     "cue": "convert",
+     "sampleAnswers": [
+      "The small park was converted into a car park."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Workers made the shopping centre bigger.",
+     "cue": "extend",
+     "sampleAnswers": [
+      "The shopping centre was extended."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "They planted many trees around the new hospital.",
+     "cue": "plant",
+     "sampleAnswers": [
+      "Many trees were planted around the new hospital."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "A supermarket took the place of the woodland.",
+     "cue": "replace",
+     "sampleAnswers": [
+      "The woodland was replaced by a supermarket."
+     ]
+    }
+   ],
+   "title": "Exercise 3. Change to the passive",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L07-P4",
+   "lessonCode": "WR2-L07",
+   "order": 4,
+   "instruction": "Look at the port town again. Tell your partner three things that changed and two things that did not. Then write them.",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 5,
+   "rubric": {
+    "minWords": 35,
+    "targetStructures": [
+     "was built",
+     "was cut down / were cut down",
+     "converted into / became",
+     "remained unchanged"
+    ],
+    "mustUse": 2,
+    "checklist": [
+     "3 thay đổi, 2 điều không đổi",
+     "Bị động quá khứ: was / were + V3"
+    ],
+    "sampleAnswer": "A new road was built in the east. The trees opposite the hotel were cut down. The farm became a golf course. The church and the filling station remained unchanged."
+   },
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr2-image12.jpg"
+   },
+   "title": "Exercise 4. Say what changed",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR2-L07-H1",
+   "lessonCode": "WR2-L07",
+   "order": 5,
+   "instruction": "The maps show Youngsville in 1990 and 2010. Write eight sentences: six about changes and two about things that stayed the same. Use at least five different verbs.",
+   "type": "sentence_writing",
+   "autoGrade": false,
+   "responseSlots": 8,
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr2-image13.jpg"
+   },
+   "rubric": {
+    "minWords": 70,
+    "targetStructures": [
+     "demolished / knocked down",
+     "was built / were built",
+     "cut down",
+     "replaced by",
+     "make way for",
+     "remained"
+    ],
+    "mustUse": 4,
+    "checklist": [
+     "6 câu về thay đổi, 2 câu về thứ không đổi",
+     "Ít nhất 5 động từ khác nhau",
+     "Có vị trí: in the north, next to …"
+    ],
+    "sampleAnswer": "1. The houses along the east coast north of the river were demolished.\n\n2. A stadium was built to the north-east of the lake.\n\n3. Many trees around the lake were cut down to make way for a park, a golf course and car parks.\n\n4. The railway line was extended to the north.\n\n5. The woodland in the south was replaced by factories.\n\n6. The houses along the railway line in the south were replaced by skyscrapers.\n\n7. The hospital in the north-west remained unchanged.\n\n8. The school and the airport also remained in the same place."
+   },
+   "title": "Exercise 5. Describe the changes",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 10,
+   "points": 10
+  },
+  {
+   "code": "WR2-L07-H2",
+   "lessonCode": "WR2-L07",
+   "order": 6,
+   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**sugar tax**",
+     "right": "thuế đường",
+     "explanation": "A sugar tax discourages people from buying high-sugar products."
+    },
+    {
+     "id": "m2",
+     "left": "**low-income households**",
+     "right": "hộ gia đình thu nhập thấp",
+     "explanation": "Food subsidies particularly benefit low-income households."
+    },
+    {
+     "id": "m3",
+     "left": "**public funds**",
+     "right": "ngân sách công",
+     "explanation": "Subsidy programmes require significant public funds to operate."
+    },
+    {
+     "id": "m4",
+     "left": "**revenue generation**",
+     "right": "tạo nguồn thu",
+     "explanation": "Sugar taxes also serve as a source of revenue generation for governments."
+    },
+    {
+     "id": "m5",
+     "left": "**obesity prevention**",
+     "right": "phòng ngừa béo phì",
+     "explanation": "Both subsidies and taxes are used as tools for obesity prevention."
+    },
+    {
+     "id": "m6",
+     "left": "**unhealthy food consumption**",
+     "right": "việc tiêu thụ thực phẩm không lành mạnh",
+     "explanation": "Taxes on sugary drinks aim to reduce unhealthy food consumption."
+    },
+    {
+     "id": "m7",
+     "left": "**affordability of healthy food**",
+     "right": "khả năng chi trả cho thực phẩm lành mạnh",
+     "explanation": "Subsidies can improve the affordability of healthy food for low-income families."
+    },
+    {
+     "id": "m8",
+     "left": "**price incentive**",
+     "right": "ưu đãi về giá",
+     "explanation": "A price incentive can motivate people to choose healthier products."
+    },
+    {
+     "id": "m9",
+     "left": "**nudge consumers towards**",
+     "right": "thúc đẩy người tiêu dùng hướng tới",
+     "explanation": "Price incentives can nudge consumers towards healthier choices."
+    },
+    {
+     "id": "m10",
+     "left": "**food subsidy**",
+     "right": "trợ cấp thực phẩm",
+     "explanation": "Governments could offer a food subsidy for fresh fruits and vegetables."
+    }
+   ],
+   "title": "Exercise 6. Step 1. Learn the vocabulary",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-L07-H3",
+   "lessonCode": "WR2-L07",
+   "order": 7,
+   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "type": "categorize",
+   "autoGrade": true,
+   "categories": [
+    {
+     "id": "A",
+     "label": "View 1"
+    },
+    {
+     "id": "B",
+     "label": "View 2"
+    }
+   ],
+   "items": [
+    {
+     "id": "c1",
+     "text": "Supports local farmers",
+     "category": "A"
+    },
+    {
+     "id": "c2",
+     "text": "A positive incentive rather than a punishment",
+     "category": "A"
+    },
+    {
+     "id": "c3",
+     "text": "Forces manufacturers to reformulate products with less sugar",
+     "category": "B"
+    },
+    {
+     "id": "c4",
+     "text": "Real-world evidence shows sugar taxes reduce soft-drink sales",
+     "category": "B"
+    },
+    {
+     "id": "c5",
+     "text": "Taxing junk food cuts consumption and raises money for healthcare",
+     "category": "B"
+    },
+    {
+     "id": "c6",
+     "text": "Subsidising fruit and vegetables helps poor families afford healthy food",
+     "category": "A"
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Some people argue that subsidising fruits and vegetables is a good way for governments to make healthy food cheaper, while others believe that taxing junk food would be a more effective approach. Discuss both views and give your own opinion.**"
+   },
+   "title": "Exercise 7. Step 2. Brainstorm",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "categorize"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR2-L07-H4",
+   "lessonCode": "WR2-L07",
+   "order": 8,
+   "instruction": "Translate the Vietnamese sentences into English. If there is a mistake, correct it.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Một số người cho rằng chính phủ nên trợ cấp cho rau quả tươi để thực phẩm lành mạnh có giá cả phải chăng hơn.",
+     "sampleAnswers": [
+      "Some people believe that governments should subsidise fresh produce to make healthy food more affordable."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Những người khác lại cho rằng đánh thuế thực phẩm không lành mạnh là một chiến lược tốt hơn.",
+     "sampleAnswers": [
+      "Others believe that taxing unhealthy food is a better strategy."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Thuế đường có thể khuyến khích mọi người lựa chọn sản phẩm lành mạnh hơn.",
+     "sampleAnswers": [
+      "A sugar tax can encourage people to choose healthier products."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Các bệnh liên quan đến chế độ ăn đặt gánh nặng lớn lên hệ thống y tế.",
+     "cue": "diet-related illness",
+     "sampleAnswers": [
+      "Diet-related illnesses place a heavy burden on healthcare systems."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Giảm việc ăn uống không lành mạnh có thể làm giảm chi phí y tế về lâu dài.",
+     "cue": "healthcare costs",
+     "sampleAnswers": [
+      "Reducing unhealthy eating could lower long-term healthcare costs."
+     ]
+    }
+   ],
+   "title": "Exercise 8. Step 3. Translate and correct",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L07-H5",
+   "lessonCode": "WR2-L07",
+   "order": 9,
+   "instruction": "Use the frame. Write three sentences (40–50 words).",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 40,
+    "maxWords": 50,
+    "checklist": [
+     "Viết lại đề bằng từ của mình, không chép",
+     "Trả lời đúng câu hỏi của đề",
+     "Đủ các câu trong khung mở bài"
+    ],
+    "sampleAnswer": "In recent years, unhealthy eating has become a widely discussed issue. While some people believe that governments should make fruit and vegetables cheaper, others argue that they should tax junk food. This essay will discuss both views before explaining why I agree with the second view.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Some people argue that subsidising fruits and vegetables is a good way for governments to make healthy food cheaper, while others believe that taxing junk food would be a more effective approach. Discuss both views and give your own opinion.**\n\n**INTRODUCTION**\nIn recent years, (topic) has become a widely discussed issue.\nTrong những năm gần đây, (chủ đề) đã trở thành một vấn đề được thảo luận rộng rãi.\nWhile some people believe that (View 1), others argue that (View 2).\nTrong khi một số người cho rằng (quan điểm 1), những người khác lại cho rằng (quan điểm 2).\nThis essay will discuss both views before explaining why I agree with (View 1 / View 2).\nBài viết này sẽ thảo luận cả hai quan điểm trước khi giải thích tại sao tôi đồng ý với (quan điểm 1/2)."
+   },
+   "title": "Exercise 9. Step 4. Write the introduction",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L08-H1",
+   "lessonCode": "WR2-L08",
+   "order": 1,
+   "instruction": "Translate into English. Use It is … that or a passive verb.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Người ta thừa nhận rộng rãi rằng giáo dục đóng vai trò quan trọng trong sự phát triển của một quốc gia.",
+     "cue": "it is widely acknowledged that · play an important role in",
+     "sampleAnswers": [
+      "It is widely acknowledged that education plays an important role in the development of a country."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Người ta thường cho rằng trẻ em nên được khuyến khích đọc sách từ khi còn nhỏ.",
+     "cue": "it is often believed that · be encouraged to · from an early age",
+     "sampleAnswers": [
+      "It is often believed that children should be encouraged to read from an early age."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Nhiều công việc đơn giản có thể được thay thế bởi trí tuệ nhân tạo trong tương lai.",
+     "cue": "be replaced by · artificial intelligence",
+     "sampleAnswers": [
+      "Many simple jobs may be replaced by artificial intelligence in the future."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Passive opinions",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 5,
+   "points": 3
+  },
+  {
+   "code": "WR2-L09-P1",
+   "lessonCode": "WR2-L09",
+   "order": 1,
+   "instruction": "Youngsville in 1990 and 2010 Use each word once: comparison, construction, corner, developments, experienced, facilities, factories, houses, noticeable, residential.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "The maps show the ____ which took place in the coastal town of Youngsville between 1990 and 2010.",
+     "blanks": [
+      {
+       "accept": [
+        "developments"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "prompt": "Overall, a ____ of the two maps shows a change from a mainly rural to a mainly urban area.",
+     "blanks": [
+      {
+       "accept": [
+        "comparison"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "prompt": "In 1990, the town was a green ____ area with many trees and individual houses, but during the next 20 years it ____ a number of dramatic changes.",
+     "blanks": [
+      {
+       "accept": [
+        "residential"
+       ]
+      },
+      {
+       "accept": [
+        "experienced"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g4",
+     "prompt": "The most ____ is that all of the trees south of the River Alanah were cut down, with the ____ along the railway line being knocked down and replaced by skyscrapers.",
+     "blanks": [
+      {
+       "accept": [
+        "noticeable"
+       ]
+      },
+      {
+       "accept": [
+        "houses"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g5",
+     "prompt": "Moreover, a new industrial area with ____ and warehouses was built around the airport and the school. North of the river, only a few trees remained.",
+     "blanks": [
+      {
+       "accept": [
+        "factories"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g6",
+     "prompt": "Most of the trees around the lake were cleared to make way for a park, a golf course and parking ____.",
+     "blanks": [
+      {
+       "accept": [
+        "facilities"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g7",
+     "prompt": "Further changes were the ____ of a stadium near the north-east ____ of the lake and a new railway line running directly north. A marina was also built at the mouth of the river.",
+     "blanks": [
+      {
+       "accept": [
+        "construction"
+       ]
+      },
+      {
+       "accept": [
+        "corner"
+       ]
+      }
+     ]
+    }
+   ],
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr2-image13.jpg"
+   },
+   "title": "Exercise 1. Complete the sample essay",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 5,
+   "points": 7
+  },
+  {
+   "code": "WR2-L09-P2",
+   "lessonCode": "WR2-L09",
+   "order": 2,
+   "instruction": "Use with + noun + being + V3.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The area was redeveloped. Many old houses were knocked down.",
+     "sampleAnswers": [
+      "The area was redeveloped, with many old houses being knocked down."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "The city centre changed a lot. A shopping mall was built in the north.",
+     "sampleAnswers": [
+      "The city centre changed a lot, with a shopping mall being built in the north."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "The park became smaller. Half of the trees were cut down.",
+     "sampleAnswers": [
+      "The park became smaller, with half of the trees being cut down."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "The resort was improved. A new hotel was added.",
+     "sampleAnswers": [
+      "The resort was improved, with a new hotel being added."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Join the changes",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L09-P3",
+   "lessonCode": "WR2-L09",
+   "order": 3,
+   "instruction": "Look at the maps of the port town in Lesson 7. Use the railway line to divide the town into west and east. Write the Overview (two sentences) and two short body paragraphs. You have 20 minutes.",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 100,
+    "checklist": [
+     "Overview hai câu",
+     "Chia hai đoạn: phía tây và phía đông đường tàu",
+     "Có một câu về thứ không thay đổi",
+     "Bị động quá khứ: was / were + V3"
+    ],
+    "sampleAnswer": "Overall, the town became more modern, with better transport and new facilities. The most noticeable changes were the reopening of the railway and the construction of a hospital and a golf course.\n\nLooking first at the area west of the railway, a warehouse was built next to the port. In addition, the pine trees opposite the hotel were cut down to make way for a hospital. However, the factory and the hotel remained unchanged.\n\nTurning to the east, the farm in the north-east corner was converted into a golf course, and a new road was built to connect it with the rest of the town. The bus stop was moved to a new place near the church, with a car park being built in its old location. The old railway line was also reopened, and a new station was built in the north.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr2-image12.jpg"
+   },
+   "title": "Exercise 3. Write about the port town",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L09-H1",
+   "lessonCode": "WR2-L09",
+   "order": 4,
+   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**take up regular exercise**",
+     "right": "bắt đầu tập thể dục đều đặn",
+     "explanation": "Health campaigns encourage citizens to take up regular exercise."
+    },
+    {
+     "id": "m2",
+     "left": "**physical activity**",
+     "right": "hoạt động thể chất",
+     "explanation": "Regular physical activity is essential for maintaining good health."
+    },
+    {
+     "id": "m3",
+     "left": "**carve out time for**",
+     "right": "dành ra thời gian cho",
+     "explanation": "Busy professionals often struggle to carve out time for exercise."
+    },
+    {
+     "id": "m4",
+     "left": "**sedentary lifestyle**",
+     "right": "lối sống ít vận động",
+     "explanation": "Many adults in cities live a sedentary lifestyle due to desk-based jobs."
+    },
+    {
+     "id": "m5",
+     "left": "**desk-based job**",
+     "right": "công việc văn phòng, ngồi bàn giấy",
+     "explanation": "Desk-based jobs often leave little time for movement during the day."
+    },
+    {
+     "id": "m6",
+     "left": "**recreational facilities**",
+     "right": "cơ sở vật chất giải trí",
+     "explanation": "A lack of recreational facilities makes it harder for residents to exercise."
+    },
+    {
+     "id": "m7",
+     "left": "**long commuting hours**",
+     "right": "thời gian di chuyển dài",
+     "explanation": "Long commuting hours reduce the time people have for exercise."
+    },
+    {
+     "id": "m8",
+     "left": "**active commuting**",
+     "right": "di chuyển chủ động (đi bộ, đạp xe)",
+     "explanation": "Active commuting is an easy way to fit exercise into a busy schedule."
+    },
+    {
+     "id": "m9",
+     "left": "**public green spaces**",
+     "right": "không gian xanh công cộng",
+     "explanation": "Public green spaces encourage residents to engage in outdoor activities."
+    },
+    {
+     "id": "m10",
+     "left": "**workplace incentives**",
+     "right": "ưu đãi tại nơi làm việc",
+     "explanation": "Workplace incentives could motivate employees to exercise more regularly."
+    }
+   ],
+   "title": "Exercise 5. Step 1. Learn the vocabulary",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-L09-H2",
+   "lessonCode": "WR2-L09",
+   "order": 5,
+   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "type": "categorize",
+   "autoGrade": true,
+   "categories": [
+    {
+     "id": "A",
+     "label": "Causes"
+    },
+    {
+     "id": "B",
+     "label": "Solutions"
+    }
+   ],
+   "items": [
+    {
+     "id": "c1",
+     "text": "Media and schools raise awareness of physical activity",
+     "category": "B"
+    },
+    {
+     "id": "c2",
+     "text": "Reliance on private vehicles and passive home entertainment",
+     "category": "A"
+    },
+    {
+     "id": "c3",
+     "text": "Urban planning that prioritises walking, cycling and green space",
+     "category": "B"
+    },
+    {
+     "id": "c4",
+     "text": "Office jobs and long hours in front of screens",
+     "category": "A"
+    },
+    {
+     "id": "c5",
+     "text": "Cities lack pavements, parks and safe cycle lanes",
+     "category": "A"
+    },
+    {
+     "id": "c6",
+     "text": "Employers encourage activity: active breaks, on-site gyms",
+     "category": "B"
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Many adults living in major cities struggle to get enough physical exercise in their daily routines. What causes this sedentary lifestyle, and what measures can be taken to encourage physical activity?**"
+   },
+   "title": "Exercise 6. Step 2. Brainstorm",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "categorize"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR2-L09-H3",
+   "lessonCode": "WR2-L09",
+   "order": 6,
+   "instruction": "Translate the Vietnamese sentences into English. If there is a mistake, correct it.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Nhiều người trưởng thành sống ở thành phố lớn gặp khó khăn trong việc vận động đủ mỗi ngày.",
+     "sampleAnswers": [
+      "Many adults living in big cities struggle to exercise enough every day."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Correct the mistake: \"Companies should to offer workplace incentives for regular exercise.\"",
+     "sampleAnswers": [
+      "Companies should offer workplace incentives for regular exercise."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Quy hoạch đô thị kém có thể khiến người dân e ngại việc đi bộ và đạp xe.",
+     "cue": "urban planning",
+     "sampleAnswers": [
+      "Poor urban planning can discourage walking and cycling."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Hạn chế về thời gian ngăn cản nhiều người làm việc bận rộn tập thể dục.",
+     "cue": "time constraints",
+     "sampleAnswers": [
+      "Time constraints prevent many busy professionals from exercising."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Cơ sở hạ tầng cho xe đạp tốt hơn sẽ khiến việc di chuyển chủ động trở nên an toàn hơn.",
+     "cue": "cycling infrastructure",
+     "sampleAnswers": [
+      "Better cycling infrastructure would make active commuting safer."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Step 3. Translate and correct",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L09-H4",
+   "lessonCode": "WR2-L09",
+   "order": 7,
+   "instruction": "Use the frame. Write three sentences (40–50 words).",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 40,
+    "maxWords": 50,
+    "checklist": [
+     "Viết lại đề bằng từ của mình, không chép",
+     "Trả lời đúng câu hỏi của đề",
+     "Đủ các câu trong khung mở bài"
+    ],
+    "sampleAnswer": "In recent years, a lack of exercise has become an increasingly common issue in big cities. There are several reasons why many adults find it hard to stay active. This essay will discuss the main causes of this problem and suggest some possible solutions.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Many adults living in major cities struggle to get enough physical exercise in their daily routines. What causes this sedentary lifestyle, and what measures can be taken to encourage physical activity?**\n\n**INTRODUCTION**\nIn recent years, (problem) has become an increasingly common issue in many parts of the world.\nTrong những năm gần đây, (vấn đề) ngày càng trở thành một vấn đề phổ biến ở nhiều nơi trên thế giới.\nThere are several reasons why this problem has become more widespread.\nCó một số lý do khiến vấn đề này ngày càng trở nên phổ biến.\nThis essay will discuss the main causes of this problem and suggest some possible solutions.\nBài viết này sẽ phân tích những nguyên nhân chính và đưa ra một số giải pháp khả thi."
+   },
+   "title": "Exercise 8. Step 4. Write the introduction",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L10-H1",
+   "lessonCode": "WR2-L10",
+   "order": 1,
+   "instruction": "Translate into English. Use a passive verb or must.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Những quy định nghiêm ngặt hơn nên được ban hành để giảm lượng khí thải từ các nhà máy.",
+     "cue": "stricter regulations · be introduced · emissions from factories",
+     "sampleAnswers": [
+      "Stricter regulations should be introduced to reduce emissions from factories."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Nhiều biện pháp đã được đề xuất nhằm giải quyết tình trạng thiếu nhà ở tại các thành phố lớn.",
+     "cue": "a number of measures · be proposed · address the housing shortage",
+     "sampleAnswers": [
+      "A number of measures have been proposed to address the housing shortage in big cities."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Nguồn ngân sách lớn hơn nên được phân bổ cho hệ thống y tế công cộng.",
+     "cue": "funding · be allocated to · public healthcare system",
+     "sampleAnswers": [
+      "More funding should be allocated to the public healthcare system."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Các thành phố phải có những biện pháp hiệu quả để giải quyết vấn đề ùn tắc giao thông.",
+     "cue": "must · take effective measures · address the problem of",
+     "sampleAnswers": [
+      "Cities must take effective measures to address the problem of traffic congestion."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Solutions in the passive",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L10-H2",
+   "lessonCode": "WR2-L10",
+   "order": 2,
+   "instruction": "Complete the sentences.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "Many people eat fast food ____ they do not have time to cook.",
+     "blanks": [
+      {
+       "accept": [
+        "because"
+       ]
+      }
+     ],
+     "explanation": "because + mệnh đề (they do not have …)."
+    },
+    {
+     "id": "g2",
+     "prompt": "____ heavy traffic, office workers get home late.",
+     "blanks": [
+      {
+       "accept": [
+        "Because of"
+       ]
+      }
+     ],
+     "explanation": "Because of + danh từ (heavy traffic)."
+    },
+    {
+     "id": "g3",
+     "prompt": "Some children are overweight ____ a lack of exercise.",
+     "blanks": [
+      {
+       "accept": [
+        "because of"
+       ]
+      }
+     ],
+     "explanation": "because of + danh từ (a lack of exercise)."
+    },
+    {
+     "id": "g4",
+     "prompt": "People choose burgers ____ they are cheap.",
+     "blanks": [
+      {
+       "accept": [
+        "because"
+       ]
+      }
+     ],
+     "explanation": "because + mệnh đề (they are cheap)."
+    }
+   ],
+   "title": "Exercise 6. because or because of?",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "gap-fill"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 4
+  },
+  {
+   "code": "WR2-L11-P1",
+   "lessonCode": "WR2-L11",
+   "order": 1,
+   "instruction": "Choose the words that complete the sentence.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "____ 1990, the old market ____ demolished, so there was space for a park.",
+     "options": [
+      {
+       "id": "A",
+       "text": "By … had been"
+      },
+      {
+       "id": "B",
+       "text": "In … had been"
+      },
+      {
+       "id": "C",
+       "text": "Between … was"
+      },
+      {
+       "id": "D",
+       "text": "By … was"
+      }
+     ],
+     "answer": "A",
+     "explanation": "By + năm: đến năm đó việc đã xong → Past Perfect (had been + V3)."
+    },
+    {
+     "id": "q2",
+     "prompt": "____ 1970, there ____ only one road through the village.",
+     "options": [
+      {
+       "id": "A",
+       "text": "In … had been"
+      },
+      {
+       "id": "B",
+       "text": "By … was"
+      },
+      {
+       "id": "C",
+       "text": "In … was"
+      },
+      {
+       "id": "D",
+       "text": "Between … was"
+      }
+     ],
+     "answer": "C",
+     "explanation": "In + năm: tình trạng tại một thời điểm → Past Simple."
+    },
+    {
+     "id": "q3",
+     "prompt": "____ 1970 and 1990, two hotels ____ built near the beach.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Between … had been"
+      },
+      {
+       "id": "B",
+       "text": "By … had been"
+      },
+      {
+       "id": "C",
+       "text": "In … were"
+      },
+      {
+       "id": "D",
+       "text": "Between … were"
+      }
+     ],
+     "answer": "D",
+     "explanation": "Between … and: trong khoảng thời gian → Past Simple."
+    }
+   ],
+   "title": "Exercise 1. In, by or between?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "mcq"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 3
+  },
+  {
+   "code": "WR2-L11-H1",
+   "lessonCode": "WR2-L11",
+   "order": 2,
+   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**ease traffic flow**",
+     "right": "giảm bớt ùn tắc, giúp giao thông thông suốt hơn",
+     "explanation": "Smart traffic lights can help ease traffic flow during peak hours."
+    },
+    {
+     "id": "m2",
+     "left": "**stress levels**",
+     "right": "mức độ căng thẳng",
+     "explanation": "Long, frustrating commutes can raise commuters' stress levels."
+    },
+    {
+     "id": "m3",
+     "left": "**traffic congestion**",
+     "right": "tắc nghẽn giao thông",
+     "explanation": "Traffic congestion in major cities is worsening every year."
+    },
+    {
+     "id": "m4",
+     "left": "**quality of life**",
+     "right": "chất lượng cuộc sống",
+     "explanation": "Severe congestion can lower the overall quality of life for city residents."
+    },
+    {
+     "id": "m5",
+     "left": "**public transit system**",
+     "right": "hệ thống giao thông công cộng",
+     "explanation": "An efficient public transit system can help relieve traffic pressure."
+    },
+    {
+     "id": "m6",
+     "left": "**take drastic measures**",
+     "right": "thực hiện các biện pháp quyết liệt",
+     "explanation": "City authorities may need to take drastic measures to reduce congestion."
+    },
+    {
+     "id": "m7",
+     "left": "**commuting time**",
+     "right": "thời gian di chuyển đi làm",
+     "explanation": "Longer commuting times leave people with less time for their families."
+    },
+    {
+     "id": "m8",
+     "left": "**productivity loss**",
+     "right": "tổn thất năng suất",
+     "explanation": "Hours spent in traffic each day result in significant productivity loss."
+    },
+    {
+     "id": "m9",
+     "left": "**congestion pricing**",
+     "right": "phí chống ùn tắc",
+     "explanation": "Congestion pricing charges drivers for entering busy city centres."
+    },
+    {
+     "id": "m10",
+     "left": "**carbon emissions**",
+     "right": "khí thải carbon",
+     "explanation": "Reducing traffic congestion could lower a city's carbon emissions."
+    }
+   ],
+   "title": "Exercise 5. Step 1. Learn the vocabulary",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-L11-H2",
+   "lessonCode": "WR2-L11",
+   "order": 3,
+   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "type": "categorize",
+   "autoGrade": true,
+   "categories": [
+    {
+     "id": "A",
+     "label": "Effects"
+    },
+    {
+     "id": "B",
+     "label": "Solutions"
+    }
+   ],
+   "items": [
+    {
+     "id": "c1",
+     "text": "Congestion charges for city centres and parking limits",
+     "category": "B"
+    },
+    {
+     "id": "c2",
+     "text": "Wasted time, lower productivity and more stress",
+     "category": "A"
+    },
+    {
+     "id": "c3",
+     "text": "Air and noise pollution harm public health",
+     "category": "A"
+    },
+    {
+     "id": "c4",
+     "text": "Compact planning, remote work and staggered working hours",
+     "category": "B"
+    },
+    {
+     "id": "c5",
+     "text": "Invest in fast, punctual public transport",
+     "category": "B"
+    },
+    {
+     "id": "c6",
+     "text": "Higher fuel and logistics costs damage the economy",
+     "category": "A"
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Traffic congestion in major cities is worsening, leading to longer commuting times and increased pollution. What effects does this problem have on urban residents, and what solutions can governments adopt to relieve traffic pressure?**"
+   },
+   "title": "Exercise 6. Step 2. Brainstorm",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "categorize"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR2-L11-H3",
+   "lessonCode": "WR2-L11",
+   "order": 4,
+   "instruction": "Translate the Vietnamese sentences into English. If there is a mistake, correct it.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Tắc nghẽn giao thông ở các thành phố lớn đang trở nên tồi tệ hơn.",
+     "sampleAnswers": [
+      "Traffic congestion in major cities is getting worse."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Tắc nghẽn giao thông góp phần đáng kể vào tình trạng ô nhiễm không khí ở thành phố.",
+     "sampleAnswers": [
+      "Traffic congestion significantly contributes to air pollution in cities."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Correct the mistake: \"Cities should to invest more in public transport.\"",
+     "sampleAnswers": [
+      "Cities should invest more in public transport."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Giao thông giờ cao điểm có thể khiến thời gian di chuyển trung bình tăng gấp đôi.",
+     "cue": "peak-hour traffic",
+     "sampleAnswers": [
+      "Peak-hour traffic can double the average commuting time."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Đầu tư nhiều hơn vào giao thông công cộng có thể làm giảm sự phụ thuộc vào xe hơi cá nhân.",
+     "cue": "public transport investment",
+     "sampleAnswers": [
+      "Greater public transport investment could reduce car dependency."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Step 3. Translate and correct",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L11-H4",
+   "lessonCode": "WR2-L11",
+   "order": 5,
+   "instruction": "Use the frame. Write three sentences (40–50 words).",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 40,
+    "maxWords": 50,
+    "checklist": [
+     "Viết lại đề bằng từ của mình, không chép",
+     "Trả lời đúng câu hỏi của đề",
+     "Đủ các câu trong khung mở bài"
+    ],
+    "sampleAnswer": "In recent years, traffic congestion has become an increasingly common issue in major cities. This problem can have serious effects on the daily lives of urban residents. This essay will discuss the main effects of this problem and suggest some possible solutions.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Traffic congestion in major cities is worsening, leading to longer commuting times and increased pollution. What effects does this problem have on urban residents, and what solutions can governments adopt to relieve traffic pressure?**\n\n**INTRODUCTION**\nIn recent years, (problem) has become an increasingly common issue in many parts of the world.\nTrong những năm gần đây, (vấn đề) ngày càng phổ biến ở nhiều nơi trên thế giới.\nThis problem can have serious effects on (people / society / the environment).\nVấn đề này có thể gây ra những ảnh hưởng nghiêm trọng đến...\nThis essay will discuss the main effects of this problem and suggest some possible solutions.\nBài viết này sẽ phân tích những hậu quả chính và đưa ra một số giải pháp khả thi."
+   },
+   "title": "Exercise 8. Step 4. Write the introduction",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L12-H1",
+   "lessonCode": "WR2-L12",
+   "order": 1,
+   "instruction": "Translate into English. Use the same form for every item in the list.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Chính phủ nên đầu tư để cải thiện hệ thống giáo dục, giảm tỷ lệ thất nghiệp và nâng cao chất lượng cuộc sống của người dân.",
+     "cue": "improving the education system · reducing unemployment · enhancing quality of life",
+     "sampleAnswers": [
+      "The government should invest in improving the education system, reducing unemployment and enhancing people's quality of life."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Chương trình này nhằm giảm lượng rác thải, bảo vệ môi trường và khuyến khích người dân tái chế.",
+     "cue": "aim to · reduce waste · protect the environment · recycle",
+     "sampleAnswers": [
+      "This programme aims to reduce waste, protect the environment and encourage people to recycle."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Giáo dục đại học có thể giúp sinh viên phát triển kiến thức chuyên môn, cải thiện kỹ năng tư duy phản biện và mở rộng cơ hội nghề nghiệp.",
+     "cue": "specialised knowledge · critical-thinking skills · expand career opportunities",
+     "sampleAnswers": [
+      "Higher education can help students develop specialised knowledge, improve critical-thinking skills and expand career opportunities."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Một hệ thống giao thông hiệu quả cần phải nhanh chóng, đáng tin cậy và có giá cả phải chăng.",
+     "cue": "an efficient transport system · fast · reliable · affordable",
+     "sampleAnswers": [
+      "An efficient transport system needs to be fast, reliable and affordable."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Parallel structures",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L12-H2",
+   "lessonCode": "WR2-L12",
+   "order": 2,
+   "instruction": "Complete the sentences with the correct verb form.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "If buses (be) ____ cheaper, more people (use) ____ them.",
+     "blanks": [
+      {
+       "accept": [
+        "were"
+       ]
+      },
+      {
+       "accept": [
+        "would use"
+       ]
+      }
+     ],
+     "explanation": "Điều kiện loại 2: If + Past Simple, would + V."
+    },
+    {
+     "id": "g2",
+     "prompt": "If the city (build) ____ more cycle lanes, people (feel) ____ safer.",
+     "blanks": [
+      {
+       "accept": [
+        "built"
+       ]
+      },
+      {
+       "accept": [
+        "would feel"
+       ]
+      }
+     ],
+     "explanation": "built; would feel."
+    },
+    {
+     "id": "g3",
+     "prompt": "The air (be) ____ cleaner if fewer people (drive) ____ to work.",
+     "blanks": [
+      {
+       "accept": [
+        "would be"
+       ]
+      },
+      {
+       "accept": [
+        "drove"
+       ]
+      }
+     ],
+     "explanation": "Vế chính đứng trước: would be … if … drove."
+    }
+   ],
+   "title": "Exercise 6. Second conditional",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "gap-fill"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 3
+  },
+  {
+   "code": "WR2-L13-P1",
+   "lessonCode": "WR2-L13",
+   "order": 1,
+   "instruction": "Rewrite the sentences. Do not say who does the action.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "People dig clay from the ground.",
+     "sampleAnswers": [
+      "Clay is dug from the ground."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Workers mix the powder in a mixer.",
+     "sampleAnswers": [
+      "The powder is mixed in a mixer."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "The factory heats the mixture at a high temperature.",
+     "sampleAnswers": [
+      "The mixture is heated at a high temperature."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "They pack the cement into bags.",
+     "sampleAnswers": [
+      "The cement is packed into bags."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "They deliver the bricks to building sites.",
+     "sampleAnswers": [
+      "The bricks are delivered to building sites."
+     ]
+    }
+   ],
+   "title": "Exercise 1. Active to passive",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L13-P2",
+   "lessonCode": "WR2-L13",
+   "order": 2,
+   "instruction": "Use the words in brackets.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The clay is dug from the ground. It is put onto a metal grid.",
+     "cue": "after being",
+     "sampleAnswers": [
+      "After being dug from the ground, the clay is put onto a metal grid."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "The mixture is heated. It is ground into cement.",
+     "cue": "before being",
+     "sampleAnswers": [
+      "The mixture is heated before being ground into cement."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "The bricks are dried. They are placed in a very hot oven.",
+     "cue": "once",
+     "sampleAnswers": [
+      "Once dried, the bricks are placed in a very hot oven."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "The paper is soaked in water. It is beaten into a pulp.",
+     "cue": "after being",
+     "sampleAnswers": [
+      "After being soaked in water, the paper is beaten into a pulp."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "The pulp is put into a tray. It is mixed by hand there.",
+     "cue": "where",
+     "sampleAnswers": [
+      "The pulp is put into a tray, where it is mixed by hand."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Join two steps",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L13-H1",
+   "lessonCode": "WR2-L13",
+   "order": 3,
+   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**motivation**",
+     "right": "động lực",
+     "explanation": "Lack of motivation is one of the biggest challenges in online learning."
+    },
+    {
+     "id": "m2",
+     "left": "**distraction**",
+     "right": "điều gây xao nhãng",
+     "explanation": "Social media is a major source of distraction for online students."
+    },
+    {
+     "id": "m3",
+     "left": "**structured learning environment**",
+     "right": "môi trường học tập có cấu trúc",
+     "explanation": "A structured learning environment helps students stay on task."
+    },
+    {
+     "id": "m4",
+     "left": "**peer interaction**",
+     "right": "sự tương tác với bạn bè cùng trang lứa",
+     "explanation": "The lack of peer interaction makes online studying less engaging."
+    },
+    {
+     "id": "m5",
+     "left": "**academic performance**",
+     "right": "kết quả học tập",
+     "explanation": "Low motivation directly impacts academic performance."
+    },
+    {
+     "id": "m6",
+     "left": "**boost self-motivation**",
+     "right": "tăng cường động lực tự thân",
+     "explanation": "Gamified learning platforms can boost self-motivation in students."
+    },
+    {
+     "id": "m7",
+     "left": "**procrastination**",
+     "right": "sự trì hoãn",
+     "explanation": "Without deadlines, many students struggle with procrastination."
+    },
+    {
+     "id": "m8",
+     "left": "**lose momentum**",
+     "right": "mất động lực, đà tiến",
+     "explanation": "Students studying alone at home can quickly lose momentum."
+    },
+    {
+     "id": "m9",
+     "left": "**self-regulation**",
+     "right": "khả năng tự điều tiết",
+     "explanation": "Online learning demands strong self-regulation from students."
+    },
+    {
+     "id": "m10",
+     "left": "**instructor feedback**",
+     "right": "phản hồi từ giảng viên",
+     "explanation": "Timely instructor feedback helps students identify and correct their mistakes."
+    }
+   ],
+   "title": "Exercise 5. Step 1. Learn the vocabulary",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-L13-H2",
+   "lessonCode": "WR2-L13",
+   "order": 4,
+   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "type": "categorize",
+   "autoGrade": true,
+   "categories": [
+    {
+     "id": "A",
+     "label": "Causes"
+    },
+    {
+     "id": "B",
+     "label": "Effects"
+    }
+   ],
+   "items": [
+    {
+     "id": "c1",
+     "text": "Many distractions in the home environment",
+     "category": "A"
+    },
+    {
+     "id": "c2",
+     "text": "Little direct interaction with or supervision from teachers",
+     "category": "A"
+    },
+    {
+     "id": "c3",
+     "text": "No classmates, so no sense of competition or community",
+     "category": "A"
+    },
+    {
+     "id": "c4",
+     "text": "Late assignments, lower grades, more students dropping out",
+     "category": "B"
+    },
+    {
+     "id": "c5",
+     "text": "Social isolation and weaker attachment to school",
+     "category": "B"
+    },
+    {
+     "id": "c6",
+     "text": "Shallower acquisition of skills and knowledge",
+     "category": "B"
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Many students find it difficult to stay motivated when studying online. What are the causes of this problem, and what effects does it have on students?**"
+   },
+   "title": "Exercise 6. Step 2. Brainstorm",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "categorize"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR2-L13-H3",
+   "lessonCode": "WR2-L13",
+   "order": 5,
+   "instruction": "Translate the Vietnamese sentences into English. If there is a mistake, correct it.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Ở nhà, có quá nhiều yếu tố gây xao nhãng khi học trực tuyến.",
+     "sampleAnswers": [
+      "At home, there are too many distractions when studying online."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Một trong những vấn đề lớn nhất là thiếu động lực học tập.",
+     "cue": "lack of motivation",
+     "sampleAnswers": [
+      "One of the biggest problems is a lack of motivation to study."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Mạng xã hội và các ứng dụng giải trí tạo ra sự xao nhãng lớn, khiến sinh viên khó tập trung khi học trực tuyến.",
+     "cue": "distraction",
+     "sampleAnswers": [
+      "Social media and entertainment apps create significant distractions, making it difficult for students to focus while studying online."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Học sinh có thể bị kiệt sức học tập nếu học quá nhiều mà không nghỉ ngơi đầy đủ.",
+     "sampleAnswers": [
+      "Students may suffer from academic burnout if they study too much without adequate rest."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Step 3. Translate and correct",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L13-H4",
+   "lessonCode": "WR2-L13",
+   "order": 6,
+   "instruction": "Use the frame. Write three sentences (40–50 words).",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 40,
+    "maxWords": 50,
+    "checklist": [
+     "Viết lại đề bằng từ của mình, không chép",
+     "Trả lời đúng câu hỏi của đề",
+     "Đủ các câu trong khung mở bài"
+    ],
+    "sampleAnswer": "In recent years, a lack of motivation has become an increasingly common issue among students who study online. This problem can be caused by several factors and can have a range of effects on learners. This essay will discuss the main causes of this problem and examine its effects.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**Many students find it difficult to stay motivated when studying online. What are the causes of this problem, and what effects does it have on students?**\n\n**INTRODUCTION**\nIn recent years, (problem) has become an increasingly common issue in many parts of the world.\nTrong những năm gần đây, (vấn đề) ngày càng phổ biến ở nhiều nơi trên thế giới.\nThis issue can be caused by several factors and can have a range of effects on (people / society / the environment).\nVấn đề này có thể xuất phát từ nhiều yếu tố và gây ra nhiều ảnh hưởng đối với...\nThis essay will discuss the main causes of this problem and examine its effects.\nBài viết này sẽ phân tích những nguyên nhân chính và xem xét những hậu quả của nó."
+   },
+   "title": "Exercise 8. Step 4. Write the introduction",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L14-H1",
+   "lessonCode": "WR2-L14",
+   "order": 1,
+   "instruction": "Translate into English. Use the more …, the less … or a strong comparison.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Giao thông công cộng ở các nước phát triển thường hiệu quả hơn đáng kể so với ở các nước đang phát triển.",
+     "cue": "significantly more efficient than · developed / developing countries",
+     "sampleAnswers": [
+      "Public transport in developed countries is often significantly more efficient than that in developing countries."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Càng nhiều thời gian trẻ em dành cho thiết bị điện tử, chúng càng ít tham gia vào các hoạt động thể chất.",
+     "cue": "the more ..., the less ... · electronic devices · physical activities",
+     "sampleAnswers": [
+      "The more time children spend on electronic devices, the less they participate in physical activities."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Sống ở thành phố lớn thường đắt đỏ hơn nhiều so với sống ở vùng nông thôn.",
+     "cue": "considerably more expensive than · rural areas",
+     "sampleAnswers": [
+      "Living in big cities is often considerably more expensive than living in rural areas."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Càng có nhiều người sử dụng phương tiện giao thông công cộng, lượng khí thải carbon càng có thể giảm.",
+     "cue": "the more ..., the more ... · carbon emissions · be reduced",
+     "sampleAnswers": [
+      "The more people use public transport, the more carbon emissions can be reduced."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Comparisons",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-L15-P1",
+   "lessonCode": "WR2-L15",
+   "order": 1,
+   "instruction": "Write the verb in the Present Simple.",
+   "type": "gap_fill",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "g1",
+     "prompt": "The female bee (lay) ____ one or two eggs every three days.",
+     "blanks": [
+      {
+       "accept": [
+        "lays"
+       ]
+      }
+     ],
+     "explanation": "Ong cái tự đẻ trứng: chủ động."
+    },
+    {
+     "id": "g2",
+     "prompt": "The eggs (lay) ____ in a safe place.",
+     "blanks": [
+      {
+       "accept": [
+        "are laid"
+       ]
+      }
+     ],
+     "explanation": "Trứng được đẻ: bị động are laid."
+    },
+    {
+     "id": "g3",
+     "prompt": "After a few days, the eggs (hatch) ____.",
+     "blanks": [
+      {
+       "accept": [
+        "hatch"
+       ]
+      }
+     ],
+     "explanation": "hatch là nội động từ: luôn chủ động."
+    },
+    {
+     "id": "g4",
+     "prompt": "The young animal (feed) ____ on small plants.",
+     "blanks": [
+      {
+       "accept": [
+        "feeds"
+       ]
+      }
+     ],
+     "explanation": "feed on: chủ động, số ít thêm s."
+    },
+    {
+     "id": "g5",
+     "prompt": "Its body (change) ____ many times before it (become) ____ an adult.",
+     "blanks": [
+      {
+       "accept": [
+        "changes"
+       ]
+      },
+      {
+       "accept": [
+        "becomes"
+       ]
+      }
+     ],
+     "explanation": "Its body changes; it becomes."
+    }
+   ],
+   "title": "Exercise 1. Active or passive?",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "gap-fill"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR2-L15-P2",
+   "lessonCode": "WR2-L15",
+   "order": 2,
+   "instruction": "Drag the sentences into the right order.",
+   "type": "ordering",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "o1",
+     "prompt": "Look at the frog diagram. Put the stages in order.",
+     "tokens": [
+      "The tadpole becomes longer and swims in the water.",
+      "A frog lays a large number of eggs in water.",
+      "The adult frog lives on land.",
+      "The embryos inside the eggs develop into tadpoles.",
+      "Its front legs appear, and it starts to use its lungs.",
+      "The young frog leaves the water, but it still has a tail."
+     ],
+     "answer": [
+      "A frog lays a large number of eggs in water.",
+      "The embryos inside the eggs develop into tadpoles.",
+      "The tadpole becomes longer and swims in the water.",
+      "Its front legs appear, and it starts to use its lungs.",
+      "The young frog leaves the water, but it still has a tail.",
+      "The adult frog lives on land."
+     ],
+     "explanation": "Đi theo mũi tên từ trứng → nòng nọc → ếch non (còn đuôi) → ếch trưởng thành."
+    }
+   ],
+   "stimulus": {
+    "kind": "image",
+    "imageUrl": "media:wr2-image20.jpg"
+   },
+   "title": "Exercise 2. Order the stages",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "ordering"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 1
+  },
+  {
+   "code": "WR2-L15-H1",
+   "lessonCode": "WR2-L15",
+   "order": 3,
+   "instruction": "Learn the words in “Lưu từ vào sổ” at the bottom of the lesson. Then match each word or phrase with its meaning.",
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**sustainable practices**",
+     "right": "thực hành bền vững",
+     "explanation": "The government should encourage tourism businesses to adopt more sustainable practices."
+    },
+    {
+     "id": "m2",
+     "left": "**natural habitat**",
+     "right": "môi trường sống tự nhiên",
+     "explanation": "Eco-tourism encourages tourists to respect wildlife and their natural habitats."
+    },
+    {
+     "id": "m3",
+     "left": "**empower local communities**",
+     "right": "trao quyền cho cộng đồng địa phương",
+     "explanation": "Well-managed eco-tourism can empower local communities economically."
+    },
+    {
+     "id": "m4",
+     "left": "**strike a delicate balance**",
+     "right": "duy trì một sự cân bằng tinh tế",
+     "explanation": "Eco-tourism must strike a delicate balance between profit and preservation."
+    },
+    {
+     "id": "m5",
+     "left": "**responsible tourism**",
+     "right": "du lịch có trách nhiệm",
+     "explanation": "Responsible tourism strikes a balance between economic benefits and environmental protection."
+    },
+    {
+     "id": "m6",
+     "left": "**fragile ecosystems**",
+     "right": "hệ sinh thái mong manh",
+     "explanation": "Overtourism can lead to serious damage to fragile ecosystems."
+    },
+    {
+     "id": "m7",
+     "left": "**tourism revenue**",
+     "right": "doanh thu du lịch",
+     "explanation": "Tourism revenue can be used to fund conservation efforts."
+    },
+    {
+     "id": "m8",
+     "left": "**local economy**",
+     "right": "nền kinh tế địa phương",
+     "explanation": "Eco-tourism creates jobs and boosts the local economy."
+    },
+    {
+     "id": "m9",
+     "left": "**sustainable travel**",
+     "right": "du lịch bền vững",
+     "explanation": "Sustainable travel encourages tourists to minimise their impact on the environment."
+    },
+    {
+     "id": "m10",
+     "left": "**overtourism**",
+     "right": "du lịch quá tải",
+     "explanation": "Overtourism can place enormous pressure on protected areas."
+    }
+   ],
+   "title": "Exercise 5. Step 1. Learn the vocabulary",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-L15-H2",
+   "lessonCode": "WR2-L15",
+   "order": 4,
+   "instruction": "First sort these ideas. Then choose the ones you like and write short notes in your notebook: idea → because → example.",
+   "type": "categorize",
+   "autoGrade": true,
+   "categories": [
+    {
+     "id": "A",
+     "label": "Positive aspects"
+    },
+    {
+     "id": "B",
+     "label": "Negative aspects"
+    }
+   ],
+   "items": [
+    {
+     "id": "c1",
+     "text": "Too many visitors damage fragile ecosystems",
+     "category": "B"
+    },
+    {
+     "id": "c2",
+     "text": "Many \"green\" tours are just marketing (greenwashing)",
+     "category": "B"
+    },
+    {
+     "id": "c3",
+     "text": "Generates income linked to nature conservation",
+     "category": "A"
+    },
+    {
+     "id": "c4",
+     "text": "Raises tourists' environmental awareness",
+     "category": "A"
+    },
+    {
+     "id": "c5",
+     "text": "Profits go to large companies, not local people",
+     "category": "B"
+    },
+    {
+     "id": "c6",
+     "text": "Creates jobs for local communities in remote areas",
+     "category": "A"
+    }
+   ],
+   "stimulus": {
+    "kind": "passage",
+    "text": "**In recent years, eco-tourism has become increasingly popular around the world. Is this a positive or negative development?**"
+   },
+   "title": "Exercise 6. Step 2. Brainstorm",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "categorize"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 6
+  },
+  {
+   "code": "WR2-L15-H3",
+   "lessonCode": "WR2-L15",
+   "order": 5,
+   "instruction": "Translate the Vietnamese sentences into English. If there is a mistake, correct it.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Du lịch sinh thái đã trở nên ngày càng phổ biến trên khắp thế giới.",
+     "sampleAnswers": [
+      "Eco-tourism has become increasingly popular around the world."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Tôi tin rằng đây là một sự phát triển tích cực vì nó mang lại lợi ích cho cả môi trường và nền kinh tế địa phương.",
+     "sampleAnswers": [
+      "I believe this is a positive development because it benefits both the environment and the local economy."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Correct the mistake: \"Eco-tourism can helps protect natural resources and support local communities.\"",
+     "sampleAnswers": [
+      "Eco-tourism can help protect natural resources and support local communities."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Du lịch sinh thái giúp nâng cao nhận thức về môi trường trong cộng đồng địa phương và du khách.",
+     "cue": "environmental awareness",
+     "sampleAnswers": [
+      "Eco-tourism helps raise environmental awareness among both local communities and visitors."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Du lịch sinh thái cũng có thể góp phần vào việc bảo tồn văn hóa của các cộng đồng bản địa.",
+     "cue": "cultural preservation",
+     "sampleAnswers": [
+      "Eco-tourism can also contribute to the cultural preservation of indigenous communities."
+     ]
+    }
+   ],
+   "title": "Exercise 7. Step 3. Translate and correct",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-L15-H4",
+   "lessonCode": "WR2-L15",
+   "order": 6,
+   "instruction": "Use the frame. Write three sentences (40–50 words).",
+   "type": "paragraph_writing",
+   "autoGrade": false,
+   "rubric": {
+    "minWords": 40,
+    "maxWords": 50,
+    "checklist": [
+     "Viết lại đề bằng từ của mình, không chép",
+     "Trả lời đúng câu hỏi của đề",
+     "Đủ các câu trong khung mở bài"
+    ],
+    "sampleAnswer": "In recent years, eco-tourism has become increasingly common in many parts of the world. This development has had a noticeable impact on local people and the environment. In my view, this is a positive development because it protects nature and creates jobs.",
+    "targetStructures": [],
+    "bandFocus": []
+   },
+   "stimulus": {
+    "kind": "passage",
+    "text": "**In recent years, eco-tourism has become increasingly popular around the world. Is this a positive or negative development?**\n\n**INTRODUCTION**\nIn recent years, (trend) has become increasingly common in many parts of the world.\nTrong những năm gần đây, (xu hướng) ngày càng trở nên phổ biến ở nhiều nơi trên thế giới.\nThis development has had a noticeable impact on (people / society / the environment).\nSự phát triển này đã có ảnh hưởng đáng kể đến...\nIn my view, this is a positive / negative development because (reason 1) and (reason 2).\nTheo quan điểm của tôi, đây là một sự phát triển tích cực / tiêu cực bởi vì... và..."
+   },
+   "title": "Exercise 8. Step 4. Write the introduction",
+   "source": "original",
+   "skillTags": [
+    "task1",
+    "paragraph-writing"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 15,
+   "points": 10
+  },
+  {
+   "code": "WR2-L16-H1",
+   "lessonCode": "WR2-L16",
+   "order": 1,
+   "instruction": "Translate into English. Choose the correct tense.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Trong thập kỷ qua, việc học trực tuyến đã trở nên phổ biến hơn trên toàn thế giới.",
+     "cue": "over the past decade · become increasingly popular",
+     "sampleAnswers": [
+      "Over the past decade, online learning has become increasingly popular around the world."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Công nghệ đã thay đổi đáng kể cách mọi người giao tiếp và làm việc.",
+     "cue": "significantly change · the way people communicate",
+     "sampleAnswers": [
+      "Technology has significantly changed the way people communicate and work."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Trước đây, nhiều người trẻ rời quê hương để tìm kiếm cơ hội việc làm tại các thành phố lớn.",
+     "cue": "leave one's hometown · seek employment opportunities",
+     "sampleAnswers": [
+      "In the past, many young people left their hometowns to seek employment opportunities in big cities."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Nếu xu hướng này tiếp tục, các thành phố sẽ phải đối mặt với những vấn đề nghiêm trọng hơn về nhà ở trong tương lai.",
+     "cue": "if this trend continues · face housing problems",
+     "sampleAnswers": [
+      "If this trend continues, cities will face more serious housing problems in the future."
+     ]
+    }
+   ],
+   "title": "Exercise 4. Tenses",
+   "source": "original",
+   "skillTags": [
+    "task2",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 6,
+   "points": 4
+  },
+  {
+   "code": "WR2-TEST-T1",
+   "lessonCode": "WR2-TEST",
+   "order": 1,
+   "instruction": "Choose the correct word.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "The figure fell to 20% before ____ to 35%.",
+     "options": [
+      {
+       "id": "A",
+       "text": "rose"
+      },
+      {
+       "id": "B",
+       "text": "rising"
+      }
+     ],
+     "answer": "B",
+     "explanation": "before + V-ing."
+    },
+    {
+     "id": "q2",
+     "prompt": "The old factory ____ in 2005.",
+     "options": [
+      {
+       "id": "A",
+       "text": "demolished"
+      },
+      {
+       "id": "B",
+       "text": "was demolished"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Nhà máy bị phá: bị động."
+    },
+    {
+     "id": "q3",
+     "prompt": "By 2010, a new road ____.",
+     "options": [
+      {
+       "id": "A",
+       "text": "was built"
+      },
+      {
+       "id": "B",
+       "text": "had been built"
+      }
+     ],
+     "answer": "B",
+     "explanation": "By + năm → Past Perfect."
+    },
+    {
+     "id": "q4",
+     "prompt": "____ its high price, the phone is popular.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Despite"
+      },
+      {
+       "id": "B",
+       "text": "Although"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Despite + cụm danh từ (its high price)."
+    },
+    {
+     "id": "q5",
+     "prompt": "Glass ____ for 58% of recycled material.",
+     "options": [
+      {
+       "id": "A",
+       "text": "accounts"
+      },
+      {
+       "id": "B",
+       "text": "is accounted"
+      }
+     ],
+     "answer": "A",
+     "explanation": "account for: chủ động."
+    },
+    {
+     "id": "q6",
+     "prompt": "The eggs ____ after about nine days.",
+     "options": [
+      {
+       "id": "A",
+       "text": "hatch"
+      },
+      {
+       "id": "B",
+       "text": "are hatched"
+      }
+     ],
+     "answer": "A",
+     "explanation": "hatch là nội động từ."
+    },
+    {
+     "id": "q7",
+     "prompt": "People are tired ____ long working hours.",
+     "options": [
+      {
+       "id": "A",
+       "text": "because"
+      },
+      {
+       "id": "B",
+       "text": "because of"
+      }
+     ],
+     "answer": "B",
+     "explanation": "because of + cụm danh từ."
+    },
+    {
+     "id": "q8",
+     "prompt": "If buses were cheaper, more people ____ use them.",
+     "options": [
+      {
+       "id": "A",
+       "text": "will"
+      },
+      {
+       "id": "B",
+       "text": "would"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Điều kiện loại 2: would."
+    },
+    {
+     "id": "q9",
+     "prompt": "The more they practise, ____ they write.",
+     "options": [
+      {
+       "id": "A",
+       "text": "better"
+      },
+      {
+       "id": "B",
+       "text": "the better"
+      }
+     ],
+     "answer": "B",
+     "explanation": "The more …, the better …"
+    },
+    {
+     "id": "q10",
+     "prompt": "The milk is stored in a tank, ____ it is kept cold.",
+     "options": [
+      {
+       "id": "A",
+       "text": "which"
+      },
+      {
+       "id": "B",
+       "text": "where"
+      }
+     ],
+     "answer": "B",
+     "explanation": "tank là nơi chốn, sau đó có đủ chủ ngữ + động từ → where."
+    }
+   ],
+   "title": "Exercise 1. Choose the correct answer",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "mcq"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-TEST-T2",
+   "lessonCode": "WR2-TEST",
+   "order": 2,
+   "instruction": "Use the words in brackets.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Sales rose to 500 in 2015. They fell to 300 in 2020.",
+     "cue": "before",
+     "sampleAnswers": [
+      "Sales rose to 500 in 2015 before falling to 300 in 2020."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "The town centre was modernised. Many old shops were demolished.",
+     "cue": "with … being",
+     "sampleAnswers": [
+      "The town centre was modernised, with many old shops being demolished."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "The oranges are washed. They are squeezed.",
+     "cue": "after being",
+     "sampleAnswers": [
+      "After being washed, the oranges are squeezed."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "The city has built a metro line. This has reduced traffic.",
+     "cue": ", which",
+     "sampleAnswers": [
+      "The city has built a metro line, which has reduced traffic."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Some jobs are boring. People should not leave them without a plan.",
+     "cue": "although",
+     "sampleAnswers": [
+      "Although some jobs are boring, people should not leave them without a plan."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Join the sentences",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-TEST-T3",
+   "lessonCode": "WR2-TEST",
+   "order": 3,
+   "instruction": "Each sentence has one mistake. Write the correct sentence.",
+   "type": "error_correction",
+   "autoGrade": true,
+   "exactMatch": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "One of the main reason is that fast food is cheap.",
+     "answer": "One of the main reasons is that fast food is cheap.",
+     "explanation": "One of the + danh từ số nhiều."
+    },
+    {
+     "id": "q2",
+     "prompt": "The park was replaced a car park.",
+     "answer": "The park was replaced by a car park.",
+     "accept": [
+      "The park was replaced with a car park."
+     ],
+     "explanation": "replace … by: replaced by."
+    },
+    {
+     "id": "q3",
+     "prompt": "Many people work from home, this reduces traffic.",
+     "answer": "Many people work from home, which reduces traffic.",
+     "accept": [
+      "Many people work from home, and this reduces traffic.",
+      "Many people work from home. This reduces traffic."
+     ],
+     "explanation": "Không nối hai câu bằng dấu phẩy: dùng , which."
+    },
+    {
+     "id": "q4",
+     "prompt": "According to experts say that sugar is harmful.",
+     "answer": "According to experts, sugar is harmful.",
+     "accept": [
+      "Experts say that sugar is harmful.",
+      "According to experts, sugar is harmful."
+     ],
+     "explanation": "According to + danh từ, + mệnh đề (bỏ say that)."
+    },
+    {
+     "id": "q5",
+     "prompt": "The number of tourists were increased in 2019.",
+     "answer": "The number of tourists increased in 2019.",
+     "explanation": "Số lượng tự tăng: chủ động increased."
+    }
+   ],
+   "title": "Exercise 3. Correct the mistakes",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "error-correction"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR2-TEST-T4",
+   "lessonCode": "WR2-TEST",
+   "order": 4,
+   "instruction": "Choose the essay type and what goes in Body 1 and Body 2.",
+   "type": "mcq",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "What are the causes of this problem, and what can be done to solve it?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Effect & Solution — Body 1: effects / Body 2: solutions"
+      },
+      {
+       "id": "B",
+       "text": "Cause & Effect — Body 1: causes / Body 2: effects"
+      },
+      {
+       "id": "C",
+       "text": "Cause & Solution — Body 1: causes / Body 2: solutions"
+      }
+     ],
+     "answer": "C",
+     "explanation": "causes + what can be done."
+    },
+    {
+     "id": "q2",
+     "prompt": "Is this a positive or negative development?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Advantages & Disadvantages — Body 1: advantages / Body 2: disadvantages"
+      },
+      {
+       "id": "B",
+       "text": "Positive or Negative Development — Body 1: two reasons / Body 2: the other side and your answer"
+      },
+      {
+       "id": "C",
+       "text": "Discuss Both Views — Body 1: view 1 / Body 2: view 2"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Phải đánh giá xu hướng tốt hay xấu."
+    },
+    {
+     "id": "q3",
+     "prompt": "Discuss both views and give your own opinion.",
+     "options": [
+      {
+       "id": "A",
+       "text": "Discuss Both Views — Body 1: view 1 / Body 2: view 2"
+      },
+      {
+       "id": "B",
+       "text": "Cause & Effect — Body 1: causes / Body 2: effects"
+      },
+      {
+       "id": "C",
+       "text": "Agree or Disagree — Body 1: reason 1 / Body 2: reason 2"
+      }
+     ],
+     "answer": "A",
+     "explanation": "Mỗi thân bài một quan điểm."
+    },
+    {
+     "id": "q4",
+     "prompt": "What are the causes of this, and what effects does it have?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Cause & Effect — Body 1: causes / Body 2: effects"
+      },
+      {
+       "id": "B",
+       "text": "Cause & Solution — Body 1: causes / Body 2: solutions"
+      },
+      {
+       "id": "C",
+       "text": "Effect & Solution — Body 1: effects / Body 2: solutions"
+      }
+     ],
+     "answer": "A",
+     "explanation": "causes + effects, không hỏi giải pháp."
+    },
+    {
+     "id": "q5",
+     "prompt": "Do the advantages outweigh the disadvantages?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Discuss Both Views — Body 1: view 1 / Body 2: view 2"
+      },
+      {
+       "id": "B",
+       "text": "Advantages & Disadvantages — Body 1: advantages / Body 2: disadvantages"
+      },
+      {
+       "id": "C",
+       "text": "Agree or Disagree — Body 1: reason 1 / Body 2: reason 2"
+      }
+     ],
+     "answer": "B",
+     "explanation": "Nhớ nói bên nào lớn hơn."
+    }
+   ],
+   "title": "Exercise 4. Name the essay type",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "mcq"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 4,
+   "points": 5
+  },
+  {
+   "code": "WR2-PC-P1",
+   "lessonCode": "WR2-PC",
+   "order": 1,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Mặc dù giáo dục trực tuyến mang lại sự linh hoạt, nó không thể hoàn toàn thay thế sự tương tác trực tiếp giữa giáo viên và học sinh.",
+     "cue": "online education · offer flexibility · face-to-face interaction · completely replace",
+     "sampleAnswers": [
+      "Although online education offers flexibility, it cannot completely replace face-to-face interaction between teachers and students."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Vì giao thông công cộng ở nhiều thành phố vẫn chưa phát triển đầy đủ, nhiều người buộc phải sử dụng phương tiện cá nhân.",
+     "cue": "public transport system · underdeveloped · be forced to · private vehicles",
+     "sampleAnswers": [
+      "Because the public transport system in many cities is still underdeveloped, many people are forced to use private vehicles."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Trong khi công nghệ có thể giúp học sinh tiếp cận thông tin nhanh chóng, việc sử dụng nó quá mức có thể làm giảm khả năng tập trung.",
+     "cue": "access information · excessive use · reduce one's ability to concentrate",
+     "sampleAnswers": [
+      "While technology can help students access information quickly, excessive use of it may reduce their ability to concentrate."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Nếu chính phủ không có những biện pháp hiệu quả, tình trạng ô nhiễm không khí có thể trở nên nghiêm trọng hơn trong tương lai.",
+     "cue": "take effective measures · air pollution · become more serious",
+     "sampleAnswers": [
+      "If the government does not take effective measures, air pollution may become more serious in the future."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Mặc dù nhiều người muốn sống ở các thành phố lớn, chi phí sinh hoạt cao khiến cuộc sống đô thị trở nên khó khăn đối với một số gia đình.",
+     "cue": "the high cost of living · urban life · make sth difficult for sb",
+     "sampleAnswers": [
+      "Although many people want to live in big cities, the high cost of living makes urban life difficult for some families."
+     ]
+    }
+   ],
+   "title": "Exercise 1. Complex sentences",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-PC-P2",
+   "lessonCode": "WR2-PC",
+   "order": 2,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Chính phủ đã đầu tư một khoản tiền lớn vào hệ thống giao thông công cộng, nhưng tình trạng tắc nghẽn vẫn chưa được cải thiện đáng kể.",
+     "cue": "invest a large amount of money in · traffic congestion · improve significantly",
+     "sampleAnswers": [
+      "The government has invested a large amount of money in public transport, but traffic congestion has not improved significantly."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Các phương tiện truyền thông xã hội giúp mọi người duy trì liên lạc với nhau, nhưng chúng cũng có thể làm giảm chất lượng của các mối quan hệ trực tiếp.",
+     "cue": "enable sb to · stay in touch with one another · the quality of face-to-face relationships",
+     "sampleAnswers": [
+      "Social media enables people to stay in touch with one another, but it can also reduce the quality of face-to-face relationships."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Nhiều sinh viên muốn học đại học, vì vậy các trường đại học đang phải đối mặt với số lượng đơn đăng ký ngày càng tăng.",
+     "cue": "pursue higher education · face · an increasing number of applications",
+     "sampleAnswers": [
+      "Many students want to pursue higher education, so universities are facing an increasing number of applications."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Xe điện tạo ra ít khí thải hơn; tuy nhiên, giá thành cao vẫn khiến nhiều người không thể mua chúng.",
+     "cue": "electric vehicles · produce fewer emissions · prevent sb from V-ing · purchase",
+     "sampleAnswers": [
+      "Electric vehicles produce fewer emissions; however, their high price still prevents many people from purchasing them."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Dân số đô thị đang tăng nhanh, và điều này tạo ra áp lực lớn lên hệ thống nhà ở và dịch vụ công cộng.",
+     "cue": "urban population · grow rapidly · place pressure on · public services",
+     "sampleAnswers": [
+      "The urban population is growing rapidly, and this places great pressure on housing and public services."
+     ]
+    }
+   ],
+   "title": "Exercise 2. Compound sentences",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 8,
+   "points": 5
+  },
+  {
+   "code": "WR2-PC-P3",
+   "lessonCode": "WR2-PC",
+   "order": 3,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Nếu các thành phố đầu tư nhiều hơn vào hệ thống tàu điện ngầm, lượng khí thải từ phương tiện giao thông có thể giảm đáng kể.",
+     "cue": "metro system · emissions from transportation · be reduced significantly",
+     "sampleAnswers": [
+      "If cities invested more in the metro system, emissions from transportation could be reduced significantly."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Nếu chính phủ đã giải quyết vấn đề này sớm hơn, nhiều hậu quả tiêu cực có thể đã được ngăn chặn.",
+     "cue": "address an issue · negative consequences · could have been prevented",
+     "sampleAnswers": [
+      "If the government had addressed this issue earlier, many negative consequences could have been prevented."
+     ]
+    }
+   ],
+   "title": "Exercise 3. Conditionals",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR2-PC-P4",
+   "lessonCode": "WR2-PC",
+   "order": 4,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Những học sinh được tiếp cận công nghệ hiện đại thường có nhiều cơ hội học tập hơn.",
+     "cue": "who · have access to · learning opportunities",
+     "sampleAnswers": [
+      "Students who have access to modern technology often have more learning opportunities."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Nhiều quốc gia đang đầu tư vào năng lượng tái tạo, điều này giúp giảm sự phụ thuộc vào nhiên liệu hóa thạch.",
+     "cue": "renewable energy · , which · dependence on fossil fuels",
+     "sampleAnswers": [
+      "Many countries are investing in renewable energy, which helps reduce their dependence on fossil fuels."
+     ]
+    }
+   ],
+   "title": "Exercise 4. Relative clauses",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR2-PC-P5",
+   "lessonCode": "WR2-PC",
+   "order": 5,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Nếu được thực hiện trên quy mô lớn, chính sách này có thể cải thiện chất lượng cuộc sống của người dân.",
+     "cue": "if implemented on a large scale · could · quality of life",
+     "sampleAnswers": [
+      "If implemented on a large scale, this policy could improve people's quality of life."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Các công ty nên khuyến khích nhân viên làm việc hiệu quả hơn, sử dụng thời gian hợp lý hơn và duy trì sự cân bằng giữa công việc và cuộc sống.",
+     "cue": "work efficiently · use time effectively · maintain a work-life balance",
+     "sampleAnswers": [
+      "Companies should encourage employees to work more efficiently, use their time more effectively and maintain a work-life balance."
+     ]
+    }
+   ],
+   "title": "Exercise 5. Modal verbs and parallel structures",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR2-PC-P6",
+   "lessonCode": "WR2-PC",
+   "order": 6,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Giáo dục trực tuyến không đáng tin cậy bằng giáo dục truyền thống trong một số lĩnh vực thực hành.",
+     "cue": "not nearly as reliable as · practical fields",
+     "sampleAnswers": [
+      "Online education is not nearly as reliable as traditional education in some practical fields."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Trong nhiều trường hợp, phòng ngừa bệnh tật quan trọng hơn nhiều so với việc điều trị bệnh sau khi nó đã xảy ra.",
+     "cue": "far more important than · prevent diseases · treat",
+     "sampleAnswers": [
+      "In many cases, preventing diseases is far more important than treating them after they have occurred."
+     ]
+    }
+   ],
+   "title": "Exercise 6. Comparisons",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR2-PC-P7",
+   "lessonCode": "WR2-PC",
+   "order": 7,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Việc sử dụng năng lượng mặt trời giúp giảm sự phụ thuộc vào nhiên liệu hóa thạch, từ đó hạn chế tác động tiêu cực đến môi trường.",
+     "cue": "solar energy · thereby limiting · negative impacts on",
+     "sampleAnswers": [
+      "Using solar energy reduces dependence on fossil fuels, thereby limiting negative impacts on the environment."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Các ứng dụng sức khỏe cung cấp cho người dùng thông tin hữu ích, cho phép họ theo dõi tình trạng sức khỏe của mình dễ dàng hơn.",
+     "cue": "provide users with · allowing them to · monitor their health",
+     "sampleAnswers": [
+      "Health apps provide users with useful information, allowing them to monitor their health more easily."
+     ]
+    }
+   ],
+   "title": "Exercise 7. V-ing clauses",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 3,
+   "points": 2
+  },
+  {
+   "code": "WR2-PC-P8",
+   "lessonCode": "WR2-PC",
+   "order": 8,
+   "instruction": "Translate into English.",
+   "type": "sentence_transform",
+   "freeWrite": true,
+   "autoGrade": false,
+   "items": [
+    {
+     "id": "q1",
+     "prompt": "Công nghệ đóng một vai trò ngày càng quan trọng trong nền giáo dục hiện đại.",
+     "cue": "play an increasingly important role in · modern education",
+     "sampleAnswers": [
+      "Technology plays an increasingly important role in modern education."
+     ]
+    },
+    {
+     "id": "q2",
+     "prompt": "Nhiều người tin rằng giao thông công cộng là giải pháp hiệu quả cho tình trạng ùn tắc.",
+     "cue": "believe that · an effective solution to",
+     "sampleAnswers": [
+      "Many people believe that public transport is an effective solution to congestion."
+     ]
+    },
+    {
+     "id": "q3",
+     "prompt": "Sự phát triển kinh tế thường dẫn đến mức sống cao hơn.",
+     "cue": "economic development · lead to · a higher standard of living",
+     "sampleAnswers": [
+      "Economic development often leads to a higher standard of living."
+     ]
+    },
+    {
+     "id": "q4",
+     "prompt": "Trong những năm gần đây, nhiều thành phố đã đầu tư mạnh vào giao thông công cộng.",
+     "cue": "in recent years · invest heavily in",
+     "sampleAnswers": [
+      "In recent years, many cities have invested heavily in public transport."
+     ]
+    },
+    {
+     "id": "q5",
+     "prompt": "Trong quá khứ, phần lớn mọi người phụ thuộc vào sách và thư viện để tìm kiếm thông tin.",
+     "cue": "in the past · rely on · search for information",
+     "sampleAnswers": [
+      "In the past, most people relied on books and libraries to search for information."
+     ]
+    },
+    {
+     "id": "q6",
+     "prompt": "Chính phủ đã triển khai một số chính sách mới để giải quyết vấn đề thất nghiệp vào năm ngoái.",
+     "cue": "introduce policies · address unemployment · last year",
+     "sampleAnswers": [
+      "The government introduced several new policies to address unemployment last year."
+     ]
+    },
+    {
+     "id": "q7",
+     "prompt": "Công nghệ có khả năng sẽ tiếp tục thay đổi thị trường lao động trong những thập kỷ tới.",
+     "cue": "be likely to · transform the labour market · in the coming decades",
+     "sampleAnswers": [
+      "Technology is likely to continue to transform the labour market in the coming decades."
+     ]
+    },
+    {
+     "id": "q8",
+     "prompt": "Nếu không có hành động kịp thời, biến đổi khí hậu sẽ ảnh hưởng đến cuộc sống của hàng triệu người.",
+     "cue": "without timely action · climate change · affect the lives of millions",
+     "sampleAnswers": [
+      "Without timely action, climate change will affect the lives of millions of people."
+     ]
+    }
+   ],
+   "title": "Exercise 8. Tenses",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "sentence-transform"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 12,
+   "points": 8
+  },
+  {
+   "code": "WR2-PD-V1",
+   "lessonCode": "WR2-PD",
+   "order": 1,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**safeguard personal information**",
+     "right": "bảo vệ thông tin cá nhân"
+    },
+    {
+     "id": "m2",
+     "left": "**generate false alarms**",
+     "right": "tạo ra những cảnh báo sai"
+    },
+    {
+     "id": "m3",
+     "left": "**foster a culture of**",
+     "right": "xây dựng một văn hóa về"
+    },
+    {
+     "id": "m4",
+     "left": "**overreliance on technology**",
+     "right": "sự phụ thuộc quá mức vào công nghệ"
+    },
+    {
+     "id": "m5",
+     "left": "**battery dependency**",
+     "right": "sự phụ thuộc vào pin"
+    },
+    {
+     "id": "m6",
+     "left": "**promote proactive healthcare**",
+     "right": "thúc đẩy chăm sóc sức khỏe chủ động"
+    },
+    {
+     "id": "m7",
+     "left": "**streamline the process of**",
+     "right": "đơn giản hóa quy trình"
+    },
+    {
+     "id": "m8",
+     "left": "**place excessive trust in**",
+     "right": "đặt quá nhiều niềm tin vào"
+    },
+    {
+     "id": "m9",
+     "left": "**integrate seamlessly into**",
+     "right": "tích hợp liền mạch vào"
+    },
+    {
+     "id": "m10",
+     "left": "**empower individuals to**",
+     "right": "trao quyền cho các cá nhân để"
+    }
+   ],
+   "title": "D.1. Wearable Health Technologies & AI Smart Devices",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V2",
+   "lessonCode": "WR2-PD",
+   "order": 2,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**leave a lasting impact on**",
+     "right": "để lại tác động lâu dài đến"
+    },
+    {
+     "id": "m2",
+     "left": "**risk-taking**",
+     "right": "sự chấp nhận rủi ro"
+    },
+    {
+     "id": "m3",
+     "left": "**career fulfilment**",
+     "right": "sự viên mãn trong sự nghiệp"
+    },
+    {
+     "id": "m4",
+     "left": "**financial obligations**",
+     "right": "nghĩa vụ tài chính"
+    },
+    {
+     "id": "m5",
+     "left": "**hold out for a better opportunity**",
+     "right": "chờ đợi để có cơ hội tốt hơn"
+    },
+    {
+     "id": "m6",
+     "left": "**trade security for happiness**",
+     "right": "đánh đổi sự an toàn để lấy hạnh phúc"
+    },
+    {
+     "id": "m7",
+     "left": "**income stability**",
+     "right": "sự ổn định thu nhập"
+    },
+    {
+     "id": "m8",
+     "left": "**take a leap of faith**",
+     "right": "chấp nhận mạo hiểm, đánh cược"
+    },
+    {
+     "id": "m9",
+     "left": "**workplace burnout**",
+     "right": "kiệt sức tại nơi làm việc"
+    },
+    {
+     "id": "m10",
+     "left": "**passion-driven career**",
+     "right": "sự nghiệp theo đuổi đam mê"
+    }
+   ],
+   "title": "D.2. Unenjoyable Employment vs. Unemployment",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V3",
+   "lessonCode": "WR2-PD",
+   "order": 3,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**curb unhealthy consumption**",
+     "right": "kiềm chế việc tiêu thụ không lành mạnh"
+    },
+    {
+     "id": "m2",
+     "left": "**channel tax revenue into**",
+     "right": "dồn nguồn thu thuế vào"
+    },
+    {
+     "id": "m3",
+     "left": "**regressive tax**",
+     "right": "thuế lũy thoái"
+    },
+    {
+     "id": "m4",
+     "left": "**yield measurable results**",
+     "right": "mang lại kết quả có thể đo lường được"
+    },
+    {
+     "id": "m5",
+     "left": "**disproportionately affect low-income families**",
+     "right": "ảnh hưởng không cân xứng đến các gia đình thu nhập thấp"
+    },
+    {
+     "id": "m6",
+     "left": "**complement other public health measures**",
+     "right": "bổ sung cho các biện pháp y tế công cộng khác"
+    },
+    {
+     "id": "m7",
+     "left": "**behavioural change**",
+     "right": "sự thay đổi hành vi"
+    },
+    {
+     "id": "m8",
+     "left": "**government intervention**",
+     "right": "sự can thiệp của chính phủ"
+    },
+    {
+     "id": "m9",
+     "left": "**public health promotion**",
+     "right": "thúc đẩy sức khỏe cộng đồng"
+    },
+    {
+     "id": "m10",
+     "left": "**make a compelling case for**",
+     "right": "đưa ra lập luận thuyết phục cho"
+    }
+   ],
+   "title": "D.3. Public Health Promotion: Healthy Food Subsidies vs. Junk Food Taxes",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V4",
+   "lessonCode": "WR2-PD",
+   "order": 4,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**close the digital divide**",
+     "right": "thu hẹp khoảng cách kỹ thuật số"
+    },
+    {
+     "id": "m2",
+     "left": "**serve the wider community**",
+     "right": "phục vụ cộng đồng rộng lớn hơn"
+    },
+    {
+     "id": "m3",
+     "left": "**complement online resources**",
+     "right": "bổ sung cho các nguồn tài nguyên trực tuyến"
+    },
+    {
+     "id": "m4",
+     "left": "**public investment priorities**",
+     "right": "ưu tiên đầu tư công"
+    },
+    {
+     "id": "m5",
+     "left": "**digital literacy programme**",
+     "right": "chương trình phổ cập kỹ năng số"
+    },
+    {
+     "id": "m6",
+     "left": "**broadband access**",
+     "right": "khả năng tiếp cận internet băng thông rộng"
+    },
+    {
+     "id": "m7",
+     "left": "**allocate public funds wisely**",
+     "right": "phân bổ ngân sách công một cách khôn ngoan"
+    },
+    {
+     "id": "m8",
+     "left": "**e-book subscription**",
+     "right": "gói đăng ký sách điện tử"
+    },
+    {
+     "id": "m9",
+     "left": "**educational equity**",
+     "right": "sự công bằng trong giáo dục"
+    },
+    {
+     "id": "m10",
+     "left": "**cost-effectiveness**",
+     "right": "hiệu quả về chi phí"
+    }
+   ],
+   "title": "D.4. Funding Priorities: Free Public Libraries vs. Internet Infrastructure",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V5",
+   "lessonCode": "WR2-PD",
+   "order": 5,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**lead a sedentary life**",
+     "right": "sống một cuộc sống ít vận động"
+    },
+    {
+     "id": "m2",
+     "left": "**integrate movement into**",
+     "right": "lồng ghép sự vận động vào"
+    },
+    {
+     "id": "m3",
+     "left": "**reap the health benefits of**",
+     "right": "gặt hái lợi ích sức khỏe từ"
+    },
+    {
+     "id": "m4",
+     "left": "**public awareness campaign**",
+     "right": "chiến dịch nâng cao nhận thức cộng đồng"
+    },
+    {
+     "id": "m5",
+     "left": "**fall into unhealthy patterns**",
+     "right": "rơi vào những thói quen không lành mạnh"
+    },
+    {
+     "id": "m6",
+     "left": "**urban planning**",
+     "right": "quy hoạch đô thị"
+    },
+    {
+     "id": "m7",
+     "left": "**cardiovascular disease**",
+     "right": "bệnh tim mạch"
+    },
+    {
+     "id": "m8",
+     "left": "**pose a serious risk to**",
+     "right": "gây ra nguy cơ nghiêm trọng cho"
+    },
+    {
+     "id": "m9",
+     "left": "**sitting-related health risks**",
+     "right": "rủi ro sức khỏe liên quan đến ngồi nhiều"
+    },
+    {
+     "id": "m10",
+     "left": "**counteract the effects of**",
+     "right": "chống lại tác động của"
+    }
+   ],
+   "title": "D.5. Urban Sedentary Lifestyle",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V6",
+   "lessonCode": "WR2-PD",
+   "order": 6,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**erode dietary standards**",
+     "right": "làm xói mòn các tiêu chuẩn ăn uống"
+    },
+    {
+     "id": "m2",
+     "left": "**food subsidies for fresh produce**",
+     "right": "trợ cấp cho nông sản tươi"
+    },
+    {
+     "id": "m3",
+     "left": "**food subsidy**",
+     "right": "trợ cấp thực phẩm"
+    },
+    {
+     "id": "m4",
+     "left": "**compromise on nutrition**",
+     "right": "hy sinh yếu tố dinh dưỡng"
+    },
+    {
+     "id": "m5",
+     "left": "**obesity epidemic**",
+     "right": "dịch béo phì (tỷ lệ béo phì tăng nhanh)"
+    },
+    {
+     "id": "m6",
+     "left": "**health-conscious consumers**",
+     "right": "người tiêu dùng có ý thức sức khỏe"
+    },
+    {
+     "id": "m7",
+     "left": "**community-supported agriculture**",
+     "right": "nông nghiệp hỗ trợ bởi cộng đồng"
+    },
+    {
+     "id": "m8",
+     "left": "**cultivate mindful eating habits**",
+     "right": "xây dựng thói quen ăn uống có ý thức"
+    },
+    {
+     "id": "m9",
+     "left": "**nutrient deficiency**",
+     "right": "thiếu hụt dinh dưỡng"
+    },
+    {
+     "id": "m10",
+     "left": "**meal preparation time**",
+     "right": "thời gian chuẩn bị bữa ăn"
+    }
+   ],
+   "title": "D.6. Overreliance on Fast Food & Processed Foods",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V7",
+   "lessonCode": "WR2-PD",
+   "order": 7,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**smart traffic management**",
+     "right": "quản lý giao thông thông minh"
+    },
+    {
+     "id": "m2",
+     "left": "**fuel consumption**",
+     "right": "mức tiêu thụ nhiên liệu"
+    },
+    {
+     "id": "m3",
+     "left": "**peak-hour traffic**",
+     "right": "giao thông giờ cao điểm"
+    },
+    {
+     "id": "m4",
+     "left": "**urban residents**",
+     "right": "cư dân đô thị"
+    },
+    {
+     "id": "m5",
+     "left": "**impose restrictions on**",
+     "right": "áp đặt các hạn chế đối với"
+    },
+    {
+     "id": "m6",
+     "left": "**vehicle emission standards**",
+     "right": "tiêu chuẩn khí thải phương tiện"
+    },
+    {
+     "id": "m7",
+     "left": "**carpooling**",
+     "right": "đi chung xe"
+    },
+    {
+     "id": "m8",
+     "left": "**curb the growth of**",
+     "right": "kiềm chế sự gia tăng của"
+    },
+    {
+     "id": "m9",
+     "left": "**air pollution**",
+     "right": "ô nhiễm không khí"
+    },
+    {
+     "id": "m10",
+     "left": "**public health impact**",
+     "right": "tác động đến sức khỏe cộng đồng"
+    }
+   ],
+   "title": "D.7. Severe Traffic Congestion in Urban Areas",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V8",
+   "lessonCode": "WR2-PD",
+   "order": 8,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**modal shift**",
+     "right": "sự chuyển đổi phương thức di chuyển"
+    },
+    {
+     "id": "m2",
+     "left": "**discourage car dependency**",
+     "right": "hạn chế sự phụ thuộc vào xe hơi"
+    },
+    {
+     "id": "m3",
+     "left": "**integrated transport network**",
+     "right": "mạng lưới giao thông tích hợp"
+    },
+    {
+     "id": "m4",
+     "left": "**urban sprawl**",
+     "right": "sự mở rộng đô thị thiếu kiểm soát"
+    },
+    {
+     "id": "m5",
+     "left": "**wean people off**",
+     "right": "cai (thói quen) cho ai đó"
+    },
+    {
+     "id": "m6",
+     "left": "**social inequality**",
+     "right": "bất bình đẳng xã hội"
+    },
+    {
+     "id": "m7",
+     "left": "**shift travel behaviour**",
+     "right": "làm thay đổi hành vi di chuyển"
+    },
+    {
+     "id": "m8",
+     "left": "**come with hidden costs**",
+     "right": "đi kèm với những chi phí ẩn"
+    },
+    {
+     "id": "m9",
+     "left": "**strain existing infrastructure**",
+     "right": "gây áp lực lên cơ sở hạ tầng hiện có"
+    },
+    {
+     "id": "m10",
+     "left": "**car dependency**",
+     "right": "sự phụ thuộc vào xe hơi"
+    }
+   ],
+   "title": "D.8. Overreliance on Private Motor Vehicles",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V9",
+   "lessonCode": "WR2-PD",
+   "order": 9,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**dropout rate**",
+     "right": "tỷ lệ bỏ học"
+    },
+    {
+     "id": "m2",
+     "left": "**provide timely feedback**",
+     "right": "cung cấp phản hồi kịp thời"
+    },
+    {
+     "id": "m3",
+     "left": "**succumb to distractions**",
+     "right": "bị cuốn theo những sự phân tâm"
+    },
+    {
+     "id": "m4",
+     "left": "**long-term**",
+     "right": "dài hạn"
+    },
+    {
+     "id": "m5",
+     "left": "**academic burnout**",
+     "right": "kiệt sức học tập"
+    },
+    {
+     "id": "m6",
+     "left": "**engagement**",
+     "right": "sự gắn kết, tham gia tích cực"
+    },
+    {
+     "id": "m7",
+     "left": "**peer-to-peer learning**",
+     "right": "học hỏi lẫn nhau"
+    },
+    {
+     "id": "m8",
+     "left": "**digital resource**",
+     "right": "tài nguyên kỹ thuật số"
+    },
+    {
+     "id": "m9",
+     "left": "**sustain long-term engagement**",
+     "right": "duy trì sự gắn kết lâu dài"
+    },
+    {
+     "id": "m10",
+     "left": "**asynchronous learning**",
+     "right": "học không đồng bộ (theo giờ riêng)"
+    }
+   ],
+   "title": "D.9. Online Learning and Student Motivation",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V10",
+   "lessonCode": "WR2-PD",
+   "order": 10,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**vocational training**",
+     "right": "đào tạo nghề"
+    },
+    {
+     "id": "m2",
+     "left": "**income inequality**",
+     "right": "bất bình đẳng thu nhập"
+    },
+    {
+     "id": "m3",
+     "left": "**productivity**",
+     "right": "năng suất"
+    },
+    {
+     "id": "m4",
+     "left": "**channel resources into**",
+     "right": "dồn nguồn lực vào"
+    },
+    {
+     "id": "m5",
+     "left": "**provide a stepping stone to**",
+     "right": "tạo bàn đạp cho"
+    },
+    {
+     "id": "m6",
+     "left": "**scholarship**",
+     "right": "học bổng"
+    },
+    {
+     "id": "m7",
+     "left": "**higher education**",
+     "right": "giáo dục đại học"
+    },
+    {
+     "id": "m8",
+     "left": "**unemployment**",
+     "right": "thất nghiệp"
+    },
+    {
+     "id": "m9",
+     "left": "**improve graduate outcomes**",
+     "right": "cải thiện kết quả đầu ra của sinh viên tốt nghiệp"
+    },
+    {
+     "id": "m10",
+     "left": "**social resources**",
+     "right": "nguồn lực xã hội"
+    }
+   ],
+   "title": "D.10. Dropout Rates in Higher Education",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V11",
+   "lessonCode": "WR2-PD",
+   "order": 11,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**come under increasing pressure**",
+     "right": "chịu áp lực ngày càng tăng"
+    },
+    {
+     "id": "m2",
+     "left": "**environmental awareness**",
+     "right": "nhận thức về môi trường"
+    },
+    {
+     "id": "m3",
+     "left": "**eco-friendly accommodation**",
+     "right": "chỗ ở thân thiện môi trường"
+    },
+    {
+     "id": "m4",
+     "left": "**cap visitor numbers**",
+     "right": "giới hạn số lượng du khách"
+    },
+    {
+     "id": "m5",
+     "left": "**carbon footprint**",
+     "right": "dấu chân carbon"
+    },
+    {
+     "id": "m6",
+     "left": "**raise environmental consciousness**",
+     "right": "nâng cao ý thức về môi trường"
+    },
+    {
+     "id": "m7",
+     "left": "**biodiversity**",
+     "right": "đa dạng sinh học"
+    },
+    {
+     "id": "m8",
+     "left": "**environmental degradation**",
+     "right": "suy thoái môi trường"
+    },
+    {
+     "id": "m9",
+     "left": "**generate much-needed revenue**",
+     "right": "tạo ra nguồn thu rất cần thiết"
+    },
+    {
+     "id": "m10",
+     "left": "**protected areas**",
+     "right": "khu vực được bảo vệ"
+    }
+   ],
+   "title": "D.11. Rise in Eco-Tourism",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V12",
+   "lessonCode": "WR2-PD",
+   "order": 12,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**reduce healthcare spending**",
+     "right": "giảm chi tiêu cho y tế"
+    },
+    {
+     "id": "m2",
+     "left": "**balanced funding approach**",
+     "right": "cách tiếp cận tài trợ cân bằng"
+    },
+    {
+     "id": "m3",
+     "left": "**cultivate sporting talent**",
+     "right": "nuôi dưỡng tài năng thể thao"
+    },
+    {
+     "id": "m4",
+     "left": "**come with a hefty price tag**",
+     "right": "đi kèm với một khoản chi phí lớn"
+    },
+    {
+     "id": "m5",
+     "left": "**youth participation**",
+     "right": "sự tham gia của giới trẻ"
+    },
+    {
+     "id": "m6",
+     "left": "**boost national morale**",
+     "right": "nâng cao tinh thần quốc gia"
+    },
+    {
+     "id": "m7",
+     "left": "**childhood obesity prevention**",
+     "right": "phòng ngừa béo phì ở trẻ em"
+    },
+    {
+     "id": "m8",
+     "left": "**return on investment**",
+     "right": "lợi tức đầu tư"
+    },
+    {
+     "id": "m9",
+     "left": "**reap long-term dividends**",
+     "right": "thu về lợi ích lâu dài"
+    },
+    {
+     "id": "m10",
+     "left": "**sedentary childhood**",
+     "right": "tuổi thơ ít vận động"
+    }
+   ],
+   "title": "D.12. National Fitness Funding: Elite Athletes vs. Grassroots Sports",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V13",
+   "lessonCode": "WR2-PD",
+   "order": 13,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**renewable electricity**",
+     "right": "điện năng tái tạo"
+    },
+    {
+     "id": "m2",
+     "left": "**battery disposal**",
+     "right": "việc xử lý pin thải"
+    },
+    {
+     "id": "m3",
+     "left": "**long-term investment**",
+     "right": "đầu tư dài hạn"
+    },
+    {
+     "id": "m4",
+     "left": "**fossil fuels**",
+     "right": "nhiên liệu hóa thạch"
+    },
+    {
+     "id": "m5",
+     "left": "**energy consumption**",
+     "right": "mức tiêu thụ năng lượng"
+    },
+    {
+     "id": "m6",
+     "left": "**come with a hefty upfront cost**",
+     "right": "đi kèm với chi phí ban đầu lớn"
+    },
+    {
+     "id": "m7",
+     "left": "**electric vehicle**",
+     "right": "xe điện"
+    },
+    {
+     "id": "m8",
+     "left": "**future-proof transportation systems**",
+     "right": "giúp hệ thống giao thông thích ứng với tương lai"
+    },
+    {
+     "id": "m9",
+     "left": "**roll out charging infrastructure**",
+     "right": "triển khai cơ sở hạ tầng sạc điện"
+    },
+    {
+     "id": "m10",
+     "left": "**wean the economy off**",
+     "right": "cai (sự phụ thuộc) của nền kinh tế khỏi"
+    }
+   ],
+   "title": "D.13. Transition to Electric Vehicles",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V14",
+   "lessonCode": "WR2-PD",
+   "order": 14,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**cope with pressure**",
+     "right": "đối phó với áp lực"
+    },
+    {
+     "id": "m2",
+     "left": "**mindfulness practice**",
+     "right": "thực hành chánh niệm"
+    },
+    {
+     "id": "m3",
+     "left": "**build resilience**",
+     "right": "xây dựng khả năng phục hồi tinh thần"
+    },
+    {
+     "id": "m4",
+     "left": "**coping mechanism**",
+     "right": "cơ chế đối phó"
+    },
+    {
+     "id": "m5",
+     "left": "**social media pressure**",
+     "right": "áp lực từ mạng xã hội"
+    },
+    {
+     "id": "m6",
+     "left": "**early intervention**",
+     "right": "can thiệp sớm"
+    },
+    {
+     "id": "m7",
+     "left": "**prioritise mental well-being**",
+     "right": "ưu tiên sức khỏe tinh thần"
+    },
+    {
+     "id": "m8",
+     "left": "**trigger anxiety symptoms**",
+     "right": "kích hoạt các triệu chứng lo âu"
+    },
+    {
+     "id": "m9",
+     "left": "**chronic stress**",
+     "right": "căng thẳng mãn tính"
+    },
+    {
+     "id": "m10",
+     "left": "**therapy access**",
+     "right": "khả năng tiếp cận trị liệu tâm lý"
+    }
+   ],
+   "title": "D.14. Rise in Modern Mental Stress & Anxiety",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  },
+  {
+   "code": "WR2-PD-V15",
+   "lessonCode": "WR2-PD",
+   "order": 15,
+   "type": "matching",
+   "autoGrade": true,
+   "items": [
+    {
+     "id": "m1",
+     "left": "**sedentary habits**",
+     "right": "thói quen ít vận động"
+    },
+    {
+     "id": "m2",
+     "left": "**traffic calming measures**",
+     "right": "biện pháp giảm tốc độ xe trên đường"
+    },
+    {
+     "id": "m3",
+     "left": "**pedestrian-friendly**",
+     "right": "thân thiện với người đi bộ"
+    },
+    {
+     "id": "m4",
+     "left": "**revitalise city centres**",
+     "right": "hồi sinh khu trung tâm thành phố"
+    },
+    {
+     "id": "m5",
+     "left": "**carbon-free transport**",
+     "right": "phương tiện không phát thải carbon"
+    },
+    {
+     "id": "m6",
+     "left": "**remove barriers to**",
+     "right": "loại bỏ các rào cản đối với"
+    },
+    {
+     "id": "m7",
+     "left": "**mixed-use development**",
+     "right": "khu phức hợp (nhà ở, cửa hàng, văn phòng)"
+    },
+    {
+     "id": "m8",
+     "left": "**commuting habits**",
+     "right": "thói quen di chuyển đi làm"
+    },
+    {
+     "id": "m9",
+     "left": "**improve air quality**",
+     "right": "cải thiện chất lượng không khí"
+    },
+    {
+     "id": "m10",
+     "left": "**health benefits**",
+     "right": "lợi ích sức khỏe"
+    }
+   ],
+   "title": "D.15. Decline in Walking and Cycling Habits",
+   "instruction": "Match each word or phrase with its meaning.",
+   "source": "original",
+   "skillTags": [
+    "reference",
+    "matching"
+   ],
+   "difficulty": 2,
+   "estimatedMinutes": 7,
+   "points": 10
+  }
+ ]
+}

@@ -7,6 +7,7 @@
 
 export const COURSE_TITLE = {
   'IELTS-W-T1': 'Task 1 Writing', 'IELTS-W-T2': 'Task 2 Writing', 
+  'WRITING-1': 'Writing Quyển 1', 'WRITING-2': 'Writing Quyển 2', 'WRITING-3': 'Writing Quyển 3',
   'SPEAKING-1': 'Speaking Quyển 1', 'SPEAKING-2': 'Speaking Quyển 2', 'SPEAKING-3': 'Speaking Quyển 3',
   'MINDSET-0': 'Mindset Foundation', 'MINDSET-1': 'Mindset Level 1', 'MINDSET-2': 'Mindset Level 2',
 };

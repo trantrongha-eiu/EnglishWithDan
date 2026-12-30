@@ -1,0 +1,5747 @@
+{
+ "course": {
+  "title": "IELTS Writing — Quyển 1 (Band 4 → 5)",
+  "skill": "writing",
+  "taskType": "foundation",
+  "language": "vi",
+  "targetBand": "4.0 → 5.0",
+  "description": "Theo sách IELTS Writing Quyển 1 của thầy Dan: 16 buổi, buổi lẻ học Task 1, buổi chẵn học Task 2. Viết câu đúng, viết đoạn đủ ý, rồi viết được bài hoàn chỉnh.",
+  "code": "WRITING-1"
+ },
+ "modules": [
+  {
+   "code": "WR1-M1",
+   "order": 1,
+   "title": "Phần 1 · Câu đúng",
+   "titleEn": "LESSONS 1–4",
+   "outcomes": [
+    "Một số liệu, ba kiểu câu",
+    "Câu đơn, câu ghép và câu phức",
+    "So sánh số liệu"
+   ]
+  },
+  {
+   "code": "WR1-M2",
+   "order": 2,
+   "title": "Phần 2 · Xu hướng và đoạn văn",
+   "titleEn": "LESSONS 5–8",
+   "outcomes": [
+    "Ngôn ngữ xu hướng, giới từ",
+    "Đoạn thân bài: ý → lý do → kết quả → ví dụ"
+   ]
+  },
+  {
+   "code": "WR1-M3",
+   "order": 3,
+   "title": "Phần 3 · Từ đoạn đến bài",
+   "titleEn": "LESSONS 9–12",
+   "outcomes": [
+    "Introduction, Overview và Body của Task 1",
+    "Nêu ý kiến, mở bài và kết bài Task 2"
+   ]
+  },
+  {
+   "code": "WR1-M4",
+   "order": 4,
+   "title": "Phần 4 · Viết trọn bài",
+   "titleEn": "LESSONS 13–16",
+   "outcomes": [
+    "Biểu đồ tĩnh: bảng và biểu đồ cột",
+    "Hai bài Task 2 hoàn chỉnh: Advantages & Disadvantages, Agree or Disagree"
+   ]
+  },
+  {
+   "code": "WR1-M5",
+   "order": 5,
+   "title": "Phụ lục",
+   "titleEn": "APPENDICES",
+   "outcomes": [
+    "Bài kiểm tra cuối khóa",
+    "Ngân hàng từ vựng 6 chủ đề",
+    "Luyện dịch thêm",
+    "Bảng tổng hợp"
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "code": "WR1-L01",
+   "moduleCode": "WR1-M1",
+   "order": 1,
+   "title": "Buổi 1 — Task 1 basics: say one number in three ways",
+   "titleEn": "Task 1",
+   "durationMinutes": 90,
+   "objectives": [
+    "Biết Task 1 yêu cầu gì và phân biệt dữ liệu động với dữ liệu tĩnh",
+    "Chọn đúng number, amount, percentage",
+    "Viết một số liệu theo ba kiểu câu, đúng thì quá khứ"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "1.1. What is Task 1?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**TASK 1**",
+         "**WHAT IT MEANS**"
+        ],
+        [
+         "Time",
+         "20 phút (trong 60 phút của cả bài Writing)"
+        ],
+        [
+         "Length",
+         "Ít nhất 150 từ. Mục tiêu của quyển này: 150–170 từ"
+        ],
+        [
+         "Your job",
+         "Mô tả và so sánh số liệu trong biểu đồ. **Không** nêu ý kiến, **không** giải thích lý do"
+        ],
+        [
+         "Four parts",
+         "Introduction → Overview → Body 1 → Body 2"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Quyển này học bốn loại biểu đồ: **line graph** (đường), **bar chart** (cột), **pie chart** (tròn) và **table** (bảng). Bản đồ (map) và quy trình (process) học ở Quyển 2."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "1.2. Dynamic or static?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "",
+         "**DYNAMIC (dữ liệu động)**",
+         "**STATIC (dữ liệu tĩnh)**"
+        ],
+        [
+         "**When?**",
+         "Nhiều năm: from 2000 to 2020",
+         "Một thời điểm: in 2020"
+        ],
+        [
+         "**What do you write?**",
+         "Tăng, giảm, ổn định",
+         "Cao hơn, thấp hơn, cao nhất"
+        ],
+        [
+         "**Example**",
+         "The number of tourists **increased** from 2000 to 2020.",
+         "In 2020, France **had** the most tourists."
+        ],
+        [
+         "**In this book**",
+         "Lesson 5 đến Lesson 11",
+         "Lesson 13 và Lesson 15"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "1.3. number, amount or percentage?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**USE**",
+         "**WITH**",
+         "**EXAMPLE**"
+        ],
+        [
+         "**the number of**",
+         "danh từ đếm được, số nhiều",
+         "the number of **cars**, the number of **students**"
+        ],
+        [
+         "**the amount of**",
+         "danh từ không đếm được",
+         "the amount of **water**, the amount of **rice**"
+        ],
+        [
+         "**the percentage of**",
+         "cả hai loại, khi đơn vị là %",
+         "the percentage of **students** who study French"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ Three common mistakes",
+       "lines": [
+        "✘ the number of **water** → ✔ the **amount** of water",
+        "✘ the amount of **students** → ✔ the **number** of students",
+        "✘ The number of cars **were** 5 million. → ✔ The number of cars **was** 5 million. (Chủ ngữ là the number, số ít.)"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "1.4. Which tense?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Phần lớn biểu đồ nói về các năm đã qua, vì vậy dùng **Past Simple**."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**PRESENT**",
+         "**PAST**",
+         "**EXAMPLE**"
+        ],
+        [
+         "is / are",
+         "was / were",
+         "The number of car users **was** 5 million."
+        ],
+        [
+         "has / have",
+         "had",
+         "The UK **had** 2 million students."
+        ],
+        [
+         "use, travel, study",
+         "us**ed**, travell**ed**, stud**ied**",
+         "5 million people **used** cars."
+        ],
+        [
+         "there is / there are",
+         "there was / there were",
+         "**There were** 5 million car users."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "1.5. Three ways to write one number",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Số liệu: Vietnam, 2000, car users: 5 million."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**THE NUMBER IS …**",
+         "**SENTENCE**"
+        ],
+        [
+         "at the **end**",
+         "The number of car users in Vietnam was **5 million**."
+        ],
+        [
+         "at the **beginning**",
+         "**5 million** people in Vietnam used cars."
+        ],
+        [
+         "in the **middle**",
+         "There were **5 million** car users in Vietnam."
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "tip",
+       "t": "Tip",
+       "lines": [
+        "Đổi kiểu câu sau mỗi một hoặc hai câu. Bài sẽ không bị lặp The number of … The number of …."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "totalPoints": 48,
+   "exerciseCount": 8,
+   "published": true
+  },
+  {
+   "code": "WR1-L02",
+   "moduleCode": "WR1-M1",
+   "order": 2,
+   "title": "Buổi 2 — Simple sentences that work",
+   "titleEn": "Task 2",
+   "durationMinutes": 90,
+   "objectives": [
+    "Biết Task 2 yêu cầu gì",
+    "Viết câu đơn đủ chủ ngữ và động từ, chia đúng số ít và số nhiều",
+    "Dùng được 8 cụm từ về chủ đề Mobile Devices and Communication"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 1",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "The number of students **were** 2 million.",
+         "The number of students **was** 2 million.",
+         "Chủ ngữ là the number, số ít."
+        ],
+        [
+         "10 million students **was** study in the US.",
+         "10 million students **studied** in the US.",
+         "Quá khứ đơn dùng V2, không thêm was."
+        ],
+        [
+         "The US **was** 10 million students.",
+         "The US **had** 10 million students.",
+         "Nước có sinh viên, dùng had."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "2.1. What is Task 2?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**TASK 2**",
+         "**WHAT IT MEANS**"
+        ],
+        [
+         "Time",
+         "40 phút"
+        ],
+        [
+         "Length",
+         "Ít nhất 250 từ. Mục tiêu của quyển này: 250–270 từ"
+        ],
+        [
+         "Your job",
+         "Trả lời câu hỏi của đề bằng ý kiến, lý do và ví dụ"
+        ],
+        [
+         "Four parts",
+         "Introduction → Body 1 → Body 2 → Conclusion"
+        ],
+        [
+         "Score",
+         "Task 2 chiếm hai phần ba điểm Writing"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Bốn điều giám khảo chấm:** (1) trả lời đúng câu hỏi; (2) chia đoạn rõ, ý nối nhau; (3) dùng từ đúng; (4) câu đúng ngữ pháp. Ở band 4–5, câu ngắn mà đúng tốt hơn câu dài mà sai."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "2.2. Topic: Mobile Devices and Communication",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Đọc đề. Ở buổi này bạn chưa viết cả bài, chỉ viết câu đúng về chủ đề của đề."
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "The widespread use of smartphones and tablets has changed the way people communicate. Do the advantages of this development outweigh the disadvantages?",
+       "lines": [
+        "Việc sử dụng rộng rãi điện thoại thông minh và máy tính bảng đã thay đổi cách con người giao tiếp. Ưu điểm của sự phát triển này có lớn hơn nhược điểm không?"
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD / PHRASE**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "**mobile technology**",
+         "công nghệ di động",
+         "Mobile technology has made communication faster and more accessible."
+        ],
+        [
+         "**digital devices**",
+         "thiết bị kỹ thuật số",
+         "Many people now rely heavily on digital devices for work and communication."
+        ],
+        [
+         "**social networking sites**",
+         "trang mạng xã hội",
+         "Social networking sites connect millions of people around the world every day."
+        ],
+        [
+         "**instant communication**",
+         "giao tiếp tức thì",
+         "Thanks to the internet, instant communication is possible across the globe."
+        ],
+        [
+         "**face-to-face communication**",
+         "giao tiếp trực tiếp",
+         "Face-to-face communication remains important for building meaningful relationships."
+        ],
+        [
+         "**screen time**",
+         "thời gian sử dụng màn hình",
+         "High screen time is associated with reduced physical activity and poor sleep."
+        ],
+        [
+         "**digital addiction**",
+         "nghiện công nghệ số",
+         "Excessive smartphone use can lead to digital addiction among teenagers."
+        ],
+        [
+         "**stay connected with**",
+         "duy trì kết nối với",
+         "Mobile devices allow people to stay connected with loved ones abroad."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "2.3. Every sentence needs a subject and a verb",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**PATTERN**",
+         "**EXAMPLE**",
+         "**DO NOT WRITE**"
+        ],
+        [
+         "Subject + verb + object",
+         "Many people **use** smartphones.",
+         "✘ Many people **are use** smartphones."
+        ],
+        [
+         "Subject + be + adjective / noun",
+         "Smartphones **are** useful.",
+         "✘ Smartphones useful."
+        ],
+        [
+         "There is / are + noun",
+         "**There are** many free apps.",
+         "✘ **Have** many free apps."
+        ],
+        [
+         "help + person + verb",
+         "Apps **help** people **save** time.",
+         "✘ Apps **are help** people save time."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "2.4. One or many?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**SUBJECT**",
+         "**VERB**",
+         "**EXAMPLE**"
+        ],
+        [
+         "he, she, it, one person, one thing, uncountable noun",
+         "verb + **s**",
+         "A student **uses** a phone. Technology **changes** quickly."
+        ],
+        [
+         "they, we, plural nouns, people",
+         "verb",
+         "Students **use** phones. People **need** apps."
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ No s on these nouns",
+       "lines": [
+        "information, advice, homework, research, equipment, time (thời gian) không đếm được, không thêm s.",
+        "✘ many informations → ✔ **a lot of information**"
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "vocabSave": {
+    "slot": 3,
+    "title": "Quyển 1 · Buổi 2",
+    "words": [
+     {
+      "word": "mobile technology",
+      "meaning": "công nghệ di động",
+      "example": "Mobile technology has made communication faster and more accessible."
+     },
+     {
+      "word": "digital devices",
+      "meaning": "thiết bị kỹ thuật số",
+      "example": "Many people now rely heavily on digital devices for work and communication."
+     },
+     {
+      "word": "social networking sites",
+      "meaning": "trang mạng xã hội",
+      "example": "Social networking sites connect millions of people around the world every day."
+     },
+     {
+      "word": "instant communication",
+      "meaning": "giao tiếp tức thì",
+      "example": "Thanks to the internet, instant communication is possible across the globe."
+     },
+     {
+      "word": "face-to-face communication",
+      "meaning": "giao tiếp trực tiếp",
+      "example": "Face-to-face communication remains important for building meaningful relationships."
+     },
+     {
+      "word": "screen time",
+      "meaning": "thời gian sử dụng màn hình",
+      "example": "High screen time is associated with reduced physical activity and poor sleep."
+     },
+     {
+      "word": "digital addiction",
+      "meaning": "nghiện công nghệ số",
+      "example": "Excessive smartphone use can lead to digital addiction among teenagers."
+     },
+     {
+      "word": "stay connected with",
+      "meaning": "duy trì kết nối với",
+      "example": "Mobile devices allow people to stay connected with loved ones abroad."
+     }
+    ]
+   },
+   "totalPoints": 31,
+   "exerciseCount": 6,
+   "published": true
+  },
+  {
+   "code": "WR1-L03",
+   "moduleCode": "WR1-M1",
+   "order": 3,
+   "title": "Buổi 3 — Comparing numbers",
+   "titleEn": "Task 1",
+   "durationMinutes": 90,
+   "objectives": [
+    "Dùng đúng so sánh hơn và so sánh nhất với số liệu",
+    "Nối hai số liệu bằng compared to, while, by contrast",
+    "Viết được câu có phần trăm"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 2",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "Mobile technology **make** communication faster.",
+         "Mobile technology **makes** communication faster.",
+         "Technology không đếm được, động từ thêm s."
+        ],
+        [
+         "**Have** many teenagers use phones too much.",
+         "**Many teenagers use** phones too much.",
+         "Bỏ have, bắt đầu bằng chủ ngữ."
+        ],
+        [
+         "Facebook connect millions of **peoples**.",
+         "Facebook connect**s** millions of **people**.",
+         "People đã là số nhiều."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "3.1. Sentences with percentages",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Câu hỏi quan trọng nhất: **% của cái gì?** Số liệu mẫu: 20% dân số Việt Nam dùng Internet."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**THE NUMBER IS …**",
+         "**SENTENCE**"
+        ],
+        [
+         "at the beginning",
+         "**20%** of Vietnamese people used the Internet."
+        ],
+        [
+         "at the end",
+         "The percentage of Vietnamese people using the Internet was **20%**."
+        ],
+        [
+         "with a special verb",
+         "Internet users **accounted for** / **made up** **20%** of the population."
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ No there were with percentages",
+       "lines": [
+        "✘ There were 20% of people used the Internet.",
+        "✔ 20% of people used the Internet."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "3.2. Higher, lower, the highest, the lowest",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "",
+         "**EXAMPLE**"
+        ],
+        [
+         "**higher / lower than**",
+         "The figure for motorbikes was **higher than** the figure for cars."
+        ],
+        [
+         "**much** higher / **slightly** higher",
+         "The figure for motorbikes was **much higher than** that for cars."
+        ],
+        [
+         "**the highest / the lowest**",
+         "Motorbikes had **the highest** figure, at 20 million."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "The figure for … nghĩa là “số liệu của …”. Dùng that for để không lặp lại the figure for."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "3.3. Seven ways to compare",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Số liệu: Vietnam, 2000 (hypothetical data): cars 5 million, motorbikes 20 million, bicycles 10 million. Học chắc bốn cách đầu trước. Dấu ★ là phần khó hơn, học khi bạn đã sẵn sàng."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "",
+         "**WAY**",
+         "**EXAMPLE**"
+        ],
+        [
+         "1",
+         "higher / lower than",
+         "The number of motorbike users was **higher than** that of car users."
+        ],
+        [
+         "2",
+         "compared to",
+         "20 million people used motorbikes, **compared to** 5 million car users."
+        ],
+        [
+         "3",
+         "while / whereas",
+         "20 million people used motorbikes, **while** only 5 million used cars."
+        ],
+        [
+         "4",
+         "By contrast,",
+         "20 million people used motorbikes. **By contrast,** only 5 million used cars."
+        ],
+        [
+         "5 ★",
+         "twice as many … as",
+         "**Twice as many** people used bicycles **as** cars."
+        ],
+        [
+         "6 ★",
+         "followed by",
+         "Motorbikes were the most popular, at 20 million, **followed by** bicycles, at 10 million."
+        ],
+        [
+         "7 ★",
+         "respectively",
+         "The figures for cars and motorbikes were 5 million and 20 million, **respectively**."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "totalPoints": 35,
+   "exerciseCount": 6,
+   "published": true
+  },
+  {
+   "code": "WR1-L04",
+   "moduleCode": "WR1-M1",
+   "order": 4,
+   "title": "Buổi 4 — Compound and complex sentences",
+   "titleEn": "Task 2",
+   "durationMinutes": 90,
+   "objectives": [
+    "Nối hai câu bằng and, but, so",
+    "Nối hai câu bằng because, although, while, if",
+    "Không nối hai câu chỉ bằng dấu phẩy"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 3",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "Country A had 40 million visitors, **compare with** Country B 20 million.",
+         "Country A had 40 million visitors, **compared to** 20 million **in** Country B.",
+         "compared to + số + in + nước."
+        ],
+        [
+         "Football was **most** popular sport.",
+         "Football was **the most** popular sport.",
+         "So sánh nhất cần the."
+        ],
+        [
+         "Volleyball was 15% students.",
+         "15% **of students liked** volleyball.",
+         "Câu cần động từ đúng nghĩa."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "4.1. Topic: Influence of Social Media",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "Social media is now used all over the world to stay in touch with other people and to get news updates. Do the benefits of this trend outweigh the drawbacks?",
+       "lines": [
+        "Mạng xã hội hiện được sử dụng trên khắp thế giới để giữ liên lạc với người khác và cập nhật tin tức. Lợi ích của xu hướng này có lớn hơn bất lợi không?"
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD / PHRASE**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "**social media platforms**",
+         "nền tảng mạng xã hội",
+         "Social media platforms have become the main source of news for many people."
+        ],
+        [
+         "**reliable sources**",
+         "nguồn đáng tin cậy",
+         "Not all information online comes from reliable sources."
+        ],
+        [
+         "**misinformation**",
+         "thông tin sai lệch",
+         "Misinformation spreads rapidly on social media and can be difficult to correct."
+        ],
+        [
+         "**fake news**",
+         "tin giả",
+         "Fake news has become a serious problem in the age of social media."
+        ],
+        [
+         "**breaking news**",
+         "tin tức nóng hổi",
+         "Many people now turn to social media for breaking news before checking official sources."
+        ],
+        [
+         "**fact-checking**",
+         "kiểm chứng thông tin",
+         "Fact-checking is essential before sharing any post on social media."
+        ],
+        [
+         "**social awareness**",
+         "nhận thức xã hội",
+         "Social media can raise social awareness about important global issues."
+        ],
+        [
+         "**online journalism**",
+         "báo chí trực tuyến",
+         "Online journalism allows news to be updated and shared in real time."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "4.2. and, but, so",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "**, and**",
+         "và (thêm ý)",
+         "Social media is free, **and** it is easy to use."
+        ],
+        [
+         "**, but**",
+         "nhưng (hai ý trái nhau)",
+         "Social media is fast, **but** it is not always reliable."
+        ],
+        [
+         "**, so**",
+         "vì vậy (kết quả)",
+         "Many people share posts quickly, **so** fake news spreads fast."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Trước and, but, so có **dấu phẩy** khi hai bên đều là câu đầy đủ."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "4.3. because, although, while, if",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "**because**",
+         "bởi vì",
+         "People like social media **because** it is free."
+        ],
+        [
+         "**although**",
+         "mặc dù",
+         "**Although** social media is useful, it can waste time."
+        ],
+        [
+         "**while**",
+         "trong khi",
+         "**While** older people watch TV, young people read news online."
+        ],
+        [
+         "**if**",
+         "nếu",
+         "**If** you check the facts, you will not share fake news."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Từ nối đứng **đầu câu** thì có dấu phẩy ở giữa. Từ nối đứng **giữa câu** (because, if) thì không cần dấu phẩy."
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ Two common mistakes",
+       "lines": [
+        "**1. Hai từ nối.** ✘ **Although** it is useful, **but** it wastes time. → ✔ **Although** it is useful, it wastes time.",
+        "Tiếng Việt nói “mặc dù… nhưng…”, “vì… nên…”. Tiếng Anh chỉ dùng **một** từ.",
+        "**2. Chỉ có dấu phẩy.** ✘ Social media is fast, it is not reliable. → ✔ Social media is fast, **but** it is not reliable."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "vocabSave": {
+    "slot": 3,
+    "title": "Quyển 1 · Buổi 4",
+    "words": [
+     {
+      "word": "social media platforms",
+      "meaning": "nền tảng mạng xã hội",
+      "example": "Social media platforms have become the main source of news for many people."
+     },
+     {
+      "word": "reliable sources",
+      "meaning": "nguồn đáng tin cậy",
+      "example": "Not all information online comes from reliable sources."
+     },
+     {
+      "word": "misinformation",
+      "meaning": "thông tin sai lệch",
+      "example": "Misinformation spreads rapidly on social media and can be difficult to correct."
+     },
+     {
+      "word": "fake news",
+      "meaning": "tin giả",
+      "example": "Fake news has become a serious problem in the age of social media."
+     },
+     {
+      "word": "breaking news",
+      "meaning": "tin tức nóng hổi",
+      "example": "Many people now turn to social media for breaking news before checking official sources."
+     },
+     {
+      "word": "fact-checking",
+      "meaning": "kiểm chứng thông tin",
+      "example": "Fact-checking is essential before sharing any post on social media."
+     },
+     {
+      "word": "social awareness",
+      "meaning": "nhận thức xã hội",
+      "example": "Social media can raise social awareness about important global issues."
+     },
+     {
+      "word": "online journalism",
+      "meaning": "báo chí trực tuyến",
+      "example": "Online journalism allows news to be updated and shared in real time."
+     },
+     {
+      "word": ", and",
+      "meaning": "và (thêm ý)",
+      "example": "Social media is free, and it is easy to use."
+     },
+     {
+      "word": ", but",
+      "meaning": "nhưng (hai ý trái nhau)",
+      "example": "Social media is fast, but it is not always reliable."
+     },
+     {
+      "word": ", so",
+      "meaning": "vì vậy (kết quả)",
+      "example": "Many people share posts quickly, so fake news spreads fast."
+     },
+     {
+      "word": "because",
+      "meaning": "bởi vì",
+      "example": "People like social media because it is free."
+     },
+     {
+      "word": "although",
+      "meaning": "mặc dù",
+      "example": "Although social media is useful, it can waste time."
+     },
+     {
+      "word": "while",
+      "meaning": "trong khi",
+      "example": "While older people watch TV, young people read news online."
+     },
+     {
+      "word": "if",
+      "meaning": "nếu",
+      "example": "If you check the facts, you will not share fake news."
+     }
+    ]
+   },
+   "totalPoints": 34,
+   "exerciseCount": 7,
+   "published": true
+  },
+  {
+   "code": "WR1-L05",
+   "moduleCode": "WR1-M2",
+   "order": 5,
+   "title": "Buổi 5 — The language of trends",
+   "titleEn": "Task 1",
+   "durationMinutes": 90,
+   "objectives": [
+    "Dùng đúng 12 động từ cơ bản chỉ tăng, giảm, ổn định, dao động",
+    "Dùng trạng từ với động từ và tính từ với danh từ",
+    "Nói mốc thời gian và số ước lượng"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 4",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "**Although** social media is useful, **but** it spreads fake news.",
+         "**Although** social media is useful, it spreads fake news.",
+         "Chỉ dùng một từ nối."
+        ],
+        [
+         "Many people trust online news, they do not check it.",
+         "Many people trust online news, **but** they do not check it.",
+         "Không nối hai câu chỉ bằng dấu phẩy."
+        ],
+        [
+         "If people **checks** the news.",
+         "If people **check** the news, **fake news will spread more slowly**.",
+         "If cần thêm một vế nữa."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "5.1. Twelve verbs to learn first",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**TREND**",
+         "**VERB → PAST**",
+         "**NOUN**"
+        ],
+        [
+         "**go up**",
+         "increase → increased\nrise → **rose**\ngrow → **grew**",
+         "an increase\na rise\ngrowth (không có a)"
+        ],
+        [
+         "**go down**",
+         "decrease → decreased\nfall → **fell**\ndrop → drop**p**ed",
+         "a decrease\na fall\na drop"
+        ],
+        [
+         "**no change**",
+         "stay the same → stayed the same\nremain stable → remained stable",
+         "—\n—"
+        ],
+        [
+         "**up and down**",
+         "fluctuate → fluctuated",
+         "a fluctuation"
+        ],
+        [
+         "**top**",
+         "peak at → peaked at\nreach a peak of → reached a peak of",
+         "a peak"
+        ],
+        [
+         "**bottom**",
+         "hit a low of → **hit** a low of",
+         "a low"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Các từ mạnh hơn (surge, rocket, plunge, plummet…) có trong Appendix D. Hãy dùng chắc 12 cụm này trước."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "5.2. How big? How fast?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "",
+         "**ADVERB (after a verb)**",
+         "**ADJECTIVE (before a noun)**"
+        ],
+        [
+         "**small / slow**",
+         "increased **slightly** (nhẹ) · increased **gradually** (từ từ)",
+         "a **slight** increase · a **gradual** increase"
+        ],
+        [
+         "**big**",
+         "increased **significantly** (đáng kể)",
+         "a **significant** increase"
+        ],
+        [
+         "**very big / fast**",
+         "increased **sharply** (mạnh, nhanh) · increased **dramatically** (rất mạnh)",
+         "a **sharp** increase · a **dramatic** increase"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ Two common mistakes",
+       "lines": [
+        "✘ The number **was increased**. → ✔ The number **increased**. (Số liệu tự tăng, không dùng bị động.)",
+        "✘ a **sharply** increase → ✔ a **sharp** increase (trước danh từ dùng tính từ)"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "5.3. Time and approximate numbers",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**TIME**",
+         "**ABOUT A NUMBER**"
+        ],
+        [
+         "**in** 2000",
+         "**about / around** 1,000 = khoảng 1.000"
+        ],
+        [
+         "**from** 2000 **to** 2010",
+         "**just over** 1,000 = hơn 1.000 một chút"
+        ],
+        [
+         "**between** 2000 **and** 2010",
+         "**just under / nearly** 1,000 = gần 1.000"
+        ],
+        [
+         "**over the next five years** = trong 5 năm tiếp theo",
+         "**only** 1,000 = chỉ 1.000"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "totalPoints": 41,
+   "exerciseCount": 7,
+   "published": true
+  },
+  {
+   "code": "WR1-L06",
+   "moduleCode": "WR1-M2",
+   "order": 6,
+   "title": "Buổi 6 — Building a paragraph: idea, reason, result",
+   "titleEn": "Task 2",
+   "durationMinutes": 90,
+   "objectives": [
+    "Hiểu công thức đoạn văn: IDEA → BECAUSE → RESULT → EXAMPLE",
+    "Viết câu chủ đề nêu đúng một ý",
+    "Viết một đoạn 50–70 từ về ưu điểm của điện thoại thông minh"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 5",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "The number of visitors **was increased** sharply.",
+         "The number of visitors **increased** sharply.",
+         "Số liệu tự tăng, không dùng bị động."
+        ],
+        [
+         "There was a **sharply** increase.",
+         "There was a **sharp** increase.",
+         "Trước danh từ dùng tính từ."
+        ],
+        [
+         "The number **raised** to 50,000.",
+         "The number **rose** to 50,000.",
+         "rise – rose; raise cần tân ngữ."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "6.1. One idea, four steps",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Mỗi đoạn thân bài có một ý chính. Ý đó đi qua bốn bước."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**STEP**",
+         "**ASK YOURSELF**",
+         "**SENTENCE STARTER**"
+        ],
+        [
+         "**1. IDEA**",
+         "Ý của tôi là gì?",
+         "One of the main advantages of (topic) is that …"
+        ],
+        [
+         "**2. BECAUSE**",
+         "Vì sao?",
+         "This is because …"
+        ],
+        [
+         "**3. RESULT**",
+         "Vậy thì sao?",
+         "As a result, …"
+        ],
+        [
+         "**4. EXAMPLE**",
+         "Ví dụ ai, ở đâu, làm gì?",
+         "For example, …"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ After every starter, write a full sentence",
+       "lines": [
+        "✘ As a result, save time. → ✔ As a result, **people can save** time.",
+        "✘ For example, Zalo. → ✔ For example, **my mother uses Zalo to call her sister**."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "6.2. Read a sample paragraph",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Gạch chân bốn câu mở đầu. Ghi số 1–4 trên mỗi câu."
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "formula",
+       "t": "BODY 1 — ONLINE SHOPPING",
+       "lines": [
+        "One of the main advantages of online shopping is that it is highly convenient. This is mainly because people can buy products from home without having to visit physical stores. As a result, they can save a considerable amount of time. For example, busy workers can order groceries online after work instead of going to a supermarket."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "6.3. Good topic sentences",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "A good topic sentence",
+       "lines": [
+        "• Trả lời đúng câu hỏi của đề và nêu **một** ý.",
+        "• ✘ Quá chung: Smartphones are very popular.",
+        "• ✘ Chỉ là ví dụ: My sister calls me on Zalo every day.",
+        "• ✔ One of the main advantages of smartphones is that they save time."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Exercise 4. Plan your paragraph",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Choose **one** idea: (a) phones make communication cheap; (b) phones give people information quickly. Write short notes."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**BECAUSE (why?)**",
+         "**RESULT (so what?)**",
+         "**EXAMPLE (who? where?)**"
+        ],
+        [
+         "",
+         "",
+         ""
+        ],
+        [
+         "",
+         "",
+         ""
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "totalPoints": 31,
+   "exerciseCount": 7,
+   "published": true
+  },
+  {
+   "code": "WR1-L07",
+   "moduleCode": "WR1-M2",
+   "order": 7,
+   "title": "Buổi 7 — Three trend structures and prepositions",
+   "titleEn": "Task 1",
+   "durationMinutes": 90,
+   "objectives": [
+    "Viết một xu hướng bằng ba cấu trúc",
+    "Dùng đúng from, to, by, of, at, in với số liệu"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 6",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "The main advantage of smartphones is **convenient**.",
+         "The main advantage of smartphones is **that they are** convenient.",
+         "is that + câu đầy đủ."
+        ],
+        [
+         "As a result, **save** money.",
+         "As a result, **people can save** money.",
+         "Câu cần chủ ngữ."
+        ],
+        [
+         "For example, **like** Zalo and Messenger.",
+         "For example, **people can use** Zalo to call for free.",
+         "Sau For example cần một câu đầy đủ."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "7.1. Three structures for trends",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Số liệu: car users in Vietnam: 5 million (2000) → 15 million (2010) (hypothetical data)."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**STRUCTURE**",
+         "**EXAMPLE**"
+        ],
+        [
+         "**1.** Subject + verb + adverb",
+         "The number of car users **increased rapidly** from 5 million to 15 million."
+        ],
+        [
+         "**2.** There was a/an + adjective + noun + **in** …",
+         "**There was a rapid increase in** the number of car users."
+        ],
+        [
+         "**3.** Place / Year + **saw** a/an + adjective + noun + **in** …",
+         "**Vietnam saw a rapid increase in** the number of car users."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Muốn thêm số liệu vào cấu trúc 2 và 3, viết ở **cuối câu** sau dấu phẩy: There was a rapid increase in the number of car users, **from 5 million to 15 million**."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "7.2. Prepositions with numbers",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "**from … to …**",
+         "từ … đến …",
+         "Sales rose **from** 5 **to** 15 million."
+        ],
+        [
+         "**to**",
+         "đến mức",
+         "Sales rose **to** 15 million."
+        ],
+        [
+         "**by**",
+         "thêm hoặc bớt bao nhiêu (sau động từ)",
+         "Sales rose **by** 10 million."
+        ],
+        [
+         "**of**",
+         "bao nhiêu (sau danh từ)",
+         "There was an increase **of** 10 million."
+        ],
+        [
+         "**at**",
+         "ở mức",
+         "Sales peaked **at** 15 million. Sales remained stable **at** 15 million."
+        ],
+        [
+         "**in**",
+         "năm; số liệu của cái gì",
+         "**in** 2010; an increase **in** car sales"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "by or to?",
+       "lines": [
+        "Lương tăng **thêm** 2 triệu → increased **by** 2 million.",
+        "Lương tăng **lên** 12 triệu → increased **to** 12 million."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "vocabSave": {
+    "slot": 3,
+    "title": "Quyển 1 · Buổi 7",
+    "words": [
+     {
+      "word": "from … to …",
+      "meaning": "từ … đến …",
+      "example": "Sales rose from 5 to 15 million."
+     },
+     {
+      "word": "to",
+      "meaning": "đến mức",
+      "example": "Sales rose to 15 million."
+     },
+     {
+      "word": "by",
+      "meaning": "thêm hoặc bớt bao nhiêu (sau động từ)",
+      "example": "Sales rose by 10 million."
+     },
+     {
+      "word": "of",
+      "meaning": "bao nhiêu (sau danh từ)",
+      "example": "There was an increase of 10 million."
+     },
+     {
+      "word": "at",
+      "meaning": "ở mức",
+      "example": "Sales peaked at 15 million. Sales remained stable at 15 million."
+     },
+     {
+      "word": "in",
+      "meaning": "năm; số liệu của cái gì",
+      "example": "in 2010; an increase in car sales"
+     }
+    ]
+   },
+   "totalPoints": 32,
+   "exerciseCount": 6,
+   "published": true
+  },
+  {
+   "code": "WR1-L08",
+   "moduleCode": "WR1-M2",
+   "order": 8,
+   "title": "Buổi 8 — Building a paragraph: drawbacks and examples",
+   "titleEn": "Task 2",
+   "durationMinutes": 90,
+   "objectives": [
+    "Viết một đoạn 60–80 từ về nhược điểm",
+    "Đưa ví dụ cụ thể: ai, ở đâu, làm gì",
+    "Dùng đúng a, an, the"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 7",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "There was a fall **of** car sales.",
+         "There was a fall **in** car sales.",
+         "in + đối tượng; of + con số."
+        ],
+        [
+         "The price increased **at** 20 USD.",
+         "The price increased **by** 20 USD. / **to** 20 USD.",
+         "by = thêm; to = lên mức."
+        ],
+        [
+         "The year 2015 **was seen** a drop.",
+         "The year 2015 **saw** a drop.",
+         "Dùng chủ động."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "8.1. A drawbacks paragraph",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Vẫn là bốn bước, chỉ đổi câu đầu."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**STEP**",
+         "**SENTENCE STARTER**"
+        ],
+        [
+         "**1. IDEA**",
+         "However, (topic) also has some disadvantages. One of the main drawbacks is that …"
+        ],
+        [
+         "**2. BECAUSE**",
+         "This is because …"
+        ],
+        [
+         "**3. RESULT**",
+         "As a result, …"
+        ],
+        [
+         "**4. EXAMPLE**",
+         "For instance, …"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "formula",
+       "t": "BODY 2 — ONLINE SHOPPING",
+       "lines": [
+        "However, online shopping also has some disadvantages. One of the main drawbacks is that customers cannot see or try products before buying them. This is because they have to rely on pictures and descriptions provided on websites. As a result, they may receive products that are different from what they expected. For instance, clothes bought online may not fit properly or look the same as they do in photographs."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "8.2. Give a specific example",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Một ví dụ tốt trả lời: **Ai? Ở đâu hoặc khi nào? Chuyện gì xảy ra?** Bạn có thể lấy ví dụ từ gia đình, trường học, chỗ làm. Không cần bịa số liệu."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**TOO GENERAL**",
+         "**SPECIFIC**"
+        ],
+        [
+         "For example, some people read fake news.",
+         "For example, my neighbour bought a “magic medicine” after she saw a post on Facebook."
+        ],
+        [
+         "For example, students use phones a lot.",
+         "For example, a student in my class checks Facebook every ten minutes when he does his homework."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "8.3. a, an, the",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**USE**",
+         "**WHEN**",
+         "**EXAMPLE**"
+        ],
+        [
+         "**a / an**",
+         "một vật, một người, nhắc lần đầu. an trước âm nguyên âm",
+         "**a** problem, **an** app, **an** hour"
+        ],
+        [
+         "**the**",
+         "người nghe biết bạn nói về cái nào; hoặc chỉ có một",
+         "**the** internet, **the** government of Vietnam"
+        ],
+        [
+         "**no article**",
+         "nói chung: danh từ số nhiều hoặc không đếm được",
+         "**Children** need sleep. **Technology** changes quickly."
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ A singular countable noun is never alone",
+       "lines": [
+        "✘ Fake news is **problem**. → ✔ Fake news is **a problem**."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Exercise 3. Plan before you write",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Read the question. Choose **one** drawback. Write short notes."
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "Social media is now used all over the world to stay in touch with other people and to get news updates. Do the benefits of this trend outweigh the drawbacks?",
+       "lines": [
+        "Mạng xã hội hiện được sử dụng trên khắp thế giới để giữ liên lạc với người khác và cập nhật tin tức. Lợi ích của xu hướng này có lớn hơn bất lợi không?"
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "Suggested ideas",
+       "lines": [
+        "• Fake news spreads very quickly. (Tin giả lan rất nhanh.)",
+        "• People compare themselves with others and feel stressed. (So sánh bản thân, dễ căng thẳng.)",
+        "• People spend too much time online. (Mất quá nhiều thời gian.)"
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**BECAUSE**",
+         "**RESULT**",
+         "**EXAMPLE**"
+        ],
+        [
+         "",
+         "",
+         ""
+        ],
+        [
+         "",
+         "",
+         ""
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "totalPoints": 31,
+   "exerciseCount": 6,
+   "published": true
+  },
+  {
+   "code": "WR1-L09",
+   "moduleCode": "WR1-M3",
+   "order": 9,
+   "title": "Buổi 9 — Introduction and Overview",
+   "titleEn": "Task 1",
+   "durationMinutes": 90,
+   "objectives": [
+    "Viết Introduction một câu, không chép đề",
+    "Tìm hai đặc điểm nổi bật",
+    "Viết Overview không có số liệu"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 8",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "Social media **help** people **getting** news.",
+         "Social media **helps** people **get** news.",
+         "help + người + động từ nguyên mẫu."
+        ],
+        [
+         "For example, in a flood.",
+         "For example, **during a flood, people can share** their location.",
+         "Ví dụ phải là một câu."
+        ],
+        [
+         "Facebook is **popular app**.",
+         "Facebook is **a popular app**.",
+         "Danh từ đếm được số ít cần mạo từ."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "9.1. Two short paragraphs, two different jobs",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "",
+         "**INTRODUCTION**",
+         "**OVERVIEW**"
+        ],
+        [
+         "**Question**",
+         "Biểu đồ nói về cái gì?",
+         "Điều gì nổi bật nhất?"
+        ],
+        [
+         "**Length**",
+         "1 câu",
+         "1–2 câu, hai đặc điểm"
+        ],
+        [
+         "**Where from?**",
+         "Viết lại đề bài",
+         "Nhìn vào biểu đồ"
+        ],
+        [
+         "**Tense**",
+         "Hiện tại đơn: shows",
+         "Quá khứ đơn, nếu số liệu là quá khứ"
+        ],
+        [
+         "**Numbers?**",
+         "Chỉ có năm",
+         "**Không** có số liệu"
+        ],
+        [
+         "**First word**",
+         "The line graph shows …",
+         "Overall, …"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "9.2. Writing the Introduction",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**Đề bài:** The graph below shows the number of university graduates in Canada from 1992 to 2007."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORDS IN THE QUESTION**",
+         "**CHANGE TO**"
+        ],
+        [
+         "The graph below",
+         "The **line graph** / The **bar chart** / The **table** / The **pie chart**"
+        ],
+        [
+         "shows",
+         "**illustrates** / **gives information about**"
+        ],
+        [
+         "the number of university graduates",
+         "**how many students graduated** from university"
+        ],
+        [
+         "the amount of water used",
+         "**how much water was used**"
+        ],
+        [
+         "from 1992 to 2007",
+         "**between** 1992 **and** 2007"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "▸ **Way 1:** The line graph **gives information about** the number of university graduates in Canada **between** 1992 **and** 2007.",
+        "▸ **Way 2:** The line graph **illustrates how many students graduated** from university in Canada between 1992 and 2007."
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ Watch out",
+       "lines": [
+        "✘ The graph **below** shows … → Bỏ từ below.",
+        "✘ shows **about** the number → ✔ shows the number / gives information **about** the number",
+        "✘ how many **water** → ✔ how **much** water"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "9.3. Writing the Overview",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Nhìn biểu đồ và hỏi ba câu:"
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**ASK**",
+         "**THEN WRITE**"
+        ],
+        [
+         "Cái nào tăng? Cái nào giảm?",
+         "Overall, the figures for A and B **increased**, **while** the figure for C **fell**."
+        ],
+        [
+         "Cái nào cao nhất? Thấp nhất?",
+         "Overall, A had **the highest** figure, **while** C had **the lowest**."
+        ],
+        [
+         "Tất cả cùng tăng hoặc giảm?",
+         "Overall, **all three figures increased** over the period."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Cần hai câu thì mở câu thứ hai bằng **It is also clear that …** Không viết con số nào trong Overview."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "vocabSave": {
+    "slot": 3,
+    "title": "Quyển 1 · Buổi 9",
+    "words": [
+     {
+      "word": "The graph below",
+      "meaning": "The line graph / The bar chart / The table / The pie chart",
+      "example": ""
+     },
+     {
+      "word": "shows",
+      "meaning": "illustrates / gives information about",
+      "example": ""
+     },
+     {
+      "word": "the number of university graduates",
+      "meaning": "how many students graduated from university",
+      "example": ""
+     },
+     {
+      "word": "the amount of water used",
+      "meaning": "how much water was used",
+      "example": ""
+     },
+     {
+      "word": "from 1992 to 2007",
+      "meaning": "between 1992 and 2007",
+      "example": ""
+     }
+    ]
+   },
+   "totalPoints": 35,
+   "exerciseCount": 6,
+   "published": true
+  },
+  {
+   "code": "WR1-L10",
+   "moduleCode": "WR1-M3",
+   "order": 10,
+   "title": "Buổi 10 — Building a paragraph: giving your opinion",
+   "titleEn": "Task 2",
+   "durationMinutes": 90,
+   "objectives": [
+    "Nhận ra dạng Agree or Disagree",
+    "Chọn một phía và giữ phía đó",
+    "Viết hai đoạn nêu lý do, mỗi đoạn 60–80 từ"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 9",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "The graph **shows about** the money.",
+         "The graph **shows** the money …",
+         "show không đi với about."
+        ],
+        [
+         "Overall, spending on health rose **to 22 billion**.",
+         "Overall, spending on health rose **sharply**.",
+         "Overview không có số liệu."
+        ],
+        [
+         "how many **money**",
+         "how **much** money",
+         "Money không đếm được."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "10.1. The question: agree or disagree?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Đề đưa ra **một ý kiến** và hỏi: Do you agree or disagree? Ở quyển này, bạn chọn **một** phía rồi viết hai lý do cho phía đó."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "",
+         "**IF YOU AGREE**",
+         "**IF YOU DISAGREE**"
+        ],
+        [
+         "**Body 1**",
+         "Lý do 1 vì sao ý kiến đúng",
+         "Lý do 1 vì sao ý kiến sai"
+        ],
+        [
+         "**Body 2**",
+         "Lý do 2 vì sao ý kiến đúng",
+         "Lý do 2 vì sao ý kiến sai"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "Which side?",
+       "lines": [
+        "Chọn phía mà bạn **có nhiều ý hơn**. Giám khảo không chấm bạn đứng về phía nào, chỉ chấm cách bạn giải thích.",
+        "⚠ Không đổi phía giữa bài."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "10.2. Topic: Shorter Work Week",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "The working week should be shorter and workers should have a longer weekend. Do you agree or disagree?",
+       "lines": [
+        "Tuần làm việc nên được rút ngắn và người lao động nên có kỳ nghỉ cuối tuần dài hơn. Bạn đồng ý hay không đồng ý?"
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD / PHRASE**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "**shorter working hours**",
+         "giờ làm việc ngắn hơn",
+         "Shorter working hours have been shown to improve both morale and efficiency."
+        ],
+        [
+         "**long weekend**",
+         "kỳ nghỉ cuối tuần dài",
+         "A long weekend gives workers valuable time to rest and spend with family."
+        ],
+        [
+         "**work–life balance**",
+         "cân bằng giữa công việc và cuộc sống",
+         "A shorter work week promotes a healthier work-life balance."
+        ],
+        [
+         "**burnout**",
+         "kiệt sức",
+         "Overworking for an extended period can lead to burnout."
+        ],
+        [
+         "**stress level**",
+         "mức độ căng thẳng",
+         "A shorter working week can significantly reduce employees' stress levels."
+        ],
+        [
+         "**quality time**",
+         "thời gian chất lượng",
+         "A longer weekend allows workers to spend quality time with their loved ones."
+        ],
+        [
+         "**productivity**",
+         "năng suất làm việc",
+         "Studies show that well-rested workers have higher productivity."
+        ],
+        [
+         "**economic growth**",
+         "tăng trưởng kinh tế",
+         "Some argue a shorter working week may slow economic growth."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "10.3. Sentence starters for reasons",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**STEP**",
+         "**BODY 1**",
+         "**BODY 2**"
+        ],
+        [
+         "**1. IDEA**",
+         "One of the main reasons why I agree / disagree is that …",
+         "Another important reason is that …"
+        ],
+        [
+         "**2. BECAUSE**",
+         "This is because …",
+         "This is mainly because …"
+        ],
+        [
+         "**3. RESULT**",
+         "As a result, …",
+         "As a result, …"
+        ],
+        [
+         "**4. EXAMPLE**",
+         "For example, …",
+         "For instance, …"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "Sample paragraph on another topic: Children should learn to cook at school.",
+       "lines": [
+        "One of the main reasons why I agree is that cooking is a useful skill. This is because young people will live alone one day. As a result, they need to prepare their own meals. For example, my cousin moved to Ho Chi Minh City to study. He ate fast food every day because he could not cook, and he gained ten kilos."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Exercise 3. Choose your side and plan",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "I **agree** / **disagree** (circle one). Write notes for two reasons."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "",
+         "**REASON 1**",
+         "**REASON 2**"
+        ],
+        [
+         "**IDEA**",
+         "",
+         ""
+        ],
+        [
+         "**BECAUSE**",
+         "",
+         ""
+        ],
+        [
+         "**RESULT**",
+         "",
+         ""
+        ],
+        [
+         "**EXAMPLE**",
+         "",
+         ""
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "vocabSave": {
+    "slot": 3,
+    "title": "Quyển 1 · Buổi 10",
+    "words": [
+     {
+      "word": "shorter working hours",
+      "meaning": "giờ làm việc ngắn hơn",
+      "example": "Shorter working hours have been shown to improve both morale and efficiency."
+     },
+     {
+      "word": "long weekend",
+      "meaning": "kỳ nghỉ cuối tuần dài",
+      "example": "A long weekend gives workers valuable time to rest and spend with family."
+     },
+     {
+      "word": "work–life balance",
+      "meaning": "cân bằng giữa công việc và cuộc sống",
+      "example": "A shorter work week promotes a healthier work-life balance."
+     },
+     {
+      "word": "burnout",
+      "meaning": "kiệt sức",
+      "example": "Overworking for an extended period can lead to burnout."
+     },
+     {
+      "word": "stress level",
+      "meaning": "mức độ căng thẳng",
+      "example": "A shorter working week can significantly reduce employees' stress levels."
+     },
+     {
+      "word": "quality time",
+      "meaning": "thời gian chất lượng",
+      "example": "A longer weekend allows workers to spend quality time with their loved ones."
+     },
+     {
+      "word": "productivity",
+      "meaning": "năng suất làm việc",
+      "example": "Studies show that well-rested workers have higher productivity."
+     },
+     {
+      "word": "economic growth",
+      "meaning": "tăng trưởng kinh tế",
+      "example": "Some argue a shorter working week may slow economic growth."
+     }
+    ]
+   },
+   "totalPoints": 34,
+   "exerciseCount": 6,
+   "published": true
+  },
+  {
+   "code": "WR1-L11",
+   "moduleCode": "WR1-M3",
+   "order": 11,
+   "title": "Buổi 11 — Dynamic charts: the Body and a full essay",
+   "titleEn": "Task 1",
+   "durationMinutes": 90,
+   "objectives": [
+    "Chọn 8–10 số liệu quan trọng, bỏ số liệu ở giữa",
+    "Chia số liệu thành hai đoạn Body",
+    "Viết hai đoạn Body trên lớp và trọn một bài ở nhà"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 10",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "Another reason is **shorter week make** people happy.",
+         "Another reason is **that a shorter week makes** people happy.",
+         "is that + câu đầy đủ, chia động từ."
+        ],
+        [
+         "Body 1 đồng ý, Body 2 không đồng ý.",
+         "Cả hai đoạn cùng bảo vệ một lập trường.",
+         "Đổi lập trường giữa bài là mất điểm Task Response."
+        ],
+        [
+         "Workers need more **times** to rest.",
+         "Workers need more **time** to rest.",
+         "Time (thời gian) không đếm được."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "11.1. What goes in the Body?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Body **chứng minh** Overview bằng số liệu. Cả bài chỉ cần **8–10 số liệu**, không chép hết biểu đồ."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**CHOOSE**",
+         "**LEAVE OUT**"
+        ],
+        [
+         "✔ năm đầu và năm cuối",
+         "✘ các năm ở giữa, nếu xu hướng không đổi"
+        ],
+        [
+         "✔ điểm cao nhất, thấp nhất",
+         "✘ thay đổi rất nhỏ"
+        ],
+        [
+         "✔ chỗ hai đường cắt nhau",
+         "✘ lý do, ý kiến của bạn"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "11.2. Two ways to make two paragraphs",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WAY**",
+         "**BODY 1**",
+         "**BODY 2**",
+         "**USE IT WHEN**"
+        ],
+        [
+         "**By trend**",
+         "các đối tượng tăng",
+         "các đối tượng giảm hoặc ổn định",
+         "có cái tăng, có cái giảm"
+        ],
+        [
+         "**By subject**",
+         "đối tượng thứ nhất",
+         "đối tượng thứ hai",
+         "chỉ có hai đối tượng (nam và nữ)"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "11.3. Useful sentence openers",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**JOB**",
+         "**WORDS**"
+        ],
+        [
+         "Start Body 1",
+         "In 1970, … / Looking first at …, …"
+        ],
+        [
+         "Start Body 2",
+         "By contrast, … / Turning to …, …"
+        ],
+        [
+         "Next year",
+         "After that, … / The figure then … / Over the next ten years, …"
+        ],
+        [
+         "End",
+         "By 1990, … / At the end of the period, …"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "11.4. Worked example: fitness membership in Thailand",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "",
+       "lines": [
+        "**The chart below shows male and female fitness membership in Thailand between 1985 and 2015.**"
+       ]
+      },
+      {
+       "k": "img",
+       "url": "media:wr1-image5.jpg",
+       "caption": ""
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**PART**",
+         "**HOW**",
+         "**TEXT**"
+        ],
+        [
+         "**Introduction**",
+         "Viết lại đề",
+         "The bar chart illustrates how many men and women in Thailand were fitness members between 1985 and 2015."
+        ],
+        [
+         "**Overview**",
+         "Hai điểm nổi bật",
+         "Overall, the number of male members changed much more than the number of female members. It is also clear that there were more women than men at the end of the period."
+        ],
+        [
+         "**Body 1: men**",
+         "Đầu → đỉnh → cuối",
+         "Looking first at men, there were about 2,200 male members in 1985. The figure rose to 3,800 in 1990, but then fell to about 1,800 in 2000. In 2010, it reached a peak of 5,000. After that, it dropped sharply to only 1,000 in 2015."
+        ],
+        [
+         "**Body 2: women**",
+         "Đầu → đỉnh → cuối, so với nam",
+         "Turning to women, the figure was lower at first, at about 1,300 in 1985. It increased to nearly 3,000 in 2010 and then fell to 2,000 in 2015. In that year, there were twice as many female members as male members."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Số liệu đã bỏ: năm 1995 và 2005, vì không làm đổi xu hướng chính."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "practiceLinks": [
+    {
+     "kind": "writing",
+     "taskType": 1,
+     "title": "Exercise 4. Write a full essay",
+     "note": "Write a full essay (four paragraphs, 150–170 words). You wrote the Overview for this graph in Lesson 9. Body 1 = female graduates. Body 2 = male graduates.",
+     "question": "The graph below shows the number of university graduates in Canada from 1992 to 2007.",
+     "plan": [
+      "**Data to use (approximate)**",
+      "**Women:** 1992: 98,000 · 1995: 104,000 · 1998: 100,000 · 2007: 147,000",
+      "**Men:** 1992: 70,000 · 1995: 76,000 · 2001: 73,000 · 2007: 95,000"
+     ],
+     "stage": "H",
+     "ref": "writing1:The graph below shows the number of university graduates in Canada from 1992 to 2007.",
+     "minutes": 20,
+     "step": 3
+    }
+   ],
+   "totalPoints": 17,
+   "exerciseCount": 3,
+   "published": true
+  },
+  {
+   "code": "WR1-L12",
+   "moduleCode": "WR1-M3",
+   "order": 12,
+   "title": "Buổi 12 — Introductions and conclusions",
+   "titleEn": "Task 2",
+   "durationMinutes": 90,
+   "objectives": [
+    "Nhận ra hai dạng đề của quyển này",
+    "Paraphrase đề bài thay vì chép lại",
+    "Viết mở bài và kết bài cho cả hai dạng"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 11",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "Liệt kê số của mọi năm.",
+         "Chỉ chọn điểm đầu, điểm cuối, đỉnh, đáy.",
+         "8–10 số liệu cho cả bài là đủ."
+        ],
+        [
+         "The number of female **are** higher.",
+         "The number of female **graduates was** higher.",
+         "Cần danh từ graduates; quá khứ đơn; số ít."
+        ],
+        [
+         "Không có câu so sánh nam và nữ.",
+         "Thêm một câu: There were always more female graduates than male graduates.",
+         "Đề yêu cầu make comparisons."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "12.1. Which essay type is it?",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**TYPE**",
+         "**THE QUESTION SAYS**",
+         "**YOU MUST**"
+        ],
+        [
+         "Advantages & Disadvantages",
+         "What are the advantages and disadvantages …?",
+         "Viết cả hai mặt."
+        ],
+        [
+         "Advantages & Disadvantages (outweigh)",
+         "Do the advantages outweigh the disadvantages?",
+         "Viết cả hai mặt **và** nói bên nào nhiều hơn."
+        ],
+        [
+         "Agree or Disagree",
+         "Do you agree or disagree?",
+         "Chọn lập trường và giữ suốt bài."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "12.2. Say the question in your own words",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Không chép nguyên đề. Đổi hai hoặc ba cụm từ là đủ. Giữ từ khóa (ví dụ online learning) nếu bạn không chắc từ thay thế."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**IN THE QUESTION**",
+         "**YOU CAN WRITE**"
+        ],
+        [
+         "Many schools now offer …",
+         "More and more schools provide …"
+        ],
+        [
+         "the advantages and disadvantages",
+         "the good and bad sides"
+        ],
+        [
+         "working from home",
+         "remote work"
+        ],
+        [
+         "the main way people work",
+         "the most common way of working"
+        ],
+        [
+         "is more important than",
+         "matters more than"
+        ],
+        [
+         "should be shorter",
+         "should have fewer days"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "12.3. Frames for the introduction and the conclusion",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Mở bài có **ba câu**: nói về chủ đề → viết lại câu hỏi → nói bài sẽ làm gì hoặc bạn đứng về phía nào."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "",
+         "**ADVANTAGES & DISADVANTAGES**",
+         "**AGREE OR DISAGREE**"
+        ],
+        [
+         "**Introduction**",
+         "In recent years, (topic) has become very common in many countries.\nWhile it has several benefits, it also has some drawbacks.\nThis essay will discuss the main advantages and disadvantages of (topic).",
+         "In recent years, many people have talked about (topic).\nSome people think that (the opinion in the question).\nI agree / disagree with this view because (reason 1) and (reason 2)."
+        ],
+        [
+         "**Conclusion**",
+         "In conclusion, (topic) has both advantages and disadvantages. While it can (main advantage), it may also (main disadvantage).\nOverall, I believe that the advantages are greater than the disadvantages.",
+         "In conclusion, I agree / disagree that (the opinion) because (reason 1) and (reason 2)."
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ The conclusion",
+       "lines": [
+        "Đề dùng từ outweigh (= lớn hơn, nhiều hơn) thì kết bài cũng có thể viết: the advantages **outweigh** the disadvantages.",
+        "Nhắc lại ý đã viết. **Không** thêm ý mới, **không** đổi phía."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Homework — ghi chú",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**Prepare for the full essay in Lesson 14.** Do the four steps below at home. In class you will write the two body paragraphs and the conclusion."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "vocabSave": {
+    "slot": 3,
+    "title": "Quyển 1 · Buổi 12",
+    "words": [
+     {
+      "word": "remote work",
+      "meaning": "làm việc từ xa",
+      "example": "Remote work has become increasingly common since the pandemic."
+     },
+     {
+      "word": "commuting time",
+      "meaning": "thời gian di chuyển",
+      "example": "Employees can save considerable commuting time by working from home."
+     },
+     {
+      "word": "flexibility",
+      "meaning": "sự linh hoạt",
+      "example": "Remote work offers greater flexibility in terms of working hours and location."
+     },
+     {
+      "word": "isolation",
+      "meaning": "sự cô lập",
+      "example": "Prolonged remote work can lead to professional isolation and reduced team cohesion."
+     },
+     {
+      "word": "home distractions",
+      "meaning": "sự xao nhãng tại nhà",
+      "example": "Home distractions such as household chores or children can reduce focus during work hours."
+     },
+     {
+      "word": "online learning",
+      "meaning": "học trực tuyến",
+      "example": "Online learning offers students the flexibility to study at their own pace."
+     },
+     {
+      "word": "in-person classes",
+      "meaning": "lớp học trực tiếp",
+      "example": "Many students prefer in-person classes for direct interaction with teachers."
+     },
+     {
+      "word": "flexible schedule",
+      "meaning": "lịch học linh hoạt",
+      "example": "A flexible schedule is one of the biggest advantages of online learning."
+     },
+     {
+      "word": "access to education",
+      "meaning": "tiếp cận giáo dục",
+      "example": "The internet expands access to education for people in remote areas."
+     },
+     {
+      "word": "self-discipline",
+      "meaning": "tính kỷ luật tự giác",
+      "example": "Online learning requires strong self-discipline to stay on track."
+     },
+     {
+      "word": "recorded lectures",
+      "meaning": "bài giảng được ghi lại",
+      "example": "Students can review recorded lectures at any time that suits them."
+     },
+     {
+      "word": "internet connectivity",
+      "meaning": "kết nối Internet",
+      "example": "Poor internet connectivity remains a major barrier to online learning."
+     },
+     {
+      "word": "lack of face-to-face interaction",
+      "meaning": "thiếu tương tác trực tiếp",
+      "example": "A lack of face-to-face interaction can reduce student motivation."
+     },
+     {
+      "word": "cost-effective",
+      "meaning": "tiết kiệm chi phí",
+      "example": "Online courses are generally more cost-effective than traditional classroom-based learning."
+     },
+     {
+      "word": "technological difficulties",
+      "meaning": "sự cố kỹ thuật",
+      "example": "Technological difficulties can disrupt online lessons unexpectedly."
+     }
+    ]
+   },
+   "totalPoints": 50,
+   "exerciseCount": 8,
+   "published": true
+  },
+  {
+   "code": "WR1-L13",
+   "moduleCode": "WR1-M4",
+   "order": 13,
+   "title": "Buổi 13 — Static charts: principles and tables",
+   "titleEn": "Task 1",
+   "durationMinutes": 90,
+   "objectives": [
+    "Biết khi nào không được dùng increase và decrease",
+    "Viết Overview cho bảng bằng cách so sánh cột và hàng",
+    "Gọi tên nhóm tuổi bằng ba cách"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 12",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "Chép nguyên câu đầu của đề.",
+         "More and more schools **provide virtual classes** …",
+         "Mở bài phải paraphrase."
+        ],
+        [
+         "Online learning **bring** flexible schedule.",
+         "Online learning **provides a** flexible schedule.",
+         "Động từ thêm s; danh từ đếm được cần mạo từ."
+        ],
+        [
+         "It lead to **lack of** interaction.",
+         "It **leads** to **a lack of** interaction.",
+         "a lack of + danh từ."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Keep your plan.** You will need your brainstorm and your introduction in Lesson 14. Rewrite the introduction here if it had mistakes."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "13.1. Static charts: no change over time",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Biểu đồ tĩnh chỉ có **một thời điểm**. Vì vậy không có tăng hay giảm, chỉ có **so sánh**."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**✘ DO NOT WRITE**",
+         "**✔ WRITE**"
+        ],
+        [
+         "Football **increased** to 87%.",
+         "87% of boys **played** football."
+        ],
+        [
+         "Swimming **fell** to 19%.",
+         "Swimming **had the lowest** figure, at 19%."
+        ],
+        [
+         "The number **rose** in the US.",
+         "The US **had the highest** number."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "13.2. Age groups",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WAY**",
+         "**EXAMPLE**"
+        ],
+        [
+         "people **aged** + số",
+         "people aged 25–30 / boys aged 6–11"
+        ],
+        [
+         "**in the** … **age group**",
+         "people in the 25–30 age group"
+        ],
+        [
+         "số-**year-olds**",
+         "25–30-year-olds"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "⚠ 10-year-old children (không có s sau year) nhưng 10-year-olds (có s ở cuối, vì là danh từ)."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "13.3. Worked example: a table about sports",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "The table shows the percentage of boys in two age groups who played five sports in the UK in 2010."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**SPORTS**",
+         "**BOYS 6–11 (%)**",
+         "**BOYS 12–16 (%)**"
+        ],
+        [
+         "**Football**",
+         "87",
+         "78"
+        ],
+        [
+         "**Basketball**",
+         "35",
+         "25"
+        ],
+        [
+         "**Cricket**",
+         "45",
+         "34"
+        ],
+        [
+         "**Rugby**",
+         "23",
+         "21"
+        ],
+        [
+         "**Swimming**",
+         "19",
+         "19"
+        ]
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**PART**",
+         "**HOW**",
+         "**TEXT**"
+        ],
+        [
+         "**Introduction**",
+         "Viết lại đề",
+         "The table compares the percentage of 6–11-year-old and 12–16-year-old boys who played five sports in the UK in 2010."
+        ],
+        [
+         "**Overview**",
+         "So sánh **hai cột**, rồi so sánh **các hàng**",
+         "Overall, younger boys were more likely to play sports than older boys. It is also clear that football was the most popular sport in both age groups."
+        ],
+        [
+         "**Body 1**",
+         "Cột 1: cao nhất trước, thấp nhất sau",
+         "Looking first at boys aged 6–11, football had the highest figure, at 87%. The figure for cricket was much lower, at 45%, while 35% of these boys played basketball. Rugby and swimming were the least popular sports, at 23% and 19%."
+        ],
+        [
+         "**Body 2**",
+         "Cột 2, và so với cột 1",
+         "Turning to boys aged 12–16, football was also the most popular, at 78%. 34% of this group played cricket, compared to 25% for basketball and 21% for rugby. The figure for swimming was the same as that of the younger group, at 19%."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "practiceLinks": [
+    {
+     "kind": "writing",
+     "taskType": 1,
+     "title": "Exercise 5. Write a full essay",
+     "note": "The table shows the number of international students in four countries and the money each country earned from them in 2005 (hypothetical data). Write 150–170 words. Body 1 = students. Body 2 = revenue.",
+     "question": "The table shows the number of international students in four countries and the money each country earned from them in 2005.",
+     "plan": [],
+     "stage": "H",
+     "ref": "writing1:#6b34e9c41760e17989e6f3d7",
+     "minutes": 20,
+     "step": 4
+    }
+   ],
+   "totalPoints": 19,
+   "exerciseCount": 4,
+   "published": true
+  },
+  {
+   "code": "WR1-L14",
+   "moduleCode": "WR1-M4",
+   "order": 14,
+   "title": "Buổi 14 — Full essay 1: Advantages & Disadvantages",
+   "titleEn": "Task 2",
+   "durationMinutes": 90,
+   "objectives": [
+    "Viết trọn bài dạng Advantages & Disadvantages",
+    "Theo quy trình 40 phút: lập dàn ý, viết, soát lỗi",
+    "Tự chấm bài bằng checklist"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 13",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "The number of students **increased** to 10 million in the US.",
+         "The US **had** 10 million international students.",
+         "Bảng tĩnh, không có tăng hay giảm."
+        ],
+        [
+         "The US is 10 million and Australia is 4 million.",
+         "The US had 10 million students, **compared to** 4 million **in** Australia.",
+         "Nước không phải là con số."
+        ],
+        [
+         "The UK was half of Australia.",
+         "The UK had **half as many** students **as** Australia.",
+         "half as many … as."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "14.1. The question",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "Many schools now offer online learning as an alternative to in-person classes. What are the advantages and disadvantages of this trend?",
+       "lines": [
+        "Nhiều trường học hiện nay cung cấp hình thức học trực tuyến để thay thế cho các lớp học trực tiếp. Xu hướng này có những ưu điểm và nhược điểm gì?"
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Đề này hỏi What are the advantages and disadvantages? Bạn viết **cả hai mặt**. Nếu đề hỏi Do the advantages outweigh the disadvantages?, bạn phải nói thêm **mặt nào nhiều hơn** ở mở bài và kết bài."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "14.2. Outline",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**PART**",
+         "**WHAT TO WRITE**",
+         "**WORDS**"
+        ],
+        [
+         "Introduction",
+         "Đã viết ở nhà (3 câu)",
+         "40–45"
+        ],
+        [
+         "Body 1: advantages",
+         "IDEA → BECAUSE → RESULT → EXAMPLE, thêm một câu In addition, …",
+         "80–85"
+        ],
+        [
+         "Body 2: disadvantages",
+         "IDEA → BECAUSE → RESULT → EXAMPLE, thêm một câu In addition, …",
+         "80–85"
+        ],
+        [
+         "Conclusion",
+         "Nhắc lại hai mặt + ý kiến của bạn (2 câu)",
+         "40–45"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "14.3. Your 40 minutes in the exam",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**MINUTES**",
+         "**DO THIS**"
+        ],
+        [
+         "0–5",
+         "Đọc đề, gạch chân từ khóa, ghi 2 ý cho mỗi đoạn"
+        ],
+        [
+         "5–10",
+         "Viết mở bài"
+        ],
+        [
+         "10–22",
+         "Viết Body 1"
+        ],
+        [
+         "22–34",
+         "Viết Body 2"
+        ],
+        [
+         "34–37",
+         "Viết kết bài"
+        ],
+        [
+         "37–40",
+         "Soát lỗi: s, thì, a/an/the"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "14.4. Useful language",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**ADVANTAGES**",
+         "**DISADVANTAGES**"
+        ],
+        [
+         "save time and money",
+         "waste time"
+        ],
+        [
+         "make it easier for people to …",
+         "make it difficult for people to …"
+        ],
+        [
+         "give people more chances to …",
+         "People may feel lonely / tired / stressed."
+        ],
+        [
+         "be good for …",
+         "be bad for …"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Check your essay — tự kiểm tra trước khi nộp",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**CHECK**",
+         "**✔ / ✘**"
+        ],
+        [
+         "The introduction paraphrases the question. (Mở bài không chép đề.)",
+         ""
+        ],
+        [
+         "Each body paragraph has IDEA, BECAUSE, RESULT, EXAMPLE.",
+         ""
+        ],
+        [
+         "The two body paragraphs have a similar length.",
+         ""
+        ],
+        [
+         "The conclusion has no new ideas.",
+         ""
+        ],
+        [
+         "Nouns, verbs and articles are correct. (Soát s, thì, a/an/the.)",
+         ""
+        ],
+        [
+         "The essay has at least 250 words. (Lần đầu có thể 220 từ.)",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Exercise 4. Final copy",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Write a clean copy of the whole essay. Correct the mistakes your teacher or partner marked.",
+        "→ Mở lại bài đã nộp trong **Lịch sử làm bài Writing**, bấm **Viết lại** để viết bản mới."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [
+    {
+     "kind": "sample",
+     "title": "Technology in Education, simplified version",
+     "question": "Many schools now offer online learning as an alternative to in-person classes. What are the advantages and disadvantages of this trend?",
+     "lines": [
+      "In recent years, online learning has become increasingly common in many parts of the world. While it offers several benefits, it also has some drawbacks. This essay will discuss the main advantages and disadvantages of online learning.",
+      "One of the main advantages of online learning is that it is very flexible. This is mainly because students can study at any time and in any place with an internet connection. As a result, people who work part-time or live far from a school can still continue their education. For example, a student in a mountain village can join an English class with a teacher in Hanoi without leaving home. In addition, online courses usually cost less because families do not have to pay for transport or printed books.",
+      "However, online learning also has some disadvantages. One of the main drawbacks is that students have less face-to-face contact with their teachers. This is because lessons take place on a screen, so teachers cannot always see who is not paying attention. As a result, many students lose motivation and fall behind. For instance, some teenagers open a lesson on their laptop but play games on their phone at the same time. In addition, students from poor families may miss lessons because they do not have a computer or a good internet connection.",
+      "In conclusion, online learning has both advantages and disadvantages. While it can give students more freedom and save money, it may also reduce their motivation. Overall, I believe that the advantages outweigh the disadvantages, especially when students are well organised and their teachers support them regularly."
+     ]
+    }
+   ],
+   "vocabSave": {
+    "slot": 3,
+    "title": "Quyển 1 · Buổi 14",
+    "words": [
+     {
+      "word": "job satisfaction",
+      "meaning": "sự hài lòng trong công việc",
+      "example": "Job satisfaction leads to higher employee retention and performance."
+     },
+     {
+      "word": "high salary",
+      "meaning": "mức lương cao",
+      "example": "Many workers prioritise a high salary over other aspects of employment."
+     },
+     {
+      "word": "work environment",
+      "meaning": "môi trường làm việc",
+      "example": "A positive work environment boosts both productivity and job satisfaction."
+     },
+     {
+      "word": "financial security",
+      "meaning": "sự an toàn tài chính",
+      "example": "A good salary provides financial security for the entire family."
+     },
+     {
+      "word": "stress level",
+      "meaning": "mức độ căng thẳng",
+      "example": "High-paying jobs often come with elevated stress levels and long working hours."
+     },
+     {
+      "word": "mental well-being",
+      "meaning": "sức khỏe tinh thần",
+      "example": "Working in a role you love significantly improves your mental well-being."
+     },
+     {
+      "word": "job stability",
+      "meaning": "sự ổn định trong công việc",
+      "example": "Job stability gives employees the confidence to plan for their future."
+     },
+     {
+      "word": "working conditions",
+      "meaning": "điều kiện làm việc",
+      "example": "Good working conditions are essential for maintaining employee health and performance."
+     },
+     {
+      "word": "working hours",
+      "meaning": "giờ làm việc",
+      "example": "Long working hours can lead to burnout and a decline in job satisfaction."
+     },
+     {
+      "word": "long-term happiness",
+      "meaning": "hạnh phúc lâu dài",
+      "example": "Research shows that job satisfaction is more strongly linked to long-term happiness than salary."
+     }
+    ]
+   },
+   "practiceLinks": [
+    {
+     "kind": "writing",
+     "taskType": 2,
+     "title": "Write the full essay in class",
+     "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
+     "question": "Many schools now offer online learning as an alternative to in-person classes. What are the advantages and disadvantages of this trend?",
+     "plan": [
+      "**Body 1: advantages** — You have 18 minutes. Look at your brainstorm from Lesson 12.",
+      "**Body 2: disadvantages** — You have 18 minutes.",
+      "**Conclusion** — You have 9 minutes. Give the main advantage, the main disadvantage and your opinion."
+     ],
+     "stage": "P",
+     "ref": "writing2:Many schools now offer online learning as an alternative to in-person classes. What are the advantages and disadvantages of this trend?",
+     "minutes": 40,
+     "step": 0
+    }
+   ],
+   "totalPoints": 31,
+   "exerciseCount": 4,
+   "published": true
+  },
+  {
+   "code": "WR1-L15",
+   "moduleCode": "WR1-M4",
+   "order": 15,
+   "title": "Buổi 15 — Static charts: bar charts and tables",
+   "titleEn": "Task 1",
+   "durationMinutes": 90,
+   "objectives": [
+    "Đổi phần trăm sang chữ",
+    "Viết trọn một bài về biểu đồ cột tĩnh",
+    "Chọn số liệu khi bảng có nhiều cột"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 14",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "I **am agree** with this view.",
+         "I **agree** with this view.",
+         "Agree là động từ."
+        ],
+        [
+         "Đoạn văn chỉ có ý, không có ví dụ.",
+         "Thêm một câu For example, với người, nơi chốn hoặc tình huống cụ thể.",
+         "Ý chưa được phát triển."
+        ],
+        [
+         "Job satisfaction **important than** salary.",
+         "Job satisfaction **is more important** than salary.",
+         "Thiếu be và more."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Keep your plan** for Lesson 16. Rewrite two weak sentences from essay 1 or from your new introduction."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "15.1. Percentages in words",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**%**",
+         "**IN WORDS**",
+         "**%**",
+         "**IN WORDS**"
+        ],
+        [
+         "25%",
+         "a quarter",
+         "66%",
+         "two-thirds"
+        ],
+        [
+         "33%",
+         "a third",
+         "75%",
+         "three-quarters"
+        ],
+        [
+         "50%",
+         "half",
+         "10%",
+         "one in ten"
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Số không tròn: thêm **just over**, **just under** hoặc **nearly**. Ví dụ: 52% = just over half; 24% = nearly a quarter."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "15.2. Four steps for a static bar chart",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "",
+       "lines": [
+        "**The following chart shows the results of a British survey taken in 2009 related to housing preferences of UK people.**"
+       ]
+      },
+      {
+       "k": "img",
+       "url": "media:wr1-image7.jpg",
+       "caption": ""
+      },
+      {
+       "k": "h",
+       "t": "Step 1: Analyse the task"
+      },
+      {
+       "k": "p",
+       "lines": [
+        "• **Chủ đề của biểu đồ:** Biểu đồ thể hiện điều gì?",
+        "• **Đơn vị đo:** Biểu đồ sử dụng đơn vị nào?",
+        "• **Khoảng thời gian:** Biểu đồ có đề cập đến một năm cụ thể hay một giai đoạn thời gian không? → Từ đó xác định **thì của động từ** cần dùng khi viết (hiện tại đơn, quá khứ đơn, hay tương lai)."
+       ]
+      },
+      {
+       "k": "h",
+       "t": "Step 2: Write the Introduction"
+      },
+      {
+       "k": "p",
+       "lines": [
+        "• **Bản gốc:** “Housing preferences of UK people” → **Cách diễn đạt lại:** “Housing preferences among people who lived in Liverpool, London, and Manchester.” (Sở thích về loại hình nhà ở của người dân sống tại Liverpool, London và Manchester.)",
+        "• **Bản gốc:** “In 2009” → **Cách diễn đạt lại:** “In the year 2009.”"
+       ]
+      },
+      {
+       "k": "h",
+       "t": "Step 3: Find the key features and write the Overview"
+      },
+      {
+       "k": "p",
+       "lines": [
+        "Vì loại biểu đồ này không thể hiện xu hướng theo thời gian, nên phần Overview cần tập trung vào việc **so sánh mức độ** (lớn nhất, nhỏ nhất, và khác biệt rõ rệt nhất).",
+        "• **Cao nhất:** Căn hộ (Apartments) là lựa chọn phổ biến nhất ở Liverpool, trong khi nhà song lập (Semi-detached houses) lại được ưa chuộng hơn ở London và Manchester.",
+        "• **Thấp nhất:** Nhà liền kề (Terraced houses) là loại hình ít được chọn nhất ở cả ba thành phố."
+       ]
+      },
+      {
+       "k": "h",
+       "t": "Step 4: Select and group the data"
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Thân bài 1 (Body 1): Phân tích và so sánh sở thích nhà ở tại Liverpool và Manchester**",
+        "• Căn hộ: Khoảng 60% người dân Liverpool thích sống trong căn hộ, gần gấp ba lần so với Manchester.",
+        "• Nhà tách biệt (Detached houses) và nhà song lập (Semi-detached houses) ở Liverpool lần lượt chiếm khoảng 15% và 20%, thấp hơn đáng kể so với Manchester (khoảng 35%).",
+        "• Nhà liền kề (Terraced houses) là lựa chọn ít phổ biến nhất ở cả hai thành phố, chỉ khoảng 10%.",
+        "**Thân bài 2 (Body 2): Phân tích và so sánh sở thích nhà ở tại London**",
+        "• Gần 40% cư dân London thích sống trong nhà song lập (Semi-detached houses).",
+        "• Tiếp theo là khoảng 30% chọn căn hộ (Apartments) và 25% chọn nhà tách biệt (Detached houses).",
+        "• Nhà liền kề (Terraced houses) nhận được số phiếu thấp nhất, chỉ dưới 20%."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "practiceLinks": [
+    {
+     "kind": "writing",
+     "taskType": 1,
+     "title": "Exercise 2. Write the full essay",
+     "note": "Write a full essay about housing preferences in the UK. Use the four steps above. Write 150–170 words.",
+     "question": "The following chart shows the results of a British survey taken in 2009 related to housing preferences of UK people.",
+     "plan": [
+      "**Introduction:** The bar chart illustrates which types of housing people in three UK cities preferred in 2009.",
+      "**Overview:** Overall, …",
+      "**Body 1:** Looking first at Liverpool and Manchester, …",
+      "**Body 2:** Turning to London, …"
+     ],
+     "stage": "P",
+     "ref": "writing1:#69ccfb8fc3dfac9a6ca873cd",
+     "minutes": 20,
+     "step": 1
+    },
+    {
+     "kind": "writing",
+     "taskType": 1,
+     "title": "Exercise 3. Write a full essay",
+     "note": "Write 150–180 words. Use the plan below the table.",
+     "question": "The table below gives information on consumer spending on different items in five different countries in 2002.",
+     "plan": [
+      "**Plan**",
+      "**Overview:** So sánh ba cột: Food/Drinks/Tobacco cao nhất, Leisure/Education thấp nhất ở cả năm nước.",
+      "**Body 1:** Cột Food/Drinks/Tobacco. Nêu số cao nhất (Turkey), so với số thứ hai (Ireland), rồi ba nước còn lại.",
+      "**Body 2:** Hai cột còn lại. Chỉ chọn số cao nhất và thấp nhất: Clothing/Footwear (Italy, Sweden); Leisure/Education (Turkey, Spain)."
+     ],
+     "stage": "H",
+     "ref": "writing1:The table below gives information on consumer spending on different items in five different countries in 2002.",
+     "minutes": 20,
+     "step": 1
+    }
+   ],
+   "totalPoints": 5,
+   "exerciseCount": 1,
+   "published": true
+  },
+  {
+   "code": "WR1-L16",
+   "moduleCode": "WR1-M4",
+   "order": 16,
+   "title": "Buổi 16 — Full essay 2: Agree or Disagree",
+   "titleEn": "Task 2",
+   "durationMinutes": 90,
+   "objectives": [
+    "Viết trọn bài dạng Agree or Disagree với một lập trường rõ ràng",
+    "Soát lỗi trong ba phút cuối",
+    "Sẵn sàng làm bài kiểm tra cuối quyển"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "A. Homework review — Lesson 15",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Swap your homework with a partner. Take 3 minutes to underline sentences you think are wrong, then check them against the table below."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**COMMON MISTAKE**",
+         "**CORRECTION**",
+         "**WHY**"
+        ],
+        [
+         "In Turkey, spending on food **rose** to 32%.",
+         "In Turkey, spending on food **was** 32%.",
+         "Bảng một năm, không có xu hướng."
+        ],
+        [
+         "Viết đủ 15 số liệu.",
+         "Chọn số cao nhất và thấp nhất của mỗi cột.",
+         "8–10 số liệu là đủ."
+        ],
+        [
+         "Turkey **is** highest, Ireland **is** second.",
+         "Turkey **had the highest figure**, **followed by** Ireland.",
+         "Dùng quá khứ và cách so sánh ở Lesson 3."
+        ]
+       ]
+      },
+      {
+       "k": "p",
+       "lines": [
+        "**Rewrite:** choose the two weakest sentences in your homework and rewrite them."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "16.1. The question",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "box",
+       "tone": "task",
+       "t": "Job satisfaction is more important than a high salary. Do you agree or disagree?",
+       "lines": [
+        "Sự hài lòng trong công việc quan trọng hơn mức lương cao. Bạn đồng ý hay không đồng ý?"
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "16.2. Outline",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**PART**",
+         "**WHAT TO WRITE**",
+         "**WORDS**"
+        ],
+        [
+         "Introduction",
+         "Đã viết ở nhà (3 câu, nêu rõ I agree hoặc I disagree)",
+         "40–45"
+        ],
+        [
+         "Body 1",
+         "Lý do 1: IDEA → BECAUSE → RESULT → EXAMPLE",
+         "80–85"
+        ],
+        [
+         "Body 2",
+         "Lý do 2: IDEA → BECAUSE → RESULT → EXAMPLE",
+         "80–85"
+        ],
+        [
+         "Conclusion",
+         "Nhắc lại ý kiến + hai lý do bằng từ khác",
+         "35–45"
+        ]
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "warn",
+       "t": "⚠ Three things that lose marks",
+       "lines": [
+        "Mở bài không nói bạn đồng ý hay không.",
+        "Body 1 đồng ý, Body 2 lại không đồng ý.",
+        "Đoạn văn chỉ có ý kiến, không có lý do và ví dụ."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "16.3. Useful language",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**JOB**",
+         "**WORDS**"
+        ],
+        [
+         "Your opinion",
+         "I agree that … / I disagree that … / In my opinion, …"
+        ],
+        [
+         "Reasons",
+         "One of the main reasons is that … / Another important reason is that …"
+        ],
+        [
+         "The other side (one sentence)",
+         "Of course, … However, …"
+        ],
+        [
+         "Conclusion",
+         "In conclusion, … / For these reasons, …"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "16.4. The final three-minute check",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**CHECK ONE THING AT A TIME**",
+         "**✔**"
+        ],
+        [
+         "**1. The question:** Tôi đã trả lời đúng câu hỏi. Ý kiến ở mở bài và kết bài giống nhau.",
+         ""
+        ],
+        [
+         "**2. Subject and verb:** Câu nào cũng có chủ ngữ và động từ. He / she / it + verb-**s**.",
+         ""
+        ],
+        [
+         "**3. Nouns:** Danh từ số nhiều có s. Information, advice, money không có s.",
+         ""
+        ],
+        [
+         "**4. a / an / the:** Danh từ đếm được số ít có mạo từ.",
+         ""
+        ],
+        [
+         "**5. Connectors:** Không có although … but, because … so. Không nối hai câu chỉ bằng dấu phẩy.",
+         ""
+        ],
+        [
+         "**6. Length:** Bài có khoảng 250 từ, bốn đoạn.",
+         ""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "homework",
+     "title": "Homework — ghi chú",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**Do the final test in Appendix A.** You need 100 minutes. Do not use a dictionary or your notes.",
+        "Write a clean copy of today’s essay on a separate sheet. Hand it in with the test."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [
+    {
+     "kind": "sample",
+     "title": "Job Satisfaction vs. Salary, simplified version",
+     "question": "Job satisfaction is more important than a high salary. Do you agree or disagree?",
+     "lines": [
+      "In recent years, many people have talked about what makes a good job. Some people think that job satisfaction matters more than a high salary. I agree with this view because an enjoyable job is good for our health and helps us work better.",
+      "One of the main reasons why I agree with this view is that people spend a large part of their lives at work. This is because most adults work eight hours a day for thirty or forty years. As a result, a boring or stressful job can make people unhappy and even ill. For example, an office worker who hates his job may sleep badly and feel tired every morning, although his salary is high. In this situation, more money cannot solve the problem.",
+      "Another important reason is that people who enjoy their jobs usually work better. This is mainly because they are interested in their tasks and want to learn new skills. As a result, they do good work and stay with the same company for a long time. For instance, a teacher who loves working with children often prepares better lessons than someone who only works for money. Of course, everyone needs a fair salary to pay for food and housing. However, when these basic needs are met, satisfaction is more important.",
+      "In conclusion, I agree that job satisfaction is more important than a high salary because it protects our health and helps us do our jobs well. People should choose work that they enjoy and that pays enough for a simple, comfortable life."
+     ]
+    }
+   ],
+   "practiceLinks": [
+    {
+     "kind": "writing",
+     "taskType": 2,
+     "title": "Write the full essay in class",
+     "note": "Viết trọn bài trên màn hình làm bài Task 2: mở bài đã chuẩn bị ở nhà, hai thân bài và kết bài viết trên lớp.",
+     "question": "Job satisfaction is more important than a high salary. Do you agree or disagree?",
+     "plan": [
+      "**Body 1: Reason 1** — You have 18 minutes. Use your plan from Lesson 14.",
+      "**Body 2: Reason 2** — You have 18 minutes. Keep the same position.",
+      "**Conclusion** — You have 9 minutes. Repeat your position and your two reasons in new words."
+     ],
+     "stage": "P",
+     "ref": "writing2:Job satisfaction is more important than a high salary. Do you agree or disagree?",
+     "minutes": 40,
+     "step": 0
+    }
+   ],
+   "totalPoints": 0,
+   "exerciseCount": 0,
+   "published": true
+  },
+  {
+   "code": "WR1-TEST",
+   "moduleCode": "WR1-M5",
+   "order": 20,
+   "title": "Bài kiểm tra cuối khóa",
+   "titleEn": "Final test — 90 minutes",
+   "durationMinutes": 90,
+   "objectives": [
+    "Phần A: ngôn ngữ (30 phút)",
+    "Phần B: một bài Task 1 (20 phút)",
+    "Phần C: một bài Task 2, chọn một trong hai đề (40 phút)"
+   ],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "Final test",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "**Time:** 100 minutes. Part A: 40 minutes. Part B: 20 minutes. Part C: 40 minutes."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "practiceLinks": [
+    {
+     "kind": "writing",
+     "taskType": 1,
+     "title": "Exercise 5. Write a full essay",
+     "note": "",
+     "question": "The table below shows the number of visitors to three museums in London between 2005 and 2020 (millions).",
+     "plan": [],
+     "stage": "T",
+     "ref": "writing1:The table below shows the number of visitors to three museums in London between 2005 and 2020 (millions).",
+     "minutes": 20,
+     "step": 4
+    },
+    {
+     "kind": "writing",
+     "taskType": 2,
+     "title": "Exercise 6. Write a full essay — Question 1",
+     "note": "Choose **one** question. Write at least 250 words.",
+     "question": "The widespread use of smartphones and tablets has changed the way people communicate. Do the advantages of this development outweigh the disadvantages?",
+     "plan": [],
+     "stage": "T",
+     "ref": "writing2:The widespread use of smartphones and tablets has changed the way people communicate. Do the advantages of this development outweigh the disadvantages?",
+     "minutes": 40,
+     "group": "WR1-TEST-6",
+     "step": 4
+    },
+    {
+     "kind": "writing",
+     "taskType": 2,
+     "title": "Exercise 6. Write a full essay — Question 2",
+     "note": "Choose **one** question. Write at least 250 words.",
+     "question": "Working from home will become the main way people work in the future. Do you agree or disagree?",
+     "plan": [],
+     "stage": "T",
+     "ref": "writing2:Working from home will become the main way people work in the future. Do you agree or disagree?",
+     "minutes": 40,
+     "group": "WR1-TEST-6",
+     "step": 4
+    }
+   ],
+   "totalPoints": 30,
+   "exerciseCount": 4,
+   "published": true
+  },
+  {
+   "code": "WR1-PB",
+   "moduleCode": "WR1-M5",
+   "order": 21,
+   "title": "Phụ lục B — Ngân hàng từ vựng: 6 chủ đề",
+   "titleEn": "Vocabulary bank",
+   "durationMinutes": 30,
+   "objectives": [],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "Vocabulary bank: six topics",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Bảng này chép đầy đủ từ vựng của sáu đề trong phần Luyện đề tuần. Mỗi đề có 40 cụm từ. **Dấu ★ nghĩa là học trước**: đây là các cụm đã dùng trong bài học. Các cụm còn lại khó hơn, học khi bạn đã dùng chắc các cụm có dấu ★."
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "B.1. Mobile Devices and Communication",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD / PHRASE**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "★ **digital devices**",
+         "thiết bị kỹ thuật số",
+         "Many people now rely heavily on digital devices for work and communication."
+        ],
+        [
+         "★ **mobile technology**",
+         "công nghệ di động",
+         "Mobile technology has made communication faster and more accessible."
+        ],
+        [
+         "★ **instant communication**",
+         "giao tiếp tức thì",
+         "Thanks to the internet, instant communication is possible across the globe."
+        ],
+        [
+         "★ **social networking sites**",
+         "trang mạng xã hội",
+         "Social networking sites connect millions of people around the world every day."
+        ],
+        [
+         "★ **face-to-face communication**",
+         "giao tiếp trực tiếp",
+         "Face-to-face communication remains important for building meaningful relationships."
+        ],
+        [
+         "★ **digital addiction**",
+         "nghiện công nghệ số",
+         "Excessive smartphone use can lead to digital addiction among teenagers."
+        ],
+        [
+         "★ **screen time**",
+         "thời gian sử dụng màn hình",
+         "High screen time is associated with reduced physical activity and poor sleep."
+        ],
+        [
+         "★ **stay connected with**",
+         "duy trì kết nối với",
+         "Mobile devices allow people to stay connected with loved ones abroad."
+        ],
+        [
+         "**widespread use**",
+         "sự sử dụng rộng rãi",
+         "The widespread use of smartphones has changed how people communicate daily."
+        ],
+        [
+         "**virtual interaction**",
+         "tương tác ảo",
+         "Many young people prefer virtual interaction over meeting in real life."
+        ],
+        [
+         "**attention span**",
+         "khả năng tập trung",
+         "Frequent phone use may shorten a person's attention span significantly."
+        ],
+        [
+         "**online messaging platforms**",
+         "nền tảng nhắn tin trực tuyến",
+         "Online messaging platforms allow people to stay in touch with just a few taps."
+        ],
+        [
+         "**digital communication**",
+         "giao tiếp kỹ thuật số",
+         "Although digital communication is convenient, it can weaken personal relationships."
+        ],
+        [
+         "**interpersonal relationships**",
+         "mối quan hệ giữa người với người",
+         "Overuse of smartphones can damage interpersonal relationships."
+        ],
+        [
+         "**emotional connection**",
+         "kết nối cảm xúc",
+         "Communication through screens often lacks genuine emotional connection."
+        ],
+        [
+         "**social isolation**",
+         "sự cô lập xã hội",
+         "Many people feel social isolation despite being constantly online."
+        ],
+        [
+         "**overdependence on technology**",
+         "phụ thuộc quá mức vào công nghệ",
+         "Overdependence on technology can reduce people's ability to solve problems independently."
+        ],
+        [
+         "**technological advancement**",
+         "sự tiến bộ công nghệ",
+         "Technological advancement has made it easier than ever to stay connected."
+        ],
+        [
+         "**convenience and efficiency**",
+         "sự tiện lợi và hiệu quả",
+         "Smartphones bring convenience and efficiency to both work and study."
+        ],
+        [
+         "**real-time information**",
+         "thông tin theo thời gian thực",
+         "Smartphones allow us to access real-time information within seconds."
+        ],
+        [
+         "**online privacy**",
+         "quyền riêng tư trực tuyến",
+         "Sharing personal data online raises serious concerns about online privacy."
+        ],
+        [
+         "**cyberbullying**",
+         "bắt nạt trực tuyến",
+         "Cyberbullying through messaging apps is a growing problem among young users."
+        ],
+        [
+         "**digital etiquette**",
+         "phép lịch sự trên mạng",
+         "Practising good digital etiquette is important when communicating online."
+        ],
+        [
+         "**social interaction**",
+         "tương tác xã hội",
+         "Smartphones can both enhance and hinder social interaction."
+        ],
+        [
+         "**communication barriers**",
+         "rào cản giao tiếp",
+         "Despite technology, language and cultural differences still create communication barriers."
+        ],
+        [
+         "**loss of personal touch**",
+         "mất đi sự kết nối cá nhân",
+         "Digital messaging often results in a loss of personal touch compared to face-to-face talk."
+        ],
+        [
+         "**multitasking**",
+         "đa nhiệm",
+         "Mobile technology enables multitasking but can also reduce focus and productivity."
+        ],
+        [
+         "**digital literacy**",
+         "hiểu biết về công nghệ số",
+         "Digital literacy is essential for navigating the online world safely."
+        ],
+        [
+         "**mental well-being**",
+         "sức khỏe tâm thần",
+         "Excessive screen time can have a negative impact on mental well-being."
+        ],
+        [
+         "**technological dependency**",
+         "sự phụ thuộc vào công nghệ",
+         "Technological dependency is growing as people rely on devices for even basic tasks."
+        ],
+        [
+         "**improve connectivity**",
+         "cải thiện khả năng kết nối",
+         "Mobile technology has helped improve connectivity in even the most remote regions."
+        ],
+        [
+         "**revolutionise the way**",
+         "cách mạng hóa cách thức",
+         "Smartphones have revolutionised the way people stay in touch with friends and family."
+        ],
+        [
+         "**come at the cost of**",
+         "phải trả giá bằng",
+         "Constant connectivity often comes at the cost of genuine face-to-face interaction."
+        ],
+        [
+         "**erode traditional values**",
+         "làm xói mòn các giá trị truyền thống",
+         "Some critics argue that mobile culture is eroding traditional family values."
+        ],
+        [
+         "**foster a sense of connection**",
+         "nuôi dưỡng cảm giác kết nối",
+         "Video calls foster a sense of connection between family members living apart."
+        ],
+        [
+         "**breed dependency**",
+         "gây ra sự lệ thuộc",
+         "Constant notifications can breed dependency on mobile devices."
+        ],
+        [
+         "**blur the line between**",
+         "làm mờ ranh giới giữa",
+         "Smartphones blur the line between work time and personal time."
+        ],
+        [
+         "**facilitate instant communication**",
+         "tạo điều kiện cho giao tiếp tức thời",
+         "Messaging apps facilitate instant communication across different time zones."
+        ],
+        [
+         "**take a toll on**",
+         "gây tổn hại đến",
+         "Excessive screen time can take a toll on users' mental health."
+        ],
+        [
+         "**cultivate healthy habits**",
+         "xây dựng thói quen lành mạnh",
+         "Parents should help children cultivate healthy habits around device use."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "B.2. Influence of Social Media",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD / PHRASE**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "★ **social media platforms**",
+         "nền tảng mạng xã hội",
+         "Social media platforms have become the main source of news for many people."
+        ],
+        [
+         "★ **reliable sources**",
+         "nguồn đáng tin cậy",
+         "Not all information online comes from reliable sources."
+        ],
+        [
+         "★ **misinformation**",
+         "thông tin sai lệch",
+         "Misinformation spreads rapidly on social media and can be difficult to correct."
+        ],
+        [
+         "★ **fake news**",
+         "tin giả",
+         "Fake news has become a serious problem in the age of social media."
+        ],
+        [
+         "★ **online journalism**",
+         "báo chí trực tuyến",
+         "Online journalism allows news to be updated and shared in real time."
+        ],
+        [
+         "★ **breaking news**",
+         "tin tức nóng hổi",
+         "Many people now turn to social media for breaking news before checking official sources."
+        ],
+        [
+         "★ **fact-checking**",
+         "kiểm chứng thông tin",
+         "Fact-checking is essential before sharing any post on social media."
+        ],
+        [
+         "★ **social awareness**",
+         "nhận thức xã hội",
+         "Social media can raise social awareness about important global issues."
+        ],
+        [
+         "**news consumption**",
+         "việc tiếp nhận tin tức",
+         "News consumption through social media is becoming increasingly common."
+        ],
+        [
+         "**media literacy**",
+         "hiểu biết về truyền thông",
+         "Media literacy helps people identify fake news and evaluate sources critically."
+        ],
+        [
+         "**citizen journalism**",
+         "báo chí công dân",
+         "Citizen journalism empowers ordinary people to report on events in their communities."
+        ],
+        [
+         "**viral content**",
+         "nội dung lan truyền nhanh",
+         "Viral content can spread false information to millions within hours."
+        ],
+        [
+         "**user-generated content**",
+         "nội dung do người dùng tạo ra",
+         "Most information on social media is user-generated content, which may lack accuracy."
+        ],
+        [
+         "**information overload**",
+         "quá tải thông tin",
+         "Information overload on social media can make it hard to distinguish fact from fiction."
+        ],
+        [
+         "**credibility of news**",
+         "độ tin cậy của tin tức",
+         "The credibility of news from social media is often lower than that from established outlets."
+        ],
+        [
+         "**spread of rumors**",
+         "sự lan truyền tin đồn",
+         "The spread of rumors on social media can cause unnecessary panic."
+        ],
+        [
+         "**digital platforms**",
+         "nền tảng kỹ thuật số",
+         "Digital platforms have changed the way we access and share information."
+        ],
+        [
+         "**algorithm-driven content**",
+         "nội dung được thuật toán điều hướng",
+         "Algorithm-driven content limits users' exposure to diverse viewpoints."
+        ],
+        [
+         "**echo chamber effect**",
+         "hiệu ứng buồng vọng",
+         "The echo chamber effect causes people to only encounter ideas similar to their own."
+        ],
+        [
+         "**biased reporting**",
+         "đưa tin thiên vị",
+         "Biased reporting on social media can distort public understanding of important issues."
+        ],
+        [
+         "**traditional media outlets**",
+         "hãng truyền thông truyền thống",
+         "Traditional media outlets are more likely to verify information before publishing."
+        ],
+        [
+         "**accessibility of information**",
+         "khả năng tiếp cận thông tin",
+         "Social media has greatly improved the accessibility of information for the general public."
+        ],
+        [
+         "**manipulation of public opinion**",
+         "thao túng dư luận",
+         "The manipulation of public opinion through fake news is a growing global concern."
+        ],
+        [
+         "**news credibility**",
+         "độ tin cậy của tin tức",
+         "News credibility is a major issue in the era of social media and user-generated content."
+        ],
+        [
+         "**clickbait headlines**",
+         "tiêu đề câu view",
+         "Clickbait headlines attract clicks but often mislead readers about the actual content."
+        ],
+        [
+         "**freedom of expression**",
+         "tự do ngôn luận",
+         "Social media has expanded freedom of expression but also spread harmful content."
+        ],
+        [
+         "**online engagement**",
+         "tương tác trực tuyến",
+         "High online engagement does not always mean that the information being shared is accurate."
+        ],
+        [
+         "**digital misinformation**",
+         "thông tin sai lệch kỹ thuật số",
+         "Digital misinformation poses a serious threat to public health and social stability."
+        ],
+        [
+         "**information accuracy**",
+         "độ chính xác của thông tin",
+         "Information accuracy should always be verified before it is shared online."
+        ],
+        [
+         "**the democratization of information**",
+         "dân chủ hóa thông tin",
+         "The democratization of information allows everyone to share their views, for better or worse."
+        ],
+        [
+         "**shape public opinion**",
+         "định hình dư luận",
+         "Social media platforms increasingly shape public opinion on major issues."
+        ],
+        [
+         "**distort the truth**",
+         "bóp méo sự thật",
+         "Sensational headlines can distort the truth to attract more clicks."
+        ],
+        [
+         "**amplify misinformation**",
+         "khuếch đại thông tin sai lệch",
+         "Algorithms can amplify misinformation faster than fact-checkers can respond."
+        ],
+        [
+         "**hold sources accountable**",
+         "buộc nguồn tin phải chịu trách nhiệm",
+         "Traditional journalism holds sources accountable through rigorous editorial standards."
+        ],
+        [
+         "**foster critical thinking**",
+         "nuôi dưỡng tư duy phản biện",
+         "Media literacy programmes foster critical thinking about online content."
+        ],
+        [
+         "**fall prey to**",
+         "trở thành nạn nhân của",
+         "Many users fall prey to sensationalised or misleading headlines."
+        ],
+        [
+         "**verify the accuracy of**",
+         "kiểm chứng tính chính xác của",
+         "Readers should verify the accuracy of a story before sharing it."
+        ],
+        [
+         "**gain traction rapidly**",
+         "nhanh chóng lan truyền, được chú ý",
+         "False stories can gain traction rapidly before being debunked."
+        ],
+        [
+         "**provide a platform for**",
+         "cung cấp một nền tảng cho",
+         "Social media provides a platform for ordinary citizens to report breaking news."
+        ],
+        [
+         "**reinforce existing beliefs**",
+         "củng cố những niềm tin sẵn có",
+         "Personalised algorithms tend to reinforce existing beliefs rather than challenge them."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "B.3. Shorter Work Week",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD / PHRASE**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "★ **shorter working hours**",
+         "giờ làm việc ngắn hơn",
+         "Shorter working hours have been shown to improve both morale and efficiency."
+        ],
+        [
+         "★ **long weekend**",
+         "kỳ nghỉ cuối tuần dài",
+         "A long weekend gives workers valuable time to rest and spend with family."
+        ],
+        [
+         "★ **work–life balance**",
+         "cân bằng giữa công việc và cuộc sống",
+         "A shorter work week promotes a healthier work-life balance."
+        ],
+        [
+         "★ **productivity**",
+         "năng suất làm việc",
+         "Studies show that well-rested workers have higher productivity."
+        ],
+        [
+         "★ **burnout**",
+         "kiệt sức",
+         "Overworking for an extended period can lead to burnout."
+        ],
+        [
+         "★ **stress level**",
+         "mức độ căng thẳng",
+         "A shorter working week can significantly reduce employees' stress levels."
+        ],
+        [
+         "★ **quality time**",
+         "thời gian chất lượng",
+         "A longer weekend allows workers to spend quality time with their loved ones."
+        ],
+        [
+         "★ **economic growth**",
+         "tăng trưởng kinh tế",
+         "Some argue a shorter working week may slow economic growth."
+        ],
+        [
+         "**working week**",
+         "tuần làm việc",
+         "Many argue that the standard five-day working week is no longer suitable for modern employees."
+        ],
+        [
+         "**efficiency**",
+         "hiệu quả công việc",
+         "Reducing working hours can improve overall efficiency in the workplace."
+        ],
+        [
+         "**job satisfaction**",
+         "sự hài lòng trong công việc",
+         "Employees who enjoy a better work-life balance report higher job satisfaction."
+        ],
+        [
+         "**mental health**",
+         "sức khỏe tinh thần",
+         "Overworking can have a serious negative impact on employees' mental health."
+        ],
+        [
+         "**flexible schedule**",
+         "lịch làm việc linh hoạt",
+         "A flexible schedule helps employees manage their personal and professional lives more effectively."
+        ],
+        [
+         "**employee well-being**",
+         "hạnh phúc và sức khỏe của nhân viên",
+         "More rest time significantly improves employee well-being."
+        ],
+        [
+         "**leisure activities**",
+         "hoạt động giải trí",
+         "Employees can use extra free time to engage in leisure activities such as sport or hobbies."
+        ],
+        [
+         "**family bonding**",
+         "gắn kết gia đình",
+         "A shorter working week promotes family bonding by giving parents more time at home."
+        ],
+        [
+         "**overall happiness**",
+         "hạnh phúc tổng thể",
+         "Work-life balance is a key factor in maintaining employees' overall happiness."
+        ],
+        [
+         "**company profit**",
+         "lợi nhuận của công ty",
+         "Reduced working hours may affect company profit if output declines."
+        ],
+        [
+         "**reduced workload**",
+         "khối lượng công việc giảm",
+         "A reduced workload helps employees focus better on priority tasks."
+        ],
+        [
+         "**motivation**",
+         "động lực làm việc",
+         "Well-rested employees show higher levels of motivation and enthusiasm."
+        ],
+        [
+         "**working environment**",
+         "môi trường làm việc",
+         "A positive working environment contributes significantly to employee satisfaction."
+        ],
+        [
+         "**absenteeism**",
+         "tình trạng vắng mặt (ở nơi làm việc)",
+         "Shorter working hours have been linked to a reduction in absenteeism."
+        ],
+        [
+         "**turnover rate**",
+         "tỉ lệ nghỉ việc",
+         "Reducing working hours may help lower the employee turnover rate."
+        ],
+        [
+         "**remote working**",
+         "làm việc từ xa",
+         "Remote working combined with a shorter working week could become the norm for many industries."
+        ],
+        [
+         "**flexible working policy**",
+         "chính sách làm việc linh hoạt",
+         "Companies should consider adopting a flexible working policy to attract and retain talent."
+        ],
+        [
+         "**labor productivity**",
+         "năng suất lao động",
+         "Research suggests that reducing working hours can actually improve labor productivity."
+        ],
+        [
+         "**economic impact**",
+         "tác động kinh tế",
+         "The economic impact of a four-day working week is still being widely debated."
+        ],
+        [
+         "**time management**",
+         "quản lý thời gian",
+         "Good time management skills allow workers to be productive in fewer hours."
+        ],
+        [
+         "**employee performance**",
+         "hiệu suất của nhân viên",
+         "Adequate rest time generally leads to better employee performance."
+        ],
+        [
+         "**personal development**",
+         "phát triển bản thân",
+         "Having extra time off allows employees to invest in personal development."
+        ],
+        [
+         "**boost productivity levels**",
+         "thúc đẩy mức năng suất",
+         "Some studies suggest a four-day week can boost productivity levels."
+        ],
+        [
+         "**reap the rewards of**",
+         "gặt hái thành quả từ",
+         "Employees reap the rewards of a shorter week through better well-being."
+        ],
+        [
+         "**come at the expense of**",
+         "phải trả giá bằng",
+         "Longer weekends should not come at the expense of business output."
+        ],
+        [
+         "**recharge one's batteries**",
+         "nạp lại năng lượng",
+         "A longer weekend gives workers time to recharge their batteries."
+        ],
+        [
+         "**cut down on overtime**",
+         "cắt giảm giờ làm thêm",
+         "A shorter working week could help cut down on excessive overtime."
+        ],
+        [
+         "**reshape working patterns**",
+         "định hình lại mô hình làm việc",
+         "The pandemic has helped reshape working patterns across industries."
+        ],
+        [
+         "**safeguard employees' well-being**",
+         "bảo vệ sức khỏe và hạnh phúc của nhân viên",
+         "Companies should safeguard employees' well-being alongside profit."
+        ],
+        [
+         "**maintain output levels**",
+         "duy trì mức sản lượng",
+         "Trials have shown some firms can maintain output levels with fewer days."
+        ],
+        [
+         "**trial a new policy**",
+         "thử nghiệm một chính sách mới",
+         "Several companies have trialled a new four-day-week policy successfully."
+        ],
+        [
+         "**erode work-life balance**",
+         "làm xói mòn sự cân bằng công việc-cuộc sống",
+         "Long working hours can gradually erode work-life balance."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "B.4. Remote Work as the Future",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD / PHRASE**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "★ **remote work**",
+         "làm việc từ xa",
+         "Remote work has become increasingly common since the pandemic."
+        ],
+        [
+         "★ **flexibility**",
+         "sự linh hoạt",
+         "Remote work offers greater flexibility in terms of working hours and location."
+        ],
+        [
+         "★ **isolation**",
+         "sự cô lập",
+         "Prolonged remote work can lead to professional isolation and reduced team cohesion."
+        ],
+        [
+         "★ **commuting time**",
+         "thời gian di chuyển",
+         "Employees can save considerable commuting time by working from home."
+        ],
+        [
+         "★ **home distractions**",
+         "sự xao nhãng tại nhà",
+         "Home distractions such as household chores or children can reduce focus during work hours."
+        ],
+        [
+         "**work-life balance**",
+         "cân bằng giữa công việc và cuộc sống",
+         "Working from home can improve work-life balance by eliminating long commutes."
+        ],
+        [
+         "**telecommuting**",
+         "làm việc qua mạng / làm việc từ xa",
+         "Telecommuting has grown rapidly due to advances in digital communication technology."
+        ],
+        [
+         "**productivity**",
+         "năng suất làm việc",
+         "The impact of remote work on productivity varies by industry and role."
+        ],
+        [
+         "**digital communication tools**",
+         "công cụ giao tiếp kỹ thuật số",
+         "Digital communication tools like Zoom and Slack are essential for remote teams."
+        ],
+        [
+         "**video conferencing**",
+         "hội nghị trực tuyến",
+         "Video conferencing has replaced many in-person meetings during the remote work era."
+        ],
+        [
+         "**home office**",
+         "văn phòng tại nhà",
+         "Setting up a dedicated home office helps employees maintain focus and professionalism."
+        ],
+        [
+         "**time management**",
+         "quản lý thời gian",
+         "Effective time management is essential for staying productive when working from home."
+        ],
+        [
+         "**employee satisfaction**",
+         "sự hài lòng của nhân viên",
+         "Flexible remote work arrangements have significantly increased employee satisfaction."
+        ],
+        [
+         "**collaboration**",
+         "sự hợp tác",
+         "In-person collaboration is difficult to fully replicate in a remote setting."
+        ],
+        [
+         "**company culture**",
+         "văn hóa doanh nghiệp",
+         "Working from home may negatively affect company culture and team cohesion."
+        ],
+        [
+         "**cost-effective**",
+         "tiết kiệm chi phí",
+         "Remote work is cost-effective as it reduces expenses on office space and commuting."
+        ],
+        [
+         "**self-discipline**",
+         "tính tự giác",
+         "Working from home requires a high level of self-discipline to maintain productivity."
+        ],
+        [
+         "**burnout**",
+         "kiệt sức do công việc",
+         "Blurred work-life boundaries in remote work can contribute to burnout."
+        ],
+        [
+         "**mental health**",
+         "sức khỏe tinh thần",
+         "Remote work can benefit mental health by reducing commute stress, but may increase isolation."
+        ],
+        [
+         "**communication barrier**",
+         "rào cản giao tiếp",
+         "Lack of direct interaction can create a communication barrier in team collaboration."
+        ],
+        [
+         "**task efficiency**",
+         "hiệu quả công việc",
+         "Remote workers often report higher task efficiency due to fewer office distractions."
+        ],
+        [
+         "**hybrid work model**",
+         "mô hình làm việc kết hợp",
+         "Many companies have shifted to a hybrid work model combining home and office work."
+        ],
+        [
+         "**job performance**",
+         "hiệu suất công việc",
+         "Managers find it harder to evaluate job performance in a remote setting."
+        ],
+        [
+         "**remote collaboration**",
+         "hợp tác từ xa",
+         "Effective remote collaboration requires clear communication and the right digital tools."
+        ],
+        [
+         "**technological advancement**",
+         "tiến bộ công nghệ",
+         "Technological advancement has made remote work more feasible and productive than ever."
+        ],
+        [
+         "**virtual meeting**",
+         "cuộc họp trực tuyến",
+         "Virtual meetings help save time but sometimes lack the personal connection of in-person discussions."
+        ],
+        [
+         "**internet connectivity**",
+         "kết nối internet",
+         "Poor internet connectivity can significantly disrupt remote work and online meetings."
+        ],
+        [
+         "**professional development**",
+         "phát triển nghề nghiệp",
+         "Remote workers may miss out on informal learning and professional development opportunities."
+        ],
+        [
+         "**flexible schedule**",
+         "lịch làm việc linh hoạt",
+         "Many employees prefer remote work because it allows for a more flexible schedule."
+        ],
+        [
+         "**long-term sustainability**",
+         "tính bền vững lâu dài",
+         "Some argue that remote work as a dominant model lacks long-term sustainability for team culture."
+        ],
+        [
+         "**embrace remote working**",
+         "chấp nhận, đón nhận làm việc từ xa",
+         "Many companies have embraced remote working since the pandemic."
+        ],
+        [
+         "**foster collaboration among**",
+         "thúc đẩy sự hợp tác giữa",
+         "Video conferencing tools help foster collaboration among remote teams."
+        ],
+        [
+         "**blur the boundaries between**",
+         "làm mờ ranh giới giữa",
+         "Working from home can blur the boundaries between work and personal life."
+        ],
+        [
+         "**cut commuting time**",
+         "cắt giảm thời gian di chuyển",
+         "Remote work cuts commuting time and reduces daily stress."
+        ],
+        [
+         "**sustain team morale**",
+         "duy trì tinh thần đội nhóm",
+         "Managers must find new ways to sustain team morale remotely."
+        ],
+        [
+         "**adapt to a hybrid model**",
+         "thích nghi với mô hình kết hợp",
+         "Many organisations are adapting to a hybrid working model."
+        ],
+        [
+         "**widen the talent pool**",
+         "mở rộng nguồn nhân lực",
+         "Remote work allows companies to widen the talent pool beyond one city."
+        ],
+        [
+         "**invest in digital infrastructure**",
+         "đầu tư vào cơ sở hạ tầng kỹ thuật số",
+         "Firms must invest in digital infrastructure to support remote staff."
+        ],
+        [
+         "**undermine team cohesion**",
+         "làm suy yếu sự gắn kết của đội nhóm",
+         "A lack of face-to-face contact can undermine team cohesion over time."
+        ],
+        [
+         "**strike the right balance**",
+         "tìm ra sự cân bằng phù hợp",
+         "Companies need to strike the right balance between flexibility and structure."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "B.5. Technology in Education",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD / PHRASE**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "★ **online learning**",
+         "học trực tuyến",
+         "Online learning offers students the flexibility to study at their own pace."
+        ],
+        [
+         "★ **in-person classes**",
+         "lớp học trực tiếp",
+         "Many students prefer in-person classes for direct interaction with teachers."
+        ],
+        [
+         "★ **flexible schedule**",
+         "lịch học linh hoạt",
+         "A flexible schedule is one of the biggest advantages of online learning."
+        ],
+        [
+         "★ **self-discipline**",
+         "tính kỷ luật tự giác",
+         "Online learning requires strong self-discipline to stay on track."
+        ],
+        [
+         "★ **access to education**",
+         "tiếp cận giáo dục",
+         "The internet expands access to education for people in remote areas."
+        ],
+        [
+         "★ **recorded lectures**",
+         "bài giảng được ghi lại",
+         "Students can review recorded lectures at any time that suits them."
+        ],
+        [
+         "★ **internet connectivity**",
+         "kết nối Internet",
+         "Poor internet connectivity remains a major barrier to online learning."
+        ],
+        [
+         "★ **lack of face-to-face interaction**",
+         "thiếu tương tác trực tiếp",
+         "A lack of face-to-face interaction can reduce student motivation."
+        ],
+        [
+         "★ **technological difficulties**",
+         "sự cố kỹ thuật",
+         "Technological difficulties can disrupt online lessons unexpectedly."
+        ],
+        [
+         "★ **cost-effective**",
+         "tiết kiệm chi phí",
+         "Online courses are generally more cost-effective than traditional classroom-based learning."
+        ],
+        [
+         "**virtual classroom**",
+         "lớp học ảo",
+         "In a virtual classroom, teachers and students connect through online platforms."
+        ],
+        [
+         "**distance education**",
+         "giáo dục từ xa",
+         "Distance education opens doors for those who cannot attend school in person."
+        ],
+        [
+         "**blended learning**",
+         "học tập kết hợp",
+         "Blended learning combines online instruction with face-to-face teaching."
+        ],
+        [
+         "**digital literacy**",
+         "hiểu biết về công nghệ số",
+         "Digital literacy is now an essential skill for modern students."
+        ],
+        [
+         "**technological advancement**",
+         "sự phát triển công nghệ",
+         "Technological advancement has transformed the way we learn and communicate."
+        ],
+        [
+         "**time management skills**",
+         "kỹ năng quản lý thời gian",
+         "Good time management skills are crucial for success in online courses."
+        ],
+        [
+         "**learning outcomes**",
+         "kết quả học tập",
+         "Research shows that learning outcomes can be lower in online environments."
+        ],
+        [
+         "**interactive platform**",
+         "nền tảng tương tác",
+         "Interactive platforms like Zoom make online lessons more engaging."
+        ],
+        [
+         "**video conferencing**",
+         "hội nghị trực tuyến",
+         "Teachers use video conferencing to deliver lessons to students across the country."
+        ],
+        [
+         "**communication barriers**",
+         "rào cản giao tiếp",
+         "Some students experience communication barriers when learning through a screen."
+        ],
+        [
+         "**motivation level**",
+         "mức độ động lực",
+         "Students' motivation levels often drop when studying alone at home."
+        ],
+        [
+         "**learning environment**",
+         "môi trường học tập",
+         "A positive learning environment encourages students to participate actively."
+        ],
+        [
+         "**academic performance**",
+         "kết quả học tập",
+         "Poor motivation can negatively affect a student's academic performance."
+        ],
+        [
+         "**personalized learning**",
+         "học tập cá nhân hóa",
+         "Technology allows for personalized learning tailored to each student's needs."
+        ],
+        [
+         "**social isolation**",
+         "sự cô lập xã hội",
+         "Prolonged online study can lead to social isolation among students."
+        ],
+        [
+         "**educational equality**",
+         "bình đẳng giáo dục",
+         "Online learning has the potential to promote educational equality."
+        ],
+        [
+         "**access to global resources**",
+         "tiếp cận tài nguyên toàn cầu",
+         "Students can gain access to global resources through digital learning platforms."
+        ],
+        [
+         "**teacher-student interaction**",
+         "tương tác thầy trò",
+         "Strong teacher-student interaction is key to effective learning."
+        ],
+        [
+         "**traditional classroom setting**",
+         "môi trường lớp học truyền thống",
+         "Some educators argue that the traditional classroom setting cannot be fully replaced."
+        ],
+        [
+         "**attention span**",
+         "khả năng tập trung",
+         "Frequent device use may shorten students' attention span over time."
+        ],
+        [
+         "**bridge the gap**",
+         "thu hẹp khoảng cách",
+         "Online learning has helped bridge the gap between rural and urban students' access to quality education."
+        ],
+        [
+         "**keep pace with**",
+         "theo kịp",
+         "Traditional classrooms often struggle to keep pace with rapid technological change."
+        ],
+        [
+         "**foster independence**",
+         "nuôi dưỡng tính độc lập",
+         "Distance learning platforms foster independence in young learners."
+        ],
+        [
+         "**tailor lessons to**",
+         "điều chỉnh bài học cho phù hợp với",
+         "Adaptive software can tailor lessons to each student's pace."
+        ],
+        [
+         "**widen access to**",
+         "mở rộng khả năng tiếp cận",
+         "Online courses widen access to higher education for working adults."
+        ],
+        [
+         "**compromise the quality of**",
+         "làm giảm chất lượng của",
+         "Excessive screen time may compromise the quality of face-to-face learning."
+        ],
+        [
+         "**undermine student engagement**",
+         "làm suy giảm sự hứng thú của học sinh",
+         "A lack of interaction can undermine student engagement in virtual classrooms."
+        ],
+        [
+         "**strike a balance between**",
+         "cân bằng giữa",
+         "Educators must strike a balance between online and in-person instruction."
+        ],
+        [
+         "**equip students with**",
+         "trang bị cho học sinh",
+         "Digital platforms equip students with skills needed for the modern workplace."
+        ],
+        [
+         "**hinder academic progress**",
+         "cản trở sự tiến bộ học tập",
+         "Poor internet connectivity can hinder academic progress in remote areas."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "B.6. Job Satisfaction vs. Salary",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**WORD / PHRASE**",
+         "**MEANING**",
+         "**EXAMPLE**"
+        ],
+        [
+         "★ **job satisfaction**",
+         "sự hài lòng trong công việc",
+         "Job satisfaction leads to higher employee retention and performance."
+        ],
+        [
+         "★ **high salary**",
+         "mức lương cao",
+         "Many workers prioritise a high salary over other aspects of employment."
+        ],
+        [
+         "★ **work environment**",
+         "môi trường làm việc",
+         "A positive work environment boosts both productivity and job satisfaction."
+        ],
+        [
+         "★ **job stability**",
+         "sự ổn định trong công việc",
+         "Job stability gives employees the confidence to plan for their future."
+        ],
+        [
+         "★ **financial security**",
+         "sự an toàn tài chính",
+         "A good salary provides financial security for the entire family."
+        ],
+        [
+         "★ **stress level**",
+         "mức độ căng thẳng",
+         "High-paying jobs often come with elevated stress levels and long working hours."
+        ],
+        [
+         "★ **mental well-being**",
+         "sức khỏe tinh thần",
+         "Working in a role you love significantly improves your mental well-being."
+        ],
+        [
+         "★ **working conditions**",
+         "điều kiện làm việc",
+         "Good working conditions are essential for maintaining employee health and performance."
+        ],
+        [
+         "★ **working hours**",
+         "giờ làm việc",
+         "Long working hours can lead to burnout and a decline in job satisfaction."
+        ],
+        [
+         "★ **long-term happiness**",
+         "hạnh phúc lâu dài",
+         "Research shows that job satisfaction is more strongly linked to long-term happiness than salary."
+        ],
+        [
+         "**career advancement**",
+         "thăng tiến trong sự nghiệp",
+         "Opportunities for career advancement are a key factor in job satisfaction."
+        ],
+        [
+         "**work-life balance**",
+         "cân bằng giữa công việc và cuộc sống",
+         "Work-life balance is as important as salary for many modern employees."
+        ],
+        [
+         "**passion for work**",
+         "đam mê công việc",
+         "People who have a genuine passion for work tend to be more productive and creative."
+        ],
+        [
+         "**job motivation**",
+         "động lực làm việc",
+         "A supportive manager can significantly boost employees' job motivation."
+        ],
+        [
+         "**employee benefits**",
+         "phúc lợi cho nhân viên",
+         "Generous employee benefits such as health insurance can compensate for a lower salary."
+        ],
+        [
+         "**sense of fulfillment**",
+         "cảm giác mãn nguyện",
+         "A sense of fulfillment motivates people to perform at their best every day."
+        ],
+        [
+         "**career path**",
+         "con đường sự nghiệp",
+         "Employees are more satisfied when they have a clear career path to follow."
+        ],
+        [
+         "**personal growth**",
+         "phát triển cá nhân",
+         "Many workers value personal growth opportunities as much as financial compensation."
+        ],
+        [
+         "**professional development**",
+         "phát triển nghề nghiệp",
+         "Professional development opportunities help employees feel valued and motivated."
+        ],
+        [
+         "**financial reward**",
+         "phần thưởng tài chính",
+         "Some people are driven primarily by financial rewards such as bonuses and salary raises."
+        ],
+        [
+         "**job burnout**",
+         "kiệt sức vì công việc",
+         "Employees who lack job satisfaction are more susceptible to job burnout."
+        ],
+        [
+         "**job security**",
+         "sự đảm bảo công việc",
+         "Job security is a major concern for workers in industries affected by automation."
+        ],
+        [
+         "**workplace culture**",
+         "văn hóa nơi làm việc",
+         "A positive workplace culture attracts talented employees and reduces turnover."
+        ],
+        [
+         "**intrinsic motivation**",
+         "động lực nội tại",
+         "Intrinsic motivation drives employees to perform at their best without external rewards."
+        ],
+        [
+         "**extrinsic motivation**",
+         "động lực bên ngoài",
+         "Bonuses and promotions are forms of extrinsic motivation that drive short-term performance."
+        ],
+        [
+         "**corporate environment**",
+         "môi trường doanh nghiệp",
+         "A supportive corporate environment encourages innovation and employee loyalty."
+        ],
+        [
+         "**employee retention**",
+         "giữ chân nhân viên",
+         "High job satisfaction significantly improves employee retention rates."
+        ],
+        [
+         "**sense of purpose**",
+         "cảm giác có mục đích",
+         "Having a sense of purpose in one's work makes daily tasks feel more meaningful."
+        ],
+        [
+         "**recognition**",
+         "sự công nhận",
+         "Regular recognition of employees' efforts boosts morale and loyalty."
+        ],
+        [
+         "**materialistic values**",
+         "giá trị vật chất",
+         "Pursuing materialistic values at the expense of personal fulfillment can lead to dissatisfaction."
+        ],
+        [
+         "**outweigh financial gain**",
+         "vượt trội hơn lợi ích tài chính",
+         "For some, personal fulfilment outweighs financial gain in a career."
+        ],
+        [
+         "**climb the corporate ladder**",
+         "thăng tiến trong sự nghiệp",
+         "Some employees sacrifice satisfaction to climb the corporate ladder."
+        ],
+        [
+         "**find meaning in one's work**",
+         "tìm thấy ý nghĩa trong công việc",
+         "People who find meaning in their work tend to be more engaged."
+        ],
+        [
+         "**chase a higher salary**",
+         "theo đuổi mức lương cao hơn",
+         "Some young professionals chase a higher salary at the cost of happiness."
+        ],
+        [
+         "**foster a positive work culture**",
+         "xây dựng văn hóa làm việc tích cực",
+         "Employers should foster a positive work culture to retain staff."
+        ],
+        [
+         "**compensate for low pay**",
+         "bù đắp cho mức lương thấp",
+         "A supportive workplace can partly compensate for relatively low pay."
+        ],
+        [
+         "**burn out quickly**",
+         "nhanh chóng kiệt sức",
+         "Employees in unfulfilling but high-paying jobs can burn out quickly."
+        ],
+        [
+         "**value personal fulfilment over**",
+         "coi trọng sự viên mãn cá nhân hơn",
+         "More workers now value personal fulfilment over a high salary."
+        ],
+        [
+         "**retain talented employees**",
+         "giữ chân nhân viên tài năng",
+         "Meaningful work helps companies retain talented employees long-term."
+        ],
+        [
+         "**settle for a lower wage**",
+         "chấp nhận mức lương thấp hơn",
+         "Some professionals settle for a lower wage in exchange for job satisfaction."
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "totalPoints": 60,
+   "exerciseCount": 6,
+   "published": true
+  },
+  {
+   "code": "WR1-PC",
+   "moduleCode": "WR1-M5",
+   "order": 22,
+   "title": "Phụ lục C — Luyện dịch thêm",
+   "titleEn": "Extra practice: translation",
+   "durationMinutes": 30,
+   "objectives": [],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "Extra practice: translation",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Translate the sentences into English. Use the words in brackets. Do the sentences without a star first. Sentences with ★ are harder (band 5.5 and above)."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "totalPoints": 92,
+   "exerciseCount": 11,
+   "published": true
+  },
+  {
+   "code": "WR1-PD",
+   "moduleCode": "WR1-M5",
+   "order": 23,
+   "title": "Phụ lục D — Bảng tổng hợp",
+   "titleEn": "Cheat sheet",
+   "durationMinutes": 30,
+   "objectives": [],
+   "keyLanguage": [],
+   "theory": [
+    {
+     "src": "book",
+     "title": "D.1. Task 1 on one page",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**PART**",
+         "**DYNAMIC (many years)**",
+         "**STATIC (one year)**"
+        ],
+        [
+         "**Introduction**",
+         "The line graph illustrates how many / how much … between … and …",
+         "The table gives information about … in …"
+        ],
+        [
+         "**Overview**",
+         "Overall, the figures for A and B increased, while the figure for C fell. It is also clear that …",
+         "Overall, A had the highest figure, while C had the lowest. It is also clear that …"
+        ],
+        [
+         "**Body 1**",
+         "In [năm đầu], … was … The figure then rose / fell … to … in …",
+         "Looking first at …, A had the highest figure, at … The figure for B was lower, at …"
+        ],
+        [
+         "**Body 2**",
+         "By contrast, … By [năm cuối], …",
+         "Turning to …, … compared to …"
+        ],
+        [
+         "**Verbs**",
+         "increased, rose, fell, dropped, remained stable, peaked at",
+         "was, had, used, chose, made up"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "D.2. Task 2 on one page",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**PART**",
+         "**ADVANTAGES & DISADVANTAGES**",
+         "**AGREE OR DISAGREE**"
+        ],
+        [
+         "**Introduction**",
+         "In recent years, … has become very common in many countries.\nWhile it has several benefits, it also has some drawbacks.\nThis essay will discuss …",
+         "In recent years, many people have talked about …\nSome people think that …\nI agree / disagree with this view because … and …"
+        ],
+        [
+         "**Body 1**",
+         "One of the main advantages of … is that …\nThis is because …\nAs a result, …\nFor example, …",
+         "One of the main reasons why I agree / disagree is that …\nThis is because …\nAs a result, …\nFor example, …"
+        ],
+        [
+         "**Body 2**",
+         "However, … also has some disadvantages. One of the main drawbacks is that …\nThis is because …\nAs a result, …\nFor instance, …",
+         "Another important reason is that …\nThis is mainly because …\nAs a result, …\nFor instance, …"
+        ],
+        [
+         "**Conclusion**",
+         "In conclusion, … has both advantages and disadvantages. While it can …, it may also …\nOverall, I believe that …",
+         "In conclusion, I agree / disagree that … because … and …"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "D.3. ★ More words for trends",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Bảng đầy đủ từ giáo trình gốc, dành cho học viên đã dùng chắc 12 động từ ở Lesson 5."
+       ]
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**XU HƯỚNG**",
+         "**ĐỘNG TỪ (VERB)**",
+         "**DANH TỪ (NOUN)**"
+        ],
+        [
+         "**TĂNG**",
+         "rise – tăng, tăng lên",
+         "a rise – sự tăng"
+        ],
+        [
+         "",
+         "increase – tăng",
+         "an increase – sự gia tăng"
+        ],
+        [
+         "",
+         "grow – tăng trưởng",
+         "a growth – sự tăng trưởng"
+        ],
+        [
+         "",
+         "climb – tăng dần",
+         "a climb – sự tăng"
+        ],
+        [
+         "",
+         "go up – tăng lên",
+         "—"
+        ],
+        [
+         "",
+         "jump – tăng mạnh",
+         "a jump – sự tăng mạnh"
+        ],
+        [
+         "",
+         "rocket / surge – tăng vọt",
+         "—"
+        ],
+        [
+         "**GIẢM**",
+         "fall – giảm, rơi xuống",
+         "a fall – sự giảm"
+        ],
+        [
+         "",
+         "drop – giảm",
+         "a drop – sự sụt giảm"
+        ],
+        [
+         "",
+         "decline – giảm",
+         "a decline – sự suy giảm"
+        ],
+        [
+         "",
+         "decrease – giảm",
+         "a decrease – sự giảm"
+        ],
+        [
+         "",
+         "go down – giảm xuống",
+         "—"
+        ],
+        [
+         "",
+         "dip – giảm nhẹ / giảm tạm thời",
+         "a dip – sự giảm nhẹ"
+        ],
+        [
+         "",
+         "plunge – giảm mạnh, đột ngột",
+         "a plunge – sự sụt giảm mạnh"
+        ],
+        [
+         "",
+         "plummet – giảm cực mạnh, rất nhanh",
+         "a plummet – sự giảm cực mạnh"
+        ],
+        [
+         "**ỔN ĐỊNH**",
+         "stay stable – duy trì ổn định",
+         "a period of stability – một giai đoạn ổn định"
+        ],
+        [
+         "",
+         "remain stable – vẫn ổn định",
+         "a levelling out / levelling off – sự ổn định lại"
+        ],
+        [
+         "",
+         "maintain – duy trì",
+         "—"
+        ],
+        [
+         "",
+         "remain unchanged – không thay đổi",
+         "—"
+        ],
+        [
+         "",
+         "level off / level out – ổn định sau khi tăng hoặc giảm",
+         "—"
+        ],
+        [
+         "",
+         "hit a plateau – đạt mức ổn định",
+         "a plateau – một giai đoạn bình ổn"
+        ],
+        [
+         "**DAO ĐỘNG**",
+         "fluctuate – dao động",
+         "a fluctuation – sự dao động"
+        ],
+        [
+         "",
+         "vary – thay đổi, biến động",
+         "a variation – sự biến động"
+        ],
+        [
+         "",
+         "oscillate – dao động lên xuống",
+         "an oscillation – sự dao động"
+        ],
+        [
+         "",
+         "be volatile – biến động mạnh, khó đoán",
+         "a period of volatility – giai đoạn biến động"
+        ]
+       ]
+      },
+      {
+       "k": "h",
+       "t": "How strong is the change?"
+      },
+      {
+       "k": "table",
+       "rows": [
+        [
+         "**TỪ**",
+         "**NGHĨA DỄ NHỚ**"
+        ],
+        [
+         "**rise / fall**",
+         "tăng / giảm nói chung"
+        ],
+        [
+         "**climb / decline**",
+         "tăng / giảm dần"
+        ],
+        [
+         "**jump / dip**",
+         "tăng mạnh / giảm nhẹ"
+        ],
+        [
+         "**surge / plunge**",
+         "tăng mạnh / giảm mạnh"
+        ],
+        [
+         "**rocket / plummet**",
+         "tăng vọt / giảm cực mạnh, rất nhanh"
+        ],
+        [
+         "**level off**",
+         "sau khi tăng hoặc giảm thì ổn định"
+        ],
+        [
+         "**fluctuate**",
+         "lên xuống liên tục"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "src": "book",
+     "title": "D.4. ★ Stronger frames (Band 6+)",
+     "titleEn": "",
+     "blocks": [
+      {
+       "k": "p",
+       "lines": [
+        "Dùng khi bạn đã viết được bài hoàn chỉnh bằng khung ở trên. Đây là khung chính của Quyển 2."
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "BAND 6+ · MỞ BÀI",
+       "lines": [
+        "① **Mở đề**",
+        "In recent years, (general topic) has become increasingly common in many parts of the world.",
+        "→ Trong những năm gần đây, (chủ đề) ngày càng trở nên phổ biến ở nhiều nơi trên thế giới.",
+        "② **Paraphrase đề**",
+        "While (topic) offers several benefits, it also has some potential drawbacks.",
+        "→ Mặc dù (chủ đề) mang lại một số lợi ích, nó cũng có một số hạn chế nhất định.",
+        "③ **Nêu luận điểm**",
+        "This essay will discuss the main advantages and disadvantages of (topic).",
+        "→ Bài viết này sẽ phân tích những ưu điểm và nhược điểm chính của (chủ đề)."
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "BAND 6+ · ƯU ĐIỂM",
+       "lines": [
+        "One of the main advantages of (topic) is that (advantage).",
+        "→ Một trong những ưu điểm chính của (chủ đề) là...",
+        "This is mainly because (explanation).",
+        "→ Điều này chủ yếu là bởi vì...",
+        "As a result, (positive result).",
+        "→ Kết quả là...",
+        "For example, (specific example).",
+        "→ Ví dụ,..."
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "BAND 6+ · NHƯỢC ĐIỂM",
+       "lines": [
+        "However, (topic) also has some disadvantages. One of the main drawbacks is that (disadvantage).",
+        "→ Tuy nhiên, (chủ đề) cũng có một số hạn chế. Một trong những hạn chế chính là...",
+        "This is because (explanation).",
+        "→ Điều này là bởi vì...",
+        "As a result, (negative result).",
+        "→ Kết quả là...",
+        "For instance, (specific example).",
+        "→ Chẳng hạn,..."
+       ]
+      },
+      {
+       "k": "box",
+       "tone": "note",
+       "t": "BAND 6+ · KẾT BÀI",
+       "lines": [
+        "In conclusion, (topic) has both advantages and disadvantages. While it can (main advantage), it may also (main disadvantage). Overall, I believe that the advantages outweigh the disadvantages.",
+        "→ Tóm lại, (chủ đề) có cả ưu điểm và nhược điểm. Mặc dù nó có thể..., nó cũng có thể... Nhìn chung, tôi cho rằng ưu điểm vượt trội hơn nhược điểm."
+       ]
+      }
+     ]
+    }
+   ],
+   "bookModels": [],
+   "totalPoints": 0,
+   "exerciseCount": 0,
+   "published": true
+  }
+ ]
+}

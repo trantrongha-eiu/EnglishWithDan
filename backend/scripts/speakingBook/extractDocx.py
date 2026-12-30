@@ -85,7 +85,12 @@ def main(src, dst, with_images=False):
             for tr in el.findall(W + 'tr'):
                 rows.append([[para_text(p) for p in tc.findall('.//' + W + 'p') if para_text(p).strip()]
                              for tc in tr.findall(W + 'tc')])
-            items.append({'k': 'tbl', 'rows': rows})
+            item = {'k': 'tbl', 'rows': rows}
+            # a picture inside a box (the chart printed under a question)
+            imgs = [n for n in image_names(zf, el) if n] if with_images else []
+            if imgs:
+                item['imgs'] = imgs
+            items.append(item)
     with open(dst, 'w', encoding='utf-8') as f:
         json.dump(items, f, ensure_ascii=False)
     print(f'{len(items)} blocks -> {dst}')

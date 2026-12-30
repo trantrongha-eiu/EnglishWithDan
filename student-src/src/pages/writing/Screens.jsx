@@ -447,6 +447,7 @@ function Screens() {
               <p className="wr-done-note-body">Bạn có thể luyện tập và nộp bài mới ngay bây giờ, <strong>không cần chờ</strong> giáo viên chấm xong bài này.</p>
             </div>
             <div className="done-actions">
+              <button type="button" id="pw-done-course" className="btn-primary" style={{ display: 'none' }} onClick={() => window.CourseReturn?.go()} />
               <button className="btn-secondary" onClick={() => E.showPracticeMode()}><i className="fas fa-history" /> Lịch sử luyện tập</button>
               <button className="btn-primary" onClick={() => E.showScreen('screen-key')}><i className="fas fa-home" /> Trang chủ</button>
             </div>

@@ -546,7 +546,12 @@ function restoreHighlights(el) {
       var b = /^Buổi (\d+)\b/.exec(l.title || '');
       return b ? b[1] : String(m.lessons.indexOf(l) + 1);
     }
+    // Something to hand in: exercises, or tests/essays linked from the lesson.
+    // A lesson without either (the Writing books' cheat sheet) is there to look
+    // things up — left out of every "x/y buổi" count, or 100% is out of reach.
+    function hasWork(l) { return l.exerciseCount > 0 || l.practiceCount > 0; }
     function lessonIcon(l, m) {
+      if (!hasWork(l)) return '<i class="fas fa-book-open"></i>';
       if (l.done && l.belowPass) return '<i class="fas fa-rotate-left" title="Chưa đạt 70%"></i>';
       if (l.done) return '<i class="fas fa-check"></i>';
       if (!l.unlocked) return l.needsTestCode ? '🎫' : '<i class="fas fa-lock"></i>';
@@ -566,7 +571,7 @@ function restoreHighlights(el) {
         if (s.task) {
           var t = s.task;
           return '<li><a class="ce-st is-task' + (t.done ? ' is-done' : '') + '" href="' + esc(t.href) + '" target="_blank" rel="noopener" title="Mở ở tab mới">' +
-            '<span class="ce-st-ic">' + (t.done ? '<i class="fas fa-check"></i>' : '<i class="fas ' + (t.kind === 'listening' ? 'fa-headphones' : 'fa-book-open') + '"></i>') + '</span>' +
+            '<span class="ce-st-ic">' + (t.done ? '<i class="fas fa-check"></i>' : '<i class="fas ' + (t.kind === 'listening' ? 'fa-headphones' : t.kind === 'writing' ? 'fa-pen-nib' : 'fa-book-open') + '"></i>') + '</span>' +
             '<span class="ce-st-t">' + esc(t.title) + '</span><i class="fas fa-arrow-up-right-from-square ce-st-ext"></i></a></li>';
         }
         var ex = exs[s.i];
@@ -589,7 +594,8 @@ function restoreHighlights(el) {
       var mods = ((d && d.modules) || []).map(function (m, mi) {
         var ls = m.lessons || [];
         var doneL = ls.filter(function (x) { return x.done; }).length;
-        nLes += ls.length; doneLes += doneL;
+        var nL = ls.filter(hasWork).length;
+        nLes += nL; doneLes += doneL;
         var hasActive = activeCode && ls.some(function (x) { return x.code === activeCode; });
         // the active lesson's unit opens itself (once per lesson change);
         // otherwise what the student left open, first visit = the next lesson's
@@ -599,8 +605,8 @@ function restoreHighlights(el) {
         var lessons = ls.map(function (l) {
           var isAct = l.code === activeCode;
           var isNext = !!(nx && nx.lesson.code === l.code);
-          var meta = (isAct && state.exercises ? state.exercises.filter(E.exDone).length : l.doneCount) + '/' + l.exerciseCount + ' bài' +
-            (l.practiceCount ? ' + ' + l.practiceCount + (l.practiceKind === 'listening' ? ' Listening' : l.practiceKind === 'reading' ? ' Reading' : ' R/L') : '') +
+          var meta = !hasWork(l) ? 'Tra cứu' : (l.exerciseCount ? (isAct && state.exercises ? state.exercises.filter(E.exDone).length : l.doneCount) + '/' + l.exerciseCount + ' bài' : '') +
+            (l.practiceCount ? (l.exerciseCount ? ' + ' : '') + l.practiceCount + (l.practiceKind === 'listening' ? ' Listening' : l.practiceKind === 'reading' ? ' Reading' : l.practiceKind === 'writing' ? ' bài viết' : ' R/L') : '') +
             (l.durationMinutes ? ' · ' + l.durationMinutes + '′' : '');
           return '<li class="ce-sl-li">' +
             '<button type="button" class="ce-sl' + (isAct ? ' is-active' : '') + (l.done && !l.belowPass ? ' is-done' : '') + (l.unlocked ? '' : ' is-locked') + (isNext ? ' is-next' : '') +
@@ -617,7 +623,7 @@ function restoreHighlights(el) {
           '<button type="button" class="ce-sm-h" data-act="mod" aria-expanded="' + open + '">' +
             '<span class="ce-sm-hb">' + (m.titleEn ? '<span class="ce-sm-en">' + esc(m.titleEn) + '</span>' : '') +
             '<span class="ce-sm-t">' + esc(m.title) + '</span></span>' +
-            '<span class="ce-sm-c">' + doneL + '/' + ls.length + '</span><i class="fas fa-chevron-down ce-sm-caret"></i>' +
+            '<span class="ce-sm-c">' + doneL + '/' + nL + '</span><i class="fas fa-chevron-down ce-sm-caret"></i>' +
           '</button>' +
           '<ul class="ce-sm-body">' + lessons + '</ul></section>';
       }).join('');
@@ -870,7 +876,7 @@ function restoreHighlights(el) {
       for (var mi = 0; mi < mods.length; mi++) {
         var ls = mods[mi].lessons || [];
         for (var li = 0; li < ls.length; li++) {
-          if (ls[li].unlocked && !ls[li].done && ls[li].exerciseCount > 0) return { module: mods[mi], lesson: ls[li] };
+          if (ls[li].unlocked && !ls[li].done && hasWork(ls[li])) return { module: mods[mi], lesson: ls[li] };
         }
       }
       return null;
@@ -890,11 +896,12 @@ function restoreHighlights(el) {
       // getOverview belowPass): not "Hoàn thành" — the homework won't tick
       if (l.done && l.belowPass) {
         return '<span class="cx-pill bad" title="Đã làm hết nhưng chưa đạt: các bài trắc nghiệm cần trung bình ≥70%' +
-          (l.practiceTotal ? ' và mỗi bài Reading/Listening ≥70%' : '') + ' — mở buổi học để xem bài cần làm lại">' +
-          '<i class="fas fa-rotate-left"></i> Chưa đạt 70%</span>';
+          (l.practiceTotal ? (l.practiceKind === 'writing' ? ' và các bài viết trọn phải nộp đủ' : ' và mỗi bài Reading/Listening ≥70%') : '') + ' — mở buổi học để xem bài cần làm lại">' +
+          '<i class="fas fa-rotate-left"></i> ' + (l.practiceKind === 'writing' && l.practicePassed < l.practiceTotal ? 'Còn bài viết' : 'Chưa đạt 70%') + '</span>';
       }
       if (l.done) return '<span class="cx-pill ok"><i class="fas fa-check"></i> Hoàn thành</span>';
       if (!l.unlocked) return l.needsTestCode ? '<span class="cx-pill lock">🎫 Cần mã</span>' : '<span class="cx-pill lock"><i class="fas fa-lock"></i> Đang khoá</span>';
+      if (!hasWork(l)) return '<span class="cx-pill">Tra cứu</span>';
       if (isNext) return '<span class="cx-pill go"><i class="fas fa-play"></i> Học tiếp</span>';
       if (l.doneCount > 0) return '<span class="cx-pill prog">Đang học</span>';
       return '<span class="cx-pill">Bắt đầu</span>';
@@ -909,7 +916,7 @@ function restoreHighlights(el) {
           var passed = l.done && !l.belowPass;
           var icCls = passed ? 'done' : (l.doneCount > 0 ? 'prog' : '');
           var lockIcon = l.needsTestCode ? '🎫' : '🔒';
-          var icTxt = passed ? '✓' : l.done ? '!' : (l.unlocked ? (l.doneCount > 0 ? '▶' : lessonNo(l, m)) : lockIcon);
+          var icTxt = passed ? '✓' : l.done ? '!' : (l.unlocked ? (l.doneCount > 0 ? '▶' : hasWork(l) ? lessonNo(l, m) : '📖') : lockIcon);
           var pct = l.exerciseCount ? Math.round((l.doneCount / l.exerciseCount) * 100) : 0;
           // data-locked/data-needs-code drive bindOverview()'s click guard — a
           // locked lesson card used to still open on click despite showing 🔒,
@@ -922,8 +929,8 @@ function restoreHighlights(el) {
             '<div class="t1-lesson-ic ' + icCls + '">' + icTxt + '</div>' +
             '<div class="t1-lesson-body">' +
               '<div class="t1-lesson-title">' + esc(l.title) + (l.isTest ? ' <span class="t1-tag">Kiểm tra</span>' : '') + '</div>' +
-              '<div class="t1-lesson-meta">' + l.doneCount + '/' + l.exerciseCount + ' bài' +
-                (l.practiceCount ? ' + ' + l.practiceCount + ' bài ' + (l.practiceKind === 'reading' ? 'Reading' : l.practiceKind === 'listening' ? 'Listening' : 'Reading/Listening') : '') +
+              '<div class="t1-lesson-meta">' + (!hasWork(l) ? 'Đọc lại khi cần, không có bài nộp' : l.exerciseCount ? l.doneCount + '/' + l.exerciseCount + ' bài' : '') +
+                (l.practiceCount ? (l.exerciseCount ? ' + ' : '') + l.practiceCount + ' bài ' + (l.practiceKind === 'reading' ? 'Reading' : l.practiceKind === 'listening' ? 'Listening' : l.practiceKind === 'writing' ? 'viết trọn' : 'Reading/Listening') : '') +
                 (l.scorePercent ? ' · TB ' + l.scorePercent + '%' : '') +
                 (l.durationMinutes ? ' · ' + l.durationMinutes + ' phút' : '') + '</div>' +
               // an empty bar on every untouched lesson was noise
@@ -931,7 +938,7 @@ function restoreHighlights(el) {
             '</div>' + lessonStatus(l, isNext) + '<i class="fas fa-chevron-right cx-chev"></i></div>';
         }).join('');
         var modCls = cfg.moduleClass ? cfg.moduleClass(m, mi) : 'acc' + ((mi % 5) + 1);
-        var total = (m.lessons || []).length;
+        var total = (m.lessons || []).filter(hasWork).length;
         var doneL = (m.lessons || []).filter(function (x) { return x.done; }).length;
         var mpct = total ? Math.round(doneL / total * 100) : 0;
         var open = remembered ? remembered.indexOf(m.code) >= 0 : (nx ? nx.module.code === m.code : mi === 0);
@@ -947,7 +954,7 @@ function restoreHighlights(el) {
       }).join('');
       var nMod = (d.modules || []).length, nLes = 0, nEx = 0, doneLes = 0, doneEx = 0;
       (d.modules || []).forEach(function (m) {
-        (m.lessons || []).forEach(function (l) { nLes++; nEx += (l.exerciseCount || 0); doneEx += Math.min(l.doneCount || 0, l.exerciseCount || 0); if (l.done) doneLes++; });
+        (m.lessons || []).forEach(function (l) { if (hasWork(l)) nLes++; nEx += (l.exerciseCount || 0); doneEx += Math.min(l.doneCount || 0, l.exerciseCount || 0); if (l.done) doneLes++; });
       });
       var cpct = nEx ? Math.round(doneEx / nEx * 100) : 0;
       // "Tiếp tục học" card: overall progress + one button straight into the
@@ -982,7 +989,7 @@ function restoreHighlights(el) {
     // the unit's next lesson (or its first, to review).
     function unitTarget(m) {
       var ls = (m.lessons || []).filter(function (l) { return l.unlocked && !l.needsTestCode; });
-      var todo = ls.filter(function (l) { return !l.done && l.exerciseCount > 0; })[0];
+      var todo = ls.filter(function (l) { return !l.done && hasWork(l); })[0];
       return todo || ls[0] || (m.lessons || [])[0] || null;
     }
     function unitGrid(d, nx) {
@@ -992,16 +999,17 @@ function restoreHighlights(el) {
         '<div class="ce-units">' + mods.map(function (m, mi) {
           var ls = m.lessons || [];
           var doneL = ls.filter(function (x) { return x.done; }).length;
-          var pct = ls.length ? Math.round(doneL / ls.length * 100) : 0;
+          var nL = ls.filter(hasWork).length;
+          var pct = nL ? Math.round(doneL / nL * 100) : 0;
           var t = unitTarget(m);
           var isNow = !!(nx && nx.module.code === m.code);
           var modCls = cfg.moduleClass ? cfg.moduleClass(m, mi) : 'acc' + ((mi % 5) + 1);
-          var cta = !t ? '' : (doneL === ls.length && ls.length ? 'Ôn lại' : isNow ? 'Học tiếp' : (doneL ? 'Tiếp tục' : 'Bắt đầu'));
-          return '<button type="button" class="ce-unit ' + modCls + (isNow ? ' is-now' : '') + (doneL === ls.length && ls.length ? ' is-done' : '') + '"' +
+          var cta = !t ? '' : (doneL === nL && nL ? 'Ôn lại' : isNow ? 'Học tiếp' : (doneL ? 'Tiếp tục' : 'Bắt đầu'));
+          return '<button type="button" class="ce-unit ' + modCls + (isNow ? ' is-now' : '') + (doneL === nL && nL ? ' is-done' : '') + '"' +
             (t ? ' data-code="' + esc(t.code) + '"' + (t.unlocked ? '' : ' data-locked="1"') + (t.needsTestCode ? ' data-needs-code="1"' : '') : ' disabled') + '>' +
             (m.titleEn ? '<span class="ce-unit-en">' + esc(m.titleEn) + '</span>' : '') +
             '<span class="ce-unit-t">' + esc(m.title) + '</span>' +
-            '<span class="ce-unit-p"><span class="cx-mod-bar"><span style="width:' + pct + '%"></span></span>' + doneL + '/' + ls.length + ' buổi</span>' +
+            '<span class="ce-unit-p"><span class="cx-mod-bar"><span style="width:' + pct + '%"></span></span>' + doneL + '/' + nL + ' buổi</span>' +
             (cta ? '<span class="ce-unit-go">' + cta + ' <i class="fas fa-arrow-right"></i></span>' : '') +
           '</button>';
         }).join('') + '</div></div>';
@@ -1151,7 +1159,9 @@ function restoreHighlights(el) {
         rows.push('<li>Các bài trắc nghiệm mới đạt trung bình <b>' + ps.quizPercent + '%</b> (cần ≥' + ps.need + '%).' +
           (low ? ' Làm lại để nâng điểm: <span class="cx-below-list">' + low + '</span>' : '') + '</li>');
       }
-      if (ps.lowPractice) {
+      if (ps.lowPractice && /^WRITING-/.test(cfg.courseCode || '')) {
+        rows.push('<li>Còn <b>' + ps.lowPractice + '/' + ps.practiceTotal + '</b> bài viết trọn chưa nộp (hoặc nộp quá ngắn) — bấm <b>Viết bài</b> ở bên dưới.</li>');
+      } else if (ps.lowPractice) {
         rows.push('<li><b>' + ps.lowPractice + '/' + ps.practiceTotal + '</b> bài Reading/Listening chưa đạt ≥' + ps.need +
           '% — các bài có nhãn <i class="fas fa-redo"></i> bên dưới (hoặc chưa làm).</li>');
       }
@@ -1205,7 +1215,7 @@ function restoreHighlights(el) {
         ((l.keyLanguage && l.keyLanguage.length) ? '<details class="t1-key"><summary>🧩 Ngữ pháp / Cấu trúc cần nhớ</summary><ul>' + l.keyLanguage.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></details>' : '') +
         (cfg.lessonExtra ? cfg.lessonExtra(l) : '') +
         (n && !cfg.lessonList ? '<div class="cx-sec-h" id="cx-ex-h"><span>📝 Bài tập</span><span class="cx-sec-c">' + doneN + '/' + n + ' đã làm</span></div>' : '') +
-        '<div class="t1-ex-list">' + exs + '</div>' +
+        (exs ? '<div class="t1-ex-list">' + exs + '</div>' : '') +
         (cfg.lessonFooter ? cfg.lessonFooter(l) : '');
     }
     function openExerciseAt(i) {

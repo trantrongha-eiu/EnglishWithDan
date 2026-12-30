@@ -69,9 +69,17 @@ const WT1LessonSchema = new Schema(
     // Listening section seeded for this course (opened in the normal
     // reading.html / listening.html UI) or an Essential Grammar lesson.
     // seedCourse.js resolves `ref` (Passage/ListeningSection.courseRef) to `url`.
+    // kind 'writing' (Writing books): a FULL ESSAY of the lesson, written on the
+    // site's own Đề lẻ screen (/app/writing?taskType=&taskId=), never in the course.
     practiceLinks: [{
       _id: false,
-      kind: { type: String, enum: ['reading', 'listening', 'grammar', 'link'] },
+      kind: { type: String, enum: ['reading', 'listening', 'grammar', 'link', 'writing'] },
+      taskType: Number, // 1 | 2
+      question: String, // the prompt, shown on the card
+      plan: [String], // the book's plan / timing for this essay (**bold**)
+      minutes: Number,
+      stage: String, // part of the lesson: P in class · H homework · T test
+      group: String, // "choose ONE question": links of a group count as one
       title: String,
       note: String,
       url: String,

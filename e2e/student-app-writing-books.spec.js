@@ -1,0 +1,175 @@
+// @ts-check
+/**
+ * /app/writing-1|2|3 — the Writing books (pages/course/writingBook.js) against
+ * the REAL backend: overview + book switcher, a lesson's steps with its
+ * full-essay card, writing that essay on the "Đề lẻ" screen and coming back,
+ * the sample essay shown only afterwards; no sideways scroll on a phone.
+ *
+ * Run: npx playwright test e2e/student-app-writing-books.spec.js --workers=1
+ *      E2E_SHOTS=<dir> also saves screenshots.
+ */
+const { test, expect } = require('@playwright/test');
+const { send404 } = require('./helpers/render404');
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+const { execFile } = require('child_process');
+
+const ROOT = path.join(__dirname, '..');
+const BACKEND = path.join(ROOT, 'backend');
+const FRONTEND = path.join(ROOT, 'frontend');
+const PROD_API = 'https://englishwithdan.onrender.com';
+const PORT = Number(process.env.E2E_PORT || 3163);
+const BASE = `http://localhost:${PORT}`;
+const SHOTS = process.env.E2E_SHOTS || '';
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const breq = (m) => require(require.resolve(m, { paths: [BACKEND] }));
+
+let mongod, apiServer, staticServer, apiBase, student, token;
+test.describe.configure({ mode: 'serial' });
+
+test.beforeAll(async () => {
+  test.setTimeout(300 * 1000);
+  const { MongoMemoryServer } = breq('mongodb-memory-server');
+  mongod = await MongoMemoryServer.create();
+  const uri = mongod.getUri('student_writing_books_e2e');
+  Object.assign(process.env, { MONGO_URI: uri, NODE_ENV: 'test', JWT_SECRET: 'e2e-jwt-secret-not-for-production', FRONTEND_URL: BASE });
+  const mongoose = breq('mongoose');
+  await mongoose.connect(uri);
+  // the bank prompts the books link to (matched by question, or by fixed _id)
+  const M = { 1: require(path.join(BACKEND, 'models', 'WritingTask1')), 2: require(path.join(BACKEND, 'models', 'WritingTask2')) };
+  const seen = new Set();
+  for (const n of [1, 2, 3]) {
+    const j = JSON.parse(fs.readFileSync(path.join(BACKEND, 'scripts', 'data', 'writing' + n, 'lessons.json'), 'utf8'));
+    for (const l of j.lessons || j) for (const p of l.practiceLinks || []) {
+      if (seen.has(p.ref)) continue;
+      seen.add(p.ref);
+      const id = /^writing[12]:#([a-f0-9]{24})$/.exec(p.ref);
+      await M[p.taskType].collection.insertOne({ ...(id ? { _id: new mongoose.Types.ObjectId(id[1]) } : {}), prompt: p.question, isActive: true });
+    }
+  }
+  const env = { ...process.env };
+  const run = (...args) => new Promise((resolve, reject) => {
+    execFile(process.execPath, args, { cwd: BACKEND, env, maxBuffer: 64 * 1024 * 1024 }, (err, _o, e) => (err ? reject(new Error(e || err.message)) : resolve()));
+  });
+  await Promise.all(['writing1', 'writing2', 'writing3'].map((k) => run('scripts/seedCourse.js', k)));
+
+  const app = require(path.join(BACKEND, 'app'));
+  const users = require(path.join(BACKEND, 'tests', 'factories', 'userFactory'));
+  student = await users.createPremiumStudent({ username: 'e2e_writing_books' });
+  token = users.signTokenFor(student);
+  await new Promise((r) => { apiServer = app.listen(0, r); });
+  apiBase = `http://127.0.0.1:${apiServer.address().port}`;
+  staticServer = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if ((p.startsWith('/app/') && !p.startsWith('/app/assets/')) || p === '/app') p = '/app/index.html';
+    const file = path.join(FRONTEND, p);
+    if (!file.startsWith(FRONTEND) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { send404(res); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise((r) => staticServer.listen(PORT, r));
+});
+
+test.afterAll(async () => {
+  if (apiServer) await new Promise((r) => apiServer.close(r));
+  if (staticServer) await new Promise((r) => staticServer.close(r));
+  await breq('mongoose').disconnect();
+  if (mongod) await mongod.stop();
+});
+
+async function wire(page, size = { width: 1280, height: 900 }) {
+  await page.setViewportSize(size);
+  await page.route('**/*', async (route) => {
+    const url = route.request().url();
+    if (url.startsWith(PROD_API)) {
+      try { return await route.fulfill({ response: await route.fetch({ url: apiBase + url.slice(PROD_API.length) }) }); }
+      catch (e) { if (/disposed|closed|Target page/i.test(String(e && e.message))) return undefined; throw e; }
+    }
+    if (url.startsWith(BASE) || /^(blob|data):/.test(url)) return route.continue();
+    return route.abort();
+  });
+  await page.addInitScript(([t, u]) => {
+    if (window !== window.top) return;
+    localStorage.setItem('token', t);
+    localStorage.setItem('user', u);
+    localStorage.setItem('ews_rm_ready:' + JSON.parse(u)._id, '1');
+    localStorage.setItem('lastLoginAt', String(Date.now()));
+    localStorage.setItem('ews_seen_streak35_notice', '1');
+    localStorage.setItem('ews_page_help_seen', '1');
+    localStorage.setItem('ews_onboarding_tour_v1_dashboard.html', '1');
+    document.addEventListener('DOMContentLoaded', () => {
+      const st = document.createElement('style');
+      st.textContent = '#bp-backdrop,#nav-vocab-goal-nudge{display:none!important}';
+      document.head.appendChild(st);
+    });
+  }, [token, JSON.stringify({ _id: String(student._id), id: String(student._id), username: student.username, role: 'student', email: student.email, plan: 'premium', planExpiresAt: student.planExpiresAt, createdAt: student.createdAt })]);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('dialog', (d) => d.accept());
+  return errors;
+}
+const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `wb-${name}.png`), fullPage: true }); };
+
+test('overview: three books, 5 parts each', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(`${BASE}/app/writing-1`);
+  await expect(page.locator('#app')).toHaveAttribute('data-course', 'WRITING-1');
+  await expect(page.locator('.sk-book')).toHaveCount(3);
+  await expect(page.locator('#app details.cx-mod')).toHaveCount(5);
+  await shot(page, 'overview');
+  await page.locator('.sk-book').nth(2).click();
+  await expect(page).toHaveURL(`${BASE}/app/writing-3`);
+  await expect(page.locator('#app')).toHaveAttribute('data-course', 'WRITING-3');
+  expect(errors).toEqual([]);
+});
+
+test('full essay: card → Đề lẻ screen → submit → back to the lesson, sample essay unlocked', async ({ page }) => {
+  test.setTimeout(90 * 1000);
+  const errors = await wire(page);
+  await page.goto(`${BASE}/app/writing-2?lesson=WR2-L10`);
+  await expect(page.locator('#app .ms-step')).toHaveCount(4);
+  await expect(page.locator('.wb-task')).toHaveCount(2);
+  await expect(page.locator('.wb-locked')).toBeVisible();
+  await expect(page.locator('.bk-card.sample')).toHaveCount(0);
+  await shot(page, 'lesson');
+  const question = (await page.locator('.wb-task-q').first().innerText()).trim();
+  await page.locator('.wb-task-go').first().click();
+  await expect(page).toHaveURL(/\/app\/writing/);
+  await expect(page.locator('body')).toContainText(question.slice(0, 60));
+  await shot(page, 'writing-screen');
+  const box = page.locator('textarea:visible').first();
+  await box.fill(Array.from({ length: 260 }, (_, i) => 'word' + i).join(' '));
+  await page.locator('button:visible', { hasText: /Nộp/ }).first().click();
+  await page.locator('#btn-confirm-submit-practice').click();
+  const back = page.locator('#pw-done-course');
+  await expect(back).toBeVisible({ timeout: 20000 });
+  await shot(page, 'submitted');
+  await back.click();
+  // the next step is another essay → the lesson page, where its card is
+  await expect(page).toHaveURL(/\/app\/writing-2\?lesson=WR2-L10/);
+  await expect(page.locator('.wb-task').first()).toContainText('260/250 từ');
+  await expect(page.locator('.bk-card.sample').first()).toBeVisible();
+  await expect(page.locator('.wb-locked')).toHaveCount(0);
+  await expect(page.locator('.wb-task').nth(1)).toHaveClass(/is-next/);
+  await shot(page, 'lesson-done');
+  // an exercise after the essay opens by itself: WR2-L04 (essay, then homework)
+  const l4 = await page.evaluate(() => fetch('https://englishwithdan.onrender.com/api/wt1/lesson/WR2-L04', { headers: { Authorization: 'Bearer ' + localStorage.token } }).then((r) => r.json()));
+  const id = /taskId=([a-f0-9]{24})/.exec(((l4.data || l4).lesson.practiceLinks || [])[0].url)[1];
+  await require(path.join(BACKEND, 'models', 'WritingAttempt')).create({ userId: student._id, submissionType: 'practice', task2Id: id, wordCount2: 255, submittedAt: new Date() });
+  await page.goto(`${BASE}/app/writing-2?lesson=WR2-L04&after=${id}`);
+  await expect(page).toHaveURL(/lesson=WR2-L04&ex=WR2-L04-/);
+  expect(errors).toEqual([]);
+});
+
+test('phone: every kind of lesson fits the screen', async ({ page }) => {
+  test.setTimeout(90 * 1000);
+  const errors = await wire(page, { width: 375, height: 800 });
+  for (const [n, l] of [[1, ''], [1, 'WR1-L03'], [1, 'WR1-TEST'], [2, 'WR2-PB'], [2, 'WR2-PE'], [3, 'WR3-L12']]) {
+    await page.goto(`${BASE}/app/writing-${n}${l ? '?lesson=' + l : ''}`);
+    await expect(page.locator(l ? '#app .cx-lhead' : '.sk-book').first()).toBeVisible();
+    await shot(page, 'phone-' + (l || 'overview'));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), l).toBeLessThanOrEqual(1);
+  }
+  expect(errors).toEqual([]);
+});

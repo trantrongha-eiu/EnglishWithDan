@@ -26,12 +26,14 @@ const COURSE_CODE = 'IELTS-W-T1';
 // and the 3 Speaking courses, which add the speaking_response exercise type —
 // see wt1.controller.submitSpeaking). Add a code here to spin up a new one.
 // Anything not in this set falls back to Task 1.
-const COURSES = new Set(['IELTS-W-T1', 'IELTS-W-T2', 'SPEAKING-1', 'SPEAKING-2', 'SPEAKING-3', 'MINDSET-0', 'MINDSET-1', 'MINDSET-2']);
+const COURSES = new Set(['IELTS-W-T1', 'IELTS-W-T2', 'SPEAKING-1', 'SPEAKING-2', 'SPEAKING-3', 'WRITING-1', 'WRITING-2', 'WRITING-3', 'MINDSET-0', 'MINDSET-1', 'MINDSET-2']);
 function resolveCourse(code) { return COURSES.has(code) ? code : COURSE_CODE; }
 
 // Mindset lesson's Reading/Listening tests: 'reading' | 'listening' | 'mixed' | null
+// Writing books: 'writing' (full essays on the Đề lẻ screen)
+const PRACTICE_KINDS = new Set(['reading', 'listening', 'writing']);
 function practiceKindOf(links) {
-  const kinds = new Set((links || []).map((p) => p.kind).filter((k) => k === 'reading' || k === 'listening'));
+  const kinds = new Set((links || []).map((p) => p.kind).filter((k) => PRACTICE_KINDS.has(k)));
   return kinds.size === 0 ? null : kinds.size > 1 ? 'mixed' : [...kinds][0];
 }
 
@@ -140,7 +142,7 @@ function sanitizeExercise(ex, courseCode) {
   }
   // One chip per blank across the whole exercise (not deduped — two blanks
   // that both want "and" need two chips or the drag-drop is unsolvable).
-  if (ex.type === 'gap_fill' && /^SPEAKING-/.test(courseCode || '') && !ex.exactMatch) {
+  if (ex.type === 'gap_fill' && /^(SPEAKING|WRITING)-/.test(courseCode || '') && !ex.exactMatch) {
     out.gapBank = shuffle((ex.items || []).flatMap((it) => (it.blanks || []).map((b) => (b.accept || [])[0] || '')).filter(Boolean));
   }
   return out;
@@ -252,7 +254,8 @@ function computeLessonStatuses(mlessons, counts, perLesson, unlockedTestLessons)
       done, scorePercent: objAvg, unlocked, needsTestCode,
       // Mindset: Reading/Listening tests linked from the lesson (done on
       // reading.html / listening.html, not counted in exerciseCount)
-      practiceCount: (l.practiceLinks || []).filter((p) => p.kind === 'reading' || p.kind === 'listening').length,
+      // (a "choose one" group of essays counts once)
+      practiceCount: new Set((l.practiceLinks || []).filter((p) => PRACTICE_KINDS.has(p.kind)).map((p, i) => p.group || i)).size,
       // 'reading' | 'listening' | 'mixed' — the overview says "bài Listening"
       // instead of a generic "bài Reading/Listening"
       practiceKind: practiceKindOf(l.practiceLinks),
@@ -322,9 +325,14 @@ async function getOverview(userId, courseCode, opts = {}) {
   for (const m of outModules) {
     for (const l of m.lessons) {
       const src = srcByCode.get(l.code);
+      // a lesson of essays only (Writing Quyển 2, Phụ lục B) has no exercise to count
+      if (src && !src.exam && !l.exerciseCount) {
+        const own = refsByCode.get(l.code) || [];
+        l.done = own.length > 0 && own.every((r) => (best.get(r.id) || { percent: 0 }).percent >= coursePractice.PASS_PERCENT);
+      }
       if (!l.done || !src || src.exam) continue;
       const scored = ((counts[l.code] || {}).types || []).some((t) => grading.OBJECTIVE_TYPES.has(t));
-      const rl = (refsByCode.get(l.code) || []).map((r) => (best.get(r.id) || { percent: 0 }).percent);
+      const rl = coursePractice.onePerGroup(refsByCode.get(l.code) || []).map((r) => (best.get(r.id) || { percent: 0 }).percent);
       const quizOk = !scored || l.scorePercent >= coursePractice.PASS_PERCENT;
       const rlOk = rl.every((p) => p >= coursePractice.PASS_PERCENT);
       if (quizOk && rlOk) continue;
@@ -389,7 +397,7 @@ function lessonPassStatus(exercises, subs, durable, practiceLinks) {
   const obj = exercises.filter((e) => grading.OBJECTIVE_TYPES.has(e.type) && e.code in best);
   const quizPercent = obj.length ? Math.round(obj.reduce((a, e) => a + best[e.code], 0) / obj.length) : null;
   const P = coursePractice.PASS_PERCENT;
-  const rl = practiceLinks.filter((p) => coursePractice.practiceRefs([p]).length);
+  const rl = coursePractice.onePerGroup(practiceLinks.filter((p) => coursePractice.practiceRefs([p]).length));
   const lowPractice = rl.filter((p) => !(p.result && p.result.percent >= P)).length;
   const quizOk = quizPercent == null || quizPercent >= P;
   return {

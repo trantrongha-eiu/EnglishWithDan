@@ -22,6 +22,10 @@ export function studentPathFor(r) {
     case 'task2_practice':         return `/app/writing?taskType=2&taskId=${id}`;
     case 'task1_lesson':           return code ? `/app/writing-task1?lesson=${code}` : '/app/writing-task1';
     case 'task2_course_lesson':    return code ? `/app/writing-task2-course?lesson=${code}` : '/app/writing-task2-course';
+    case 'writing_course_lesson': {
+      const bk = /^WR([123])-/.exec(code || '');
+      return bk ? `/app/writing-${bk[1]}?lesson=${code}` : '/app/writing-1';
+    }
     case 'speaking_course_lesson': {
       const bk = /^SP([123])-/.exec(code || '');
       return bk ? `/app/speaking-${bk[1]}?lesson=${code}` : '/app/speaking-1';

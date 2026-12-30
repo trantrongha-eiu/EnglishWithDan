@@ -36,6 +36,9 @@ const TRACKS = {
   ],
   writing: [
     { key: 'practice',      label: 'Luyện đề Writing', href: '/app/writing' },
+    { key: 'book-1',        label: 'Khóa Writing Quyển 1 (Band 4 → 5)', href: '/app/writing-1' },
+    { key: 'book-2',        label: 'Khóa Writing Quyển 2 (Band 5 → 6)', href: '/app/writing-2' },
+    { key: 'book-3',        label: 'Khóa Writing Quyển 3 (Band 6 → 7+)', href: '/app/writing-3' },
     { key: 'task1-course',  label: 'Khóa Task 1 Writing', href: '/app/writing-task1' },
     { key: 'task2-course',  label: 'Khóa Task 2 Writing', href: '/app/writing-task2-course' },
     { key: 'task2-weekly',  label: 'Task 2 Luyện đề tuần', href: '/app/task2-practice' },

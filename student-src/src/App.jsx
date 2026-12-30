@@ -91,7 +91,7 @@ const SPEAKING_CSS = ['speaking', 'pdf-viewer', 'mobile', 'speaking-extra', 'spe
 const COURSE_CSS = {
   'writing-task1': ['writing-task1', 'course-theory', 'playful', 'pf-pages', 'course-ui'],
   'writing-task2-course': ['writing-task2-course', 'course-theory', 'playful', 'pf-pages', 'course-ui'],
-  // Speaking books and Mindset: one look (mindset-course.css)
+  // Speaking books, Writing books and Mindset: one look (mindset-course.css)
   mindset: ['writing-task2-course', 'course-theory', 'speaking-response', 'mindset-course', 'playful', 'pf-pages', 'course-ui'],
 };
 
@@ -168,8 +168,8 @@ const router = createBrowserRouter(createRoutesFromElements(
           server's start route applies the daily-vocab lock to NEW sittings */}
       <Route path="mindset-exam" element={<PageCss names={MINDSET_EXAM_CSS}><MindsetExam /></PageCss>} />
       <Route path="vocab-daily" element={<PageCss names={VOCAB_DAILY_CSS}><VocabDaily /></PageCss>} />
-      {['writing-task1', 'writing-task2-course', 'speaking-1', 'speaking-2', 'speaking-3', 'mindset-0', 'mindset-1', 'mindset-2'].map((k) => (
-        <Route key={k} path={k} element={<PageCss names={COURSE_CSS[/^(mindset|speaking)-/.test(k) ? 'mindset' : k]}><VocabGate what="khóa học"><Course kind={k} /></VocabGate></PageCss>} />
+      {['writing-task1', 'writing-task2-course', 'writing-1', 'writing-2', 'writing-3', 'speaking-1', 'speaking-2', 'speaking-3', 'mindset-0', 'mindset-1', 'mindset-2'].map((k) => (
+        <Route key={k} path={k} element={<PageCss names={COURSE_CSS[/^(mindset|speaking|writing)-\d/.test(k) ? 'mindset' : k]}><VocabGate what="khóa học"><Course kind={k} /></VocabGate></PageCss>} />
       ))}
       <Route path="speaking-course" element={<OldSpeakingCourse />} />
       <Route path="*" element={<NotFound />} />

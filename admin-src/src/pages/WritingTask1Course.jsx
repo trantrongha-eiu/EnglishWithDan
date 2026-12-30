@@ -13,6 +13,9 @@ import { COURSE_TITLE } from '../data/printTestPrompt';
 const SEED_NOTE = {
   'IELTS-W-T1': 'Nội dung gốc nằm ở backend/scripts/data/writingTask1/ — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js t1` sẽ ghi đè.',
   'IELTS-W-T2': 'Nội dung gốc nằm ở backend/scripts/data/writingTask2/ — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js t2` sẽ ghi đè.',
+  'WRITING-1': 'Nội dung gốc nằm ở backend/scripts/writingBooks/ (build ra data/writing1/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js writing1` sẽ ghi đè.',
+  'WRITING-2': 'Nội dung gốc nằm ở backend/scripts/writingBooks/ (build ra data/writing2/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js writing2` sẽ ghi đè.',
+  'WRITING-3': 'Nội dung gốc nằm ở backend/scripts/writingBooks/ (build ra data/writing3/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js writing3` sẽ ghi đè.',
   'SPEAKING-1': 'Nội dung gốc nằm ở backend/scripts/speakingBooks/ (build ra data/speaking1/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js speaking1` sẽ ghi đè.',
   'SPEAKING-2': 'Nội dung gốc nằm ở backend/scripts/speakingBooks/ (build ra data/speaking2/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js speaking2` sẽ ghi đè.',
   'SPEAKING-3': 'Nội dung gốc nằm ở backend/scripts/speakingBooks/ (build ra data/speaking3/) — sửa ở đây ghi thẳng vào DB; chạy lại `seedCourse.js speaking3` sẽ ghi đè.',
@@ -396,6 +399,9 @@ export default function WritingTask1Course() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
         <button className={`btn btn-sm ${course === 'IELTS-W-T1' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('IELTS-W-T1')}>Task 1 Writing</button>
         <button className={`btn btn-sm ${course === 'IELTS-W-T2' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('IELTS-W-T2')}>Task 2 Writing</button>
+        <button className={`btn btn-sm ${course === 'WRITING-1' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('WRITING-1')}>Writing 1</button>
+        <button className={`btn btn-sm ${course === 'WRITING-2' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('WRITING-2')}>Writing 2</button>
+        <button className={`btn btn-sm ${course === 'WRITING-3' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('WRITING-3')}>Writing 3</button>
         <button className={`btn btn-sm ${course === 'SPEAKING-1' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('SPEAKING-1')}>Speaking 1</button>
         <button className={`btn btn-sm ${course === 'SPEAKING-2' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('SPEAKING-2')}>Speaking 2</button>
         <button className={`btn btn-sm ${course === 'SPEAKING-3' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => switchCourse('SPEAKING-3')}>Speaking 3</button>

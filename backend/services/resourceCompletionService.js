@@ -437,6 +437,19 @@ function speakingLessonRow(d) {
   return { _id: d._id, label: `${book} · ${d.title}`, meta: p ? `${book} · ${p[1] === '4' ? 'Phụ lục' : `Giai đoạn ${p[1]}`}` : book };
 }
 
+// IELTS Writing — one course per printed book, all in one homework type
+// (writing_course_lesson). Lesson codes: WR<book>-L<nn> | -TEST | -PB…
+const WRITING_COURSES = ['WRITING-1', 'WRITING-2', 'WRITING-3'];
+// the cheat-sheet appendix has nothing to hand in → not a homework choice
+const WRITING_LESSON_FILTER = { published: true, $or: [{ exerciseCount: { $gt: 0 } }, { 'practiceLinks.0': { $exists: true } }] };
+function writingLessonRow(d) {
+  const m = /^WR(\d)-/.exec(d.code || '');
+  if (!m) return { _id: d._id, label: d.title, meta: d.moduleCode || '' };
+  const p = /-M(\d)$/.exec(d.moduleCode || '');
+  const book = `Writing Quyển ${m[1]}`;
+  return { _id: d._id, label: `${book} · ${d.title}`, meta: p ? `${book} · ${p[1] === '5' ? 'Phụ lục' : `Phần ${p[1]}`}` : book };
+}
+
 // 🎤 Speaking part of a Mindset midterm / final test (mindset_exam_speaking):
 // one picker row per exam lesson that has a Speaking part.
 function mindsetExamSpeakingRow(d, cfg) {
@@ -460,7 +473,7 @@ function mindsetSpeakingAnswered(r) {
 async function checkMindsetExamSpeaking(studentId, ids, since) {
   const out = new Map();
   const lessons = await memoDocs('WT1Lesson', ids,
-    (need) => WT1Lesson.find({ _id: { $in: need } }).select('_id code practiceLinks exam.kind').lean());
+    (need) => WT1Lesson.find({ _id: { $in: need } }).select('_id code practiceLinks exerciseCount exam.kind').lean());
   const idOf = new Map(lessons.map((l) => [l.code, String(l._id)]));
   if (!idOf.size) return out;
   const q = { userId: studentId, courseExam: { $in: [...idOf.keys()] } };
@@ -773,6 +786,20 @@ const REGISTRY = {
       sort: { moduleCode: 1, order: 1 },
       shape: (d) => ({ _id: d._id, label: d.title, meta: d.isTest ? 'Test' : (d.moduleCode || '') }),
       deepLinkKey: (d) => d.code },
+    attempt: { model: WT1Progress, custom: true },
+  },
+  writing_course_lesson: {
+    label: 'Khóa Writing theo sách (Buổi học)',
+    catalog: { select: 'title isTest moduleCode code', model: WT1Lesson, filter: WRITING_LESSON_FILTER, courseScope: WRITING_COURSES,
+      sort: { moduleCode: 1, order: 1 },
+      shape: writingLessonRow,
+      deepLinkKey: (d) => d.code,
+      list: async ({ words }) => {
+        const docs = await WT1Lesson.find({ ...WRITING_LESSON_FILTER, moduleCode: { $in: await wt1ModuleCodesForCourse(WRITING_COURSES) } })
+          .select('_id code title moduleCode order').sort({ moduleCode: 1, order: 1 }).lean();
+        return docs.map((d) => ({ ...writingLessonRow(d), resourceCode: d.code }))
+          .filter((row) => words.every((re) => re.test(`${row.label} ${row.meta}`)));
+      } },
     attempt: { model: WT1Progress, custom: true },
   },
   speaking_course_lesson: {
@@ -1418,7 +1445,7 @@ async function checkCompleted(studentId, internalItems, since = null) {
       const ids = [...idSet].filter((x) => x !== '*' && mongoose.isValidObjectId(x)).map((x) => new mongoose.Types.ObjectId(x));
       if (!ids.length) return;
       const lessons = await memoDocs('WT1Lesson', ids,
-        (need) => WT1Lesson.find({ _id: { $in: need } }).select('_id code practiceLinks exam.kind').lean());
+        (need) => WT1Lesson.find({ _id: { $in: need } }).select('_id code practiceLinks exerciseCount exam.kind').lean());
       // Mindset midterm / final: handing the test in IS the homework — no
       // pass mark (the score is the test result, not a practice bar).
       const examCodes = new Set(lessons.filter((l) => l.exam).map((l) => l.code));
@@ -1449,10 +1476,24 @@ async function checkCompleted(studentId, internalItems, since = null) {
       // best attempt counts, made before or after the assignment alike.
       const rlRefs = new Map();
       let rlBest = new Map();
-      if (type === 'mindset_course_lesson') {
+      // Writing books: the lesson's full essays must be handed in (same shape).
+      if (type === 'mindset_course_lesson' || type === 'writing_course_lesson') {
         const coursePractice = require('./coursePracticeService');
         for (const l of lessons) rlRefs.set(l.code, coursePractice.practiceRefs(l.practiceLinks));
         rlBest = await coursePractice.bestScores(studentId, [...rlRefs.values()].flat());
+        for (const [c, refs] of rlRefs) rlRefs.set(c, coursePractice.onePerGroup(refs));
+        // a lesson of essays only has no exercise, so no WT1Progress row either
+        for (const l of lessons) {
+          const refs = rlRefs.get(l.code);
+          if (type !== 'writing_course_lesson' || l.exerciseCount || !refs.length) continue;
+          const got = refs.map((x) => rlBest.get(x.id)).filter((x) => x && x.percent >= PASS_PERCENT);
+          if (got.length) {
+            out.set(resourceKey(type, String(l._id)), {
+              completed: got.length === refs.length, completedAt: new Date(Math.max(...got.map((x) => +new Date(x.at)))),
+              practicePassed: got.length, practiceTotal: refs.length,
+            });
+          }
+        }
       }
       // A lesson whose every exercise is done but which misses the bar says
       // WHY on the student's homework card (student 2026-12-19: "đúng hết

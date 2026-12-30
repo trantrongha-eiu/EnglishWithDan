@@ -1,5 +1,5 @@
 // Khóa học — /app/writing-task1, /app/writing-task2-course,
-// /app/speaking-1|2|3 (one per book), /app/mindset-0|1|2. Same URLs as before: ?lesson=<code>[&ex=<code>]
+// /app/writing-1|2|3, /app/speaking-1|2|3 (one per book), /app/mindset-0|1|2. Same URLs as before: ?lesson=<code>[&ex=<code>]
 // (Mindset also &after=<test id> on the way back from a Reading/Listening
 // test). Every screen runs on course/engine.js — js/shared/course-engine.js
 // ported as a module, DOM-driven as before — inside #app.
@@ -9,6 +9,7 @@ import { loadScripts } from '../utils/legacyScripts';
 import { start } from './course/engine';
 import { speakingCourse } from './course/speaking';
 import { speakingBookOverride } from './course/speakingBook';
+import { writingBookOverride } from './course/writingBook';
 import { mindsetOverride } from './course/mindset';
 
 // The old pages' script tags the app doesn't load already
@@ -61,6 +62,9 @@ const COURSES = {
         '</div></div>';
     },
   }),
+  'writing-1': () => speakingCourse(writingBookOverride('1')),
+  'writing-2': () => speakingCourse(writingBookOverride('2')),
+  'writing-3': () => speakingCourse(writingBookOverride('3')),
   'speaking-1': () => speakingCourse(speakingBookOverride('1')),
   'speaking-2': () => speakingCourse(speakingBookOverride('2')),
   'speaking-3': () => speakingCourse(speakingBookOverride('3')),

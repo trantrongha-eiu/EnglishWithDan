@@ -66,7 +66,11 @@ function CourseShortfall({ s }) {
     lines.push(`Bài tập trong buổi mới đạt trung bình ${s.quizPercent}% (cần ≥${s.need}%)${low ? ` — làm lại: ${low}` : ''}.`);
   }
   const rl = s.lowPractice || [];
-  if (rl.length) {
+  if (rl.length && rl.every((x) => x.kind === 'writing')) {
+    // Writing books: full essays on the Đề lẻ screen (% = words / minimum)
+    const items = rl.map((x) => `${exShort(x.title)} (${x.done ? 'bài quá ngắn' : 'chưa nộp'})`).join(', ');
+    lines.push(`Còn ${rl.length} bài viết trọn: ${items}.`);
+  } else if (rl.length) {
     const kinds = new Set(rl.map((x) => x.kind));
     const kind = kinds.size > 1 ? 'Reading/Listening' : (kinds.has('listening') ? 'Listening' : 'Reading');
     const items = rl.map((x) => `${exShort(x.title)} (${x.done ? `${x.percent}%` : 'chưa làm'})`).join(', ');

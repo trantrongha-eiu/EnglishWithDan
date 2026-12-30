@@ -35,7 +35,7 @@ const APP_PAGES = [
   'review-history', 'dictation', 'shadowing', 'essential-grammar', 'writing-practice', 'task1-practice',
   'speaking-part2', 'task2-template', 'task2-practice', 'affiliate', 'vocab-battle',
   'reading-listening-strategy', 'task2-foundations', 'reading', 'listening', 'writing', 'speaking',
-  'mock-test', 'writing-task1', 'writing-task2-course', 'speaking-1', 'mindset-0', 'lo-trinh',
+  'mock-test', 'writing-task1', 'writing-task2-course', 'writing-1', 'speaking-1', 'mindset-0', 'lo-trinh',
 ].map((p) => `/app/${p}`);
 // With content: the lists filled, and the exam screens themselves (filled in
 // beforeAll once the ids exist)
