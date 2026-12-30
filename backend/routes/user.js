@@ -31,6 +31,7 @@ router.get('/messages/unread-count', auth, userCtrl.getUnreadMessageCount);
 router.get('/messages/must-read', auth, userCtrl.listMustReadMessages);
 router.get('/messages', auth, userCtrl.listMessages);
 router.patch('/messages/:id/read', auth, userCtrl.markMessageRead);
+router.delete('/messages/read', auth, userCtrl.deleteReadMessages); // before /:id
 router.delete('/messages/:id', auth, userCtrl.deleteMessage);
 router.post('/messages/:id/reply', auth, userCtrl.replyMessage);
 router.post('/messages/:id/claim', auth, userCtrl.claimGift);

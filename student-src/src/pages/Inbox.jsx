@@ -42,8 +42,11 @@ function avatarOf(m) {
   if (hasAnyGift(m) || m.type === 'gift') return { kind: 'gift', face: '🎁' };
   if (m.type === 'reminder') return { kind: 'reminder', face: '🔔' };
   const name = (m.fromName || 'Giáo viên').replace(/^(thầy|cô|thay|co)\s+/i, '');
-  return { kind: 'person', face: (name.trim()[0] || '?').toUpperCase() };
+  return { kind: 'person', face: ([...name.trim()][0] || '?').toUpperCase() };
 }
+
+// What "Xóa thư đã đọc" removes: a read message with a gift still inside stays
+const isClearable = (m) => m.isRead && !(hasAnyGift(m) && !m.giftClaimed);
 
 function Avatar({ msg, large }) {
   const a = avatarOf(msg);
@@ -160,6 +163,7 @@ export default function Inbox() {
   const [detailId, setDetailId] = useState(null);
   const [detailOpen, setDetailOpen] = useState(false); // phones show one panel at a time
   const [loadingMore, setLoadingMore] = useState(false);
+  const [clearing, setClearing] = useState(false);
 
   // Latest values for the async steps (paging until ?msg= is found, a slow "read")
   const live = useRef({ messages: [], total: 0, page: 1, deleted: 0, loadingMore: false });
@@ -312,6 +316,41 @@ export default function Inbox() {
     });
   }
 
+  function deleteRead() {
+    const text = 'Xóa toàn bộ thư đã đọc? Thư chưa đọc và thư còn quà chưa nhận vẫn được giữ lại.';
+    window.showConfirm(text, async () => {
+      const l = live.current;
+      if (l.loadingMore) return;
+      l.loadingMore = true; // no paging while the pages change underneath
+      setClearing(true);
+      try {
+        const { deleted } = await apiFetch('/user/messages/read', { method: 'DELETE' });
+        // The server cleared pages not loaded here too: start again from page 1.
+        // If that load fails, drop the rows we know are gone.
+        const data = await apiFetch(`/user/messages?page=1&limit=${PAGE_SIZE}`).catch(() => null);
+        const list = data ? data.messages || [] : l.messages.filter((m) => !isClearable(m));
+        l.total = data ? data.total || list.length : Math.max(list.length, l.total - deleted);
+        l.page = 1;
+        l.deleted = 0;
+        putMessages(list);
+        setTotal(l.total);
+        const stillThere = (id) => (list.some((m) => m._id === id) ? id : null);
+        setDetailOpen(false);
+        setSelectedId(stillThere);
+        setDetailId(stillThere);
+        siteToast(deleted ? `Đã xóa ${deleted} thư đã đọc` : 'Không có thư đã đọc nào để xóa', deleted ? 'success' : 'info');
+        window.refreshInboxBadge?.();
+      } catch (e) {
+        siteToast(`Lỗi: ${e.message}`, 'error');
+      } finally {
+        l.loadingMore = false;
+        setClearing(false);
+      }
+    });
+  }
+
+  // Read messages may also sit on pages not loaded yet
+  const canClear = messages.some(isClearable) || messages.length < total;
   const unread = messages.filter((m) => !m.isRead).length;
   const msg = messages.find((m) => m._id === detailId);
 
@@ -322,6 +361,13 @@ export default function Inbox() {
           <h3><i className="fas fa-inbox" /> Hộp thư đến</h3>
           <span id="unreadBadge" className="badge-count" style={unread > 0 ? undefined : { display: 'none' }}>{unread > 0 ? unread : ''}</span>
         </div>
+        {canClear && (
+          <div className="ibx-tools">
+            <button className="btn btn-ghost" id="deleteReadBtn" disabled={clearing || loadingMore} onClick={deleteRead}>
+              {clearing ? <><i className="fas fa-spinner fa-spin" /> Đang xóa...</> : <><i className="fas fa-trash" /> Xóa thư đã đọc</>}
+            </button>
+          </div>
+        )}
         <div className="msg-list" id="msgList">
           {status === 'loading' && <div className="empty-state"><i className="fas fa-envelope-open" /><p>Đang tải...</p></div>}
           {status === 'error' && <div className="empty-state"><i className="fas fa-exclamation-circle" /><p>{error}</p></div>}

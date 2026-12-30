@@ -104,6 +104,31 @@ async function deleteMessage(id, uid) {
   return { status: 'ok' };
 }
 
+// "Xóa thư đã đọc": hides every message this user has read, on every page of
+// the inbox — not just the ones loaded in the browser. Same scope as
+// listMessages (peer chat is never touched). Read messages whose gift is still
+// unclaimed stay: deleting one loses the gift.
+async function deleteReadMessages(uid) {
+  const me = asObjectId(uid);
+  const res = await Message.updateMany({
+    deletedBy: { $ne: me },
+    $or: [
+      { toId: me, isBroadcast: false, isPeer: { $ne: true }, isRead: true },
+      { isBroadcast: true, readBy: me },
+    ],
+    $nor: [{
+      claimedBy: { $ne: me },
+      $or: [
+        { giftHammers: { $gt: 0 } },
+        { giftStreakDays: { $gt: 0 } },
+        { giftItemQty: { $gt: 0 } },
+        { giftPetId: { $gt: '' } },
+      ],
+    }],
+  }, { $addToSet: { deletedBy: me } });
+  return { deleted: res.modifiedCount };
+}
+
 // Student replies to a message they received — routes back to whoever sent
 // the original (works for both a personal message and a broadcast, since
 // broadcasts still carry a real fromId for the teacher/admin who sent it).
@@ -225,4 +250,4 @@ async function sendFeedbackToAdmins(student, fromName, { type, message, pageUrl 
   return { status: 'ok' };
 }
 
-module.exports = { MAX_STUDENT_BODY, getBadgeCounts, getUnreadCount, listMustRead, listMessages, markRead, deleteMessage, replyToMessage, claimGift, sendFeedbackToAdmins };
+module.exports = { MAX_STUDENT_BODY, getBadgeCounts, getUnreadCount, listMustRead, listMessages, markRead, deleteMessage, deleteReadMessages, replyToMessage, claimGift, sendFeedbackToAdmins };

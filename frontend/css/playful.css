@@ -2819,6 +2819,11 @@ html[data-theme="dark"] .list-header .test-search-input { background: #111; colo
   background: #e0383e; color: #fff; border: 2px solid var(--pf-ink); border-radius: 999px;
 }
 
+/* "Xóa thư đã đọc" strip under the head */
+:root .inbox-layout.ibx .ibx-tools { display: flex; justify-content: flex-end; padding: 8px 14px; border-bottom: 2px solid var(--dh-line); }
+:root .inbox-layout.ibx #deleteReadBtn { background: transparent; color: var(--text2); border: 2px solid var(--dh-line); box-shadow: none; padding: 5px 13px; font-size: 12.5px; }
+:root .inbox-layout.ibx #deleteReadBtn:hover:not(:disabled) { background: var(--danger-light); color: var(--danger); border-color: rgba(220,38,38,.45); }
+
 /* rows */
 :root .inbox-layout.ibx .msg-item {
   display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start;

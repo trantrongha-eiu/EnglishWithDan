@@ -601,6 +601,7 @@
     [/^Còn (\d[\d.]*) ngày$/, 'Left: $1 days'],
     [/^Còn (\d+) ngày nữa$/, '$1 days left'],
     [/^(\d+) ngày$/, '$1 days'],
+    [/^Đã xóa (\d+) thư đã đọc$/, 'Deleted $1 read messages'],
     [/^(\d+) ngày trước$/, '$1 days ago'],
     [/^1 ngày trước$/, '1 day ago'],
     [/^(\d+) giờ trước$/, '$1 hours ago'],
@@ -710,7 +711,7 @@
     if (window.__ewsI18nExtra) { _extraState = 2; extend(window.__ewsI18nExtra); return; }
     _extraState = 1;
     var sc = document.createElement('script');
-    sc.src = '/js/shared/i18n-en.js?v=287df30f29';
+    sc.src = '/js/shared/i18n-en.js?v=b4a1d13752';
     sc.async = true;
     sc.onload = function () { _extraState = 2; };
     sc.onerror = function () { _extraState = 0; };

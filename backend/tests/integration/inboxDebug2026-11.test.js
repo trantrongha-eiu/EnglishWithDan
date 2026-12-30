@@ -40,6 +40,40 @@ describe('student inbox', () => {
     expect(doc.deletedBy.map(String)).toEqual([String(s._id)]);
   });
 
+  test('"Xóa thư đã đọc" clears my read mail only: unread, unclaimed gifts, peer chat and other students stay', async () => {
+    const me = await createStudent();
+    const other = await createStudent();
+    const t = await createTeacher();
+    const base = { fromId: t._id, fromName: 'T' };
+    const mine = { ...base, toId: me._id, isRead: true };
+    const all = { ...base, isBroadcast: true };
+    await Message.create([
+      { ...mine, body: 'x-read' },
+      { ...mine, body: 'x-claimed', giftHammers: 1, claimedBy: [me._id] },
+      { ...all, body: 'x-broadcast', readBy: [me._id, other._id] },
+      { ...mine, body: 'unread', isRead: false },
+      { ...mine, body: 'hammer', giftHammers: 1 },
+      { ...mine, body: 'item', giftItemKey: 'k', giftItemQty: 1 },
+      { ...mine, body: 'pet', giftPetId: 'p' },
+      { ...all, body: 'bc-unread', readBy: [other._id] },
+      { ...all, body: 'bc-gift', readBy: [me._id], giftStreakDays: 2, claimedBy: [other._id] },
+      { ...mine, fromId: other._id, body: 'chat', isPeer: true },
+      { ...mine, toId: other._id, body: 'theirs' },
+    ]);
+
+    const res = await request(app).delete('/api/user/messages/read').set(auth(me));
+    expect(res.status).toBe(200);
+    expect(res.body.deleted).toBe(3);
+
+    const hidden = await Message.find({ deletedBy: me._id }).lean();
+    expect(hidden.map((m) => m.body).sort()).toEqual(['x-broadcast', 'x-claimed', 'x-read']);
+    const theirs = await request(app).get('/api/user/messages').set(auth(other));
+    expect(theirs.body.messages.map((m) => m.body).sort()).toEqual(['bc-gift', 'bc-unread', 'theirs', 'x-broadcast']);
+    const again = await request(app).delete('/api/user/messages/read').set(auth(me));
+    expect(again.body.deleted).toBe(0);
+    expect((await request(app).delete('/api/user/messages/read')).status).toBe(401);
+  });
+
   test('a reply is length-capped and sent under the display name', async () => {
     const s = await createStudent({ extra: { firstName: 'Lan', lastName: 'Nguyen' } });
     const t = await createTeacher();

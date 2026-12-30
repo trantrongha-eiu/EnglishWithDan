@@ -471,6 +471,12 @@ async function open(page, url, state = makeState()) {
       x.giftClaimed = true;
       return json({ success: true, giftHammers: x.giftHammers, giftStreakDays: x.giftStreakDays, item: x.giftItem ? { ...x.giftItem } : null, pet: x.giftPet || null, activePet: 'shiba' });
     }
+    if (p === '/user/messages/read' && req.method() === 'DELETE') {
+      if (state.failClear) return json({ success: false, message: 'Lỗi máy chủ' }, 500);
+      const before = state.messages.length;
+      state.messages = state.messages.filter((x) => !x.isRead || ((x.giftHammers || x.giftItem || x.giftPet) && !x.giftClaimed));
+      return json({ success: true, deleted: before - state.messages.length });
+    }
     m = p.match(/^\/user\/messages\/(m\d+)$/);
     if (m && req.method() === 'DELETE') { state.messages = state.messages.filter((x) => x._id !== m[1]); return json({ success: true }); }
     if (p === '/tuition/my/summary') return json(state.tuitionSummary);
@@ -1750,6 +1756,50 @@ test.describe('inside the React app', () => {
     await page.locator('#loadMoreBtn').click();
     await expect(page.locator('#loadMoreBtn')).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+
+  test('inbox: "Xóa thư đã đọc" asks, then clears read mail on every page but keeps unread and unclaimed gifts', async ({ page }) => {
+    const state = makeState();
+    const { errors } = await open(page, '/app/inbox', state);
+    await page.locator('.msg-item[data-id="m2"]').click(); // read now, its gift still inside
+    await expect(page.locator('.msg-item[data-id="m2"]')).not.toHaveClass(/unread/);
+    await page.locator('.msg-item[data-id="m10"]').click();
+    await expect(page.locator('.detail-subject')).toHaveText('Tin nhắn số 10');
+
+    await page.locator('#deleteReadBtn').click();
+    await expect(page.locator('#shared-confirm-msg')).toContainText('Xóa toàn bộ thư đã đọc?');
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'inbox-clear-confirm.png') });
+    await page.locator('#shared-confirm-cancel').click();
+    await expect(page.locator('.msg-item')).toHaveCount(50);
+
+    await page.locator('#deleteReadBtn').click();
+    await page.locator('#shared-confirm-ok').click();
+    await toastSeen(page, 'Đã xóa 56 thư đã đọc');
+    // m55 is unread and sat on page 2
+    await expect(page.locator('.msg-item')).toHaveCount(4);
+    expect(await page.locator('.msg-item').evaluateAll((els) => els.map((e) => e.dataset.id))).toEqual(['m0', 'm1', 'm2', 'm55']);
+    await expect(page.locator('.detail-placeholder')).toBeVisible(); // the open message was cleared
+    await expect(page.locator('#deleteReadBtn')).toHaveCount(0);
+    await expect(page.locator('#loadMoreBtn')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('inbox: a failed "Xóa thư đã đọc" keeps the list and can be tried again', async ({ page }) => {
+    const state = makeState();
+    state.failClear = true;
+    await open(page, '/app/inbox', state);
+    await page.locator('#deleteReadBtn').click();
+    await page.locator('#shared-confirm-ok').click();
+    await toastSeen(page, 'Lỗi máy chủ');
+    await expect(page.locator('.msg-item')).toHaveCount(50);
+    await expect(page.locator('#deleteReadBtn')).toBeEnabled();
+  });
+
+  test('inbox: a sender whose name starts with an emoji gets a whole avatar', async ({ page }) => {
+    const state = makeState();
+    state.messages[4].fromName = '🐾 Gấu Trúc Đỏ';
+    await open(page, '/app/inbox', state);
+    await expect(page.locator('.msg-item[data-id="m4"] .msg-avatar')).toHaveText('🐾');
   });
 
   test('profile: tabs and sections open from the address, and the menu goes there in place', async ({ page }) => {

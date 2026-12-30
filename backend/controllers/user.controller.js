@@ -152,6 +152,12 @@ exports.markMessageRead = messageGuard(async (req, res) => {
   res.json({ success: true });
 });
 
+// ── DELETE /api/user/messages/read — xóa mọi thư đã đọc ──────
+exports.deleteReadMessages = messageGuard(async (req, res) => {
+  const { deleted } = await userMessageService.deleteReadMessages(req.user._id);
+  res.json({ success: true, deleted });
+});
+
 // ── DELETE /api/user/messages/:id — soft delete cho user này ─
 exports.deleteMessage = messageGuard(async (req, res) => {
   const result = await userMessageService.deleteMessage(req.params.id, req.user._id);
