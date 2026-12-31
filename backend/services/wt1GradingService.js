@@ -7,6 +7,7 @@
 // (teacherReviewService.autoRegradePending) for the teacher to confirm. Reuses the shared normalize/levenshtein helpers.
 const { levenshtein } = require('../utils/textMatch');
 const geminiService = require('./geminiService');
+const { TASK1_MIN_WORDS, task1TaDescriptors, SHARED_DESCRIPTORS, bandFromCriteria } = require('../utils/ieltsWritingRubric');
 
 function normalize(str) {
   return String(str == null ? '' : str)
@@ -526,10 +527,36 @@ const JSON_SHAPE =
   '"usedStructures":["<cấu trúc/từ mục tiêu đã dùng>"],"missingStructures":["<cấu trúc/từ mục tiêu còn thiếu>"],' +
   '"sentenceFeedback":[{"sentence":"<câu>","comment":"<nhận xét tiếng Việt>"}]}';
 
-function buildAiPrompt(exercise) {
+// A handful of separate sentences can't show the range / organisation that
+// bands 8–9 describe, however correct they are (user decision 2026-12-31).
+const SENTENCE_MAX_BAND = 7;
+
+const countWords = (responses) => (Array.isArray(responses) ? responses : [responses])
+  .join(' ').trim().split(/\s+/).filter(Boolean).length;
+
+// Band descriptors + strictness rules — the same text the standalone Task 1
+// / Task 2 grader uses. Without them the model just handed out 8–9 for any
+// tidy answer.
+function bandStandard(exercise, responses) {
+  const st = exercise.stimulus || {};
+  const lines = ['\n=== CHUẨN CHẤM BAND (bắt buộc) ==='];
+  if (exercise.type === 'full_task1') {
+    const canCheckData = !!(exerciseImageUrls(exercise).length || (st.rows || []).length || st.text);
+    lines.push(task1TaDescriptors({ wordCount: countWords(responses), canCheckData }), '');
+  }
+  lines.push(SHARED_DESCRIPTORS);
+  if (exercise.type === 'sentence_writing') {
+    lines.push(`TRẦN ĐIỂM: bài viết câu rời — mỗi tiêu chí TỐI ĐA ${SENTENCE_MAX_BAND}.0 dù không có lỗi nào. Câu đúng nhưng đơn giản / chép theo mẫu là khoảng 5–6; chỉ cho ${SENTENCE_MAX_BAND} khi các câu đa dạng cấu trúc, từ vựng chính xác và gần như không lỗi.`);
+  }
+  lines.push('Điểm phải khớp với các lỗi trong "corrections": nhiều lỗi ngữ pháp thì grammar không thể cao. Làm đúng yêu cầu bài tập KHÔNG đồng nghĩa với band 8–9.');
+  lines.push('overallBand = trung bình cộng 4 tiêu chí, làm tròn XUỐNG 0.5.');
+  return lines.join('\n');
+}
+
+function buildAiPrompt(exercise, responses = []) {
   const r = exercise.rubric || {};
   const lines = [
-    'Bạn là giáo viên IELTS Writing chấm một bài tập trong giáo trình. Chấm bài làm của học sinh theo ĐÚNG đề dưới đây.',
+    'Bạn là giám khảo IELTS Writing nghiêm khắc, chấm một bài tập trong giáo trình theo ĐÚNG đề dưới đây. Cho điểm đúng với những gì học sinh viết ra: không châm chước, không đoán ý, không nâng điểm vì học sinh cố gắng.',
     '\n=== ĐỀ BÀI ===',
     questionText(exercise),
   ];
@@ -554,8 +581,9 @@ function buildAiPrompt(exercise) {
     lines.push(`Đối chiếu với các lỗi hay gặp: ${r.commonErrors.join('; ')}.`);
   }
   if (r.bandFocus && r.bandFocus.length) {
-    lines.push(`Trình độ người học: ${r.bandFocus.join(', ')} — chấm theo band descriptors nhưng nhận xét phù hợp trình độ này.`);
+    lines.push(`Trình độ người học: ${r.bandFocus.join(', ')} — chấm theo band descriptors nhưng nhận xét phù hợp trình độ này (KHÔNG nâng band vì trình độ thấp).`);
   }
+  lines.push(bandStandard(exercise, responses));
   if (r.sampleAnswer) {
     const sample = String(r.sampleAnswer);
     lines.push(`\n=== BÀI MẪU (chỉ để đối chiếu ý/số liệu — KHÔNG bắt học sinh viết giống) ===\n${sample.length > SAMPLE_MAX ? `${sample.slice(0, SAMPLE_MAX)} …` : sample}`);
@@ -576,7 +604,9 @@ function toBand(v) {
   return Number.isFinite(n) && n >= 0 && n <= 9 ? n : null;
 }
 
-function normalizeAiResult(raw, model = 'gemini') {
+// `exercise` + `responses` given: the caps the prompt asks for are enforced
+// here too, in case the model ignores them.
+function normalizeAiResult(raw, model = 'gemini', exercise = null, responses = []) {
   const scores = raw.scores || raw.bandScores || {};
   const criteria = {
     taskAchievement: toBand(scores.taskAchievement ?? scores.task ?? scores.ta),
@@ -584,12 +614,22 @@ function normalizeAiResult(raw, model = 'gemini') {
     lexical: toBand(scores.lexical ?? scores.lr),
     grammar: toBand(scores.grammar ?? scores.gra),
   };
-  let band = toBand(raw.overallBand ?? raw.bandEstimate ?? raw.overall);
-  // No overall band but criteria given: their mean, IELTS-rounded to .5.
-  // (A null band kept the row in the cron's "no AI band yet" query: it was
-  // re-graded every 10 minutes forever, at the head of the queue.)
+  const type = exercise && exercise.type;
+  if (type === 'full_task1' && criteria.taskAchievement != null && countWords(responses) < TASK1_MIN_WORDS) {
+    criteria.taskAchievement = Math.min(criteria.taskAchievement, 5);
+  }
+  const maxBand = type === 'sentence_writing' ? SENTENCE_MAX_BAND : 9;
+  for (const k of Object.keys(criteria)) {
+    if (criteria[k] != null) criteria[k] = Math.min(criteria[k], maxBand);
+  }
+  // The band is computed from the criteria (rounded down, like the
+  // standalone essays), not taken from the model; its own overall band only
+  // counts when a criterion is missing. (A null band kept the row in the
+  // cron's "no AI band yet" query: re-graded every 10 minutes forever.)
   const have = Object.values(criteria).filter((x) => x != null);
-  if (band == null && have.length) band = Math.round((have.reduce((a, b) => a + b, 0) / have.length) * 2) / 2;
+  let band = have.length === 4 ? null : toBand(raw.overallBand ?? raw.bandEstimate ?? raw.overall);
+  if (band == null && have.length) band = bandFromCriteria(have);
+  if (band != null) band = Math.min(Math.floor(band * 2) / 2, maxBand);
   return {
     graded: 'ai',
     model,
@@ -605,10 +645,10 @@ function normalizeAiResult(raw, model = 'gemini') {
 async function gradeWritingAI(exercise, responses = []) {
   const imgs = exerciseImageUrls(exercise);
   const raw = await geminiService.checkEssay(
-    buildAiPrompt(exercise), formatResponses(exercise, responses),
+    buildAiPrompt(exercise, responses), formatResponses(exercise, responses),
     imgs.length > 1 ? imgs : (imgs[0] || undefined),
   );
-  const out = normalizeAiResult(raw, 'gemini');
+  const out = normalizeAiResult(raw, 'gemini', exercise, responses);
   // every caller falls back on a throw (rubric grade on submit, a counted
   // retry in cron/courseWritingAutoGrade) — never store a band-less grade
   if (out.bandEstimate == null) throw new Error('AI không trả về band điểm');
@@ -621,7 +661,7 @@ async function gradeWritingAI(exercise, responses = []) {
 function buildExternalPrompt(exercise, responses = []) {
   const imgs = exerciseImageUrls(exercise);
   return [
-    buildAiPrompt(exercise),
+    buildAiPrompt(exercise, responses),
     imgs.length ? `\nLink ảnh biểu đồ:\n${imgs.map((u, i) => `[ảnh ${i + 1}] ${u}`).join('\n')}` : '',
     `\n**Bài làm của học sinh:**\n<<<STUDENT_ESSAY_START>>>\n${formatResponses(exercise, responses)}\n<<<STUDENT_ESSAY_END>>>`,
   ].filter(Boolean).join('\n');

@@ -67,7 +67,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   await seed();
   geminiService.checkEssay.mockResolvedValue({
-    overallBand: 5.5, scores: { taskAchievement: 6, coherence: 5, lexical: 5.5, grammar: 5 }, feedbackVi: 'Ổn', corrections: [],
+    overallBand: 5.5, scores: { taskAchievement: 6, coherence: 5, lexical: 5.5, grammar: 5.5 }, feedbackVi: 'Ổn', corrections: [],
   });
 });
 
