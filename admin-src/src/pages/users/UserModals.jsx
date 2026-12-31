@@ -77,25 +77,43 @@ export function PlanModal({ user, onClose, onSaved }) {
   );
 }
 
-export function RemindModal({ user, onClose, onSaved }) {
+// One student (`user`) or several (`users`, class page). Everyone goes through
+// the one tracked endpoint, so the reminder count / ≥3 banner stays right.
+export function RemindModal({ user, users, onClose, onSaved }) {
   const toast = useToast();
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  // Shrinks to the ones that failed, so a retry never reminds anyone twice
+  const [targets, setTargets] = useState(() => users || [user]);
+  const nameOf = (u) => u.name || u.username;
+  const many = targets.length > 1;
 
   async function send() {
     setLoading(true);
-    try {
-      const d = await apiFetch(`/admin/users/${user._id}/remind`, { method: 'POST', body: JSON.stringify({ message }) });
-      toast(`Đã nhắc nhở ${user.username} (lần thứ ${d.studyReminderCount})`);
-      onSaved?.();
-      onClose();
-    } catch (e) { toast(e.message, 'error'); }
-    finally { setLoading(false); }
+    const failed = [];
+    let sent = 0;
+    let last = null;
+    let error = '';
+    for (const u of targets) {
+      try {
+        last = await apiFetch(`/admin/users/${u._id}/remind`, { method: 'POST', body: JSON.stringify({ message }) });
+        sent += 1;
+      } catch (e) { failed.push(u); error = e.message; }
+    }
+    setLoading(false);
+    if (sent) onSaved?.();
+    if (failed.length) {
+      setTargets(failed);
+      toast(targets.length === 1 ? error : `Đã nhắc ${sent}/${targets.length} học viên. Chưa gửi được: ${failed.map(nameOf).join(', ')} (${error})`, 'error');
+      return;
+    }
+    toast(many ? `Đã nhắc nhở ${sent} học viên` : `Đã nhắc nhở ${nameOf(targets[0])} (lần thứ ${last.studyReminderCount})`);
+    onClose();
   }
 
   return (
     <Modal
-      title={`🔔 Nhắc nhở học tập — ${user.username}`}
+      title={`🔔 Nhắc nhở học tập — ${many ? `${targets.length} học viên` : nameOf(targets[0])}`}
       onClose={onClose}
       width={480}
       busy={loading}
@@ -107,6 +125,11 @@ export function RemindModal({ user, onClose, onSaved }) {
       <p style={{ fontSize: 13, color: 'var(--text2)', margin: '0 0 14px' }}>
         Gửi tin nhắn nhắc nhở về việc học từ vựng / làm bài tập chưa đầy đủ. Từ 3 lần trở lên, học sinh sẽ thấy cảnh báo nổi bật trên mọi trang.
       </p>
+      {many && (
+        <p style={{ fontSize: 12.5, color: 'var(--text3)', margin: '0 0 14px' }}>
+          Mỗi học viên nhận một tin nhắn riêng: {targets.map(nameOf).join(', ')}
+        </p>
+      )}
       <label className="form-label" htmlFor="remind-msg">Nội dung (để trống dùng mặc định)</label>
       <textarea id="remind-msg" className="form-input" rows={4} value={message} onChange={e => setMessage(e.target.value)}
         placeholder="Để trống để dùng nội dung mặc định..." style={{ resize: 'vertical', fontFamily: 'inherit' }} />

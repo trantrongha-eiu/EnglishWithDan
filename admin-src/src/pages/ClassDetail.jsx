@@ -11,6 +11,7 @@ import ClassTuitionTab from './classes/ClassTuitionTab';
 import ClassRoadmapTab from './classes/ClassRoadmapTab';
 import ClassSpeakingExamTab from './classes/ClassSpeakingExamTab';
 import ClassMessageModal from './classes/ClassMessageModal';
+import { RemindModal } from './users/UserModals';
 import { studentUrlFor, mockBundleUrls } from './classes/assignmentLinks';
 import VocabListsField from './classes/VocabListsField';
 import CustomWritingExamBuilder from './classes/CustomWritingExamBuilder';
@@ -513,7 +514,7 @@ function OverviewTab({ cls, onSaved }) {
 
 // ── Students / roster ────────────────────────────────────────────────
 
-function StudentsTab({ cls, roster, onChange }) {
+export function StudentsTab({ cls, roster, onChange }) {
   const toast = useToast();
   const confirm = useConfirm();
   const [pickedId, setPickedId] = useState('');
@@ -521,8 +522,13 @@ function StudentsTab({ cls, roster, onChange }) {
   const [adding, setAdding] = useState(false);
   const [picked, setPicked] = useState(() => new Set()); // enrollmentIds ticked for "Nhắn tin"
   const [messageTo, setMessageTo] = useState(null); // roster rows the compose modal sends to
+  const [remindTo, setRemindTo] = useState(null); // roster rows for "🔔 Nhắc nhở học tập"
   const togglePick = (id) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const pickedRows = roster.filter((e) => picked.has(e.enrollmentId));
+  // Nobody ticked → only the students who owe homework: each reminder counts
+  // towards the red banner (≥ 3), so those who are up to date are left out.
+  const owingRows = roster.filter((e) => ['active', 'warning', 'failed'].includes(e.status) && e.stats?.homeworkMissedCount > 0);
+  const remindRows = pickedRows.length ? pickedRows : owingRows;
   const allPicked = roster.length > 0 && pickedRows.length === roster.length;
 
   // Same searchable picker as Học phí / Tin nhắn (tuition/StudentPicker) —
@@ -582,10 +588,17 @@ function StudentsTab({ cls, roster, onChange }) {
         </div>
         {adding && <span style={{ fontSize: 12.5, color: 'var(--text3)' }}>Đang thêm...</span>}
         {roster.length > 0 && (
-          <button type="button" className="btn btn-primary btn-sm" style={{ marginLeft: 'auto' }}
-            onClick={() => setMessageTo(pickedRows.length ? pickedRows : roster)}>
-            ✉️ {pickedRows.length ? `Nhắn tin cho ${pickedRows.length} học viên đã chọn` : 'Nhắn tin cho cả lớp'}
-          </button>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={!remindRows.length}
+              title={remindRows.length ? 'Gửi nhắc nhở học tập — từ 3 lần học viên thấy cảnh báo trên mọi trang' : 'Không ai thiếu bài tập — tick chọn học viên muốn nhắc'}
+              onClick={() => setRemindTo(remindRows)}>
+              🔔 {pickedRows.length ? `Nhắc nhở ${pickedRows.length} học viên đã chọn` : `Nhắc nhở học viên thiếu bài (${owingRows.length})`}
+            </button>
+            <button type="button" className="btn btn-primary btn-sm"
+              onClick={() => setMessageTo(pickedRows.length ? pickedRows : roster)}>
+              ✉️ {pickedRows.length ? `Nhắn tin cho ${pickedRows.length} học viên đã chọn` : 'Nhắn tin cho cả lớp'}
+            </button>
+          </div>
         )}
       </div>
 
@@ -594,7 +607,7 @@ function StudentsTab({ cls, roster, onChange }) {
           <thead>
             <tr>
               <th style={{ width: 32 }}>
-                <input type="checkbox" title="Chọn tất cả để nhắn tin" checked={allPicked}
+                <input type="checkbox" title="Chọn tất cả để nhắn tin / nhắc nhở" checked={allPicked}
                   onChange={() => setPicked(allPicked ? new Set() : new Set(roster.map((e) => e.enrollmentId)))} />
               </th>
               <th>HỌC VIÊN</th><th>ĐÃ HỌC</th><th>ĐÃ NGHỈ</th><th>TRỄ</th><th>CHUYÊN CẦN</th><th>CÒN ĐƯỢC NGHỈ</th><th>BT THIẾU</th><th>TRẠNG THÁI</th><th></th>
@@ -612,6 +625,9 @@ function StudentsTab({ cls, roster, onChange }) {
                     <td>
                       <strong>{e.student.name || e.student.username}</strong>
                       <div style={{ fontSize: 11, color: 'var(--text3)' }}>{e.student.email}</div>
+                      {e.student.studyReminderCount > 0 && (
+                        <span className={`badge ${e.student.studyReminderCount >= 3 ? 'badge-red' : 'badge-gray'}`} style={{ marginTop: 4 }}>🔔 Đã nhắc {e.student.studyReminderCount} lần</span>
+                      )}
                     </td>
                     <td style={{ fontSize: 13 }}>{s.attendedCount || 0}/{s.heldSessions || 0}</td>
                     <td style={{ fontSize: 13 }}>{absent}{s.absentExcused ? ` (${s.absentExcused} có phép)` : ''}</td>
@@ -635,6 +651,7 @@ function StudentsTab({ cls, roster, onChange }) {
                           <option value="completed">Hoàn thành</option>
                           <option value="dropped">Nghỉ học</option>
                         </select>
+                        <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => setRemindTo([e])} title="Nhắc nhở học tập" aria-label={`Nhắc nhở học tập ${e.student.name || e.student.username}`}>🔔</button>
                         <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => setMessageTo([e])} title="Nhắn tin riêng">✉️</button>
                         <button className="btn btn-danger btn-sm btn-icon" onClick={() => remove(e)} title="Xoá khỏi lớp">🗑</button>
                       </div>
@@ -649,6 +666,10 @@ function StudentsTab({ cls, roster, onChange }) {
       {messageTo && (
         <ClassMessageModal cls={cls} recipients={messageTo}
           onClose={() => setMessageTo(null)} onSent={() => setPicked(new Set())} />
+      )}
+      {remindTo && (
+        <RemindModal users={remindTo.map((e) => e.student)}
+          onClose={() => setRemindTo(null)} onSaved={() => { setPicked(new Set()); onChange(); }} />
       )}
     </>
   );

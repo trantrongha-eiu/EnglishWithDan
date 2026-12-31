@@ -114,6 +114,7 @@ describe('roster', () => {
     const row = detail.body.roster[0];
     expect(row.enrollmentId).toBeTruthy();
     expect(String(row.enrollmentId)).toMatch(/^[a-f0-9]{24}$/);
+    expect(row.student.studyReminderCount).toBe(0); // "🔔 Đã nhắc n lần" on the roster
 
     // The admin trash button hits exactly this — used to send `undefined`
     // because the roster shape omitted enrollmentId.

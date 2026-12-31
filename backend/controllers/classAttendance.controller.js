@@ -316,7 +316,7 @@ exports.getClass = async (req, res) => {
     ]);
     const studentIds = enrollments.map((e) => e.studentId);
     const students = await User.find({ _id: { $in: studentIds } })
-      .select('username firstName lastName email avatar')
+      .select('username firstName lastName email avatar studyReminderCount')
       .lean();
     const sMap = {};
     students.forEach((s) => { sMap[String(s._id)] = s; });
@@ -330,7 +330,7 @@ exports.getClass = async (req, res) => {
       // trash button sent `.../students/undefined` → "enrollmentId không hợp lệ".
       enrollmentId: e._id,
       student: sMap[String(e.studentId)]
-        ? { _id: e.studentId, name: studentName(sMap[String(e.studentId)]), username: sMap[String(e.studentId)].username, email: sMap[String(e.studentId)].email, avatar: sMap[String(e.studentId)].avatar }
+        ? { _id: e.studentId, name: studentName(sMap[String(e.studentId)]), username: sMap[String(e.studentId)].username, email: sMap[String(e.studentId)].email, avatar: sMap[String(e.studentId)].avatar, studyReminderCount: sMap[String(e.studentId)].studyReminderCount || 0 }
         : { _id: e.studentId, name: '(đã xoá tài khoản)', username: '', email: '' },
     });
 
