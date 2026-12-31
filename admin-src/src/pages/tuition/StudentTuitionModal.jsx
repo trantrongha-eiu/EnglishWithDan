@@ -143,12 +143,10 @@ export default function StudentTuitionModal({ user, initialPeriod, initialClassI
         </div>
         <input className="form-input" value={form.note} placeholder="Ghi chú (không bắt buộc)" onChange={e => set('note', e.target.value)} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          {monthly && (
-            <div style={{ fontSize: 13 }}>
-              {count > 1 && <span className="muted">{MONTHS[form.month]}/{form.year} → {MONTHS[last.month]}/{last.year} · {count} × {fmtVND(amount)} = </span>}
-              <strong style={{ color: 'var(--blue)', fontSize: 15 }}>Tổng {fmtVND(amount * count)}</strong>
-            </div>
-          )}
+          <div style={{ fontSize: 13 }}>
+            {count > 1 && <span className="muted">{MONTHS[form.month]}/{form.year} → {MONTHS[last.month]}/{last.year} · {count} × {fmtVND(amount)} = </span>}
+            <strong style={{ color: 'var(--blue)', fontSize: 15 }}>Tổng {fmtVND(amount * count)}</strong>
+          </div>
           <button type="submit" className="btn btn-primary" disabled={saving} style={{ marginLeft: 'auto' }}>
             {saving ? 'Đang lưu…' : count > 1 ? `＋ Thêm ${count} tháng` : '＋ Thêm học phí'}
           </button>

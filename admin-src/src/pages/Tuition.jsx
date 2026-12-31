@@ -553,6 +553,9 @@ export default function Tuition() {
                       onChange={e => setFormData(f => ({ ...f, amount: e.target.value }))} required min={0} />
                   </div>
                 </div>
+                {formData.feeType === 'course' && (
+                  <strong style={{ color: 'var(--blue)', fontSize: 15 }}>Tổng {fmtVND(formData.amount)}</strong>
+                )}
                 {formData.feeType === 'monthly' && !editFee && monthCount > 1 && (
                   <div style={{ fontSize: 13 }}>
                     <span style={{ color: 'var(--text3)' }}>{MONTHS[formData.month]}/{formData.year} → {MONTHS[lastPeriod.month]}/{lastPeriod.year} · {monthCount} × {fmtVND(formData.amount)} = </span>
