@@ -69,7 +69,7 @@ const PAGES = {
   index: {
     url: '/index.html', ready: '.course-card', seo: '.hero h1', minText: 3000,
     // the admin's affiliate terms replace the printed ones, in both versions
-    mock: { '/affiliate/info': { success: true, enabled: true, premiumPercent: 25, tuitionCash: 150000, tuitionCredit: 250000, minPayout: 50000 } },
+    mock: { '/books/orders': [201, { success: true, code: 'S1234ABCD', total: 240000 }], '/affiliate/info': { success: true, enabled: true, premiumPercent: 25, tuitionCash: 150000, tuitionCredit: 250000, minPayout: 50000 } },
     extra: async (page, log) => {
       await expect(page.locator('.aff-home-pct')).toHaveText('25%');
       await expect(page.locator('.aff-home-rate b').nth(1)).toHaveText('150.000đ');
@@ -87,12 +87,29 @@ const PAGES = {
       await expect(page.locator('#result-lightbox-caption')).toHaveText('Khai giảng 30/11 & 21/12 – 4 khóa mới');
       await page.locator('#result-lightbox').click();
       await expect(page.locator('#result-lightbox')).not.toHaveClass(/open/);
-      // the top bar marks "Giới thiệu bạn bè" while that section is in view; back-to-top shows
-      await page.evaluate(() => window.scrollTo(0, document.getElementById('gioi-thieu').offsetTop + 10));
-      await expect(page.locator('.nav-links a.aff-nav-link')).toHaveAttribute('style', /color: var\(--blue\)/);
+      // books on sale: covers, prices, the order dialog
+      await expect(page.locator('#sach .bks-cover')).toHaveCount(6);
+      await expect(page.locator('#sach .bks-price strong')).toHaveText(['110.000đ', '110.000đ', '130.000đ', '110.000đ', '110.000đ', '130.000đ']);
+      await page.locator('.bks-speaking-3 .bks-btn').click();
+      const dialog = page.locator('.bks-dialog');
+      await dialog.getByRole('button', { name: 'Thêm một cuốn Writing Quyển 1' }).click();
+      await expect(dialog.locator('.bks-dfoot strong')).toHaveText('240.000đ');
+      await dialog.locator('[name=name]').fill('Lê Văn Sách');
+      await dialog.locator('[name=phone]').fill('0901234567');
+      await dialog.locator('button[type=submit]').click();
+      await expect(dialog).toContainText('S1234ABCD');
+      expect(log.filter((l) => l.startsWith('POST /books/orders'))).toEqual([
+        'POST /books/orders {"name":"Lê Văn Sách","phone":"0901234567","address":"","note":"","hp_check":"","items":[{"id":"writing-1","qty":1},{"id":"speaking-3","qty":1}]}',
+      ]);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+      // the top bar marks "Sách" while that section is in view; back-to-top shows
+      await page.evaluate(() => window.scrollTo(0, document.getElementById('sach').offsetTop + 10));
+      await expect(page.locator('.nav-links a[href="#sach"]')).toHaveClass(/active/);
       await expect(page.locator('#scroll-top-btn')).toHaveClass(/visible/);
       await page.evaluate(() => window.scrollTo(0, document.getElementById('contact').offsetTop));
-      await expect(page.locator('.nav-links a.aff-nav-link')).not.toHaveAttribute('style', /blue/);
+      await expect(page.locator('.nav-links a[href="#sach"]')).not.toHaveClass(/active/);
       // the form under #contact
       await page.fill('#f-name', 'Trần Thị B');
       await page.fill('#f-phone', '0987654321');

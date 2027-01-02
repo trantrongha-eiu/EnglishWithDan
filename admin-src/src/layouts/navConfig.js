@@ -97,6 +97,7 @@ export const NAV_GROUPS = [
   { id: 'finance', label: 'Tài chính', items: [
     { to: '/upgrade-requests', icon: '⭐', label: 'Yêu cầu nâng cấp', badge: 'pendingUpgrades', badgeTitle: 'Yêu cầu đang chờ duyệt', adminOnly: true },
     { to: '/tuition', icon: '💰', label: 'Học phí', badge: 'pendingTuition', badgeTitle: 'Học sinh còn nợ học phí', adminOnly: true, student: '/app/tuition' },
+    { to: '/book-orders', icon: '📚', label: 'Đơn đặt sách', badge: 'newBookOrders', badgeTitle: 'Đơn sách mới chưa xử lý', adminOnly: true },
     { to: '/affiliate', icon: '📢', label: 'Affiliate', adminOnly: true, student: 'app/affiliate' },
   ] },
   // The public course-intro page is website content, not a giáo trình —

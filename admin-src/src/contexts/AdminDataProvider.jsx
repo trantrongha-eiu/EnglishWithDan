@@ -26,6 +26,7 @@ export function AdminDataProvider({ children }) {
         pendingEntranceReviews: d.pendingEntranceReviews || 0,
         pendingReviews: d.pendingReviews || 0,
         dictationReports: d.dictationReports || 0,
+        newBookOrders: d.newBookOrders || 0,
       } : null,
       reloadBadges: reload,
     };

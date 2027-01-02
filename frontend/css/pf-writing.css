@@ -529,3 +529,27 @@
   :root #wr-history-modal #history-content .history-table td { border: 0; }
 }
 :root #wr-history-modal .history-table td.wh-act { white-space: nowrap; }
+
+/* ══ Home, 2027-01-02: Task 1 / Task 2 straight from the home screen; history,
+   samples and tips step back to paper rows; the book shelf under them ══ */
+:root #screen-key .pfw-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+:root #screen-key .pfw-tile { grid-column: span 2; min-height: 0; flex-direction: row; align-items: center; padding: 14px 36px 14px 14px;
+  background: var(--surface); color: var(--text); border: 2px solid var(--dh-line, #eadbc2); box-shadow: 0 3px 0 var(--dh-line, #eadbc2); }
+:root #screen-key .pfw-tile:hover { transform: translateY(-2px); border-color: var(--pf-ink); box-shadow: 0 5px 0 var(--pf-ink); }
+:root #screen-key .pfw-tile .pfw-tile-ic { flex-shrink: 0; background: var(--c); color: #fff; box-shadow: none; }
+:root #screen-key .pfw-tile .pfw-tile-go { top: 50%; margin-top: -8px; }
+:root #screen-key .pfw-tile .pfw-tile-txt strong { font-size: 16px; }
+.pfw-t-tips { --c: #b9770e !important; }
+:root #screen-key .pfw-tile--task { grid-column: span 3; min-height: 118px; padding: 20px 44px 20px 20px; gap: 16px; text-decoration: none;
+  background: var(--c); color: #fff; border: 3px solid var(--pf-ink); border-radius: 20px; box-shadow: var(--pf-shadow); }
+:root #screen-key .pfw-tile--task.pfw-t-pink { --c: #c04a62 !important; }
+:root #screen-key .pfw-tile--task.pfw-t-amber { --c: #b85c14 !important; }
+:root #screen-key .pfw-tile--task:hover { box-shadow: 6px 7px 0 var(--pf-ink); }
+:root #screen-key .pfw-tile--task .pfw-tile-ic { background: #fff; color: var(--c); width: 52px; height: 52px; font-size: 22px; }
+:root #screen-key .pfw-tile--task .pfw-tile-txt strong { font-size: 24px; }
+:root #screen-key .pfw-tile--task .pfw-tile-txt small { font-size: 13.5px; opacity: 1; }
+.pf-books { margin-top: 18px; padding-top: 28px; border-top: 2px dashed var(--dh-line, #eadbc2); }
+@media (max-width: 700px) {
+  :root #screen-key .pfw-tiles { gap: 12px; }
+  :root #screen-key .pfw-tile, :root #screen-key .pfw-tile--task { grid-column: 1 / -1; min-height: 0; }
+}

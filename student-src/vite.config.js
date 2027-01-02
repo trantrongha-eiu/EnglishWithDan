@@ -228,6 +228,8 @@ const SITE_PAGES = fs.readdirSync(path.resolve(import.meta.dirname, 'site')).fil
 export default defineConfig(({ command, isSsrBuild }) => ({
   plugins: [react(), serveFrontendInDev(), stampSharedAssets(), ...(isSsrBuild ? [] : [minifyClassicScripts(), minifySharedCss(), selfHostFontAwesome()])],
   base: '/app/',
+  // dev: the book list + prices are imported from backend/constants/studentBooks.json
+  server: { fs: { allow: ['..'] } },
   define: {
     __PAGE_CSS__: JSON.stringify(Object.fromEntries(
       PAGE_CSS.map(n => [n, command === 'build' && !isSsrBuild ? minifiedSheet(`/css/${n}.css`).url : `/css/${n}.css?v=${assetHash(`/css/${n}.css`)}`]),

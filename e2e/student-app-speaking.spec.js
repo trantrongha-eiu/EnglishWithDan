@@ -150,6 +150,35 @@ async function wire(page) {
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: false }); };
 const APP = `${BASE}/app/speaking`;
 
+test('home: the Speaking books are on sale and an order reaches the server', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(APP);
+  await expect(page.locator('.pf-books .bks-book')).toHaveCount(3);
+  await expect(page.locator('.pf-books .bks-online').first()).toHaveAttribute('href', '/app/speaking-1');
+  await shot(page, 'speaking-books-home');
+  if (SHOTS) {
+    for (const [n, width] of [['d', 1280], ['m', 390]]) {
+      await page.setViewportSize({ width, height: 2600 });
+      await page.waitForTimeout(700);
+      await shot(page, `speaking-home-${n}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+  await page.getByRole('button', { name: /Đặt cả 3 quyển/ }).click();
+  const dialog = page.locator('.bks-dialog');
+  await expect(dialog.locator('.bks-dfoot strong')).toHaveText('350.000đ');
+  await shot(page, 'speaking-order');
+  await dialog.locator('[name=name]').fill('Học Viên');
+  await dialog.locator('[name=phone]').fill('0901234567');
+  await dialog.locator('button[type=submit]').click();
+  await expect(dialog).toContainText('Mã đơn');
+  const saved = await model('BookOrder').findOne({ phone: '0901234567' }).lean();
+  expect(saved.total).toBe(350000);
+  expect(String(saved.userId)).toBe(String(student._id));
+  expect(errors).toEqual([]);
+});
+
 test('old links land on /app/speaking, ?legacy=1 too', async ({ page }) => {
   const errors = await wire(page);
   for (const [from, to] of [

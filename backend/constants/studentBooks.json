@@ -1,0 +1,14 @@
+[
+  { "id": "writing-1", "skill": "Writing", "n": 1, "band": "4–5", "price": 110000, "pages": 123, "goal": "Câu đúng, đoạn đủ ý",
+    "points": ["Task 1: tả số liệu và xu hướng, từ câu đơn đến cả bài", "Task 2: hai dạng Advantages & Disadvantages, Agree or Disagree", "Ngân hàng từ vựng 6 chủ đề"] },
+  { "id": "writing-2", "skill": "Writing", "n": 2, "band": "5–6", "price": 110000, "pages": 150, "goal": "Đủ dạng đề, viết trọn bài",
+    "points": ["Task 1: biểu đồ kết hợp, bản đồ và quy trình", "Task 2: đủ 7 dạng bài", "Ngân hàng từ vựng 15 chủ đề"] },
+  { "id": "writing-3", "skill": "Writing", "n": 3, "band": "6–7", "price": 130000, "pages": 150, "goal": "Phát triển ý sâu, câu Band 7",
+    "points": ["Task 1: dự báo, sơ đồ phòng, chọn lọc số liệu", "Task 2: nâng 7 dạng bài lên Band 7", "Từ vựng 12 chủ đề và kho cách viết lại Task 1"] },
+  { "id": "speaking-1", "skill": "Speaking", "n": 1, "band": "4–5", "price": 110000, "pages": 120, "goal": "Trả lời đủ ý, nói đủ 4 phần",
+    "points": ["Part 1 với công thức O.R.E.", "Part 2 với khung 4 phần, chủ đề quen thuộc", "Có Part 1 Mock Test và Full Mock Test"] },
+  { "id": "speaking-2", "skill": "Speaking", "n": 2, "band": "5–6", "price": 110000, "pages": 155, "goal": "Nói sâu hơn, dài hơn",
+    "points": ["Part 2: kể chuyện 6 bước, nói đủ 2 phút", "Paraphrase và 4 chiến lược khi gặp câu hỏi lạ", "Có Part 1 Mock Test và Full Mock Test"] },
+  { "id": "speaking-3", "skill": "Speaking", "n": 3, "band": "6–7", "price": 130000, "pages": 134, "goal": "Nói tự nhiên, giấu khung",
+    "points": ["Part 3: khung 4D+ và 8 kỹ thuật mở rộng", "Collocation, câu phức và tự sửa lỗi ở Band 7", "2 Mock Test và kế hoạch tự luyện 30 ngày"] }
+]

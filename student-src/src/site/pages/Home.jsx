@@ -1,35 +1,37 @@
 import { useCallback, useState } from 'react';
-import Header, { ConsultButton } from '../components/Header';
+import Header from '../components/Header';
 import Footer from '../components/Footer';
 import ConsultModal from '../components/ConsultModal';
 import CourseCard from '../components/CourseCard';
+import BookShelf from '../../components/books/BookShelf';
 import { HOME_FALLBACK, useCourses } from '../lib/courses';
 import { ZALO_MOBILE } from '../lib/links';
 import { api, imgFallback, openConsult } from '../lib/shell';
 import { useAffiliate, useScrollSpy } from './home/hooks';
 import { FloatButtons, Lightbox, ShareButton } from './home/Parts';
 
-// / (index.html): the landing page. Static sections, plus: the intake list,
+// / (index.html): the landing page. Static sections, plus: the books on sale
+// (components/books), the intake list,
 // "Giới thiệu bạn bè" (terms from GET /affiliate/info), the courses from
 // GET /courses, score reports in a lightbox, and the consult form under
 // #contact. Logged-in visitors never see it: js/auth.js (in the head) sends
 // them to the app first.
 
-function links(aff, cur) {
-  const list = [
+function links(cur) {
+  return [
     { href: '/courses.html', label: 'Khóa học' },
+    { href: '#sach', label: 'Sách', active: cur === 'sach' },
     { href: '/de-thi-ielts', label: 'Đề thi IELTS' },
-    { href: '#gioi-thieu', label: '🎁 Giới thiệu bạn bè', className: 'aff-nav-link', style: cur === 'gioi-thieu' ? { color: 'var(--blue)' } : undefined },
     { href: '/about.html', label: 'Về chúng tôi' },
     { href: '/contact.html', label: 'Liên hệ' },
   ];
-  return aff.off ? list.filter((l) => l.href !== '#gioi-thieu') : list;
 }
 
 function mobile(aff) {
   const blue = { color: 'var(--blue)' };
   const list = [
     { href: '/courses.html', label: '📚 Khóa học' },
+    { href: '#sach', label: '📖 Sách Writing, Speaking' },
     { href: '/de-thi-ielts', label: '📝 Đề thi IELTS Vol, Actual Tests' },
     { href: '#gioi-thieu', label: '🎁 Giới thiệu bạn bè — nhận hoa hồng' },
     { href: '/about.html', label: '👨‍🏫 Về chúng tôi' },
@@ -47,7 +49,6 @@ const cta = (
     <a href="/test-dau-vao" className="btn et-nav-pill" title="Làm Test đầu vào miễn phí — không cần tài khoản"><i className="fas fa-clipboard-check"></i> Test đầu vào</a>
     <a href="/register.html" className="btn btn-outline"><i className="fas fa-user-plus"></i> Đăng ký</a>
     <a href="/login.html" className="btn btn-outline"><i className="fas fa-sign-in-alt"></i> Đăng nhập</a>
-    <ConsultButton />
   </>
 );
 
@@ -107,12 +108,11 @@ export default function Home() {
 
   return (
     <>
-      <Header links={links(aff, cur)} mobile={mobile(aff)} cta={cta} />
+      <Header links={links(cur)} mobile={mobile(aff)} cta={cta} />
 
         {/* ════════════════════ HERO ════════════════════ */}
         <section className="hero">
           <div className="hero-content" data-reveal="">
-            <div className="hero-badge"><i className="fas fa-star"></i> Trung tâm IELTS & Giao Tiếp</div>
             <h1>Chinh phục <span className="accent">Tiếng Anh</span> cùng Daniel Hà</h1>
             <p className="hero-sub">
               Từ mất gốc đến IELTS 7.5+ hay giao tiếp tự tin nơi công sở —
@@ -130,7 +130,7 @@ export default function Home() {
             </a>
             <div className="hero-actions">
               <a href="#contact" className="btn btn-red btn-lg"><i className="fas fa-phone-alt"></i> Tư vấn miễn phí</a>{' '}
-              <a href="#khai-giang" className="btn btn-outline btn-lg"><i className="fas fa-bullhorn"></i> Lịch khai giảng</a>
+              <a href="#sach" className="btn btn-outline btn-lg"><i className="fas fa-book"></i> Xem bộ sách</a>
             </div>
             <div className="hero-stats">
               <div className="hero-stat"><strong>100+</strong><span>Học viên</span></div>
@@ -152,38 +152,15 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ════════════════════ GIỚI THIỆU BẠN BÈ (affiliate) ════════════════════
-             Visitors (this page is logged-out only: auth.js sends members to the app)
-             can share the site straight away; "Lấy link" logs in with Google and
-             lands on /app/affiliate, the personal link + commission wallet.
-             The % and payout minimum come from GET /api/affiliate/info (js/index.js). */}
-        <section id="gioi-thieu" className="aff-home" style={aff.off ? { display: 'none' } : undefined} aria-labelledby="aff-home-title">
-          <div className="aff-home-card" data-reveal="">
-            <div className="aff-home-main">
-              <div className="section-tag aff-home-tag"><i className="fas fa-gift"></i> Affiliate · Ai cũng tham gia được</div>
-              <h2 className="section-title" id="aff-home-title">Giới thiệu bạn bè — nhận <span className="aff-home-pct">{aff.pct}</span> hoa hồng</h2>
-              <p className="aff-home-sub">Gửi link cho bạn bè đăng ký tài khoản:</p>
-              <ul className="aff-home-rates">
-                <li><span className="aff-home-rate">💎 <b>{aff.pct}</b></span><span>mỗi gói <b>Premium</b> họ mua — cả mọi lần gia hạn sau này</span></li>
-                <li><span className="aff-home-rate">🎓 <b>{aff.cash}</b></span><span>mỗi người <b>đăng ký học</b> — hoặc <b>trừ <span>{aff.credit}</span></b> vào học phí nếu bạn cũng đăng ký học</span></li>
-              </ul>
-              <ol className="aff-home-steps">
-                <li><span className="aff-home-num">1</span><div><b>Lấy link riêng</b><small>Đăng nhập bằng Google, miễn phí, chỉ 1 chạm</small></div></li>
-                <li><span className="aff-home-num">2</span><div><b>Gửi cho bạn bè</b><small>Qua Zalo, Facebook, Messenger…</small></div></li>
-                <li><span className="aff-home-num">3</span><div><b>Nhận hoa hồng</b><small>Ví đủ <span>{aff.min}</span> là rút về ngân hàng</small></div></li>
-              </ol>
-              <div className="aff-home-actions">
-                <a href="/login.html?next=%2Fapp%2Faffiliate" className="btn btn-red btn-lg"><i className="fas fa-link"></i> Lấy link giới thiệu của tôi</a>{' '}
-                <ShareButton />
-              </div>
-              <p className="aff-home-note"><i className="fas fa-circle-info"></i> Chia sẻ trang không cần tài khoản. Muốn được tính hoa hồng thì gửi <b>link riêng</b> của bạn (lấy sau khi đăng nhập).</p>
-            </div>
-            <div className="aff-home-art" aria-hidden="true">
-              <div className="aff-home-coin">💸</div>
-              <div className="aff-home-bubble aff-home-bubble--a">+<span>{aff.pct}</span></div>
-              <div className="aff-home-bubble aff-home-bubble--b">🎓 +<span>{aff.cash}</span></div>
-            </div>
+        {/* ════════════════════ SÁCH ════════════════════
+             The printed Student's Books (components/books; prices in
+             backend/constants/studentBooks.json) */}
+        <section id="sach" className="books-section">
+          <div className="section-head" data-reveal="">
+            <h2 className="section-title">Sách Writing và Speaking theo band điểm</h2>
+            <p className="section-sub">Thầy Daniel Hà biên soạn. Mỗi quyển 16 buổi học, chọn đúng band bạn đang nhắm tới.</p>
           </div>
+          <BookShelf />
         </section>
 
         {/* ════════════════════ KHAI GIẢNG (new intakes) ════════════════════
@@ -261,9 +238,8 @@ export default function Home() {
         </section>
 
         {/* ════════════════════ WHY US ════════════════════ */}
-        <section>
+        <section className="why-section">
           <div className="section-head" data-reveal="" style={{ textAlign: 'center', maxWidth: '600px', margin: '0 auto 48px' }}>
-            <div className="section-tag">Tại sao chọn chúng tôi</div>
             <h2 className="section-title">Học tiếng Anh đúng cách — hiệu quả thật sự</h2>
           </div>
           <div className="why-grid" data-reveal-children="">
@@ -291,142 +267,66 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ════════════════════ AI WRITING FEATURE ════════════════════ */}
-        <section id="ai-writing" className="ai-writing-section" style={{ borderRadius: '24px', padding: '64px 48px', margin: '0 auto' }}>
-          <div className="section-head" data-reveal="" style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 48px' }}>
-            <div className="section-tag" style={{ background: '#e0e7ff', color: '#4f46e5', display: 'inline-block' }}>✨ Tính năng nổi bật</div>
-            <h2 className="section-title">Chấm Writing bằng <span style={{ color: '#4f46e5' }}>AI</span> — phản hồi như giáo viên thật</h2>
-            <p className="section-sub">Nộp bài và nhận phân tích chi tiết từng câu trong vài giây. Không phải chờ đợi, không cần đoán mò điểm yếu.</p>
+        {/* ════════════════════ PLATFORM ════════════════════ */}
+        <section id="platform" className="platform-section">
+          <div className="pl-top">
+            <div data-reveal="">
+              <h2 className="section-title">Nộp bài Writing, nhận phân tích từng câu</h2>
+              <p className="section-sub">AI chấm trong vài giây, thầy Daniel Hà duyệt lại trước khi gửi cho bạn.</p>
+              <ul className="pl-list">
+                <li><b>Đủ 4 tiêu chí IELTS.</b> TA/TR, CC, LR, GRA theo Band Descriptors.</li>
+                <li><b>Sửa ngay dưới câu sai.</b> Câu đúng được ghi nhận, câu sai có bản sửa tiếng Anh.</li>
+                <li><b>Giải thích bằng tiếng Việt.</b> Đọc là hiểu, không cần tra từ điển.</li>
+              </ul>
+            </div>
+            {/* Ví dụ phản hồi từng câu */}
+            <div className="ai-example-card" style={{ borderRadius: '16px', padding: '28px 32px', minWidth: '0' }}>
+              <div style={{ fontSize: '12px', fontWeight: '700', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '.8px', marginBottom: '18px' }}>Ví dụ phản hồi từng câu</div>
+              <div className="ai-ex-row" style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px 0' }}>
+                <span style={{ color: '#16a34a', fontSize: '15px', flexShrink: '0', marginTop: '2px' }}>✔️</span>{' '}
+                <span className="ai-ex-text" style={{ fontSize: '13.5px' }}>Online learning offers students greater flexibility and convenience.</span>
+              </div>
+              <div className="ai-ex-row" style={{ padding: '12px 0' }}>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', marginBottom: '8px' }}>
+                  <span style={{ color: '#dc2626', fontSize: '15px', flexShrink: '0', marginTop: '2px' }}>❌</span>{' '}
+                  <span style={{ fontSize: '13.5px', color: '#9ca3af', textDecoration: 'line-through' }}>It is also have many disadvantages such like limited social interaction.</span>
+                </div>
+                <div style={{ marginLeft: '26px' }}>
+                  <span className="ai-ex-tag" style={{ display: 'inline-block', fontSize: '11px', fontWeight: '700', padding: '2px 8px', borderRadius: '10px', marginBottom: '6px' }}>GRA</span>
+                  <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 6px' }}>🔍 Dùng sai động từ: "is also have" → "also has". "such like" không đúng, dùng "such as".</p>
+                  <p className="ai-ex-fix" style={{ fontSize: '13px', padding: '6px 12px', borderRadius: '8px', margin: '0' }}>✅ It also has many disadvantages, such as limited social interaction.</p>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px 0' }}>
+                <span style={{ color: '#16a34a', fontSize: '15px', flexShrink: '0', marginTop: '2px' }}>✔️</span>{' '}
+                <span className="ai-ex-text" style={{ fontSize: '13.5px' }}>Therefore, students should balance online and offline learning methods carefully.</span>
+              </div>
+            </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '20px', maxWidth: '960px', margin: '0 auto 48px' }}>
-            <div className="ai-card" style={{ borderRadius: '16px', padding: '24px 20px', boxShadow: '0 2px 16px rgba(0,0,0,.06)' }}>
-              <div style={{ fontSize: '30px', marginBottom: '10px' }}>🎯</div>
-              <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '8px' }}>4 tiêu chí chuẩn IELTS</h4>
-              <p style={{ fontSize: '13px', lineHeight: '1.6' }}>Chấm TA/TR, CC, LR, GRA theo đúng Band Descriptor IDP & British Council. Band score tính chính xác từ 4 tiêu chí.</p>
+          <div className="pl-grid" data-reveal-children="">
+            <div className="pl-card">
+              <i className="fas fa-brain" aria-hidden="true"></i>
+              <h3>Từ vựng lặp lại ngắt quãng</h3>
+              <p>Lưu từ vào sổ riêng, học bằng Flashcard, Quiz, Điền từ, Nghe và Dịch nghĩa. Từ nào yếu sẽ gặp lại nhiều hơn.</p>
             </div>
-            <div className="ai-card" style={{ borderRadius: '16px', padding: '24px 20px', boxShadow: '0 2px 16px rgba(0,0,0,.06)' }}>
-              <div style={{ fontSize: '30px', marginBottom: '10px' }}>📝</div>
-              <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '8px' }}>Phân tích từng câu</h4>
-              <p style={{ fontSize: '13px', lineHeight: '1.6' }}>Mỗi câu trong bài đều được xem xét — câu đúng ghi nhận, câu sai gạch lỗi kèm câu sửa tiếng Anh ngay bên dưới.</p>
+            <div className="pl-card">
+              <i className="fas fa-file-alt" aria-hidden="true"></i>
+              <h3>Luyện đề 4 kỹ năng</h3>
+              <p>Reading, Listening, Writing, Speaking. Chấm tự động sau mỗi bài và lưu lịch sử để xem lại.</p>
             </div>
-            <div className="ai-card" style={{ borderRadius: '16px', padding: '24px 20px', boxShadow: '0 2px 16px rgba(0,0,0,.06)' }}>
-              <div style={{ fontSize: '30px', marginBottom: '10px' }}>🇻🇳</div>
-              <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '8px' }}>Giải thích tiếng Việt</h4>
-              <p style={{ fontSize: '13px', lineHeight: '1.6' }}>Toàn bộ nhận xét và giải thích lỗi đều bằng tiếng Việt — dễ hiểu, không cần tra từ điển.</p>
-            </div>
-            <div className="ai-card" style={{ borderRadius: '16px', padding: '24px 20px', boxShadow: '0 2px 16px rgba(0,0,0,.06)' }}>
-              <div style={{ fontSize: '30px', marginBottom: '10px' }}>👨‍🏫</div>
-              <h4 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '8px' }}>Giáo viên xác nhận</h4>
-              <p style={{ fontSize: '13px', lineHeight: '1.6' }}>AI gợi ý, thầy Daniel Hà duyệt và xác nhận trước khi gửi. Đảm bảo phản hồi chính xác và phù hợp với học viên.</p>
+            <div className="pl-card">
+              <i className="fas fa-microphone-alt" aria-hidden="true"></i>
+              <h3>Forecast Speaking theo quý</h3>
+              <p>Bộ dự đoán Part 1 đến Part 3, kèm bài mẫu Band 7–8 do thầy Daniel Hà biên soạn.</p>
             </div>
           </div>
-
-          {/* Ví dụ phản hồi từng câu */}
-          <div className="ai-example-card" style={{ maxWidth: '700px', margin: '0 auto', borderRadius: '16px', padding: '28px 32px', boxShadow: '0 4px 24px rgba(0,0,0,.08)' }}>
-            <div style={{ fontSize: '12px', fontWeight: '700', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '.8px', marginBottom: '18px' }}>Ví dụ phản hồi từng câu</div>
-            <div className="ai-ex-row" style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px 0' }}>
-              <span style={{ color: '#16a34a', fontSize: '15px', flexShrink: '0', marginTop: '2px' }}>✔️</span>{' '}
-              <span className="ai-ex-text" style={{ fontSize: '13.5px' }}>Online learning offers students greater flexibility and convenience.</span>
-            </div>
-            <div className="ai-ex-row" style={{ padding: '12px 0' }}>
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', marginBottom: '8px' }}>
-                <span style={{ color: '#dc2626', fontSize: '15px', flexShrink: '0', marginTop: '2px' }}>❌</span>{' '}
-                <span style={{ fontSize: '13.5px', color: '#9ca3af', textDecoration: 'line-through' }}>It is also have many disadvantages such like limited social interaction.</span>
-              </div>
-              <div style={{ marginLeft: '26px' }}>
-                <span className="ai-ex-tag" style={{ display: 'inline-block', fontSize: '11px', fontWeight: '700', padding: '2px 8px', borderRadius: '10px', marginBottom: '6px' }}>GRA</span>
-                <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 6px' }}>🔍 Dùng sai động từ: "is also have" → "also has". "such like" không đúng, dùng "such as".</p>
-                <p className="ai-ex-fix" style={{ fontSize: '13px', padding: '6px 12px', borderRadius: '8px', margin: '0' }}>✅ It also has many disadvantages, such as limited social interaction.</p>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px 0' }}>
-              <span style={{ color: '#16a34a', fontSize: '15px', flexShrink: '0', marginTop: '2px' }}>✔️</span>{' '}
-              <span className="ai-ex-text" style={{ fontSize: '13.5px' }}>Therefore, students should balance online and offline learning methods carefully.</span>
-            </div>
-          </div>
-        </section>
-
-        {/* ════════════════════ PLATFORM FEATURES ════════════════════ */}
-        <section id="platform" style={{ padding: '72px 0' }}>
-          <div className="section-head" data-reveal="" style={{ textAlign: 'center', maxWidth: '620px', margin: '0 auto 52px' }}>
-            <div className="section-tag" style={{ background: '#fce7f3', color: '#be185d', display: 'inline-block' }}>🚀 Nền tảng luyện thi online</div>
-            <h2 className="section-title">Học viên tự luyện mọi lúc, <span style={{ color: 'var(--blue)' }}>mọi nơi</span></h2>
-            <p className="section-sub">Hệ thống tích hợp sẵn trong khóa học — không cần app ngoài, không mất thêm phí.</p>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: '24px', maxWidth: '1080px', margin: '0 auto' }}>
-
-            {/* Vocab Spaced Repetition */}
-            <div style={{ background: 'linear-gradient(135deg,#eff6ff,#f0fdf4)', borderRadius: '20px', padding: '30px 26px', border: '1px solid #dbeafe', position: 'relative', overflow: 'hidden' }}>
-              <div style={{ position: 'absolute', right: '-10px', top: '-10px', fontSize: '80px', opacity: '.07', lineHeight: '1' }}>📚</div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '14px', background: '#2563eb', color: '#fff', fontSize: '20px', marginBottom: '16px' }}>
-                <i className="fas fa-brain"></i>
-              </div>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#1e3a8a', marginBottom: '8px' }}>Từ vựng thông minh (Spaced Repetition)</h3>
-              <p style={{ fontSize: '13px', color: '#3b82f6', lineHeight: '1.7', marginBottom: '16px' }}>
-                Lưu từ vào sổ tay cá nhân, học qua 5 chế độ: Flashcard, Quiz, Điền từ, Nghe, Dịch nghĩa. Hệ thống tự ưu tiên từ yếu — học ít hơn, nhớ lâu hơn.
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                <span style={{ background: '#dbeafe', color: '#1d4ed8', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Spaced Repetition</span>{' '}
-                <span style={{ background: '#dcfce7', color: '#166534', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Nhập hàng loạt</span>{' '}
-                <span style={{ background: '#f0fdf4', color: '#15803d', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Streak hàng ngày</span>
-              </div>
-            </div>
-
-            {/* Real Exam Practice */}
-            <div style={{ background: 'linear-gradient(135deg,#fff7ed,#fef3c7)', borderRadius: '20px', padding: '30px 26px', border: '1px solid #fed7aa', position: 'relative', overflow: 'hidden' }}>
-              <div style={{ position: 'absolute', right: '-10px', top: '-10px', fontSize: '80px', opacity: '.07', lineHeight: '1' }}>📝</div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '14px', background: '#d97706', color: '#fff', fontSize: '20px', marginBottom: '16px' }}>
-                <i className="fas fa-file-alt"></i>
-              </div>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#78350f', marginBottom: '8px' }}>Luyện đề thi thật — 4 kỹ năng</h3>
-              <p style={{ fontSize: '13px', color: '#92400e', lineHeight: '1.7', marginBottom: '16px' }}>
-                Đề Reading, Listening, Writing, Speaking được lấy từ đề thi IDP & British Council thật. Chấm điểm tự động sau mỗi bài, lưu lịch sử làm bài để xem lại bất kỳ lúc nào.
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                <span style={{ background: '#fef3c7', color: '#92400e', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Reading</span>{' '}
-                <span style={{ background: '#fef3c7', color: '#92400e', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Listening</span>{' '}
-                <span style={{ background: '#fef3c7', color: '#92400e', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Writing</span>{' '}
-                <span style={{ background: '#fef3c7', color: '#92400e', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Speaking</span>
-              </div>
-            </div>
-
-            {/* Forecast Speaking */}
-            <div style={{ background: 'linear-gradient(135deg,#f5f3ff,#fce7f3)', borderRadius: '20px', padding: '30px 26px', border: '1px solid #ddd6fe', position: 'relative', overflow: 'hidden' }}>
-              <div style={{ position: 'absolute', right: '-10px', top: '-10px', fontSize: '80px', opacity: '.07', lineHeight: '1' }}>🎙️</div>
-              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '14px', background: '#7c3aed', color: '#fff', fontSize: '20px', marginBottom: '16px' }}>
-                <i className="fas fa-microphone-alt"></i>
-              </div>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#4c1d95', marginBottom: '8px' }}>Forecast Speaking + Sample cập nhật theo quý</h3>
-              <p style={{ fontSize: '13px', color: '#6d28d9', lineHeight: '1.7', marginBottom: '16px' }}>
-                Bộ dự đoán đề Speaking Part 1–3 theo từng quý, kèm bài mẫu Band 7–8 do thầy Daniel Hà biên soạn. Cập nhật liên tục theo lịch thi IDP & BC thực tế.
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                <span style={{ background: '#ede9fe', color: '#5b21b6', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Forecast Q1–Q4</span>{' '}
-                <span style={{ background: '#fce7f3', color: '#9d174d', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Sample Band 7–8</span>{' '}
-                <span style={{ background: '#ede9fe', color: '#5b21b6', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '700' }}>Cập nhật hàng quý</span>
-              </div>
-            </div>
-
-          </div>
-
-          {/* CTA strip */}
-          <div style={{ maxWidth: '700px', margin: '40px auto 0', background: 'linear-gradient(135deg,#1e3a8a,#7c3aed)', borderRadius: '18px', padding: '28px 36px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '20px', flexWrap: 'wrap' }}>
-            <div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: '#fff', marginBottom: '4px' }}>Đã là học viên? Truy cập ngay hệ thống</div>
-              <div style={{ fontSize: '13px', color: 'rgba(255,255,255,.75)' }}>Đăng nhập để luyện đề, học từ vựng và xem forecast Speaking mới nhất.</div>
-            </div>
-            <a href="/login.html" className="btn" style={{ background: '#fff', color: '#1e3a8a', fontWeight: '700', padding: '10px 22px', borderRadius: '10px', whiteSpace: 'nowrap', flexShrink: '0' }}>{' '}
-              <i className="fas fa-sign-in-alt"></i> Vào học ngay{' '}
-            </a>
-          </div>
+          <p className="pl-login">Đã là học viên? <a href="/login.html">Đăng nhập để vào học</a></p>
         </section>
 
         {/* ════════════════════ COURSES ════════════════════ */}
         <section id="courses" className="courses-section">
           <div className="section-head" data-reveal="">
-            <div className="section-tag">Khóa học</div>
             <h2 className="section-title">Chọn khóa học phù hợp với bạn</h2>
             <p className="section-sub">Từ mất gốc hoàn toàn đến mục tiêu 7.5+, chúng tôi có chương trình phù hợp cho mọi cấp độ.
             </p>
@@ -454,7 +354,6 @@ export default function Home() {
             </div>
 
             <div className="teacher-info">
-              <div className="section-tag">Về giáo viên</div>
               <h2>Thầy <em style={{ fontStyle: 'normal', color: 'var(--blue)' }}>Daniel Hà</em></h2>
               <p className="teacher-name-en">IELTS Instructor & English Coach</p>
               <p>
@@ -501,11 +400,37 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ════════════════════ STUDENT RESULTS ════════════════════ */}
+        <section id="results" className="results-section">
+          <div className="section-head" data-reveal="" style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 48px' }}>
+            <h2 className="section-title">Giấy báo điểm của học viên</h2>
+            <p className="section-sub">Không chỉ là lời nói — đây là giấy báo điểm IELTS thật của các học viên đã học cùng thầy Daniel Hà. Bấm vào ảnh để xem rõ hơn.</p>
+          </div>
+
+          <div className="results-grid" data-reveal-children="">
+            {RESULTS.map(r => (
+              <button key={r.img} type="button" className="result-card" onClick={() => zoom(`img/${r.img}`, `${r.name} · Overall ${r.band}`)}>
+                <img src={`/img/${r.img}`} alt={r.alt} loading="lazy" />
+                <div className="result-overlay" aria-hidden="true"><i className="fas fa-search-plus"></i></div>
+                <div className="result-info"><strong>{r.name}</strong><span className="result-band">{`Overall ${r.band}`}</span></div>
+              </button>
+            ))}
+          </div>
+
+          <div className="result-quote">
+            <i className="fas fa-quote-left"></i>
+            <p>"Em có điểm rồi nè thầy ơi, lên hẳn 1 band luôn á 😝🤪🤓"</p>
+            <span>— Ngọc Diệu, nhắn ngay cho thầy Dan khi vừa nhận kết quả</span>
+          </div>
+        </section>
+
+        {/* Lightbox for result images */}
+        <Lightbox shot={shot} onClose={closeShot} />
+
         {/* ════════════════════ TESTIMONIALS ════════════════════ */}
         <section id="testimonials" className="testimonials-section">
           <div className="section-head" data-reveal="" style={{ textAlign: 'center', maxWidth: '560px', margin: '0 auto 48px' }}>
-            <div className="section-tag">Học viên nói gì</div>
-            <h2 className="section-title">Hàng trăm học viên đã thay đổi</h2>
+            <h2 className="section-title">Học viên nói gì</h2>
           </div>
           <div className="testi-grid" data-reveal-children="">
             <div className="testi-card">
@@ -550,33 +475,39 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ════════════════════ STUDENT RESULTS ════════════════════ */}
-        <section id="results" className="results-section">
-          <div className="section-head" data-reveal="" style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 48px' }}>
-            <div className="section-tag">Kết quả thật</div>
-            <h2 className="section-title">Giấy báo điểm của học viên</h2>
-            <p className="section-sub">Không chỉ là lời nói — đây là giấy báo điểm IELTS thật của các học viên đã học cùng thầy Daniel Hà. Bấm vào ảnh để xem rõ hơn.</p>
-          </div>
-
-          <div className="results-grid" data-reveal-children="">
-            {RESULTS.map(r => (
-              <button key={r.img} type="button" className="result-card" onClick={() => zoom(`img/${r.img}`, `${r.name} · Overall ${r.band}`)}>
-                <img src={`/img/${r.img}`} alt={r.alt} loading="lazy" />
-                <div className="result-overlay" aria-hidden="true"><i className="fas fa-search-plus"></i></div>
-                <div className="result-info"><strong>{r.name}</strong><span className="result-band">{`Overall ${r.band}`}</span></div>
-              </button>
-            ))}
-          </div>
-
-          <div className="result-quote">
-            <i className="fas fa-quote-left"></i>
-            <p>"Em có điểm rồi nè thầy ơi, lên hẳn 1 band luôn á 😝🤪🤓"</p>
-            <span>— Ngọc Diệu, nhắn ngay cho thầy Dan khi vừa nhận kết quả</span>
+        {/* ════════════════════ GIỚI THIỆU BẠN BÈ (affiliate) ════════════════════
+             Visitors (this page is logged-out only: auth.js sends members to the app)
+             can share the site straight away; "Lấy link" logs in with Google and
+             lands on /app/affiliate, the personal link + commission wallet.
+             The % and payout minimum come from GET /api/affiliate/info (js/index.js). */}
+        <section id="gioi-thieu" className="aff-home" style={aff.off ? { display: 'none' } : undefined} aria-labelledby="aff-home-title">
+          <div className="aff-home-card" data-reveal="">
+            <div className="aff-home-main">
+              <div className="section-tag aff-home-tag"><i className="fas fa-gift"></i> Affiliate · Ai cũng tham gia được</div>
+              <h2 className="section-title" id="aff-home-title">Giới thiệu bạn bè — nhận <span className="aff-home-pct">{aff.pct}</span> hoa hồng</h2>
+              <p className="aff-home-sub">Gửi link cho bạn bè đăng ký tài khoản:</p>
+              <ul className="aff-home-rates">
+                <li><span className="aff-home-rate">💎 <b>{aff.pct}</b></span><span>mỗi gói <b>Premium</b> họ mua — cả mọi lần gia hạn sau này</span></li>
+                <li><span className="aff-home-rate">🎓 <b>{aff.cash}</b></span><span>mỗi người <b>đăng ký học</b> — hoặc <b>trừ <span>{aff.credit}</span></b> vào học phí nếu bạn cũng đăng ký học</span></li>
+              </ul>
+              <ol className="aff-home-steps">
+                <li><span className="aff-home-num">1</span><div><b>Lấy link riêng</b><small>Đăng nhập bằng Google, miễn phí, chỉ 1 chạm</small></div></li>
+                <li><span className="aff-home-num">2</span><div><b>Gửi cho bạn bè</b><small>Qua Zalo, Facebook, Messenger…</small></div></li>
+                <li><span className="aff-home-num">3</span><div><b>Nhận hoa hồng</b><small>Ví đủ <span>{aff.min}</span> là rút về ngân hàng</small></div></li>
+              </ol>
+              <div className="aff-home-actions">
+                <a href="/login.html?next=%2Fapp%2Faffiliate" className="btn btn-red btn-lg"><i className="fas fa-link"></i> Lấy link giới thiệu của tôi</a>{' '}
+                <ShareButton />
+              </div>
+              <p className="aff-home-note"><i className="fas fa-circle-info"></i> Chia sẻ trang không cần tài khoản. Muốn được tính hoa hồng thì gửi <b>link riêng</b> của bạn (lấy sau khi đăng nhập).</p>
+            </div>
+            <div className="aff-home-art" aria-hidden="true">
+              <div className="aff-home-coin">💸</div>
+              <div className="aff-home-bubble aff-home-bubble--a">+<span>{aff.pct}</span></div>
+              <div className="aff-home-bubble aff-home-bubble--b">🎓 +<span>{aff.cash}</span></div>
+            </div>
           </div>
         </section>
-
-        {/* Lightbox for result images */}
-        <Lightbox shot={shot} onClose={closeShot} />
 
         {/* ════════════════════ CONTACT FORM ════════════════════ */}
         <section id="contact" className="contact-section">

@@ -4,6 +4,7 @@
 // not touch what the engine wrote.
 import { memo } from 'react';
 import * as E from './engine';
+import BookShelf from '../../components/books/BookShelf';
 
 // writing.html's inline <style> for the rewrite modal (same rules)
 const REWRITE_CSS = `
@@ -98,7 +99,7 @@ function Screens() {
             <div className="pfw-hero">
               <div className="pfw-hero-text">
                 <h2>IELTS <span className="pfw-tag">Writing</span></h2>
-                <p className="key-desc">Làm bài thi Writing tổng hợp Task 1 + Task 2 với đề ngẫu nhiên</p>
+                <p className="key-desc">Viết bài, AI chấm từng câu, thầy duyệt lại band điểm</p>
               </div>
               <div className="key-card-icon pfw-hero-dan" data-dan="think">✏️</div>
             </div>
@@ -139,11 +140,17 @@ function Screens() {
               <button className="btn-primary key-start-btn" id="btn-start" onClick={() => E.startExam()}><i className="fas fa-pen" /> Bắt đầu làm bài</button>
             </div>
             <div className="key-card-actions pfw-tiles">
-              <button className="btn-secondary pfw-tile pfw-t-pink" onClick={() => E.showPracticeMode()}>
-                <span className="pfw-tile-ic"><i className="fas fa-dumbbell" /></span>
-                <span className="pfw-tile-txt"><strong>Luyện tập lẻ</strong><small>Từng Task, có bài mẫu</small></span>
+              {/* "Luyện tập lẻ", straight to each task's list */}
+              <a className="btn-secondary pfw-tile pfw-tile--task pfw-t-pink" href="/app/writing?taskType=1">
+                <span className="pfw-tile-ic"><i className="fas fa-chart-bar" /></span>
+                <span className="pfw-tile-txt"><strong>Luyện Task 1</strong><small>Biểu đồ, bản đồ, quy trình · có bài mẫu</small></span>
                 <i className="fas fa-chevron-right pfw-tile-go" />
-              </button>
+              </a>
+              <a className="btn-secondary pfw-tile pfw-tile--task pfw-t-amber" href="/app/writing?taskType=2">
+                <span className="pfw-tile-ic"><i className="fas fa-edit" /></span>
+                <span className="pfw-tile-txt"><strong>Luyện Task 2</strong><small>7 dạng essay · có bài mẫu</small></span>
+                <i className="fas fa-chevron-right pfw-tile-go" />
+              </a>
               <button className="btn-secondary pfw-tile pfw-t-blue" onClick={() => E.openHistoryModal()}>
                 <span className="pfw-tile-ic"><i className="fas fa-history" /></span>
                 <span className="pfw-tile-txt"><strong>Xem lịch sử</strong><small>Điểm band &amp; nhận xét</small></span>
@@ -154,12 +161,14 @@ function Screens() {
                 <span className="pfw-tile-txt"><strong>Tài liệu mẫu</strong><small>Bài mẫu theo quý</small></span>
                 <i className="fas fa-chevron-right pfw-tile-go" />
               </button>
-              <button className="btn-secondary pfw-tile pfw-t-amber" onClick={() => E.openWritingTips()}>
+              <button className="btn-secondary pfw-tile pfw-t-tips" onClick={() => E.openWritingTips()}>
                 <span className="pfw-tile-ic"><i className="fas fa-lightbulb" /></span>
                 <span className="pfw-tile-txt"><strong>Writing Tips</strong><small>Chiến lược từng dạng bài</small></span>
                 <i className="fas fa-chevron-right pfw-tile-go" />
               </button>
             </div>
+
+            <div className="pf-books"><BookShelf skill="Writing" courses /></div>
           </div>
         </div>
       </div>

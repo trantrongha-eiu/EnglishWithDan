@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-WkwZ5CU-.js";import{i as t}from"./react-D30i__oY.js";var n=e(t(),1);function r(){let e=document.querySelectorAll(`[data-ews-dialog]`).length;e?document.documentElement.setAttribute(`data-dialogs`,String(e)):document.documentElement.removeAttribute(`data-dialogs`)}function i(){(0,n.useEffect)(()=>(r(),()=>{setTimeout(r,0)}),[])}export{i as t};

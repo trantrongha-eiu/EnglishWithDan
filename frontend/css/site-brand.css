@@ -166,3 +166,53 @@ section:not([class]), #platform { background: var(--pf-paper); }
 .et-hero-card:hover { transform: translate(-1px, -1px) !important; }
 /* buttons inside list cards: smaller shadow so a column of them stays calm */
 :is(.intake-item, .course-card, .tc-test) :is(.btn-primary, .btn-red) { border-width: 2px !important; box-shadow: 2px 2px 0 var(--pf-ink); padding: 6px 14px; }
+
+/* ══ home page, 2027-01-02: books on sale, one platform section, shorter on phones ══ */
+/* one solid highlight instead of the two-colour gradient text */
+.hero h1 .accent { background: none !important; -webkit-text-fill-color: currentColor; color: inherit; box-shadow: inset 0 -.34em 0 var(--pf-sun); white-space: nowrap; }
+[data-theme="dark"] .hero h1 .accent { box-shadow: inset 0 -.16em 0 #b98a00; }
+.hero h1 { line-height: 1.18; text-wrap: balance; }
+.section-title { text-wrap: balance; }
+.hero { min-height: 0; padding-top: 56px; padding-bottom: 64px; }
+.hero-img { max-width: 440px; justify-self: center; }
+@media (min-width: 1000px) { .results-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.books-section { background: var(--pf-paper2) !important; border-bottom: 2px solid var(--dh-line); scroll-margin-top: 64px; }
+.books-section > * { max-width: 1200px; margin-left: auto; margin-right: auto; }
+.intake-section, .why-section, .platform-section { background: var(--pf-paper) !important; }
+.platform-section { padding-top: 24px; }
+.pl-top, .pl-grid { max-width: 1200px; margin: 0 auto; }
+.pl-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
+.pl-list { margin-top: 20px; display: grid; gap: 12px; }
+.pl-list li { font-size: 15px; line-height: 1.6; color: var(--gray); }
+.pl-list b { display: block; color: var(--dark); font-size: 16px; }
+.pl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 48px; padding-top: 32px; border-top: 2px solid var(--dh-line); }
+.pl-card i { font-size: 22px; color: var(--red); margin-bottom: 10px; display: block; }
+.pl-card h3 { font: 900 18px/1.3 var(--pf-head); margin-bottom: 6px; }
+.pl-card p { font-size: 14.5px; line-height: 1.65; color: var(--gray); }
+.pl-login { margin-top: 32px; text-align: center; font-weight: 600; }
+.pl-login a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+[data-theme="dark"] :is(.pl-list b, .pl-card h3) { color: var(--text); }
+[data-theme="dark"] :is(.pl-list li, .pl-card p) { color: var(--text2); }
+.results-section { padding-bottom: 32px; }
+.testimonials-section { padding-top: 32px; }
+@media (max-width: 900px) { .pl-top { grid-template-columns: 1fr; gap: 28px; } }
+@media (max-width: 768px) {
+  .section-head { margin-bottom: 26px !important; }
+  .hero { padding-top: 28px; padding-bottom: 40px; gap: 24px; }
+  .hero-img { max-width: 260px; }
+  .hero-stats { display: grid; grid-template-columns: repeat(4, auto); gap: 12px; }
+  .hero-stat span { font-size: 12px; }
+  .et-hero-text { text-align: left; }
+  .pl-grid { grid-template-columns: 1fr; gap: 22px; margin-top: 32px; padding-top: 26px; }
+  .why-grid { grid-template-columns: 1fr; gap: 12px; }
+  .why-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; padding: 16px; }
+  .why-card .why-icon { width: 44px; height: 44px; font-size: 18px; margin: 0; grid-row: span 2; }
+  /* long card lists: one swipe row, the next card peeking in */
+  .courses-grid, .testi-grid, .results-grid {
+    display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 20px;
+    margin-left: -20px; margin-right: -20px; padding: 4px 20px 14px;
+  }
+  .courses-grid > *, .testi-grid > * { flex: 0 0 82%; scroll-snap-align: start; }
+  .results-grid { margin-bottom: 20px; }
+  .results-grid > * { flex: 0 0 56%; scroll-snap-align: start; }
+}

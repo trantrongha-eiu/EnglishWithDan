@@ -26,6 +26,7 @@ const TuitionFee = require('../../models/TuitionFee');
 const EntranceTestAttempt = require('../../models/EntranceTestAttempt');
 const teacherReviewService = require('../../services/teacherReviewService');
 const dictationReportService = require('../../services/dictationReportService');
+const bookOrderService = require('../../services/bookOrderService');
 
 const router = express.Router();
 
@@ -56,6 +57,7 @@ router.get('/sidebar-badges', auth, teacherOnly, async (req, res) => {
       pendingEntranceReviews,
       reviewCounts,
       dictationReports,
+      newBookOrders,
     ] = await Promise.all([
       User.find({ lastSeen: { $gte: onlineSince } }).select('username role lastSeen').lean(),
       // Only the two statuses the badge adds up — it used to group every
@@ -84,6 +86,7 @@ router.get('/sidebar-badges', auth, teacherOnly, async (req, res) => {
       teacherReviewService.counts().catch(() => ({ writing: 0, speaking: 0 })),
       // Dictation sentences students reported as wrong, not handled yet.
       dictationReportService.countOpen().catch(() => 0),
+      isAdmin ? bookOrderService.countNew() : Promise.resolve(0),
     ]);
 
     const wc = { pending: 0, ai_done: 0 };
@@ -101,6 +104,7 @@ router.get('/sidebar-badges', auth, teacherOnly, async (req, res) => {
       pendingEntranceReviews,
       pendingReviews: (reviewCounts.writing || 0) + (reviewCounts.speaking || 0),
       dictationReports,
+      newBookOrders,
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

@@ -83,6 +83,7 @@ function ActionQueue() {
     { to: '/monitoring?tab=mock', icon: '⚠️', label: 'Lượt thi bị đánh dấu vi phạm', hint: 'Thi thử Full / Test Simulation', n: badges.violations, tone: 'warn' },
     ...(isAdmin ? [
       { to: '/upgrade-requests', icon: '⭐', label: 'Yêu cầu nâng cấp Premium', hint: 'Chờ duyệt', n: badges.pendingUpgrades, tone: 'hot' },
+      { to: '/book-orders', icon: '📚', label: 'Đơn đặt sách mới', hint: 'Gọi khách xác nhận', n: badges.newBookOrders, tone: 'hot' },
       { to: '/tuition', icon: '💰', label: 'Học sinh còn nợ học phí', hint: 'Có khoản chưa thanh toán', n: badges.pendingTuition, tone: 'warn' },
     ] : []),
   ].filter(i => i.n > 0);

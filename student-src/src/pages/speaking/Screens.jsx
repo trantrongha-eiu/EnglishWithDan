@@ -9,6 +9,7 @@
 import { memo } from 'react';
 import * as E from './engine';
 import { HistoryScreen, RecentHistory } from './History';
+import BookShelf from '../../components/books/BookShelf';
 
 const scrollToSidebar = () => document.querySelector('.practice-sidebar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -90,15 +91,17 @@ function HomeScreen() {
         </div>
 
         <div className="sp-home-cards">
-          <HomeCard card="practice" icon="fa-microphone" color="sp-card-red" title="Luyện tập" desc="Chọn đề Part 1, 2, 3 — ghi âm và nhận AI feedback ngay lập tức" onClick={() => E.goPractice()} />
-          <HomeCard href="/app/shadowing" icon="fa-comment-dots" color="sp-card-blue" title="Shadowing (Video)" desc="Nghe từng câu trong video Part 1, Part 2, BBC 6 Minute English rồi nói theo — máy chấm từng từ" />
-          <HomeCard id="btn-full-mock" icon="fa-graduation-cap" color="sp-card-purple" title="Thi thử đầy đủ" desc="Mô phỏng bài thi Speaking hoàn chỉnh — Part 1, 2, 3 random, AI chấm toàn bài" onClick={() => E.openFullMockPreviewModal()} />
-          <HomeCard card="history" icon="fa-history" color="sp-card-blue" title="Lịch sử & Sổ lỗi" desc="Xem lại từng bài đã nói, điểm AI và mọi lỗi cần sửa" onClick={() => E.goHistory()} />
-          <HomeCard card="materials" icon="fa-book-open" color="sp-card-green" title="Tài liệu" desc="Đề mẫu và tài liệu luyện tập theo quý" onClick={() => E.goMaterials()} />
-          <HomeCard card="tips" icon="fa-lightbulb" color="sp-card-amber" title="Speaking Tips" desc="Chiến lược Part 1, 2, 3 và cách phát triển câu trả lời theo từng band điểm" onClick={() => E.goSpeakingTips()} />
+          <HomeCard card="practice" icon="fa-microphone" color="sp-card-red" title="Luyện tập" desc="Chọn đề Part 1, 2, 3, ghi âm và nhận AI feedback ngay" onClick={() => E.goPractice()} />
+          <HomeCard id="btn-full-mock" icon="fa-graduation-cap" color="sp-card-purple" title="Thi thử đầy đủ" desc="Part 1, 2, 3 ngẫu nhiên như thi thật, AI chấm toàn bài" onClick={() => E.openFullMockPreviewModal()} />
+          <HomeCard href="/app/shadowing" icon="fa-comment-dots" color="sp-card-blue" title="Shadowing (Video)" desc="Nghe từng câu rồi nói theo, máy chấm từng từ" />
+          <HomeCard card="history" icon="fa-history" color="sp-card-blue" title="Lịch sử & Sổ lỗi" desc="Điểm AI và mọi lỗi cần sửa" onClick={() => E.goHistory()} />
+          <HomeCard card="materials" icon="fa-book-open" color="sp-card-green" title="Tài liệu" desc="Đề mẫu theo quý" onClick={() => E.goMaterials()} />
+          <HomeCard card="tips" icon="fa-lightbulb" color="sp-card-amber" title="Speaking Tips" desc="Chiến lược từng Part theo band" onClick={() => E.goSpeakingTips()} />
         </div>
 
         <RecentHistory />
+
+        <div className="pf-books"><BookShelf skill="Speaking" courses /></div>
       </div>
     </div>
   );

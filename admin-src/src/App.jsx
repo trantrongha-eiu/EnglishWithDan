@@ -47,6 +47,7 @@ const SubmissionReviews = lazy(() => import('./pages/SubmissionReviews'));
 const Tuition = lazy(() => import('./pages/Tuition'));
 const UpgradeRequests = lazy(() => import('./pages/UpgradeRequests'));
 const Affiliate = lazy(() => import('./pages/Affiliate'));
+const BookOrders = lazy(() => import('./pages/BookOrders'));
 const ReviewBypassCodes = lazy(() => import('./pages/ReviewBypassCodes'));
 const TipLecturePacks = lazy(() => import('./pages/TipLecturePacks'));
 const Tips = lazy(() => import('./pages/Tips'));
@@ -129,6 +130,7 @@ export default function App() {
                 <Route path="writing-samples" element={<Navigate to="/writing-tests" replace />} />
                 <Route path="tuition" element={<ProtectedRoute role="admin"><Tuition /></ProtectedRoute>} />
                 <Route path="upgrade-requests" element={<ProtectedRoute role="admin"><UpgradeRequests /></ProtectedRoute>} />
+                <Route path="book-orders" element={<ProtectedRoute role="admin"><BookOrders /></ProtectedRoute>} />
                 <Route path="affiliate" element={<ProtectedRoute role="admin"><Affiliate /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Route>
