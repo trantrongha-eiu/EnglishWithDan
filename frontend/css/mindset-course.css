@@ -492,3 +492,79 @@
   .cx-lhead.has-cover .t1-crumb, .cx-lhead.has-cover .cx-lhead-t, .cx-lhead.has-cover .cx-lhead-meta { margin-right: 66px; }
   .cx-lhead-cover { top: 14px; right: 14px; width: 54px; }
 }
+
+/* ══ Writing books, 2027-01-02: jump bar, theory tools, one accent everywhere ══ */
+/* links + buttons in the book's colour (they were the old sky blue) */
+#app[data-course^="WRITING"] .t1-crumb span { color: var(--ms-acc-d); }
+#app[data-course^="WRITING"] :is(.t1-submit, .t1-next):not(:disabled) { background: var(--ms-acc); color: #fff; }
+#app[data-course^="WRITING"] :is(.t1-submit, .t1-next):not(:disabled):hover { background: var(--ms-acc-d); }
+[data-theme="dark"] #app[data-course^="WRITING"] :is(.t1-submit, .t1-next):not(:disabled):hover { background: var(--ms-acc); filter: brightness(1.1); }
+#app[data-course^="WRITING"] #t1-body:not(:has(.sc-panel)) > .t1-submit,
+#app[data-course^="WRITING"] .ce-grp-submit { box-shadow: 0 8px 22px var(--ms-acc-sh); }
+#app[data-course^="WRITING"] .t1-hist-btn { color: var(--ms-acc-d); background: var(--ms-acc-s); border-color: var(--ms-acc-l); }
+
+/* Lý thuyết · Bài tập · Bài mẫu …: always in reach on a long lesson */
+.ce-jump { position: sticky; top: calc(var(--ce-stick, 64px) + 8px); z-index: 8; display: flex; gap: 4px; margin: 0 20px; padding: 5px; overflow-x: auto; scrollbar-width: none;
+  background: var(--ms-card); border: 1px solid var(--ms-line); border-radius: 14px; box-shadow: var(--ms-sh); }
+.ce-jump::-webkit-scrollbar { display: none; }
+.ce-jump button { flex: 1 0 auto; min-height: 38px; padding: 6px 12px; border: 0; border-radius: 10px; background: none; color: var(--ms-ink2); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.ce-jump button i { margin-right: 4px; color: var(--ms-acc); }
+.ce-jump button b { font-variant-numeric: tabular-nums; }
+.ce-jump button:hover { background: var(--ms-bg); }
+.ce-jump button.is-on { background: var(--ms-acc-s); color: var(--ms-acc-d); }
+.ce-jump button:focus-visible, .ce-lnav-b:focus-visible { outline: 3px solid var(--ms-acc); outline-offset: 1px; }
+
+.ce-th-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -4px 0 10px; }
+.ce-th-tools .ce-th-all { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--ms-theory); }
+[data-theme="dark"] .ce-th-tools .ce-th-all { color: #a5b4fc; }
+.ce-th-search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1.5px solid var(--ms-line); border-radius: 12px; background: var(--ms-bg); color: var(--ms-ink3); }
+.ce-th-search:focus-within { border-color: var(--ms-theory); }
+.ce-th-search input { flex: 1; min-width: 0; min-height: 40px; border: 0; outline: 0; background: none; color: var(--ms-ink); font: inherit; font-size: 16px; }
+.ce-th-n { font-size: 12.5px; font-weight: 700; color: var(--ms-ink2); }
+
+#app[data-course^="WRITING"] .ms-flow-h { flex-wrap: nowrap; }
+#app[data-course^="WRITING"] .ms-flow-h small { font-family: var(--font-family, sans-serif); font-size: 12px; font-weight: 600; color: var(--ms-ink3); }
+#app[data-course^="WRITING"] .ms-flow-h span { white-space: nowrap; }
+#app[data-course^="WRITING"] .sk-book-b b :is(i, em) { font-style: normal; }
+/* an essay card is tall: its number sits by the title, not halfway down */
+#app[data-course^="WRITING"] .ms-step:has(> .wb-task) .ms-step-n { align-self: flex-start; margin-top: 10px; }
+#app[data-course^="WRITING"] .ms-step:has(> .wb-task.is-done) .ms-step-n { background: var(--ms-acc); border-color: var(--ms-acc); color: #fff; }
+/* text and questions start on the same line */
+#app[data-course^="WRITING"] .ce-main[data-view="exercise"] .ce-pass-right > #t1-body { margin-top: 0; }
+#app[data-course^="WRITING"] .cx-seg.is-task:not(.done) { background: repeating-linear-gradient(-45deg, var(--ms-acc-l) 0 4px, var(--ms-line) 4px 8px); }
+
+.ce-lnav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 20px 24px; }
+.ce-lnav-b { min-width: 0; padding: 12px 16px; border: 1px solid var(--ms-line); border-radius: 14px; background: var(--ms-card); color: var(--ms-ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .12s, box-shadow .12s; }
+.ce-lnav-b:hover { border-color: var(--ms-acc); box-shadow: var(--ms-sh-h); }
+.ce-lnav-b.is-next { text-align: right; }
+.ce-lnav-b span { display: block; font-size: 12px; font-weight: 700; color: var(--ms-acc-d); }
+.ce-lnav-b b { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.4; }
+
+@media (max-width: 760px) {
+  /* three covers side by side: the progress card is on the first screen again */
+  .sk-books.wb-books { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 12px 14px; }
+  .wb-books .sk-book { flex-direction: column; gap: 6px; padding: 10px 6px; text-align: center; }
+  .wb-books .sk-book-b b { font-size: 12.5px; line-height: 1.35; }
+  .wb-books .sk-book-b > span, .wb-books .sk-book-b b i { display: none; }
+  .wb-books .sk-book-b b em { display: block; font-size: 12px; font-weight: 600; color: var(--ms-ink2); }
+  /* the progress card right below says the exercise / essay counts */
+  #app[data-course^="WRITING"] .pf-hero .stats span:nth-child(n+3):not(:last-child) { display: none; }
+}
+@media (max-width: 640px) {
+  .ce-jump { margin: 0 12px; }
+  .ce-jump button { min-height: 40px; padding: 6px 10px; font-size: 12.5px; }
+  #app[data-course^="WRITING"] .ms-flow-h small { display: none; }
+  #app[data-course^="WRITING"] .ms-flow-h span { margin-left: auto; }
+  .ce-lnav { margin: 14px 12px 20px; gap: 8px; }
+  .ce-lnav-b { padding: 10px 12px; }
+  /* the printed page goes under the card's title, which gets the full width */
+  #app[data-course^="WRITING"] .t1-th > summary { flex-wrap: wrap; row-gap: 4px; }
+  #app[data-course^="WRITING"] .t1-th > summary .tt { flex: 1 1 0; }
+  #app[data-course^="WRITING"] .t1-th > summary::after { order: 1; }
+  #app[data-course^="WRITING"] .t1-th > summary .bk-pg { order: 2; margin-left: 30px; }
+  #app[data-course^="WRITING"] .t1-th > summary::before { content: ''; order: 2; flex-basis: 100%; height: 0; }
+  #app[data-course^="WRITING"] .t1-th-body { padding: 10px 12px 12px; }
+  #app[data-course^="WRITING"] .bk-tbl :is(th, td) { padding: 6px; min-width: 64px; overflow-wrap: anywhere; }
+  #app[data-course^="WRITING"] .bk-tbl th { font-size: 11px; letter-spacing: 0; }
+}
+[data-theme="dark"] #app[data-course^="WRITING"] .t1-ex-type { background: #0c2a3d; color: #7dd3fc; }

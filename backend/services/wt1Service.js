@@ -152,9 +152,11 @@ function sanitizeExercise(ex, courseCode) {
   return out;
 }
 
-async function lessonExerciseCounts() {
+// Only the asked lessons (index lessonCode): this runs on every overview,
+// lesson and submit, and used to read the exercises of every course.
+async function lessonExerciseCounts(lessonCodes) {
   const rows = await WT1Exercise.aggregate([
-    { $match: { published: true } },
+    { $match: { lessonCode: { $in: lessonCodes }, published: true } },
     { $group: { _id: '$lessonCode', n: { $sum: 1 }, codes: { $push: '$code' }, types: { $push: '$type' } } },
   ]);
   const map = {};
@@ -278,13 +280,17 @@ const LESSON_ROW = 'code moduleCode title titleEn order isTest objectives durati
 
 async function getOverview(userId, courseCode, opts = {}) {
   const cc = resolveCourse(courseCode);
-  const [course, [modules, lessons], counts] = await Promise.all([
+  // subs: 'draft' = a multi-item speaking_response attempt still mid-recording
+  // (see recordSpeakingItem) — must never count toward a lesson's done/
+  // score state until every item has actually been graded.
+  const [course, [modules, lessons, counts], subs, unlocks] = await Promise.all([
     WT1Course.findOne({ code: cc }).lean(),
-    WT1Module.find({ courseCode: cc }).sort({ order: 1 }).lean().then(async (mods) => [
-      mods,
-      await WT1Lesson.find({ published: true, moduleCode: { $in: mods.map((m) => m.code) } }).select(LESSON_ROW).sort({ order: 1 }).lean(),
-    ]),
-    lessonExerciseCounts(),
+    WT1Module.find({ courseCode: cc }).sort({ order: 1 }).lean().then(async (mods) => {
+      const rows = await WT1Lesson.find({ published: true, moduleCode: { $in: mods.map((m) => m.code) } }).select(LESSON_ROW).sort({ order: 1 }).lean();
+      return [mods, rows, await lessonExerciseCounts(rows.map((l) => l.code))];
+    }),
+    loadDoneSubs(userId),
+    getCodeUnlocks(userId, opts),
   ]);
 
   const lessonCodesByExercise = {};
@@ -293,10 +299,6 @@ async function getOverview(userId, courseCode, opts = {}) {
     meta.codes.forEach((c, i) => { lessonCodesByExercise[c] = lc; typeByCode[c] = meta.types[i]; });
   }
 
-  // 'draft' = a multi-item speaking_response attempt still mid-recording
-  // (see recordSpeakingItem) — must never count toward a lesson's done/
-  // score state until every item has actually been graded.
-  const subs = await loadDoneSubs(userId);
   const perLesson = summariseSubmissions(
     subs.map((s) => ({ ...s, lessonCode: lessonCodesByExercise[s.exerciseCode] })),
     lessonCodesByExercise, { typeByCode },
@@ -306,8 +308,6 @@ async function getOverview(userId, courseCode, opts = {}) {
   for (const l of lessons) {
     (lessonsByModule[l.moduleCode] = lessonsByModule[l.moduleCode] || []).push(l);
   }
-
-  const unlocks = await getCodeUnlocks(userId, opts);
 
   const outModules = modules.map((m) => {
     const mlessons = (lessonsByModule[m.code] || []).sort((a, b) => a.order - b.order);
@@ -335,6 +335,11 @@ async function getOverview(userId, courseCode, opts = {}) {
   for (const m of outModules) {
     for (const l of m.lessons) {
       const src = srcByCode.get(l.code);
+      // tests / essays of the lesson that reached the bar ("choose one" counts once)
+      if (l.practiceCount) {
+        l.practiceDone = coursePractice.onePerGroup(refsByCode.get(l.code) || [])
+          .filter((r) => (best.get(r.id) || { percent: 0 }).percent >= coursePractice.PASS_PERCENT).length;
+      }
       // a lesson of essays only (Writing Quyển 2, Phụ lục B) has no exercise to count
       if (src && !src.exam && !l.exerciseCount) {
         const own = refsByCode.get(l.code) || [];
@@ -370,7 +375,7 @@ async function assertLessonUnlocked(userId, lessonCode, opts = {}) {
   if (opts.staff) return; // admin/teacher: never locked
 
   const mlessons = await WT1Lesson.find({ moduleCode: lesson.moduleCode, published: true }).select(LESSON_ROW).sort({ order: 1 }).lean();
-  const counts = await lessonExerciseCounts();
+  const counts = await lessonExerciseCounts(mlessons.map((l) => l.code));
   const lessonCodesByExercise = {};
   const typeByCode = {};
   for (const [lc, meta] of Object.entries(counts)) {
@@ -421,21 +426,25 @@ function lessonPassStatus(exercises, subs, durable, practiceLinks) {
 async function getLesson(code, userId, opts = {}) {
   const lesson = await WT1Lesson.findOne({ code, published: true }).lean();
   if (!lesson) return null;
-  await assertLessonUnlocked(userId, code, opts);
-  const exercises = await WT1Exercise.find({ lessonCode: code, published: true }).sort({ order: 1 }).lean();
+  // One round trip for everything that only needs the lesson. A locked lesson
+  // still answers 403: assertLessonUnlocked rejects the whole group.
+  const [, exercises, prog, mod, practiceLinks] = await Promise.all([
+    assertLessonUnlocked(userId, code, opts),
+    WT1Exercise.find({ lessonCode: code, published: true }).sort({ order: 1 }).lean(),
+    WT1Progress.findOne({ userId, lessonCode: code }).select('exerciseBest completedExercises objectiveScorePercent').lean(),
+    WT1Module.findOne({ code: lesson.moduleCode }).select('courseCode').lean(),
+    coursePractice.withResults(userId, lesson.practiceLinks || []),
+  ]);
   const subs = await WT1Submission.find({ userId, exerciseCode: { $in: exercises.map((e) => e.code) }, status: { $ne: 'draft' } })
     .select('exerciseCode score maxScore aiFeedback status createdAt awaitingTeacher teacherReview.reviewedAt teacherReview.band rewrite.done').sort({ createdAt: -1 }).lean();
   const lastByCode = {};
   for (const s of subs) if (!lastByCode[s.exerciseCode]) lastByCode[s.exerciseCode] = s;
   // Exercises whose submissions have all expired (3-month TTL) still show
   // as done, from durable progress.
-  const prog = await WT1Progress.findOne({ userId, lessonCode: code }).select('exerciseBest completedExercises objectiveScorePercent').lean();
   const durable = durableBest(prog);
   // Needed only to gate gap_fill's drag-drop word bank (Speaking course) vs
   // free typing (every other course) in sanitizeExercise — see COURSES above.
-  const mod = await WT1Module.findOne({ code: lesson.moduleCode }).select('courseCode').lean();
   const courseCode = (mod && mod.courseCode) || COURSE_CODE;
-  const practiceLinks = await coursePractice.withResults(userId, lesson.practiceLinks || []);
 
   return {
     lesson: {

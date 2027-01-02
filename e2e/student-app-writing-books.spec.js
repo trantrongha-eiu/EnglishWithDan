@@ -187,6 +187,86 @@ test('exercise screens: model essay next to its questions, printed page, choices
   expect(errors).toEqual([]);
 });
 
+test('a lesson counts essays as steps; jump bar, theory tools, next lesson', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(`${BASE}/app/writing-3?lesson=WR3-L04`);
+  // 4 exercises + 1 essay
+  await expect(page.locator('.cx-lhead-meta')).toContainText('Đã xong 0/5 bước');
+  await expect(page.locator('.t1-crumb')).toContainText('Phần 1');
+  // the essay in the outline opens in the same tab, like its card
+  await expect(page.locator('.ce-st.is-task')).not.toHaveAttribute('target', /./);
+  // first open card = the first one that teaches, not last lesson's homework check
+  const cards = page.locator('.t1-theory').first().locator('.t1-th');
+  await expect(cards.first()).not.toHaveAttribute('open', /.*/);
+  await expect(cards.nth(1)).toHaveAttribute('open', /.*/);
+  const all = page.locator('.ce-th-all');
+  await all.click();
+  await expect(all).toHaveText('Thu gọn tất cả');
+  await all.click();
+  await expect(page.locator('.t1-theory').first().locator('.t1-th[open]')).toHaveCount(0);
+  // jump bar: stays under the menu, lands on the block, marks it
+  await page.locator('.ce-jump button', { hasText: 'Bài tập' }).click();
+  await expect(page.locator('.ce-jump button.is-on')).toContainText('Bài tập');
+  await expect.poll(() => page.evaluate(() => {
+    const b = document.querySelector('.ce-jump').getBoundingClientRect();
+    return Math.round(document.querySelector('.t1-ex-list').getBoundingClientRect().top - b.bottom);
+  })).toBe(10);
+  await shot(page, 'lesson-jump');
+  if (SHOTS) {
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    await shot(page, 'lesson-dark');
+  }
+  // third step of five on the exercise screen too, essay segment included
+  await page.goto(`${BASE}/app/writing-3?lesson=WR3-L04&ex=WR3-L04-N2`);
+  await expect(page.locator('.ce-pos')).toContainText('Bước 2 / 5');
+  await expect(page.locator('.cx-seg')).toHaveCount(5);
+  await expect(page.locator('a.cx-seg.is-task')).toHaveCount(1);
+  expect(await page.evaluate(() => {
+    const t = (q) => document.querySelector(q).getBoundingClientRect().top;
+    return Math.round(t('.ce-pass-left') - t('#t1-body'));
+  })).toBe(0);
+  await page.locator('#t1-quit').click();
+  await page.locator('.ce-lnav-b.is-next').click();
+  await expect(page.locator('.cx-lhead-t')).toContainText('Buổi 5');
+  expect(errors).toEqual([]);
+});
+
+test('word bank: search with or without accents', async ({ page }) => {
+  const errors = await wire(page);
+  await page.goto(`${BASE}/app/writing-2?lesson=WR2-PD`);
+  const rows = page.locator('.t1-th .bk-tbl tr:visible');
+  await page.locator('.ce-th-find').fill('moi truong');
+  await expect(page.locator('.ce-th-n')).toContainText('kết quả');
+  expect(await rows.count()).toBeGreaterThan(1);
+  await shot(page, 'bank-search');
+  await page.locator('.ce-th-find').fill('zzzz');
+  await expect(page.locator('.ce-th-n')).toHaveText('Không tìm thấy');
+  await page.locator('.ce-th-find').fill('');
+  await expect(page.locator('.t1-th:visible')).toHaveCount(16);
+  expect(errors).toEqual([]);
+});
+
+test('lesson and overview load together; no connection → try again in place', async ({ page }) => {
+  await wire(page);
+  let down = true;
+  const asked = [];
+  await page.route('**/api/wt1/**', async (route) => {
+    const u = route.request().url();
+    asked.push(u.includes('/lesson/') ? 'lesson' : u.includes('/overview') ? 'overview' : 'other');
+    if (u.includes('/lesson/') && down) return route.abort();
+    // a slow overview must not hold the lesson's request back
+    if (u.includes('/overview')) await new Promise((r) => setTimeout(r, 1500));
+    return route.fallback();
+  });
+  await page.goto(`${BASE}/app/writing-1?lesson=WR1-L03`);
+  await expect.poll(() => asked.slice(0, 2).sort().join()).toBe('lesson,overview');
+  await expect(page.locator('.ce-err')).toContainText('Chưa tải được buổi học', { timeout: 10000 });
+  await shot(page, 'load-error');
+  down = false;
+  await page.locator('#ce-err-again').click();
+  await expect(page.locator('.cx-lhead-t')).toContainText('Buổi 3');
+});
+
 test('admin gives lessons of the books to two classes; each student opens the right lesson', async ({ browser }) => {
   test.setTimeout(90 * 1000);
   const cf = require(path.join(BACKEND, 'tests', 'factories', 'classFactory'));
@@ -240,6 +320,7 @@ test('phone: every kind of lesson fits the screen', async ({ page }) => {
   for (const [n, l] of [[1, ''], [1, 'WR1-L03'], [1, 'WR1-TEST'], [2, 'WR2-PB'], [2, 'WR2-PE'], [3, 'WR3-L12']]) {
     await page.goto(`${BASE}/app/writing-${n}${l ? '?lesson=' + l : ''}`);
     await expect(page.locator(l ? '#app .cx-lhead' : '.sk-book').first()).toBeVisible();
+    await page.waitForTimeout(500); // the entrance animation
     await shot(page, 'phone-' + (l || 'overview'));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), l).toBeLessThanOrEqual(1);
   }

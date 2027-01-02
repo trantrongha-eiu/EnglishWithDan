@@ -35,6 +35,11 @@
 //                     its stylesheet has none of the newer writing classes:
 //      cueColor, imageAlt, zoom (lightbox + chart thumbnails), essayMeter,
 //      plainTimer, plainScore, progressHtml(pct), aiWritingBody(d)
+//    bookFlow         true (Writing books): cfg.lessonSteps — exercises AND the
+//                     essays between them — is what a lesson counts ("Bước 3/5",
+//                     progress, start button); the lesson page gets the sticky
+//                     jump bar, theory tools and previous / next lesson buttons
+//    unitWord         'phần' instead of 'module' in the banner
 //    types            { <type>: { label, renderBody, bind, submit, submitLabel, card } }
 //                     extra exercise types with their own UI + submit path
 //    setup(E)         called once with the engine API, before the first load
@@ -295,6 +300,7 @@ function restoreHighlights(el) {
     function fmt(s) { return escT(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<i>$2</i>'); }
     function sec(icon, label, body) { return body ? '<div class="t1-th-sec"><div class="t1-th-lbl">' + icon + ' ' + label + '</div>' + body + '</div>' : ''; }
     function ul(arr) { return (arr && arr.length) ? '<ul>' + arr.map(function (x) { return '<li>' + fmt(x) + '</li>'; }).join('') + '</ul>' : ''; }
+    var openAt = opts.closed ? -1 : (opts.openAt == null ? 0 : opts.openAt);
     var cards = list.map(function (t, i) {
       var formula = (t.formula && t.formula.length) ? '<div class="t1-th-formula">' + t.formula.map(function (f) { return '<div>' + fmt(f) + '</div>'; }).join('') + '</div>' : '';
       var ex = (t.examples && t.examples.length) ? '<ul class="t1-th-ex">' + t.examples.map(function (e) {
@@ -310,11 +316,11 @@ function restoreHighlights(el) {
       var body = (t.blocks && t.blocks.length)
         ? '<div class="bk">' + renderBlocks(fmt, t.blocks) + '</div>'
         : sec('🧮', 'Công thức', formula) + sec('📖', 'Nghĩa & cách dùng từng từ', words) + sec('🎯', 'Dùng trong bài viết', ul(t.usage)) + sec('✍️', 'Ví dụ', ex) + sec('⚠️', 'Lưu ý khi dùng', notes);
-      return '<details class="t1-th"' + (i === 0 && !opts.closed ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span><span class="tt">' + escT(t.title || '') +
+      return '<details class="t1-th"' + (i === openAt ? ' open' : '') + '><summary><span class="n">' + (i + 1) + '</span><span class="tt">' + escT(t.title || '') +
         (t.titleEn ? ' <span class="en">' + escT(t.titleEn) + '</span>' : '') + '</span>' + pageTag(t) + '</summary><div class="t1-th-body">' + body + '</div></details>';
     }).join('');
     var fromBook = list.some(function (t) { return t.src === 'book'; });
-    return '<div class="t1-theory"><div class="t1-theory-t">' + (opts.head || '📘 Lý thuyết' + (fromBook ? ' <span class="t1-theory-src">theo giáo trình — bấm từng mục để mở' + (list.some(pagesOf) ? '; muốn đọc thêm, mở sách đúng trang ghi bên phải' : '') + '</span>' : '')) + '</div>' + cards + '</div>';
+    return '<div class="t1-theory"><div class="t1-theory-t">' + (opts.head || '📘 Lý thuyết' + (fromBook ? ' <span class="t1-theory-src">theo giáo trình — bấm từng mục để mở' + (list.some(pagesOf) ? '; muốn đọc thêm, mở sách đúng trang ghi bên phải' : '') + '</span>' : '')) + '</div>' + (opts.tools || '') + cards + '</div>';
   }
 
   function start(cfg) {
@@ -533,6 +539,7 @@ function restoreHighlights(el) {
     function render(quiet) {
       if (stopped) return;
       stopTimer();
+      dropJump();
       if (cfg.onBeforeRender) cfg.onBeforeRender(E);
       Dnd.picked = null;
       document.querySelectorAll('.t1-dnd-float').forEach(function (f) { f.remove(); });
@@ -558,10 +565,21 @@ function restoreHighlights(el) {
     function rerenderQuiet() {
       var y = window.scrollY;
       var openIdx = [];
-      app.querySelectorAll('details').forEach(function (d, i) { if (d.open) openIdx.push(i); });
+      var was = app.querySelectorAll('details');
+      was.forEach(function (d, i) { if (d.open) openIdx.push(i); });
+      var find = app.querySelector('.ce-th-find');
+      var q = find ? find.value : '';
+      var focused = !!find && document.activeElement === find;
       render(true);
       var ds = app.querySelectorAll('details');
-      openIdx.forEach(function (i) { if (ds[i]) ds[i].open = true; });
+      // same cards as before → exactly as they were (one the student closed stays closed)
+      if (ds.length === was.length) ds.forEach(function (d, i) { d.open = openIdx.indexOf(i) >= 0; });
+      else openIdx.forEach(function (i) { if (ds[i]) ds[i].open = true; });
+      if (q && (find = app.querySelector('.ce-th-find'))) {
+        find.value = q;
+        find.dispatchEvent(new Event('input'));
+        if (focused) find.focus();
+      }
       window.scrollTo(0, y);
     }
     function mainLoading() {
@@ -589,6 +607,9 @@ function restoreHighlights(el) {
     // A lesson without either (the Writing books' cheat sheet) is there to look
     // things up — left out of every "x/y buổi" count, or 100% is out of reach.
     function hasWork(l) { return l.exerciseCount > 0 || l.practiceCount > 0; }
+    // Essays still owed in a Writing-book lesson (they are steps of the lesson)
+    function owesEssay(l) { return !!cfg.bookFlow && (l.practiceCount || 0) > (l.practiceDone || 0); }
+    function isFinished(l) { return !!l.done && !(cfg.bookFlow && l.belowPass); }
     function lessonIcon(l, m) {
       if (!hasWork(l)) return '<i class="fas fa-book-open"></i>';
       if (l.done && l.belowPass) return '<i class="fas fa-rotate-left" title="Chưa đạt 70%"></i>';
@@ -609,9 +630,9 @@ function restoreHighlights(el) {
         n++;
         if (s.task) {
           var t = s.task;
-          return '<li><a class="ce-st is-task' + (t.done ? ' is-done' : '') + '" href="' + esc(t.href) + '" target="_blank" rel="noopener" title="Mở ở tab mới">' +
+          return '<li><a class="ce-st is-task' + (t.done ? ' is-done' : '') + '" href="' + esc(t.href) + '"' + (isTestHref(t.href) ? ' target="_blank" rel="noopener" title="Mở ở tab mới"' : '') + '>' +
             '<span class="ce-st-ic">' + (t.done ? '<i class="fas fa-check"></i>' : '<i class="fas ' + (t.kind === 'listening' ? 'fa-headphones' : t.kind === 'writing' ? 'fa-pen-nib' : 'fa-book-open') + '"></i>') + '</span>' +
-            '<span class="ce-st-t">' + esc(t.title) + '</span><i class="fas fa-arrow-up-right-from-square ce-st-ext"></i></a></li>';
+            '<span class="ce-st-t">' + esc(t.title) + '</span>' + (isTestHref(t.href) ? '<i class="fas fa-arrow-up-right-from-square ce-st-ext"></i>' : '') + '</a></li>';
         }
         var ex = exs[s.i];
         if (!ex) return '';
@@ -632,7 +653,7 @@ function restoreHighlights(el) {
       var nLes = 0, doneLes = 0;
       var mods = ((d && d.modules) || []).map(function (m, mi) {
         var ls = m.lessons || [];
-        var doneL = ls.filter(function (x) { return x.done; }).length;
+        var doneL = ls.filter(isFinished).length;
         var nL = ls.filter(hasWork).length;
         nLes += nL; doneLes += doneL;
         var hasActive = activeCode && ls.some(function (x) { return x.code === activeCode; });
@@ -832,8 +853,17 @@ function restoreHighlights(el) {
       }, 250);
     }
     // overview for an instant first paint on the next visit (this browser)
-    function ovCacheKey() { return 'ce-ov:' + cfg.courseCode + ':' + _userTag(); }
-    function saveOvCache(d) { try { localStorage.setItem(ovCacheKey(), JSON.stringify(d)); } catch (e) { /* full / private */ } }
+    function ovCacheKey(course) { return 'ce-ov:' + (course || cfg.courseCode) + ':' + _userTag(); }
+    function saveOvCache(d, course) { try { localStorage.setItem(ovCacheKey(course), JSON.stringify(d)); } catch (e) { /* full / private */ } }
+    // Another book's overview, fetched when the pointer reaches its link: the
+    // click then paints at once. Only when this browser has no copy yet.
+    var ovWarm = {};
+    E.warmCourse = function (course) {
+      if (stopped || ovWarm[course] || course === cfg.courseCode) return;
+      ovWarm[course] = 1;
+      try { if (localStorage.getItem(ovCacheKey(course))) return; } catch (e) { return; }
+      api('/wt1/overview?course=' + encodeURIComponent(course)).then(function (d) { saveOvCache(d, course); }).catch(function () { delete ovWarm[course]; });
+    };
     function readOvCache() { try { return JSON.parse(localStorage.getItem(ovCacheKey()) || 'null'); } catch (e) { return null; } }
     // Back from a test tab (or any other tab): pick up the new results
     var hiddenAt = 0;
@@ -852,20 +882,23 @@ function restoreHighlights(el) {
       // fresh one replaces it as soon as it arrives (refreshOverview).
       var cachedOv = !state.overview ? readOvCache() : null;
       if (!state.overview && !cachedOv) mainLoading();
+      // Clean path /…/:lesson (a _redirects 200 rewrite to this same file) —
+      // same additive pattern as reading-v2.js/listening.html's
+      // RouteParams.match(): checked first, falls back to ?lesson= unchanged.
+      var cleanLesson = window.RouteParams ? window.RouteParams.match([
+        { pattern: cfg.cleanPath, param: 'lesson' }
+      ]) : null;
+      var p = new URLSearchParams(location.search);
+      var lessonParam = (cleanLesson && cleanLesson.lesson) || p.get('lesson');
+      // a link straight to a lesson: ask for it now, not after the overview
+      // (openLesson below picks up this same request)
+      if (lessonParam) prefetchLesson(lessonParam);
       try {
         var d;
         if (cachedOv) { d = cachedOv; refreshOverview(); }
         else { d = await api(cfg.overviewPath); saveOvCache(d); }
         if (stopped) return;
         state.overview = d;
-        // Clean path /…/:lesson (a _redirects 200 rewrite to this same file) —
-        // same additive pattern as reading-v2.js/listening.html's
-        // RouteParams.match(): checked first, falls back to ?lesson= unchanged.
-        var cleanLesson = window.RouteParams ? window.RouteParams.match([
-          { pattern: cfg.cleanPath, param: 'lesson' }
-        ]) : null;
-        var p = new URLSearchParams(location.search);
-        var lessonParam = (cleanLesson && cleanLesson.lesson) || p.get('lesson');
         if (lessonParam) { await openLesson(lessonParam, p.get('ex'), true, !!cleanLesson); return; }
         state.view = 'overview';
         ceReplace({ view: 'overview' }, '', location.href);
@@ -875,8 +908,18 @@ function restoreHighlights(el) {
         if (nxl) whenIdle(function () { prefetchLesson(nxl.lesson.code); });
       } catch (e) {
         if (e && e.body && e.body.code === 'PLAN_REQUIRED') { renderPaywall(); return; }
-        app.innerHTML = '<p style="text-align:center;color:#dc2626;padding:40px">Lỗi tải dữ liệu. Thử tải lại trang.</p>';
+        if (stopped) return;
+        renderLoadError('Chưa tải được khoá học', e, function () { mainLoading(); loadOverview(); });
       }
+    }
+    // Nothing came back (no connection, server waking up): say so where the
+    // content would be, with a button that asks again.
+    function renderLoadError(title, e, again) {
+      app.dataset.view = 'error';
+      app.innerHTML = '<div class="ce-err" role="alert"><div class="ce-err-ic"><i class="fas fa-wifi"></i></div><b>' + esc(title) + '</b>' +
+        '<p>' + esc(e && e.status && e.message ? e.message : 'Kiểm tra kết nối mạng rồi bấm thử lại. Bài bạn đã làm vẫn được lưu.') + '</p>' +
+        '<button type="button" class="cx-cta" id="ce-err-again"><i class="fas fa-rotate-right"></i> Thử lại</button></div>';
+      document.getElementById('ce-err-again').addEventListener('click', again);
     }
     function renderPaywall() {
       app.innerHTML =
@@ -915,7 +958,7 @@ function restoreHighlights(el) {
       for (var mi = 0; mi < mods.length; mi++) {
         var ls = mods[mi].lessons || [];
         for (var li = 0; li < ls.length; li++) {
-          if (ls[li].unlocked && !ls[li].done && hasWork(ls[li])) return { module: mods[mi], lesson: ls[li] };
+          if (ls[li].unlocked && (!ls[li].done || owesEssay(ls[li])) && hasWork(ls[li])) return { module: mods[mi], lesson: ls[li] };
         }
       }
       return null;
@@ -942,7 +985,7 @@ function restoreHighlights(el) {
       if (!l.unlocked) return l.needsTestCode ? '<span class="cx-pill lock">🎫 Cần mã</span>' : '<span class="cx-pill lock"><i class="fas fa-lock"></i> Đang khoá</span>';
       if (!hasWork(l)) return '<span class="cx-pill">Tra cứu</span>';
       if (isNext) return '<span class="cx-pill go"><i class="fas fa-play"></i> Học tiếp</span>';
-      if (l.doneCount > 0) return '<span class="cx-pill prog">Đang học</span>';
+      if (l.doneCount > 0 || (cfg.bookFlow && l.practiceDone > 0)) return '<span class="cx-pill prog">Đang học</span>';
       return '<span class="cx-pill">Bắt đầu</span>';
     }
     function renderOverview() {
@@ -978,7 +1021,7 @@ function restoreHighlights(el) {
         }).join('');
         var modCls = cfg.moduleClass ? cfg.moduleClass(m, mi) : 'acc' + ((mi % 5) + 1);
         var total = (m.lessons || []).filter(hasWork).length;
-        var doneL = (m.lessons || []).filter(function (x) { return x.done; }).length;
+        var doneL = (m.lessons || []).filter(isFinished).length;
         var mpct = total ? Math.round(doneL / total * 100) : 0;
         var open = remembered ? remembered.indexOf(m.code) >= 0 : (nx ? nx.module.code === m.code : mi === 0);
         var progress = cfg.moduleProgress !== false
@@ -991,17 +1034,17 @@ function restoreHighlights(el) {
           '<h3>' + esc(m.title) + '</h3>' + progress + '</div><i class="fas fa-chevron-down cx-mod-caret"></i></summary>' +
           '<div class="cx-mod-body">' + lessons + '</div></details>';
       }).join('');
-      var nMod = (d.modules || []).length, nLes = 0, nEx = 0, doneLes = 0, doneEx = 0;
+      var nMod = (d.modules || []).length, nLes = 0, nEx = 0, doneLes = 0, doneEx = 0, nEs = 0, doneEs = 0;
       (d.modules || []).forEach(function (m) {
-        (m.lessons || []).forEach(function (l) { if (hasWork(l)) nLes++; nEx += (l.exerciseCount || 0); doneEx += Math.min(l.doneCount || 0, l.exerciseCount || 0); if (l.done) doneLes++; });
+        (m.lessons || []).forEach(function (l) { if (hasWork(l)) nLes++; nEx += (l.exerciseCount || 0); doneEx += Math.min(l.doneCount || 0, l.exerciseCount || 0); if (isFinished(l)) doneLes++; if (cfg.bookFlow) { nEs += (l.practiceCount || 0); doneEs += (l.practiceDone || 0); } });
       });
-      var cpct = nEx ? Math.round(doneEx / nEx * 100) : 0;
+      var cpct = nEx + nEs ? Math.round((doneEx + doneEs) / (nEx + nEs) * 100) : 0;
       // "Tiếp tục học" card: overall progress + one button straight into the
       // next lesson, instead of hunting for it in the module list.
       var progressCard = nLes ? '<div class="cx-progress">' +
           '<div class="cx-ring" style="--p:' + cpct + '"><b>' + cpct + '%</b></div>' +
           '<div class="cx-progress-body"><div class="cx-progress-t">Tiến độ khoá học</div>' +
-            '<div class="cx-progress-s"><b>' + doneLes + '</b>/' + nLes + ' buổi · <b>' + doneEx + '</b>/' + nEx + ' bài tập</div>' +
+            '<div class="cx-progress-s"><b>' + doneLes + '</b>/' + nLes + ' buổi · <b>' + doneEx + '</b>/' + nEx + ' bài tập' + (nEs ? ' · <b>' + doneEs + '</b>/' + nEs + ' bài viết trọn' : '') + '</div>' +
             (nx ? '<div class="cx-progress-n">' + (nx.lesson.doneCount ? 'Đang học: ' : 'Buổi tiếp theo: ') + '<b>' + esc(nx.lesson.title) + '</b></div>'
               : (doneLes ? '<div class="cx-progress-n">🎉 Bạn đã xong mọi buổi đang mở — mở buổi bất kỳ để ôn lại.</div>' : '')) +
           '</div>' +
@@ -1012,7 +1055,7 @@ function restoreHighlights(el) {
       return '<div class="' + (cfg.heroClass || 't1-hero') + ' pf-hero ' + (cfg.heroColor || 'pf-hero-sky') + (cfg.cover ? ' has-cover" data-mascot="none' : '') + '"><div class="pf-hero-body">' +
         '<h2>' + (cfg.heroTitle || cfg.title) + '</h2>' +
         '<p class="pf-hero-sub">' + esc((d.course && d.course.description) || cfg.heroFallback) + '</p>' +
-        (nLes ? '<div class="stats"><span>' + nMod + ' module</span><span>' + nLes + ' buổi</span><span>' + nEx + ' bài</span>' + (cfg.heroStatsExtra || '') + '</div>' : '') +
+        (nLes ? '<div class="stats"><span>' + nMod + ' ' + (cfg.unitWord || 'module') + '</span><span>' + nLes + ' buổi</span><span>' + nEx + (nEs ? ' bài tập</span><span>' + nEs + ' bài viết trọn' : ' bài') + '</span>' + (cfg.heroStatsExtra || '') + '</div>' : '') +
         '<button class="t1-btn pf-hbtn is-solid" id="t1-course-hist" style="margin-top:12px"><i class="fas fa-history"></i> Lịch sử luyện tập</button>' +
         '</div>' + (cfg.cover ? '<img class="cx-hero-cover" src="' + cfg.cover.src + '" alt="' + esc(cfg.cover.alt) + '" width="480" height="679" fetchpriority="high" decoding="async">' : '') + '</div>' + extra +
         (!isPremium() ? '<div class="t1-premium"><div style="font-size:22px">⭐</div><div class="t"><b>Nâng cấp Premium để luyện tập không giới hạn</b><span>' + cfg.premiumBlurb + '</span></div><button onclick="if(window.openUpgradeModal)window.openUpgradeModal()">Upgrade Premium</button></div>' : '') +
@@ -1028,7 +1071,7 @@ function restoreHighlights(el) {
     // the unit's next lesson (or its first, to review).
     function unitTarget(m) {
       var ls = (m.lessons || []).filter(function (l) { return l.unlocked && !l.needsTestCode; });
-      var todo = ls.filter(function (l) { return !l.done && hasWork(l); })[0];
+      var todo = ls.filter(function (l) { return (!l.done || owesEssay(l)) && hasWork(l); })[0];
       return todo || ls[0] || (m.lessons || [])[0] || null;
     }
     function unitGrid(d, nx) {
@@ -1037,7 +1080,7 @@ function restoreHighlights(el) {
       return '<div class="ce-ov-units"><div class="cx-mod-tools"><span>Nội dung khoá học</span><span class="ce-ov-hint"><i class="fas fa-arrow-left"></i> chọn buổi ở mục lục bên trái</span></div>' +
         '<div class="ce-units">' + mods.map(function (m, mi) {
           var ls = m.lessons || [];
-          var doneL = ls.filter(function (x) { return x.done; }).length;
+          var doneL = ls.filter(isFinished).length;
           var nL = ls.filter(hasWork).length;
           var pct = nL ? Math.round(doneL / nL * 100) : 0;
           var t = unitTarget(m);
@@ -1139,6 +1182,13 @@ function restoreHighlights(el) {
         }
         if (errCode === 'LESSON_LOCKED') { goOverview(); openTestCodeModal(code, 'locked'); return; }
         if (errCode === 'VOCAB_DAILY_REQUIRED') { renderVocabLock(e.message); return; }
+        // no answer at all → stay on this lesson, offer another try
+        if (!(e && e.status)) {
+          state.view = 'error';
+          renderSide();
+          renderLoadError('Chưa tải được buổi học', e, function () { openLesson(code, exCode, fromUrl, fromCleanPath); });
+          return;
+        }
         // the server's own reason (e.g. "Không tìm thấy buổi học") beats a bare "Lỗi"
         toast(e && e.status && e.message ? e.message : 'Lỗi tải buổi học', 'error'); goOverview();
       }
@@ -1208,10 +1258,124 @@ function restoreHighlights(el) {
       return '<div class="cx-below" role="status"><div class="cx-below-t"><i class="fas fa-triangle-exclamation"></i> Đã làm hết nhưng buổi học chưa đạt — bài tập về nhà chưa được tính hoàn thành</div>' +
         '<ul>' + rows.join('') + '</ul><div class="cx-below-n">Mỗi bài lấy điểm lần làm cao nhất, nên làm lại chỉ có thể tăng điểm.</div></div>';
     }
+    // The open lesson's steps in order, each { i } (exercise) or { task }, + done.
+    // cfg.bookFlow counts the essays too; other courses count exercises only.
+    function lessonFlow() {
+      var exs = state.exercises || [], steps = null;
+      if (cfg.bookFlow && cfg.lessonSteps) { try { steps = cfg.lessonSteps(state.lesson, exs); } catch (e) { steps = null; } }
+      return (steps || exs.map(function (_, i) { return { i: i }; })).map(function (s) {
+        return s.task ? { task: s.task, done: !!s.task.done } : { i: s.i, done: E.exDone(exs[s.i]) };
+      });
+    }
+    // previous / next lesson of the book, at the end of the page
+    function lessonNavHtml() {
+      var flat = [], at = -1;
+      ((state.overview && state.overview.modules) || []).forEach(function (m) { (m.lessons || []).forEach(function (l) { flat.push(l); }); });
+      flat.forEach(function (l, i) { if (l.code === state.lesson.code) at = i; });
+      if (at < 0) return '';
+      var btn = function (l, next) {
+        return l ? '<button type="button" class="ce-lnav-b' + (next ? ' is-next' : '') + '" data-code="' + esc(l.code) + '"' + (l.needsTestCode ? ' data-needs-code="1"' : '') + (l.unlocked ? '' : ' data-locked="1"') + '>' +
+          '<span>' + (next ? 'Buổi sau <i class="fas fa-arrow-right"></i>' : '<i class="fas fa-arrow-left"></i> Buổi trước') + '</span><b>' + esc(l.title) + '</b></button>' : '<span></span>';
+      };
+      return '<nav class="ce-lnav" aria-label="Chuyển buổi học">' + btn(flat[at - 1], false) + btn(flat[at + 1], true) + '</nav>';
+    }
+    // Theory of a bookFlow lesson. First card open = the first one that teaches
+    // (not last lesson's homework check); once work has started they all start
+    // closed. A word bank (7+ cards: one table per topic) gets a search box.
+    function lessonTheory(l, steps) {
+      var list = (l.theory || []).filter(function (t) { return t.src !== 'homework'; });
+      if (!cfg.bookFlow) return renderTheory(list);
+      var openAt = list.findIndex(function (t) { return !/homework review/i.test(t.title || ''); });
+      if (steps.some(function (s) { return s.done; })) openAt = -1;
+      var tools = list.length < 2 ? '' : '<div class="ce-th-tools">' +
+        (list.length >= 7 ? '<label class="ce-th-search"><i class="fas fa-search"></i><input type="search" class="ce-th-find" placeholder="Tìm từ tiếng Anh hoặc tiếng Việt…" aria-label="Tìm trong bảng từ" autocomplete="off"></label><span class="ce-th-n" role="status"></span>' : '') +
+        '<button type="button" class="cx-link ce-th-all">Mở tất cả</button></div>';
+      return renderTheory(list, { openAt: openAt, tools: tools });
+    }
+    function foldText(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+    function bindLessonExtras() {
+      if (!cfg.bookFlow) return;
+      var box = app.querySelector('.t1-theory');
+      var all = box && box.querySelector('.ce-th-all');
+      if (all) {
+        var cards = Array.prototype.slice.call(box.querySelectorAll('.t1-th'));
+        var sync = function () { all.textContent = cards.every(function (c) { return c.open; }) ? 'Thu gọn tất cả' : 'Mở tất cả'; };
+        cards.forEach(function (c) { c.addEventListener('toggle', sync); });
+        all.addEventListener('click', function () {
+          var open = !cards.every(function (c) { return c.open; });
+          cards.forEach(function (c) { c.open = open; });
+        });
+        sync();
+        var find = box.querySelector('.ce-th-find');
+        if (find) find.addEventListener('input', function () {
+          var q = foldText(find.value.trim()), hits = 0;
+          cards.forEach(function (c) {
+            var n = 0;
+            c.querySelectorAll('.bk-tbl tr').forEach(function (tr) {
+              if (tr.querySelector('th')) return;
+              var ok = !q || foldText(tr.textContent).indexOf(q) >= 0;
+              tr.hidden = !ok;
+              if (ok) n++;
+            });
+            hits += n;
+            c.hidden = !!q && !n;
+            if (q) c.open = n > 0;
+          });
+          box.querySelector('.ce-th-n').textContent = q ? (hits ? hits + ' kết quả' : 'Không tìm thấy') : '';
+        });
+      }
+      app.querySelectorAll('.ce-lnav-b').forEach(function (b) {
+        b.addEventListener('click', function () { lessonGo(b.dataset.code, b.dataset.needsCode === '1', b.dataset.locked === '1'); });
+        b.addEventListener('pointerenter', function () { if (!b.dataset.locked && !b.dataset.needsCode) prefetchLesson(b.dataset.code); });
+      });
+      // jump bar: one chip per block that is really on the page
+      var steps = lessonFlow(), th = app.querySelectorAll('.t1-theory');
+      var hw = null, main = null;
+      th.forEach(function (t) { if (t.compareDocumentPosition(app.querySelector('.t1-ex-list') || t) & Node.DOCUMENT_POSITION_PRECEDING) hw = t; else main = t; });
+      var secs = [
+        [main, 'fa-book-open', 'Lý thuyết'],
+        [app.querySelector('.t1-ex-list'), 'fa-list-check', 'Bài tập <b>' + steps.filter(function (s) { return s.done; }).length + '/' + steps.length + '</b>'],
+        [app.querySelector('.bk-wrap, .wb-locked'), app.querySelector('.bk-wrap') ? 'fa-key' : 'fa-lock', 'Bài mẫu'],
+        [hw, 'fa-house', 'Tự kiểm tra'],
+        [app.querySelector('.ms-vocab'), 'fa-bookmark', 'Từ vựng'],
+      ].filter(function (s) { return s[0]; });
+      if (secs.length < 2) return;
+      var bar = document.createElement('nav');
+      bar.className = 'ce-jump';
+      bar.setAttribute('aria-label', 'Đi tới phần');
+      bar.innerHTML = secs.map(function (s, i) { return '<button type="button" data-k="' + i + '"><i class="fas ' + s[1] + '"></i> ' + s[2] + '</button>'; }).join('');
+      var head = app.querySelector('.cx-lhead');
+      head.parentNode.insertBefore(bar, head.nextSibling);
+      var btns = bar.querySelectorAll('button');
+      var mark = function () {
+        var line = bar.getBoundingClientRect().bottom + 60, cur = -1;
+        secs.forEach(function (s, i) { if (s[0].getBoundingClientRect().top <= line) cur = i; });
+        btns.forEach(function (b, i) {
+          var on = i === cur;
+          if (on === b.classList.contains('is-on')) return;
+          b.classList.toggle('is-on', on);
+          if (on) { b.setAttribute('aria-current', 'true'); bar.scrollLeft = b.offsetLeft - 24; } else b.removeAttribute('aria-current');
+        });
+      };
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var y = secs[+b.dataset.k][0].getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(bar).top) || 0) - bar.offsetHeight - 10;
+          window.scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' });
+        });
+      });
+      var raf = 0;
+      jumpScroll = function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (bar.isConnected) mark(); }); };
+      window.addEventListener('scroll', jumpScroll, { passive: true });
+      mark();
+    }
+    var jumpScroll = null; // the lesson page's scroll listener (render() drops it)
+    function dropJump() { if (jumpScroll) { window.removeEventListener('scroll', jumpScroll); jumpScroll = null; } }
     function renderLesson() {
       var l = state.lesson || {};
       var n = state.exercises.length;
-      var doneN = state.exercises.filter(E.exDone).length;
+      var steps = lessonFlow();
+      var nStep = steps.length, doneN = steps.filter(function (s) { return s.done; }).length;
       var firstTodo = state.exercises.findIndex(function (e) { return !E.exDone(e); });
       var cards = state.exercises.map(function (ex, i) {
         var done = E.exDone(ex);
@@ -1233,32 +1397,40 @@ function restoreHighlights(el) {
       // cfg.lessonList(l, cards, exercises) may lay the cards out itself
       // (Mindset interleaves its Reading/Listening tests in book order).
       var exs = cfg.lessonList ? cfg.lessonList(l, cards, state.exercises) : cards.join('');
-      var pct = n ? Math.round(doneN / n * 100) : 0;
-      var startLabel = !n ? '' : firstTodo < 0 ? '<i class="fas fa-rotate-left"></i> Làm lại từ đầu'
+      var pct = nStep ? Math.round(doneN / nStep * 100) : 0;
+      var nEssay = nStep - n;
+      var startLabel = !nStep ? '' : doneN === nStep ? '<i class="fas fa-rotate-left"></i> Làm lại từ đầu'
         // Mindset (cfg.lessonList) numbers its steps in book order, not by
         // exercise index — no number in its button.
         : doneN ? '<i class="fas fa-play"></i> Làm tiếp' + (cfg.lessonList ? '' : ' bài ' + (firstTodo + 1)) : '<i class="fas fa-play"></i> Bắt đầu' + (cfg.lessonList ? '' : ' bài 1');
-      return '<div class="ce-backrow"><button class="t1-btn" id="t1-back-ov-btn" title="Về danh sách buổi học"><i class="fas fa-arrow-left"></i> Quay lại</button></div>' +
+      return '<div class="ce-backrow"><button class="t1-btn" id="t1-back-ov-btn" title="Về danh sách buổi học"><i class="fas fa-arrow-left"></i> ' + (cfg.bookFlow ? 'Danh sách buổi' : 'Quay lại') + '</button></div>' +
         '<div class="cx-lhead' + (cfg.cover ? ' has-cover' : '') + '">' +
           (cfg.cover ? '<img class="cx-lhead-cover" src="' + cfg.cover.thumb + '" alt="' + esc(cfg.cover.alt) + '" width="160" height="226" decoding="async">' : '') +
-          '<div class="t1-crumb"><span id="t1-back-ov" role="link" tabindex="0">Khoá học</span> › ' + esc(l.title || '') + '</div>' +
+          '<div class="t1-crumb"><span id="t1-back-ov" role="link" tabindex="0">Khoá học</span> › ' + esc((cfg.bookFlow && moduleTitle(l)) || l.title || '') + '</div>' +
           '<h2 class="cx-lhead-t">' + esc(l.title || '') + (l.isTest ? ' <span class="t1-tag">Kiểm tra</span>' : '') + '</h2>' +
-          (n ? '<div class="cx-lhead-meta"><span><i class="fas fa-list-check"></i> ' + n + ' bài tập</span>' +
+          (!nStep && cfg.bookFlow && pagesOf(l) ? '<div class="cx-lhead-meta"><span><i class="fas fa-magnifying-glass"></i> Tra cứu khi cần</span><span><i class="fas fa-book-open"></i> Sách trang ' + pagesOf(l) + '</span></div>' : '') +
+          (nStep ? '<div class="cx-lhead-meta">' + (n ? '<span><i class="fas fa-list-check"></i> ' + n + ' bài tập</span>' : '') +
+            (nEssay ? '<span><i class="fas fa-pen-nib"></i> ' + nEssay + ' đề viết trọn bài</span>' : '') +
             (l.durationMinutes ? '<span><i class="far fa-clock"></i> ' + l.durationMinutes + ' phút</span>' : '') +
-            '<span><i class="fas fa-circle-check"></i> Đã xong ' + doneN + '/' + n + '</span>' +
+            '<span><i class="fas fa-circle-check"></i> Đã xong ' + doneN + '/' + nStep + (nEssay ? ' bước' : '') + '</span>' +
             (pagesOf(l) ? '<span><i class="fas fa-book-open"></i> Sách trang ' + pagesOf(l) + '</span>' : '') + '</div>' +
             '<div class="cx-lhead-row"><div class="cx-bar"><span style="width:' + pct + '%"></span></div>' +
-            '<button class="cx-cta" id="cx-start" data-i="' + (firstTodo < 0 ? 0 : firstTodo) + '">' + startLabel + '</button></div>' : '') +
+            (n || doneN < nStep ? '<button class="cx-cta" id="cx-start" data-i="' + (firstTodo < 0 ? 0 : firstTodo) + '">' + startLabel + '</button>' : '') + '</div>' : '') +
         '</div>' +
         belowPassBox(l.passStatus) +
         ((l.objectives && l.objectives.length) ? '<div class="t1-objs"><div class="t1-objs-t">🎯 Mục tiêu buổi học</div><ul>' + l.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>' : '') +
         // src 'homework' cards belong after the exercises (cfg.lessonFooter)
-        renderTheory((l.theory || []).filter(function (t) { return t.src !== 'homework'; })) +
+        lessonTheory(l, steps) +
         ((l.keyLanguage && l.keyLanguage.length) ? '<details class="t1-key"><summary>🧩 Ngữ pháp / Cấu trúc cần nhớ</summary><ul>' + l.keyLanguage.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></details>' : '') +
         (cfg.lessonExtra ? cfg.lessonExtra(l) : '') +
         (n && !cfg.lessonList ? '<div class="cx-sec-h" id="cx-ex-h"><span>📝 Bài tập</span><span class="cx-sec-c">' + doneN + '/' + n + ' đã làm</span></div>' : '') +
         (exs ? '<div class="t1-ex-list">' + exs + '</div>' : '') +
-        (cfg.lessonFooter ? cfg.lessonFooter(l) : '');
+        (cfg.lessonFooter ? cfg.lessonFooter(l) : '') +
+        (cfg.bookFlow ? lessonNavHtml() : '');
+    }
+    function moduleTitle(l) {
+      var m = ((state.overview && state.overview.modules) || []).find(function (x) { return (x.lessons || []).some(function (y) { return y.code === l.code; }); });
+      return m ? m.title : '';
     }
     function openExerciseAt(i) {
       if (i < 0 || i >= state.exercises.length) return;
@@ -1270,6 +1442,7 @@ function restoreHighlights(el) {
       window.scrollTo(0, 0);
     }
     function bindLesson() {
+      bindLessonExtras();
       var crumb = document.getElementById('t1-back-ov');
       crumb.addEventListener('click', goOverview);
       crumb.addEventListener('keydown', function (e) { if (e.key === 'Enter') goOverview(); });
@@ -1620,10 +1793,20 @@ function restoreHighlights(el) {
       var nEx = state.exercises.length;
       var pct = Math.round(((pr[1] + 1) / nEx) * 100);
       var backTitle = pr[0] > 0 ? 'Quay lại bài trước' : 'Quay lại danh sách bài';
+      // bookFlow: the place among ALL steps, same number as on the lesson page
+      var pos = [pr[0], pr[1]], total = nEx;
+      if (cfg.bookFlow) {
+        var flow = lessonFlow();
+        total = flow.length;
+        flow.forEach(function (s, k) { if (s.i === pr[0]) pos[0] = k; if (s.i === pr[1]) pos[1] = k; });
+      }
       return '<div class="ce-ex-layout"><div class="ce-ex-main">' +
-        '<div class="t1-topbar"><span class="ce-topbar-l"><button class="t1-btn" id="t1-prev" title="' + backTitle + '"><i class="fas fa-arrow-left"></i><span class="ce-lbl"> Quay lại</span></button>' +
-        '<button class="t1-btn" id="t1-quit" title="Về danh sách bài"><i class="fas fa-times"></i><span class="ce-lbl"> Thoát</span></button></span>' +
-        '<span style="font-size:12px;color:#9ca3af;font-weight:700">Bài ' + (pr[0] + 1) + (pr[1] > pr[0] ? '–' + (pr[1] + 1) : '') + ' / ' + nEx +
+        '<div class="t1-topbar">' + (cfg.bookFlow
+          ? '<span class="ce-topbar-l"><button class="t1-btn" id="t1-quit" title="Về buổi học"><i class="fas fa-list-ul"></i><span class="ce-lbl"> Về buổi học</span></button>' +
+            '<button class="t1-btn" id="t1-prev" title="Bài trước"' + (pr[0] > 0 ? '' : ' hidden') + '><i class="fas fa-arrow-left"></i><span class="ce-lbl"> Bài trước</span></button></span>'
+          : '<span class="ce-topbar-l"><button class="t1-btn" id="t1-prev" title="' + backTitle + '"><i class="fas fa-arrow-left"></i><span class="ce-lbl"> Quay lại</span></button>' +
+        '<button class="t1-btn" id="t1-quit" title="Về danh sách bài"><i class="fas fa-times"></i><span class="ce-lbl"> Thoát</span></button></span>') +
+        '<span class="ce-pos" style="font-size:12px;color:#9ca3af;font-weight:700">' + (cfg.bookFlow ? 'Bước ' : 'Bài ') + (pos[0] + 1) + (pos[1] > pos[0] ? '–' + (pos[1] + 1) : '') + ' / ' + total +
         '<button class="t1-hist-btn" id="t1-hist-btn" title="' + esc(histTitle || 'Lịch sử luyện tập bài này') + '"><i class="fas fa-history"></i> Lịch sử</button></span>' +
         (ex.timerMinutes ? '<span class="t1-timer" id="t1-timer">' + timerHtml(ex.timerMinutes * 60) + '</span>' : '<span></span>') + '</div>' +
         (ui.progressHtml ? ui.progressHtml(pct) : stepsHtml(pr)) +
@@ -1921,6 +2104,14 @@ function restoreHighlights(el) {
     // click one to jump straight to that exercise.
     function stepsHtml(pr) {
       pr = pr || [state.exIdx, state.exIdx];
+      if (cfg.bookFlow) {
+        return '<div class="cx-steps" aria-label="Các bước của buổi học">' + lessonFlow().map(function (s, k) {
+          var name = 'Bước ' + (k + 1) + ': ' + (s.task ? 'Viết trọn bài — ' + (s.task.title || '') : state.exercises[s.i].title || '');
+          if (s.task) return '<a class="cx-seg is-task' + (s.done ? ' done' : '') + '" href="' + esc(s.task.href) + '" title="' + esc(name) + '" aria-label="' + esc(name) + '"></a>';
+          var cur = s.i >= pr[0] && s.i <= pr[1];
+          return '<button type="button" class="cx-seg' + (s.done ? ' done' : '') + (cur ? ' cur' : '') + '" data-i="' + s.i + '" title="' + esc(name) + '" aria-label="' + esc(name) + (s.done ? ' (đã làm)' : '') + '"' + (cur ? ' aria-current="step"' : '') + '></button>';
+        }).join('') + '</div>';
+      }
       return '<div class="cx-steps" aria-label="Các bài trong buổi học">' + state.exercises.map(function (e, i) {
         var done = exDone(e) || state.results.some(function (r) { return r.code === e.code; });
         var cur = i >= pr[0] && i <= pr[1];
@@ -1986,7 +2177,7 @@ function restoreHighlights(el) {
       document.getElementById('t1-prev').addEventListener('click', prevExercise);
       document.getElementById('t1-quit').addEventListener('click', goToLesson);
       document.getElementById('t1-back-ls').addEventListener('click', goToLesson);
-      document.querySelectorAll('.cx-seg').forEach(function (b) {
+      document.querySelectorAll('.cx-seg[data-i]').forEach(function (b) {
         b.addEventListener('click', function () {
           var i = +b.dataset.i;
           if (i === state.exIdx) return;
@@ -2806,6 +2997,7 @@ function restoreHighlights(el) {
       if (stopped) return;
       stopped = true;
       stopTimer();
+      dropJump();
       window.removeEventListener('popstate', onPop);
       document.removeEventListener('visibilitychange', onVis);
       document.removeEventListener('keydown', onEsc);

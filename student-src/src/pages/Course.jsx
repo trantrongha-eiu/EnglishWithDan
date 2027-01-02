@@ -90,7 +90,13 @@ export default function Course({ kind }) {
       </div>
     );
   }
-  if (!ready) return <div className="route-loading">Đang tải…</div>;
+  if (!ready) {
+    return (
+      <div className="cx-boot" role="status" aria-label="Đang tải khoá học">
+        <span style={{ height: 150 }} /><span style={{ height: 84 }} /><span style={{ height: 84 }} />
+      </div>
+    );
+  }
   return <CourseRoutes kind={kind} />;
 }
 

@@ -62,8 +62,8 @@ function bookSwitcher(current) {
   return '<nav class="sk-books wb-books" aria-label="Chọn quyển">' + Object.keys(BOOKS).map((k) => {
     const b = BOOKS[k];
     const on = k === current;
-    return '<a class="sk-book sk-b' + k + (on ? ' is-on' : '') + '" href="/app/writing-' + k + '"' + (on ? ' aria-current="page"' : '') + '>' +
-      '<img class="wb-cover" src="' + coverOf(k).thumb + '" alt="" width="160" height="226" decoding="async"><span class="sk-book-b"><b>Quyển ' + k + ' · Band ' + b.band + '</b><span>' + b.goal + '</span></span></a>';
+    return '<a class="sk-book sk-b' + k + (on ? ' is-on' : '') + '" href="/app/writing-' + k + '" data-book="WRITING-' + k + '"' + (on ? ' aria-current="page"' : '') + '>' +
+      '<img class="wb-cover" src="' + coverOf(k).thumb + '" alt="" width="160" height="226" decoding="async"><span class="sk-book-b"><b>Quyển ' + k + '<i> · </i><em>Band ' + b.band + '</em></b><span>' + b.goal + '</span></span></a>';
   }).join('') + '</nav>';
 }
 
@@ -74,6 +74,10 @@ export function writingBookOverride(n) {
   const PAGE = '/app/writing-' + N;
   let E = null;
   const vocab = vocabSaver(() => E);
+  const warm = (e) => {
+    const a = e.target.closest && e.target.closest('.wb-books a[data-book]');
+    if (a && E && E.warmCourse) E.warmCourse(a.dataset.book);
+  };
   // ?after=<task id> on arrival (read now — the engine rewrites the URL)
   let pendingAfter = new URLSearchParams(window.location.search).get('after');
 
@@ -111,7 +115,7 @@ export function writingBookOverride(n) {
     const next = flow.findIndex((f) => (f.task ? !handedIn(f.task) : !(E && E.exDone(f.ex))));
     const card = (i, k) => (k === next ? cards[i] : cards[i].replace(' is-next"', '"'));
     let last = '';
-    return '<div class="ms-flow-h"><i class="fas fa-list-ol"></i> Các bước của buổi học — làm lần lượt từ trên xuống' +
+    return '<div class="ms-flow-h"><i class="fas fa-list-ol"></i><b>Các bước của buổi học</b><small>làm lần lượt từ trên xuống</small>' +
       (essays ? '<span>' + essays + ' bài viết trọn</span>' : '') + '</div>' +
       flow.map((f, k) => {
         const s = stageOf(f);
@@ -181,6 +185,8 @@ export function writingBookOverride(n) {
     cleanPath: new RegExp('^' + PAGE + '/([^/?#]+)$'),
     dictionaryKey: 'writing-' + N,
     exerciseTools: true,
+    bookFlow: true,
+    unitWord: 'phần',
     title: '✍️ IELTS Writing — Quyển ' + N,
     heroTitle: 'IELTS Writing <span class="pf-tag">Quyển ' + N + '</span>',
     heroColor: book.color,
@@ -214,10 +220,14 @@ export function writingBookOverride(n) {
     setup(engine) {
       E = engine;
       document.addEventListener('click', vocab.onClick);
+      engine.app.addEventListener('pointerover', warm);
+      engine.app.addEventListener('focusin', warm);
       base.setup(engine);
     },
     teardown(engine) {
       document.removeEventListener('click', vocab.onClick);
+      engine.app.removeEventListener('pointerover', warm);
+      engine.app.removeEventListener('focusin', warm);
       base.teardown(engine);
     },
   });
