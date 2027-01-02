@@ -76,7 +76,6 @@ body:has(> .navbar), body:has(.navbar) { background: var(--pf-paper); }
 .intake-section, .courses-section, .testimonials-section, .results-section { background: var(--pf-paper2) !important; }
 section:not([class]), #platform { background: var(--pf-paper); }
 .ai-writing-section { background: var(--pf-paper2) !important; border: 2px solid var(--dh-line); }
-.intake-flyer { border: 3px solid var(--pf-ink) !important; border-radius: 20px !important; box-shadow: 6px 6px 0 var(--pf-ink) !important; }
 .intake-item, .why-card, .course-card, .testi-card, .result-card, .ai-card, .ai-example-card, .cert-item,
 .skill-card, .qc-card, .faq-item, .tc-test, .tc-stat, .ve-card, .legal-wrap, .stat-item {
   border: 2px solid var(--dh-line) !important; border-radius: 20px !important; box-shadow: 0 3px 0 var(--dh-line) !important;
@@ -84,7 +83,7 @@ section:not([class]), #platform { background: var(--pf-paper); }
 .intake-item:hover, .why-card:hover, .course-card:hover, .testi-card:hover, .skill-card:hover, .qc-card:hover, .tc-test:hover {
   border-color: var(--pf-ink) !important; transform: translateY(-2px); box-shadow: 0 5px 0 var(--pf-ink) !important;
 }
-.intake-tag, .course-target, .t-badge { border-radius: 999px !important; }
+.course-target, .t-badge { border-radius: 999px !important; }
 .why-icon, .skill-icon, .qc-icon, .cert-icon, .ci-icon { border-radius: 14px !important; border: 2px solid color-mix(in srgb, currentColor 30%, transparent); }
 .course-thumb { border-bottom: 2px solid var(--dh-line); }
 .result-card { overflow: hidden; }
@@ -145,7 +144,7 @@ section:not([class]), #platform { background: var(--pf-paper); }
 [data-theme="dark"] .register-promo { background: #2a2110 !important; border-color: #5c4718 !important; }
 [data-theme="dark"] .register-promo, [data-theme="dark"] .register-promo * { color: #f3e2b8; }
 .ve-icon { border: 2.5px solid var(--pf-ink); }
-[data-theme="dark"] :is(.login-card, .register-card, .ve-card, .form-card, .cta-banner, .et-hero-card, .aff-home-card, .intake-flyer) { border-color: #3a3a3a !important; box-shadow: 6px 6px 0 #000 !important; }
+[data-theme="dark"] :is(.login-card, .register-card, .ve-card, .form-card, .cta-banner, .et-hero-card, .aff-home-card) { border-color: #3a3a3a !important; box-shadow: 6px 6px 0 #000 !important; }
 [data-theme="dark"] .hero-img img { border-color: #3a3a3a; box-shadow: 6px 6px 0 #000 !important; }
 
 @media (max-width: 600px) {

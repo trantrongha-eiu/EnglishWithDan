@@ -34,7 +34,7 @@ export function ShareButton() {
   );
 }
 
-// A score report or the intake flyer, full size. Click anywhere or Esc closes.
+// A score report, full size. Click anywhere or Esc closes.
 export function Lightbox({ shot, onClose }) {
   useEffect(() => {
     if (!shot) return undefined;

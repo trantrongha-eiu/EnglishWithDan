@@ -164,30 +164,20 @@ export default function Home() {
         </section>
 
         {/* ════════════════════ KHAI GIẢNG (new intakes) ════════════════════
-             Update the flyer + the 4 rows below together when a new intake opens.
+             One start date for every course: change it in the heading when a new intake opens.
              Rows are static on purpose: the /api/courses cards further down are the
              long-running programmes; this block is the current intake only. */}
         <section id="khai-giang" className="intake-section">
           <div className="section-head" data-reveal="" style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 40px' }}>
-            <div className="section-tag intake-tag"><i className="fas fa-bullhorn"></i> Khai giảng 30/11 &amp; 21/12</div>
-            <h2 className="section-title">4 khóa mới — <span style={{ color: 'var(--blue)' }}>nhận lớp ngay</span></h2>
-            <p className="section-sub" style={{ margin: '0 auto' }}>Lớp nhỏ ≤ 12 học viên · Lịch học linh hoạt · Học Online hoặc Offline</p>
+            <h2 className="section-title">Khai giảng <span style={{ color: 'var(--blue)' }}>22/2/2027</span></h2>
+            <p className="section-sub" style={{ margin: '0 auto' }}>Tất cả các khóa cùng khai giảng thứ Hai, 22/2/2027. Lớp nhỏ ≤ 12 học viên, lịch học linh hoạt, học Online hoặc Offline.</p>
           </div>
 
           <div className="intake-wrap">
-            <button type="button" className="intake-flyer" data-reveal="" onClick={() => zoom('/img/khai-giang-2026-11.jpg', 'Khai giảng 30/11 & 21/12 – 4 khóa mới')} aria-label="Xem ảnh lịch khai giảng cỡ lớn">
-              <picture>
-                <source srcSet="/img/khai-giang-2026-11.webp" type="image/webp" />
-                <img src="/img/khai-giang-2026-11.jpg" width="2150" height="1712" loading="lazy" alt="Lịch khai giảng 4 khóa mới: IELTS Foundation 0→3.0, Tiếng Anh Giao Tiếp A1→A2, IELTS 3.0→4.0, IELTS 5.0→6.0" />
-              </picture>
-              <span className="intake-zoom" aria-hidden="true"><i className="fas fa-search-plus"></i> Xem ảnh lớn</span>{' '}
-            </button>
-
             <div className="intake-list" data-reveal-children="">
               <div className="intake-item">
                 <div className="intake-head">
-                  <span className="intake-kind">Mất gốc</span>{' '}
-                  <span className="intake-date"><i className="far fa-calendar"></i> 30/11</span>
+                  <span className="intake-kind">Mất gốc</span>
                 </div>
                 <h3>IELTS Foundation <span className="intake-band">0 → 3.0</span></h3>
                 <p>3 tháng · 2 buổi/tuần · 2h/buổi</p>
@@ -198,8 +188,7 @@ export default function Home() {
               </div>
               <div className="intake-item">
                 <div className="intake-head">
-                  <span className="intake-kind">Giao tiếp</span>{' '}
-                  <span className="intake-date"><i className="far fa-calendar"></i> 30/11</span>
+                  <span className="intake-kind">Giao tiếp</span>
                 </div>
                 <h3>Tiếng Anh Giao Tiếp <span className="intake-band">A1 → A2</span></h3>
                 <p>3 tháng · 2 buổi/tuần · 2h/buổi</p>
@@ -210,8 +199,7 @@ export default function Home() {
               </div>
               <div className="intake-item">
                 <div className="intake-head">
-                  <span className="intake-kind">Luyện thi</span>{' '}
-                  <span className="intake-date"><i className="far fa-calendar"></i> 21/12</span>
+                  <span className="intake-kind">Luyện thi</span>
                 </div>
                 <h3>IELTS <span className="intake-band">3.0 → 4.0</span></h3>
                 <p>3 tháng · 2 buổi/tuần · 2h/buổi · Giáo trình Mindset 1 + bộ tài liệu Speaking &amp; Writing của thầy Daniel</p>
@@ -222,8 +210,7 @@ export default function Home() {
               </div>
               <div className="intake-item">
                 <div className="intake-head">
-                  <span className="intake-kind">Luyện thi</span>{' '}
-                  <span className="intake-date"><i className="far fa-calendar"></i> 30/11</span>
+                  <span className="intake-kind">Luyện thi</span>
                 </div>
                 <h3>IELTS <span className="intake-band">5.0 → 6.0</span></h3>
                 <p>3 tháng · 3 buổi/tuần · 1h40/buổi · 6 tuần cuối luyện đề chuyên sâu · Speaking 1-1, nhận feedback trực tiếp từ giáo viên</p>
@@ -232,8 +219,8 @@ export default function Home() {
                   <button type="button" className="btn btn-primary" onClick={() => openConsult('IELTS 5.0 → 6.0')}>Đăng ký</button>
                 </div>
               </div>
-              <p className="intake-note"><i className="fas fa-map-marker-alt"></i> Học offline tại 1239 Đ. Mỹ Phước – Tân Vạn, Bình Dương, TP.HCM</p>
             </div>
+            <p className="intake-note"><i className="fas fa-map-marker-alt"></i> Học offline tại 1239 Đ. Mỹ Phước – Tân Vạn, Bình Dương, TP.HCM</p>
           </div>
         </section>
 

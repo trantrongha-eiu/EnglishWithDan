@@ -82,11 +82,10 @@ const PAGES = {
       await page.keyboard.press('Escape');
       await expect(page.locator('#result-lightbox')).not.toHaveClass(/open/);
       expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
-      // the intake flyer uses the same lightbox; a click on it closes
-      await page.locator('.intake-flyer').click();
-      await expect(page.locator('#result-lightbox-caption')).toHaveText('Khai giảng 30/11 & 21/12 – 4 khóa mới');
-      await page.locator('#result-lightbox').click();
-      await expect(page.locator('#result-lightbox')).not.toHaveClass(/open/);
+      // one start date for every course, no old one left
+      await expect(page.locator('#khai-giang h2')).toHaveText('Khai giảng 22/2/2027');
+      await expect(page.locator('#khai-giang .intake-item')).toHaveCount(4);
+      await expect(page.locator('body')).not.toContainText(/30\/11|21\/12/);
       // books on sale: covers, prices, the order dialog
       await expect(page.locator('#sach .bks-cover')).toHaveCount(6);
       await expect(page.locator('#sach .bks-price strong')).toHaveText(['110.000đ', '110.000đ', '130.000đ', '110.000đ', '110.000đ', '130.000đ']);
