@@ -86,6 +86,7 @@ const PAGES = {
       await expect(page.locator('#khai-giang h2')).toHaveText('Khai giảng 22/2/2027');
       await expect(page.locator('#khai-giang .intake-item')).toHaveCount(6);
       await expect(page.locator('#khai-giang .intake-price strong')).toHaveText(['6.480.000đ', '990.000đ', '6.480.000đ', '6.480.000đ', '6.930.000đ', '8.100.000đ']);
+      await expect(page.locator('#khai-giang .section-head')).toContainText('đến hết 15/2/2027');
       // online: 200k a month less
       await expect(page.locator('#khai-giang .intake-price small:last-child')).toContainText(['5.880.000đ', '790.000đ', '5.880.000đ', '5.880.000đ', '6.330.000đ', '7.500.000đ']);
       await expect(page.locator('body')).not.toContainText(/30\/11|21\/12/);

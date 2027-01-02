@@ -164,13 +164,15 @@ export default function Home() {
         </section>
 
         {/* ════════════════════ KHAI GIẢNG (new intakes) ════════════════════
-             One start date for every course: change it in the heading when a new intake opens.
+             One start date for every course: change it in the heading when a new intake opens,
+             with the early-bird deadline (one week before the start).
              Rows are static on purpose: the /api/courses cards further down are the
              long-running programmes; this block is the current intake only. */}
         <section id="khai-giang" className="intake-section">
           <div className="section-head" data-reveal="" style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 40px' }}>
             <h2 className="section-title">Khai giảng <span style={{ color: 'var(--blue)' }}>22/2/2027</span></h2>
             <p className="section-sub" style={{ margin: '0 auto' }}>Tất cả các khóa cùng khai giảng thứ Hai, 22/2/2027. Lớp nhỏ ≤ 12 học viên, lịch học linh hoạt. Học offline tại lớp, hoặc học online giảm 200.000đ mỗi tháng.</p>
+            <p className="section-sub" style={{ margin: '10px auto 0' }}><strong>Giá đăng ký sớm áp dụng đến hết 15/2/2027.</strong></p>
           </div>
 
           <div className="intake-wrap">
