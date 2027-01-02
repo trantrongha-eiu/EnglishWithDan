@@ -51,6 +51,23 @@ const cta = (
   </>
 );
 
+// Student score reports: photos carry the "daniel ha" watermark, with the face,
+// ID, birth date and report numbers covered before they are added here.
+const RESULTS = [
+  { img: 'AiVan7.5.jpg', name: 'Nguyễn Thị Ái Vân', band: '7.5', alt: 'Giấy báo điểm IELTS Overall 7.5 của học viên Nguyễn Thị Ái Vân' },
+  { img: 'Tue7.0.jpg', name: 'Lai Nhã Tuệ', band: '7.0', alt: 'Giấy báo điểm IELTS Overall 7.0 của học viên Lai Nhã Tuệ' },
+  { img: 'WeiCheng6.5.jpg', name: 'Ding Weicheng', band: '6.5', alt: 'Giấy báo điểm IELTS Overall 6.5 của học viên Ding Weicheng' },
+  { img: 'Dieu6.5.jpg', name: 'Ngọc Diệu', band: '6.5', alt: 'Tin nhắn học viên Ngọc Diệu báo điểm IELTS Overall 6.5 cho thầy Daniel Hà' },
+  { img: 'An6.0.jpg', name: 'Võ Trần Bình An', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Võ Trần Bình An' },
+  { img: 'Nhu6.0.jpg', name: 'Võ Thị Huỳnh Như', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Võ Thị Huỳnh Như' },
+  { img: 'Long6.0.jpg', name: 'Tôn Việt Thanh Long', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Tôn Việt Thanh Long, thi lại Speaking đạt 6.5' },
+  { img: 'Long6.0-chat.jpg', name: 'Thanh Long: Speaking +1.5', band: '6.0', alt: 'Tin nhắn học viên Thanh Long báo Speaking tăng 1.5 band sau 3 tuần' },
+  { img: 'Thuan6.0.jpg', name: 'Phạm Mỹ Thuận', band: '6.0', alt: 'Kết quả IELTS Overall 6.0 và tin nhắn của học viên Phạm Mỹ Thuận' },
+  { img: 'QuangHa6.0.jpg', name: 'Nguyễn Quang Hà', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Nguyễn Quang Hà' },
+  { img: 'QuangHa6.0-chat.jpg', name: 'Quang Hà báo điểm', band: '6.0', alt: 'Tin nhắn học viên Quang Hà báo điểm IELTS Overall 6.0' },
+  { img: 'Hoan6.0.jpg', name: 'Nguyễn Văn Hoàn', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Nguyễn Văn Hoàn' },
+];
+
 export default function Home() {
   const aff = useAffiliate();
   const cur = useScrollSpy();
@@ -542,36 +559,13 @@ export default function Home() {
           </div>
 
           <div className="results-grid" data-reveal-children="">
-            <button type="button" className="result-card" onClick={() => zoom('img/AiVan7.5.jpg', 'Nguyễn Thị Ái Vân · Overall 7.5')}>{' '}
-              <img src="/img/AiVan7.5.jpg" alt="Giấy báo điểm IELTS Overall 7.5 của học viên Nguyễn Thị Ái Vân" loading="lazy" />
-              <div className="result-overlay" aria-hidden="true"><i className="fas fa-search-plus"></i></div>
-              <div className="result-info"><strong>Nguyễn Thị Ái Vân</strong><span className="result-band">Overall 7.5</span></div>
-            </button>{' '}
-            <button type="button" className="result-card" onClick={() => zoom('img/Tue7.0.jpg', 'Lai Nhã Tuệ · Overall 7.0')}>{' '}
-              <img src="/img/Tue7.0.jpg" alt="Giấy báo điểm IELTS Overall 7.0 của học viên Lai Nhã Tuệ" loading="lazy" />
-              <div className="result-overlay" aria-hidden="true"><i className="fas fa-search-plus"></i></div>
-              <div className="result-info"><strong>Lai Nhã Tuệ</strong><span className="result-band">Overall 7.0</span></div>
-            </button>{' '}
-            <button type="button" className="result-card" onClick={() => zoom('img/WeiCheng6.5.jpg', 'Ding Weicheng · Overall 6.5')}>{' '}
-              <img src="/img/WeiCheng6.5.jpg" alt="Giấy báo điểm IELTS Overall 6.5 của học viên Ding Weicheng" loading="lazy" />
-              <div className="result-overlay" aria-hidden="true"><i className="fas fa-search-plus"></i></div>
-              <div className="result-info"><strong>Ding Weicheng</strong><span className="result-band">Overall 6.5</span></div>
-            </button>{' '}
-            <button type="button" className="result-card" onClick={() => zoom('img/Dieu6.5.jpg', 'Ngọc Diệu · Overall 6.5')}>{' '}
-              <img src="/img/Dieu6.5.jpg" alt="Tin nhắn học viên Ngọc Diệu báo điểm IELTS Overall 6.5 cho thầy Daniel Hà" loading="lazy" />
-              <div className="result-overlay" aria-hidden="true"><i className="fas fa-search-plus"></i></div>
-              <div className="result-info"><strong>Ngọc Diệu</strong><span className="result-band">Overall 6.5</span></div>
-            </button>{' '}
-            <button type="button" className="result-card" onClick={() => zoom('img/An6.0.jpg', 'Võ Trần Bình An · Overall 6.0')}>{' '}
-              <img src="/img/An6.0.jpg" alt="Giấy báo điểm IELTS Overall 6.0 của học viên Võ Trần Bình An" loading="lazy" />
-              <div className="result-overlay" aria-hidden="true"><i className="fas fa-search-plus"></i></div>
-              <div className="result-info"><strong>Võ Trần Bình An</strong><span className="result-band">Overall 6.0</span></div>
-            </button>{' '}
-            <button type="button" className="result-card" onClick={() => zoom('img/Nhu6.0.jpg', 'Võ Thị Huỳnh Như · Overall 6.0')}>{' '}
-              <img src="/img/Nhu6.0.jpg" alt="Giấy báo điểm IELTS Overall 6.0 của học viên Võ Thị Huỳnh Như" loading="lazy" />
-              <div className="result-overlay" aria-hidden="true"><i className="fas fa-search-plus"></i></div>
-              <div className="result-info"><strong>Võ Thị Huỳnh Như</strong><span className="result-band">Overall 6.0</span></div>
-            </button>
+            {RESULTS.map(r => (
+              <button key={r.img} type="button" className="result-card" onClick={() => zoom(`img/${r.img}`, `${r.name} · Overall ${r.band}`)}>
+                <img src={`/img/${r.img}`} alt={r.alt} loading="lazy" />
+                <div className="result-overlay" aria-hidden="true"><i className="fas fa-search-plus"></i></div>
+                <div className="result-info"><strong>{r.name}</strong><span className="result-band">{`Overall ${r.band}`}</span></div>
+              </button>
+            ))}
           </div>
 
           <div className="result-quote">
