@@ -61,7 +61,7 @@ const RESULTS = [
   { img: 'Dieu6.5.jpg', name: 'Ngọc Diệu', band: '6.5', alt: 'Tin nhắn học viên Ngọc Diệu báo điểm IELTS Overall 6.5 cho thầy Daniel Hà' },
   { img: 'An6.0.jpg', name: 'Võ Trần Bình An', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Võ Trần Bình An' },
   { img: 'Nhu6.0.jpg', name: 'Võ Thị Huỳnh Như', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Võ Thị Huỳnh Như' },
-  { img: 'Long6.0.jpg', name: 'Tôn Việt Thanh Long', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Tôn Việt Thanh Long, thi lại Speaking đạt 6.5' },
+  { img: 'Long6.0.jpg', name: 'Tôn Viết Thanh Long', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Tôn Viết Thanh Long, thi lại Speaking đạt 6.5' },
   { img: 'Long6.0-chat.jpg', name: 'Thanh Long: Speaking +1.5', band: '6.0', alt: 'Tin nhắn học viên Thanh Long báo Speaking tăng 1.5 band sau 3 tuần' },
   { img: 'Thuan6.0.jpg', name: 'Phạm Mỹ Thuận', band: '6.0', alt: 'Kết quả IELTS Overall 6.0 và tin nhắn của học viên Phạm Mỹ Thuận' },
   { img: 'QuangHa6.0.jpg', name: 'Nguyễn Quang Hà', band: '6.0', alt: 'Giấy báo điểm IELTS Overall 6.0 của học viên Nguyễn Quang Hà' },
