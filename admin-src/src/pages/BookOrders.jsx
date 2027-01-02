@@ -53,7 +53,7 @@ export default function BookOrders() {
                     <td style={{ fontSize: 13 }}>
                       <strong>{o.name}</strong>{o.userId?.username && <span style={{ color: 'var(--text3)' }}> @{o.userId.username}</span>}
                       <div><a href={`tel:${o.phone.replace(/[^\d+]/g, '')}`}>{o.phone}</a></div>
-                      <div style={{ color: 'var(--text2)' }}>{o.address || 'Chưa ghi địa chỉ'}</div>
+                      <div style={{ color: 'var(--text2)' }}>{o.delivery === 'class' ? '🏫 Nhận tại lớp' : o.address ? `🚚 ${o.address}` : 'Chưa ghi cách nhận sách'}</div>
                       {o.note && <div style={{ color: 'var(--text2)' }}>“{o.note}”</div>}
                     </td>
                     <td style={{ fontSize: 13 }}>{o.items.map((i) => <div key={i.bookId}>{i.title} × <strong>{i.qty}</strong></div>)}</td>

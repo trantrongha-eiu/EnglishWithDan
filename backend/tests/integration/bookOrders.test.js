@@ -25,6 +25,16 @@ test('a visitor orders: the server prices it, a price from the client is ignored
   expect(saved.items.map((i) => [i.bookId, i.qty])).toEqual([['writing-1', 1], ['speaking-3', 2]]);
 });
 
+test('pick up in class needs no address, shipping does', async () => {
+  const items = [{ id: 'writing-1', qty: 1 }];
+  const inClass = await order({ delivery: 'class', address: 'bỏ qua', items });
+  expect(inClass.status).toBe(201);
+  expect(await BookOrder.findOne({ code: inClass.body.code }).lean()).toMatchObject({ delivery: 'class', address: '' });
+  expect((await order({ delivery: 'ship', address: ' ', items })).status).toBe(400);
+  const shipped = await order({ delivery: 'ship', address: 'Dĩ An', items });
+  expect(await BookOrder.findOne({ code: shipped.body.code }).lean()).toMatchObject({ delivery: 'ship', address: 'Dĩ An' });
+});
+
 test('bad orders are refused, a bot gets a fake success', async () => {
   for (const body of [{ items: [] }, { items: [{ id: 'nope', qty: 1 }] }, { items: [{ id: 'writing-1', qty: -1 }] }, { phone: '12', items: [{ id: 'writing-1', qty: 1 }] }]) {
     expect((await order(body)).status).toBe(400);

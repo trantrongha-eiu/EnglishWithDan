@@ -158,7 +158,7 @@ export default function Home() {
         <section id="sach" className="books-section">
           <div className="section-head" data-reveal="">
             <h2 className="section-title">Sách Writing và Speaking theo band điểm</h2>
-            <p className="section-sub">Thầy Daniel Hà biên soạn. Mỗi quyển 16 buổi học, chọn đúng band bạn đang nhắm tới.</p>
+            <p className="section-sub">Thầy Daniel Hà biên soạn. Mỗi quyển 16 buổi học, chọn đúng band bạn đang nhắm tới. Nhận sách tại lớp hoặc giao tận nơi.</p>
           </div>
           <BookShelf />
         </section>
@@ -499,7 +499,7 @@ export default function Home() {
                 <a href="/login.html?next=%2Fapp%2Faffiliate" className="btn btn-red btn-lg"><i className="fas fa-link"></i> Lấy link giới thiệu của tôi</a>{' '}
                 <ShareButton />
               </div>
-              <p className="aff-home-note"><i className="fas fa-circle-info"></i> Chia sẻ trang không cần tài khoản. Muốn được tính hoa hồng thì gửi <b>link riêng</b> của bạn (lấy sau khi đăng nhập).</p>
+              <p className="aff-home-note"><i className="fas fa-circle-info"></i> Chia sẻ trang không cần tài khoản. Muốn được tính hoa hồng thì gửi <b>link riêng</b> của bạn (lấy sau khi đăng nhập). Sách in không tính hoa hồng.</p>
             </div>
             <div className="aff-home-art" aria-hidden="true">
               <div className="aff-home-coin">💸</div>

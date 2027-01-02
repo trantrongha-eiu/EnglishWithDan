@@ -171,10 +171,15 @@ test('home: the Speaking books are on sale and an order reaches the server', asy
   await shot(page, 'speaking-order');
   await dialog.locator('[name=name]').fill('Học Viên');
   await dialog.locator('[name=phone]').fill('0901234567');
+  await dialog.getByText('Giao tận nơi').click();
+  await dialog.locator('[name=address]').scrollIntoViewIfNeeded();
+  await shot(page, 'speaking-order-ship');
+  await dialog.getByText('Nhận tại lớp').click();
   await dialog.locator('button[type=submit]').click();
   await expect(dialog).toContainText('Mã đơn');
   const saved = await model('BookOrder').findOne({ phone: '0901234567' }).lean();
   expect(saved.total).toBe(350000);
+  expect(saved.delivery).toBe('class');
   expect(String(saved.userId)).toBe(String(student._id));
   expect(errors).toEqual([]);
 });

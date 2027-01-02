@@ -87,8 +87,14 @@
 .bks-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
 .bks-fields label { display: block; font-size: 14px; font-weight: 700; color: var(--bk-text); }
 .bks-fields small { font-size: 12.5px; font-weight: 500; color: var(--bk-soft); }
-.bks-fields :is(input, textarea) { display: block; width: 100%; box-sizing: border-box; margin-top: 5px; padding: 10px 12px; border: 2px solid var(--bk-line); border-radius: 12px; background: var(--bk-card); color: var(--bk-text); font: 500 16px/1.4 inherit; font-family: inherit; resize: vertical; }
+.bks-fields :is(input:not([type=radio]), textarea) { display: block; width: 100%; box-sizing: border-box; margin-top: 5px; padding: 10px 12px; border: 2px solid var(--bk-line); border-radius: 12px; background: var(--bk-card); color: var(--bk-text); font: 500 16px/1.4 inherit; font-family: inherit; resize: vertical; }
 .bks-wide { grid-column: 1 / -1; }
+.bks-way { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.bks-way legend { margin-bottom: 5px; padding: 0; font-size: 14px; font-weight: 700; color: var(--bk-text); }
+.bks-fields .bks-way label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; box-sizing: border-box; border: 2px solid var(--bk-line); border-radius: 12px; cursor: pointer; }
+.bks-fields .bks-way label:has(:checked) { border-color: var(--bk-red); background: var(--bk-tint); }
+.bks-way input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--bk-red); }
+.bks-way :is(b, small) { display: block; }
 .bks-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .bks-overlay .bks-err { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fdecea; color: #a31515; font-weight: 600; font-size: 14px; }
 .bks-dfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
@@ -96,4 +102,4 @@
 .bks-overlay .bks-fine { margin-top: 10px; font-size: 13px; color: var(--bk-soft); }
 .bks-done { display: grid; gap: 12px; }
 .bks-dacts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
-@media (max-width: 480px) { .bks-dialog { padding: 16px; } .bks-fields { grid-template-columns: 1fr; } .bks-dfoot .bks-btn { width: 100%; } }
+@media (max-width: 480px) { .bks-dialog { padding: 16px; } .bks-fields, .bks-way { grid-template-columns: 1fr; } .bks-dfoot .bks-btn { width: 100%; } }

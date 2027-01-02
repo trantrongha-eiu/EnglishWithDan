@@ -9,7 +9,8 @@ const BookOrderSchema = new mongoose.Schema({
   userId:  { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }, // null = visitor
   name:    { type: String, required: true },
   phone:   { type: String, required: true },
-  address: { type: String, default: '' }, // empty = not given, ask when confirming
+  delivery: { type: String, enum: ['class', 'ship', ''], default: '' }, // picked up in class | shipped | '' = order from before the choice
+  address: { type: String, default: '' }, // ship only
   note:    { type: String, default: '' },
   items: [{
     _id: false,

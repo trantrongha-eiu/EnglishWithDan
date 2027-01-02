@@ -36,9 +36,13 @@ async function createOrder(body, userId = null) {
   const digits = phone.replace(/\D/g, '');
   if (digits.length < 9 || digits.length > 15) throw bad('Số điện thoại chưa đúng');
   const items = buildItems(body.items);
+  // No choice = a page cached from before it existed: keep the order, ask by phone
+  const delivery = ['class', 'ship'].includes(body.delivery) ? body.delivery : '';
+  const address = delivery === 'class' ? '' : text(body.address, 300);
+  if (delivery === 'ship' && !address) throw bad('Vui lòng điền địa chỉ nhận sách');
   const order = await BookOrder.create({
     code: 'S' + crypto.randomBytes(4).toString('hex').toUpperCase(),
-    userId, name, phone, address: text(body.address, 300), note: text(body.note, 500),
+    userId, name, phone, delivery, address, note: text(body.note, 500),
     items, total: items.reduce((sum, i) => sum + i.price * i.qty, 0),
   });
   // The order is saved: a mail problem must not fail it (it shows in admin).
@@ -56,7 +60,7 @@ async function notify(order) {
     subject: `[Đặt sách ${order.code}] ${order.name} – ${vnd(order.total)}`,
     html: `<div style="font-family:Arial,sans-serif;font-size:14px">
       <h2>Đơn đặt sách ${order.code}</h2>
-      ${row('Họ tên', order.name)}${row('Điện thoại', order.phone)}${row('Địa chỉ', order.address || '(chưa ghi)')}${row('Ghi chú', order.note || '–')}
+      ${row('Họ tên', order.name)}${row('Điện thoại', order.phone)}${row('Nhận sách', order.delivery === 'class' ? 'Tại lớp' : `Giao tới: ${order.address || '(chưa ghi)'}`)}${row('Ghi chú', order.note || '–')}
       <ul>${order.items.map((i) => `<li>${escapeHtml(i.title)} × ${i.qty} = ${vnd(i.price * i.qty)}</li>`).join('')}</ul>
       <p><b>Tổng tiền sách: ${vnd(order.total)}</b></p></div>`,
   });

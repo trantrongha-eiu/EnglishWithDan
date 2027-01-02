@@ -19,7 +19,7 @@ function me() {
 export default function OrderDialog({ initial, onClose }) {
   useDialogMark();
   const [qty, setQty] = useState(initial);
-  const [f, setF] = useState(() => ({ address: '', note: '', hp: '', ...me() }));
+  const [f, setF] = useState(() => ({ delivery: 'class', address: '', note: '', hp: '', ...me() }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(null); // { code, total }
@@ -36,7 +36,7 @@ export default function OrderDialog({ initial, onClose }) {
   const onKeyDown = (e) => {
     if (e.key === 'Escape') { e.stopPropagation(); onClose(); return; }
     if (e.key !== 'Tab') return;
-    const all = [...box.current.querySelectorAll('button:not(:disabled), input:not([tabindex="-1"]), textarea, a[href]')];
+    const all = [...box.current.querySelectorAll('button:not(:disabled), input:not([tabindex="-1"]):not([type=radio]:not(:checked)), textarea, a[href]')];
     const last = all[all.length - 1];
     if (e.shiftKey && (document.activeElement === all[0] || document.activeElement === box.current)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); all[0].focus(); }
@@ -57,7 +57,7 @@ export default function OrderDialog({ initial, onClose }) {
       const res = await fetch(apiBase() + '/books/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ name: f.name, phone: f.phone, address: f.address, note: f.note, hp_check: f.hp, items: items.map((b) => ({ id: b.id, qty: qty[b.id] })) }),
+        body: JSON.stringify({ name: f.name, phone: f.phone, delivery: f.delivery, address: f.delivery === 'ship' ? f.address : '', note: f.note, hp_check: f.hp, items: items.map((b) => ({ id: b.id, qty: qty[b.id] })) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!data.success) throw new Error(data.message || 'Chưa gửi được đơn, vui lòng thử lại.');
@@ -80,7 +80,7 @@ export default function OrderDialog({ initial, onClose }) {
         {done ? (
           <div className="bks-done" role="status">
             <p>Mã đơn <strong>{done.code}</strong>, tiền sách <strong>{priceVnd(done.total)}</strong>.</p>
-            <p>Thầy Daniel sẽ gọi hoặc nhắn Zalo theo số {f.phone} để xác nhận đơn, cách nhận sách và thanh toán.</p>
+            <p>Thầy Daniel sẽ gọi hoặc nhắn Zalo theo số {f.phone} {f.delivery === 'class' ? 'để hẹn buổi nhận sách tại lớp và thanh toán.' : 'để xác nhận đơn, báo phí giao và cách thanh toán.'}</p>
             <div className="bks-dacts">
               <a className="bks-online" href="https://zalo.me/0914769618" target="_blank" rel="noopener">Nhắn Zalo cho thầy</a>
               <button type="button" className="bks-btn" onClick={onClose}>Xong</button>
@@ -108,7 +108,12 @@ export default function OrderDialog({ initial, onClose }) {
             <div className="bks-fields">
               <label>Họ và tên<input name="name" autoComplete="name" required maxLength={100} value={f.name} onChange={set('name')} /></label>
               <label>Số điện thoại / Zalo<input name="phone" type="tel" autoComplete="tel" required maxLength={30} value={f.phone} onChange={set('phone')} /></label>
-              <label className="bks-wide">Địa chỉ nhận sách <small>để trống nếu muốn hẹn sau</small><input name="address" autoComplete="street-address" maxLength={300} value={f.address} onChange={set('address')} /></label>
+              <fieldset className="bks-wide bks-way">
+                <legend>Cách nhận sách</legend>
+                <label><input type="radio" name="delivery" value="class" checked={f.delivery === 'class'} onChange={set('delivery')} /><span><b>Nhận tại lớp</b><small>Không mất phí giao</small></span></label>
+                <label><input type="radio" name="delivery" value="ship" checked={f.delivery === 'ship'} onChange={set('delivery')} /><span><b>Giao tận nơi</b><small>Thầy báo phí giao khi xác nhận</small></span></label>
+              </fieldset>
+              {f.delivery === 'ship' && <label className="bks-wide">Địa chỉ nhận sách<input name="address" autoComplete="street-address" required maxLength={300} value={f.address} onChange={set('address')} /></label>}
               <label className="bks-wide">Ghi chú <small>không bắt buộc</small><textarea name="note" rows={2} maxLength={500} value={f.note} onChange={set('note')} /></label>
             </div>
             <input className="bks-hp" name="hp_check" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.hp} onChange={set('hp')} />

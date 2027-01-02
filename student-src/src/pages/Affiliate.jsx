@@ -338,7 +338,7 @@ export default function Affiliate() {
       <div className="pf-hero pf-hero-orange" data-mascot="excited">
         <div className="pf-hero-body">
           <h1>Giới thiệu <span className="pf-tag">bạn bè</span></h1>
-          <p className="pf-hero-sub">Gửi link giới thiệu cho bạn bè — khi họ đăng ký và thanh toán, bạn nhận hoa hồng vào ví rồi rút về ngân hàng.</p>
+          <p className="pf-hero-sub">Gửi link giới thiệu cho bạn bè — khi họ đăng ký và thanh toán, bạn nhận hoa hồng vào ví rồi rút về ngân hàng. Sách in không tính hoa hồng.</p>
         </div>
       </div>
 

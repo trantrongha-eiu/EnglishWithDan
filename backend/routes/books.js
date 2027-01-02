@@ -28,7 +28,7 @@ function buyerId(req) {
   }
 }
 
-// POST /api/books/orders { name, phone, address, note, items: [{ id, qty }], hp_check }
+// POST /api/books/orders { name, phone, delivery: 'class' | 'ship', address, note, items: [{ id, qty }], hp_check }
 router.post('/orders', orderLimiter, async (req, res) => {
   if (isHoneypotTripped(req, 'book-order')) return res.json({ success: true, code: 'S00000000', total: 0 });
   try {

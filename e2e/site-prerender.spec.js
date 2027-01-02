@@ -96,10 +96,14 @@ const PAGES = {
       await expect(dialog.locator('.bks-dfoot strong')).toHaveText('240.000đ');
       await dialog.locator('[name=name]').fill('Lê Văn Sách');
       await dialog.locator('[name=phone]').fill('0901234567');
+      // in class by default; shipping asks for an address
+      await expect(dialog.locator('[name=address]')).toHaveCount(0);
+      await dialog.getByText('Giao tận nơi').click();
+      await dialog.locator('[name=address]').fill('Dĩ An');
       await dialog.locator('button[type=submit]').click();
       await expect(dialog).toContainText('S1234ABCD');
       expect(log.filter((l) => l.startsWith('POST /books/orders'))).toEqual([
-        'POST /books/orders {"name":"Lê Văn Sách","phone":"0901234567","address":"","note":"","hp_check":"","items":[{"id":"writing-1","qty":1},{"id":"speaking-3","qty":1}]}',
+        'POST /books/orders {"name":"Lê Văn Sách","phone":"0901234567","delivery":"ship","address":"Dĩ An","note":"","hp_check":"","items":[{"id":"writing-1","qty":1},{"id":"speaking-3","qty":1}]}',
       ]);
       await page.keyboard.press('Escape');
       await expect(dialog).toHaveCount(0);
