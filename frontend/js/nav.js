@@ -675,7 +675,7 @@
   if (!document.getElementById('ews-i18n-js')) {
     var i18nScript = document.createElement('script');
     i18nScript.id = 'ews-i18n-js';
-    i18nScript.src = '/js/shared/i18n.js?v=fc957c81b5';
+    i18nScript.src = '/js/shared/i18n.js?v=ff6a3d498c';
     document.body.appendChild(i18nScript);
   }
 

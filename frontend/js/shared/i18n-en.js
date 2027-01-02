@@ -123,6 +123,8 @@
     '1 phút 30 – 2 phút': '1 min 30 – 2 min',
     '1 tháng': '1 month',
     '1 video nhiều lần': '1 video many times',
+    '1–1 hoặc 1–2': '1–1 or 1–2',
+    '1 kèm 1: 4.800.000đ / 8 buổi · 7.200.000đ / 12 buổi mỗi tháng — 1 kèm 2: 5.300.000đ / 8 buổi · 7.700.000đ / 12 buổi mỗi tháng': '1-on-1: 4,800,000đ / 8 lessons · 7,200,000đ / 12 lessons per month — 1-on-2: 5,300,000đ / 8 lessons · 7,700,000đ / 12 lessons per month',
     '1–1 hoặc nhóm 4': '1–1 or group of 4',
     '1–1 hoặc nhóm nhỏ': '1–1 or small group',
     '1/40 câu đúng': '1/40 correct',
