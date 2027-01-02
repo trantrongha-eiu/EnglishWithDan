@@ -182,7 +182,7 @@ export default function Home() {
                 <h3>IELTS Foundation <span className="intake-band">0 → 3.0</span></h3>
                 <p>3 tháng · 2 buổi/tuần · 2h/buổi</p>
                 <div className="intake-foot">
-                  <div className="intake-price"><strong>1.440.000đ</strong>/tháng<small>Offline · Online: 1.240.000đ/tháng</small></div>
+                  <div className="intake-price"><strong>6.480.000đ</strong>/3 tháng khi đăng ký sớm<small>Học phí gốc: 7.200.000đ/3 tháng</small></div>
                   <button type="button" className="btn btn-primary" onClick={() => openConsult('IELTS Foundation (0 → 3.0)')}>Đăng ký</button>
                 </div>
               </div>
@@ -193,7 +193,7 @@ export default function Home() {
                 <h3>Tiếng Anh Giao Tiếp <span className="intake-band">A1 → A2</span></h3>
                 <p>3 tháng · 2 buổi/tuần · 2h/buổi</p>
                 <div className="intake-foot">
-                  <div className="intake-price"><strong>850.000đ</strong>/tháng<small>Offline · Online: 650.000đ/tháng</small></div>
+                  <div className="intake-price"><strong>990.000đ</strong>/tháng</div>
                   <button type="button" className="btn btn-primary" onClick={() => openConsult('Tiếng Anh Giao Tiếp (A1 → A2)')}>Đăng ký</button>
                 </div>
               </div>
@@ -204,8 +204,19 @@ export default function Home() {
                 <h3>IELTS <span className="intake-band">3.0 → 4.0</span></h3>
                 <p>3 tháng · 2 buổi/tuần · 2h/buổi · Giáo trình Mindset 1 + bộ tài liệu Speaking &amp; Writing của thầy Daniel</p>
                 <div className="intake-foot">
-                  <div className="intake-price"><strong>1.440.000đ</strong>/tháng<small>Offline · Online: 1.240.000đ/tháng</small></div>
+                  <div className="intake-price"><strong>6.480.000đ</strong>/3 tháng khi đăng ký sớm<small>Học phí gốc: 7.200.000đ/3 tháng</small></div>
                   <button type="button" className="btn btn-primary" onClick={() => openConsult('IELTS 3.0 → 4.0')}>Đăng ký</button>
+                </div>
+              </div>
+              <div className="intake-item">
+                <div className="intake-head">
+                  <span className="intake-kind">Luyện thi</span>
+                </div>
+                <h3>IELTS <span className="intake-band">4.0 → 5.0</span></h3>
+                <p>3 tháng</p>
+                <div className="intake-foot">
+                  <div className="intake-price"><strong>6.480.000đ</strong>/3 tháng khi đăng ký sớm<small>Học phí gốc: 7.200.000đ/3 tháng</small></div>
+                  <button type="button" className="btn btn-primary" onClick={() => openConsult('IELTS 4.0 → 5.0')}>Đăng ký</button>
                 </div>
               </div>
               <div className="intake-item">
@@ -215,8 +226,19 @@ export default function Home() {
                 <h3>IELTS <span className="intake-band">5.0 → 6.0</span></h3>
                 <p>3 tháng · 3 buổi/tuần · 1h40/buổi · 6 tuần cuối luyện đề chuyên sâu · Speaking 1-1, nhận feedback trực tiếp từ giáo viên</p>
                 <div className="intake-foot">
-                  <div className="intake-price"><strong>2.310.000đ</strong>/tháng<small>Offline · Online: 2.110.000đ/tháng</small></div>
+                  <div className="intake-price"><strong>6.930.000đ</strong>/3 tháng khi đăng ký sớm<small>Học phí gốc: 7.700.000đ/3 tháng</small></div>
                   <button type="button" className="btn btn-primary" onClick={() => openConsult('IELTS 5.0 → 6.0')}>Đăng ký</button>
+                </div>
+              </div>
+              <div className="intake-item">
+                <div className="intake-head">
+                  <span className="intake-kind">Nâng cao</span>
+                </div>
+                <h3>IELTS <span className="intake-band">6.0 → 7.0+</span></h3>
+                <p>3 tháng · 12 buổi/tháng</p>
+                <div className="intake-foot">
+                  <div className="intake-price"><strong>8.100.000đ</strong>/3 tháng khi đăng ký sớm<small>Học phí gốc: 9.000.000đ/3 tháng</small></div>
+                  <button type="button" className="btn btn-primary" onClick={() => openConsult('IELTS 6.0 → 7.0+')}>Đăng ký</button>
                 </div>
               </div>
             </div>
@@ -563,6 +585,7 @@ export default function Home() {
                     <option>IELTS Foundation (0 → 3.0)</option>
                     <option>Tiếng Anh Giao Tiếp (A1 → A2)</option>
                     <option>IELTS 3.0 → 4.0</option>
+                    <option>IELTS 4.0 → 5.0</option>
                     <option>IELTS 5.0 → 6.0</option>
                     <option>IELTS 6.0 → 7.0+</option>
                     <option>IELTS Speaking/Writing Chuyên Sâu</option>

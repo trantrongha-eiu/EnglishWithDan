@@ -84,7 +84,8 @@ const PAGES = {
       expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
       // one start date for every course, no old one left
       await expect(page.locator('#khai-giang h2')).toHaveText('Khai giảng 22/2/2027');
-      await expect(page.locator('#khai-giang .intake-item')).toHaveCount(4);
+      await expect(page.locator('#khai-giang .intake-item')).toHaveCount(6);
+      await expect(page.locator('#khai-giang .intake-price strong')).toHaveText(['6.480.000đ', '990.000đ', '6.480.000đ', '6.480.000đ', '6.930.000đ', '8.100.000đ']);
       await expect(page.locator('body')).not.toContainText(/30\/11|21\/12/);
       // books on sale: covers, prices, the order dialog
       await expect(page.locator('#sach .bks-cover')).toHaveCount(6);

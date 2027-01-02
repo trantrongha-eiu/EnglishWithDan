@@ -7,7 +7,7 @@ import './ConsultModal.css';
 // (lib/shell.js); window.openConsultModal stays for the classic scripts.
 
 const COURSES = [
-  'IELTS Foundation (0 → 3.0)', 'Tiếng Anh Giao Tiếp (A1 → A2)', 'IELTS 3.0 → 4.0', 'IELTS 5.0 → 6.0',
+  'IELTS Foundation (0 → 3.0)', 'Tiếng Anh Giao Tiếp (A1 → A2)', 'IELTS 3.0 → 4.0', 'IELTS 4.0 → 5.0', 'IELTS 5.0 → 6.0',
   'IELTS 6.0 → 7.0+', 'IELTS Speaking/Writing Chuyên Sâu', 'Kèm 1-1 (cam kết đầu ra)', 'Tiếng Anh Giao Tiếp Văn Phòng',
   'Chưa biết – cần tư vấn',
 ];

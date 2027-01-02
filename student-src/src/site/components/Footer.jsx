@@ -25,7 +25,7 @@ const COLS = {
     contact: [{ href: '#', label: '📘 Facebook' }, { href: ZALO, label: '💬 Zalo', target: '_blank' }, { href: '#', label: '🎬 YouTube' }],
   },
   home: {
-    courses: [['#khai-giang', 'IELTS Foundation 0 → 3.0'], ['#khai-giang', 'Tiếng Anh Giao Tiếp A1 → A2'], ['#khai-giang', 'IELTS 3.0 → 4.0'], ['#khai-giang', 'IELTS 5.0 → 6.0'], ['#courses', 'IELTS 6.0 → 7.0+'], ['#courses', 'Kèm 1-1']],
+    courses: [['#khai-giang', 'IELTS Foundation 0 → 3.0'], ['#khai-giang', 'Tiếng Anh Giao Tiếp A1 → A2'], ['#khai-giang', 'IELTS 3.0 → 4.0'], ['#khai-giang', 'IELTS 4.0 → 5.0'], ['#khai-giang', 'IELTS 5.0 → 6.0'], ['#khai-giang', 'IELTS 6.0 → 7.0+'], ['#courses', 'Kèm 1-1']],
     before: [['/de-thi-ielts', 'Đề thi IELTS Vol 1–10'], ['/de-thi-ielts#recent-actual-tests', 'IELTS Recent Actual Tests'], ['/login.html', 'Đăng nhập học']],
     after: [['#teacher', 'Về giáo viên'], ['#contact', 'Tư vấn miễn phí']],
     contact: [{ href: FB, label: '📘 Facebook', target: '_blank', rel: 'noopener' }, { href: ZALO, label: '💬 Zalo', target: '_blank', rel: 'noopener' }],
